@@ -1,6 +1,10 @@
 name: File des revues
 on:
-  # The contribution signal and reviewer comments already invoke the targeted gate.
+  # Contribution activity also advances the bounded recovery cursor when cron is delayed.
+  # Do not subscribe to review completion: the gate already sends an exact-pair wake.
+  workflow_run:
+    workflows: ["Signal de contribution"]
+    types: [completed]
   schedule:
     - cron: '2-59/5 * * * *'
   push:
@@ -22,7 +26,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   inspect:
-    if: github.ref_name == github.event.repository.default_branch
+    if: >-
+      github.ref_name == github.event.repository.default_branch &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.path == '.github/workflows/pr-signal.yml' &&
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
