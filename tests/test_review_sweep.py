@@ -9,7 +9,9 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from review_sweep import BOT, MARKER, NATIVE_REQUEST, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep
+from review_sweep import (BOT, MARKER, NATIVE_REQUEST, DOSSIER_MARKER, dossier_digest,
+                          pull_requests, review_state, notification_due, same_review_inputs,
+                          stale_gate, start_missing_admin_tests, sweep)
 from orchestrator_gate import (ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, WEBSITE_STATUS)
 
@@ -41,7 +43,8 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertTrue(evaluate([comment(BOT, old_mark)])[2])
         self.assertTrue(evaluate([comment("other", mark)])[2])
         self.assertFalse(evaluate([comment(BOT, mark, 29)])[2])
-        self.assertTrue(evaluate([comment(BOT, mark, 30)])[2])
+        self.assertFalse(evaluate([comment(BOT, mark, 30)])[2])
+        self.assertTrue(evaluate([comment(BOT, mark, 1440)])[2])
         self.assertFalse(evaluate([comment(BOT, mark, 500), comment(BOT, mark, 400)])[2])
         self.assertTrue(evaluate([comment(BOT, mark, 2000), comment(BOT, mark, 1440)])[2])
         self.assertTrue(evaluate([comment(BOT, mark)], base="3"*40)[2])
@@ -49,6 +52,89 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertTrue(evaluate([comment("untrusted", decision)])[2])
         self.assertFalse(evaluate([comment("OWNER", decision)])[2])
         self.assertEqual(evaluate([comment("OWNER", decision)])[0], "corriger")
+
+
+    def test_unrelated_base_advance_does_not_renotify_but_never_reuses_a_pass(self):
+        old = "3" * 40
+        pr = {"number": 107, "body": "Closes #100"}
+        digest = DOSSIER_MARKER.format(digest=dossier_digest(pr))
+        mark = NATIVE_REQUEST + "\n\n" + digest + "\n" + MARKER.format(head=HEAD, base=old)
+        history = [comment(BOT, mark, 1500), comment("owner",
+            f"/orchestrateur corriger {HEAD} {old}\nLa condition de reprise est omise et doit être rétablie.", 1400)]
+        api = Mock()
+        api.request.return_value = {"status": "ahead", "behind_by": 0,
+            "merge_base_commit": {"sha": old},
+            "files": [{"filename": "dist/index.html", "status": "modified"}]}
+        self.assertFalse(notification_due(api, pr, history, "owner", HEAD, BASE, NOW))
+        state = review_state(history, "owner", HEAD, BASE, NOW,
+                             dossier=dossier_digest(pr), same_base=lambda _: True)
+        self.assertIsNone(state[0])  # No stale decision is passed to the gate.
+        self.assertTrue(stale_gate(item(state="SUCCESS"), BASE, state[0], state[1], NOW))
+        history[-1] = comment("owner", f"/orchestrateur accepter {HEAD} {old}\n"
+                              "Le texte conserve les conditions et les effets du cas vérifié.", 1400)
+        self.assertTrue(notification_due(api, pr, history, "owner", HEAD, BASE, NOW))
+        self.assertIsNone(review_state(history, "owner", HEAD, BASE, NOW,
+                            dossier=dossier_digest(pr), same_base=lambda _: True)[0])
+        self.assertTrue(notification_due(api, dict(pr, body="Closes #101"), history,
+                                        "owner", HEAD, BASE, NOW))
+
+    def test_material_change_or_untrusted_marker_requests_new_review(self):
+        old = "4" * 40
+        pr = {"number": 108, "body": "Closes #102"}
+        mark = NATIVE_REQUEST + "\n\n" + DOSSIER_MARKER.format(digest=dossier_digest(pr)) + "\n" + MARKER.format(head=HEAD, base=old)
+        def make_api(path):
+            api = Mock()
+            api.request.return_value = {"status": "ahead", "behind_by": 0,
+                "merge_base_commit": {"sha": old},
+                "files": [{"filename": path, "status": "modified"}]}
+            return api
+        self.assertFalse(notification_due(make_api("dist/style.css"), pr, [comment(BOT, mark)],
+                                          "owner", HEAD, BASE, NOW))
+        for path in ("corpus/units.json", "docs/review.md", "scripts/validate_contribution.py"):
+            self.assertTrue(notification_due(make_api(path), pr, [comment(BOT, mark)],
+                                             "owner", HEAD, BASE, NOW))
+        self.assertTrue(notification_due(make_api("dist/style.css"), pr, [comment("other", mark)],
+                                         "owner", HEAD, BASE, NOW))
+        self.assertTrue(notification_due(make_api("dist/style.css"), pr, [comment(BOT, mark)],
+                                         "owner", "5"*40, BASE, NOW))
+        self.assertTrue(notification_due(make_api("dist/style.css"), dict(pr, body="new"),
+                                         [comment(BOT, mark)], "owner", HEAD, BASE, NOW))
+
+    @patch("review_sweep.candidate_file")
+    def test_contribution_dependencies_are_conservative(self, candidate):
+        old = "6" * 40
+        def api_for(path, status="modified", previous=None):
+            api = Mock()
+            entry = {"filename": path, "status": status}
+            if previous:
+                entry["previous_filename"] = previous
+            api.request.return_value = {"status": "ahead", "behind_by": 0,
+                "merge_base_commit": {"sha": old}, "files": [entry]}
+            return api
+        candidate.return_value = ("contributions/simplify/lot-001.json", {"mission": "simplify"})
+        self.assertTrue(same_review_inputs(api_for("contributions/simplify/lot-002.json"), {}, old, BASE))
+        self.assertFalse(same_review_inputs(api_for("contributions/red-team/lot-001.json"), {}, old, BASE))
+        self.assertFalse(same_review_inputs(api_for("contributions/simplify/lot-002.json", "renamed",
+                              "contributions/simplify/lot-001.json"), {}, old, BASE))
+        candidate.return_value[1]["cross_lot"] = [{"question": "test"}]
+        self.assertFalse(same_review_inputs(api_for("contributions/simplify/lot-002.json"), {}, old, BASE))
+        candidate.return_value = ("contributions/red-team/lot-001.json", {"findings": [{"target": "draft"}]})
+        self.assertFalse(same_review_inputs(api_for("contributions/simplify/lot-002.json"), {}, old, BASE))
+        candidate.return_value[1]["findings"][0]["target"] = "source"
+        self.assertTrue(same_review_inputs(api_for("contributions/red-team/lot-002.json"), {}, old, BASE))
+        incomplete = api_for("dist/style.css")
+        incomplete.request.return_value["files"] *= 300
+        self.assertFalse(same_review_inputs(incomplete, {}, old, BASE))
+
+    def test_legacy_requests_throttle_but_do_not_prove_an_unchanged_body(self):
+        old = "7" * 40
+        mark = NATIVE_REQUEST + "\n\n" + MARKER.format(head=HEAD, base=old)
+        history = [comment(BOT, mark, 60), comment("owner", f"/orchestrateur corriger {HEAD} {old}\n"
+                   "Une condition déterminante a disparu de la proposition.", 50)]
+        self.assertFalse(review_state(history, "owner", HEAD, BASE, NOW, dossier="8"*64,
+                                      same_base=lambda _: True)[2])
+        self.assertTrue(review_state(history, "owner", HEAD, BASE, NOW+timedelta(days=1),
+                                     dossier="8"*64, same_base=lambda _: True)[2])
 
     def test_status_recovery_and_old_base_or_withdrawn_verdict(self):
         self.assertFalse(stale_gate(item(), BASE, None, None, NOW))

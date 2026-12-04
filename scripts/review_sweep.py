@@ -1,18 +1,22 @@
 """Reconcile open PRs from trusted GitHub metadata. Only the reviewer can issue a verdict."""
+import hashlib
 import json
 import os
 import re
 import subprocess
 import time
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 from orchestrator_gate import (
     ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, SHA, WEBSITE_STATUS,
     ADMIN_WORKFLOW, admin_runs, admin_status, all_comments, base_tip, owner_admin_change,
-    explicit_tooling_route, owner_website_change, pr_number, verdict,
+    explicit_tooling_route, owner_website_change, pr_number, verdict, candidate_file, DECISION,
+    WEBSITE_PATH,
 )
+from validate_contribution import Invalid, PATH
 
 
 # Reading comments and the status in the same paginated request keeps 100 simultaneous
@@ -23,7 +27,7 @@ QUERY = """query($owner:String!, $name:String!, $branch:String!, $after:String) 
                  orderBy:{field:CREATED_AT,direction:ASC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number isDraft headRefOid baseRefOid mergeStateStatus changedFiles
+        number isDraft headRefOid baseRefOid mergeStateStatus changedFiles body
         author { login } headRepository { nameWithOwner }
         commits(last:1) { nodes { commit { oid status { context(name:"orchestrateur/revue") {
           state updatedAt description targetUrl creator { login __typename }
@@ -36,6 +40,9 @@ QUERY = """query($owner:String!, $name:String!, $branch:String!, $after:String) 
   }
 }"""
 MARKER = "<!-- file-revue:{head}:{base} -->"
+REQUEST_MARKER = re.compile(rf"<!-- file-revue:({SHA}):({SHA}) -->")
+DOSSIER_MARKER = "<!-- dossier-revue:{digest} -->"
+DOSSIER_PATTERN = re.compile(r"<!-- dossier-revue:([a-f0-9]{64}) -->")
 BOT = "github-actions[bot]"
 NATIVE_REQUEST = "@codex review"
 # GitHub's secondary rate limits apply to generated content. Prior passes are persisted as
@@ -80,20 +87,107 @@ def comments(api, pr):
             for item in connection["nodes"]]
 
 
-def review_state(items, reviewer, head, base, now):
-    marker = MARKER.format(head=head, base=base)
+def dossier_digest(pr):
+    # PR body changes can alter the assignment or the review context. Bind the
+    # notification to it, independently of the exact revision-bound legal gate.
+    return hashlib.sha256((pr.get("body") or "").encode("utf-8")).hexdigest()
+
+
+@lru_cache(maxsize=128)
+def base_delta(api, earlier, base):
+    if earlier == base:
+        return ()
+    comparison = api.request(f"compare/{earlier}...{base}?per_page=1")
+    files = comparison.get("files")
+    if (comparison.get("status") != "ahead" or comparison.get("behind_by") != 0
+            or comparison.get("merge_base_commit", {}).get("sha") != earlier
+            or not isinstance(files, list) or len(files) >= 300):
+        return None  # Never infer equivalence from a truncated or divergent comparison.
+    paths = []
+    for change in files:
+        if change.get("status") not in ("added", "modified", "removed", "renamed"):
+            return None
+        if not isinstance(change.get("filename"), str):
+            return None
+        paths.append(change["filename"])
+        if change["status"] == "renamed":
+            if not isinstance(change.get("previous_filename"), str):
+                return None
+            paths.append(change["previous_filename"])
+    return tuple(paths)
+
+
+def same_review_inputs(api, pr, earlier, base):
+    # This is ONLY a notification optimisation. It never authorizes a verdict
+    # or a merge. Unknown paths and incomplete comparisons are material.
+    paths = base_delta(api, earlier, base)
+    if paths is None:
+        return False
+    unrelated = {"api/mission.mjs", "tests/test_web_reservation.py"}
+    paths = [path for path in paths if not WEBSITE_PATH.fullmatch(path) and path not in unrelated]
+    if not paths:
+        return True
+    if not all(PATH.fullmatch(path) for path in paths):
+        return False  # Corpus, rules, validator, configuration and unknown files.
+    try:
+        candidate, data = candidate_file(api, pr)
+        mission, unit = PATH.fullmatch(candidate).groups()
+        if data.get("cross_lot") or mission == "cross-check":
+            return False  # Inter-lot packets can depend on multiple contributions.
+        if mission == "red-team" and (not data.get("findings") or
+                any(f.get("target") != "source" for f in data["findings"])):
+            return False  # Draft audits and uncertain targets are conservative.
+        return all(PATH.fullmatch(path)[2] != unit and
+                   PATH.fullmatch(path)[1] != "cross-check" for path in paths)
+    except (Invalid, ValueError, TypeError, KeyError, AttributeError):
+        return False
+
+
+def review_state(items, reviewer, head, base, now, *, dossier=None, same_base=None):
     beats = []
+    verified_bases = set()
     decision, decided_at = None, None
+    prior_decision = None
     for item in items:
         result = verdict([item], reviewer, head, base)
         if result:
             decision, decided_at = result, timestamp(item["updated_at"])
         lines = (item["body"] or "").splitlines()
-        if lines and lines[0] == NATIVE_REQUEST and lines[-1] == marker and item["user"]["login"] == BOT:
+        if not lines:
+            continue
+        marker = REQUEST_MARKER.fullmatch(lines[-1])
+        if marker and lines[0] == NATIVE_REQUEST and item["user"]["login"] == BOT and marker[1] == head:
+            digest = DOSSIER_PATTERN.fullmatch(lines[-2]) if len(lines) > 1 else None
+            if digest and dossier is not None and digest[1] != dossier:
+                continue
+            earlier = marker[2]
+            if earlier != base and (same_base is None or not same_base(earlier)):
+                continue
             beats.append(timestamp(item["created_at"]))
-    retry = timedelta(minutes=30) if len(beats) == 1 else timedelta(days=1)
-    return decision, decided_at, not decision and (not beats or now - max(beats) >= retry)
+            # Legacy requests are useful for throttling, but cannot prove that
+            # the mutable PR body is unchanged for an indefinite suppression.
+            if digest and dossier is not None and digest[1] == dossier:
+                verified_bases.add(earlier)
+        if item["user"]["login"].casefold() == reviewer.casefold():
+            match = DECISION.fullmatch(lines[0].strip())
+            if (match and match[2] == head and match[3] in verified_bases
+                    and len(" ".join(lines[1:]).strip()) >= 40):
+                prior_decision = match[1]
+    # Exact-revision verdicts remain the only decisions returned to stale_gate.
+    # A previous negative decision on identical inputs means the contributor
+    # owes a correction, not another email. A prior acceptance still needs an
+    # exact current verdict, with at most one recovery request per day.
+    waiting_for_correction = prior_decision in ("corriger", "hors-mandat")
+    return (decision, decided_at, not decision and not waiting_for_correction
+            and (not beats or now - max(beats) >= timedelta(days=1)))
 
+
+def notification_due(api, pr, items, reviewer, head, base, now):
+    @lru_cache(maxsize=32)
+    def equivalent(earlier):
+        return same_review_inputs(api, pr, earlier, base)
+    return review_state(items, reviewer, head, base, now, dossier=dossier_digest(pr),
+                        same_base=equivalent)[2]
 
 def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_result=None):
     nodes = pr["commits"]["nodes"]
@@ -196,7 +290,8 @@ def sweep(api, repository, branch, reviewer, prs, summary):
                                                       explicit=explicit == "technical")):
                     note += " · tests techniques déclenchés"
             else:
-                decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now)
+                decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now,
+                                                          dossier=dossier_digest(pr))
                 note = decision or "revue attendue"
             repair = stale_gate(pr, base, decision, decided_at, now, website=website, admin_result=admin_result)
             if repair or (due and reminders < MAX_REMINDERS):
@@ -209,7 +304,7 @@ def sweep(api, repository, branch, reviewer, prs, summary):
                     # Re-read the conversation after taking the queue snapshot. A reviewer
                     # may already have posted a decision, or a previous delivery may have landed.
                     items = [item for item in all_comments(api, number) if item.get("user")]
-                    if review_state(items, reviewer, head, base, now)[2]:
+                    if notification_due(api, current, items, reviewer, head, base, now):
                         body = (f"{NATIVE_REQUEST}\n\nRevue de l’orchestrateur demandée. "
                                 f"Tête `{head}` · base `{base}`.\n\n"
                                 "Applique les règles de revue du dépôt à cette contribution. "
@@ -219,7 +314,12 @@ def sweep(api, repository, branch, reviewer, prs, summary):
                                 "et publie ton propre cas avec les trois lignes prévues dans docs/review.md. "
                                 "Rejoue les cas fournis et ajoute un cas limite indépendant. "
                                 "Publie un avis motivé en français avec article, faits et résultat, "
-                                "même si tu ne trouves aucun défaut. Une réaction seule laisse la revue en attente.\n\n" +
+                                "même si tu ne trouves aucun défaut. Une réaction seule laisse la revue en attente.\n"
+                                "Si une décision existe déjà, ne répète pas le même avis : vérifie les entrées et "
+                                "les deux SHA actuels ; actualise ton propre commentaire seulement si le fond "
+                                "reste identique, en conservant la trace de la base précédente. Publie un nouveau "
+                                "commentaire uniquement si le résultat ou les corrections demandées changent.\n\n" +
+                                DOSSIER_MARKER.format(digest=dossier_digest(current)) + "\n" +
                                 MARKER.format(head=head, base=base))
                         api.request(f"issues/{number}/comments", {"body": body})
                         reminders += 1
