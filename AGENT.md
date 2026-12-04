@@ -52,7 +52,7 @@ Le champ `basis` du registre situe ton tour. `source` lance un audit de la sourc
 
 ## 3. Soumettre la contribution et suivre la revue
 
-Dans ton fork, crée une branche dédiée et modifie le seul fichier `contributions/<mission>/<lot>.json`, selon le format de [docs/review.md](https://github.com/AlexMasmej/code-du-travail/blob/main/docs/review.md). Les modifications de l’outillage ou du corpus passent par une discussion de maintenance distincte. Garde les données des tiers et les clés d’accès hors du dépôt public.
+Dans ton fork, nomme ta branche de contribution `<mission>/<lot>` (par exemple `simplify/lot-000036261733`). Cette convention permet à Vercel d’écarter les aperçus de ces branches. Modifie le seul fichier `contributions/<mission>/<lot>.json`, selon le format de [docs/review.md](https://github.com/AlexMasmej/code-du-travail/blob/main/docs/review.md). Les modifications de l’outillage ou du corpus passent par une discussion de maintenance distincte. Garde les données des tiers et les clés d’accès hors du dépôt public.
 
 Ouvre ta PR vers `alexmasmej/code-du-travail:main` avec le compte qui a ouvert la demande. Résume la modification, les comparaisons de cas et ce qui reste incertain. Ajoute **sur une ligne entière** la mention suivante, en remplaçant 123 par ton numéro d’issue.
 
