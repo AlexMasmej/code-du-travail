@@ -556,6 +556,7 @@ function renderRecentWork() {
 
 const githubPulls = "https://api.github.com/repos/AlexMasmej/code-du-travail/pulls";
 const verifiedFiles = new Map();
+const receivedProposals = new Set();
 
 async function openContributions(assignments) {
   const candidates = new Map();
@@ -588,7 +589,7 @@ async function openContributions(assignments) {
       valid = verifiedFiles.get(key);
     }
     if (valid) {
-      updates[issue] = { ...lot, status: pr.draft ? "draft" : "review", pr: pr.number };
+      updates[issue] = { ...lot, status: pr.draft ? "draft" : "review", pr: pr.number, file_matches: true };
       pulls.set(pr.number, pr);
     }
   }
@@ -605,6 +606,14 @@ async function openContributions(assignments) {
   return updates;
 }
 
+function renderReceivedProposals(assignments) {
+  for (const lot of Object.values(assignments)) {
+    if (["simplify", "red-team", "cross-check"].includes(lot.mission) && Number.isInteger(lot.pr)
+        && lot.pr > 0 && lot.file_matches !== false) receivedProposals.add(lot.pr);
+  }
+  byId("received-count").textContent = count.format(receivedProposals.size);
+}
+
 function renderActivity(assignments) {
   recentAssignments = assignments;
   renderRecentWork();
@@ -615,7 +624,6 @@ function renderActivity(assignments) {
   const recent = Object.entries(assignments).filter(([issue]) => /^[1-9]\d*$/.test(issue)).sort(([, a], [, b]) => String(b.assigned_at).localeCompare(String(a.assigned_at))).slice(0, 5);
   const active = Object.values(assignments).filter(a => ["review", "draft"].includes(a.status) || (a.status === "active" && Date.parse(a.expires_at) > Date.now()));
   const reviews = active.filter(a => a.status === "review");
-  byId("review-count").textContent = count.format(reviews.length);
   byId("preparing-count").textContent = count.format(active.length - reviews.length);
   byId("review-links").replaceChildren(...reviews.filter(a => Number.isInteger(a.pr)).sort((a, b) => b.pr - a.pr).map(a => {
     const item = element("li");
@@ -693,6 +701,7 @@ async function loadActivity() {
       note = "GitHub est momentanément indisponible. Les états affichés proviennent du dernier registre.";
     }
     byId("registry-note").textContent = note;
+    renderReceivedProposals(records);
     renderActivity(records);
     renderFixes(ledger.assignments);
   } catch (error) {
@@ -721,4 +730,3 @@ function refreshDashboard() {
 refreshDashboard();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshDashboard(); });
 setInterval(() => { if (!document.hidden) refreshDashboard(); }, 120000);
-
