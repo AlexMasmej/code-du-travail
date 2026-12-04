@@ -36,12 +36,26 @@ jobs:
                 comments(first:100) {
                   totalCount pageInfo {hasNextPage endCursor}
                   nodes {
-                    id databaseId fullDatabaseId createdAt updatedAt lastEditedAt includesCreatedEdit
+                    id fullDatabaseId createdAt updatedAt lastEditedAt includesCreatedEdit
                     author {login __typename} editor {login __typename}
                     userContentEdits(first:1) {totalCount}
                   }
                 }
-                timelineItems(first:100,itemTypes:[COMMENT_DELETED_EVENT]) {
+                combined: timelineItems(first:100,itemTypes:[ISSUE_COMMENT,COMMENT_DELETED_EVENT]) {
+                  totalCount filteredCount pageCount updatedAt pageInfo {hasNextPage endCursor}
+                  nodes {
+                    __typename
+                    ... on IssueComment {
+                      id fullDatabaseId createdAt updatedAt lastEditedAt includesCreatedEdit
+                      author {login __typename} editor {login __typename}
+                      userContentEdits(first:1) {totalCount}
+                    }
+                    ... on CommentDeletedEvent {
+                      id createdAt actor {login} deletedCommentAuthor {login}
+                    }
+                  }
+                }
+                deletedOnly: timelineItems(first:100,itemTypes:[COMMENT_DELETED_EVENT]) {
                   totalCount filteredCount pageCount updatedAt pageInfo {hasNextPage endCursor}
                   nodes {
                     __typename
