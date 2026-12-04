@@ -6,11 +6,23 @@
 .chantier a:hover {color:var(--accent)}
 .chantier a:focus-visible {outline-color:var(--accent)}
 .chantier-head a,.registry-note,.page-caption,.fix-feed time {color:var(--subtle);font-size:.9rem}
+/* Article milestones are independent of the manuscript's page target. */
+.milestone {margin-block:1.35rem 1.65rem}
+.milestone-heading {display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-weight:600}
+#milestone-percent {color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+#milestone-bar {
+  display:block;width:100%;height:.65rem;margin:.55rem 0 .45rem;
+  appearance:none;border:0;border-radius:1rem;overflow:hidden;background:#65778b;color:var(--accent);
+}
+#milestone-bar::-webkit-progress-bar {background:#65778b}
+#milestone-bar::-webkit-progress-value {background:var(--accent);border-radius:1rem}
+#milestone-bar::-moz-progress-bar {background:var(--accent);border-radius:1rem}
+#milestone-caption {font-size:.94rem;color:var(--subtle)}
 .chantier-grid {display:grid;grid-template-columns:3fr 2fr;gap:clamp(1.5rem,5vw,5rem);margin-top:1.4rem}
 .activity-counts {display:flex;gap:clamp(1rem,4vw,3.5rem);margin:0}
 .activity-counts div {display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .activity-counts dd,.page-journey {font:400 clamp(2.6rem,4.8vw,4.4rem)/1.1 var(--serif);letter-spacing:-.045em;margin:0}
-.activity-counts dt {font-weight:550}
+.activity-counts dt {color:#f2f4f8;font:550 1rem/1.45 var(--sans);margin-top:.2rem}
 .page-goal {border-left:1px solid var(--divider);padding-left:clamp(1.25rem,3.5vw,3rem)}
 .page-journey {display:flex;align-items:center;gap:.25em;color:var(--accent);margin:.25rem 0}
 .page-arrow {font-size:.55em}
