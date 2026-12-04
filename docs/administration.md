@@ -5,11 +5,26 @@
 | Objet de la PR | Vérification | Décision |
 | --- | --- | --- |
 | Fiche de simplification, d’audit ou de vérification inter-lots | Le contrôleur lit la fiche comme une donnée, vérifie son attribution et utilise le corpus et les règles de la base. Le réviseur reproduit les cas et construit son propre contre-exemple. | Le compte habilité publie le verdict juridique motivé pour les SHA complets de la tête et de la base. La fusion d’une fiche acceptée exige une branche à jour et le contrôle `orchestrateur/revue` au vert sur ces versions. |
+| Plafond de pagination du manuscrit | La branche doit appartenir au dépôt et la PR à son propriétaire. Le contrôleur de la base vérifie les sept fichiers et le contenu intégral de chaque modification. Le dernier job technique de confiance doit avoir réussi pour la tête et la base actuelles. | Le contrôle peut passer au vert dès la réussite de ces vérifications. Un retrait explicite du propriétaire sur cette paire bloque la validation. |
 | Maintenance administrative du propriétaire | La PR provient d’une branche du dépôt principal. Le code de la base contrôle l’auteur, l’origine et la liste complète des modifications. Seuls les ajouts et modifications de fichiers ordinaires expressément admis par `ADMIN_PATHS` sont admissibles. Les tests techniques portent sur la paire de commits examinée. | Le propriétaire approuve explicitement après lecture du diff et des tests. La fusion administrative relève du mainteneur. |
 
 Un fork, une fiche juridique mêlée à de l’outillage, un chemin inconnu ou un diff incomplet ne bénéficie pas de la voie administrative. Scinder une proposition mixte permet d’examiner la fiche selon son attribution et l’outillage selon ses propres effets. Les changements d’interface, de guide public ou de déploiement se proposent dans [le dépôt du site](https://github.com/AlexMasmej/code-du-travail-site). La file juridique ne sollicite pas de verdict sur une maintenance reconnue.
 
 Pour les critères de fond et la liste technique faisant foi, consulter le [protocole de revue](review.md) et le [contrôleur du dépôt](../scripts/orchestrator_gate.py).
+
+## Intituler une PR d’outillage du propriétaire
+
+Quand Alex Masmej ouvre une PR d’outillage depuis une branche du dépôt principal vers `main`, il utilise la forme `[ADMIN] Sujet`. Le titre commence par les sept caractères `[ADMIN]`, puis une seule espace ordinaire et un sujet non vide, comme dans `[ADMIN] Vérifier le calcul de pagination`.
+
+Le préfixe indique le classement demandé. Le contrôleur issu de `main` vérifie l’identité GitHub de l’auteur, l’origine des branches et la totalité des fichiers modifiés avant d’orienter la PR vers les tests techniques. Le dernier job de confiance doit réussir pour le SHA de tête et le SHA de `main` effectivement examinés. Une nouvelle tête ou une avancée de `main` exige de vérifier le nouveau couple.
+
+Une fiche de simplification, d’audit ou de vérification inter-lots requiert toujours un verdict juridique motivé, quel que soit le titre et même si la fiche est signée par Alex. Le corpus et les PR mixtes suivent les mêmes règles de périmètre. Pour les modifications sensibles, le classement personnel et l’approbation après les tests restent exigés dans les cas prévus ci-dessous.
+
+## Ajuster le plafond de pagination
+
+La liste est limitée à sept fichiers ordinaires déjà présents sur la base : `AGENT.md`, `AGENTS.md`, `README.md`, `docs/evaluation.md`, `docs/review.md`, `scripts/measure.py` et `tests/test_measure.py`. Le contrôleur reconstruit chaque contenu attendu depuis la base. Il accepte l’introduction du plafond de 1 000 pages illustrée par la PR nº 74, puis les changements cohérents de sa valeur dans les mêmes emplacements. Tout écart supplémentaire, y compris dans un fichier autorisé, exclut la PR de cette voie.
+
+Une modification du contrôleur, de cette liste, des workflows, des permissions, des identifiants ou des protections requiert une décision explicite du propriétaire selon la procédure applicable. L’adoption du présent contrôleur relève elle-même de cette procédure. Les conditions de revue des fiches et des forks continuent de s’appliquer.
 
 ## Demander personnellement le classement d’une modification de l’API
 
@@ -24,6 +39,8 @@ La commande sélectionne uniquement la revue technique. Une branche en retard do
 La « File des revues » examine les PR depuis la branche par défaut. Pour une maintenance admissible à jour, elle appelle automatiquement le workflow `admin-checks.yml` sur cette branche avec le numéro de PR et les deux SHA, après avoir vérifié qu’aucune exécution de cette paire ne figure dans l’historique complet. Le job `perimetre` relit les identités, le diff et les révisions avant les tests. En cas d’échec, consulter la tentative avant une relance manuelle. Une fiche juridique de fork suit le protocole de revue de fond.
 
 À la fin des tests, un job distinct sur la branche de confiance redéclenche le contrôle de revue pour la paire testée. Le contrôle relit la dernière tentative technique de confiance, son job et toute approbation du propriétaire. Si l’exécution signalée est encore en cours de publication, il réessaie pendant une minute au plus, puis laisse le statut en attente. La file reprend les statuts en retard au passage suivant.
+
+Pour la maintenance soumise à approbation personnelle, suivre les étapes ci-dessous.
 
 1. Relever la tête courante de la PR et la pointe de `main`. Actualiser la branche si elle est en retard.
 2. Consulter le workflow « Contrôles techniques du mainteneur » correspondant au numéro de PR et aux deux SHA. Vérifier que le job `tests-techniques` a réussi sur la dernière tentative applicable. Le workflow de la base teste la base avec sa suite complète, la tête avec sa suite complète, puis la tête avec les tests de routage, de revue et de fusion conservés sur la base.
