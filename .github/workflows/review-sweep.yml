@@ -1,29 +1,28 @@
 name: File des revues
 on:
-  workflow_run:
-    workflows: ["Signal de contribution"]
-    types: [requested, completed]
-  issue_comment:
-    types: [created]
+  # The contribution signal and reviewer comments already invoke the targeted gate.
   schedule:
     - cron: '2-59/5 * * * *'
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      pr:
+        description: Numéro de PR pour vérifier uniquement la fusion
+        type: string
+      head:
+        description: Tête exacte attendue
+        type: string
+      base:
+        description: Pointe exacte attendue de la branche par défaut
+        type: string
 permissions: {}
 concurrency:
   group: file-des-revues
   cancel-in-progress: false
 jobs:
   inspect:
-    if: >-
-      github.ref_name == github.event.repository.default_branch &&
-      (github.event_name != 'issue_comment' ||
-       (github.event.issue.pull_request && github.event.comment.user.type == 'User' &&
-        github.event.comment.user.id == github.event.repository.owner.id &&
-        github.event.comment.performed_via_github_app == null &&
-        startsWith(github.event.comment.body, '/maintenance examiner '))) &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request')
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -37,9 +36,23 @@ jobs:
         with:
           ref: refs/heads/${{ github.event.repository.default_branch }}
           persist-credentials: false
+      - name: Restaurer le curseur de réconciliation
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/file-des-revues/state.json
+          key: revue-curseur-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: revue-curseur-v1-
       - name: Recenser les décisions et relancer les revues en attente
+        id: inspect
         env:
           GH_TOKEN: ${{ github.token }}
+          SWEEP_CHECKPOINT: ${{ runner.temp }}/file-des-revues/state.json
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
         run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('review_sweep',run_name='__main__')"
+      - name: Conserver le curseur et la date de reprise
+        if: ${{ !cancelled() && steps.inspect.outputs.checkpoint == 'changed' }}
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/file-des-revues/state.json
+          key: revue-curseur-v1-${{ github.run_id }}-${{ github.run_attempt }}
