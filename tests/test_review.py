@@ -20,7 +20,8 @@ from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPRO
                                direct_review_event, evaluate, explicit_tooling_route, main, owner_admin_change, owner_website_change,
                                resolve_pr, revision, signal_pr, verdict)
 from validate_contribution import Invalid, load_json, red_team, simplify
-from orchestrator_gate import ADMIN_CLASSIFICATION, ADMIN_ROUTINE, routine_owner_pagination, routine_page_edit
+from orchestrator_gate import (ADMIN_CLASSIFICATION, ADMIN_ROUTINE, OWNER_APPROVED, original_admin_title,
+                               project_admin_route, routine_owner_pagination, routine_page_edit)
 
 
 class ReviewTests(unittest.TestCase):
@@ -150,6 +151,7 @@ class ReviewTests(unittest.TestCase):
                       {"total_count": 1, "workflow_runs": [run]},
                   "actions/runs/52/attempts/1/jobs?per_page=100": {"total_count": 1, "jobs": jobs},
                   f"issues/{number}/comments?per_page=100&page=1": history,
+                  f"issues/{number}/events?per_page=100&page=1": [],
                   f"commits/{head}/statuses?per_page=100": []}
         api = Mock()
         api.request.side_effect = routes.__getitem__
@@ -258,14 +260,17 @@ class ReviewTests(unittest.TestCase):
         pr["title"] = subject
         self.assertEqual(admin_status(api, repo, "main", 74, head, base), ("pending", ADMIN_WAITING_APPROVAL))
 
-    def test_gate_and_ci_route_verified_project_changes_independently_of_approval(self):
+    def test_owner_status_uses_trusted_diff_without_candidate_ci_or_approval(self):
         # Real paths in #135, including the merge workflow and review documentation.
         known = (".github/workflows/merge-approved.yml", ".github/workflows/review-sweep.yml",
                  ".github/workflows/review.yml", "docs/review.md", "scripts/orchestrator_gate.py",
                  "scripts/review_sweep.py", "scripts/merge_approved.py", "tests/test_merge_approved.py",
                  "tests/test_review_sweep.py", "tests/test_review.py")
         cases = (
-            ("known", known, ADMIN_WAITING_APPROVAL),
+            ("known", known, OWNER_APPROVED),
+            ("mission-api", ("api/mission.mjs",), OWNER_APPROVED),
+            ("edited-title", known, ADMIN_CLASSIFICATION),
+            ("stale-base", known, ADMIN_WAITING_REBASE),
             ("new-tool", ("tools/new-build-check.py", "docs/administration.md"), ADMIN_CLASSIFICATION),
             ("false-owner", ("scripts/orchestrator_gate.py",), "legal"),
             ("fork", ("docs/review.md",), "legal"),
@@ -277,6 +282,12 @@ class ReviewTests(unittest.TestCase):
             with self.subTest(label=label), TemporaryDirectory() as directory:
                 api, repo, head, base, pr, comparison, routes = self.pagination_case(paths=paths, number=135)[:7]
                 pr["title"] = "[ADMIN] Contrôler la fusion des réécritures"
+                if label == "edited-title":
+                    routes["issues/135/events?per_page=100&page=1"] = [{"event": "renamed"}]
+                if label == "stale-base":
+                    older = "c" * 40
+                    comparison["merge_base_commit"]["sha"] = older
+                    routes[f"git/trees/{older}?recursive=1"] = routes[f"git/trees/{base}?recursive=1"]
                 if label == "fork":
                     # A matching name and title must not substitute for the immutable repository ID.
                     pr["head"]["repo"] = dict(pr["base"]["repo"], id=777)
@@ -292,20 +303,65 @@ class ReviewTests(unittest.TestCase):
                     routes[f"git/trees/{base}?recursive=1"]["tree"].pop(0)
                 event = {"repository": pr["base"]["repo"], "inputs": {"pr": "135", "head": head, "base": base}}
                 candidate = eligible_head(api, event, "workflow_dispatch", "refs/heads/main", base)
-                self.assertEqual(candidate, head if label == "known" else None)
+                self.assertIsNone(candidate)
                 event_file = Path(directory) / "event.json"
                 event_file.write_text(json.dumps(event))
                 with patch.dict("os.environ", GITHUB_EVENT_PATH=str(event_file), GITHUB_REPOSITORY=repo,
-                                GH_TOKEN="test", PR_NUMBER="135"), patch("sys.argv", ["orchestrator_gate"]), \
+                                GH_TOKEN="test", PR_NUMBER="135", GITHUB_OUTPUT=str(Path(directory) / "out")), patch("sys.argv", ["orchestrator_gate"]), \
                      patch("orchestrator_gate.GitHub", return_value=api), \
                      patch("orchestrator_gate.subprocess.check_output", return_value=base), \
                      patch("orchestrator_gate.evaluate", return_value=("pending", "legal")) as legal:
                     main()
                     self.assertEqual(legal.call_count, int(expected == "legal"))
-                    api.status.assert_called_with(head, base, "pending", expected)
+                    api.status.assert_called_with(head, base, "success" if expected == OWNER_APPROVED else "pending", expected)
+                    if expected == OWNER_APPROVED:
+                        self.assertEqual((Path(directory) / "out").read_text(), f"pr=135\nhead={head}\nbase={base}\n")
+                        self.assertFalse(any("admin-checks" in call.args[0] or "/comments" in call.args[0] for call in api.request.call_args_list))
                 if label == "known":
                     routes["git/ref/heads/main"]["object"]["sha"] = "f"*40
                     self.assertIsNone(eligible_head(api, event, "workflow_dispatch", "refs/heads/main", base))
+
+    def test_owner_title_must_be_original_across_every_page_and_final_read(self):
+        api, repo, head, base, pr, _, routes = self.pagination_case(paths=("scripts/measure.py",))[:7]
+        scope = (api, repo, pr["number"], pr["user"]["login"], repo, head, base, 1)
+        first = f"issues/{pr['number']}/events?per_page=100&page=1"
+        second = f"issues/{pr['number']}/events?per_page=100&page=2"
+        routes[first] = [{"event": "labeled"}] * 100
+        routes[second] = [{"event": "renamed", "rename": {"from": "[ADMIN] Autre", "to": pr["title"]}}]
+        self.assertEqual(project_admin_route(*scope, title=pr["title"], pr=pr), "classification")
+        routes[second] = []
+        self.assertEqual(project_admin_route(*scope, title=pr["title"], pr=pr), "owner")
+        self.assertIsNone(project_admin_route(*scope, title="[ADMIN] Autre", pr=pr))
+        for incomplete in (None, {}, [{"event": None}]):
+            routes[second] = incomplete
+            self.assertFalse(original_admin_title(api, 74))
+
+    def test_owner_gate_rechecks_title_history_and_deduplicates_the_exact_status(self):
+        api, repo, head, base, pr, _, routes = self.pagination_case(paths=("scripts/measure.py",))[:7]
+        run_url = f"https://github.com/{repo}/actions/runs/77#base-{base}"
+        routes["actions/runs/77"] = {"path": ".github/workflows/review.yml", "head_sha": base, "head_branch": "main",
+                                     "repository": {"full_name": repo}, "display_title": f"revue #74 {head} {base}",
+                                     "status": "completed", "conclusion": "success"}
+        routes[f"commits/{head}/statuses?per_page=100"] = [
+            {"context": "orchestrateur/revue", "state": "success", "description": OWNER_APPROVED,
+             "creator": {"login": "github-actions[bot]", "type": "Bot"}, "target_url": run_url}]
+        event = {"repository": pr["base"]["repo"], "inputs": {"pr": "74", "head": head, "base": base}}
+        with TemporaryDirectory() as directory:
+            path, output = Path(directory) / "event", Path(directory) / "out"
+            path.write_text(json.dumps(event))
+            with patch.dict("os.environ", GITHUB_EVENT_PATH=str(path), GITHUB_REPOSITORY=repo, GH_TOKEN="test",
+                            PR_NUMBER="74", GITHUB_OUTPUT=str(output)), patch("sys.argv", ["gate"]), \
+                 patch("orchestrator_gate.GitHub", return_value=api), \
+                 patch("orchestrator_gate.subprocess.check_output", return_value=base):
+                main()
+                api.status.assert_not_called()
+                self.assertFalse(output.exists())
+                history = iter(([], [{"event": "renamed"}]))
+                api.request.side_effect = lambda endpoint: (next(history) if endpoint.startswith("issues/74/events?")
+                                                            else routes[endpoint])
+                main()
+                api.status.assert_called_once_with(head, base, "pending", ADMIN_CLASSIFICATION)
+                self.assertFalse(output.exists())
 
     def test_owner_legal_pr_with_admin_title_still_requires_a_semantic_verdict(self):
         api, repo, head, base, pr, comparison, routes = self.pagination_case()[:7]

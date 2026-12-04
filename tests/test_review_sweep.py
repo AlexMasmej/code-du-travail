@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from review_sweep import BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep
 from orchestrator_gate import (GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
-                               ADMIN_WAITING_TESTS, WEBSITE_STATUS)
+                               ADMIN_WAITING_TESTS, OWNER_APPROVED, WEBSITE_STATUS)
 
 
 HEAD, BASE = "1" * 40, "2" * 40
@@ -264,7 +264,7 @@ class ReviewSweepTests(unittest.TestCase):
         workflow = ".github/workflows/merge-approved.yml"
         legal = "contributions/simplify/lot-000018050487.json"
         for kind, paths, fork_id, live_title in (
-                ("technical", [workflow, "docs/review.md", "scripts/merge_approved.py"], repo["id"], title),
+                ("owner", [workflow, "docs/review.md", "scripts/merge_approved.py"], repo["id"], title),
                 ("classification", ["tools/prototype.py", "docs/review.md"], repo["id"], title),
                 ("legal", [legal], repo["id"], title),
                 ("mixed", [workflow, legal], repo["id"], title),
@@ -280,7 +280,7 @@ class ReviewSweepTests(unittest.TestCase):
                     pr["title"] = "Outillage sans préfixe"
                 live = {"state": "open", "draft": False, "title": live_title, "number": 135, "changed_files": len(paths),
                         "user": actor, "base": {"sha": BASE, "ref": "main", "repo": repo},
-                        "head": {"sha": HEAD, "repo": dict(repo, id=fork_id)}}
+                        "head": {"ref": "maintenance/test", "sha": HEAD, "repo": dict(repo, id=fork_id)}}
                 files = [{"filename": path, "sha": format(i + 1, "040x"), "status": "modified"}
                          for i, path in enumerate(paths)]
                 if kind in ("classification", "tagged"):
@@ -288,6 +288,7 @@ class ReviewSweepTests(unittest.TestCase):
                 routes = {"pulls/135": live, "git/ref/heads/main": {"object": {"sha": BASE}},
                           f"compare/{BASE}...{HEAD}?per_page=1": {"merge_base_commit": {"sha": BASE}, "files": files},
                           "issues/135/comments?per_page=100&page=1": [],
+                          "issues/135/events?per_page=100&page=1": [],
                           "actions/workflows/admin-checks.yml": {"id": 1, "path": ".github/workflows/admin-checks.yml",
                                                                 "state": "active"},
                           f"actions/workflows/1/runs?head_sha={BASE}&per_page=100&page=1":
@@ -304,16 +305,92 @@ class ReviewSweepTests(unittest.TestCase):
                 technical.reset_mock()
                 summary = []
                 self.assertEqual(sweep(api, repository, "main", actor["login"], [pr], summary, state={}), [])
-                self.assertEqual(technical.called, kind == "technical")
+                technical.assert_not_called()
                 self.assertEqual("issues/135/comments" in writes, kind in ("legal", "mixed", "fork", "fork-site"))
-                self.assertEqual("actions/workflows/admin-checks.yml/dispatches" in writes, kind == "technical")
+                self.assertNotIn("actions/workflows/admin-checks.yml/dispatches", writes)
                 if kind == "classification":
                     self.assertIn(ADMIN_CLASSIFICATION, summary[1])
-                if kind in ("technical", "classification"):
+                if kind in ("owner", "classification"):
                     self.assertIn("actions/workflows/review.yml/dispatches", writes)
                     self.assertNotIn("actions/workflows/merge-approved.yml/dispatches", writes)
                 if kind in ("retitled", "tagged"):
                     self.assertEqual(writes, [])
+
+    @patch("review_sweep.project_admin_route", return_value="owner")
+    @patch("review_sweep.bound_gate_run", return_value={"display_title": "revue #135"})
+    @patch("merge_approved.trusted_run", return_value=True)
+    def test_target_and_fallback_share_one_owner_merge_for_the_pair(self, trusted, bound, classify):
+        repo, title = "AlexMasmej/code-du-travail", "[ADMIN] Contrôler la fusion"
+        row = dict(item(135, state="SUCCESS"), title=title, changedFiles=2)
+        status = row["commits"]["nodes"][0]["commit"]["status"]["context"]
+        status["description"] = OWNER_APPROVED
+        current = {"number": 135, "state": "open", "draft": False, "title": title, "changed_files": 2,
+                   "base": {"ref": "main"}, "head": {"sha": HEAD, "repo": {"full_name": repo}},
+                   "user": {"login": "AlexMasmej"}}
+        state, writes = {}, []
+        def request(endpoint, payload=None):
+            if payload is not None:
+                writes.append((endpoint, payload["inputs"]))
+            elif endpoint == "pulls/135":
+                return current
+            elif endpoint == "git/ref/heads/main":
+                return {"object": {"sha": BASE}}
+            else:
+                self.fail(endpoint)
+        api = Mock()
+        api.request.side_effect = request
+        def inspect(targeted):
+            return sweep(api, repo, "main", "AlexMasmej", [row], [], state=state, base=BASE, merge_only=targeted)
+        # Even if another gate run publishes the same exact decision, the cursor and
+        # the targeted notification must not each send a serialized merge.
+        for run, targeted in ((41, True), (41, False), (42, True)):
+            status["targetUrl"] = f"https://github.com/{repo}/actions/runs/{run}#base-{BASE}"
+            self.assertEqual(inspect(targeted), [])
+        self.assertEqual(writes, [("actions/workflows/merge-approved.yml/dispatches",
+                                   {"pr": "135", "head": HEAD, "base": BASE})])
+        trusted.assert_called_once()
+        self.assertEqual(bound.call_args.args[:6], (api, repo, 135, HEAD, BASE, "main"))
+
+        writes.clear()
+        bound.return_value = None  # Green belongs to another PR on this shared head.
+        self.assertEqual(inspect(True), [])
+        self.assertEqual(inspect(False), [])
+        self.assertEqual(writes, [("actions/workflows/review.yml/dispatches",
+                                   {"pr": "135", "head": HEAD, "base": BASE})])
+        writes.clear()
+        bound.return_value = {"display_title": "revue #135"}
+        state.clear()
+        current["title"] = "[ADMIN] Un autre titre"
+        self.assertEqual(inspect(True), [])
+        self.assertEqual(writes, [])
+        current["title"] = title
+        classify.side_effect = ["owner", "classification"]  # Edited and restored before enqueue.
+        self.assertEqual(inspect(True), [])
+        self.assertEqual(writes, [])
+
+    @patch("review_sweep.project_admin_route", return_value="stale-owner")
+    def test_behind_owner_pair_requires_new_gate_without_maintenance_ci(self, classify):
+        repo, title = "AlexMasmej/code-du-travail", "[ADMIN] Actualiser"
+        row = dict(item(135, state="SUCCESS"), title=title, changedFiles=1)
+        status = row["commits"]["nodes"][0]["commit"]["status"]["context"]
+        status["description"] = OWNER_APPROVED
+        api, writes = Mock(), []
+        def request(endpoint, payload=None):
+            if payload is not None:
+                writes.append(endpoint)
+            elif endpoint == "pulls/135":
+                return {"state": "open", "draft": False, "base": {"ref": "main"},
+                        "head": {"sha": HEAD}, "title": title}
+            elif endpoint == "git/ref/heads/main":
+                return {"object": {"sha": BASE}}
+            else:
+                self.fail(endpoint)
+        api.request.side_effect = request
+        state = {}
+        for targeted in (True, False, False):
+            self.assertEqual(sweep(api, repo, "main", "AlexMasmej", [row], [], state=state, base=BASE,
+                                   merge_only=targeted), [])
+        self.assertEqual(writes, ["actions/workflows/review.yml/dispatches"])
 
     def test_changed_first_then_bounded_cursor_wraps_without_revisiting_unchanged_priority(self):
         def page(numbers, more):
@@ -342,9 +419,11 @@ class ReviewSweepTests(unittest.TestCase):
                                                         "edges": [{"cursor": "135", "node": pr}]}}}}
         empty = {"data": {"repository": {"pullRequests": {"pageInfo": {"hasNextPage": False}, "edges": []}}}}
         api, state = Mock(), {}
-        api.graphql.side_effect = [page, empty] * 2
+        api.graphql.side_effect = [page, empty] * 3
         self.assertEqual(list(candidates(api, "o/r", "main", state, BASE)), [pr])
         pr["title"] = "[ADMIN] Améliorer la fusion"
+        self.assertEqual(list(candidates(api, "o/r", "main", state, BASE)), [pr])
+        pr["title"] = "[ADMIN] Améliorer le journal"
         self.assertEqual(list(candidates(api, "o/r", "main", state, BASE)), [pr])
 
     def test_dispatch_dedupe_tracks_decision_base_and_expiry(self):

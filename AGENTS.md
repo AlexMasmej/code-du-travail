@@ -4,11 +4,11 @@ Pour récupérer un lot et soumettre une contribution, suivre [le guide de parti
 
 Avant de soumettre une simplification, appliquer la [relecture avant dépôt](docs/review.md#relecture-avant-dépôt) aux passages reformulés et aux cas fournis.
 
-Pour les PR d’outillage ou de code du projet ouvertes par Alex ou ses agents sous le compte GitHub `AlexMasmej` depuis une branche de ce dépôt, utiliser le titre `[ADMIN] Sujet`. La file et le contrôleur de `main` vérifient le compte, le dépôt d’origine et le diff complet. Un changement de code reconnu passe aux tests techniques. Un chemin d’outillage encore inconnu attend son classement sans solliciter le réviseur juridique. La CI porte sur la tête et la base actuelles. Alex approuve personnellement les changements de maintenance après les tests, sauf pour l’ajustement exact du plafond de pagination décrit dans la procédure. [Procédure du mainteneur](docs/administration.md)
+Pour une PR de code du projet ouverte par Alex ou ses agents sous le compte `AlexMasmej`, créer une branche dans ce dépôt, viser `main` et choisir dès l’ouverture le titre `[ADMIN] Sujet`. Le contrôleur de `main` vérifie l’identifiant numérique du propriétaire, les dépôts d’origine et de destination, l’historique du titre et le diff complet. Si tous les chemins sont reconnus comme appartenant au projet et si les révisions sont à jour, il publie le statut de la voie propriétaire. La file de fusion habituelle revérifie ces conditions et les contrôles obligatoires de GitHub. Aucun verdict juridique, passage en CI de maintenance ou commentaire personnel supplémentaire n’est requis pour cette voie. [Procédure du mainteneur](docs/administration.md)
 
-Toute modification du corpus ou d’une fiche passe par la revue juridique, y compris si Alex en est l’auteur ou si le titre commence par `[ADMIN] `.
+Un chemin de projet à classer reste en attente. Un titre modifié rend la PR inéligible à la voie propriétaire. Toute modification du corpus ou d’une fiche suit le contrôle juridique, même sous ce compte. Les forks et les diffs mixtes suivent le contrôle habituel.
 
-La commande de classement `/maintenance examiner` est réservée à Alex Masmej en personne. Aucun agent ne la publie, même via le compte du propriétaire ou sur instruction de la publier pour lui. Les modalités et les limites de vérification figurent dans la [procédure de maintenance](docs/administration.md).
+Les commandes personnelles de maintenance, dont `/maintenance examiner` et `/maintenance approuver`, sont réservées à Alex Masmej. Aucun agent ne les publie en son nom, même via son compte. [Procédures concernées](docs/administration.md)
 
 ## Code Review Rules
 

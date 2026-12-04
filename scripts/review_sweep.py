@@ -10,7 +10,7 @@ from urllib.error import HTTPError, URLError
 
 from orchestrator_gate import (
     ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, GitHubRateLimit, SHA, WEBSITE_STATUS,
-    ADMIN_WORKFLOW, admin_runs, admin_status, admin_title, all_comments, base_tip, live_pr,
+    ADMIN_WORKFLOW, OWNER_APPROVED, admin_runs, admin_status, admin_title, all_comments, base_tip, bound_gate_run, live_pr,
     owner_website_change, pr_number, project_admin_route, verdict, verified_owner_pr,
 )
 
@@ -101,7 +101,7 @@ def candidates(api, repository, branch, state, base):
             pr = edge["node"]
             number = str(pr_number(pr["number"]))
             if priority:
-                revision = [pr["updatedAt"], pr["headRefOid"], base, admin_title(pr)]
+                revision = [pr["updatedAt"], pr["headRefOid"], base, pr.get("title")]
                 if state.get("recent", {}).get(number) != revision:
                     yield pr
                     seen.add(number)
@@ -127,12 +127,12 @@ def dispatch(api, workflow, branch, inputs, *, legacy_repository=None):
     api.request(f"actions/workflows/{workflow}/dispatches", {"ref": branch, "inputs": inputs})
 
 
-def dispatch_once(api, state, repository, workflow, branch, number, head, base, cause, now, *, conclusion="success", wait_gate=False):
+def dispatch_once(api, state, repository, workflow, branch, number, head, base, cause, now, *, conclusion="success", wait_gate=False, owner_title=None):
     # An unconsumed dispatch can be replaced after the lease (e.g. an Actions cancellation).
     # A new head, base or verdict bypasses the old lease. A checkpoint never authorizes a gate or merge.
     key = f"{workflow}:{number}"
     dispatches = state.setdefault("dispatches", {})
-    pair = [head, base, cause]
+    pair = [head, base, OWNER_APPROVED if owner_title is not None else cause]
     prior = dispatches.get(key)
     if prior and prior["pair"] == pair and prior["expires"] > now:
         return False
@@ -148,7 +148,8 @@ def dispatch_once(api, state, repository, workflow, branch, number, head, base, 
                 return False
             current = api.request(f"pulls/{number}")
             if (current["state"] != "open" or current["draft"] or current["head"]["sha"] != head or
-                    current["base"]["ref"] != branch or base_tip(api, branch) != base):
+                    current["base"]["ref"] != branch or base_tip(api, branch) != base
+                    or (owner_title is not None and current.get("title") != owner_title)):
                 return False
     dispatch(api, workflow, branch, {"pr": str(number), "head": head, "base": base})
     dispatches[key] = {"pair": pair, "expires": now + DISPATCH_TTL}
@@ -200,6 +201,8 @@ def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_resu
         if state in ("PENDING", "ERROR"):
             return now - updated >= timedelta(minutes=10)
         return state != "SUCCESS" or status["description"] != WEBSITE_STATUS
+    if status["description"] == OWNER_APPROVED:
+        return True  # A commit status may have been published for another PR on the same head.
     if decided_at and decided_at > updated:
         return True
     if state == "SUCCESS":
@@ -265,11 +268,15 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             if website and admin_title(pr):
                 website = verified_owner_pr(live_pr(api, number, branch), repository, head, base, pr["changedFiles"])
             route = None if website else project_admin_route(api, repository, number, *change[2:], title=pr.get("title"))
-            if merge_only and (website or route):
-                summary.append(f"- #{number} · maintenance hors file de fusion juridique")
+            if merge_only and (website or (route and route != "owner")):
+                summary.append(f"- #{number} · aucune fusion automatique pour ce classement")
                 continue
             admin_result = None
-            if website:
+            if route in ("owner", "stale-owner"):
+                admin_result = ("success", OWNER_APPROVED) if route == "owner" else ("pending", ADMIN_WAITING_REBASE)
+                decision, decided_at, due = None, None, False
+                note = admin_result[1]
+            elif website:
                 decision, decided_at, due = None, None, False
                 note = "maintenance du site"
             elif route == "classification":
@@ -289,11 +296,16 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 note = decision or "revue attendue"
             repair = stale_gate(pr, base, decision, decided_at, now, website=website, admin_result=admin_result)
             gate = (pr["commits"]["nodes"][0]["commit"].get("status") or {}).get("context") if pr["commits"]["nodes"] else None
-            merge = (scheduled and not merge_sent and not repair and decision == "accepter" and gate
+            # A status belongs to a commit. Resolve its trusted workflow before using
+            # it on this particular owner PR, including when several PRs share a head.
+            unbound_owner = (route == "owner" and not repair and
+                             not bound_gate_run(api, repository, number, head, base, branch, gate["targetUrl"]))
+            repair = repair or unbound_owner
+            merge = (scheduled and not merge_sent and not repair and (route == "owner" or decision == "accepter") and gate
                      and (gate["state"] == "SUCCESS" or
                           (gate["state"] == "FAILURE" and
                            gate["description"] == "Actualiser la branche de la PR depuis main.")))
-            if merge_only and not merge:
+            if merge_only and not merge and not unbound_owner:
                 summary.append(f"- #{number} · aucune fusion à vérifier pour ces versions")
                 continue
             if repair or merge or (due and reminders < MAX_REMINDERS):
@@ -304,14 +316,17 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 current = live_pr(api, number, branch)
                 if (current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch
                         or current["head"]["sha"] != head or current["base"]["sha"] != base
-                        or admin_title(current) != admin_title(pr)):
+                        or current.get("title") != pr.get("title")):
                     summary.append(f"- #{number} · version ou titre modifié pendant la lecture")
                     continue
-                if want_review and admin_title(current):
+                if admin_title(current) and (want_review or (merge and route == "owner")):
                     source_repo = (current["head"].get("repo") or {}).get("full_name", "")
-                    route = project_admin_route(api, repository, number, current["user"]["login"], source_repo,
-                                                head, base, current["changed_files"], title=current["title"], pr=current)
-                    if route:
+                    fresh_route = project_admin_route(api, repository, number, current["user"]["login"], source_repo,
+                                                      head, base, current["changed_files"], title=current["title"], pr=current)
+                    if merge and fresh_route != "owner":
+                        summary.append(f"- #{number} · la voie propriétaire n’est plus applicable")
+                        continue
+                    if want_review and fresh_route:
                         summary.append(f"- #{number} · maintenance vérifiée avant la demande de revue")
                         continue
                 if want_review:
@@ -340,7 +355,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                         note += " · contrôle technique relancé"
                 elif merge and dispatch_once(api, state, repository, "merge-approved.yml", branch, number, head, base,
                                              gate["targetUrl"], now.timestamp(), conclusion=gate["state"].lower(),
-                                             wait_gate=merge_only):
+                                             wait_gate=merge_only, owner_title=current["title"] if route == "owner" else None):
                     note += " · vérification de fusion demandée"
                     merge_sent = True
             summary.append(f"- #{number} · {note}")
