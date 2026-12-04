@@ -36,6 +36,16 @@ def trusted_tree(api, commit):
     from orchestrator_gate import admin_tree
     from validate_contribution import require
     require(SHA.fullmatch(commit or ""), "Révision de preuve invalide.")
+    raw = api.request(f"git/trees/{commit}?recursive=1")
+    require(isinstance(raw, dict) and raw.get("truncated") is False and isinstance(raw.get("tree"), list),
+            "Arbre de preuve incomplet.")
+    paths = []
+    for item in raw["tree"]:
+        require(isinstance(item, dict) and isinstance(item.get("path"), str)
+                and all(part not in ("", ".", "..") for part in item["path"].split("/"))
+                and SHA.fullmatch(item.get("sha", "")), "Entrée de l’arbre Git ambiguë.")
+        paths.append(item["path"])
+    require(len(paths) == len(set(paths)), "Chemin Git dupliqué dans la preuve.")
     tree = admin_tree(api, commit)
     require(tree is not None, "Arbre de preuve incomplet.")
     return tree
@@ -68,24 +78,48 @@ def require_ancestor(api, older, newer):
             and comparison.get("status") in ("ahead", "identical"), "Ascendance Git non démontrée.")
 
 
+def prose(value):
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        return "\n".join(prose(item) for item in value.values())
+    if isinstance(value, list):
+        return "\n".join(prose(item) for item in value)
+    return ""
+
+
 def references(value, number_ids):
-    text = json.dumps(value, ensure_ascii=False)
+    text = prose(value)
     refs = set(ARTICLE.findall(text))
     for match in NUMBER.finditer(text):
         key = match[1] + re.sub(r"\s+", "", match[2])
         refs.update(number_ids.get(key, ()))
+    ranges = re.finditer(r"\b([LRD])\s*\.?\s*([0-9]+(?:\s*-\s*[0-9]+)+)\s+(?:à|au)\s+"
+                         r"(?:([LRD])\s*\.?\s*)?([0-9]+(?:\s*-\s*[0-9]+)+)", text)
+    for match in ranges:
+        prefix, first, final_prefix, last = match.groups()
+        left = tuple(int(part) for part in re.split(r"\s*-\s*", first))
+        right = tuple(int(part) for part in re.split(r"\s*-\s*", last))
+        if final_prefix not in (None, prefix) or left > right:
+            refs.update(ref for values in number_ids.values() for ref in values)
+            continue
+        for number, values in number_ids.items():
+            if number.startswith(prefix) and re.fullmatch(r"[0-9]+(?:-[0-9]+)+", number[1:]):
+                if left <= tuple(int(part) for part in number[1:].split("-")) <= right:
+                    refs.update(values)
     return refs
 
 
 def implicit_references(value, contexts, source):
     """Resolve relative legal scopes from corpus hierarchy; ambiguity pins everything."""
-    text = json.dumps(value, ensure_ascii=False).casefold()
+    text = prose(value).casefold()
     scopes = re.findall(r"\b(présent(?:e)?|même|précédent(?:e)?|suivant(?:e)?)\s+"
                         r"(sous-section|section|chapitre|titre|livre|partie|code)\b", text)
     # Absolute structural references and named external Codes need legal judgment;
     # their independence cannot be inferred by a lexical article-number matcher.
     if re.search(r"\bcode\b|\b(?:livre|titre|chapitre|section|sous-section|partie)\s+(?:[ivxlcdm]+|[0-9]+)\b"
                  r"|ci-dessus|ci-après|\b(?:précité|susvisé)\w*|présentes dispositions|ce dernier"
+                 r"|\bet\s+suivants?\b|\barticles?\s+(?:[0-9]|[ivxlcdm]+\b|suivants?\b)"
                  r"|\b(?:cette|ces|cesdits|lesdits)\s+(?:section|chapitre|titre|livre|partie|article|disposition)"
                  r"|\b(?:chapitres|sections|titres|livres|parties)\s+(?:précédents?|suivants?|présents?)", text):
         return set(source)
@@ -204,7 +238,115 @@ def selected_verdict(comments, reviewer, cross_refs=()):
     return selected
 
 
-def proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer):
+# timelineItems (not deprecated timeline) exposes durable deletion events.
+# Reading the event objects directly avoids depending on webhook delivery order.
+REVIEW_HISTORY = """query($owner:String!,$name:String!,$number:Int!,$after:String) {
+  repository(owner:$owner,name:$name) {
+    pullRequest(number:$number) {
+      headRefOid baseRefOid baseRefName
+      timelineItems(first:100,after:$after,itemTypes:[ISSUE_COMMENT,COMMENT_DELETED_EVENT]) {
+        totalCount filteredCount pageCount pageInfo {hasNextPage endCursor}
+        nodes {
+          __typename
+          ... on IssueComment {
+            id fullDatabaseId body createdAt updatedAt lastEditedAt includesCreatedEdit
+            author {login __typename} editor {login __typename}
+            userContentEdits(first:1) {totalCount}
+          }
+          ... on CommentDeletedEvent {
+            id createdAt deletedCommentAuthor {login __typename}
+          }
+        }
+      }
+    }
+  }
+}"""
+
+
+def durable_history(api, pr, comments, reviewer, favorable):
+    from orchestrator_gate import github_time
+    from validate_contribution import require
+    repository = pr["base"]["repo"]["full_name"]
+    owner, name = repository.split("/")
+    variables = {"owner": owner, "name": name, "number": pr["number"], "after": None}
+    rows, seen, cursors = [], set(), set()
+    total, filtered = None, None
+    while True:
+        response = api.graphql(REVIEW_HISTORY, variables)
+        require(isinstance(response, dict) and not response.get("errors"), "Historique GitHub indisponible.")
+        current = response["data"]["repository"]["pullRequest"]
+        require(current and (current["headRefOid"], current["baseRefOid"], current["baseRefName"])
+                == (pr["head"]["sha"], pr["base"]["sha"], pr["base"]["ref"]),
+                "Révisions modifiées pendant la lecture de l’historique.")
+        connection = current["timelineItems"]
+        count, remaining, page_count = (connection[key] for key in ("totalCount", "filteredCount", "pageCount"))
+        batch, page = connection["nodes"], connection["pageInfo"]
+        require(all(type(value) is int and value >= 0 for value in (count, remaining, page_count))
+                and isinstance(batch, list) and len(batch) <= 100 and page_count == len(batch)
+                and remaining >= page_count, "Historique GitHub incomplet.")
+        require(total is None or total == count, "Historique GitHub modifié pendant la pagination.")
+        # totalCount is the UNFILTERED timeline size. filteredCount applies the
+        # itemTypes and after cursor, while pageCount also applies first:100.
+        # Account for the already-read prefix rather than comparing relevant
+        # nodes against totalCount (which includes unrelated commits/events).
+        if filtered is None:
+            filtered = remaining
+        require(len(rows) + remaining == filtered, "Historique filtré modifié pendant la pagination.")
+        total = count
+        for row in batch:
+            require(isinstance(row, dict) and isinstance(row.get("id"), str) and row["id"] not in seen,
+                    "Événement GitHub manquant ou dupliqué.")
+            seen.add(row["id"])
+            rows.append(row)
+        require(type(page.get("hasNextPage")) is bool, "Pagination GitHub inconnue.")
+        if not page["hasNextPage"]:
+            require(len(rows) == filtered, "Historique GitHub tronqué.")
+            break
+        cursor = page.get("endCursor")
+        require(batch and isinstance(cursor, str) and cursor and cursor not in cursors,
+                "Curseur GitHub incomplet ou répété.")
+        cursors.add(cursor)
+        variables["after"] = cursor
+    published = github_time(favorable.get("created_at"))
+    require(published is not None, "Date de verdict inconnue.")
+    visible, evidence = [], []
+    for row in rows:
+        kind = row.get("__typename")
+        require(kind in ("IssueComment", "CommentDeletedEvent"), "Événement de revue inconnu.")
+        field = "author" if kind == "IssueComment" else "deletedCommentAuthor"
+        actor = row.get(field)
+        require(isinstance(actor, dict) and isinstance(actor.get("login"), str) and actor["login"],
+                "Auteur de l’historique non vérifiable.")
+        if actor["login"].casefold() != reviewer.casefold():
+            continue
+        if kind == "CommentDeletedEvent":
+            when = github_time(row.get("createdAt"))
+            require(when is not None, "Date de retrait inconnue.")
+            require(when < published, "Un commentaire de revue a été supprimé depuis le verdict.")
+            evidence.append(row)
+            continue
+        identifier = str(row.get("fullDatabaseId", ""))
+        require(re.fullmatch(r"[1-9][0-9]*", identifier), "Identifiant de commentaire GitHub invalide.")
+        visible.append({"id": int(identifier), "body": row["body"], "created_at": row["createdAt"],
+                        "updated_at": row["updatedAt"]})
+        require("lastEditedAt" in row and "editor" in row and type(row.get("includesCreatedEdit")) is bool,
+                "Historique des modifications absent.")
+        edits = row.get("userContentEdits")
+        require(isinstance(edits, dict) and type(edits.get("totalCount")) is int and edits["totalCount"] >= 0,
+                "Historique des modifications incomplet.")
+        edited = row["lastEditedAt"] is not None or row["editor"] is not None or row["includesCreatedEdit"] or edits["totalCount"] > 0
+        if edited:
+            when = github_time(row["lastEditedAt"])
+            require(when is not None and when < published and int(identifier) != favorable["id"],
+                    "Une revue a été modifiée depuis le verdict. Publier un nouveau verdict.")
+        evidence.append(row)
+    expected = history_snapshot(comments, reviewer)
+    require(sorted(visible, key=lambda row: row["id"]) == sorted(expected, key=lambda row: row["id"]),
+            "Les lectures de l’historique et des commentaires ne concordent pas.")
+    return evidence
+
+
+def proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer, durable):
     from validate_contribution import require
     base, head = pr["base"]["sha"], pr["head"]["sha"]
     tree = trusted_tree(api, base)
@@ -221,14 +363,12 @@ def proof_context(api, root, pr, path, data, assignment, issue, comments, review
             "Identité de PR non vérifiable.")
     require(issue.get("state") == "open" and type(issue.get("id")) is int and issue.get("updated_at"),
             "Ticket d’attribution non vérifiable.")
-    require(isinstance(pr.get("updated_at"), str) and pr["updated_at"], "Version des métadonnées de PR absente.")
     return {"schema": 1, "candidate": candidate, "inputs": inputs,
             "pr": {"number": pr["number"], "body": pr.get("body"), "created_at": pr["created_at"],
-                   "updated_at": pr["updated_at"],
                    "actor": (actor["id"], actor["login"]), "source": (source["id"], source.get("full_name")),
                    "target": (target["id"], target.get("full_name")), "branch": pr["base"]["ref"]},
             "assignment": assignment, "issue": issue,
-            "history": history_snapshot(comments, reviewer)}
+            "history": history_snapshot(comments, reviewer), "durable_history": durable}
 
 
 @dataclass(frozen=True)
@@ -341,16 +481,14 @@ def resolve_authorization(api, root, pr, reviewer, path, data, assignment, issue
     require(type(row.get("id")) is int, "Verdict sans identifiant vérifiable.")
     if withdrawn(api, pr, old_head, row["id"]):
         return None
-    context = proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer)
+    durable = durable_history(api, pr, comments, reviewer, row)
+    context = proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer, durable)
     authorization = Authorization(old_head, old_base, row["id"], digest(context), context)
     if (old_head, old_base) == (pr["head"]["sha"], pr["base"]["sha"]):
         return authorization
-    # GitHub exposes no atomic comment-history watermark across update-branch.
-    # Full diff identity alone cannot rule out an unseen intervening withdrawal.
-    # Head-changing reuse stays disabled until a trusted durable transition log
-    # can establish that stronger authorization; a fresh exact verdict works.
-    if old_head != pr["head"]["sha"]:
-        return None
+    # Durable deletion/edit metadata must match the source artifact. Identical
+    # branch synchronization can therefore retain the verdict without relying
+    # on asynchronous issue_comment notifications or coarse PR timestamps.
     require_ancestor(api, old_base, pr["base"]["sha"])
     require_ancestor(api, old_head, pr["head"]["sha"])
     require(full_diff(api, old_base, old_head, path) == context["candidate"], "La contribution favorable n’est plus identique.")

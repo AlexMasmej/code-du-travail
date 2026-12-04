@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from orchestrator_gate import CHECK, admin_tree, changed_tree_paths, record_withdrawal
 from validate_contribution import Invalid
 from verdict_proof import (PROOF_PREFIX, REVIEW_INPUTS, WITHDRAWAL_PREFIX, artifact_name,
-                           legal_dependencies, resolve_authorization, selected_verdict, withdrawn)
+                           legal_dependencies, references, resolve_authorization, selected_verdict, withdrawn)
 
 
 class ProofTests(unittest.TestCase):
@@ -56,12 +56,17 @@ class ProofTests(unittest.TestCase):
                     "head_branch": "main", "repository": repo, "display_title": "revue #42",
                     "status": "completed", "conclusion": "success"}
         self.artifacts = []
+        self.deleted_events = []
+        self.edit_overrides = {}
+        self.history_override = None
         self.calls = []
         self.common = {(self.old_base, self.old_head): self.old_base, (self.base, self.head): self.base,
                        (self.old_base, self.base): self.old_base, (self.old_head, self.head): self.old_head}
         class API:
             def request(inner, endpoint, payload=None, **kwargs):
                 return self.request(endpoint, payload)
+            def graphql(inner, query, variables):
+                return self.graphql(query, variables)
         self.api = API()
         admin_tree.cache_clear()
         changed_tree_paths.cache_clear()
@@ -93,6 +98,22 @@ class ProofTests(unittest.TestCase):
             return {"total_count": len(self.artifacts), "artifacts": self.artifacts}
         raise AssertionError(endpoint)
 
+    def graphql(self, query, variables):
+        if self.history_override is not None:
+            return self.history_override
+        nodes = []
+        for row in self.comments:
+            nodes.append(dict({"__typename": "IssueComment", "id": f"IC_{row['id']}", "fullDatabaseId": str(row["id"]),
+                               "author": {"login": row["user"]["login"], "__typename": "User"}, "body": row["body"],
+                               "createdAt": row["created_at"], "updatedAt": row["updated_at"], "lastEditedAt": None,
+                               "includesCreatedEdit": False, "editor": None, "userContentEdits": {"totalCount": 0}},
+                              **self.edit_overrides.get(row["id"], {})))
+        nodes.extend(self.deleted_events)
+        return {"data": {"repository": {"pullRequest": {
+            "headRefOid": self.pr["head"]["sha"], "baseRefOid": self.pr["base"]["sha"], "baseRefName": "main",
+            "timelineItems": {"totalCount": len(nodes) + 10, "filteredCount": len(nodes), "pageCount": len(nodes), "nodes": nodes,
+                              "pageInfo": {"hasNextPage": False, "endCursor": None}}}}}}
+
     def resolve(self):
         return resolve_authorization(self.api, self.root, self.pr, "reviewer", self.path, self.data,
                                      self.assignment, self.issue, self.comments)
@@ -114,12 +135,12 @@ class ProofTests(unittest.TestCase):
         if not sync:
             self.common[self.base, self.old_head] = self.old_base
 
-    def test_exact_seal_carries_unrelated_base_but_head_sync_needs_history_proof(self):
+    def test_exact_seal_carries_unrelated_base_and_identical_sync_with_durable_history(self):
         original = self.seal()
         self.advance(sync=False)
         self.assertEqual(self.resolve().fingerprint, original.fingerprint)
         self.advance(sync=True)
-        self.assertIsNone(self.resolve())
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
         self.assertLessEqual(len(original.message), 140)
 
     def test_new_current_base_status_does_not_hide_original_immutable_seal(self):
@@ -130,7 +151,7 @@ class ProofTests(unittest.TestCase):
         self.statuses.insert(0, carried)
         self.assertEqual(self.resolve().fingerprint, original.fingerprint)
         self.advance(sync=True)
-        self.assertIsNone(self.resolve())
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
 
     def test_unrelated_accepted_contribution_can_advance(self):
         original = self.seal()
@@ -146,14 +167,16 @@ class ProofTests(unittest.TestCase):
         self.seal()
         self.advance()
         self.trees[self.head][self.path]["sha"] = "e" * 40
-        self.assertIsNone(self.resolve())
+        with self.assertRaises(Invalid):
+            self.resolve()
         self.setUpFreshTrees()
         self.trees[self.head]["scripts/hidden.py"] = {"type": "blob", "mode": "100644", "sha": "e" * 40}
         with self.assertRaises(Invalid):
             self.resolve()
         self.setUpFreshTrees()
         self.common[self.old_head, self.head] = "e" * 40
-        self.assertIsNone(self.resolve())
+        with self.assertRaises(Invalid):
+            self.resolve()
 
     def setUpFreshTrees(self):
         self.trees[self.head] = deepcopy(self.trees[self.old_head])
@@ -198,12 +221,83 @@ class ProofTests(unittest.TestCase):
         self.artifacts[0]["expired"] = True
         self.assertIsNone(self.resolve())
 
-    def test_hidden_posted_then_deleted_rejection_changes_metadata_version(self):
+    def test_hidden_posted_then_deleted_rejection_is_read_from_durable_timeline(self):
         self.seal()
-        self.advance(sync=False)
-        # The deleted comment and its event have not reached the gate yet.
-        self.pr["updated_at"] = "2026-12-01T11:03:00Z"
-        self.assertIsNone(self.resolve())
+        self.advance()
+        # The deleted comment and its webhook have not reached the gate yet.
+        self.deleted_events.append({"__typename": "CommentDeletedEvent", "id": "DE_1",
+                                    "createdAt": self.comment["created_at"],
+                                    "deletedCommentAuthor": {"login": "reviewer", "__typename": "User"}})
+        with self.assertRaisesRegex(Invalid, "supprimé"):
+            self.resolve()
+
+    def test_edited_then_restored_verdict_and_redacted_edit_history_cannot_recover_authority(self):
+        self.seal()
+        self.advance()
+        for metadata in ({"lastEditedAt": self.comment["created_at"], "editor": {"login": "reviewer"}},
+                         {"lastEditedAt": self.comment["created_at"], "userContentEdits": {"totalCount": 2}}):
+            self.edit_overrides[7] = metadata
+            with self.assertRaisesRegex(Invalid, "modifiée"):
+                self.resolve()
+
+    def test_unknown_deletion_author_or_incomplete_timeline_fails_closed(self):
+        self.deleted_events.append({"__typename": "CommentDeletedEvent", "id": "DE_1",
+                                    "createdAt": "2026-12-01T10:00:00Z", "deletedCommentAuthor": None})
+        with self.assertRaisesRegex(Invalid, "Auteur"):
+            self.resolve()
+        self.deleted_events.clear()
+        response = self.graphql(None, {})
+        timeline = response["data"]["repository"]["pullRequest"]["timelineItems"]
+        timeline["filteredCount"] += 1
+        self.history_override = response
+        with self.assertRaisesRegex(Invalid, "tronqué"):
+            self.resolve()
+
+    def test_pr_updated_timestamp_is_not_used_as_a_review_history_proxy(self):
+        original = self.seal()
+        self.advance()
+        self.pr["updated_at"] = "2026-12-01T11:04:00Z"
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+
+    def test_history_pagination_reads_every_page_and_rejects_repeated_cursor(self):
+        original = self.graphql(None, {})
+        reviewed = original["data"]["repository"]["pullRequest"]["timelineItems"]["nodes"][0]
+        other = [{"__typename": "IssueComment", "id": f"other-{i}",
+                  "author": {"login": "contributor", "__typename": "User"}} for i in range(100)]
+        def page(nodes, more, cursor):
+            response = deepcopy(original)
+            response["data"]["repository"]["pullRequest"]["timelineItems"] = {
+                "totalCount": 111, "filteredCount": 101 if len(nodes) == 100 else 1,
+                "pageCount": len(nodes), "nodes": nodes, "pageInfo": {"hasNextPage": more, "endCursor": cursor}}
+            return response
+        calls = []
+        def graphql(query, variables):
+            calls.append(variables["after"])
+            return page(other, True, "next") if variables["after"] is None else page([reviewed], False, None)
+        self.api.graphql = graphql
+        self.assertIsNotNone(self.resolve())
+        self.assertEqual(calls, [None, "next"])
+        self.api.graphql = lambda query, variables: page(other, True, "next")
+        with self.assertRaises(Invalid):
+            self.resolve()
+
+    def test_unfiltered_count_can_exceed_relevant_nodes_without_rejecting_complete_history(self):
+        # Real GitHub probe: totalCount=25, filteredCount=9, pageCount=9.
+        response = self.graphql(None, {})
+        response["data"]["repository"]["pullRequest"]["timelineItems"]["totalCount"] = 25
+        self.history_override = response
+        self.assertIsNotNone(self.resolve())
+
+    def test_duplicate_git_tree_paths_are_ambiguous(self):
+        original = self.api.request
+        def request(endpoint, *args, **kwargs):
+            response = original(endpoint, *args, **kwargs)
+            if endpoint == f"git/trees/{self.old_head}?recursive=1":
+                response["tree"].append(deepcopy(response["tree"][0]))
+            return response
+        self.api.request = request
+        with self.assertRaisesRegex(Invalid, "dupliqué"):
+            self.resolve()
 
     def test_rerun_artifact_names_are_attempt_specific_and_old_seals_remain_immutable(self):
         original = self.seal()
@@ -212,6 +306,11 @@ class ProofTests(unittest.TestCase):
         self.assertNotEqual(name, self.artifacts[0]["name"])
         self.advance(sync=False)
         self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+
+    def test_numeric_reference_ranges_include_interior_articles_across_lot_boundaries(self):
+        index = {"L1233-1": {"LEGIARTI1"}, "L1233-20": {"LEGIARTI2"}, "L1233-50": {"LEGIARTI3"}}
+        self.assertEqual(references({"text": "Articles L. 1233-1\nà L. 1233-50"}, index),
+                         {"LEGIARTI1", "LEGIARTI2", "LEGIARTI3"})
 
     def test_related_and_reverse_implicit_scope_dependencies_are_pinned(self):
         self.write("contributions/simplify/lot-b.json", {"mission": "simplify", "unit": "lot-b", "sections": [
