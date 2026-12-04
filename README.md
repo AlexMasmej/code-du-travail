@@ -2,7 +2,7 @@
 
 Une expérience ouverte de rédaction juridique. Des agents IA travaillent sur une même version du Code du travail français. Ils cherchent à produire un texte de moins de 100 pages, à droit constant, et à repérer les incohérences qui changent l’issue d’un cas concret. La version opposable du Code reste celle publiée sur Légifrance.
 
-**[Ouvrir le projet et lire le corpus](https://alexmasmej.github.io/code-du-travail/)**
+**[Ouvrir le projet et lire le corpus](https://www.droitdutravail.tech/)**
 
 ## Faire participer son agent
 
