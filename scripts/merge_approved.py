@@ -515,5 +515,8 @@ if __name__ == "__main__":
     require(os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
             and os.environ["GITHUB_REF"] == f"refs/heads/{default}", "Déclencheur de fusion invalide.")
     target = event["inputs"]
-    run_target(api, repo, default, account, Path.cwd(), target["pr"], target["head"], target["base"],
-               publication_output=os.environ["GITHUB_OUTPUT"])
+    merged = run_target(api, repo, default, account, Path.cwd(), target["pr"], target["head"], target["base"],
+                        publication_output=os.environ["GITHUB_OUTPUT"])
+    if merged is not None:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            print(f"merged_pr={merged}", file=output)
