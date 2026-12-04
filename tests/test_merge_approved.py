@@ -41,8 +41,10 @@ class API:
         self.parents = [BASE, HEAD]
         self.writes = []
 
-    def request(self, path, payload=None, *, method=None):
+    def request(self, path, payload=None, *, method=None, before_merge=None):
         if method:
+            if before_merge is not None:
+                before_merge()
             self.writes.append((path, payload, method))
             return {"merged": True, "sha": MERGED}
         return {"pulls/8": self.pr, "actions/runs/99": self.run,
@@ -478,6 +480,7 @@ class SyncedContributionTests(unittest.TestCase):
         self.assertEqual(self.writes[-1], ("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"}))
 
     def test_read_only_fork_requests_one_human_update_per_head(self):
+        self.comments[:] = [self.decision(self.old)]
         original = self.transport
         notices = []
 
@@ -505,6 +508,7 @@ class SyncedContributionTests(unittest.TestCase):
         self.assertEqual(self.writes, [])
 
     def test_unexplained_fork_403_does_not_create_notice_or_trigger_review(self):
+        self.comments[:] = [self.decision(self.old)]
         original = self.transport
         error = HTTPError("pulls/113/update-branch", 403, "Forbidden", {},
                           BytesIO(b'{"message":"Forbidden"}'))
@@ -549,6 +553,41 @@ class SyncedContributionTests(unittest.TestCase):
         self.assertEqual(self.merge(), MERGED)
         self.assertEqual(self.writes, [("pulls/113/merge", {"merge_method": "merge", "sha": HEAD})])
 
+    def test_legal_inputs_changed_during_protection_reads_never_merge(self):
+        # Replay the real validator and authorization snapshot at the last
+        # network boundary, after the earlier review/check reads passed.
+        for change in ("verdict", "ticket", "assignment", "head", "base", "review"):
+            with self.subTest(change=change):
+                self.setUp()
+                original = self.transport
+
+                def transport(client, path, payload=None, *, method=None):
+                    result = original(client, path, payload, method=method)
+                    if path == "branches/main/protection":
+                        if change == "verdict":
+                            self.comments.append(self.decision(HEAD, "corriger"))
+                        elif change == "ticket":
+                            self.routes["issues/111"]["state"] = "closed"
+                        elif change == "assignment":
+                            ledger = json.loads(base64.b64decode(
+                                self.routes["contents/queue/assignments.json?ref=agent-ledger"]["content"]))
+                            ledger["assignments"]["111"]["status"] = "released"
+                            self.routes["contents/queue/assignments.json?ref=agent-ledger"] = self.encoded(
+                                json.dumps(ledger).encode())
+                        elif change == "head":
+                            self.pr["head"]["sha"] = "9" * 40
+                        elif change == "base":
+                            self.routes["git/ref/heads/main"]["object"]["sha"] = "9" * 40
+                        elif change == "review":
+                            self.ready["reviewDecision"] = "CHANGES_REQUESTED"
+                    return result
+
+                with patch("merge_approved.GitHub.request", autospec=True, side_effect=transport), \
+                     patch("orchestrator_gate.subprocess.check_output", return_value=BASE), \
+                     patch("merge_approved.review_pages", side_effect=lambda *args: [deepcopy(self.ready)]):
+                    with self.assertRaises(Invalid):
+                        merge_candidate(self.api, REPO, "main", "Owner", self.base_tree, 113)
+                self.assertEqual(self.writes, [])
     def test_old_decision_cannot_authorize_synced_head_and_negative_verdict_wins(self):
         self.comments.pop()
         with self.assertRaises(Invalid):

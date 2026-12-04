@@ -1,0 +1,360 @@
+"""Immutable evidence for reusing a legal verdict; no candidate code is executed.
+
+A legacy favorable comment is never enough to authorize a different revision.
+A trusted exact-revision gate first seals the assignment, ticket, review history,
+full candidate diff and legal dependency context in its successful status.
+"""
+import hashlib
+import json
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+
+PROOF_PREFIX = "Dossier conforme. Verdict favorable et contexte vérifiés. preuve:"
+WITHDRAWAL_PREFIX = "Retrait de revue, commentaire "
+REVIEW_INPUTS = frozenset({
+    "AGENT.md", "AGENTS.md", "docs/review.md", "docs/evaluation.md",
+    "scripts/orchestrator_gate.py", "scripts/verdict_proof.py", "scripts/validate_contribution.py",
+    "scripts/cross_check.py", "scripts/dispatch.py", ".github/workflows/review.yml",
+})
+SHA = re.compile(r"[a-f0-9]{40}")
+ARTICLE = re.compile(r"\bLEGIARTI[0-9]+\b")
+NUMBER = re.compile(r"\b([LRD])\s*\.?\s*([0-9]+(?:\s*-\s*[0-9]+)+)\b")
+
+
+def digest(value):
+    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def entry(item):
+    return (item.get("type"), item.get("mode"), item.get("sha")) if item else None
+
+
+def trusted_tree(api, commit):
+    from orchestrator_gate import admin_tree
+    from validate_contribution import require
+    require(SHA.fullmatch(commit or ""), "Révision de preuve invalide.")
+    tree = admin_tree(api, commit)
+    require(tree is not None, "Arbre de preuve incomplet.")
+    return tree
+
+
+def ordinary(item):
+    return (item is not None and item.get("type") == "blob" and item.get("mode") == "100644"
+            and SHA.fullmatch(item.get("sha", "")) is not None)
+
+
+def full_diff(api, base, head, path):
+    from orchestrator_gate import changed_tree_paths
+    from validate_contribution import require
+    comparison = api.request(f"compare/{base}...{head}?per_page=1")
+    common = comparison.get("merge_base_commit", {}).get("sha")
+    before, after, target = (trusted_tree(api, sha) for sha in (common, head, base))
+    require(changed_tree_paths(api, common, head) == {path}, "Le diff complet de la contribution a changé.")
+    original, candidate = before.get(path), after.get(path)
+    require(ordinary(candidate) and (original is None or ordinary(original)), "Fiche Git non ordinaire.")
+    require(entry(target.get(path)) == entry(original), "La fiche acceptée sur la base a changé.")
+    return path, entry(original), entry(candidate)
+
+
+def require_ancestor(api, older, newer):
+    from validate_contribution import require
+    if older == newer:
+        return
+    comparison = api.request(f"compare/{older}...{newer}?per_page=1")
+    require(comparison.get("merge_base_commit", {}).get("sha") == older
+            and comparison.get("status") in ("ahead", "identical"), "Ascendance Git non démontrée.")
+
+
+def references(value, number_ids):
+    text = json.dumps(value, ensure_ascii=False)
+    refs = set(ARTICLE.findall(text))
+    for match in NUMBER.finditer(text):
+        key = match[1] + re.sub(r"\s+", "", match[2])
+        refs.update(number_ids.get(key, ()))
+    return refs
+
+
+def implicit_references(value, contexts, source):
+    """Resolve relative legal scopes from corpus hierarchy; ambiguity pins everything."""
+    text = json.dumps(value, ensure_ascii=False).casefold()
+    scopes = re.findall(r"\b(présent(?:e)?|même|précédent(?:e)?|suivant(?:e)?)\s+"
+                        r"(sous-section|section|chapitre|titre|livre|partie|code)\b", text)
+    # Absolute structural references and named external Codes need legal judgment;
+    # their independence cannot be inferred by a lexical article-number matcher.
+    if re.search(r"\bcode\b|\b(?:livre|titre|chapitre|section|sous-section|partie)\s+(?:[ivxlcdm]+|[0-9]+)\b"
+                 r"|ci-dessus|ci-après|\b(?:précité|susvisé)\w*|présentes dispositions|ce dernier"
+                 r"|\b(?:cette|ces|cesdits|lesdits)\s+(?:section|chapitre|titre|livre|partie|article|disposition)"
+                 r"|\b(?:chapitres|sections|titres|livres|parties)\s+(?:précédents?|suivants?|présents?)", text):
+        return set(source)
+    result = set()
+    for relative, label in scopes:
+        if label == "code" or not contexts:
+            return set(source)
+        for row in contexts:
+            hierarchy = row.get("path")
+            if not isinstance(hierarchy, list) or not all(isinstance(part, str) for part in hierarchy):
+                return set(source)
+            depths = [i for i, part in enumerate(hierarchy) if part.casefold().startswith(label + " ")]
+            if len(depths) != 1:
+                return set(source)
+            depth = depths[0] + (0 if relative.startswith(("précédent", "suivant")) else 1)
+            prefix = hierarchy[:depth]
+            if not prefix:
+                return set(source)
+            result.update(ref for ref, article in source.items() if article.get("path", [])[:depth] == prefix)
+    return result
+
+
+def legal_dependencies(root, data):
+    """Conservative transitive closure over source references and accepted leads.
+
+    All corpus bytes remain pinned. Every accepted contribution sharing a source,
+    cited article, numbered reference or cross-lot lead is pinned too. Unknown
+    source IDs and unknown contribution paths fail closed.
+    """
+    from validate_contribution import read, require
+    units = read(root / "corpus/units.json")
+    owners = {ref: unit["id"] for unit in units for ref in unit["article_ids"]}
+    source = {}
+    number_ids = {}
+    for unit in units:
+        rows = read(root / "corpus/articles" / (unit["id"] + ".json"))
+        for row in rows:
+            source[row["id"]] = row
+            number_ids.setdefault(row["number"], set()).add(row["id"])
+    refs = references(data, number_ids)
+    if data["mission"] != "cross-check":
+        require(data["unit"] in {u["id"] for u in units}, "Lot de preuve inconnu.")
+        refs.update(ref for ref, owner in owners.items() if owner == data["unit"])
+    require(refs and refs <= owners.keys(), "Dépendances juridiques ambiguës.")
+    refs.update(implicit_references(data, [source[ref] for ref in refs], source))
+    accepted = {}
+    for path in sorted((root / "contributions").rglob("*")):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(root).as_posix()
+        require(re.fullmatch(r"contributions/(simplify|red-team|cross-check)/[^/]+\.json", relative),
+                "Fichier de contribution non classé.")
+        payload = read(path)
+        dependencies = references(payload, number_ids)
+        if payload["mission"] != "cross-check":
+            dependencies.update(ref for ref, owner in owners.items() if owner == payload["unit"])
+        require(dependencies <= owners.keys(), "Référence acceptée inconnue.")
+        dependencies.update(implicit_references(payload, [source[ref] for ref in dependencies], source))
+        if len(dependencies) < len(source):
+            for ref in tuple(dependencies):
+                dependencies.update(implicit_references({key: source[ref].get(key, "") for key in ("text", "note")},
+                                                       [source[ref]], source))
+                if len(dependencies) == len(source):
+                    break
+        accepted[relative] = dependencies
+    selected, expanded = set(), set()
+    while True:
+        if len(refs) == len(source):
+            return sorted(accepted)
+        previous = len(refs), len(selected)
+        # Whole source units are a conservative boundary for implicit local references.
+        lots = {owners[ref] for ref in refs}
+        refs.update(ref for ref, owner in owners.items() if owner in lots)
+        for ref in refs - expanded:
+            refs.update(references(source[ref], number_ids) & owners.keys())
+            refs.update(implicit_references({key: source[ref].get(key, "") for key in ("text", "note")},
+                                           [source[ref]], source))
+            expanded.add(ref)
+            if len(refs) == len(source):
+                return sorted(accepted)
+        for path, dependencies in accepted.items():
+            if refs & dependencies:
+                selected.add(path)
+                refs.update(dependencies)
+        if previous == (len(refs), len(selected)):
+            return sorted(selected)
+
+
+def history_snapshot(comments, reviewer):
+    """Include ordinary reviewer comments too: an edit cannot silently retain a seal."""
+    from validate_contribution import require
+    result = []
+    for row in comments:
+        if row.get("user", {}).get("login", "").casefold() != reviewer.casefold():
+            continue
+        require(type(row.get("id")) is int and row["id"] > 0 and row.get("created_at") and row.get("updated_at"),
+                "Historique de revue non vérifiable.")
+        result.append({key: row.get(key) for key in ("id", "body", "created_at", "updated_at")})
+    return result
+
+
+def selected_verdict(comments, reviewer, cross_refs=()):
+    from orchestrator_gate import DECISION, verdict
+    selected = None
+    for row in comments:
+        if row.get("user", {}).get("login", "").casefold() != reviewer.casefold():
+            continue
+        lines = (row.get("body") or "").strip().splitlines()
+        if not lines:
+            continue
+        match = DECISION.fullmatch(lines[0])
+        if match:
+            selected = (row, match[2], match[3], verdict([row], reviewer, match[2], match[3], cross_refs))
+        elif lines[0].startswith("/orchestrateur"):
+            selected = (row, None, None, "corriger")
+    return selected
+
+
+def proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer):
+    from validate_contribution import require
+    base, head = pr["base"]["sha"], pr["head"]["sha"]
+    tree = trusted_tree(api, base)
+    candidate = full_diff(api, base, head, path)
+    inputs = {p: entry(item) for p, item in tree.items() if p.startswith("corpus/") and item["type"] != "tree"}
+    for name in REVIEW_INPUTS:
+        require(ordinary(tree.get(name)), "Entrée de protocole absente ou non ordinaire.")
+        inputs[name] = entry(tree[name])
+    for name in legal_dependencies(root, data):
+        require(ordinary(tree.get(name)), "Contribution acceptée non ordinaire.")
+        inputs[name] = entry(tree[name])
+    source, target, actor = pr["head"].get("repo") or {}, pr["base"].get("repo") or {}, pr.get("user") or {}
+    require(all(type(value) is int and value > 0 for value in (source.get("id"), target.get("id"), actor.get("id"))),
+            "Identité de PR non vérifiable.")
+    require(issue.get("state") == "open" and type(issue.get("id")) is int and issue.get("updated_at"),
+            "Ticket d’attribution non vérifiable.")
+    require(isinstance(pr.get("updated_at"), str) and pr["updated_at"], "Version des métadonnées de PR absente.")
+    return {"schema": 1, "candidate": candidate, "inputs": inputs,
+            "pr": {"number": pr["number"], "body": pr.get("body"), "created_at": pr["created_at"],
+                   "updated_at": pr["updated_at"],
+                   "actor": (actor["id"], actor["login"]), "source": (source["id"], source.get("full_name")),
+                   "target": (target["id"], target.get("full_name")), "branch": pr["base"]["ref"]},
+            "assignment": assignment, "issue": issue,
+            "history": history_snapshot(comments, reviewer)}
+
+
+@dataclass(frozen=True)
+class Authorization:
+    head: str
+    base: str
+    comment: int
+    fingerprint: str
+    snapshot: dict
+
+    @property
+    def message(self):
+        return PROOF_PREFIX + self.fingerprint
+
+
+def status_history(api, head):
+    # Withdrawals remain effective after any number of reruns or status writers.
+    page = 1
+    while True:
+        endpoint = f"commits/{head}/statuses?per_page=100" + (f"&page={page}" if page > 1 else "")
+        rows = api.request(endpoint)
+        yield from rows
+        if len(rows) < 100:
+            return
+        page += 1
+
+
+def artifact_name(number, head, base, fingerprint, attempt=1):
+    return f"legal-proof-{number}-{head}-{base}-{fingerprint}-attempt-{attempt}"
+
+
+def sealed_artifact(api, pr, run, head, base, fingerprint):
+    prefix = f"legal-proof-{pr['number']}-{head}-{base}-{fingerprint}-attempt-"
+    artifacts, page = [], 1
+    while True:
+        response = api.request(f"actions/runs/{run['id']}/artifacts?per_page=100&page={page}")
+        rows = response.get("artifacts")
+        if not isinstance(rows, list) or type(response.get("total_count")) is not int:
+            return False
+        artifacts.extend(rows)
+        if len(rows) < 100:
+            if len(artifacts) != response["total_count"]:
+                return False
+            break
+        page += 1
+    target = pr["base"]["repo"]
+    for item in artifacts:
+        match = re.fullmatch(re.escape(prefix) + r"([1-9][0-9]*)", item.get("name", ""))
+        if not match or int(match[1]) > run.get("run_attempt", 1):
+            continue
+        provenance = item.get("workflow_run") or {}
+        if (item.get("expired") is False and type(item.get("id")) is int
+                and item.get("size_in_bytes", 0) > 0 and provenance.get("id") == run["id"]
+                and provenance.get("head_sha") == base and provenance.get("head_branch") == pr["base"]["ref"]
+                and provenance.get("repository_id") == target["id"]
+                and provenance.get("head_repository_id") == target["id"]):
+            return True
+    return False
+
+
+def trusted_status(api, pr, head, base, *, context, fingerprint):
+    from orchestrator_gate import bound_gate_run
+    repository = pr["base"]["repo"]["full_name"]
+    # A carried status on the same head is bound to the NEW base and replaces
+    # the visible CHECK. The original immutable seal remains in status history.
+    # Its digest and run-owned artifact, rather than recency, prove provenance.
+    for row in status_history(api, head):
+        if (row.get("context") != context or row.get("state") != "success"
+                or row.get("description") != PROOF_PREFIX + fingerprint):
+            continue
+        actor = row.get("creator") or {}
+        if (actor.get("type"), actor.get("login")) != ("Bot", "github-actions[bot]"):
+            continue
+        run = bound_gate_run(api, repository, pr["number"], head, base, pr["base"]["ref"], row.get("target_url"))
+        if (run and run.get("status") == "completed" and run.get("conclusion") == "success"
+                and sealed_artifact(api, pr, run, head, base, fingerprint)):
+            return row
+    return None
+
+
+def withdrawn(api, pr, head, comment):
+    """Tombstones use their actual trusted run base, independent of the old head."""
+    from orchestrator_gate import bound_gate_run
+    repository = pr["base"]["repo"]["full_name"]
+    rows = status_history(api, head)
+    for row in rows:
+        if row.get("context") != f"orchestrateur/retrait-{pr['number']}":
+            continue
+        match = re.fullmatch(re.escape(WITHDRAWAL_PREFIX) + r"([1-9][0-9]*)", row.get("description", ""))
+        base = re.search(r"#base-([a-f0-9]{40})$", row.get("target_url") or "")
+        actor = row.get("creator") or {}
+        if not match or not base or (actor.get("type"), actor.get("login")) != ("Bot", "github-actions[bot]"):
+            return True
+        run = bound_gate_run(api, repository, pr["number"], head, base[1], pr["base"]["ref"], row.get("target_url"))
+        # A recorded withdrawal is conservative even while its own gate is still running.
+        if not run or run.get("status") not in ("completed", "in_progress", "queued"):
+            return True
+        if int(match[1]) >= comment:
+            return True
+    return False
+
+
+def resolve_authorization(api, root, pr, reviewer, path, data, assignment, issue, comments, cross_refs=()):
+    from orchestrator_gate import CHECK
+    from validate_contribution import require
+    selected = selected_verdict(comments, reviewer, cross_refs)
+    if not selected or selected[3] != "accepter":
+        return None
+    row, old_head, old_base, _ = selected
+    require(type(row.get("id")) is int, "Verdict sans identifiant vérifiable.")
+    if withdrawn(api, pr, old_head, row["id"]):
+        return None
+    context = proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer)
+    authorization = Authorization(old_head, old_base, row["id"], digest(context), context)
+    if (old_head, old_base) == (pr["head"]["sha"], pr["base"]["sha"]):
+        return authorization
+    # GitHub exposes no atomic comment-history watermark across update-branch.
+    # Full diff identity alone cannot rule out an unseen intervening withdrawal.
+    # Head-changing reuse stays disabled until a trusted durable transition log
+    # can establish that stronger authorization; a fresh exact verdict works.
+    if old_head != pr["head"]["sha"]:
+        return None
+    require_ancestor(api, old_base, pr["base"]["sha"])
+    require_ancestor(api, old_head, pr["head"]["sha"])
+    require(full_diff(api, old_base, old_head, path) == context["candidate"], "La contribution favorable n’est plus identique.")
+    row = trusted_status(api, pr, old_head, old_base, context=CHECK, fingerprint=authorization.fingerprint)
+    if not row or row.get("state") != "success" or row.get("description") != authorization.message:
+        return None
+    return authorization

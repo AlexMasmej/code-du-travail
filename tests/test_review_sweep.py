@@ -35,6 +35,115 @@ def comment(login, body, minutes=0):
 
 
 class ReviewSweepTests(unittest.TestCase):
+    def carry_scenario(self):
+        from verdict_proof import PROOF_PREFIX
+        old_base = "a" * 40
+        row = dict(item(9, state="SUCCESS"), title="Fiche juridique", changedFiles=1)
+        status = row["commits"]["nodes"][0]["commit"]["status"]["context"]
+        status.update(description=PROOF_PREFIX + "f" * 64, updatedAt=NOW.isoformat())
+        history = [comment("owner", f"/orchestrateur accepter {HEAD} {old_base}\n"
+                           "Le seuil, ses deux exceptions et les effets du cas indépendant sont conservés.")]
+        writes, state = [], {}
+        def update_history():
+            row["comments"]["nodes"] = [{"author": {"login": c["user"]["login"], "__typename": "User"},
+                "body": c["body"], "createdAt": c["created_at"], "updatedAt": c["updated_at"]} for c in history]
+        update_history()
+        def request(endpoint, payload=None):
+            if payload is not None:
+                writes.append((endpoint, payload))
+                if endpoint == "issues/9/comments":
+                    history.append(comment(BOT, payload["body"]))
+                    update_history()
+            elif endpoint == "pulls/9":
+                return {"state": "open", "draft": False, "title": row["title"],
+                        "head": {"sha": HEAD}, "base": {"ref": "main", "sha": BASE}}
+            elif endpoint == "git/ref/heads/main":
+                return {"object": {"sha": BASE}}
+            elif endpoint == "issues/9/comments?per_page=100&page=1":
+                return history
+            else:
+                self.fail(endpoint)
+        api = Mock()
+        api.request.side_effect = request
+        def inspect(*, targeted=False):
+            with patch("review_sweep.owner_website_change", return_value=False), \
+                    patch("review_sweep.project_admin_route", return_value=None), \
+                    patch("review_sweep.datetime", wraps=datetime) as clock, \
+                    patch("review_sweep.time.sleep"):
+                clock.now.return_value = NOW
+                return sweep(api, "o/r", "main", "owner", [row], [], state=state, base=BASE,
+                             merge_only=targeted)
+        return row, status, history, writes, inspect, update_history
+
+    @patch("merge_approved.trusted_run", return_value=True)
+    def test_current_sealed_carry_routes_one_exact_pair_to_existing_merge_worker(self, trusted):
+        row, status, history, writes, inspect, update = self.carry_scenario()
+        for targeted in (True, False, True):
+            self.assertEqual(inspect(targeted=targeted), [])
+        self.assertEqual(writes, [("actions/workflows/merge-approved.yml/dispatches",
+                                  {"ref": "main", "inputs": {"pr": "9", "head": HEAD, "base": BASE}})])
+        trusted.assert_called_once()
+        self.assertEqual(trusted.call_args.kwargs["conclusion"], "success")
+
+    @patch("merge_approved.trusted_run", return_value=True)
+    def test_stale_base_seal_repairs_gate_before_requesting_redundant_legal_review(self, trusted):
+        row, status, history, writes, inspect, update = self.carry_scenario()
+        status["targetUrl"] = f"https://github.com/o/r/actions/runs/1#base-{'a' * 40}"
+        self.assertEqual(inspect(), [])
+        self.assertEqual(writes, [("actions/workflows/review.yml/dispatches",
+                                  {"ref": "main", "inputs": {"pr": "9", "head": HEAD, "base": BASE}})])
+        trusted.assert_not_called()
+
+    @patch("merge_approved.trusted_run", return_value=True)
+    def test_revoked_latest_authorized_verdict_cannot_route_old_seal_to_merge(self, trusted):
+        for earlier_current_accept in (False, True):
+            with self.subTest(earlier_current_accept=earlier_current_accept):
+                row, status, history, writes, inspect, update = self.carry_scenario()
+                if earlier_current_accept:
+                    history.append(comment("owner", f"/orchestrateur accepter {HEAD} {BASE}\n"
+                                           "Le seuil, ses deux exceptions et les effets du cas indépendant sont conservés."))
+                # The latest authorized withdrawal also defeats an earlier
+                # current-pair approval, even when it names an older base.
+                history.append(comment("OWNER", f"/orchestrateur corriger {HEAD} {'a' * 40}\n"
+                                       "La contre-épreuve révèle une exception décisive omise : retirer le verdict favorable."))
+                update()
+                self.assertEqual(inspect(), [])
+                self.assertTrue(any(path == "actions/workflows/review.yml/dispatches" for path, _ in writes))
+                self.assertFalse(any(path == "actions/workflows/merge-approved.yml/dispatches" for path, _ in writes))
+        trusted.assert_not_called()
+
+    @patch("merge_approved.trusted_run", return_value=True)
+    def test_unavailable_source_proof_pending_gate_allows_review_request_without_endless_suppression(self, trusted):
+        row, status, history, writes, inspect, update = self.carry_scenario()
+        status["targetUrl"] = f"https://github.com/o/r/actions/runs/1#base-{'a' * 40}"
+        self.assertEqual(inspect(), [])
+        self.assertEqual([path for path, _ in writes], ["actions/workflows/review.yml/dispatches"])
+        # The trusted gate could not reconstruct the old proof and now waits for
+        # a current legal decision. The old accept must no longer suppress that request.
+        status.update(state="PENDING", description="Dossier conforme. Revue attendue.",
+                      targetUrl=f"https://github.com/o/r/actions/runs/2#base-{BASE}")
+        self.assertEqual(inspect(), [])
+        self.assertEqual([path for path, _ in writes],
+                         ["actions/workflows/review.yml/dispatches", "issues/9/comments"])
+        self.assertTrue(writes[-1][1]["body"].startswith(NATIVE_REQUEST + "\n"))
+        self.assertEqual(inspect(), [])
+        self.assertEqual(len(writes), 2)  # Existing reminder deduplication remains effective.
+        trusted.assert_not_called()
+
+    @patch("merge_approved.trusted_run", return_value=True)
+    def test_malformed_or_untrusted_seal_is_only_a_gate_repair_hint(self, trusted):
+        from verdict_proof import PROOF_PREFIX
+        for description, creator in ((PROOF_PREFIX + "f" * 63, BOT),
+                                     (PROOF_PREFIX + "f" * 64 + "extra", BOT),
+                                     (PROOF_PREFIX + "F" * 64, BOT),
+                                     (PROOF_PREFIX + "f" * 64, "other-bot")):
+            with self.subTest(description=description, creator=creator):
+                row, status, history, writes, inspect, update = self.carry_scenario()
+                status.update(description=description, creator={"login": creator})
+                self.assertEqual(inspect(), [])
+                self.assertEqual([path for path, _ in writes], ["actions/workflows/review.yml/dispatches"])
+        trusted.assert_not_called()
+
     def test_event_recovery_never_promotes_signal_inputs_or_artifacts_to_an_exact_target(self):
         run = {"name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",
                "event": "pull_request", "status": "completed", "conclusion": "success"}
