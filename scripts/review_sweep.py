@@ -32,6 +32,7 @@ QUERY = """query($owner:String!, $name:String!, $branch:String!, $after:String) 
 }"""
 MARKER = "<!-- file-revue:{head}:{base} -->"
 BOT = "github-actions[bot]"
+NATIVE_REQUEST = "@codex review"
 # GitHub's secondary rate limits apply to generated content. Prior passes are persisted as
 # markers on the PR, so unattended work continues in arrival order on the following sweep.
 MAX_REMINDERS = 24
@@ -83,7 +84,7 @@ def review_state(items, reviewer, head, base, now):
         if result:
             decision, decided_at = result, timestamp(item["updated_at"])
         lines = (item["body"] or "").splitlines()
-        if lines and lines[-1] == marker and item["user"]["login"] == BOT:
+        if lines and lines[0] == NATIVE_REQUEST and lines[-1] == marker and item["user"]["login"] == BOT:
             beats.append(timestamp(item["created_at"]))
     retry = timedelta(minutes=30) if len(beats) == 1 else timedelta(days=1)
     return decision, decided_at, not decision and (not beats or now - max(beats) >= retry)
@@ -137,8 +138,14 @@ def sweep(api, repository, branch, reviewer, prs, summary):
                     # may already have posted a decision, or a previous delivery may have landed.
                     items = [item for item in all_comments(api, number) if item.get("user")]
                     if review_state(items, reviewer, head, base, now)[2]:
-                        body = (f"Revue de l’orchestrateur demandée.\n\nTête `{head}` · base `{base}`. "
-                                "La décision et ses motifs seront publiés dans cette PR.\n\n" +
+                        body = (f"{NATIVE_REQUEST}\n\nRevue de l’orchestrateur demandée. "
+                                f"Tête `{head}` · base `{base}`.\n\n"
+                                "Applique les règles de revue du dépôt à cette contribution. "
+                                "Pour une simplification, compare chaque règle à sa source. "
+                                "Pour un audit, vérifie les lectures adverses et leurs renvois. "
+                                "Rejoue les cas fournis et ajoute un cas limite indépendant. "
+                                "Publie un avis motivé en français avec article, faits et résultat, "
+                                "même si tu ne trouves aucun défaut. Une réaction seule laisse la revue en attente.\n\n" +
                                 MARKER.format(head=head, base=base))
                         api.request(f"issues/{number}/comments", {"body": body})
                         reminders += 1
