@@ -97,6 +97,49 @@ class MergeTests(unittest.TestCase):
         with patch("merge_approved.review_pages", return_value=[api.ready]):
             self.assertFalse(merge_ready(api, REPO, "main", api.pr, HEAD, BASE))
 
+    def preview(self, api):
+        api.pr["mergeable_state"] = "unstable"
+        api.ready.update(isCrossRepository=True, mergeStateStatus="UNSTABLE")
+        preview = {"__typename": "StatusContext", "context": "Vercel", "state": "FAILURE",
+                   "description": "Authorization required to deploy.", "isRequired": False,
+                   "targetUrl": "https://vercel.com/git/authorize?job=123",
+                   "creator": {"__typename": "Bot", "login": "vercel"}}
+        rollup = api.ready["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
+        rollup.update(state="FAILURE", contexts={"nodes": [preview], "pageInfo": {"hasNextPage": False}})
+        return preview, rollup["contexts"]["nodes"]
+
+    def test_optional_authorization_on_validated_fork(self):
+        api = API()
+        self.preview(api)
+        self.assertEqual(self.candidate(api), MERGED)
+
+    def test_other_vercel_failures_and_required_checks_still_block(self):
+        for change in ({"context": "Vercel CI"}, {"isRequired": True}, {"state": "PENDING"},
+                       {"description": "Build failed"}, {"targetUrl": "https://example.org/git/authorize?x"},
+                       {"creator": {"__typename": "User", "login": "vercel"}},
+                       {"creator": {"__typename": "Bot", "login": "another-app"}}):
+            with self.subTest(change=change):
+                api = API()
+                preview, _ = self.preview(api)
+                preview.update(change)
+                with self.assertRaises(Invalid):
+                    self.candidate(api)
+                self.assertFalse(api.writes)
+
+    def test_second_page_failure_and_same_repo_block(self):
+        api = API()
+        self.preview(api)
+        api.ready["isCrossRepository"] = False
+        with self.assertRaises(Invalid):
+            self.candidate(api)
+        api.ready["isCrossRepository"] = True
+        second = deepcopy(api.ready)
+        rollup = second["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
+        rollup["contexts"]["nodes"] = [{"__typename": "CheckRun", "status": "COMPLETED", "conclusion": "FAILURE"}]
+        with patch("merge_approved.review_pages", return_value=[api.ready, second]):
+            self.assertFalse(merge_ready(api, REPO, "main", api.pr, HEAD, BASE))
+        self.assertFalse(api.writes)
+
     def test_one_success_per_base_and_no_action_on_failed_validation(self):
         api = API()
         rows = [dict(api.ready, number=n) for n in (8, 9)]

@@ -5,9 +5,9 @@ import shutil
 from pathlib import Path
 
 if __package__:
-    from .dispatch import unit_tasks, web_task
+    from .dispatch import packets, unit_tasks, web_task
 else:
-    from dispatch import unit_tasks, web_task
+    from dispatch import packets, unit_tasks, web_task
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,7 +40,12 @@ def prepare(root=ROOT):
     (output / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     shutil.copyfile(root / "AGENT.md", output.parent / "agent.md")
     shutil.copyfile(root / "docs/review.md", output.parent / "review.md")
-    candidates = [dict(mission=m, unit=u, basis=b) for m,u,b in unit_tasks(units, root) if web_task((m,u,b))]
+    dossiers = packets(units, root)
+    directory = output / "cross-check"
+    directory.mkdir(exist_ok=True)
+    for key, packet in dossiers.items():
+        (directory / f"{key}.json").write_text(json.dumps(packet, ensure_ascii=False))
+    candidates = [dict(mission=m, unit=u, basis=b) for m,u,b in unit_tasks(units, root, dossiers) if web_task((m,u,b))]
     (output / "web-missions.json").write_text(json.dumps(candidates, separators=(",", ":")))
     print(f"{len(index)} articles de référence dans {len(units)} lots.")
 
