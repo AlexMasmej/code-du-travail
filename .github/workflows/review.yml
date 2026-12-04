@@ -7,7 +7,7 @@ on:
         description: Pull request number to inspect without making changes
         type: string
         required: true
-        default: '240'
+        default: '149'
 permissions:
   contents: read
   pull-requests: read
@@ -68,13 +68,13 @@ jobs:
       - name: Check out the exact candidate without credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 4158af8ea87319c2644792c3029d3c5a5cdd8ea1
+          ref: 22f89565889bd9b5cc70a984d443cf61a147b066
           path: candidate
           persist-credentials: false
       - name: Check out trusted dependency definitions
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: c5561ad60e184abc32cbfdf8cf883e0e6f3db548
+          ref: d7f8463fe90fd83fff3ba4eb53c61fd1030083b5
           path: trusted-main
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -98,6 +98,7 @@ jobs:
           sys.path.insert(0, "scripts")
           from orchestrator_gate import GitHub, all_comments, live_pr
           from verdict_proof import REVIEW_HISTORY, durable_history, selected_verdict
+          from validate_contribution import Invalid
 
           class ReadOnlyGitHub(GitHub):
               def request(self, endpoint, payload=None, *, method=None):
@@ -113,15 +114,45 @@ jobs:
           if not re.fullmatch(r"[1-9][0-9]*", number):
               raise SystemExit("Invalid pull request number")
           api = ReadOnlyGitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"])
-          pr = live_pr(api, int(number), "main")
-          comments = list(all_comments(api, int(number)))
           reviewer = os.environ["ORCHESTRATOR_REVIEWER"]
-          selected = selected_verdict(comments, reviewer)
-          if selected is None or selected[3] != "accepter":
-              raise SystemExit("No current favorable verdict is available for this read-only probe")
-          evidence = durable_history(api, pr, comments, reviewer, selected[0])
-          print(json.dumps({"pr": int(number), "head": pr["head"]["sha"], "base": pr["base"]["sha"],
-                            "reviewer": reviewer, "favorable_comment": selected[0]["id"],
-                            "authorized_comment_count": sum(c.get("user", {}).get("login", "").casefold() == reviewer.casefold() for c in comments),
-                            "durable_evidence_count": len(evidence), "production_history_verified": True}, indent=2))
+          def revision_pair(pr):
+              return pr["head"]["sha"], pr["base"]["sha"]
+          def require_open(pr):
+              if pr["state"] != "open" or pr["base"]["ref"] != "main":
+                  raise SystemExit("The selected PR is no longer open against main; choose another valid sample")
+          for attempt in range(1, 4):
+              pr = live_pr(api, int(number), "main")
+              require_open(pr)
+              comments = list(all_comments(api, int(number)))
+              selected = selected_verdict(comments, reviewer)
+              if selected is None or selected[3] != "accepter":
+                  raise SystemExit("No current favorable verdict is available for this read-only probe")
+              try:
+                  evidence = durable_history(api, pr, comments, reviewer, selected[0])
+              except Invalid as exc:
+                  # Only an actual head/base race may retry. Edits, deletions,
+                  # incomplete history and other substantive failures stay failures.
+                  if str(exc) != "Révisions modifiées pendant la lecture de l’historique.":
+                      raise
+                  current = live_pr(api, int(number), "main")
+                  require_open(current)
+                  if revision_pair(current) == revision_pair(pr) or attempt == 3:
+                      raise
+                  print(json.dumps({"retry": attempt, "reason": "concurrent head/base change",
+                                    "before": revision_pair(pr), "after": revision_pair(current)}))
+                  continue
+              current = live_pr(api, int(number), "main")
+              require_open(current)
+              if revision_pair(current) != revision_pair(pr):
+                  if attempt == 3:
+                      raise SystemExit("Head/base kept changing during the bounded read-only probe")
+                  print(json.dumps({"retry": attempt, "reason": "head/base changed after history read",
+                                    "before": revision_pair(pr), "after": revision_pair(current)}))
+                  continue
+              print(json.dumps({"pr": int(number), "head": pr["head"]["sha"], "base": pr["base"]["sha"],
+                                "reviewer": reviewer, "favorable_comment": selected[0]["id"],
+                                "authorized_comment_count": sum(c.get("user", {}).get("login", "").casefold() == reviewer.casefold() for c in comments),
+                                "durable_evidence_count": len(evidence), "production_history_verified": True,
+                                "attempt": attempt}, indent=2))
+              break
           PY
