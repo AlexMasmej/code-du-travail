@@ -240,8 +240,9 @@ def selected_verdict(comments, reviewer, cross_refs=()):
 
 # timelineItems (not deprecated timeline) exposes durable deletion events.
 # Reading the event objects directly avoids depending on webhook delivery order.
-REVIEW_HISTORY = """query($owner:String!,$name:String!,$number:Int!,$after:String) {
+REVIEW_HISTORY = """query($owner:String!,$name:String!,$number:Int!,$after:String,$base_ref:String!) {
   repository(owner:$owner,name:$name) {
+    ref(qualifiedName:$base_ref) {target {oid}}
     pullRequest(number:$number) {
       headRefOid baseRefOid baseRefName
       timelineItems(first:100,after:$after,itemTypes:[ISSUE_COMMENT,COMMENT_DELETED_EVENT]) {
@@ -268,14 +269,19 @@ def durable_history(api, pr, comments, reviewer, favorable):
     from validate_contribution import require
     repository = pr["base"]["repo"]["full_name"]
     owner, name = repository.split("/")
-    variables = {"owner": owner, "name": name, "number": pr["number"], "after": None}
+    variables = {"owner": owner, "name": name, "number": pr["number"], "after": None,
+                 "base_ref": "refs/heads/" + pr["base"]["ref"]}
     rows, seen, cursors = [], set(), set()
     total, filtered = None, None
     while True:
         response = api.graphql(REVIEW_HISTORY, variables)
         require(isinstance(response, dict) and not response.get("errors"), "Historique GitHub indisponible.")
-        current = response["data"]["repository"]["pullRequest"]
-        require(current and (current["headRefOid"], current["baseRefOid"], current["baseRefName"])
+        repository_state = response["data"]["repository"]
+        current = repository_state["pullRequest"]
+        # GitHub keeps baseRefOid as an opening snapshot even hours after main
+        # advances. Read the actual root ref, just as live_pr does for REST.
+        selected_base = ((repository_state.get("ref") or {}).get("target") or {}).get("oid")
+        require(current and (current["headRefOid"], selected_base, current["baseRefName"])
                 == (pr["head"]["sha"], pr["base"]["sha"], pr["base"]["ref"]),
                 "Révisions modifiées pendant la lecture de l’historique.")
         connection = current["timelineItems"]

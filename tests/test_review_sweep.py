@@ -658,7 +658,9 @@ class ReviewSweepTests(unittest.TestCase):
     @patch("review_sweep.time.sleep")
     @patch("merge_approved.trusted_run", side_effect=[False, True])
     def test_exact_wake_waits_for_gate_once_never_scans_queue_or_pings(self, trusted, pause):
-        pr = dict(item(9, state="SUCCESS"), state="OPEN", baseRefName="main")
+        # GitHub can retain this snapshot even while main and the gate have
+        # advanced. It is not the live branch reference used by the worker.
+        pr = dict(item(9, state="SUCCESS"), state="OPEN", baseRefName="main", baseRefOid="c" * 40)
         status = pr["commits"]["nodes"][0]["commit"]["status"]["context"]
         status["updatedAt"] = (NOW + timedelta(seconds=1)).isoformat()
         pr["comments"]["nodes"] = [{"author": {"login": "owner", "__typename": "User"},

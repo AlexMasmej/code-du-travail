@@ -444,8 +444,10 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None):
             owner, name = repo.split("/")
             data = api.graphql(ONE, {"owner": owner, "name": name, "number": number})
             pr = data["data"]["repository"]["pullRequest"]
+            # baseRefOid can retain the opening base. The live branch tip above
+            # and the worker's independent live reads bind this routing hint.
             if (not pr or pr["number"] != number or pr["state"] != "OPEN" or pr["headRefOid"] != head
-                    or pr["baseRefName"] != branch or pr["baseRefOid"] != base):
+                    or pr["baseRefName"] != branch):
                 entries.append("La PR a changé depuis le contrôle.")
                 return []
             return sweep(api, repo, branch, account, [pr], entries, state=state, base=base, merge_only=True)

@@ -764,6 +764,7 @@ class CarriedProtectedMergeTests(unittest.TestCase):
         self.runs, self.artifacts = {}, {}
         self.during_protection = None
         self.calls = []
+        self.history_base_reads = []
         admin_tree.cache_clear()
         changed_tree_paths.cache_clear()
         self.addCleanup(admin_tree.cache_clear)
@@ -842,12 +843,17 @@ class CarriedProtectedMergeTests(unittest.TestCase):
     def rich_graphql(self, client, query, variables):
         from verdict_proof import REVIEW_HISTORY
         if query == REVIEW_HISTORY:
+            self.assertEqual(variables["base_ref"], "refs/heads/main")
+            live_base = self.routes["git/ref/heads/main"]["object"]["sha"]
+            # GitHub may retain the opening PR baseRefOid after main advances,
+            # including while the live branch reference already identifies BASE.
+            self.history_base_reads.append((self.source_base, live_base))
             nodes = [{"__typename": "IssueComment", "id": f"IC_{c['id']}", "fullDatabaseId": str(c["id"]),
                       "author": {"login": c["user"]["login"], "__typename": "User"}, "body": c["body"],
                       "createdAt": c["created_at"], "updatedAt": c["updated_at"], "lastEditedAt": None,
                       "includesCreatedEdit": False, "editor": None, "userContentEdits": {"totalCount": 0}}
                      for c in self.comments]
-            row = {"headRefOid": self.pr["head"]["sha"], "baseRefOid": self.pr["base"]["sha"], "baseRefName": "main",
+            row = {"headRefOid": self.pr["head"]["sha"], "baseRefOid": self.source_base, "baseRefName": "main",
                    "timelineItems": {"totalCount": len(nodes) + 2, "filteredCount": len(nodes),
                                      "pageCount": len(nodes), "nodes": nodes,
                                      "pageInfo": {"hasNextPage": False, "endCursor": None}}}
@@ -855,7 +861,10 @@ class CarriedProtectedMergeTests(unittest.TestCase):
             row = deepcopy(self.ready)
         else:
             self.fail("Unexpected GraphQL query")
-        return {"data": {"repository": {"pullRequest": row}}}
+        repository = {"pullRequest": row}
+        if query == REVIEW_HISTORY:
+            repository["ref"] = {"target": {"oid": live_base}}
+        return {"data": {"repository": repository}}
 
     def bound_transport(self):
         from contextlib import ExitStack
@@ -921,6 +930,7 @@ class CarriedProtectedMergeTests(unittest.TestCase):
         self.assertEqual(self.comments, original_comments)
         self.assertIn("branches/main/protection", self.calls)
         self.assertIn("actions/runs/77/artifacts?per_page=100&page=1", self.calls)
+        self.assertIn((self.source_base, BASE), self.history_base_reads)
 
     def test_carried_verdict_revocation_or_dependency_push_during_protection_prevents_merge_write(self):
         for change in ("revoke", "dependency"):

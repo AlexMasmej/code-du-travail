@@ -109,7 +109,7 @@ class ProofTests(unittest.TestCase):
                                "includesCreatedEdit": False, "editor": None, "userContentEdits": {"totalCount": 0}},
                               **self.edit_overrides.get(row["id"], {})))
         nodes.extend(self.deleted_events)
-        return {"data": {"repository": {"pullRequest": {
+        return {"data": {"repository": {"ref": {"target": {"oid": self.pr["base"]["sha"]}}, "pullRequest": {
             "headRefOid": self.pr["head"]["sha"], "baseRefOid": self.pr["base"]["sha"], "baseRefName": "main",
             "timelineItems": {"totalCount": len(nodes) + 10, "filteredCount": len(nodes), "pageCount": len(nodes), "nodes": nodes,
                               "pageInfo": {"hasNextPage": False, "endCursor": None}}}}}}
@@ -279,6 +279,17 @@ class ProofTests(unittest.TestCase):
         self.assertEqual(calls, [None, "next"])
         self.api.graphql = lambda query, variables: page(other, True, "next")
         with self.assertRaises(Invalid):
+            self.resolve()
+
+    def test_opening_base_snapshot_is_ignored_but_actual_root_ref_must_match(self):
+        original = self.seal()
+        self.advance()
+        response = self.graphql(None, {})
+        response["data"]["repository"]["pullRequest"]["baseRefOid"] = self.old_base
+        self.history_override = response
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+        response["data"]["repository"]["ref"]["target"]["oid"] = "e" * 40
+        with self.assertRaisesRegex(Invalid, "Révisions"):
             self.resolve()
 
     def test_unfiltered_count_can_exceed_relevant_nodes_without_rejecting_complete_history(self):
