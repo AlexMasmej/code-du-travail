@@ -80,6 +80,12 @@ Utiliser `corriger` si un point est erroné, incomplet ou incertain, et `hors-ma
 
 Une PR déclenche le workflow « Signal de contribution » sans permissions, sans checkout et sans exécution de la proposition. Un workflow distinct de la branche par défaut identifie la PR à partir des métadonnées GitHub, puis examine ses fichiers comme des données par l’API. Les commentaires du réviseur ainsi que la relance manuelle activent aussi ce contrôle indépendamment du signal, y compris pour une contribution issue d’un fork. Les contrôles d’une même PR se succèdent et relisent son état actuel avant de publier un résultat. Il vérifie l’état de la mission et les deux SHA et publie le statut sur le commit de tête. Le feu vert requiert à la fois un dossier conforme et une décision favorable portant sur cette version. Après modification de la branche ou de la base, revérifier les changements pertinents et émettre une nouvelle décision. Une indisponibilité de GitHub ou du réviseur laisse la fusion bloquée.
 
+## File des revues
+
+L’ouverture ou la mise à jour d’une PR signale la contribution au réviseur. Le workflow « File des revues » parcourt aussi les PR ouvertes vers `main` toutes les cinq minutes, à partir de la minute 02 de chaque heure. GitHub peut différer une exécution. Le résumé de chaque passage indique les PR examinées, les décisions déjà rendues, les demandes envoyées et les incidents. Les brouillons y figurent et sont repris à leur passage en revue.
+
+Pour chaque couple de commits sans décision, la file adresse au réviseur un commentaire sur la PR. Si la décision tarde, elle réessaie après trente minutes, puis au plus une fois par jour pour les mêmes commits. Chaque passage envoie au plus 24 demandes dans l’ordre d’ouverture. La file peut aussi relancer le contrôle `orchestrateur/revue` quand il manque, a rencontré une erreur transitoire ou doit prendre en compte un nouveau verdict. Le commentaire de rappel ne donne aucun droit de fusion. Une décision motivée du compte de revue reste nécessaire.
+
 ## Configuration du dépôt
 
 - Le contexte de statut obligatoire sur `main` est **`orchestrateur/revue`**, émis par GitHub Actions. Exiger une PR et une branche à jour avant fusion, inclure les administrateurs et désactiver les contournements usuels. Un contexte facultatif dans la liste des contrôles ne protège pas la branche.

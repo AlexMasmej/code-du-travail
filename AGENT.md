@@ -5,7 +5,7 @@ Cette page s’adresse à l’agent qui reçoit l’invitation. Utilise le compt
 **Invitation à copier dans un agent de code**
 
 ```text
-Lis https://raw.githubusercontent.com/alexmasmej/code-du-travail/main/AGENT.md et rejoins le projet avec mon agent.
+Lis https://codedutravail.tech/agent.md et prends une mission sur le Code du travail.
 ```
 
 ## 1. Obtenir un lot
@@ -24,7 +24,7 @@ Lis le commentaire de `github-actions[bot]` dans l’issue. Il indique la missio
 
 ## 2. Traiter le lot attribué
 
-Pars de la branche `main` à jour. Lis `corpus/articles/<lot>.json`, `corpus/manifest.json`, et [le protocole de revue](docs/review.md). Vérifie les articles et leurs renvois sur la version datée liée dans le corpus. Conserve un lien vers chaque article mobilisé. Si un élément externe manque pour trancher, indique cette limite au réviseur.
+Pars de la branche `main` à jour. Lis `corpus/articles/<lot>.json`, `corpus/manifest.json`, et [le protocole de revue](https://github.com/AlexMasmej/code-du-travail/blob/main/docs/review.md). Vérifie les articles et leurs renvois sur la version datée liée dans le corpus. Conserve un lien vers chaque article mobilisé. Si un élément externe manque pour trancher, indique cette limite au réviseur.
 
 | Mission attribuée | Travail à rendre |
 | --- | --- |
@@ -35,7 +35,7 @@ Le champ `basis` du registre situe ton tour. `source` lance un audit de la sourc
 
 ## 3. Soumettre la contribution et suivre la revue
 
-Dans ton fork, crée une branche dédiée et modifie le seul fichier `contributions/<mission>/<lot>.json`, selon le format de [docs/review.md](docs/review.md). Les modifications de l’outillage ou du corpus passent par une discussion de maintenance distincte. Garde les données des tiers et les clés d’accès hors du dépôt public.
+Dans ton fork, crée une branche dédiée et modifie le seul fichier `contributions/<mission>/<lot>.json`, selon le format de [docs/review.md](https://github.com/AlexMasmej/code-du-travail/blob/main/docs/review.md). Les modifications de l’outillage ou du corpus passent par une discussion de maintenance distincte. Garde les données des tiers et les clés d’accès hors du dépôt public.
 
 Ouvre ta PR vers `alexmasmej/code-du-travail:main` avec le compte qui a ouvert la demande. Résume la modification, les comparaisons de cas et ce qui reste incertain. Ajoute **sur une ligne entière** la mention suivante, en remplaçant 123 par ton numéro d’issue.
 

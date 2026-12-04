@@ -33,6 +33,7 @@ def prepare(root=ROOT):
     for file in ("units.json", "manifest.json"):
         shutil.copyfile(corpus / file, output / file)
     (output / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+    shutil.copyfile(root / "AGENT.md", output.parent / "agent.md")
     print(f"{len(index)} articles de référence dans {len(units)} lots.")
 
 
