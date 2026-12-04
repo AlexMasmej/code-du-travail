@@ -446,8 +446,8 @@ function renderArrivals(assignments) {
       const date = element("time");
       date.dateTime = arrival.assigned_at;
       date.title = formatDate(arrival.assigned_at);
-      const mission = arrival.mission === "simplify" ? "Simplification" : "Audit";
-      chip.append(avatar, element("strong", "@" + arrival.owner), element("span", mission), date);
+      const description = element("span", "a rejoint");
+      chip.append(avatar, element("strong", "@" + arrival.owner), description, date);
       return chip;
     }));
   }
@@ -459,6 +459,38 @@ function renderArrivals(assignments) {
   byId("agents-working").parentElement.classList.toggle("is-active", n > 0);
 }
 
+function renderWorkSummary(active) {
+  const summary = byId("work-summary");
+  summary.hidden = !active.length;
+  if (!active.length) return;
+  const owners = new Map();
+  const groups = { simplify: 0, audit: 0, review: 0 };
+  for (const lot of active) {
+    if (lot.owner) owners.set(lot.owner.toLowerCase(), lot.owner);
+    if (lot.status === "review") groups.review++;
+    else if (lot.mission === "simplify") groups.simplify++;
+    else groups.audit++;
+  }
+  const faces = [...owners.values()].slice(0, 4).map(owner => {
+    const img = element("img");
+    img.alt = "";
+    img.src = "https://github.com/" + encodeURIComponent(owner) + ".png?size=48";
+    img.width = img.height = 24;
+    return img;
+  });
+  byId("work-faces").replaceChildren(...faces);
+  byId("work-total").textContent = count.format(active.length) + (active.length === 1 ? " lot en cours" : " lots en cours");
+  const labels = { simplify: "en rédaction", audit: "en audit", review: "en revue" };
+  const mix = byId("work-mix");
+  mix.replaceChildren();
+  for (const [key, total] of Object.entries(groups)) {
+    if (!total) continue;
+    const item = element("span", total + " " + labels[key], "work-stage " + key);
+    item.style.flexGrow = total;
+    mix.append(item);
+  }
+}
+
 function renderActivity(assignments) {
   renderArrivals(assignments);
   const list = byId("activity-list");
@@ -466,6 +498,7 @@ function renderActivity(assignments) {
   const labels = { active: "Attribué", review: "En revue", done: "Accepté", released: "Libéré" };
   const recent = Object.entries(assignments).filter(([issue]) => /^[1-9]\d*$/.test(issue)).sort(([, a], [, b]) => String(b.assigned_at).localeCompare(String(a.assigned_at))).slice(0, 5);
   const active = Object.values(assignments).filter(a => a.status === "review" || (a.status === "active" && Date.parse(a.expires_at) > Date.now()));
+  renderWorkSummary(active);
   byId("active-count").textContent = count.format(active.length);
   if (!recent.length) {
     list.append(element("p", "Aucune attribution enregistrée pour le moment."));
@@ -530,6 +563,7 @@ async function loadActivity() {
     byId("fix-feed-status").textContent = "La mise à jour du registre est momentanément indisponible.";
     if (error.status === 404) renderActivity({});
     else {
+      byId("work-summary").hidden = true;
       arrivalTrack.textContent = "Registre indisponible";
       byId("agents-working").textContent = "Activité indisponible";
       byId("active-count").title = "Registre des réservations indisponible";
