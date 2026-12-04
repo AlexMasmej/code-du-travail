@@ -1,0 +1,45 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006901133",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "lacune",
+      "article_ids": [
+        "LEGIARTI000036762052"
+      ],
+      "facts": "Un salarié comptant 12 années complètes d'ancienneté dans une entreprise employant habituellement 6 salariés est licencié en 2024 sans cause réelle et sérieuse (hors tout cas de nullité de l'article L. 1235-3-1). L'employeur refuse la réintégration. Le salarié demande l'indemnité prévue à l'article L. 1235-3 et justifie d'un préjudice modéré que le conseil de prud'hommes envisage d'indemniser à hauteur d'un mois de salaire brut.",
+      "reading_a": "Selon une lecture fondée sur le jeu règle générale / dérogation, le second tableau de l'article L. 1235-3 ne fixe de montants minimaux dérogatoires pour les entreprises employant habituellement moins de onze salariés que pour les anciennetés de 0 à 10 années complètes ; au-delà de 10 années complètes, aucune dérogation n'étant prévue, le plancher du tableau général du deuxième alinéa (3 mois de salaire brut à 12 ans d'ancienneté) s'applique, interdisant au juge d'allouer une indemnité inférieure à 3 mois de salaire brut.",
+      "reading_b": "Selon une lecture littérale du tableau spécifique aux entreprises de moins de onze salariés, celui-ci épuise les montants minimaux applicables à ces entreprises et s'arrête à 10 années complètes sans renvoyer au plancher général de 3 mois ; à 12 années complètes d'ancienneté dans une entreprise de moins de onze salariés, aucun montant minimal légal n'est fixé (seul le plafond de 11 mois de salaire brut du premier tableau demeure applicable), ce qui permet au juge d'allouer une indemnité d'un mois de salaire brut.",
+      "consequence": "Pour un salarié ayant 12 années complètes d'ancienneté licencié sans cause réelle et sérieuse dans une entreprise de 6 salariés, le juge doit soit respecter un plancher obligatoire de 3 mois de salaire brut, soit statuer sans aucun plancher minimal et pouvoir n'accorder qu'un mois de salaire brut.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000019071122"
+      ],
+      "facts": "Lors de la rupture de son contrat de travail, un salarié signe un reçu pour solde de tout compte le 10 janvier 2024 mentionnant précisément le montant de son indemnité compensatrice de congés payés. Il dénonce ce reçu le 25 août 2024 pour contester ce montant.",
+      "expected": "La dénonciation est tardive : le reçu pour solde de tout compte a acquis un effet libératoire pour l'employeur concernant cette somme.",
+      "reasoning": "Aux termes de l'article L. 1234-20, le reçu pour solde de tout compte ne peut être dénoncé que dans les six mois qui suivent sa signature (soit jusqu'au 10 juillet 2024) ; au-delà de ce délai, il devient libératoire pour l'employeur pour les sommes qui y sont mentionnées."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036762026"
+      ],
+      "facts": "En 2024, un salarié comptant 1 an d'ancienneté dans une entreprise de 8 salariés est licencié en raison de faits de harcèlement moral dans les conditions de l'article L. 1152-3. Il ne demande pas sa réintégration.",
+      "expected": "Le barème de l'article L. 1235-3 est écarté et le juge octroie au salarié une indemnité qui ne peut être inférieure aux salaires des six derniers mois.",
+      "reasoning": "L'article L. 1235-3-1 écarte l'application de l'article L. 1235-3 en cas de nullité afférente à des faits de harcèlement moral (2°) et garantit, sans condition d'ancienneté ni d'effectif, une indemnité plancher au moins égale aux salaires des six derniers mois lorsque le salarié ne demande pas sa réintégration."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048600688",
+        "LEGIARTI000035643474"
+      ],
+      "facts": "Un salarié comptant 18 mois d'ancienneté dans une entreprise de 40 salariés est licencié sans cause réelle et sérieuse en 2024 (application de l'article L. 1235-3, hors nullité).",
+      "expected": "Le juge ne peut pas ordonner à l'employeur le remboursement des indemnités de chômage à France Travail au titre de l'article L. 1235-4.",
+      "reasoning": "En application de l'article L. 1235-5, les dispositions de l'article L. 1235-4 relatives au remboursement des indemnités de chômage en cas de méconnaissance de l'article L. 1235-3 ne sont pas applicables au licenciement d'un salarié ayant moins de deux ans d'ancienneté dans l'entreprise."
+    }
+  ]
+}
