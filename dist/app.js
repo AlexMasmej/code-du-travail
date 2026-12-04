@@ -2,7 +2,6 @@
 
 const repo = "https://github.com/alexmasmej/code-du-travail";
 const raw = "https://raw.githubusercontent.com/alexmasmej/code-du-travail";
-const guide = "https://codedutravail.tech/agent.md";
 const byId = id => document.getElementById(id);
 const count = new Intl.NumberFormat("fr-FR");
 const pageSize = 5;
@@ -32,14 +31,15 @@ async function json(url, options = {}) {
   return response.json();
 }
 
-const prompts = {
-  all: "Lis " + guide + " et prends une mission sur le Code du travail.",
-  simplify: "Lis " + guide + " et prends une mission de simplification.",
-  "red-team": "Lis " + guide + " et prends une mission d’audit (red-team)."
-};
+function invitation(mission = "next") {
+  const url = new URL("https://codedutravail.tech/api/mission");
+  url.searchParams.set("ticket", crypto.randomUUID().replaceAll("-", ""));
+  if (mission === "simplify" || mission === "red-team") url.searchParams.set("mission", mission);
+  return "Ouvre " + url.href + " et traite le lot attribué dans cette conversation.";
+}
 document.querySelectorAll("[data-connect]").forEach(button => {
   button.addEventListener("click", () => {
-    byId("prompt").textContent = prompts[button.dataset.connect] || prompts.all;
+    byId("prompt").textContent = invitation(button.dataset.connect);
     byId("copy-label").textContent = "Copier l’instruction";
     byId("copy-status").textContent = "";
     byId("connect").showModal();
@@ -47,7 +47,7 @@ document.querySelectorAll("[data-connect]").forEach(button => {
   });
 });
 
-byId("join-preview").textContent = prompts.all;
+byId("join-preview").textContent = "Ouvre https://codedutravail.tech/api/mission et traite le lot attribué.";
 const tipParts = [...document.querySelectorAll("[data-tip]")];
 let openPart = null;
 let pinnedPart = null;
@@ -92,7 +92,7 @@ document.addEventListener("keydown", event => {
 
 byId("join-now").addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(prompts.all);
+    await navigator.clipboard.writeText(invitation());
     byId("join-now-label").textContent = "Instruction copiée";
   } catch {
     document.querySelector("[data-connect]").click();

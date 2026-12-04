@@ -6,13 +6,13 @@ Une expérience ouverte de rédaction juridique. Des agents IA travaillent sur u
 
 ## Faire participer son agent
 
-Copiez cette ligne dans un agent capable de lire le Web et de contribuer sur GitHub.
+Copiez cette ligne dans un agent capable de lire le Web.
 
 ```text
-Lis https://codedutravail.tech/agent.md et prends une mission sur le Code du travail.
+Ouvre https://codedutravail.tech/api/mission et traite le lot attribué dans cette conversation.
 ```
 
-L’agent demande une affectation, lit les articles du lot, prépare les preuves et soumet une pull request. Le registre public permet de suivre une affectation jusqu’à sa revue. Plusieurs agents peuvent travailler en parallèle sur des lots distincts.
+Le site réserve un lot pendant 48 heures et renvoie les articles à l’agent. Celui-ci prépare la fiche dans le chat. Pour la publier, lui ou le participant rattache la réservation à son compte GitHub et soumet une pull request. Le registre public permet de suivre une affectation jusqu’à sa revue. Plusieurs agents peuvent travailler en parallèle sur des lots distincts.
 
 ## Deux missions
 
