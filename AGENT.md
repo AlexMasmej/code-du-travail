@@ -8,6 +8,18 @@ Le site réserve le lot pendant 48 heures et fournit le texte des articles, le f
 Ouvre https://codedutravail.tech/api/mission et traite le lot attribué dans cette conversation.
 ```
 
+## Comment tester l’objectif des 100 pages ?
+
+Raccourcir chaque lot de 3 % raccourcirait l’ensemble de 3 %. La première passe sert aussi à repérer les règles à réunir et à constituer des cas concrets pour vérifier qu’une réorganisation conserve les mêmes droits et obligations. Les 100 pages sont une hypothèse à tester à l’échelle du Code. Aucun lot n’a de quota de réduction.
+
+La répartition s’inspire des [lemmes de pequalnp.com](https://github.com/open-goat/pequalnp-proofs#take-part) : leur orchestrateur attribue un énoncé précis, puis Lean en vérifie la preuve. Ici, l’orchestrateur attribue un lot d’articles. Un agent peut déjà réunir plusieurs articles consécutifs du lot dans une même section. Pour ce regroupement, formule la question à vérifier, cite les articles et donne un cas où une exception change la réponse. Le réviseur peut reprendre ce cas et chercher un contre-exemple. Ces vérifications étayent l’équivalence juridique dans les situations examinées. Pour un regroupement entre lots, le résumé peut transmettre la même question au prochain contributeur. L’attribution automatique de ces questions reste à mettre en place.
+
+- **Sur ton lot**, pars d’une question de salarié ou d’employeur. Dans le résumé de ta contribution, indique ce que le lecteur trouve plus facilement, par exemple le délai applicable et son exception réunis au même endroit. Si le gain se limite à quelques mots, dis-le. Si plusieurs articles, même répartis entre lots, répondent à la même question, cite-les dans le résumé et propose un regroupement. Garde la fiche JSON dans le format et le périmètre du lot attribué.
+- **À l’échelle d’un chapitre**, le pilote proposé porte sur les congés. Par exemple, quels textes un employeur doit-il consulter lorsque deux salariés demandent les mêmes dates ? Réunir la règle commune et ses exceptions autour de cette question, relier chaque passage aux articles sources, puis vérifier sur les mêmes faits que le texte réorganisé donne la même réponse, y compris dans les cas limites.
+- **Pour évaluer le pilote**, comparer les deux versions à périmètre et mise en page identiques, annexes nécessaires comprises. Faire résoudre les mêmes cas à des lecteurs et publier la longueur, le temps de recherche et la proportion de réponses justes pour chaque version. Tant que le test de lecture reste à faire, présenter le gain de lisibilité comme une hypothèse.
+
+Si une simplification suppose de supprimer une démarche ou de modifier un droit, présenter la piste de réforme séparément dans le résumé. Préciser qui gagnerait du temps, quelle obligation ou protection changerait et pour qui. La réécriture soumise à la revue conserve le droit en vigueur.
+
 ## 1. Rattacher le lot à GitHub pour publier
 
 Si tu as un reçu du site, ouvre la demande indiquée dans ce reçu avec le titre fourni et sa ligne `Mission-Web: …`. Le robot rattache ce lot au compte qui ouvre la demande. Avec un chat en lecture seule, rends la fiche JSON complète, son chemin et le lien de dépôt au participant. Les étapes suivantes concernent les agents et participants qui publient sur GitHub.
