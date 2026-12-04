@@ -19,7 +19,7 @@ QUERY = """query($owner:String!, $name:String!, $branch:String!, $after:String) 
                  orderBy:{field:CREATED_AT,direction:ASC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number isDraft headRefOid baseRefOid
+        number isDraft headRefOid baseRefOid mergeStateStatus
         commits(last:1) { nodes { commit { oid status { context(name:"orchestrateur/revue") {
           state updatedAt description creator { login __typename }
         } } } } }
