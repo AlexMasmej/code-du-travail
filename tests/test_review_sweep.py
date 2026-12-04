@@ -2,6 +2,7 @@
 import io
 import json
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -9,8 +10,8 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from review_sweep import BOT, MARKER, NATIVE_REQUEST, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep
-from orchestrator_gate import (ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
+from review_sweep import BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep
+from orchestrator_gate import (GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, WEBSITE_STATUS)
 
 
@@ -252,3 +253,141 @@ class ReviewSweepTests(unittest.TestCase):
                 endpoint, payload = api.request.call_args.args
                 self.assertEqual(endpoint, "issues/10/comments")
                 self.assertEqual(payload["body"].splitlines()[0], NATIVE_REQUEST)
+
+    def test_changed_first_then_bounded_cursor_wraps_without_revisiting_unchanged_priority(self):
+        def page(numbers, more):
+            return {"data": {"repository": {"pullRequests": {"pageInfo": {"hasNextPage": more},
+                    "edges": [{"cursor": str(n), "node": dict(item(n), updatedAt=NOW.isoformat())}
+                              for n in numbers]}}}}
+        api = Mock()
+        api.graphql.side_effect = [page([5, 6], True), page([1, 2], True),
+                                   page([5, 6], True), page([3, 4], False),
+                                   page([5, 6], True), page([5, 7], True)]
+        state = {}
+        def take(base):
+            return [p["number"] for p in candidates(api, "o/r", "main", state, base)]
+        self.assertEqual(take(BASE), [5, 6, 1, 2])
+        self.assertEqual(state["cursor"], "2")
+        self.assertEqual(take(BASE), [3, 4])
+        self.assertIsNone(state["cursor"])
+        self.assertEqual(take("a" * 40), [5, 6, 7])
+        self.assertEqual(state["cursor"], "7")
+        self.assertEqual(api.graphql.call_args_list[3].args[1]["after"], "2")
+        self.assertEqual(len(api.graphql.call_args_list), 6)
+
+    def test_dispatch_dedupe_tracks_decision_base_and_expiry(self):
+        api, state = Mock(), {}
+        def gate(base, cause, tick):
+            return dispatch_once(api, state, "o/r", "review.yml", "main", 7, HEAD, base, cause, tick)
+        self.assertTrue(gate(BASE, None, 1000))
+        self.assertFalse(gate(BASE, None, 1001))
+        self.assertTrue(gate(BASE, ["accepter", "stamp"], 1002))
+        self.assertTrue(gate("b"*40, None, 1003))
+        self.assertFalse(gate("b"*40, None, 1004))
+        self.assertTrue(gate("b"*40, None, 10000))
+        self.assertEqual(api.request.call_count, 4)
+        api.request.assert_called_with("actions/workflows/review.yml/dispatches",
+                                      {"ref": "main", "inputs": {"pr": "7", "head": HEAD, "base": "b"*40}})
+
+    @patch("merge_approved.trusted_run")
+    def test_only_dispatch_completed_green_merge_once_per_status(self, trusted):
+        api, state = Mock(), {}
+        def merge(url):
+            return dispatch_once(api, state, "o/r", "merge-approved.yml", "main", 7, HEAD, BASE, url, 1000)
+        trusted.return_value = False
+        self.assertFalse(merge("run1"))
+        api.request.assert_not_called()
+        trusted.return_value = True
+        self.assertTrue(merge("run1"))
+        self.assertFalse(merge("run1"))
+        self.assertTrue(merge("run2"))
+        self.assertEqual(api.request.call_count, 2)
+
+    def test_quota_stops_before_next_pr_and_next_run_obeys_retry_deadline(self):
+        api = Mock()
+        error = GitHubRateLimit("quota", {"Retry-After": "800"})
+        api.request.side_effect = [{"object": {"sha": BASE}}, error]
+        numbers = [dict(item(7), updatedAt=NOW.isoformat()), dict(item(8), updatedAt=NOW.isoformat())]
+        api.graphql.return_value = {"data": {"repository": {"pullRequests": {"pageInfo": {"hasNextPage": False},
+                         "edges": [{"node": n, "cursor": str(n["number"])} for n in numbers]}}}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            with self.assertRaises(GitHubRateLimit):
+                reconcile(api, "o/r", "main", "owner", path, [])
+            self.assertEqual(api.request.call_count, 2)
+            self.assertEqual(api.graphql.call_count, 1)
+            self.assertEqual(json.loads(path.read_text())["retry_at"], error.retry_at)
+            api.reset_mock()
+            self.assertEqual(reconcile(api, "o/r", "main", "owner", path, []), ["quota"])
+            api.request.assert_not_called()
+            api.graphql.assert_not_called()
+            api.quota_preflight.assert_not_called()
+
+    @patch("merge_approved.trusted_run", return_value=True)
+    def test_legacy_stale_result_targets_one_worker_and_never_follows_a_changed_main(self, trusted):
+        def row(number, reason):
+            pr = item(number, state="FAILURE")
+            status = pr["commits"]["nodes"][0]["commit"]["status"]["context"]
+            status.update(description=reason, updatedAt=(NOW + timedelta(seconds=1)).isoformat())
+            pr["comments"]["nodes"] = [{"author": {"login": "owner", "__typename": "User"},
+                "body": f"/orchestrateur accepter {HEAD} {BASE}\nLa règle de fond et ses deux bornes sont conservées.",
+                "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()}]
+            return pr
+        sent = []
+        live = BASE
+        def request(path, payload=None):
+            if payload:
+                sent.append((path, payload))
+            elif path.startswith("pulls/"):
+                return {"state": "open", "draft": False, "base": {"ref": "main"}, "head": {"sha": HEAD}}
+            elif path == "git/ref/heads/main":
+                return {"object": {"sha": live}}
+            else:
+                self.fail(path)
+        api = Mock()
+        api.request.side_effect = request
+        reason = "Actualiser la branche de la PR depuis main."
+        prs = [row(1, "Une autre erreur."), row(2, reason), row(3, reason)]
+        state = {}
+        sweep(api, "o/r", "main", "owner", prs, [], state=state, base=BASE)
+        self.assertEqual(sent, [("actions/workflows/merge-approved.yml/dispatches",
+                                 {"ref": "main", "inputs": {"pr": "2", "head": HEAD, "base": BASE}})])
+        self.assertEqual(trusted.call_args.kwargs, {"conclusion": "failure"})
+        live = "f" * 40
+        sweep(api, "o/r", "main", "owner", prs, [], state=state, base=BASE)
+        self.assertEqual(len(sent), 1)
+
+    @patch("review_sweep.time.sleep")
+    @patch("merge_approved.trusted_run", side_effect=[False, True])
+    def test_exact_wake_waits_for_gate_once_never_scans_queue_or_pings(self, trusted, pause):
+        pr = dict(item(9, state="SUCCESS"), state="OPEN", baseRefName="main")
+        status = pr["commits"]["nodes"][0]["commit"]["status"]["context"]
+        status["updatedAt"] = (NOW + timedelta(seconds=1)).isoformat()
+        pr["comments"]["nodes"] = [{"author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur accepter {HEAD} {BASE}\nLe seuil et ses exceptions sont intégralement conservés.",
+            "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()}]
+        sent = []
+        def request(path, payload=None):
+            if path == "git/ref/heads/main":
+                return {"object": {"sha": BASE}}
+            if path == "pulls/9":
+                return {"state": "open", "draft": False, "base": {"ref": "main"}, "head": {"sha": HEAD}}
+            if payload:
+                sent.append((path, payload))
+                return
+            self.fail(path)
+        api = Mock()
+        api.graphql.return_value = {"data": {"repository": {"pullRequest": pr}}}
+        api.request.side_effect = request
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            for expected_base in (BASE, BASE, "c"*40):
+                self.assertEqual(reconcile(api, "o/r", "main", "owner", path, [],
+                                           target=(9, HEAD, expected_base)), [])
+        self.assertEqual(api.graphql.call_count, 2)
+        for call in api.graphql.call_args_list:
+            self.assertNotIn("pullRequests(", call.args[0])
+        self.assertEqual(sent, [("actions/workflows/merge-approved.yml/dispatches",
+                                 {"ref": "main", "inputs": {"pr": "9", "head": HEAD, "base": BASE}})])
+        pause.assert_called_once_with(8)
+        self.assertEqual(trusted.call_count, 2)

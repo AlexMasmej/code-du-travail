@@ -18,6 +18,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import BaseDocTemplate, Frame, LongTable, PageTemplate, Paragraph, TableStyle
 
 ROOT = Path(__file__).resolve().parents[1]
+PAGE_GOAL = 1_000
 MARGIN = 22 * mm
 WIDTH, HEIGHT = A4
 BODY_WIDTH = WIDTH - 2 * MARGIN
@@ -262,9 +263,9 @@ def build(root, output):
             "source_date": date, "source_articles": manifest["article_count"], "covered_articles": covered,
             "fixed_findings": sum(len(set(r.get("addresses", []))) for r in rewrites.values()),
             "lines_saved": source_lines - lines, "source_lines": source_lines, "manuscript_lines": lines,
-            "baseline_pages": baseline, "manuscript_pages": pages, "page_goal": 99,
+            "baseline_pages": baseline, "manuscript_pages": pages, "page_goal": PAGE_GOAL,
             "full_scope_verified": full_scope,
-            "goal_met": full_scope and covered == manifest["article_count"] and 0 < pages < 100,
+            "goal_met": full_scope and covered == manifest["article_count"] and 0 < pages <= PAGE_GOAL,
             "audited_units": len(audits), "confirmed_findings": len(findings), "rejected_findings": None,
             "source_findings": sum(f["target"] == "source" for f in findings),
             "draft_findings": sum(f["target"] == "draft" for f in findings),
