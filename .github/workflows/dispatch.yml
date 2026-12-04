@@ -3,8 +3,16 @@ name: Attribution des lots
 on:
   issues:
     types: [opened, reopened, edited, closed]
-  pull_request_target:
-    types: [opened, reopened, edited, closed]
+  workflow_run:
+    workflows: ["Signal de contribution"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - 'contributions/**'
+      - 'corpus/units.json'
+      - 'scripts/dispatch.py'
+      - '.github/workflows/dispatch.yml'
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:

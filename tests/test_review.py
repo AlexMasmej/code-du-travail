@@ -10,7 +10,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from orchestrator_gate import check_assignment, evaluate, verdict
+from dispatch import digest
+from orchestrator_gate import check_assignment, check_basis, evaluate, resolve_pr, revision, signal_pr, verdict
 from validate_contribution import Invalid, load_json, red_team, simplify
 
 
@@ -43,6 +44,71 @@ class ReviewTests(unittest.TestCase):
             with self.assertRaises(Invalid):
                 simplify(repair, self.articles, self.draft, report)
         simplify(repair, self.articles, self.draft, {"findings": [{"target": "draft", "disposition": "constat"}]})
+
+    def test_note_incorporation_requires_evidence_for_the_right_section(self):
+        self.articles[0]["note"] = "La nouvelle obligation s’applique aux actes conclus à compter du 1er janvier 2027."
+        draft = deepcopy(self.draft)
+        draft["sections"][0].update(incorporated_note_ids=["A"], text="Obligation applicable aux actes conclus dès le 1er janvier 2027.")
+        with self.assertRaisesRegex(Invalid, "Chaque note"):
+            simplify(draft, self.articles, None, None)
+        limit = draft["cases"][1]
+        limit.update(note_ids=["A"], facts="Acte du 31 décembre 2026 puis acte du 1er janvier 2027.",
+                     source_outcome="Seul le second relève du nouveau régime.",
+                     draft_outcome="Seul l’acte conclu le 1er janvier relève du nouveau régime.")
+        simplify(draft, self.articles, None, None)
+        for refs in (["B"], ["A", "A"], ["absent"]):
+            with self.subTest(refs=refs), self.assertRaises(Invalid):
+                bad = deepcopy(draft)
+                bad["sections"][0]["incorporated_note_ids"] = refs
+                simplify(bad, self.articles, None, None)
+        with self.assertRaises(Invalid):
+            bad = deepcopy(draft)
+            bad["sections"] = [{"article_ids": ["A"], "text": "A."},
+                               {"article_ids": ["B"], "text": "B.", "incorporated_note_ids": ["A"]}]
+            simplify(bad, self.articles, None, None)
+        with self.assertRaises(Invalid):
+            bad = deepcopy(draft)
+            bad["cases"][1]["article_ids"] = ["B"]
+            simplify(bad, self.articles, None, None)
+
+    def test_compression_measures_pending_notes_and_all_previous_repairs(self):
+        self.articles[0]["note"] = "La règle s’applique à toute demande déposée à compter du premier janvier 2027."
+        integrated = deepcopy(self.draft)
+        integrated["sections"][0].update(incorporated_note_ids=["A"], text="Demandes déposées dès le premier janvier 2027.")
+        integrated["cases"][1]["note_ids"] = ["A"]
+        simplify(integrated, self.articles, self.draft, None)
+        # The shorter body here would reprint the entire source note and lengthen the manuscript.
+        with self.assertRaisesRegex(Invalid, "raccourcir"):
+            simplify(self.draft, self.articles, integrated, None)
+        report = {"findings": [{"target": "draft", "disposition": "constat"}]}
+        repaired = dict(self.draft, addresses=[1])
+        with self.assertRaisesRegex(Invalid, "déjà corrigés"):
+            simplify(self.draft, self.articles, repaired, report)
+        with self.assertRaisesRegex(Invalid, "raccourcir"):
+            simplify(repaired, self.articles, repaired, report)
+
+    def test_shorten_and_partial_repairs_use_current_basis(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for mission in ("simplify", "red-team"):
+                (root / "contributions" / mission).mkdir(parents=True)
+            prior = dict(self.draft, addresses=[1])
+            (root / "contributions/simplify/lot.json").write_text(json.dumps(prior))
+            found = [{"target": "draft", "disposition": "constat", "facts": text}
+                     for text in ("déjà corrigé", "encore ouvert")]
+            (root / "contributions/red-team/lot.json").write_text(json.dumps({"findings": found}))
+            item = {"mission": "simplify", "unit": "lot", "basis": "shorten-" + digest(prior["sections"])}
+            check_basis(item, prior, root)
+            with self.assertRaises(Invalid):
+                check_basis(dict(item, basis="shorten-old"), prior, root)
+            with self.assertRaises(Invalid):
+                check_basis(item, dict(prior, addresses=[1, 2]), root)
+            repair = dict(item, basis="findings-" + digest(found[1:]))
+            check_basis(repair, dict(prior, addresses=[1, 2]), root)
+            with self.assertRaises(Invalid):
+                check_basis(repair, prior, root)
+            with self.assertRaises(Invalid):
+                check_basis(dict(repair, basis="findings-" + digest(found)), dict(prior, addresses=[1, 2]), root)
 
     def test_negative_results_need_distinct_replayable_cases(self):
         red_team(self.negative, {"A"}, {"A", "B"}, None, set())
@@ -108,6 +174,48 @@ class ReviewTests(unittest.TestCase):
             routes["git/trees/t2"]["tree"][0]["mode"] = "120000"
             with self.assertRaises(Invalid):
                 evaluate(API(), root, pr, "owner")
+
+    def test_signal_resolves_forks_without_artifacts_and_rejects_stale_revisions(self):
+        run = {"name": "Signal de contribution", "event": "pull_request", "head_sha": "a" * 40,
+               "head_branch": "lot/sensible", "head_repository": {"id": 2, "owner": {"login": "auteur"}},
+               "pull_requests": []}
+        event = {"workflow_run": run, "repository": {"id": 1, "default_branch": "main"}}
+        pr = {"number": 23, "state": "open", "head": {"sha": "a" * 40, "ref": "lot/sensible", "repo": {"id": 2}},
+              "base": {"sha": "b" * 40, "ref": "main", "repo": {"id": 1}}, "body": "Closes #1"}
+        requests = []
+        class API:
+            def request(_, path):
+                requests.append(path)
+                return pr if path == "pulls/23" else [pr]
+        self.assertEqual(signal_pr(API(), event), 23)
+        self.assertIn('head=auteur%3Alot%2Fsensible', requests[-1])
+        run["pull_requests"] = [{"number": 23}]
+        self.assertEqual(signal_pr(API(), event), 23)
+        self.assertEqual(requests[-1], "pulls/23")
+        run["head_sha"] = "c" * 40
+        self.assertIsNone(signal_pr(API(), event))
+        pr["merge_commit_sha"] = "c" * 40
+        self.assertEqual(signal_pr(API(), event), 23)
+        pr["head"]["repo"]["id"] = 3
+        self.assertIsNone(signal_pr(API(), event))
+        pr["head"]["repo"]["id"] = 2
+        pr["state"] = "closed"
+        self.assertIsNone(signal_pr(API(), event))
+
+    def test_owner_comment_and_manual_event_resolve_independently_of_signal(self):
+        event = {"issue": {"number": 23, "pull_request": {"url": "PR"}}, "comment": {"user": {"login": "Owner"}}}
+        self.assertEqual(23, resolve_pr(None, "issue_comment", event, "owner"))
+        self.assertIsNone(resolve_pr(None, "issue_comment", event, "other"))
+        self.assertEqual(23, resolve_pr(None, "workflow_dispatch", {"inputs": {"pr": "23"}}, "owner"))
+        with self.assertRaises(Invalid):
+            resolve_pr(None, "workflow_dispatch", {"inputs": {"pr": "23\nnumber=24"}}, "owner")
+
+    def test_body_and_base_changes_invalidate_a_gate_snapshot(self):
+        pr = {"number": 1, "head": {"sha": "a" * 40}, "base": {"ref": "main", "sha": "b" * 40},
+              "state": "open", "body": "Closes #8"}
+        for changes in ({"body": "Closes #9"}, {"base": {"ref": "main", "sha": "c" * 40}},
+                        {"state": "closed"}, {"base": {"ref": "other", "sha": "b" * 40}}):
+            self.assertNotEqual(revision(pr), revision(dict(pr, **changes)))
 
     def test_lease_checks_owner_pr_scope_and_expiry(self):
         pr = {"number": 50, "body": "Closes #12", "user": {"login": "Alice"},

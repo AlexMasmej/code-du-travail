@@ -157,6 +157,32 @@ class DispatchTests(unittest.TestCase):
             self.assertEqual(len(api.comments), 1)
             self.assertEqual(api.ledger["assignments"]["1"]["notified"], "active")
 
+    def test_partial_repairs_requeue_only_outstanding_findings(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            units = [{"id": "lot"}]
+            draft = root / "contributions/simplify/lot.json"
+            audit = root / "contributions/red-team/lot.json"
+            draft.parent.mkdir(parents=True)
+            audit.parent.mkdir(parents=True)
+            first = {"target": "draft", "disposition": "constat", "facts": "A"}
+            second = {"target": "draft", "disposition": "constat", "facts": "B"}
+            audit.write_text(json.dumps({"findings": [first, {"target": "source", "disposition": "constat"}, second]}))
+            draft.write_text(json.dumps({"sections": [{"text": "texte"}]}))
+            old = ("simplify", "lot", "findings-" + dispatch.digest([first, second]))
+            self.assertIn(old, dispatch.unit_tasks(units, root))
+            apply(self.ledger, [issue(1)], tasks=[old])
+            draft.write_text(json.dumps({"sections": [{"text": "texte"}], "addresses": [1]}))
+            fresh = dispatch.unit_tasks(units, root)
+            expected = ("simplify", "lot", "findings-" + dispatch.digest([second]))
+            self.assertIn(expected, fresh)
+            self.assertNotIn(old, fresh)
+            rows = apply(self.ledger, [issue(1), issue(2, "simplify")], tasks=fresh)
+            self.assertEqual(rows["1"]["status"], "released")
+            self.assertEqual(rows["2"]["basis"], expected[2])
+            draft.write_text(json.dumps({"sections": [{"text": "texte"}], "addresses": [1, 3]}))
+            self.assertFalse(any(t[2].startswith("findings-") for t in dispatch.unit_tasks(units, root)))
+
     def test_political_decisions_do_not_open_simplification_tasks(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

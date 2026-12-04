@@ -1,7 +1,8 @@
 name: Orchestrateur des contributions
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
+  workflow_run:
+    workflows: ["Signal de contribution"]
+    types: [completed]
   issues:
     types: [closed, reopened]
   issue_comment:
@@ -11,35 +12,54 @@ on:
       pr:
         description: Numéro de la pull request à réexaminer
         required: true
-permissions:
-  contents: read
-  issues: read
-  pull-requests: read
-  statuses: write
+permissions: {}
 jobs:
-  gate:
+  resolve:
     if: >-
       (github.event_name != 'issue_comment' || (github.event.issue.pull_request &&
       github.event.comment.user.login == (vars.ORCHESTRATOR_REVIEWER || github.repository_owner))) &&
-      (github.event_name != 'pull_request_target' || github.event.pull_request.base.ref == github.event.repository.default_branch) &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request') &&
       (github.event_name != 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch)
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch || 'main' }}
+          persist-credentials: false
+      - id: pr
+        name: Identifier la PR depuis les métadonnées GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
+        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('orchestrator_gate',run_name='__main__')" --resolve
+  gate:
+    needs: resolve
+    if: needs.resolve.outputs.number != ''
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      statuses: write
     concurrency:
-      group: revue-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
+      group: revue-pr-${{ needs.resolve.outputs.number }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Charger exclusivement la base du dépôt
-        env:
-          REPOSITORY: ${{ github.repository }}
-          BASE_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          git init --quiet
-          git remote add origin "https://github.com/${REPOSITORY}.git"
-          git fetch --quiet --no-tags --depth=1 origin "refs/heads/${BASE_BRANCH}"
-          git checkout --quiet --detach FETCH_HEAD
-      - name: Vérifier le dossier et la revue
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch || 'main' }}
+          persist-credentials: false
+      - name: Vérifier la version et les décisions actuelles
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.resolve.outputs.number }}
           ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
         run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('orchestrator_gate',run_name='__main__')"

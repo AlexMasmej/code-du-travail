@@ -41,21 +41,23 @@ def unit_tasks(units, root):
             raise ValueError(f"Invalid unit id {unit_id!r}")
         draft = root / "contributions" / "simplify" / f"{unit_id}.json"
         report = root / "contributions" / "red-team" / f"{unit_id}.json"
-        findings = []
-        if report.exists():
-            findings = [f for f in json.loads(report.read_text())["findings"] if f["target"] == "draft" and f["disposition"] == "constat"]
         if not draft.exists():
             tasks.append(("simplify", unit_id, "initial"))
-        elif findings:
-            tasks.append(("simplify", unit_id, "findings-" + digest(findings)))
-        if draft.exists():
-            sections = json.loads(draft.read_text())["sections"]
-            draft_basis = digest(sections)
-            tasks.append(("red-team", unit_id, "draft-" + draft_basis))
-            size = sum(len(section["text"].split()) for section in sections)
-            later_compression.append((size, unit_id, "shorten-" + draft_basis))
-        elif not report.exists():
-            tasks.append(("red-team", unit_id, "source"))
+            if not report.exists():
+                tasks.append(("red-team", unit_id, "source"))
+            continue
+        document = json.loads(draft.read_text())
+        if report.exists():
+            addressed = set(document.get("addresses", []))
+            remaining = [finding for i, finding in enumerate(json.loads(report.read_text())["findings"], 1)
+                         if i not in addressed and finding["target"] == "draft" and finding["disposition"] == "constat"]
+            if remaining:
+                tasks.append(("simplify", unit_id, "findings-" + digest(remaining)))
+        sections = document["sections"]
+        draft_basis = digest(sections)
+        tasks.append(("red-team", unit_id, "draft-" + draft_basis))
+        size = sum(len(section["text"].split()) for section in sections)
+        later_compression.append((size, unit_id, "shorten-" + draft_basis))
     # Once every unit has a draft, revisit the longest units for further reductions.
     if units and len(later_compression) == len(units):
         for _, unit_id, basis in sorted(later_compression, reverse=True):
@@ -93,9 +95,9 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         pr = min(eligible, key=lambda item: item["number"], default=None)
         if pr and pr.get("merged_at") and file_matches(pr, record):
             record.update(status="done", pr=pr["number"], finished_at=current)
-        elif (record["basis"].startswith("draft-") and
+        elif (record["basis"].startswith(("draft-", "shorten-", "findings-")) and
               (record["mission"], record["unit"], record["basis"]) not in task_versions):
-            record.update(status="released", reason="réécriture modifiée depuis l'attribution de l'audit",
+            record.update(status="released", reason="texte ou constats modifiés depuis l'attribution",
                           finished_at=current)
         elif issue not in open_issues:
             record.update(status="released", reason="demande fermée", finished_at=current)

@@ -1,0 +1,12 @@
+name: Signal de contribution
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft, closed]
+permissions: {}
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Signaler la mise à jour de la PR
+        run: echo "Signal reçu."
