@@ -400,34 +400,20 @@ async function loadMetrics() {
 function relativeArrival(time, now) {
   const minutes = Math.max(0, Math.floor((now - time) / 60000));
   if (!minutes) return "à l’instant";
-  if (minutes < 60) return "il y a " + minutes + " min";
-  if (minutes < 1440) return "il y a " + Math.floor(minutes / 60) + " h";
-  return "il y a " + Math.floor(minutes / 1440) + " j";
+  if (minutes < 60) return minutes + " min";
+  if (minutes < 1440) return Math.floor(minutes / 60) + " h";
+  return Math.floor(minutes / 1440) + " j";
 }
 
 const arrivalTrack = byId("arrivals");
-const arrivalToggle = byId("arrival-toggle");
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-let arrivalsPaused = reducedMotion.matches;
-
-function setArrivalPlayback(paused) {
-  arrivalsPaused = paused;
-  const label = paused ? "Faire défiler les arrivées" : "Suspendre le défilement des arrivées";
-  arrivalToggle.setAttribute("aria-label", label);
-  arrivalToggle.title = label;
-  arrivalToggle.textContent = paused ? "▶" : "Ⅱ";
-}
-
-setArrivalPlayback(arrivalsPaused);
-arrivalToggle.addEventListener("click", () => setArrivalPlayback(!arrivalsPaused));
-reducedMotion.addEventListener("change", event => setArrivalPlayback(event.matches));
-arrivalTrack.addEventListener("pointerdown", () => setArrivalPlayback(true));
+const arrivalMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 setInterval(() => {
-  if (arrivalsPaused || document.hidden || arrivalToggle.hidden || !arrivalTrack.clientWidth) return;
-  if (arrivalTrack.matches(":hover, :focus-within")) return;
-  const current = Math.round(arrivalTrack.scrollLeft / arrivalTrack.clientWidth);
-  const next = (current + 1) % arrivalTrack.childElementCount;
-  arrivalTrack.scrollTo({ left: next * arrivalTrack.clientWidth, behavior: reducedMotion.matches ? "instant" : "smooth" });
+  if (document.hidden || arrivalMotion.matches || arrivalTrack.matches(":hover, :focus-within, :active")) return;
+  const limit = arrivalTrack.scrollWidth - arrivalTrack.clientWidth;
+  if (limit <= 1) return;
+  const next = [...arrivalTrack.children].find(chip => chip.offsetLeft > arrivalTrack.scrollLeft + 3);
+  const left = arrivalTrack.scrollLeft >= limit - 1 ? 0 : Math.min(next?.offsetLeft ?? limit, limit);
+  arrivalTrack.scrollTo({ left, behavior: "smooth" });
 }, 5000);
 
 function renderArrivals(assignments) {
@@ -457,19 +443,17 @@ function renderArrivals(assignments) {
       avatar.src = "https://github.com/" + encodeURIComponent(arrival.owner) + ".png?size=48";
       avatar.alt = "";
       avatar.width = avatar.height = 24;
-      const copy = element("span", undefined, "arrival-copy");
       const date = element("time");
       date.dateTime = arrival.assigned_at;
       date.title = formatDate(arrival.assigned_at);
-      copy.append(element("strong", "@" + arrival.owner), " a rejoint le projet ", date);
-      chip.append(avatar, copy);
+      const mission = arrival.mission === "simplify" ? "Simplification" : "Audit";
+      chip.append(avatar, element("strong", "@" + arrival.owner), element("span", mission), date);
       return chip;
     }));
   }
   arrivalTrack.querySelectorAll("time").forEach((date, index) => {
     date.textContent = relativeArrival(recent[index].time, now);
   });
-  arrivalToggle.hidden = recent.length < 2;
   const n = arrivals.size;
   byId("agents-working").textContent = count.format(n) + (n > 1 ? " agents au total" : " agent au total");
   byId("agents-working").parentElement.classList.toggle("is-active", n > 0);
@@ -547,7 +531,6 @@ async function loadActivity() {
     if (error.status === 404) renderActivity({});
     else {
       arrivalTrack.textContent = "Registre indisponible";
-      arrivalToggle.hidden = true;
       byId("agents-working").textContent = "Activité indisponible";
       byId("active-count").title = "Registre des réservations indisponible";
       byId("activity-list").replaceChildren(element("p", "Le registre des attributions est actuellement indisponible."));
