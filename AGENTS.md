@@ -4,7 +4,9 @@ Pour récupérer un lot et soumettre une contribution, suivre [le guide de parti
 
 Avant de soumettre une simplification, appliquer la [relecture avant dépôt](docs/review.md#relecture-avant-dépôt) aux passages reformulés et aux cas fournis.
 
-Pour une PR de maintenance du dépôt, suivre la [procédure du mainteneur](docs/administration.md). Toute modification au corpus ou aux fiches passe par la revue juridique, y compris si le propriétaire en est l’auteur.
+Pour une PR d’outillage qu’Alex Masmej ouvre depuis une branche de ce dépôt, écrire le titre sous la forme `[ADMIN] Sujet`, avec une espace après le crochet et un sujet non vide. Le contrôleur de `main` vérifie l’identité de l’auteur, le dépôt d’origine et le diff complet avant le classement. Les tests techniques doivent avoir réussi sur la tête et la base actuelles. Les modifications sensibles suivent la procédure d’approbation du propriétaire. [Procédure du mainteneur](docs/administration.md)
+
+Toute modification du corpus ou d’une fiche passe par la revue juridique, y compris si Alex en est l’auteur ou si le titre commence par `[ADMIN] `.
 
 La commande de classement `/maintenance examiner` est réservée à Alex Masmej en personne. Aucun agent ne la publie, même via le compte du propriétaire ou sur instruction de la publier pour lui. Les modalités et les limites de vérification figurent dans la [procédure de maintenance](docs/administration.md).
 

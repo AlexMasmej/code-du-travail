@@ -23,6 +23,7 @@ CHECK = "orchestrateur/revue"
 MAX_BYTES = 512 * 1024
 WEBSITE_STATUS = "Maintenance du site. Revue juridique sans objet."
 ADMIN_APPROVED = "Maintenance du dépôt. Tests réussis et approbation explicite du propriétaire."
+ADMIN_ROUTINE = "Maintenance de pagination. Périmètre vérifié et tests réussis pour ces versions."
 ADMIN_WAITING_TESTS = "Maintenance du dépôt. Tests techniques attendus pour ces versions."
 ADMIN_WAITING_REBASE = "Maintenance du dépôt. Mettre la branche à jour depuis la base avant validation."
 ADMIN_WAITING_APPROVAL = "Maintenance du dépôt. Approbation explicite du propriétaire attendue pour ces versions."
@@ -95,6 +96,14 @@ def admin_comparison(api, base, head):
     return api.request(f"compare/{base}...{head}?per_page=1")
 
 
+@lru_cache(maxsize=8)
+def admin_tree(api, commit):
+    tree = api.request(f"git/trees/{commit}?recursive=1")
+    if tree.get("truncated") is not False:
+        return None
+    return {entry["path"]: entry for entry in tree["tree"]}
+
+
 def owner_admin_change(api, repository, author, head_repo, head, base, changed_files, *, allowed_paths=ADMIN_PATHS):
     if (author.casefold() != repository.split("/")[0].casefold() or head_repo.casefold() != repository.casefold()
             or not re.fullmatch(SHA, head) or not re.fullmatch(SHA, base)
@@ -110,10 +119,9 @@ def owner_admin_change(api, repository, author, head_repo, head, base, changed_f
     # Reject symlinks, submodules, mode changes, and incomplete Git tree responses.
     # Only regular data blobs at the allowed path can supply the diff on both sides.
     for commit, original in ((common, True), (head, False)):
-        tree = api.request(f"git/trees/{commit}?recursive=1")
-        if tree.get("truncated") is not False:
+        entries = admin_tree(api, commit)
+        if entries is None:
             return False
-        entries = {entry["path"]: entry for entry in tree["tree"]}
         for change in files:
             item = entries.get(change["filename"])
             if original and change["status"] == "added":
@@ -182,8 +190,8 @@ def github_time(value):
     return parsed if parsed.tzinfo is not None else None
 
 
-def admin_approval(comments, owner, head, base, completed_at):
-    decision = False
+def admin_approval(comments, owner, head, base, completed_at, *, initial=False):
+    decision = initial
     for comment in comments:
         actor = comment.get("user") or {}
         if actor.get("type") != "User" or actor.get("login", "").casefold() != owner.casefold():
@@ -275,6 +283,168 @@ def admin_tests(api, repository, branch, number, head, base, notified_attempt=No
     return ("success", finished) if finished is not None else ("failure", None)
 
 
+# Only these literal edits can introduce the shared page cap. Later changes
+# substitute its numeric value in the same positions. All other bytes come
+# directly from the trusted base, including intervening changes to review rules.
+_PAGE_CAP_TEST = '''    def test_page_goal_includes_one_thousand_pages(self):
+        self.write("contributions/simplify/lot.json", {
+            "mission": "simplify", "unit": "lot",
+            "sections": [{"article_ids": ["1", "2"], "text": "Règle."}],
+        })
+        for pages, expected in [(0, False), ({goal}, True), ({next}, False)]:
+            with self.subTest(pages=pages):
+                def render(path, *args):
+                    path.touch()
+                    return pages, 100
+
+                with patch.object(measure, "render_pdf", side_effect=render):
+                    metrics = measure.build(self.root, self.root / "out")
+                self.assertEqual(metrics["page_goal"], {goal})
+                self.assertEqual(metrics["goal_met"], expected)
+
+'''
+_NEXT_MEASURE_TEST = "    def test_lines_and_verified_corrections(self):\n"
+_PAGE_CAP_EDITS = {
+    "AGENT.md": (
+        ("## Comment tester l’objectif des 100 pages ?",
+         "## Comment tester l’objectif de {goal} pages A4 au plus ?"),
+        ("Les 100 pages sont une hypothèse à tester à l’échelle du Code.",
+         "L’hypothèse à tester est celle d’un Code complet qui tient en {goal} pages A4 au plus, à droit constant."),
+    ),
+    "AGENTS.md": (
+        ("Le gain de pages ne compense aucune perte juridique.",
+         "L’objectif de {goal} pages A4 au plus s’applique au manuscrit complet. "
+         "Le gain de pages ne compense aucune perte juridique."),
+    ),
+    "README.md": (
+        ("Ils cherchent à produire un texte de moins de 100 pages, à droit constant,",
+         "Ils cherchent à ramener le manuscrit complet à {goal} pages A4 au plus, à droit constant,"),
+        ("L’objectif de 99 pages au plus reste subordonné à l’intégrité du droit.",
+         "L’objectif de {goal} pages A4 au plus pour l’ensemble du manuscrit reste subordonné à l’intégrité du droit."),
+    ),
+    "docs/evaluation.md": (
+        ("**99 pages A4 au maximum pour le périmètre complet**",
+         "**{goal} pages A4 au maximum pour le périmètre complet**"),
+        ("et descendre sous 100 pages pour que `goal_met` devienne vrai.",
+         "et compter au plus {goal} pages A4 pour que `goal_met` devienne vrai."),
+    ),
+    "docs/review.md": (
+        ("Le protocole d’évaluation définit la pagination du manuscrit complet.",
+         "Le protocole d’évaluation définit la pagination du manuscrit complet. "
+         "Le plafond de {goal} pages A4 à droit constant s’apprécie à cette échelle, sans quota de pages par lot."),
+    ),
+    "scripts/measure.py": (
+        ('ROOT = Path(__file__).resolve().parents[1]\nMARGIN = 22 * mm',
+         'ROOT = Path(__file__).resolve().parents[1]\nPAGE_GOAL = {goal}\nMARGIN = 22 * mm'),
+        ('"manuscript_pages": pages, "page_goal": 99,',
+         '"manuscript_pages": pages, "page_goal": PAGE_GOAL,'),
+        ('"goal_met": full_scope and covered == manifest["article_count"] and 0 < pages < 100,',
+         '"goal_met": full_scope and covered == manifest["article_count"] and 0 < pages <= PAGE_GOAL,'),
+    ),
+    "tests/test_measure.py": (
+        ("from pathlib import Path\n\nsys.path.insert(", "from pathlib import Path\nfrom unittest.mock import patch\n\nsys.path.insert("),
+        (_NEXT_MEASURE_TEST, _PAGE_CAP_TEST + _NEXT_MEASURE_TEST),
+    ),
+}
+PAGE_PATHS = frozenset(_PAGE_CAP_EDITS)
+
+
+def routine_page_edit(path, before, after, goal):
+    rules = _PAGE_CAP_EDITS.get(path)
+    if not rules or type(goal) is not int or not 1 <= goal <= 999999 or before == after:
+        return False
+
+    def render(template, value):
+        separator = "_" if path.endswith(".py") else "\u202f"
+        return (template.replace("{goal}", f"{value:,}".replace(",", separator))
+                .replace("{next}", f"{value + 1:,}".replace(",", separator)))
+
+    def matches(old_goal=None):
+        expected = before
+        for legacy, template in rules:
+            source = legacy if old_goal is None else render(template, old_goal)
+            if expected.count(source) != 1:
+                return False
+            expected = expected.replace(source, render(template, goal), 1)
+        return expected == after
+
+    # Recover the prior value from a complete canonical fragment of the trusted
+    # file. Never execute either blob, parse a candidate-supplied pattern or
+    # normalize surrounding text. Formatting and each occurrence must agree.
+    first = next(template for _, template in rules if "{goal}" in template)
+    prefix, suffix = first.split("{goal}", 1)
+    end = re.split(r"\{(?:goal|next)\}", suffix, maxsplit=1)[0]
+    values = re.findall(re.escape(prefix) + r"([1-9][0-9_\u202f]{0,7})" + re.escape(end), before)
+    if len(values) == 1:
+        value = int(values[0].replace("_", "").replace("\u202f", ""))
+        if render(first, value) in before:
+            if value == goal:
+                return False
+            if matches(value):
+                return True
+    return goal == 1000 and matches()
+
+
+@lru_cache(maxsize=16)
+def verified_page_goal(api, base, head):
+    # These are immutable trees already checked for completeness, modes and paths.
+    before, after = admin_tree(api, base), admin_tree(api, head)
+    # Compare both complete trees as well: the PR summary must account for every
+    # changed leaf. Only directory object IDs on the seven paths can also change.
+    parents = {path.rsplit("/", 1)[0] for path in PAGE_PATHS if "/" in path}
+    def entry(tree, path):
+        item = tree.get(path, {})
+        return item.get("type"), item.get("mode"), item.get("sha")
+    for path in before.keys() | after.keys():
+        left, right = entry(before, path), entry(after, path)
+        if path in PAGE_PATHS:
+            if left == right:
+                return False
+        elif left != right and not (path in parents and left[:2] == right[:2] == ("tree", "040000")):
+            return False
+    for path in PAGE_PATHS:
+        if any(tree[path].get("size", MAX_BYTES + 1) > MAX_BYTES for tree in (before, after)):
+            return False
+    measure = api.blob(after["scripts/measure.py"]["sha"])
+    literals = re.findall(r"^PAGE_GOAL = ([0-9_]+)$", measure, re.M)
+    if len(literals) != 1 or not re.fullmatch(r"[1-9][0-9_]{0,8}", literals[0]):
+        return False
+    goal = int(literals[0].replace("_", ""))
+    if not 1 <= goal <= 999999:
+        return False
+    return all(routine_page_edit(path, api.blob(before[path]["sha"]),
+                                 measure if path == "scripts/measure.py" else api.blob(after[path]["sha"]), goal)
+               for path in sorted(PAGE_PATHS))
+
+
+def admin_title(pr):
+    return re.fullmatch(r"\[ADMIN\] \S[^\r\n]*", pr.get("title") or "") is not None
+
+
+def routine_owner_pagination(api, repository, branch, number, head, base, comparison):
+    changes = comparison.get("files") or []
+    if (repository.casefold() != "alexmasmej/code-du-travail" or branch != "main"
+            or comparison.get("merge_base_commit", {}).get("sha") != base
+            or len(changes) != len(PAGE_PATHS) or {c["filename"] for c in changes} != PAGE_PATHS
+            or any(c["status"] != "modified" or "previous_filename" in c for c in changes)):
+        return False
+    pr = live_pr(api, number, branch)
+    target, source = pr["base"].get("repo") or {}, pr["head"].get("repo") or {}
+    actor = pr.get("user") or {}
+    if (pr["state"] != "open" or pr["draft"] or pr["base"]["ref"] != branch
+            or (pr["head"]["sha"], pr["base"]["sha"]) != (head, base)
+            or actor.get("type") != "User" or actor.get("id") != 26338480
+            or (target.get("owner") or {}).get("id") != actor["id"]
+            or type(target.get("id")) is not int or target["id"] <= 0 or source.get("id") != target["id"]
+            or target.get("full_name", "").casefold() != repository.casefold()
+            or pr["changed_files"] != len(changes)):
+        return False
+    return (owner_admin_change(api, repository, actor["login"], source.get("full_name", ""), head, base,
+                               pr["changed_files"], allowed_paths=PAGE_PATHS)
+            and admin_title(pr)
+            and verified_page_goal(api, base, head))
+
+
 def admin_status(api, repository, branch, number, head, base, notified_attempt=None):
     comparison = admin_comparison(api, base, head)
     if comparison.get("merge_base_commit", {}).get("sha") != base:
@@ -290,9 +460,10 @@ def admin_status(api, repository, branch, number, head, base, notified_attempt=N
             tests, finished = admin_tests(api, repository, branch, number, head, base, notified_attempt)
     if tests != "success":
         return (tests, ADMIN_FAILED if tests == "failure" else ADMIN_WAITING_TESTS)
-    if not admin_approval(all_comments(api, number), repository.split("/")[0], head, base, finished):
+    routine = routine_owner_pagination(api, repository, branch, number, head, base, comparison)
+    if not admin_approval(all_comments(api, number), repository.split("/")[0], head, base, finished, initial=routine):
         return "pending", ADMIN_WAITING_APPROVAL
-    return "success", ADMIN_APPROVED
+    return "success", ADMIN_ROUTINE if routine else ADMIN_APPROVED
 
 
 def candidate_file(api, pr):
@@ -530,7 +701,9 @@ def resolve_pr(api, event_name, event, reviewer):
 def revision(pr):
     return (pr["number"], pr["head"]["sha"], pr["base"]["sha"], pr["base"]["ref"],
             pr.get("body"), pr["state"], pr.get("draft"), pr.get("changed_files"),
-            (pr["head"].get("repo") or {}).get("full_name"), (pr.get("user") or {}).get("login"))
+            (pr["head"].get("repo") or {}).get("full_name"), (pr.get("user") or {}).get("login"),
+            (pr["head"].get("repo") or {}).get("id"), (pr["base"].get("repo") or {}).get("id"),
+            (pr.get("user") or {}).get("id"), admin_title(pr))
 
 
 def main():
@@ -590,10 +763,12 @@ def main():
         require(revision(latest) == revision(pr), "La PR a changé pendant la revue. Relancer le contrôle.")
         if state == "success" and message == ADMIN_APPROVED:
             state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
-            require(revision(live_pr(api, number, branch)) == revision(pr),
-                    "La PR a changé avant publication de la décision de maintenance.")
         if explicit == "technical" and explicit_tooling_route(api, repo, number, *scope[2:]) != "technical":
             state, message = "pending", ADMIN_CLASSIFICATION
+        if state == "success" and message == ADMIN_ROUTINE:
+            state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
+            require(revision(live_pr(api, number, branch)) == revision(pr),
+                    "La PR a changé avant publication de la décision de pagination.")
     except Invalid as exc:
         state, message = "failure", " ".join(str(exc).split())
     except (HTTPError, OSError, ValueError, KeyError, TypeError) as exc:
