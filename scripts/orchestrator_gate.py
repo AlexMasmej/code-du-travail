@@ -282,7 +282,11 @@ def personal_tooling_decision(api, number, owner, head, base):
 PROJECT_CODE_DIRS = ("scripts/", "tests/", "tools/", "api/", "src/", "lib/", "bin/", "internal/",
                      "automation/", "packages/", ".github/workflows/", ".github/actions/")
 PROJECT_DIRS = PROJECT_CODE_DIRS + ("docs/", ".github/", "config/", "ci/")
-PROJECT_FILES = ADMIN_PATHS | {".github/workflows/merge-approved.yml"}
+PROJECT_FILES = ADMIN_PATHS | {
+    ".github/workflows/merge-approved.yml",
+    "scripts/verdict_proof.py", "tests/test_verdict_proof.py",
+    "scripts/verify_publication.py", "tests/test_publication.py",
+}
 PROJECT_ROOT_FILES = {".gitignore", ".gitattributes", "LICENSE", "Makefile", "Dockerfile", "package.json",
                       "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "pyproject.toml", "requirements.txt"}
 PROJECT_METADATA = {".editorconfig", ".dockerignore", "CONTRIBUTING.md", "CHANGELOG.md", "SECURITY.md",

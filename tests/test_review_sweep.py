@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from review_sweep import BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep
+from review_sweep import BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target
 from orchestrator_gate import (GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, OWNER_APPROVED, WEBSITE_STATUS)
 
@@ -35,6 +35,24 @@ def comment(login, body, minutes=0):
 
 
 class ReviewSweepTests(unittest.TestCase):
+    def test_event_recovery_never_promotes_signal_inputs_or_artifacts_to_an_exact_target(self):
+        run = {"name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",
+               "event": "pull_request", "status": "completed", "conclusion": "success"}
+        event = {"workflow_run": run, "inputs": {"pr": "9", "head": HEAD, "base": BASE},
+                 "artifacts": [{"name": "approval", "target": [9, HEAD, BASE]}]}
+        self.assertIsNone(wake_target("workflow_run", event))
+        for field, value in (("name", "Other"), ("path", ".github/workflows/other.yml"),
+                             ("event", "workflow_dispatch"), ("status", "in_progress"),
+                             ("conclusion", "failure")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                wake_target("workflow_run", {**event, "workflow_run": {**run, field: value}})
+        for source in ("schedule", "push"):
+            self.assertIsNone(wake_target(source, event))
+        self.assertEqual(wake_target("workflow_dispatch", event), (9, HEAD, BASE))
+        for source in ("pull_request_target", "issue_comment", "repository_dispatch"):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                wake_target(source, event)
+
     def test_no_repeated_comments_for_same_revision_or_completed_decision(self):
         old_mark = MARKER.format(head=HEAD, base=BASE)
         mark = NATIVE_REQUEST + "\n\nConsigne.\n\n" + old_mark
@@ -473,6 +491,26 @@ class ReviewSweepTests(unittest.TestCase):
             api.request.assert_not_called()
             api.graphql.assert_not_called()
             api.quota_preflight.assert_not_called()
+
+    @patch("review_sweep.sweep", return_value=[])
+    @patch("review_sweep.candidates", return_value=iter(()))
+    def test_event_recovery_resumes_cursor_after_quota_deadline(self, rows, inspect):
+        api = Mock()
+        api.request.return_value = {"object": {"sha": BASE}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps({"cursor": "last-inspected", "retry_at": 10,
+                                        "dispatches": {"expired": {"expires": 10},
+                                                       "pending": {"expires": 100}}}))
+            with patch("review_sweep.time.time", return_value=20):
+                self.assertEqual(reconcile(api, "o/r", "main", "owner", path, []), [])
+            api.quota_preflight.assert_called_once()
+            resumed = json.loads(path.read_text())
+            self.assertEqual(resumed["cursor"], "last-inspected")
+            self.assertNotIn("retry_at", resumed)
+            self.assertEqual(list(resumed["dispatches"]), ["pending"])
+            self.assertEqual(rows.call_args.args[3]["cursor"], "last-inspected")
+            self.assertEqual(inspect.call_args.kwargs["base"], BASE)
 
     @patch("merge_approved.trusted_run", return_value=True)
     def test_legacy_stale_result_targets_one_worker_and_never_follows_a_changed_main(self, trusted):
