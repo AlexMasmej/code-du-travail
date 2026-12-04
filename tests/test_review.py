@@ -11,12 +11,246 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from dispatch import digest
-from orchestrator_gate import (WEBSITE_STATUS, check_assignment, check_basis, evaluate, main, owner_website_change,
+from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS,
+                               ADMIN_WORKFLOW, WEBSITE_STATUS, admin_status, check_assignment, check_basis,
+                               evaluate, explicit_tooling_route, main, owner_admin_change, owner_website_change,
                                resolve_pr, revision, signal_pr, verdict)
 from validate_contribution import Invalid, load_json, red_team, simplify
 
 
 class ReviewTests(unittest.TestCase):
+    def test_admin_route_uses_actual_paths_and_ordinary_git_blobs_for_owner_only(self):
+        head, base, blob = "a"*40, "b"*40, "c"*40
+        def check(paths, *, author="owner", source="owner/repo", change=None, entry=None, count=None, truncated=False, common=base):
+            files = [dict(filename=p, status="modified", sha=blob) for p in paths]
+            if change:
+                files[-1].update(change)
+            entries = [dict(path=p, type="blob", mode="100644", sha=blob) for p in paths]
+            if entry:
+                entries[-1].update(entry)
+            routes = {f"compare/{base}...{head}?per_page=1": {"files": files, "merge_base_commit":{"sha":common}},
+                      f"git/trees/{head}?recursive=1": {"truncated": truncated, "tree": entries},
+                      f"git/trees/{common}?recursive=1": {"truncated": False, "tree": entries}}
+            api = Mock()
+            api.request.side_effect = routes.__getitem__
+            return owner_admin_change(api, "Owner/repo", author, source, head, base,
+                                      count if count is not None else len(paths))
+
+        for paths in (["AGENT.md", "AGENTS.md", "README.md", "docs/evaluation.md", "docs/review.md",
+                       "scripts/measure.py", "tests/test_measure.py"],  # #74
+                      ["AGENT.md", "AGENTS.md", "docs/review.md"],  # #75
+                      ["AGENT.md", "scripts/dispatch.py", "tests/test_web_reservation.py"],  # #72
+                      [ADMIN_WORKFLOW, ".github/workflows/review.yml", "scripts/orchestrator_gate.py"]):
+            self.assertTrue(check(paths))
+        self.assertTrue(check(["README.md"], common="e"*40))
+        for bad in ("corpus/manifest.json", "contributions/simplify/a.json", "dist/index.html",
+                    ".github/protection-main.json", "../../README.md", "api/mission.mjs"):
+            self.assertFalse(check(["README.md", bad]))
+        for kwargs in (dict(author="outsider"), dict(source="owner/fork"), dict(truncated=True), dict(count=2),
+                       dict(change={"status": "renamed", "previous_filename": "corpus/manifest.json"}),
+                       dict(entry={"mode": "120000"}), dict(entry={"type": "commit", "mode": "160000"}),
+                       dict(entry={"sha": "0"*40})):
+            self.assertFalse(check(["README.md"], **kwargs))
+
+    def test_explicit_tooling_route_requires_the_owner_on_the_exact_revisions(self):
+        head = "7d4c2c1116c1f378341596bb694029e4d780dece"
+        base = "157fd7fe1ce76a5be03c37b2b2893b55124a4ee4"
+        owner = {"login": "AlexMasmej", "type": "User", "id": 26338480}
+        stamp = "2026-12-04T11:00:00Z"
+        marker = {"id": 901, "user": owner, "author_association": "OWNER",
+                  "performed_via_github_app": None, "created_at": stamp, "updated_at": stamp,
+                  "body": f"/maintenance examiner {head} {base}"}
+
+        def classify(paths, comments=(), *, number=91, author=owner, fork=False, mode="100644"):
+            name = "AlexMasmej/code-du-travail"
+            repo = {"id": 1483092486, "full_name": name, "owner": owner, "default_branch": "main"}
+            source = dict(repo, id=400, full_name="floledniv/code-du-travail") if fork else repo
+            pr = {"number": number, "state": "open", "draft": False, "user": author,
+                  "changed_files": len(paths), "head": {"sha": head, "repo": source},
+                  "base": {"sha": base, "repo": repo, "ref": "main"}}
+            old = "b5fad61d9dd0790a5ee4be0498d77e80ed7798ab"
+            files = [{"filename": path, "sha": f"{i+30:040x}", "status": "modified"}
+                     for i, path in enumerate(paths)]
+            tree = [{"path": f["filename"], "type": "blob", "mode": "100644", "sha": f["sha"]}
+                    for f in files]
+            routes = {
+                f"pulls/{number}": pr,
+                "git/ref/heads/main": {"object": {"type": "commit", "sha": base}},
+                f"compare/{base}...{head}?per_page=1": {"files": files, "merge_base_commit": {"sha": old}},
+                f"git/trees/{old}?recursive=1": {"truncated": False, "tree": [
+                    dict(entry, sha=f"{i+70:040x}") for i, entry in enumerate(tree)]},
+                f"git/trees/{head}?recursive=1": {"truncated": False, "tree": [
+                    dict(entry, mode=mode) for entry in tree]},
+                f"issues/{number}/comments?per_page=100&page=1": list(comments[:100]),
+                f"issues/{number}/comments?per_page=100&page=2": list(comments[100:]),
+            }
+            api = Mock()
+            api.request.side_effect = routes.__getitem__
+            return explicit_tooling_route(api, name, number, author["login"], source["full_name"],
+                                          head, base, len(files))
+
+        api_path = ["api/mission.mjs"]  # #91: only the reservation backend changed.
+        self.assertEqual(classify(api_path), "classification")
+        unrelated = [dict(marker, id=i + 1, body="Discussion du ticket.") for i in range(100)]
+        self.assertEqual(classify(api_path, unrelated + [marker]), "technical")
+
+        other = {"login": "contributeur", "type": "User", "id": 202}
+        bot = {"login": "github-actions[bot]", "type": "Bot", "id": 41898282}
+        for label, invalid in (
+            ("ancienne tête", dict(marker, body=f"/maintenance examiner {'a'*40} {base}")),
+            ("ancienne base", dict(marker, body=f"/maintenance examiner {head} {'f'*40}")),
+            ("commande citée", dict(marker, body="Citation\n" + marker["body"])),
+            ("login seul", dict(marker, user=dict(owner, id=202))),
+            ("bot", dict(marker, user=bot)),
+            ("tiers", dict(marker, user=other)),
+            ("application déléguée", dict(marker, performed_via_github_app={"id": 302, "slug": "reviewer"})),
+            ("commentaire modifié", dict(marker, updated_at="2026-12-04T11:01:00Z")),
+        ):
+            with self.subTest(label=label):
+                self.assertEqual(classify(api_path, [invalid]), "classification")
+
+        legal = "contributions/simplify/lot-000054703418.json"
+        fork_legal = "contributions/red-team/lot-000048600654.json"
+        self.assertIsNone(classify([legal], [marker], number=37))  # Owner-authored legal contribution.
+        self.assertIsNone(classify([fork_legal], [marker], number=108, author=other, fork=True))
+        self.assertIsNone(classify(api_path + [legal], [marker]))
+        self.assertIsNone(classify(api_path + ["README.md"], [marker]))
+        self.assertIsNone(classify(api_path + ["scripts/dispatch.py"], [marker]))
+        self.assertIsNone(classify(api_path + ["corpus/manifest.json"], [marker]))
+        self.assertIsNone(classify(["corpus/manifest.json"], [marker]))
+        self.assertEqual(classify(["api/autre-outil.mjs"], [marker]), "classification")
+        self.assertNotEqual(classify(api_path, [marker], fork=True), "technical")
+        self.assertNotEqual(classify(api_path, [marker], author=other), "technical")
+        self.assertNotEqual(classify(api_path, [marker], mode="120000"), "technical")
+
+    def test_admin_gate_requires_latest_trusted_tests_and_live_human_approval(self):
+        repo, owner = "owner/repo", "Owner"
+        head, base, old = "a"*40, "b"*40, "c"*40
+        title = f"maintenance #74 {head} {base}"
+        latest = dict(id=52, run_attempt=2, display_title=title, workflow_id=8, path=ADMIN_WORKFLOW,
+                      run_started_at="2026-12-04T08:59:00Z",
+                      head_sha=base, head_branch="main", status="completed", conclusion="success",
+                      repository={"full_name": repo}, head_repository={"full_name": repo}, event="workflow_dispatch")
+        good = dict(latest, id=51)
+        job = {"name": "tests-techniques", "status": "completed", "conclusion": "success",
+               "completed_at": "2026-12-04T09:00:00Z"}
+        def comment(cmd="approuver", who=owner, kind="User", h=head, b=base, when="2026-12-04T09:00:01Z"):
+            return {"user": {"login": who, "type": kind}, "body": f"/maintenance {cmd} {h} {b}", "created_at": when}
+        def status(runs, comments, jobs=None, common=base):
+            jobs = [job] if jobs is None else jobs
+            api = Mock()
+            routes = {f"compare/{base}...{head}?per_page=1": {"merge_base_commit":{"sha":common}},
+                      "actions/workflows/admin-checks.yml": {"id": 8, "path": ADMIN_WORKFLOW, "state": "active"},
+                      f"actions/workflows/8/runs?head_sha={base}&per_page=100&page=1":
+                          {"total_count": len(runs), "workflow_runs": runs},
+                      "issues/74/comments?per_page=100&page=1": comments}
+            for run in runs:
+                routes[f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100"] = {
+                    "total_count": len(jobs), "jobs": jobs}
+            api.request.side_effect = routes.__getitem__
+            return admin_status(api, repo, "main", 74, head, base)
+        for run in (latest, dict(latest, event="pull_request_target")):
+            self.assertEqual(status([run], [comment()]), ("success", ADMIN_APPROVED))
+        self.assertEqual(status([latest], [comment()], common=old), ("pending", ADMIN_WAITING_REBASE))
+        for bad in (dict(event="pull_request"), dict(head_branch="fork"), dict(head_sha=old),
+                    dict(workflow_id=9), dict(path=".github/workflows/other.yml"),
+                    dict(repository={"full_name":"elsewhere/repo"}), dict(head_repository={"full_name":"outsider/fork"}),
+                    dict(display_title=f"maintenance #74 {old} {base}")):
+            self.assertEqual(status([dict(latest, **bad)], [comment()]), ("pending", ADMIN_WAITING_TESTS))
+        self.assertEqual(status([good, dict(latest, status="queued")], [comment()]), ("pending", ADMIN_WAITING_TESTS))
+        self.assertEqual(status([dict(latest, conclusion="failure"), good], [comment()]), ("failure", ADMIN_FAILED))
+        later_retry = dict(good, run_started_at="2026-12-04T09:01:00Z", run_attempt=3, conclusion="failure")
+        self.assertEqual(status([latest, later_retry], [comment()]), ("failure", ADMIN_FAILED))
+        self.assertEqual(status([latest], [comment()], [dict(job, completed_at="2026-12-04T09:04:00Z")]),
+                         ("pending", ADMIN_WAITING_APPROVAL))
+        for jobs in ([], [dict(job, conclusion="skipped")], [dict(job, completed_at=None)], [job, job]):
+            self.assertEqual(status([latest], [comment()], jobs), ("failure", ADMIN_FAILED))
+        for history in ([], [comment(kind="Bot")], [comment(who="other")], [comment(h=old)], [comment(b=old)],
+                        [comment(when=None)], [comment(when="2026-12-04T09:00:00Z")],
+                        [dict(comment(when="2026-12-04T08:59:00Z"), updated_at="2026-12-04T09:00:01Z")],
+                        [comment(), comment("retirer")]):
+            self.assertEqual(status([latest], history), ("pending", ADMIN_WAITING_APPROVAL))
+
+    @patch("orchestrator_gate.time.sleep")
+    def test_maintenance_completion_reconciles_early_gate_without_approving(self, sleep):
+        head, base, repo = "a" * 40, "b" * 40, "Owner/project"
+        pr = {"number": 72, "state": "open", "draft": False, "user": {"login": "Owner"},
+              "head": {"sha": head, "repo": {"full_name": repo}}, "base": {"ref": "main", "sha": base},
+              "changed_files": 1}
+        run = dict(id=52, run_attempt=2, workflow_id=8, path=ADMIN_WORKFLOW,
+                   display_title=f"maintenance #72 {head} {base}", event="workflow_dispatch",
+                   repository={"full_name": repo}, head_repository={"full_name": repo}, head_branch="main",
+                   head_sha=base, run_started_at="2026-12-04T10:55:00Z", status="completed", conclusion="success")
+        running = dict(run, status="in_progress", conclusion=None)
+        older = dict(run, id=51, run_started_at="2026-12-04T09:00:00Z")
+        listing = f"actions/workflows/8/runs?head_sha={base}&per_page=100&page=1"
+        job = dict(name="tests-techniques", status="completed", conclusion="success", completed_at="2026-12-04T10:55:18Z")
+        routes = {f"compare/{base}...{head}?per_page=1": {"merge_base_commit": {"sha": base}},
+                  "actions/workflows/admin-checks.yml": {"id": 8, "path": ADMIN_WORKFLOW, "state": "active"},
+                  "actions/runs/52/attempts/2/jobs?per_page=100": {"total_count": 1, "jobs": [job]},
+                  "issues/72/comments?per_page=100&page=1": []}
+        def request(path):
+            if path == listing:
+                rows = next(history)
+                return {"total_count": len(rows), "workflow_runs": rows}
+            return routes[path]
+        api = Mock()
+        api.request.side_effect = request
+        inputs = dict(pr="72", tested_head=head, tested_base=base, technical_run="52", technical_attempt="2")
+        with TemporaryDirectory() as directory:
+            event = Path(directory) / "event.json"
+            def dispatch(values):
+                event.write_text(json.dumps({"repository": {"default_branch": "main"}, "inputs": values}))
+                main()
+            with patch.dict("os.environ", GITHUB_EVENT_PATH=str(event), GITHUB_REPOSITORY=repo,
+                            GH_TOKEN="test-token", PR_NUMBER="72"), patch("sys.argv", ["orchestrator_gate"]), \
+                 patch("orchestrator_gate.GitHub", return_value=api), \
+                 patch("orchestrator_gate.subprocess.check_output", return_value=base), \
+                 patch("orchestrator_gate.live_pr", return_value=pr), \
+                 patch("orchestrator_gate.owner_website_change", return_value=False), \
+                 patch("orchestrator_gate.owner_admin_change", return_value=True):
+                history = iter([[running]])
+                dispatch({"pr": "72"})
+                api.status.assert_called_with(head, base, "pending", ADMIN_WAITING_TESTS)
+                sleep.assert_not_called()
+
+                # An older passing run alone cannot satisfy the completion notice.
+                history = iter([[older], [running], [run]])
+                dispatch(inputs)
+                self.assertEqual(sleep.call_count, 2)
+                api.status.assert_called_with(head, base, "pending", ADMIN_WAITING_APPROVAL)
+
+                # A newer failed attempt takes precedence over the notifying success.
+                newer = dict(run, id=53, run_started_at="2026-12-04T11:00:00Z", conclusion="failure")
+                history = iter([[run, newer]])
+                with self.assertRaises(SystemExit):
+                    dispatch(inputs)
+                api.status.assert_called_with(head, base, "failure", ADMIN_FAILED)
+
+                api.status.reset_mock()
+                dispatch(dict(inputs, tested_head="c" * 40))
+                dispatch(dict(inputs, tested_base="d" * 40))
+                with patch("orchestrator_gate.owner_admin_change", return_value=False):
+                    dispatch(inputs)
+                api.status.assert_not_called()
+
+    def test_admin_notifications_handle_owner_separate_from_reviewer_and_stale_workflow(self):
+        head, base = "a"*40, "b"*40
+        repo = {"owner": {"login": "Owner"}, "id": 7, "default_branch": "main"}
+        event = {"repository": repo, "issue": {"number": 74, "pull_request": {"url":"pr"}},
+                 "comment": {"user": {"login": "OWNER", "type": "User"}}}
+        self.assertEqual(resolve_pr(None, "issue_comment", event, "reviewer"), 74)
+        event["comment"]["user"]["type"] = "Bot"
+        self.assertIsNone(resolve_pr(None, "issue_comment", event, "reviewer"))
+        run = {"event": "workflow_dispatch", "path": ADMIN_WORKFLOW, "head_sha": base, "head_branch": "main",
+               "display_title": f"maintenance #74 {head} {base}", "repository": {"id": 7}}
+        api = Mock()
+        api.request.side_effect = {"pulls/74": {"state": "open", "head": {"sha":head}, "base": {"ref":"main"}},
+                                   "git/ref/heads/main": {"object": {"sha":base}}}.__getitem__
+        self.assertEqual(resolve_pr(api, "workflow_run", {"repository":repo, "workflow_run":run}, "reviewer"), 74)
+        stale = dict(run, display_title=f"maintenance #74 {'f'*40} {base}")
+        self.assertIsNone(resolve_pr(api, "workflow_run", {"repository":repo, "workflow_run":stale}, "reviewer"))
+
     def setUp(self):
         self.articles = [{"id": key, "text": "chaque condition conserve tous ses effets éventuels"} for key in "AB"]
         self.draft = {
