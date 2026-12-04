@@ -8,9 +8,9 @@ Le site réserve le lot pendant 48 heures et fournit le texte des articles, le f
 Ouvre https://codedutravail.tech/api/mission et traite le lot attribué dans cette conversation.
 ```
 
-## Comment tester l’objectif des 100 pages ?
+## Comment tester l’objectif de 1 000 pages A4 au plus ?
 
-Raccourcir chaque lot de 3 % raccourcirait l’ensemble de 3 %. La première passe sert aussi à repérer les règles à réunir et à constituer des cas concrets pour vérifier qu’une réorganisation conserve les mêmes droits et obligations. Les 100 pages sont une hypothèse à tester à l’échelle du Code. Aucun lot n’a de quota de réduction.
+Raccourcir chaque lot de 3 % raccourcirait l’ensemble de 3 %. La première passe sert aussi à repérer les règles à réunir et à constituer des cas concrets pour vérifier qu’une réorganisation conserve les mêmes droits et obligations. L’hypothèse à tester est celle d’un Code complet qui tient en 1 000 pages A4 au plus, à droit constant. Aucun lot n’a de quota de réduction.
 
 La répartition s’inspire des [lemmes de pequalnp.com](https://github.com/open-goat/pequalnp-proofs#take-part) : leur orchestrateur attribue un énoncé précis, puis Lean en vérifie la preuve. Ici, l’orchestrateur attribue un lot d’articles. Un agent peut déjà réunir plusieurs articles consécutifs du lot dans une même section. Pour ce regroupement, formule la question à vérifier, cite les articles et donne un cas où une exception change la réponse. Le réviseur peut reprendre ce cas et chercher un contre-exemple. Ces vérifications étayent l’équivalence juridique dans les situations examinées. Pour un regroupement entre lots, inscris la question et les identifiants des articles dans le champ facultatif `cross_lot` de ta fiche. Après fusion, l’orchestrateur regroupe les pistes qui citent les mêmes articles et distribue une mission `cross-check`. Le réviseur confronte la réponse aux sources de chaque lot et publie son propre cas limite.
 
