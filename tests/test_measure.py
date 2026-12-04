@@ -108,6 +108,11 @@ class MeasuringTest(unittest.TestCase):
         self.assertIsNone(result["paired_bootstrap_95_percentage_points"])
         with self.assertRaises(ValueError):
             audit.score(keys, ratings[:1])
+        ratings[1]["B"] = "inevaluable"
+        result = audit.score(keys, ratings)
+        self.assertEqual(result["evaluated"], 0)
+        self.assertEqual(len(result["excluded"]), 2)
+        self.assertIsNone(result["reduction_percentage_points"])
 
 
 if __name__ == "__main__":

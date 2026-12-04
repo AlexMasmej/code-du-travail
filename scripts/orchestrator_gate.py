@@ -8,6 +8,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
+from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
 
 from dispatch import digest
@@ -185,34 +186,87 @@ def evaluate(api, root, pr, reviewer):
     return "pending", "Dossier conforme. Revue sémantique de Codex attendue pour ces deux commits."
 
 
+def pr_number(value):
+    require(re.fullmatch(r"[1-9][0-9]*", str(value)), "Numéro de PR incorrect.")
+    return int(value)
+
+
+def signal_pr(api, event):
+    run = event["workflow_run"]
+    if run["event"] != "pull_request" or run["name"] != "Signal de contribution":
+        return None
+    head_repo = run.get("head_repository") or {}
+    if not head_repo.get("id") or not head_repo.get("owner") or not run.get("head_branch"):
+        return None
+    base_repo = event["repository"]
+    numbers = [pr_number(link["number"]) for link in run.get("pull_requests", [])]
+    if numbers:
+        candidates = [api.request(f"pulls/{number}") for number in numbers]
+    else:
+        # For external forks GitHub can omit workflow_run.pull_requests entirely.
+        query = urlencode({"state": "open", "base": base_repo["default_branch"], "per_page": 100,
+                           "head": head_repo["owner"]["login"] + ":" + run["head_branch"]})
+        candidates = api.request("pulls?" + query)
+    matches = [pr for pr in candidates if pr["state"] == "open"
+               and pr["base"]["repo"]["id"] == base_repo["id"]
+               and pr["base"]["ref"] == base_repo["default_branch"]
+               and (pr["head"].get("repo") or {}).get("id") == head_repo["id"]
+               and pr["head"]["ref"] == run["head_branch"]
+               and run["head_sha"] in (pr["head"]["sha"], pr.get("merge_commit_sha"))]
+    require(len(matches) <= 1, "Signal ambigu. La revue explicite par numéro reste disponible.")
+    return pr_number(matches[0]["number"]) if matches else None
+
+
+def resolve_pr(api, event_name, event, reviewer):
+    if event_name == "workflow_run":
+        return signal_pr(api, event)
+    if event_name == "issues":
+        number = get_ledger(api)["assignments"].get(str(event["issue"]["number"]), {}).get("pr")
+        return pr_number(number) if number else None
+    if event_name == "issue_comment":
+        if (not event["issue"].get("pull_request") or
+                event["comment"]["user"]["login"].casefold() != reviewer.casefold()):
+            return None
+        return pr_number(event["issue"]["number"])
+    if event_name == "workflow_dispatch":
+        return pr_number(event["inputs"]["pr"])
+    raise Invalid("Événement de revue inconnu.")
+
+
+def revision(pr):
+    return (pr["number"], pr["head"]["sha"], pr["base"]["sha"], pr["base"]["ref"],
+            pr.get("body"), pr["state"])
+
+
 def main():
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     repo = os.environ["GITHUB_REPOSITORY"]
+    reviewer = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
     api = GitHub(repo, os.environ["GH_TOKEN"])
-    if os.environ.get("GITHUB_EVENT_NAME") == "issues":
-        # A closure revokes any already-green status for this assignment's open PR.
-        number = get_ledger(api)["assignments"].get(str(event["issue"]["number"]), {}).get("pr")
-        if number is None:
-            return
-    else:
-        number = event.get("number") or event.get("issue", {}).get("number") or event["inputs"]["pr"]
-    require(re.fullmatch(r"[1-9][0-9]*", str(number)), "Numéro de PR incorrect.")
+    if "--resolve" in sys.argv:
+        number = resolve_pr(api, os.environ["GITHUB_EVENT_NAME"], event, reviewer)
+        if number is not None:
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                print(f"number={pr_number(number)}", file=output)
+        return
+    number = pr_number(os.environ["PR_NUMBER"])
     pr = api.request(f"pulls/{number}")
     if pr["state"] != "open" or pr["base"]["ref"] != event["repository"]["default_branch"]:
         return
     head = pr["head"]["sha"]
-    reviewer = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
-    # Issue comments can only trigger a re-evaluation. Only the allowlisted identity
-    # can supply the semantic verdict. A contributor's own workflow never runs here.
-    if "comment" in event and event["comment"]["user"]["login"].casefold() != reviewer.casefold():
-        return
     api.status(head, "pending", "Vérification de la mission et de la décision de revue.")
     try:
         state, message = evaluate(api, Path.cwd(), pr, reviewer)
+        if state == "success":
+            # Withdrawals and edits during a long legal/structural check must fail closed.
+            require(verdict(all_comments(api, number), reviewer, head, pr["base"]["sha"]) == "accepter",
+                    "La décision de revue a changé.")
+            assignment = lease_number(pr.get("body"))
+            require(api.request(f"issues/{assignment}")["state"] == "open", "L’attribution a été fermée.")
+            tip = api.request("git/ref/heads/" + quote(pr["base"]["ref"], safe=""))["object"]["sha"]
+            require(tip == pr["base"]["sha"], "La branche de base a avancé.")
         latest = api.request(f"pulls/{number}")
-        require((latest["head"]["sha"], latest["base"]["sha"], latest.get("body"), latest["state"]) ==
-                (head, pr["base"]["sha"], pr.get("body"), "open"),
-                "La PR a changé pendant la revue. Relancer le contrôle.")
+        require(revision(latest) == revision(pr), "La PR a changé pendant la revue. Relancer le contrôle.")
     except Invalid as exc:
         state, message = "failure", " ".join(str(exc).split())
     except (HTTPError, OSError, ValueError, KeyError, TypeError) as exc:

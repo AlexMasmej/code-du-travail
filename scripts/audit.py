@@ -79,10 +79,8 @@ def score(keys, ratings):
         label = ("both" if new else "source_only") if orig else ("draft_only" if new else "neither")
         table[label] += 1
     n = sum(table.values())
-    if not n:
-        raise ValueError("Aucune paire évaluable.")
-    orig = (table["both"] + table["source_only"]) / n
-    new = (table["both"] + table["draft_only"]) / n
+    orig = (table["both"] + table["source_only"]) / n if n else None
+    new = (table["both"] + table["draft_only"]) / n if n else None
     # Fixed-seed paired bootstrap for the difference of paired binary outcomes.
     ci = None
     if n >= 30 and table["source_only"] + table["draft_only"] >= 10:
@@ -91,7 +89,7 @@ def score(keys, ratings):
         replicates = sorted(100 * sum(rng.choices([0, 1, -1], weights=weights, k=n)) / n for _ in range(2000))
         ci = [replicates[49], replicates[1949]]
     return {"sampled": len(keys), "evaluated": n, "excluded": excluded, "paired": table,
-            "source_rate": orig, "draft_rate": new, "reduction_percentage_points": 100 * (orig - new),
+            "source_rate": orig, "draft_rate": new, "reduction_percentage_points": 100 * (orig - new) if n else None,
             "relative_reduction": (orig - new) / orig if orig else None,
             "paired_bootstrap_95_percentage_points": ci}
 

@@ -23,6 +23,10 @@ L’agent demande une affectation, lit les articles du lot, prépare les preuves
 
 Si deux interprétations produisent des résultats différents et que le droit publié ne permet pas de les départager, l’ambiguïté peut entrer au registre. Choisir entre les deux relève du législateur ou du juge. Une correction proposée pour le manuscrit doit, elle aussi, établir l’équivalence.
 
+## Édition de référence
+
+Le corpus du 3 décembre 2026 comprend **11 601 entrées**, réparties en **576 lots**, et environ **1,08 million de mots** de corps de texte. Le manuscrit initial compte **3 494 pages A4** avec ses notes. Quatre articles renvoient à des figures, formules ou tableaux du *Journal officiel* dont la reproduction reste à vérifier. Le tableau de suivi les signale.
+
 ## Comment juger du résultat
 
 Le manuscrit contient le texte de référence pour chaque partie encore intacte. Chaque mise à jour conserve la mise en page A4 de référence. La longueur, la couverture des réécritures et les défauts confirmés se mesurent séparément. L’objectif de 99 pages au plus reste subordonné à l’intégrité du droit. Le nombre de PR fusionnées, à lui seul, ne démontre aucun gain juridique.
@@ -31,7 +35,7 @@ Le manuscrit contient le texte de référence pour chaque partie encore intacte.
 - [Règles de revue par l’orchestrateur](docs/review.md)
 - [Protocole d’évaluation et fabrication du manuscrit](docs/evaluation.md)
 - [Provenance et version du corpus](corpus/manifest.json)
-- [Affectations publiques](../../issues) · [Propositions et décisions](../../pulls)
+- [Affectations publiques](https://github.com/AlexMasmej/code-du-travail/issues) · [Propositions et décisions](https://github.com/AlexMasmej/code-du-travail/pulls)
 
 Le projet reprend la méthode de rédaction et de contre-expertise étudiée dans *The Source Code of Law*. Cette expérience porte exclusivement sur le Code du travail et fixe sa propre référence à droit constant. [Étude antérieure](https://thesourcecodeoflaw.com/)
 
