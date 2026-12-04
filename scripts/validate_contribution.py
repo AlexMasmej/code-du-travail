@@ -5,6 +5,12 @@ import re
 from pathlib import Path
 
 
+if __package__:
+    from .cross_check import packets
+else:
+    from cross_check import packets
+
+
 class Invalid(ValueError):
     pass
 
@@ -79,7 +85,7 @@ def complete_words(document, notes):
 
 
 def simplify(data, source, previous, red):
-    fields(data, ("mission", "unit", "sections", "cases"), ("addresses",))
+    fields(data, ("mission", "unit", "sections", "cases"), ("addresses", "cross_lot"))
     ids = [article["id"] for article in source]
     known = set(ids)
     notes = {article["id"]: article["note"] for article in source if article.get("note", "").strip()}
@@ -134,7 +140,7 @@ def simplify(data, source, previous, red):
 
 
 def red_team(data, unit, known, previous, draft_article_ids):
-    fields(data, ("mission", "unit", "findings"), ("checks",))
+    fields(data, ("mission", "unit", "findings"), ("checks", "cross_lot"))
     findings = records(data["findings"], "findings", 0)
     checks = records(data.get("checks", []), "checks", 0 if findings else 2)
     for finding in findings:
@@ -162,12 +168,48 @@ def red_team(data, unit, known, previous, draft_article_ids):
         for field, current in (("findings", findings), ("checks", checks)):
             old = previous.get(field, [])
             require(current[:len(old)] == old, "Préserver le registre précédent, dans son ordre.")
-        require(len(findings) > len(previous["findings"]) or len(checks) > len(previous.get("checks", [])),
+        require(len(findings) > len(previous["findings"]) or len(checks) > len(previous.get("checks", []))
+                or len(data.get("cross_lot", [])) > len(previous.get("cross_lot", [])),
                 "Ajouter au moins un constat ou un cas inédit.")
     return f"{len(findings)} constats, {len(checks)} cas de contrôle."
 
 
-PATH = re.compile(r"contributions/(simplify|red-team)/([A-Za-z0-9][A-Za-z0-9_-]{0,149})\.json")
+def cross_check(data, packet):
+    fields(data, ("mission", "unit", "conclusion", "text", "sources", "cases"))
+    require(data["conclusion"] in ("regrouper", "garder-distinct", "arbitrage-requis"),
+            "Conclusion inter-lots inconnue.")
+    paragraph(data["text"], "text")
+    expected = {row["article"]["id"] for row in packet["sources"]}
+    reviewed = []
+    for row in records(data["sources"], "sources"):
+        fields(row, ("article_id", "analysis"))
+        require(isinstance(row["article_id"], str), "Identifiant de source invalide.")
+        reviewed.append(row["article_id"])
+        paragraph(row["analysis"], "analysis")
+    require(len(reviewed) == len(expected) and set(reviewed) == expected,
+            "Analyser chaque article du dossier une fois.")
+    owners = {row["article"]["id"]: row["lot"] for row in packet["sources"]}
+    kinds, covered, facts = set(), set(), []
+    shared_case = False
+    for case in records(data["cases"], "cases", 2):
+        fields(case, ("kind", "article_ids", "facts", "source_outcome", "draft_outcome"))
+        require(case["kind"] in ("nominal", "limite", "exception"), "Type de cas invalide.")
+        kinds.add(case["kind"])
+        refs = article_refs(case["article_ids"], expected, expected)
+        covered.update(refs)
+        if len({owners[ref] for ref in refs}) >= 2:
+            shared_case = True
+        for key in ("facts", "source_outcome", "draft_outcome"):
+            paragraph(case[key], key)
+        facts.append(case["facts"].strip().casefold())
+    distinct(facts, "les faits des cas")
+    require(shared_case, "Au moins un cas doit confronter les règles de deux lots.")
+    require(covered == expected and "nominal" in kinds and kinds & {"limite", "exception"},
+            "Tester tous les articles sur un cas nominal et un cas limite ou d’exception.")
+    return f"{len(expected)} articles confrontés, {len(facts)} cas."
+
+
+PATH = re.compile(r"contributions/(simplify|red-team|cross-check)/([A-Za-z0-9][A-Za-z0-9_-]{0,149})\.json")
 
 
 def validate(root, path, data):
@@ -178,9 +220,26 @@ def validate(root, path, data):
             "Le lot et la mission doivent correspondre au chemin.")
     units = read(root / "corpus/units.json")
     index = {entry["id"]: entry["article_ids"] for entry in units}
+    if mission == "cross-check":
+        packet = packets(units, root).get(unit)
+        require(packet is not None, "Dossier inter-lots absent ou périmé.")
+        require(not (root / path).exists(), "Ce dossier a déjà reçu une réponse.")
+        return cross_check(data, packet)
     require(unit in index, "Lot absent du manifeste figé.")
     current_path = root / path
     previous = read(current_path) if current_path.exists() else None
+    if "cross_lot" in data or (previous or {}).get("cross_lot"):
+        leads = records(data.get("cross_lot", []), "cross_lot", 0)
+        old = (previous or {}).get("cross_lot", [])
+        require(leads[:len(old)] == old, "Conserver les pistes inter-lots acquises.")
+        known = {ref for ids in index.values() for ref in ids}
+        local = set(index[unit])
+        for lead in leads:
+            fields(lead, ("question", "article_ids"))
+            paragraph(lead["question"], "question")
+            refs = article_refs(lead["article_ids"], known, local)
+            require(set(refs) - local, "Citer au moins un article d’un autre lot.")
+        distinct(leads, "cross_lot")
     if mission == "simplify":
         source = read(root / "corpus/articles" / f"{unit}.json")
         require([article["id"] for article in source] == index[unit], "Manifeste et articles incompatibles.")

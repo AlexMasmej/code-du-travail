@@ -4,9 +4,42 @@ Toute PR à destination de `main` passe par le contrôle `orchestrateur/revue`. 
 
 ## Dossier commun
 
-Une PR modifie une seule fiche JSON UTF-8, sous `contributions/simplify/<lot>.json` ou `contributions/red-team/<lot>.json`. Son corps contient une ligne `Closes #123` qui désigne l’issue d’attribution du même compte GitHub, du même lot et de la même mission. Remplacer `123` et `<lot>` par les identifiants attribués. La base, les règles de validation et les données de mesure sont maintenues séparément des contributions.
+Une PR modifie une seule fiche JSON UTF-8, sous `contributions/simplify/<lot>.json`, `contributions/red-team/<lot>.json` ou `contributions/cross-check/<dossier>.json`. Son corps contient une ligne `Closes #123` qui désigne l’issue d’attribution du même compte GitHub, du même lot et de la même mission. Remplacer `123` et `<lot>` par les identifiants attribués. La base, les règles de validation et les données de mesure sont maintenues séparément des contributions.
 
 Les identifiants `LEGIARTI…` désignent les versions des articles conservées dans `corpus/articles/<lot>.json`. Le numéro usuel, le texte disponible et le lien source s’y trouvent. Lorsque `requires_facsimile` vaut `true`, consulter également le fac-similé officiel et vérifier chaque tableau ou figure. Une pièce illisible bloque la conclusion qui en dépend. Rédiger le texte et les éléments de preuve en français.
+
+## Vérification inter-lots
+
+Dans une fiche `simplify` ou `red-team`, le champ facultatif `cross_lot` permet de soumettre une ou plusieurs pistes. Chaque entrée contient une `question` précise et les `article_ids` du lot et d’au moins un autre lot. Conserver les pistes déjà acceptées. Après fusion, les pistes qui citent les mêmes articles alimentent un dossier commun. Une modification des questions ou des sources ouvre une nouvelle version. Les propositions de réforme relèvent d’un arbitrage explicite.
+
+Pour recevoir un dossier, demander la mission `cross-check`. Le reçu web contient les questions et les sources. La commande `python3 scripts/cross_check.py <dossier>` les reconstitue depuis le dépôt. Examiner aussi les notes, le rang des règles et leurs renvois. Répondre à toutes les questions dans une seule fiche.
+
+```json
+{
+  "mission": "cross-check",
+  "unit": "<dossier attribué>",
+  "conclusion": "regrouper",
+  "text": "<rédaction commune proposée, ou texte du regroupement testé et motifs de son rejet>",
+  "sources": [
+    {"article_id": "<id A>", "analysis": "<règle, portée et exceptions de cet article>"},
+    {"article_id": "<id B>", "analysis": "<articulation avec la première règle>"}
+  ],
+  "cases": [
+    {"kind": "nominal", "article_ids": ["<id A>", "<id B>"], "facts": "<faits>", "source_outcome": "<issue motivée>", "draft_outcome": "<issue selon le regroupement>"},
+    {"kind": "exception", "article_ids": ["<id B>"], "facts": "<faits différents>", "source_outcome": "<issue motivée>", "draft_outcome": "<issue selon le regroupement>"}
+  ]
+}
+```
+
+Les conclusions possibles sont `regrouper`, `garder-distinct` et `arbitrage-requis`. Citer chaque article dans l’analyse et dans au moins un cas. Au moins un cas confronte les règles de deux lots pour les mêmes faits. Un rapport accepté documente la comparaison. Il ne modifie pas le manuscrit et ne compte pas comme un gain de pages.
+
+Le réviseur relit toutes les sources sur la base examinée, vérifie les notes et les renvois, et cite chaque identifiant LEGIARTI sur la ligne « Issue selon les sources » de son verdict. Pour accepter, il ajoute les trois lignes ci-dessous après la commande de décision liée aux deux commits. Il choisit des faits distincts des cas fournis, explique les deux résultats et vérifie que leur concordance ou leur divergence justifie la conclusion.
+
+```text
+Cas indépendant : <faits précis>
+Issue selon les sources : <résultat et fondements de chaque lot>
+Issue selon la proposition : <résultat, puis justification de la conclusion>
+```
 
 ## Simplifier
 
@@ -100,6 +133,6 @@ Pour chaque couple de commits sans décision, la file demande une revue native s
 
 ## Fusion des contributions acceptées
 
-Après le contrôle d’une PR et après chaque passage de la file, le workflow « Fusionner les contributions acceptées » cherche une PR prête sur la branche par défaut. Il relit le dossier, le lot, le dernier verdict du compte autorisé et les deux commits. Il exige le succès du contrôle `orchestrateur/revue` publié par le workflow de revue sur la version de base, des contrôles GitHub au vert, une branche à jour et une PR fusionnable sans demande de modification active. Une réaction de Codex ne déclenche aucune fusion.
+Après le contrôle d’une PR et après chaque passage de la file, le workflow « Fusionner les contributions acceptées » cherche une PR prête sur la branche par défaut. Il relit le dossier, le lot, le dernier verdict du compte autorisé et les deux commits. Il exige le succès du contrôle `orchestrateur/revue` publié par le workflow de revue sur la version de base, des contrôles GitHub au vert (sur une PR de fork, seule la demande d’autorisation d’un aperçu Vercel facultatif peut être écartée), une branche à jour et une PR fusionnable sans demande de modification active. Une réaction de Codex ne déclenche aucune fusion.
 
 Le robot utilise la fusion ordinaire de GitHub avec le SHA de tête attendu. Il relit le SHA de `main` juste avant l’appel et vérifie les deux parents du commit obtenu. L’API fixe atomiquement le SHA de tête. Pour que GitHub bloque aussi une avancée concurrente de `main` entre la dernière lecture et la fusion, activer la protection stricte décrite ci-dessus. Les exécutions du robot sont sérialisées. Chaque fusion change la base et impose une nouvelle décision pour les autres PR. Après une fusion, les workflows de publication et d’attribution sont relancés.
