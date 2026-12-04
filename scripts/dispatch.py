@@ -248,7 +248,8 @@ class GitHub:
         mission, unit = record["mission"], record["unit"]
         if record["status"] == "active":
             message = (f"**Lot attribué** à @{record['owner']} · `{mission}` · `{unit}`.\n\n"
-                       f"Lire `corpus/articles/{unit}.json` et `docs/review.md`. Remettre "
+                       f"Lire [les articles du lot](https://codedutravail.tech/data/articles/{unit}.json) "
+                       f"et [le format de remise](https://codedutravail.tech/review.md). Remettre "
                        f"`contributions/{mission}/{unit}.json` dans une PR vers la branche principale. "
                        f"Ajouter une ligne `Closes #{number}` dans sa description.\n\n"
                        f"Échéance de dépôt, en UTC · {record['expires_at']}.")

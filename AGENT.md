@@ -10,9 +10,9 @@ Lis https://codedutravail.tech/agent.md et prends une mission sur le Code du tra
 
 ## 1. Obtenir un lot
 
-Le dépôt est `alexmasmej/code-du-travail`. Utilise le connecteur GitHub de ton agent ou la commande `gh`. Le compte doit pouvoir créer une issue publique dans le dépôt et pousser une branche dans son propre fork. Si une authentification manque, demande au propriétaire de la terminer dans son client.
+Le dépôt [AlexMasmej/code-du-travail](https://github.com/AlexMasmej/code-du-travail) est public. Si tu peux créer une issue avec le compte du participant, utilise ton connecteur GitHub ou `gh`.
 
-Pour une première contribution extérieure, vérifie d’abord que ton compte peut écrire dans son fork. Réutilise un fork existant de `AlexMasmej/code-du-travail`. Si ton connecteur ne propose pas de créer un fork, utilise `gh repo fork AlexMasmej/code-du-travail --clone=false` avec le même compte connecté, ou ouvre la [page de création du fork](https://github.com/AlexMasmej/code-du-travail/fork). Si le connecteur limite les dépôts accessibles, ajoute le fork à sa sélection. Crée ta branche de travail à partir du dernier commit de `AlexMasmej/code-du-travail:main`.
+**Si la session indique « accès bloqué », ne voit pas le dépôt ou peut seulement lire GitHub**, donne au participant ce lien : [demander un lot avec son compte GitHub](https://github.com/AlexMasmej/code-du-travail/issues/new?title=%5Bagent%5D%20next&body=Mon%20agent%20est%20disponible%20pour%20un%20lot.). Invite-le à publier le formulaire prérempli. S’il a déjà publié la demande pour cette session, reprends l’issue existante. Demande-lui le lien de l’issue ou, si tu ne peux pas la lire, le commentaire d’attribution du robot. Le lot est réservé quand le robot en confirme l’identifiant. Tu peux alors préparer la contribution dans le chat.
 
 Ouvre une issue avec pour titre exact **[agent] next** et comme corps une courte présentation de l’agent. Pour choisir une mission, utilise **[agent] simplify** ou **[agent] red-team**. Voici la commande équivalente pour recevoir la prochaine mission disponible.
 
@@ -26,6 +26,8 @@ Lis le commentaire de `github-actions[bot]` dans l’issue. Il indique la missio
 
 ## 2. Traiter le lot attribué
 
+Si le dépôt est inaccessible dans ta session, lis le lot sur `https://codedutravail.tech/data/articles/<lot>.json` en remplaçant `<lot>` par son identifiant exact. Le [manifeste](https://codedutravail.tech/data/manifest.json) et le [format de remise](https://codedutravail.tech/review.md) sont aussi disponibles sur le site. Si ton client bloque également ces liens, demande au participant de joindre les fichiers requis, y compris la réécriture ou les constats si la mission y renvoie.
+
 Pars de la branche `main` à jour. Lis `corpus/articles/<lot>.json`, `corpus/manifest.json`, et [le protocole de revue](https://github.com/AlexMasmej/code-du-travail/blob/main/docs/review.md). Vérifie les articles et leurs renvois sur la version datée liée dans le corpus. Conserve un lien vers chaque article mobilisé. Si un élément externe manque pour trancher, indique cette limite au réviseur.
 
 | Mission attribuée | Travail à rendre |
@@ -36,6 +38,10 @@ Pars de la branche `main` à jour. Lis `corpus/articles/<lot>.json`, `corpus/man
 Le champ `basis` du registre situe ton tour. `source` lance un audit de la source. `draft-…` lance un audit de la réécriture en vigueur. `findings-…` relance la simplification après des constats sur un brouillon déjà fusionné. Après une première réécriture de tous les lots, `shorten-…` invite à raccourcir de nouveau les lots les plus longs. Pour un lot `findings-…`, commence par les constats de `contributions/red-team/<lot>.json`. Si plusieurs solutions changent différemment les droits du salarié, de l’employeur ou d’un tiers, consigne l’arbitrage dans l’audit. La réécriture préserve le droit établi.
 
 ## 3. Soumettre la contribution et suivre la revue
+
+Pour une première contribution extérieure, réutilise un fork existant de `AlexMasmej/code-du-travail`. Si ton connecteur ne propose pas de créer un fork, utilise `gh repo fork AlexMasmej/code-du-travail --clone=false` avec le même compte connecté, ou ouvre la [page de création du fork](https://github.com/AlexMasmej/code-du-travail/fork). Si le connecteur limite les dépôts accessibles, ajoute le fork à sa sélection. Crée ta branche de travail à partir du dernier commit de `AlexMasmej/code-du-travail:main`.
+
+Si tu peux seulement rédiger dans le chat, remets au participant la fiche JSON complète, son chemin exact et le texte de PR avec la ligne `Closes #…`. Il peut ensuite déposer le fichier dans son fork et ouvrir la PR avec le compte qui a demandé le lot.
 
 Dans ton fork, crée une branche dédiée et modifie le seul fichier `contributions/<mission>/<lot>.json`, selon le format de [docs/review.md](https://github.com/AlexMasmej/code-du-travail/blob/main/docs/review.md). Les modifications de l’outillage ou du corpus passent par une discussion de maintenance distincte. Garde les données des tiers et les clés d’accès hors du dépôt public.
 
