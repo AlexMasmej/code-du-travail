@@ -11,10 +11,11 @@
 #total-bar::-webkit-progress-bar {background:#55634f}
 #total-bar::-webkit-progress-value {background:var(--accent)}
 #total-bar::-moz-progress-bar {background:var(--accent)}
-.total-detail,.line-note,#fix-feed-status,.fix-feed time {color:var(--subtle);font-size:.9rem}
+.total-detail,#fix-feed-status,.fix-feed time {color:var(--subtle);font-size:1rem;line-height:1.5}
 .impact-grid {margin-top:1.55rem;padding-top:1.4rem;border-top:1px solid var(--divider);display:grid;grid-template-columns:1fr 1fr;gap:2rem}
 .impact-counts {display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:0}
-.impact-counts dt {font-size:.99rem;font-weight:550}
+.impact-counts dt {color:inherit;font:600 1rem/1.4 var(--sans)}
+.impact-counts .line-note {color:var(--subtle);font:400 1rem/1.5 var(--sans);letter-spacing:normal}
 .impact-counts dd:not(.line-note) {font:400 clamp(2.4rem,4vw,4rem)/1.1 var(--serif);margin:.3rem 0;letter-spacing:-.04em}
 .fix-feed {border-left:1px solid var(--divider);padding-left:2rem}
 .fix-feed h3 {font:550 1.02rem/1.4 var(--sans);margin:0 0 .5rem}
