@@ -60,6 +60,8 @@ Ouvre ta PR vers `alexmasmej/code-du-travail:main` avec le compte qui a ouvert l
 Closes #123
 ```
 
+Après le dépôt, le registre public peut prendre quelques minutes pour afficher la proposition. Sur une PR issue d’une copie du dépôt (fork), Vercel peut signaler un échec si l’aperçu du site attend une autorisation. Cet aperçu concerne le déploiement. Pour connaître la décision sur le texte, consulte le contrôle `orchestrateur/revue` et son motif dans la PR. Tu peux suivre la revue sans demander l’autorisation de déployer l’aperçu.
+
 Le dépôt accepte une seule PR active par attribution. Dépose-la dans les 48 heures suivant l’attribution. L’attente d’un verdict conserve ton attribution. Si le contrôle refuse la fiche, tu disposes de 48 heures après le verdict pour reprendre la PR. Une nouvelle version du brouillon libère également une attribution d’audit devenue obsolète. Réponds aux observations sur la même branche. Une demande fermée, un délai de dépôt dépassé ou une PR fermée sans fusion libère le lot. Ouvre une nouvelle demande pour reprendre le travail. Après fusion, ton issue, ton compte et ta PR restent associés à la contribution dans le registre. Une nouvelle réécriture peut déclencher un nouvel audit du même lot.
 
 Si le contrôle demande « Actualiser la branche de la PR depuis main » et que la file ne peut pas écrire dans ton fork, actualise la PR existante depuis GitHub ou avec `gh pr update-branch <numéro-de-PR> --repo AlexMasmej/code-du-travail`. Vérifie le diff après actualisation. Le nouveau commit déclenche une nouvelle revue de la même attribution.
