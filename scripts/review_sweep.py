@@ -1,0 +1,175 @@
+"""Reconcile open PRs from trusted GitHub metadata. Only the reviewer can issue a verdict."""
+import json
+import os
+import re
+import subprocess
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+
+from orchestrator_gate import GitHub, SHA, all_comments, pr_number, verdict
+
+
+# Reading comments and the status in the same paginated request keeps 100 simultaneous
+# assignments well within the token's rate limit. Older discussions fall back to REST.
+QUERY = """query($owner:String!, $name:String!, $branch:String!, $after:String) {
+  repository(owner:$owner, name:$name) {
+    pullRequests(states:OPEN, baseRefName:$branch, first:25, after:$after,
+                 orderBy:{field:CREATED_AT,direction:ASC}) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number isDraft headRefOid baseRefOid
+        commits(last:1) { nodes { commit { oid status { context(name:"orchestrateur/revue") {
+          state updatedAt description creator { login __typename }
+        } } } } }
+        comments(last:12) { pageInfo { hasPreviousPage } nodes {
+          body createdAt updatedAt author { login __typename }
+        } }
+      }
+    }
+  }
+}"""
+MARKER = "<!-- file-revue:{head}:{base} -->"
+BOT = "github-actions[bot]"
+# GitHub's secondary rate limits apply to generated content. Prior passes are persisted as
+# markers on the PR, so unattended work continues in arrival order on the following sweep.
+MAX_REMINDERS = 24
+
+
+def timestamp(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def login(actor):
+    actor = actor or {}
+    name = actor.get("login", "")
+    if actor.get("__typename") == "Bot" and not name.endswith("[bot]"):
+        return name + "[bot]"
+    return name
+
+
+def pull_requests(repository, branch):
+    owner, name = repository.split("/")
+    variables = {"owner": owner, "name": name, "branch": branch, "after": None}
+    while True:
+        response = subprocess.check_output(["gh", "api", "graphql", "--input", "-"],
+            input=json.dumps({"query": QUERY, "variables": variables}), text=True)
+        result = json.loads(response)
+        if result.get("errors"):
+            raise RuntimeError("GitHub n’a pas pu lire toute la file.")
+        page = result["data"]["repository"]["pullRequests"]
+        yield from page["nodes"]
+        if not page["pageInfo"]["hasNextPage"]:
+            return
+        variables["after"] = page["pageInfo"]["endCursor"]
+
+
+def comments(api, pr):
+    connection = pr["comments"]
+    if connection["pageInfo"]["hasPreviousPage"]:
+        return [item for item in all_comments(api, pr["number"]) if item.get("user")]
+    return [{"body": item["body"], "user": {"login": login(item["author"])},
+             "created_at": item["createdAt"], "updated_at": item["updatedAt"]}
+            for item in connection["nodes"]]
+
+
+def review_state(items, reviewer, head, base, now):
+    marker = MARKER.format(head=head, base=base)
+    beats = []
+    decision, decided_at = None, None
+    for item in items:
+        result = verdict([item], reviewer, head, base)
+        if result:
+            decision, decided_at = result, timestamp(item["updated_at"])
+        lines = (item["body"] or "").splitlines()
+        if lines and lines[-1] == marker and item["user"]["login"] == BOT:
+            beats.append(timestamp(item["created_at"]))
+    retry = timedelta(minutes=30) if len(beats) == 1 else timedelta(days=1)
+    return decision, decided_at, not decision and (not beats or now - max(beats) >= retry)
+
+
+def stale_gate(pr, decision, decided_at, now):
+    nodes = pr["commits"]["nodes"]
+    if not nodes or nodes[0]["commit"]["oid"] != pr["headRefOid"]:
+        return True
+    status = (nodes[0]["commit"]["status"] or {}).get("context")
+    if not status or login(status["creator"]) != BOT:
+        return True
+    state, updated = status["state"], timestamp(status["updatedAt"])
+    if decided_at and decided_at > updated:
+        return True
+    if state == "SUCCESS":
+        return decision != "accepter"
+    if state == "PENDING":
+        # The gate first publishes a transient pending, then its semantic-wait message.
+        if decision or not (status["description"] or "").startswith("Dossier conforme."):
+            return now - updated >= timedelta(minutes=10)
+    return state == "ERROR" and now - updated >= timedelta(minutes=10)
+
+
+def sweep(api, repository, branch, reviewer, prs, summary):
+    reminders = 0
+    scanned = 0
+    failed = []
+    for pr in prs:
+        number = pr_number(pr["number"])
+        scanned += 1
+        if pr["isDraft"]:
+            summary.append(f"- #{number} · brouillon")
+            continue
+        head, base = pr["headRefOid"], pr["baseRefOid"]
+        if not re.fullmatch(SHA, head) or not re.fullmatch(SHA, base):
+            raise ValueError("Identifiants de révision invalides.")
+        try:
+            now = datetime.now(timezone.utc)
+            decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now)
+            repair = stale_gate(pr, decision, decided_at, now)
+            note = decision or "revue attendue"
+            if repair or (due and reminders < MAX_REMINDERS):
+                current = api.request(f"pulls/{number}")
+                if (current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch
+                    or current["head"]["sha"] != head or current["base"]["sha"] != base):
+                    summary.append(f"- #{number} · version modifiée pendant la lecture")
+                    continue
+                if due and reminders < MAX_REMINDERS:
+                    # Re-read the conversation after taking the queue snapshot. A reviewer
+                    # may already have posted a decision, or a previous delivery may have landed.
+                    items = [item for item in all_comments(api, number) if item.get("user")]
+                    if review_state(items, reviewer, head, base, now)[2]:
+                        body = (f"Revue de l’orchestrateur demandée.\n\nTête `{head}` · base `{base}`. "
+                                "La décision et ses motifs seront publiés dans cette PR.\n\n" +
+                                MARKER.format(head=head, base=base))
+                        api.request(f"issues/{number}/comments", {"body": body})
+                        reminders += 1
+                        note += " · demande envoyée"
+                        time.sleep(1)
+                if repair:
+                    subprocess.run(["gh", "workflow", "run", "review.yml", "--repo", repository,
+                                    "--ref", branch, "-f", f"pr={number}"], check=True)
+                    note += " · contrôle technique relancé"
+            summary.append(f"- #{number} · {note}")
+        except (HTTPError, URLError, subprocess.CalledProcessError) as error:
+            # A locked or transferred PR must not prevent review of the rest of the queue.
+            reason = getattr(error, "code", None) or type(error).__name__
+            summary.append(f"- #{number} · incident GitHub ({reason})")
+            failed.append(number)
+    summary.insert(0, f"{scanned} PR ouvertes examinées · {reminders} demandes envoyées.\n")
+    return failed
+
+
+if __name__ == "__main__":
+    repo = os.environ["GITHUB_REPOSITORY"]
+    default = os.environ["DEFAULT_BRANCH"]
+    account = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
+    entries = []
+    try:
+        errors = sweep(GitHub(repo, os.environ["GH_TOKEN"]), repo, default, account,
+                       pull_requests(repo, default), entries)
+    finally:
+        report = "\n".join(entries) + "\n"
+        print(report)
+        with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf8") as output:
+            output.write(report)
+    if errors:
+        raise SystemExit(1)

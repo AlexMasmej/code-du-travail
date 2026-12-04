@@ -1,0 +1,36 @@
+name: File des revues
+on:
+  schedule:
+    - cron: '2-59/5 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/review-sweep.yml'
+      - 'scripts/review_sweep.py'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: file-des-revues
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+      statuses: read
+      actions: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Recenser les décisions et relancer les revues en attente
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
+        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('review_sweep',run_name='__main__')"
