@@ -2,7 +2,7 @@
 
 const repo = "https://github.com/alexmasmej/code-du-travail";
 const raw = "https://raw.githubusercontent.com/alexmasmej/code-du-travail";
-const guide = raw + "/main/AGENT.md";
+const guide = "https://codedutravail.tech/agent.md";
 const byId = id => document.getElementById(id);
 const count = new Intl.NumberFormat("fr-FR");
 const pageSize = 5;
@@ -33,9 +33,9 @@ async function json(url, options = {}) {
 }
 
 const prompts = {
-  all: "Lis " + guide + " et rejoins le projet avec mon agent.",
-  simplify: "Lis " + guide + " et rejoins le projet avec mon agent pour la mission simplify.",
-  "red-team": "Lis " + guide + " et rejoins le projet avec mon agent pour la mission red-team."
+  all: "Lis " + guide + " et prends une mission sur le Code du travail.",
+  simplify: "Lis " + guide + " et prends une mission de simplification.",
+  "red-team": "Lis " + guide + " et prends une mission d’audit (red-team)."
 };
 document.querySelectorAll("[data-connect]").forEach(button => {
   button.addEventListener("click", () => {
