@@ -8,6 +8,24 @@ const pageSize = 5;
 const state = { units: [], articleIndex: [], matches: [], page: 0, request: 0 };
 const articleCache = new Map();
 
+const menuToggle = byId("menu-toggle");
+if (menuToggle) {
+  menuToggle.hidden = false;
+  menuToggle.addEventListener("click", () => {
+    const expanded = menuToggle.getAttribute("aria-expanded") === "true";
+    menuToggle.setAttribute("aria-expanded", String(!expanded));
+  });
+  byId("main-nav").addEventListener("click", event => {
+    if (event.target.closest("a")) menuToggle.setAttribute("aria-expanded", "false");
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true" && menuToggle.offsetWidth) {
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.focus();
+    }
+  });
+}
+
 function element(tag, value, className) {
   const node = document.createElement(tag);
   if (value !== undefined) node.textContent = value;
@@ -468,3 +486,4 @@ async function loadActivity() {
 initializeCorpus();
 loadMetrics();
 loadActivity();
+
