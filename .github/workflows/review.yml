@@ -1,116 +1,59 @@
-name: Orchestrateur des contributions
-run-name: >-
-  ${{ inputs.head && inputs.base && format('revue #{0} {1} {2}', inputs.pr, inputs.head, inputs.base)
-      || format('revue #{0}', inputs.pr || github.event.issue.number || github.event.workflow_run.pull_requests[0].number || 'signal') }}
+name: Audit review history probe
+run-name: Audit durable review history PR ${{ inputs.pr }}
 on:
-  workflow_run:
-    workflows: ["Signal de contribution", "Contrôles techniques du mainteneur"]
-    types: [completed]
-  issues:
-    types: [closed, reopened]
-  issue_comment:
-    types: [created, edited, deleted]
   workflow_dispatch:
     inputs:
       pr:
-        description: Numéro de la pull request à réexaminer
+        description: Pull request number to inspect without making changes
+        type: string
         required: true
-      head:
-        description: SHA de tête attendu pour une réconciliation ciblée
-        type: string
-      base:
-        description: SHA de la branche par défaut attendu
-        type: string
-      tested_head:
-        description: SHA de tête du contrôle de maintenance terminé
-        type: string
-      tested_base:
-        description: SHA de base du contrôle de maintenance terminé
-        type: string
-      technical_run:
-        description: Identifiant du workflow technique à retrouver dans l’historique de confiance
-        type: string
-      technical_attempt:
-        description: Numéro de tentative du workflow technique
-        type: string
-permissions: {}
+        default: '240'
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
 jobs:
-  resolve:
-    if: >-
-      (github.event_name != 'issue_comment' || (github.event.issue.pull_request &&
-      (github.event.comment.user.login == (vars.ORCHESTRATOR_REVIEWER || github.repository_owner) ||
-       (github.event.comment.user.type == 'User' && github.event.comment.user.login == github.repository_owner)))) &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request' ||
-       (github.event.workflow_run.path == '.github/workflows/admin-checks.yml' &&
-        contains(fromJSON('["pull_request_target","workflow_dispatch"]'), github.event.workflow_run.event))) &&
-      (github.event_name != 'workflow_dispatch' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
-    permissions:
-      contents: read
-      pull-requests: read
-      issues: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      number: ${{ steps.pr.outputs.number }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - id: pr
-        name: Identifier la PR depuis les métadonnées GitHub
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
-        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('orchestrator_gate',run_name='__main__')" --resolve
-  gate:
-    needs: resolve
-    if: needs.resolve.outputs.number != ''
-    outputs:
-      pr: ${{ steps.verdict.outputs.pr }}
-      head: ${{ steps.verdict.outputs.head }}
-      base: ${{ steps.verdict.outputs.base }}
-    permissions:
-      contents: read
-      issues: read
-      pull-requests: read
-      statuses: write
-      actions: read
-    concurrency:
-      group: revue-pr-${{ needs.resolve.outputs.number }}
-      cancel-in-progress: false
+  inspect:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/admin/audit-history-probe'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - id: verdict
-        name: Vérifier la version et les décisions actuelles
+      - name: Read public review history metadata
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ needs.resolve.outputs.number }}
-          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
-        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('orchestrator_gate',run_name='__main__')"
-  notify:
-    needs: gate
-    if: needs.gate.outputs.pr != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    # An unavailable wake-up must not invalidate the completed review. The cursor
-    # will reconcile a green status even when this notification is unavailable.
-    continue-on-error: true
-    permissions:
-      actions: write
-    steps:
-      - name: Réveiller la file pour cette contribution acceptée
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.event.repository.default_branch }}
-          PR_NUMBER: ${{ needs.gate.outputs.pr }}
-          HEAD_SHA: ${{ needs.gate.outputs.head }}
-          BASE_SHA: ${{ needs.gate.outputs.base }}
+          PR_NUMBER: ${{ inputs.pr }}
+        shell: bash
         run: |
-          gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/review-sweep.yml/dispatches" \
-            -f "ref=${BRANCH}" -f "inputs[pr]=${PR_NUMBER}" -f "inputs[head]=${HEAD_SHA}" -f "inputs[base]=${BASE_SHA}"
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          NAME="${GITHUB_REPOSITORY#*/}"
+          query=$(cat <<'GRAPHQL'
+          query($owner:String!,$name:String!,$number:Int!) {
+            repository(owner:$owner,name:$name) {
+              pullRequest(number:$number) {
+                number headRefOid baseRefOid baseRefName
+                comments(first:100) {
+                  totalCount pageInfo {hasNextPage endCursor}
+                  nodes {
+                    id databaseId fullDatabaseId createdAt updatedAt lastEditedAt includesCreatedEdit
+                    author {login __typename} editor {login __typename}
+                    userContentEdits(first:1) {totalCount}
+                  }
+                }
+                timelineItems(first:100,itemTypes:[COMMENT_DELETED_EVENT]) {
+                  totalCount filteredCount pageCount updatedAt pageInfo {hasNextPage endCursor}
+                  nodes {
+                    __typename
+                    ... on CommentDeletedEvent {
+                      id createdAt actor {login} deletedCommentAuthor {login}
+                    }
+                  }
+                }
+              }
+            }
+          }
+          GRAPHQL
+          )
+          gh api graphql -f query="$query" -f owner="$OWNER" -f name="$NAME" -F number="$PR_NUMBER" |
+            python3 -m json.tool
