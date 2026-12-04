@@ -47,6 +47,49 @@ document.querySelectorAll("[data-connect]").forEach(button => {
   });
 });
 
+byId("join-preview").textContent = prompts.all;
+const tipParts = [...document.querySelectorAll("[data-tip]")];
+let openPart = null;
+let pinnedPart = null;
+function showStripTip(part) {
+  openPart = part;
+  for (const item of tipParts) byId(item.dataset.tip).hidden = item !== part;
+  byId("count-info").setAttribute("aria-expanded", String(part?.dataset.tip === "count-tip"));
+}
+function closeStripTip() {
+  pinnedPart = null;
+  showStripTip(null);
+}
+for (const part of tipParts) {
+  part.addEventListener("pointerenter", event => {
+    if (event.pointerType === "mouse") {
+      pinnedPart = null;
+      showStripTip(part);
+    }
+  });
+  part.addEventListener("pointerleave", event => {
+    if (event.pointerType === "mouse" && openPart === part && pinnedPart !== part && !part.querySelector(":focus-visible")) closeStripTip();
+  });
+  part.addEventListener("focusin", event => {
+    if (event.target.matches(":focus-visible")) showStripTip(part);
+  });
+  part.addEventListener("focusout", event => {
+    if (openPart === part && !part.contains(event.relatedTarget)) closeStripTip();
+  });
+}
+byId("count-info").addEventListener("click", () => {
+  const part = byId("count-info").closest("[data-tip]");
+  if (pinnedPart === part) return closeStripTip();
+  pinnedPart = part;
+  showStripTip(part);
+});
+document.addEventListener("pointerdown", event => {
+  if (openPart && !openPart.contains(event.target)) closeStripTip();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && openPart) closeStripTip();
+});
+
 byId("join-now").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(prompts.all);
