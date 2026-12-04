@@ -27,16 +27,16 @@ class GitHub:
         self.headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "code-du-travail-orchestrateur"}
 
-    def request(self, endpoint, payload=None):
+    def request(self, endpoint, payload=None, *, method=None):
         body = json.dumps(payload).encode() if payload is not None else None
-        req = Request(self.url + endpoint, headers=self.headers, data=body)
+        req = Request(self.url + endpoint, headers=self.headers, data=body, method=method)
         with urlopen(req, timeout=30) as response:
             return json.load(response)
 
-    def status(self, sha, state, message):
+    def status(self, sha, base, state, message):
         run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
         self.request(f"statuses/{sha}", {"state": state, "context": CHECK, "description": message[:140],
-                                         "target_url": run_url})
+                                         "target_url": f"{run_url}#base-{base}"})
 
     def blob(self, sha):
         require(re.fullmatch(SHA, sha), "Blob Git invalide.")
@@ -165,7 +165,21 @@ def get_ledger(api):
     return load_json(decode(item) if item.get("encoding") == "base64" else api.blob(item["sha"]))
 
 
-def evaluate(api, root, pr, reviewer):
+def base_tip(api, branch):
+    sha = api.request("git/ref/heads/" + quote(branch, safe=""))["object"]["sha"]
+    require(re.fullmatch(SHA, sha), "Révision de base invalide.")
+    return sha
+
+
+def live_pr(api, number, branch):
+    pr = api.request(f"pulls/{number}")
+    if pr["base"]["ref"] == branch:
+        # GitHub can keep returning the opening base SHA after the branch advances.
+        pr["base"]["sha"] = base_tip(api, branch)
+    return pr
+
+
+def evaluate(api, root, pr, reviewer, *, for_merge=True):
     head, base = pr["head"]["sha"], pr["base"]["sha"]
     tree_base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     require(tree_base == base, "La branche de base a avancé. Relancer le contrôle.")
@@ -175,8 +189,9 @@ def evaluate(api, root, pr, reviewer):
     issue_number = check_assignment(ledger, pr, data, datetime.now(timezone.utc))
     require(api.request(f"issues/{issue_number}")["state"] == "open", "L’attribution est fermée.")
     check_basis(ledger["assignments"][issue_number], data, root)
-    compare = api.request(f"compare/{base}...{head}?per_page=1")
-    require(compare["merge_base_commit"]["sha"] == base, "Actualiser la branche de la PR depuis main.")
+    if for_merge:
+        compare = api.request(f"compare/{base}...{head}?per_page=1")
+        require(compare["merge_base_commit"]["sha"] == base, "Actualiser la branche de la PR depuis main.")
     print(f"Dossier conforme. {summary}")
     decision = verdict(all_comments(api, pr["number"]), reviewer, head, base)
     if decision == "accepter":
@@ -235,7 +250,7 @@ def resolve_pr(api, event_name, event, reviewer):
 
 def revision(pr):
     return (pr["number"], pr["head"]["sha"], pr["base"]["sha"], pr["base"]["ref"],
-            pr.get("body"), pr["state"])
+            pr.get("body"), pr["state"], pr.get("draft"))
 
 
 def main():
@@ -250,22 +265,23 @@ def main():
                 print(f"number={pr_number(number)}", file=output)
         return
     number = pr_number(os.environ["PR_NUMBER"])
-    pr = api.request(f"pulls/{number}")
-    if pr["state"] != "open" or pr["base"]["ref"] != event["repository"]["default_branch"]:
+    branch = event["repository"]["default_branch"]
+    pr = live_pr(api, number, branch)
+    if pr["state"] != "open" or pr["draft"] or pr["base"]["ref"] != branch:
         return
     head = pr["head"]["sha"]
-    api.status(head, "pending", "Vérification de la mission et de la décision de revue.")
+    # A delayed run must identify its own checkout, including when the current tip differs.
+    base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
     try:
-        state, message = evaluate(api, Path.cwd(), pr, reviewer)
+        state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False)
         if state == "success":
             # Withdrawals and edits during a long legal/structural check must fail closed.
             require(verdict(all_comments(api, number), reviewer, head, pr["base"]["sha"]) == "accepter",
                     "La décision de revue a changé.")
             assignment = lease_number(pr.get("body"))
             require(api.request(f"issues/{assignment}")["state"] == "open", "L’attribution a été fermée.")
-            tip = api.request("git/ref/heads/" + quote(pr["base"]["ref"], safe=""))["object"]["sha"]
-            require(tip == pr["base"]["sha"], "La branche de base a avancé.")
-        latest = api.request(f"pulls/{number}")
+        latest = live_pr(api, number, branch)
         require(revision(latest) == revision(pr), "La PR a changé pendant la revue. Relancer le contrôle.")
     except Invalid as exc:
         state, message = "failure", " ".join(str(exc).split())
@@ -273,7 +289,7 @@ def main():
         state, message = "error", f"Contrôle indisponible ({type(exc).__name__}). Relancer après vérification."
         print(f"Échec de lecture : {type(exc).__name__} ({getattr(exc, 'code', '')}).")
     print(f"Contrôle {state} : {message}")
-    api.status(head, state, message)
+    api.status(head, base, state, message)
     if state in ("failure", "error"):
         sys.exit(1)
 

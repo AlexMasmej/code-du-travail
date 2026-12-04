@@ -1,0 +1,33 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006900781",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000019353569"
+      ],
+      "facts": "Deux salariés distincts ont travaillé à temps plein en CDD pendant exactement six des douze mois de référence chez le même employeur. Le premier remplaçait une salariée en congé de maternité. Le second répondait à un surcroît temporaire d’activité et ne remplaçait personne. Quelle contribution chacun apporte-t-il au décompte de l’article L. 1111-2 ?",
+      "expected": "Le remplaçant compte pour zéro. Le second salarié compte pour une demi-unité. Ensemble, ces deux CDD ajoutent 0,5 à l’effectif calculé selon cet article.",
+      "reasoning": "Le 2° de l’article L. 1111-2 rapporte la présence des CDD aux douze mois précédents, d’où 6/12 pour le second. La phrase suivante écarte expressément le CDD qui remplace une personne absente en congé de maternité. Le calcul porte uniquement sur les deux CDD."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033957410"
+      ],
+      "facts": "Trois entreprises privées emploient chacune une personne chargée sans interruption des missions de recrutement chez cet employeur depuis le 3 décembre 2020. Deux entreprises industrielles ont depuis dix ans des effectifs stables de 299 et de 300 salariés à temps plein. Le cabinet de huit salariés est spécialisé dans le recrutement pendant toute la période. Du 3 décembre 2020 au 3 décembre 2026, aucun des trois recruteurs n’a reçu de formation à la non-discrimination à l’embauche.",
+      "expected": "Le recruteur de l’entreprise de 300 salariés et celui du cabinet de huit salariés auraient dû recevoir la formation dans l’intervalle de cinq ans. L’article L. 1131-2 pris isolément n’impose pas cette périodicité au recruteur de l’entreprise industrielle de 299 salariés.",
+      "reasoning": "La première catégorie atteint le seuil dès le trois centième salarié. La seconde catégorie tient à l’activité spécialisée de recrutement, sans condition d’effectif. Dans les deux catégories, la règle vise les employés chargés de recruter et fixe une périodicité maximale de cinq ans."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035902388",
+        "LEGIARTI000033461502",
+        "LEGIARTI000033461510"
+      ],
+      "facts": "Un salarié présente des faits laissant supposer une discrimination visée au chapitre II. Dans deux hypothèses alternatives, un syndicat représentatif dans son entreprise ou une association de lutte contre les discriminations régulièrement constituée depuis six ans lui notifie par écrit son intention d’agir en sa faveur. Un mois après réception, il n’a ni répondu ni donné d’accord écrit.",
+      "expected": "Le syndicat peut exercer cette action en faveur du salarié. Avec le même silence du salarié, l’association ne remplit pas la condition de consentement exigée pour exercer cette action en sa faveur. La qualification des faits au fond reste à juger.",
+      "reasoning": "L’article L. 1134-2 permet au syndicat d’agir après notification écrite et expiration sans opposition du délai de quinze jours. L’article L. 1134-3 exige de l’association un accord écrit du salarié, même si elle remplit la condition de durée et d’objet. Ces voies renvoient toutes deux à L. 1134-1 pour la preuve au fond."
+    }
+  ]
+}

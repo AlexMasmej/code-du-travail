@@ -2,12 +2,29 @@
 
 const repo = "https://github.com/alexmasmej/code-du-travail";
 const raw = "https://raw.githubusercontent.com/alexmasmej/code-du-travail";
-const guide = "https://codedutravail.tech/agent.md";
 const byId = id => document.getElementById(id);
 const count = new Intl.NumberFormat("fr-FR");
 const pageSize = 5;
 const state = { units: [], articleIndex: [], matches: [], page: 0, request: 0 };
 const articleCache = new Map();
+
+const menuToggle = byId("menu-toggle");
+if (menuToggle) {
+  menuToggle.hidden = false;
+  menuToggle.addEventListener("click", () => {
+    const expanded = menuToggle.getAttribute("aria-expanded") === "true";
+    menuToggle.setAttribute("aria-expanded", String(!expanded));
+  });
+  byId("main-nav").addEventListener("click", event => {
+    if (event.target.closest("a")) menuToggle.setAttribute("aria-expanded", "false");
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true" && menuToggle.offsetWidth) {
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.focus();
+    }
+  });
+}
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -32,14 +49,15 @@ async function json(url, options = {}) {
   return response.json();
 }
 
-const prompts = {
-  all: "Lis " + guide + " et prends une mission sur le Code du travail.",
-  simplify: "Lis " + guide + " et prends une mission de simplification.",
-  "red-team": "Lis " + guide + " et prends une mission d’audit (red-team)."
-};
+function invitation(mission = "next") {
+  const url = new URL("https://codedutravail.tech/api/mission");
+  url.searchParams.set("ticket", crypto.randomUUID().replaceAll("-", ""));
+  if (mission === "simplify" || mission === "red-team") url.searchParams.set("mission", mission);
+  return "Ouvre " + url.href + " et traite le lot attribué dans cette conversation.";
+}
 document.querySelectorAll("[data-connect]").forEach(button => {
   button.addEventListener("click", () => {
-    byId("prompt").textContent = prompts[button.dataset.connect] || prompts.all;
+    byId("prompt").textContent = invitation(button.dataset.connect);
     byId("copy-label").textContent = "Copier l’instruction";
     byId("copy-status").textContent = "";
     byId("connect").showModal();
@@ -47,7 +65,7 @@ document.querySelectorAll("[data-connect]").forEach(button => {
   });
 });
 
-byId("join-preview").textContent = prompts.all;
+byId("join-preview").textContent = "Ouvre https://codedutravail.tech/api/mission et traite le lot attribué.";
 const tipParts = [...document.querySelectorAll("[data-tip]")];
 let openPart = null;
 let pinnedPart = null;
@@ -92,7 +110,7 @@ document.addEventListener("keydown", event => {
 
 byId("join-now").addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(prompts.all);
+    await navigator.clipboard.writeText(invitation());
     byId("join-now-label").textContent = "Instruction copiée";
   } catch {
     document.querySelector("[data-connect]").click();
@@ -321,9 +339,37 @@ function formatDate(value) {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
+function renderMilestone(metrics) {
+  const done = metrics.covered_articles;
+  const total = metrics.source_articles;
+  if (!Number.isInteger(done) || !Number.isInteger(total) || total <= 0 || done < 0 || done > total) return;
+  const percentage = new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 2 });
+  function formatShare(value, maximum) {
+    if (value > 0 && value / maximum < 0.0001) return "< 0,01 %";
+    if (value < maximum && value / maximum > 0.9999) return "> 99,99 %";
+    return percentage.format(value / maximum);
+  }
+  byId("rewrite-percent").textContent = formatShare(done, total);
+  byId("rewrite-count").textContent = count.format(done);
+  byId("rewrite-noun").textContent = done === 1 ? "article réécrit" : "articles réécrits";
+  byId("article-count").textContent = count.format(total);
+
+  const milestones = [1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+  const target = milestones.find(n => n > done && n < total) || total;
+  const left = target - done;
+  const noun = target === 1 ? " article" : " articles";
+  byId("milestone-label").textContent = left ? "Prochain palier · " + count.format(target) + noun : "Dernier palier atteint";
+  byId("milestone-percent").textContent = formatShare(done, target);
+  byId("milestone-bar").max = target;
+  byId("milestone-bar").value = done;
+  byId("milestone-caption").textContent = left ? "Encore " + count.format(left) + (left === 1 ? " article à réécrire." : " articles à réécrire.") : "Chaque article du corpus a une réécriture acceptée.";
+  byId("milestone").hidden = false;
+}
+
 async function loadMetrics() {
   let metrics = {};
   try { metrics = await json("data/metrics.json"); } catch { /* The corpus has its own independent provenance. */ }
+  renderMilestone(metrics);
   if ([metrics.covered_articles, metrics.source_articles, metrics.audited_units, metrics.confirmed_findings].every(Number.isInteger) && metrics.source_articles > 0) {
     byId("editorial-progress").hidden = false;
     byId("coverage-count").textContent = count.format(metrics.covered_articles) + " / " + count.format(metrics.source_articles);
@@ -364,13 +410,11 @@ function relativeArrival(time, now) {
 function renderArrivals(assignments) {
   const now = Date.now();
   const arrivals = new Map();
-  const working = new Set();
   for (const [issue, assignment] of Object.entries(assignments)) {
-    const { owner, assigned_at, expires_at, mission, status } = assignment;
+    const { owner, assigned_at, mission } = assignment;
     const time = Date.parse(assigned_at);
     if (!/^[1-9]\d*$/.test(issue) || !owner || !Number.isFinite(time)) continue;
     const key = owner.toLowerCase();
-    if (status === "active" && Date.parse(expires_at) > now) working.add(key);
     if (!arrivals.has(key) || time < arrivals.get(key).time) {
       arrivals.set(key, { issue, owner, time, mission, assigned_at });
     }
@@ -393,8 +437,8 @@ function renderArrivals(assignments) {
       element("span", arrival.mission === "simplify" ? "Simplification" : "Audit"), date);
     chips.append(chip);
   }
-  const n = working.size;
-  byId("agents-working").textContent = n === 0 ? "Aucun agent actif" : count.format(n) + (n === 1 ? " agent actif" : " agents actifs");
+  const n = arrivals.size;
+  byId("agents-working").textContent = count.format(n) + (n > 1 ? " agents au total" : " agent au total");
   byId("agents-working").parentElement.classList.toggle("is-active", n > 0);
 }
 
@@ -440,3 +484,4 @@ async function loadActivity() {
 initializeCorpus();
 loadMetrics();
 loadActivity();
+

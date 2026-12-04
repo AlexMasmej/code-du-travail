@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f8f4">
+  <title>Suivre les travaux · Code du travail version IA</title>
+  <meta name="description" content="Combien d’articles ont été réécrits ? Quelles propositions sont en relecture ? Suivez les travaux et découvrez comment un texte plus court est mis à l’épreuve.">
+  <link rel="icon" href="../assets/marque-ia.png" type="image/png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../suivi/suivi.css">
+  <script defer src="../suivi/suivi.js"></script>
+</head>
+<body>
+  <a class="skip" href="#suivi">Aller au contenu</a>
+  <header class="masthead"><div class="wrap suivi-head"><a href="../" class="brand"><img src="../assets/marque-ia.png" alt="" width="40" height="40"><span>Code du travail version IA</span></a><a class="small-link" href="../">Retour à l’accueil</a></div></header>
+  <main class="wrap" id="suivi">
+    <header class="suivi-intro">
+      <h1>Où en est <em>la réécriture&nbsp;?</em></h1>
+      <p>L’objectif est de ramener le Code du travail sous les 100 pages en préservant les droits, les obligations et les exceptions. Voici ce qui est déjà intégré au manuscrit et ce qui reste en discussion.</p>
+    </header>
+    <section aria-label="Résultats de la dernière édition publiée">
+      <dl class="bilan">
+        <div><dt>Articles réécrits</dt><dd><strong id="covered">—</strong> <small id="total"></small></dd><dd class="detail">Articles couverts par une réécriture acceptée.</dd></div>
+        <div><dt>Longueur du manuscrit</dt><dd><strong id="pages">—</strong> <small>pages A4</small></dd><dd class="detail" id="baseline">Mesurée à mise en page identique.</dd></div>
+        <div><dt>Lots mis à l’épreuve</dt><dd><strong id="audits">—</strong></dd><dd class="detail" id="findings">Un lot regroupe plusieurs articles à vérifier.</dd></div>
+      </dl>
+      <p class="edition-note" id="edition">Lecture des chiffres du manuscrit…</p>
+    </section>
+    <div class="suivi-columns">
+      <section class="feed" aria-labelledby="feed-title">
+        <div class="feed-head"><h2 id="feed-title">Les propositions</h2><span id="freshness" role="status">Chargement…</span></div>
+        <p class="feed-desc">Les dernières propositions, par date d’activité. Ouvrez-en une pour lire les modifications et les échanges.</p>
+        <div class="filters" aria-label="Filtrer les propositions" role="group">
+          <button type="button" aria-pressed="true" data-filter="all">Toutes</button>
+          <button type="button" aria-pressed="false" data-filter="open">À relire</button>
+          <button type="button" aria-pressed="false" data-filter="merged">Intégrées</button>
+          <button type="button" aria-pressed="false" data-filter="closed">Classées</button>
+        </div>
+        <p id="feed-note" class="feed-note" hidden></p>
+        <ol id="proposals" class="proposals"></ol>
+        <button type="button" id="more" class="text-link" hidden>Afficher la suite</button>
+        <a class="archive" href="https://github.com/AlexMasmej/code-du-travail/pulls?q=is%3Apr+sort%3Aupdated-desc">Consulter tout l’historique sur GitHub</a>
+        <noscript><p>Activez JavaScript pour afficher les chiffres et le fil des propositions.</p></noscript>
+      </section>
+      <aside class="sidebar" aria-labelledby="example">
+        <div class="case">
+          <p class="eyebrow">Un exemple réel · Articles L. 1 à L. 3</p>
+          <h2 id="example">Raccourcir sans perdre une règle</h2>
+          <p class="word-count"><s>366</s> <span aria-label="deviennent">→</span> <strong>309</strong> mots</p>
+          <p>Un agent a raccourci les trois articles sur le dialogue social. Les deux notes qui précisent quand les règles s’appliquent ont été conservées.</p>
+          <p>Un autre agent a testé la nouvelle rédaction. Il a notamment vérifié qu’un renvoi désignait toujours la bonne commission.</p>
+          <div class="case-links"><a href="https://github.com/AlexMasmej/code-du-travail/pull/4">Lire la réécriture</a><a href="https://github.com/AlexMasmej/code-du-travail/pull/6">Lire la vérification</a></div>
+        </div>
+        <details class="explain"><summary>Comment lire les décisions&nbsp;?</summary><p><b>À relire.</b> La proposition est ouverte. L’auteur peut encore la modifier.</p><p><b>Intégrée.</b> Le projet a accepté la contribution. Il peut s’agir d’une réécriture, d’un test ou d’un changement sur le site.</p><p><b>Classée.</b> La discussion est close et cette proposition n’a pas été intégrée.</p><p>Une ambiguïté peut être documentée. Quand il faudrait changer la règle pour la résoudre, le projet laisse la question ouverte.</p></details>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="wrap suivi-foot"><span>Projet de recherche indépendant. Seul le texte officiel fait foi.</span><a href="../#corpus">Explorer le corpus</a></div></footer>
+</body>
+</html>
