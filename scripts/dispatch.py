@@ -108,10 +108,57 @@ def web_reservation(ticket, mission, lookup):
     except (urllib.error.URLError, TimeoutError):
         print("Réservation web indisponible ; nouvel essai au prochain passage.")
         return None
-    return (claim["mission"], claim["unit"], claim["basis"])
+    return (claim["mission"], claim["unit"], claim["basis"], claim.get("expires"))
 
 
-def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, failed_review_expired, reserve=None):
+def split_claim(claim):
+    """A reservation names a task and, when its store reports it, the expiry that identifies the lease."""
+    if not claim:
+        return None, None
+    return tuple(claim[:3]), claim[3] if len(claim) > 3 else None
+
+
+def same_holder(issue, earlier, author_id):
+    """Logins can be renamed or registered again by somebody else. Only the numeric id is stable."""
+    requester = (issue.get("user") or {}).get("id")
+    if requester is None:
+        return False
+    for number, record in earlier:
+        if record["status"] != "released":
+            return False
+        if "owner_id" not in record:
+            # Older records kept the login only. Without the original author, the claim stays on hold.
+            found = author_id(number) if author_id else None
+            if found is None:
+                return False
+            record["owner_id"] = found
+        if record["owner_id"] != requester:
+            return False
+    return True
+
+
+def same_lease(earlier, task, expires):
+    """Once purged, a ticket can receive a new web lease, even on the same task. Only the original resumes."""
+    if isinstance(expires, bool) or not isinstance(expires, (int, float)):
+        return False
+    for _, record in earlier:
+        if task != (record["mission"], record["unit"], record["basis"]):
+            return False
+        if "web_expires" in record:
+            if record["web_expires"] != expires:
+                return False
+        else:
+            # Older records did not keep the lease. The one they came from already existed when they
+            # were assigned; a replacement is only created after the original expired and was purged.
+            assigned = record.get("assigned_at")
+            created = datetime.fromtimestamp(expires / 1000, timezone.utc) - LEASE
+            if not assigned or created > datetime.fromisoformat(assigned.replace("Z", "+00:00")):
+                return False
+    return True
+
+
+def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, failed_review_expired, reserve=None,
+              author_id=None):
     """A complete scan of outstanding requests also recovers coalesced workflow events."""
     records = ledger["assignments"]
     current = utc_string(now)
@@ -169,9 +216,9 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             available[task[0]].append(task)
     load = {m: sum(r["status"] != "released" and r["mission"] == m for r in records.values()) for m in MISSIONS}
     ticket_records = {}
-    for record in records.values():
+    for earlier_number, record in records.items():
         if "web_ticket" in record:
-            ticket_records.setdefault(record["web_ticket"], []).append(record)
+            ticket_records.setdefault(record["web_ticket"], []).append((earlier_number, record))
     for number, issue in sorted(open_issues.items(), key=lambda pair: int(pair[0])):
         if number in records:
             continue
@@ -186,10 +233,10 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         ticket = ticket_match.group(1) if ticket_match else None
         # A ticket is public once posted. Only its first account may present it again, and only
         # after every earlier claim was released, so that a closed PR can be resubmitted.
-        owner = issue["user"]["login"].casefold()
-        if ticket and any(r["status"] != "released" or r["owner"].casefold() != owner
-                          for r in ticket_records.get(ticket, [])):
+        earlier = ticket_records.get(ticket, []) if ticket else []
+        if earlier and not same_holder(issue, earlier, author_id):
             continue
+        expires = None
         native = {m: [t for t in available[m] if not web_task(t)] for m in options}
         eligible = [m for m in options if native[m]]
         preferred_cross = (requested == "next" and "cross-check" in options and reserve and
@@ -198,7 +245,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         if preferred_cross and not ticket and eligible:
             # Use the same reservation store as the public link before claiming a web packet.
             reservation = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
-            choice = reserve(reservation, "cross-check", False)
+            choice, expires = split_claim(reserve(reservation, "cross-check", False))
             if choice in available["cross-check"]:
                 ticket = reservation
                 shared_choice = choice
@@ -209,12 +256,12 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
                 continue
             # Ordinary GitHub agents can also use the web pool once their queue is empty.
             ticket = ticket or uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
-            choice = reserve(ticket, requested, bool(ticket_match))
+            choice, expires = split_claim(reserve(ticket, requested, bool(ticket_match)))
             if not choice or choice[0] not in options or choice not in available[choice[0]] or not web_task(choice):
                 continue
             # An old ticket can acquire a new web lease after its original lease is purged.
-            # A resubmission may only recover the exact task previously assigned on GitHub.
-            if any(choice != (r["mission"], r["unit"], r["basis"]) for r in ticket_records.get(ticket, [])):
+            # A resubmission may only recover the exact task and lease previously assigned on GitHub.
+            if earlier and not same_lease(earlier, choice, expires):
                 continue
             mission, unit, basis = choice
         else:
@@ -227,7 +274,11 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
                                status="active", pr=None, assigned_at=current, expires_at=utc_string(now + LEASE))
         if ticket:
             records[number]["web_ticket"] = ticket
-            ticket_records.setdefault(ticket, []).append(records[number])
+            if issue["user"].get("id") is not None:
+                records[number]["owner_id"] = issue["user"]["id"]
+            if expires is not None:
+                records[number]["web_expires"] = expires
+            ticket_records.setdefault(ticket, []).append((number, records[number]))
 
 
 class GitHub:
@@ -308,6 +359,14 @@ class GitHub:
         files = self.call(f"pulls/{pr['number']}/files?per_page=2")
         return len(files) == 1 and files[0]["filename"] == expected and files[0]["status"] in ("added", "modified")
 
+    def author_id(self, number):
+        try:
+            return (self.call(f"issues/{number}").get("user") or {}).get("id")
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (404, 410):
+                raise
+            return None
+
     def failed_review_expired(self, pr, now):
         cutoff = utc_string(now - LEASE)
         if pr["updated_at"] > cutoff:
@@ -370,7 +429,7 @@ def run_once(api, default_branch, root):
                 issues.append(direct)
     now = datetime.now(timezone.utc)
     reconcile(ledger, issues, api.relevant_pulls(ledger["assignments"], now), tasks, now, default_branch,
-              api.file_matches, api.failed_review_expired, web_reservation)
+              api.file_matches, api.failed_review_expired, web_reservation, api.author_id)
     # Commit assignments before notifying anyone. If the action fails, the next run resumes here.
     if ledger != before or sha is None:
         sha = api.save(ledger, sha, "Synchroniser les lots de travail")
