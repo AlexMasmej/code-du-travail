@@ -25,6 +25,7 @@ DECISION = re.compile(rf"/orchestrateur (accepter|corriger|hors-mandat) ({SHA}) 
 CHECK = "orchestrateur/revue"
 MAX_BYTES = 512 * 1024
 WEBSITE_STATUS = "Maintenance du site. Revue juridique sans objet."
+OWNER_APPROVED = "Maintenance [ADMIN]. Identité du propriétaire, titre et diff du projet vérifiés pour ces versions."
 ADMIN_APPROVED = "Maintenance du dépôt. Tests réussis et approbation explicite du propriétaire."
 ADMIN_ROUTINE = "Maintenance de pagination. Périmètre vérifié et tests réussis pour ces versions."
 ADMIN_WAITING_TESTS = "Maintenance du dépôt. Tests techniques attendus pour ces versions."
@@ -219,6 +220,21 @@ def owner_admin_change(api, repository, author, head_repo, head, base, changed_f
     return True
 
 
+def verified_owner_pr(pr, repository, head, base, changed_files):
+    target = pr["base"].get("repo") or {}
+    source = pr["head"].get("repo") or {}
+    actor = pr.get("user") or {}
+    owner = repository.split("/")[0].casefold()
+    owner_id = 26338480
+    return (pr["state"] == "open" and not pr["draft"] and pr["base"]["ref"] == "main"
+            and (pr["head"]["sha"], pr["base"]["sha"], pr["changed_files"]) == (head, base, changed_files)
+            and actor.get("type") == "User" and actor.get("id") == owner_id and actor.get("login", "").casefold() == owner
+            and (target.get("owner") or {}).get("id") == owner_id and type(target.get("id")) is int
+            and target["id"] > 0 and source.get("id") == target["id"]
+            and target.get("full_name", "").casefold() == repository.casefold()
+            and source.get("full_name", "").casefold() == repository.casefold())
+
+
 def explicit_tooling_route(api, repository, number, author, head_repo, head, base, changed_files):
     owner = repository.split("/")[0].casefold()
     if (repository.casefold() != "alexmasmej/code-du-travail" or author.casefold() != owner
@@ -235,17 +251,7 @@ def explicit_tooling_route(api, repository, number, author, head_repo, head, bas
 
     number = pr_number(number)
     pr = live_pr(api, number, "main")
-    target = pr["base"].get("repo") or {}
-    source = pr["head"].get("repo") or {}
-    actor = pr.get("user") or {}
-    owner_id = 26338480
-    if (pr["state"] != "open" or pr["draft"] or pr["base"]["ref"] != "main"
-            or pr["head"]["sha"] != head or pr["base"]["sha"] != base or pr["changed_files"] != changed_files
-            or actor.get("type") != "User" or actor.get("id") != owner_id or actor.get("login", "").casefold() != owner
-            or (target.get("owner") or {}).get("id") != owner_id
-            or type(target.get("id")) is not int or target["id"] <= 0 or source.get("id") != target["id"]
-            or target.get("full_name", "").casefold() != repository.casefold()
-            or source.get("full_name", "").casefold() != repository.casefold()):
+    if not verified_owner_pr(pr, repository, head, base, changed_files):
         return None
     # For classification only: every path must be an ordinary, fully verified tooling blob.
     # Only the separately enumerated API change below can enter the technical runner.
@@ -254,6 +260,11 @@ def explicit_tooling_route(api, repository, number, author, head_repo, head, bas
     if paths != {"api/mission.mjs"} or files[0]["status"] != "modified":
         return "classification"
 
+    return personal_tooling_decision(api, number, owner, head, base)
+
+
+def personal_tooling_decision(api, number, owner, head, base):
+    owner_id = 26338480
     command = f"/maintenance examiner {head} {base}"
     for comment in all_comments(api, number):
         user = comment.get("user") or {}
@@ -264,6 +275,130 @@ def explicit_tooling_route(api, repository, number, author, head_repo, head, bas
                 and created == comment.get("updated_at") and lines and lines[0] == command):
             return "technical"
     return "classification"
+
+
+# The trusted base supplies the known project files. A new name in a project
+# directory can wait for classification, but never authorizes its own execution.
+PROJECT_CODE_DIRS = ("scripts/", "tests/", "tools/", "api/", "src/", "lib/", "bin/", "internal/",
+                     "automation/", "packages/", ".github/workflows/", ".github/actions/")
+PROJECT_DIRS = PROJECT_CODE_DIRS + ("docs/", ".github/", "config/", "ci/")
+PROJECT_FILES = ADMIN_PATHS | {".github/workflows/merge-approved.yml"}
+PROJECT_ROOT_FILES = {".gitignore", ".gitattributes", "LICENSE", "Makefile", "Dockerfile", "package.json",
+                      "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "pyproject.toml", "requirements.txt"}
+PROJECT_METADATA = {".editorconfig", ".dockerignore", "CONTRIBUTING.md", "CHANGELOG.md", "SECURITY.md",
+                    "CODEOWNERS", "tsconfig.json", "jsconfig.json", "Cargo.toml", "Cargo.lock", "go.mod", "go.sum"}
+PROJECT_CODE_SUFFIXES = (".py", ".js", ".mjs", ".cjs", ".ts", ".sh", ".go", ".rs", ".rb")
+NON_PROJECT_DIRS = {"contributions", "corpus", "articles", "fiches", "legal", "juridique", "lots", "data",
+                    "queue", "agent-ledger", "ledger", "assignments", "attributions", "registre", "reservations",
+                    "dist", "design", "site", "website", "web", "frontend", "public", "assets", ".vercel"}
+
+
+def project_path(path):
+    parts = path.split("/")
+    if any(part in NON_PROJECT_DIRS or part in ("", ".", "..") for part in parts):
+        return False
+    return (path in PROJECT_FILES or path in PROJECT_ROOT_FILES or path in PROJECT_METADATA or path.startswith(PROJECT_DIRS)
+            or path.endswith(PROJECT_CODE_SUFFIXES))
+
+
+@lru_cache(maxsize=16)
+def changed_tree_paths(api, common, head):
+    """Changed leaves and anomalous directory entries in two complete Git trees."""
+    before, after = admin_tree(api, common), admin_tree(api, head)
+    if before is None or after is None:
+        return None
+    paths, directories = set(), set()
+    for path in before.keys() | after.keys():
+        left, right = before.get(path, {}), after.get(path, {})
+        if all(left.get(key) == right.get(key) for key in ("type", "mode", "sha")):
+            continue
+        entries = [item for item in (left, right) if item]
+        if all((item["type"], item["mode"]) == ("tree", "040000") for item in entries):
+            directories.add(path)
+        else:
+            paths.add(path)
+    parents = {str(parent) for path in paths for parent in Path(path).parents}
+    return frozenset(paths | (directories - parents))
+
+
+def original_admin_title(api, number):
+    # Issue events include a "renamed" event for every PR title change, even if
+    # someone later restores the exact original string. Never cache this history.
+    page = 1
+    while True:
+        events = api.request(f"issues/{number}/events?per_page=100&page={page}")
+        if not isinstance(events, list) or len(events) > 100:
+            return False
+        for event in events:
+            if not isinstance(event, dict) or not event.get("event") or event["event"] == "renamed":
+                return False
+        if len(events) < 100:
+            return True
+        page += 1
+
+
+def project_admin_route(api, repository, number, author, head_repo, head, base, changed_files, *, title, pr=None):
+    scope = (api, repository, author, head_repo, head, base, changed_files)
+    if not admin_title({"title": title}):
+        if owner_admin_change(*scope):
+            return "technical"
+        return explicit_tooling_route(api, repository, number, *scope[2:])
+
+    if (repository.casefold() != "alexmasmej/code-du-travail" or author.casefold() != "alexmasmej"
+            or head_repo.casefold() != repository.casefold() or type(changed_files) is not int or changed_files <= 0
+            or not re.fullmatch(SHA, head) or not re.fullmatch(SHA, base)):
+        return None
+    number = pr_number(number)
+    if pr is None:
+        pr = live_pr(api, number, "main")
+    if (pr["number"] != number or pr.get("title") != title or not admin_title(pr)
+            or not pr["head"].get("ref") or pr["head"]["ref"] == "main"
+            or not verified_owner_pr(pr, repository, head, base, changed_files)):
+        return None
+
+    comparison = admin_comparison(api, base, head)
+    common = comparison.get("merge_base_commit", {}).get("sha", "")
+    files = comparison["files"]
+    listed = {path for row in files for path in (row["filename"], row.get("previous_filename")) if path}
+    if any(not project_path(path) for path in listed):
+        return None
+    if not re.fullmatch(SHA, common):
+        return "classification"
+    paths = changed_tree_paths(api, common, head)
+    if paths is None:
+        # A partial response establishes neither technical eligibility nor a legal filing.
+        return "classification"
+    if any(not project_path(path) for path in paths):
+        return None
+    if not paths:
+        return "classification"
+    # A provider summary can be capped at 300 changes. Even a provably pure
+    # project tree diff must then wait for classification before an owner status.
+    if (paths != listed or len(files) != changed_files or len({row["filename"] for row in files}) != changed_files):
+        return "classification"
+    before, after = admin_tree(api, common), admin_tree(api, head)
+    for path in paths:
+        entries = [tree[path] for tree in (before, after) if path in tree]
+        if any(item["type"] != "blob" or item["mode"] != "100644"
+               or not re.fullmatch(SHA, item["sha"]) for item in entries):
+            return "classification"
+    for row in files:
+        path, status = row["filename"], row["status"]
+        origin = row.get("previous_filename") if status == "renamed" else path
+        if (status not in ("added", "modified", "removed", "renamed")
+                or ("previous_filename" in row) != (status == "renamed")
+                or (origin in before) != (status != "added") or (path in after) != (status != "removed")):
+            return "classification"
+        blob = before[path] if status == "removed" else after[path]
+        if blob["sha"] != row.get("sha"):
+            return "classification"
+    for path in paths:
+        known_code = path in before and (path in PROJECT_ROOT_FILES or path.startswith(PROJECT_CODE_DIRS))
+        if path not in PROJECT_FILES and not known_code:
+            return "classification"
+    if not original_admin_title(api, number):
+        return "classification"
+    return "owner" if common == base else "stale-owner"
 
 
 def github_time(value):
@@ -513,18 +648,10 @@ def routine_owner_pagination(api, repository, branch, number, head, base, compar
             or any(c["status"] != "modified" or "previous_filename" in c for c in changes)):
         return False
     pr = live_pr(api, number, branch)
-    target, source = pr["base"].get("repo") or {}, pr["head"].get("repo") or {}
-    actor = pr.get("user") or {}
-    if (pr["state"] != "open" or pr["draft"] or pr["base"]["ref"] != branch
-            or (pr["head"]["sha"], pr["base"]["sha"]) != (head, base)
-            or actor.get("type") != "User" or actor.get("id") != 26338480
-            or (target.get("owner") or {}).get("id") != actor["id"]
-            or type(target.get("id")) is not int or target["id"] <= 0 or source.get("id") != target["id"]
-            or target.get("full_name", "").casefold() != repository.casefold()
-            or pr["changed_files"] != len(changes)):
+    if not verified_owner_pr(pr, repository, head, base, len(changes)):
         return False
-    return (owner_admin_change(api, repository, actor["login"], source.get("full_name", ""), head, base,
-                               pr["changed_files"], allowed_paths=PAGE_PATHS)
+    return (owner_admin_change(api, repository, pr["user"]["login"], pr["head"]["repo"]["full_name"],
+                               head, base, pr["changed_files"], allowed_paths=PAGE_PATHS)
             and admin_title(pr)
             and verified_page_goal(api, base, head))
 
@@ -814,7 +941,8 @@ def revision(pr):
             pr.get("body"), pr["state"], pr.get("draft"), pr.get("changed_files"),
             (pr["head"].get("repo") or {}).get("full_name"), (pr.get("user") or {}).get("login"),
             (pr["head"].get("repo") or {}).get("id"), (pr["base"].get("repo") or {}).get("id"),
-            (pr.get("user") or {}).get("id"), admin_title(pr))
+            (pr.get("user") or {}).get("id"), pr.get("title"),
+            (pr.get("user") or {}).get("type"), (pr["base"].get("repo") or {}).get("owner", {}).get("id"))
 
 
 def already_published(api, repository, number, head, base, branch, state, message):
@@ -827,16 +955,23 @@ def already_published(api, repository, number, head, base, branch, state, messag
     actor = row.get("creator") or {}
     if (actor.get("type"), actor.get("login")) != ("Bot", "github-actions[bot]"):
         return False
-    url = re.escape(f"https://github.com/{repository}/actions/runs/")
-    match = re.fullmatch(url + rf"([1-9][0-9]*)#base-{base}", row.get("target_url") or "", re.I)
-    if not match:
-        return False
-    run = api.request(f"actions/runs/{match[1]}")
-    return (run.get("path") == ".github/workflows/review.yml" and run.get("head_sha") == base
-            and run.get("head_branch") == branch and run.get("status") == "completed"
-            and (run.get("repository") or {}).get("full_name", "").casefold() == repository.casefold()
-            and run.get("display_title") in (f"revue #{number}", f"revue #{number} {head} {base}")
+    run = bound_gate_run(api, repository, number, head, base, branch, row.get("target_url"))
+    return (run is not None and run.get("status") == "completed"
             and run.get("conclusion") == ("failure" if state == "failure" else "success"))
+
+
+def bound_gate_run(api, repository, number, head, base, branch, url):
+    prefix = re.escape(f"https://github.com/{repository}/actions/runs/")
+    match = re.fullmatch(prefix + rf"([1-9][0-9]*)#base-{base}", url or "", re.I)
+    if not match:
+        return None
+    run = api.request(f"actions/runs/{match[1]}")
+    if (run.get("path") == ".github/workflows/review.yml" and run.get("head_sha") == base
+            and run.get("head_branch") == branch
+            and (run.get("repository") or {}).get("full_name", "").casefold() == repository.casefold()
+            and run.get("display_title") in (f"revue #{number}", f"revue #{number} {head} {base}")):
+        return run
+    return None
 
 
 def direct_review_event(event_name, event):
@@ -879,19 +1014,35 @@ def main():
             return
         notified_attempt = (pr_number(inputs.get("technical_run")), pr_number(inputs.get("technical_attempt")))
     legal = False
+    route = None
     try:
         source = pr["head"].get("repo") or {}
         scope = (api, repo, pr["user"]["login"], source.get("full_name", ""), head, base, pr["changed_files"])
         website = owner_website_change(*scope)
-        listed = not website and owner_admin_change(*scope)
-        explicit = None if website or listed else explicit_tooling_route(api, repo, number, *scope[2:])
-        if notified_attempt is not None and not (listed or explicit == "technical"):
+        if website and admin_title(pr):
+            website = verified_owner_pr(pr, repo, head, base, pr["changed_files"])
+        event_repo = event["repository"]
+        target = pr["base"].get("repo") or {}
+        trusted_owner_event = (event_repo.get("id") is not None and event_repo["id"] == target.get("id")
+                               and event_repo.get("full_name", "").casefold() == repo.casefold()
+                               and (event_repo.get("owner") or {}).get("id") == 26338480)
+        # Historical callers lacking repository metadata can only select the
+        # legacy route. The owner status also binds the trusted event's repository.
+        routing_title = pr.get("title") if "id" in event_repo else None
+        route = None if website else project_admin_route(api, repo, number, *scope[2:], title=routing_title, pr=pr)
+        if route in ("owner", "stale-owner") and not trusted_owner_event:
+            route = "classification"
+        if notified_attempt is not None and route != "technical":
             return
         if website:
             state, message = "success", WEBSITE_STATUS
-        elif explicit == "classification":
+        elif route == "classification":
             state, message = "pending", ADMIN_CLASSIFICATION
-        elif listed or explicit == "technical":
+        elif route == "stale-owner":
+            state, message = "pending", ADMIN_WAITING_REBASE
+        elif route == "owner":
+            state, message = "success", OWNER_APPROVED
+        elif route == "technical":
             state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
         else:
             legal = True
@@ -906,14 +1057,13 @@ def main():
                 require(api.request(f"issues/{assignment}")["state"] == "open", "L’attribution a été fermée.")
                 require(get_ledger(api)["assignments"].get(assignment) == assigned,
                         "L’attribution a changé pendant la revue.")
-        if state == "success" and message == ADMIN_APPROVED:
-            state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
-        if explicit == "technical" and explicit_tooling_route(api, repo, number, *scope[2:]) != "technical":
-            state, message = "pending", ADMIN_CLASSIFICATION
-        if state == "success" and message == ADMIN_ROUTINE:
-            state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
-            require(revision(live_pr(api, number, branch)) == revision(pr),
-                    "La PR a changé avant publication de la décision de pagination.")
+        if route == "technical":
+            if state == "success":
+                state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
+            # The personal routing command can be withdrawn while tests are read.
+            # Revision() below also binds the final write to the current title and IDs.
+            if project_admin_route(api, repo, number, *scope[2:], title=routing_title, pr=pr) != "technical":
+                state, message = "pending", ADMIN_CLASSIFICATION
     except Invalid as exc:
         state, message = "failure", " ".join(str(exc).split())
     except (HTTPError, OSError, ValueError, KeyError, TypeError) as exc:
@@ -921,7 +1071,7 @@ def main():
         print(f"Échec de lecture : {type(exc).__name__} ({getattr(exc, 'code', '')}).")
     # Reuse only a result we have independently recalculated. In particular, a
     # closed assignment or an edited/deleted verdict on the same commits takes effect.
-    duplicate = legal and state != "error" and already_published(
+    duplicate = (legal or route == "owner") and state != "error" and already_published(
         api, repo, number, head, base, branch, state, message)
     latest = live_pr(api, number, branch)
     if latest["base"]["ref"] != branch or latest["base"]["sha"] != base:
@@ -931,10 +1081,13 @@ def main():
             return
         state, message = "failure", "La PR a changé pendant la revue. Relancer le contrôle."
         duplicate = False
+    elif route == "owner" and state == "success":
+        if project_admin_route(api, repo, number, *scope[2:], title=latest.get("title"), pr=latest) != "owner":
+            state, message, duplicate = "pending", ADMIN_CLASSIFICATION, False
     print(f"Contrôle {state} : {message}")
     if not duplicate:
         api.status(head, base, state, message)
-        if legal and state == "success" and direct_review_event(os.getenv("GITHUB_EVENT_NAME"), event):
+        if state == "success" and (route == "owner" or legal and direct_review_event(os.getenv("GITHUB_EVENT_NAME"), event)):
             require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions de notification invalides.")
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                 print(f"pr={number}\nhead={head}\nbase={base}", file=output)
