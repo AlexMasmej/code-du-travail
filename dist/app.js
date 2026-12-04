@@ -339,42 +339,39 @@ function formatDate(value) {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
-function renderMilestone(metrics) {
+function renderProgress(metrics) {
   const done = metrics.covered_articles;
   const total = metrics.source_articles;
-  if (!Number.isInteger(done) || !Number.isInteger(total) || total <= 0 || done < 0 || done > total) return;
-  const percentage = new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 2 });
-  function formatShare(value, maximum) {
-    if (value > 0 && value / maximum < 0.0001) return "< 0,01 %";
-    if (value < maximum && value / maximum > 0.9999) return "> 99,99 %";
-    return percentage.format(value / maximum);
+  if (Number.isInteger(done) && Number.isInteger(total) && total > 0 && done >= 0 && done <= total) {
+    const share = done / total;
+    const percent = new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 2 });
+    let label = percent.format(share);
+    if (share > 0 && share < 0.0001) label = "< 0,01 %";
+    if (share < 1 && share > 0.9999) label = "> 99,99 %";
+    byId("rewrite-percent").textContent = label;
+    byId("rewrite-count").textContent = count.format(done);
+    byId("rewrite-noun").textContent = done === 1 ? "article réécrit" : "articles réécrits";
+    byId("article-count").textContent = count.format(total);
+    const bar = byId("total-bar");
+    bar.max = total;
+    bar.value = done;
+    bar.setAttribute("aria-valuetext", label);
+    bar.hidden = false;
   }
-  byId("rewrite-percent").textContent = formatShare(done, total);
-  byId("rewrite-count").textContent = count.format(done);
-  byId("rewrite-noun").textContent = done === 1 ? "article réécrit" : "articles réécrits";
-  byId("article-count").textContent = count.format(total);
-
-  const milestones = [1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
-  const target = milestones.find(n => n > done && n < total) || total;
-  const left = target - done;
-  const noun = target === 1 ? " article" : " articles";
-  byId("milestone-label").textContent = left ? "Prochain palier · " + count.format(target) + noun : "Dernier palier atteint";
-  byId("milestone-percent").textContent = formatShare(done, target);
-  byId("milestone-bar").max = target;
-  byId("milestone-bar").value = done;
-  byId("milestone-caption").textContent = left ? "Encore " + count.format(left) + (left === 1 ? " article à réécrire." : " articles à réécrire.") : "Chaque article du corpus a une réécriture acceptée.";
-  byId("milestone").hidden = false;
+  if (Number.isInteger(metrics.fixed_findings)) byId("fixed-count").textContent = count.format(metrics.fixed_findings);
+  if (Number.isInteger(metrics.lines_saved)) {
+    byId("saved-lines").textContent = count.format(Math.abs(metrics.lines_saved));
+    byId("line-label").textContent = metrics.lines_saved < 0 ? "Lignes ajoutées" : "Lignes économisées";
+  }
 }
 
 async function loadMetrics() {
   let metrics = {};
   try { metrics = await json("data/metrics.json"); } catch { /* The corpus has its own independent provenance. */ }
-  renderMilestone(metrics);
+  renderProgress(metrics);
   if ([metrics.covered_articles, metrics.source_articles, metrics.audited_units, metrics.confirmed_findings].every(Number.isInteger) && metrics.source_articles > 0) {
     byId("editorial-progress").hidden = false;
     byId("coverage-count").textContent = count.format(metrics.covered_articles) + " / " + count.format(metrics.source_articles);
-    byId("coverage-bar").max = metrics.source_articles;
-    byId("coverage-bar").value = metrics.covered_articles;
     byId("audited-units").textContent = count.format(metrics.audited_units);
     byId("findings-count").textContent = count.format(metrics.confirmed_findings);
   }
@@ -466,11 +463,51 @@ function renderActivity(assignments) {
   }
 }
 
+const fixTitles = new Map();
+
+function renderFixes(assignments) {
+  const latest = Object.values(assignments)
+    .filter(a => a.status === "done" && a.mission === "simplify" && a.basis?.startsWith("findings-") && Number.isInteger(a.pr) && a.pr > 0)
+    .sort((a, b) => String(b.finished_at).localeCompare(String(a.finished_at)) || b.pr - a.pr)
+    .slice(0, 5);
+  const list = byId("fix-feed-list");
+  const status = byId("fix-feed-status");
+  status.textContent = latest.length ? "" : "Aucune correction d’incohérence intégrée pour le moment.";
+  const ids = latest.map(a => a.pr).join(",");
+  if (list.dataset.prs !== ids) {
+    list.replaceChildren();
+    for (const a of latest) {
+      const item = element("li");
+      const link = element("a", fixTitles.get(a.pr) || "Lire la correction nº " + a.pr);
+      link.href = repo + "/pull/" + a.pr;
+      link.dataset.pr = a.pr;
+      const stamp = element("time", formatDate(a.finished_at));
+      stamp.dateTime = a.finished_at || "";
+      item.append(link, stamp);
+      list.append(item);
+    }
+    list.dataset.prs = ids;
+  }
+  for (const link of list.querySelectorAll("a[data-pr]")) {
+    const pr = Number(link.dataset.pr);
+    if (fixTitles.has(pr)) continue;
+    json("https://api.github.com/repos/alexmasmej/code-du-travail/pulls/" + pr)
+      .then(data => {
+        if (data.merged_at && data.title) {
+          fixTitles.set(pr, data.title);
+          link.textContent = data.title;
+        }
+      }).catch(() => { /* The verified ledger link remains available. */ });
+  }
+}
+
 async function loadActivity() {
   try {
     const ledger = await json(raw + "/agent-ledger/queue/assignments.json");
     renderActivity(ledger.assignments);
+    renderFixes(ledger.assignments);
   } catch (error) {
+    byId("fix-feed-status").textContent = "La mise à jour du registre est momentanément indisponible.";
     if (error.status === 404) renderActivity({});
     else {
       byId("arrivals").textContent = "Registre indisponible";
@@ -482,6 +519,14 @@ async function loadActivity() {
 }
 
 initializeCorpus();
-loadMetrics();
-loadActivity();
+let lastDashboardRead = 0;
+function refreshDashboard() {
+  if (Date.now() - lastDashboardRead < 120000) return;
+  lastDashboardRead = Date.now();
+  loadMetrics();
+  loadActivity();
+}
+refreshDashboard();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshDashboard(); });
+setInterval(() => { if (!document.hidden) refreshDashboard(); }, 120000);
 

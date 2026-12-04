@@ -30,6 +30,12 @@ REF = ParagraphStyle("Référence", parent=HEADING, fontSize=10, spaceBefore=6, 
 CELL = ParagraphStyle("Cellule", parent=BODY, spaceAfter=0, leading=14)
 
 
+class PrintedParagraph(Paragraph):
+    def draw(self):
+        super().draw()
+        self.canv._manuscript_lines = getattr(self.canv, "_manuscript_lines", 0) + len(self.blPara.lines)
+
+
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -100,12 +106,12 @@ def table_flow(table):
         grid.append(cells)
         cols = max(cols, x)
     for caption in table.xpath("./caption"):
-        yield Paragraph(markup(caption), HEADING)
+        yield PrintedParagraph(markup(caption), HEADING)
     if not cols:
-        yield Paragraph(markup(table), BODY)
+        yield PrintedParagraph(markup(table), BODY)
         return
     if cols <= 5 and all(sx == sy == 1 for row in grid for _, sx, sy, _ in row):
-        values = [[Paragraph(value or " ", CELL) for _, _, _, value in row] for row in grid]
+        values = [[PrintedParagraph(value or " ", CELL) for _, _, _, value in row] for row in grid]
         for row in values:
             row.extend([""] * (cols - len(row)))
         yield LongTable(values, colWidths=[BODY_WIDTH / cols] * cols, splitInRow=1,
@@ -120,7 +126,7 @@ def table_flow(table):
                 label += f", L{y}–{y + sy - 1}"
             entries.append(f"{label} · {value or '—'}")
         if entries:
-            yield Paragraph(f"Ligne {y} &nbsp; " + " &nbsp; | &nbsp; ".join(entries), BODY)
+            yield PrintedParagraph(f"Ligne {y} &nbsp; " + " &nbsp; | &nbsp; ".join(entries), BODY)
 
 
 def meaningful(fragment):
@@ -138,14 +144,14 @@ def html_flow(node):
     for child in node:
         if child.tag in blocks:
             if meaningful(buf):
-                yield Paragraph(buf, BODY)
+                yield PrintedParagraph(buf, BODY)
             buf = ""
             yield from html_flow(child)
         else:
             buf += markup(child)
         buf += escape(child.tail or "")
     if meaningful(buf):
-        yield Paragraph(buf, BODY)
+        yield PrintedParagraph(buf, BODY)
 
 
 def body_flow(article):
@@ -158,19 +164,19 @@ def body_flow(article):
 def plain_flow(text):
     for line in text.splitlines():
         if line.strip():
-            yield Paragraph(escape(line), BODY)
+            yield PrintedParagraph(escape(line), BODY)
 
 
 def notes_flow(article, incorporated):
     # Keep the note unless its effects have been incorporated in the accepted wording.
     if not incorporated and str(article.get("note") or "").strip():
-        yield Paragraph(f"Note de la source · {escape(article['number'])}", REF)
+        yield PrintedParagraph(f"Note de la source · {escape(article['number'])}", REF)
         if article.get("note_html"):
             yield from html_flow(html.fragment_fromstring(article["note_html"], create_parent="div"))
         else:
             yield from plain_flow(article["note"])
     if article.get("requires_facsimile"):
-        yield Paragraph("Pièce externe · Vérifier le fac-similé du Journal officiel cité par cet article.", BODY)
+        yield PrintedParagraph("Pièce externe · Vérifier le fac-similé du Journal officiel cité par cet article.", BODY)
 
 
 def groups(articles, record):
@@ -204,11 +210,11 @@ def manuscript_flow(source, rewrites):
             path = list(os.path.commonprefix(paths))
             shared = len(os.path.commonprefix([previous, path]))
             if path[shared:]:
-                yield Paragraph(escape(" / ".join(path[shared:])), HEADING)
+                yield PrintedParagraph(escape(" / ".join(path[shared:])), HEADING)
             previous = path
             first, last = covered[0]["number"], covered[-1]["number"]
             label = "Article " + first if len(covered) == 1 else f"Articles {first} à {last}"
-            yield Paragraph(escape(label), REF)
+            yield PrintedParagraph(escape(label), REF)
             yield from body_flow(covered[0]) if draft is None else plain_flow(draft)
             for article in covered:
                 yield from notes_flow(article, article["id"] in incorporated)
@@ -235,7 +241,7 @@ def render_pdf(path, source, rewrites, date, incomplete):
                   topPadding=0, bottomPadding=0, id="Manuscrit")
     doc.addPageTemplates(PageTemplate("A4", [frame], onPage=margins))
     doc.build(list(manuscript_flow(source, rewrites)))
-    return doc.page
+    return doc.page, doc.canv._manuscript_lines
 
 
 def build(root, output):
@@ -250,10 +256,12 @@ def build(root, output):
         dest = Path(temp)
         manuscript = dest / "manuscrit.pdf"
         full_scope = manifest.get("full_scope_verified") is True
-        pages = render_pdf(manuscript, source, rewrites, date, not full_scope)
-        baseline = render_pdf(dest / "source.pdf", source, {}, date, not full_scope) if rewrites else pages
+        pages, lines = render_pdf(manuscript, source, rewrites, date, not full_scope)
+        baseline, source_lines = render_pdf(dest / "source.pdf", source, {}, date, not full_scope) if rewrites else (pages, lines)
         metrics = {
             "source_date": date, "source_articles": manifest["article_count"], "covered_articles": covered,
+            "fixed_findings": sum(len(set(r.get("addresses", []))) for r in rewrites.values()),
+            "lines_saved": source_lines - lines, "source_lines": source_lines, "manuscript_lines": lines,
             "baseline_pages": baseline, "manuscript_pages": pages, "page_goal": 99,
             "full_scope_verified": full_scope,
             "goal_met": full_scope and covered == manifest["article_count"] and 0 < pages < 100,

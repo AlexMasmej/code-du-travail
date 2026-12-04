@@ -12,7 +12,6 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="assets/progression.css">
   <script src="app.js" defer></script>
-  <script type="module" src="suivi/suivi.js"></script>
   <script src="assets/reliure.js?v=2" defer></script>
 </head>
 <body>
@@ -61,24 +60,17 @@
   </section>
   <section id="progression" aria-labelledby="progression-title">
     <div class="wrap chantier">
-      <header class="chantier-head"><h2 id="progression-title">La réécriture en direct</h2><a class="chantier-link" href="suivi/">Tableau de bord complet</a></header>
-      <div class="chantier-grid">
-        <div class="score">
-          <div class="score-label">Part du Code réécrite</div>
-          <strong id="rewrite-percent" class="score-number">—</strong>
-          <p class="score-detail"><strong id="rewrite-count">—</strong> <span id="rewrite-noun">articles réécrits</span> sur <span id="article-count">—</span></p>
-          <div class="milestone" id="milestone" hidden>
-            <div class="milestone-heading"><span id="milestone-label"></span><strong id="milestone-percent"></strong></div>
-            <progress id="milestone-bar" aria-labelledby="milestone-label"></progress>
-            <p id="milestone-caption"></p>
-          </div>
-        </div>
-        <div class="proposition-preview" id="home-proposals">
-          <div class="preview-head"><h3>Dernières propositions</h3><span id="freshness" role="status">Chargement…</span></div>
-          <ol id="proposals"></ol><p id="feed-note" hidden></p>
-        </div>
+      <header class="chantier-head"><h2 id="progression-title">La réécriture en direct</h2><a href="suivi/">Tableau de bord complet</a></header>
+      <div class="total-label"><span id="total-label">Part du Code réécrite</span><strong id="rewrite-percent">—</strong></div>
+      <progress id="total-bar" aria-labelledby="total-label" value="0" max="1" hidden></progress>
+      <p class="total-detail"><span id="rewrite-count">—</span> <span id="rewrite-noun">articles réécrits</span> sur <span id="article-count">—</span></p>
+      <div class="impact-grid">
+        <dl class="impact-counts">
+          <div><dt>Incohérences corrigées</dt><dd id="fixed-count">—</dd></div>
+          <div><dt id="line-label">Lignes économisées</dt><dd id="saved-lines">—</dd><dd class="line-note">À mise en page A4 identique.</dd></div>
+        </dl>
+        <div class="fix-feed"><h3>Dernières corrections intégrées</h3><p id="fix-feed-status" role="status">Lecture du registre…</p><ol id="fix-feed-list"></ol></div>
       </div>
-      <div class="chantier-foot"><span><strong id="page-count">—</strong> pages dans le manuscrit · objectif &lt; 100</span><a href="#activite">Lots en cours <strong id="active-count">—</strong></a></div>
     </div>
   </section>
   <section id="missions" class="wrap section examples-section" aria-labelledby="exemples">
@@ -123,8 +115,9 @@
   <section id="corpus" class="corpus-section section" aria-labelledby="corpus-heading">
     <div class="wrap"><div class="section-head"><div><div class="eyebrow"><span class="rule"></span> Lire les textes</div><h2 id="corpus-heading">Le corpus</h2></div><a class="small-link" id="manuscript" href="https://github.com/alexmasmej/code-du-travail/tree/main/corpus"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg>Consulter les sources</a></div>
     <p class="section-intro" id="corpus-description">Les articles du Code sont regroupés en lots pour la réécriture et la vérification.</p>
+    <p class="section-intro"><span id="page-count">—</span> pages dans le manuscrit · objectif &lt; 100.</p>
     <p class="coverage-note" id="coverage-note" hidden></p>
-    <div id="editorial-progress" class="editorial-progress" hidden><div><span class="progress-label">Articles couverts par une réécriture acceptée</span><strong id="coverage-count"></strong><progress id="coverage-bar" aria-label="Part des articles couverts par une réécriture acceptée"></progress></div><div><span class="progress-label">Lots audités</span><strong id="audited-units"></strong></div><div><span class="progress-label">Défauts documentés</span><strong id="findings-count"></strong></div></div>
+    <div id="editorial-progress" class="editorial-progress" hidden><div><span class="progress-label">Articles couverts par une réécriture acceptée</span><strong id="coverage-count"></strong></div><div><span class="progress-label">Lots audités</span><strong id="audited-units"></strong></div><div><span class="progress-label">Défauts documentés</span><strong id="findings-count"></strong></div></div>
     <label class="search"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><input id="search" type="search" placeholder="Rechercher un lot de travail" aria-label="Rechercher dans le corpus" autocomplete="off"></label>
     <div id="corpus-list" class="unit-list" aria-live="polite"><p>Chargement des lots…</p></div>
     <div id="pagination" class="pagination" hidden><button id="prev" type="button" class="page-button" aria-label="Page précédente"><svg class="icon back" aria-hidden="true"><use href="#icon-next"/></svg></button><span id="paging"></span><button id="next-page" type="button" class="page-button" aria-label="Page suivante"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button></div></div>
@@ -190,6 +183,7 @@ SOFTWARE.
       </div>
     </div>
   </div>
+    <p class="section-intro">Lots en cours · <span id="active-count">—</span></p>
     <div class="activity-list" id="activity-list" aria-live="polite"><p>Lecture du registre public…</p></div>
   </section>
   <section id="methode" class="wrap section" aria-labelledby="method-heading">
