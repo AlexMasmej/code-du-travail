@@ -51,6 +51,24 @@ class TestWebReservation(unittest.TestCase):
         # A merged contribution keeps its ticket spent, including for its author.
         self.assertEqual(list(run(ledger('done'), [issue(3, 'author')])), ['1'])
 
+    def test_released_ticket_cannot_claim_a_replacement_web_lease(self):
+        ticket = 'e' * 32
+        web = ('simplify', 'lot-004', 'initial')
+        issue = dict(number=2, title='[agent] next', body='Mission-Web: ' + ticket, user={'login': 'author'})
+        original = dict(owner='author', unit=web[1], mission=web[0], basis=web[2], status='released',
+                        pr=7, web_ticket=ticket)
+        for previous, replacement in (
+            (original, ('simplify', 'lot-008', 'initial')),
+            (original, ('red-team', 'lot-004', 'source')),
+            (dict(original, mission='cross-check', unit='packet', basis='previous'),
+             ('cross-check', 'packet', 'current')),
+        ):
+            with self.subTest(replacement=replacement):
+                book = {'assignments': {'1': previous.copy()}}
+                dispatch.reconcile(book, [issue], [], [replacement], datetime.now(timezone.utc), 'main',
+                                   None, None, lambda *args: replacement)
+                self.assertEqual(book['assignments'], {'1': previous})
+
     def test_expired_web_lease_cannot_be_resumed(self):
         ticket = 'd' * 32
         book = {'assignments': {'1': dict(owner='author', unit='lot-004', mission='simplify', basis='initial',

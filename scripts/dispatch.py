@@ -212,6 +212,10 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             choice = reserve(ticket, requested, bool(ticket_match))
             if not choice or choice[0] not in options or choice not in available[choice[0]] or not web_task(choice):
                 continue
+            # An old ticket can acquire a new web lease after its original lease is purged.
+            # A resubmission may only recover the exact task previously assigned on GitHub.
+            if any(choice != (r["mission"], r["unit"], r["basis"]) for r in ticket_records.get(ticket, [])):
+                continue
             mission, unit, basis = choice
         else:
             mission = min(eligible, key=lambda m: load[m])
