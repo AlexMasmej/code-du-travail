@@ -326,15 +326,29 @@ dialog p{color:#51534b}
 .example-body p { max-width: 64ch; }
 .wording {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
-  padding: 1.15rem 1.25rem;
-  background: #f0efe8;
-  border-radius: .3rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 1.25rem;
+  border: 1px solid #d6cbbd;
+  border-radius: .5rem;
+  overflow: hidden;
+  background: #eee7dc;
 }
-.wording dt { font: 600 .875rem/1.4 var(--sans); color: var(--muted); }
-.wording dd { margin-top: .45rem; font: 400 1.25rem/1.35 var(--serif); letter-spacing: -.02em; }
-.wording > div:last-child dd { color: var(--red); }
+.wording > div { padding: clamp(1.15rem, 2.25vw, 2rem); }
+.wording dt { font: 600 .84rem/1.4 var(--sans); color: #564b42; }
+.wording dd {
+  margin: .75rem 0 0;
+  font: 400 clamp(1.4rem, 2vw, 1.85rem)/1.25 var(--serif);
+  letter-spacing: -.025em;
+  color: #342e2a;
+  text-wrap: pretty;
+}
+.wording > div:last-child { background: #762d3d; }
+.wording > div:last-child dt { color: #f1d7cc; }
+.wording > div:last-child dd {
+  color: #fff9ed;
+  font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+  line-height: 1.12;
+}
 .example-links { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; }
 .example-links a { font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; }
 .example-links a:hover { color: var(--red); }
@@ -370,7 +384,7 @@ dialog p{color:#51534b}
   .hero { gap: 1rem; padding-block: 2rem 1rem; }
 }
 @media (max-width: 32rem) {
-  .wording { grid-template-columns: 1fr; gap: 1rem; }
+  .wording { grid-template-columns: 1fr; }
 }
 
 .hero {
