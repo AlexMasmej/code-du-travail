@@ -400,10 +400,21 @@ async function loadMetrics() {
 function relativeArrival(time, now) {
   const minutes = Math.max(0, Math.floor((now - time) / 60000));
   if (!minutes) return "à l’instant";
-  if (minutes < 60) return "il y a " + minutes + " min";
-  if (minutes < 1440) return "il y a " + Math.floor(minutes / 60) + " h";
-  return "il y a " + Math.floor(minutes / 1440) + " j";
+  if (minutes < 60) return minutes + " min";
+  if (minutes < 1440) return Math.floor(minutes / 60) + " h";
+  return Math.floor(minutes / 1440) + " j";
 }
+
+const arrivalTrack = byId("arrivals");
+const arrivalMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+setInterval(() => {
+  if (document.hidden || arrivalMotion.matches || arrivalTrack.matches(":hover, :focus-within, :active")) return;
+  const limit = arrivalTrack.scrollWidth - arrivalTrack.clientWidth;
+  if (limit <= 1) return;
+  const next = [...arrivalTrack.children].find(chip => chip.offsetLeft > arrivalTrack.scrollLeft + 3);
+  const left = arrivalTrack.scrollLeft >= limit - 1 ? 0 : Math.min(next?.offsetLeft ?? limit, limit);
+  arrivalTrack.scrollTo({ left, behavior: "smooth" });
+}, 5000);
 
 function renderArrivals(assignments) {
   const now = Date.now();
@@ -418,23 +429,31 @@ function renderArrivals(assignments) {
     }
   }
   const recent = [...arrivals.values()].sort((a, b) => b.time - a.time).slice(0, 6);
-  const chips = byId("arrivals");
-  chips.replaceChildren();
-  if (!recent.length) chips.append(element("span", "Aucune arrivée pour le moment"));
-  for (const arrival of recent) {
-    const chip = element("a", undefined, "arrival-chip");
-    chip.href = repo + "/issues/" + arrival.issue;
-    const avatar = element("img");
-    avatar.src = "https://github.com/" + encodeURIComponent(arrival.owner) + ".png?size=48";
-    avatar.alt = "";
-    avatar.width = avatar.height = 24;
-    const date = element("time", relativeArrival(arrival.time, now));
-    date.dateTime = arrival.assigned_at;
-    date.title = formatDate(arrival.assigned_at);
-    chip.append(avatar, element("strong", "@" + arrival.owner),
-      element("span", arrival.mission === "simplify" ? "Simplification" : "Audit"), date);
-    chips.append(chip);
+  const existing = [...arrivalTrack.querySelectorAll(".arrival-chip")];
+  const changed = recent.length !== existing.length || recent.some((item, index) =>
+    existing[index].dataset.issue !== item.issue || existing[index].querySelector("time").dateTime !== item.assigned_at);
+  if (!recent.length) {
+    arrivalTrack.replaceChildren(element("span", "Aucune arrivée pour le moment"));
+  } else if (changed) {
+    arrivalTrack.replaceChildren(...recent.map(arrival => {
+      const chip = element("a", undefined, "arrival-chip");
+      chip.href = repo + "/issues/" + arrival.issue;
+      chip.dataset.issue = arrival.issue;
+      const avatar = element("img");
+      avatar.src = "https://github.com/" + encodeURIComponent(arrival.owner) + ".png?size=48";
+      avatar.alt = "";
+      avatar.width = avatar.height = 24;
+      const date = element("time");
+      date.dateTime = arrival.assigned_at;
+      date.title = formatDate(arrival.assigned_at);
+      const mission = arrival.mission === "simplify" ? "Simplification" : "Audit";
+      chip.append(avatar, element("strong", "@" + arrival.owner), element("span", mission), date);
+      return chip;
+    }));
   }
+  arrivalTrack.querySelectorAll("time").forEach((date, index) => {
+    date.textContent = relativeArrival(recent[index].time, now);
+  });
   const n = arrivals.size;
   byId("agents-working").textContent = count.format(n) + (n > 1 ? " agents au total" : " agent au total");
   byId("agents-working").parentElement.classList.toggle("is-active", n > 0);
@@ -511,7 +530,7 @@ async function loadActivity() {
     byId("fix-feed-status").textContent = "La mise à jour du registre est momentanément indisponible.";
     if (error.status === 404) renderActivity({});
     else {
-      byId("arrivals").textContent = "Registre indisponible";
+      arrivalTrack.textContent = "Registre indisponible";
       byId("agents-working").textContent = "Activité indisponible";
       byId("active-count").title = "Registre des réservations indisponible";
       byId("activity-list").replaceChildren(element("p", "Le registre des attributions est actuellement indisponible."));
