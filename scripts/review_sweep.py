@@ -294,8 +294,28 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             else:
                 decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now)
                 note = decision or "revue attendue"
-            repair = stale_gate(pr, base, decision, decided_at, now, website=website, admin_result=admin_result)
             gate = (pr["commits"]["nodes"][0]["commit"].get("status") or {}).get("context") if pr["commits"]["nodes"] else None
+            if not route and not website:
+                from verdict_proof import PROOF_PREFIX, selected_verdict
+                prior = selected_verdict(comments(api, pr), reviewer)
+                if prior and prior[3] != "accepter":
+                    decision, due = "corriger", False
+                    decided_at = timestamp(prior[0]["updated_at"])
+                    note = "dernier verdict défavorable ou ambigu"
+                # This is a routing hint only. The merge worker independently
+                # reconstructs the proof and the current gate on the exact pair.
+                sealed = (gate and gate.get("state") == "SUCCESS"
+                          and login(gate.get("creator")) == BOT
+                          and re.fullmatch(re.escape(PROOF_PREFIX) + r"[a-f0-9]{64}", gate.get("description") or "")
+                          and prior and prior[3] == "accepter")
+                if sealed:
+                    decision, due = "accepter", False
+                    note = "preuve du verdict à revérifier par la fusion"
+            repair = stale_gate(pr, base, decision, decided_at, now, website=website, admin_result=admin_result)
+            if not route and not website and repair and prior and prior[3] == "accepter":
+                # Let the trusted gate try equivalence before requesting another
+                # legal review. A current pending result can request that review.
+                due = False
             # A status belongs to a commit. Resolve its trusted workflow before using
             # it on this particular owner PR, including when several PRs share a head.
             unbound_owner = (route == "owner" and not repair and
@@ -424,8 +444,10 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None):
             owner, name = repo.split("/")
             data = api.graphql(ONE, {"owner": owner, "name": name, "number": number})
             pr = data["data"]["repository"]["pullRequest"]
+            # baseRefOid can retain the opening base. The live branch tip above
+            # and the worker's independent live reads bind this routing hint.
             if (not pr or pr["number"] != number or pr["state"] != "OPEN" or pr["headRefOid"] != head
-                    or pr["baseRefName"] != branch or pr["baseRefOid"] != base):
+                    or pr["baseRefName"] != branch):
                 entries.append("La PR a changé depuis le contrôle.")
                 return []
             return sweep(api, repo, branch, account, [pr], entries, state=state, base=base, merge_only=True)
