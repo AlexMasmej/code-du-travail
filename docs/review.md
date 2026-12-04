@@ -35,6 +35,11 @@ La fiche porte les champs suivants. Les deux cas montrés ici décrivent la stru
 
 Un résultat différent dans un seul cas juridiquement pertinent suffit à demander une correction. Le maintien de chaque règle étendue aux tiers, aux juridictions et aux parties à l’accord importe autant que le nombre de pages.
 
+### Relecture avant dépôt
+
+- Relire chaque passage raccourci sans regarder la source. Si un pronom peut désigner deux personnes, faits ou événements et que le choix change le résultat, rétablir le terme précis. Pour un délai, tester un cas où les deux événements surviennent à des dates différentes.
+- Pour chaque cas, déduire le résultat de la source à partir des seuls faits écrits, puis refaire l’exercice avec la proposition. Si la conclusion dépend d’un fait absent (qui a engagé l’action, en faveur de qui, ou quel territoire est visé), préciser ce fait ou donner le résultat sous chaque hypothèse.
+
 ## Red team
 
 ```json
