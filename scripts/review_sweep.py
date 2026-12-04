@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
-from orchestrator_gate import GitHub, SHA, all_comments, pr_number, verdict
+from orchestrator_gate import GitHub, SHA, all_comments, base_tip, pr_number, verdict
 
 
 # Reading comments and the status in the same paginated request keeps 100 simultaneous
@@ -19,9 +19,9 @@ QUERY = """query($owner:String!, $name:String!, $branch:String!, $after:String) 
                  orderBy:{field:CREATED_AT,direction:ASC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number isDraft headRefOid baseRefOid
+        number isDraft headRefOid baseRefOid mergeStateStatus
         commits(last:1) { nodes { commit { oid status { context(name:"orchestrateur/revue") {
-          state updatedAt description creator { login __typename }
+          state updatedAt description targetUrl creator { login __typename }
         } } } } }
         comments(last:12) { pageInfo { hasPreviousPage } nodes {
           body createdAt updatedAt author { login __typename }
@@ -90,12 +90,13 @@ def review_state(items, reviewer, head, base, now):
     return decision, decided_at, not decision and (not beats or now - max(beats) >= retry)
 
 
-def stale_gate(pr, decision, decided_at, now):
+def stale_gate(pr, base, decision, decided_at, now):
     nodes = pr["commits"]["nodes"]
     if not nodes or nodes[0]["commit"]["oid"] != pr["headRefOid"]:
         return True
     status = (nodes[0]["commit"]["status"] or {}).get("context")
-    if not status or login(status["creator"]) != BOT:
+    if (not status or login(status["creator"]) != BOT
+            or not (status.get("targetUrl") or "").endswith(f"#base-{base}")):
         return True
     state, updated = status["state"], timestamp(status["updatedAt"])
     if decided_at and decided_at > updated:
@@ -113,24 +114,25 @@ def sweep(api, repository, branch, reviewer, prs, summary):
     reminders = 0
     scanned = 0
     failed = []
+    base = base_tip(api, branch)
     for pr in prs:
         number = pr_number(pr["number"])
         scanned += 1
         if pr["isDraft"]:
             summary.append(f"- #{number} · brouillon")
             continue
-        head, base = pr["headRefOid"], pr["baseRefOid"]
+        head = pr["headRefOid"]
         if not re.fullmatch(SHA, head) or not re.fullmatch(SHA, base):
             raise ValueError("Identifiants de révision invalides.")
         try:
             now = datetime.now(timezone.utc)
             decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now)
-            repair = stale_gate(pr, decision, decided_at, now)
+            repair = stale_gate(pr, base, decision, decided_at, now)
             note = decision or "revue attendue"
             if repair or (due and reminders < MAX_REMINDERS):
                 current = api.request(f"pulls/{number}")
                 if (current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch
-                    or current["head"]["sha"] != head or current["base"]["sha"] != base):
+                    or current["head"]["sha"] != head or base_tip(api, branch) != base):
                     summary.append(f"- #{number} · version modifiée pendant la lecture")
                     continue
                 if due and reminders < MAX_REMINDERS:
@@ -143,6 +145,8 @@ def sweep(api, repository, branch, reviewer, prs, summary):
                                 "Applique les règles de revue du dépôt à cette contribution. "
                                 "Pour une simplification, compare chaque règle à sa source. "
                                 "Pour un audit, vérifie les lectures adverses et leurs renvois. "
+                                "Pour cross-check, relis les sources de chacun des lots. Cite tous leurs identifiants "
+                                "et publie ton propre cas avec les trois lignes prévues dans docs/review.md. "
                                 "Rejoue les cas fournis et ajoute un cas limite indépendant. "
                                 "Publie un avis motivé en français avec article, faits et résultat, "
                                 "même si tu ne trouves aucun défaut. Une réaction seule laisse la revue en attente.\n\n" +

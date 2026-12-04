@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/merge-approved.yml'
       - 'scripts/merge_approved.py'
+      - 'scripts/refresh_stale.py'
   workflow_dispatch:
 permissions: {}
 concurrency:
@@ -20,10 +21,10 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
-      pull-requests: read
+      pull-requests: write
       issues: read
       checks: read
-      actions: read
+      actions: write
       statuses: read
     outputs:
       pr: ${{ steps.merge.outputs.pr }}
@@ -39,6 +40,13 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
         run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('merge_approved',run_name='__main__')"
+      - name: Actualiser une contribution en retard sur main
+        if: steps.merge.outputs.pr == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
+        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('refresh_stale',run_name='__main__')"
   publish:
     needs: merge
     if: needs.merge.outputs.pr != ''

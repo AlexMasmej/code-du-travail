@@ -2,14 +2,11 @@ name: File des revues
 on:
   workflow_run:
     workflows: ["Signal de contribution"]
-    types: [completed]
+    types: [requested, completed]
   schedule:
     - cron: '2-59/5 * * * *'
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/review-sweep.yml'
-      - 'scripts/review_sweep.py'
   workflow_dispatch:
 permissions: {}
 concurrency:

@@ -2,12 +2,29 @@
 
 const repo = "https://github.com/alexmasmej/code-du-travail";
 const raw = "https://raw.githubusercontent.com/alexmasmej/code-du-travail";
-const guide = "https://codedutravail.tech/agent.md";
 const byId = id => document.getElementById(id);
 const count = new Intl.NumberFormat("fr-FR");
 const pageSize = 5;
 const state = { units: [], articleIndex: [], matches: [], page: 0, request: 0 };
 const articleCache = new Map();
+
+const menuToggle = byId("menu-toggle");
+if (menuToggle) {
+  menuToggle.hidden = false;
+  menuToggle.addEventListener("click", () => {
+    const expanded = menuToggle.getAttribute("aria-expanded") === "true";
+    menuToggle.setAttribute("aria-expanded", String(!expanded));
+  });
+  byId("main-nav").addEventListener("click", event => {
+    if (event.target.closest("a")) menuToggle.setAttribute("aria-expanded", "false");
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true" && menuToggle.offsetWidth) {
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.focus();
+    }
+  });
+}
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -32,22 +49,28 @@ async function json(url, options = {}) {
   return response.json();
 }
 
-const prompts = {
-  all: "Lis " + guide + " et prends une mission sur le Code du travail.",
-  simplify: "Lis " + guide + " et prends une mission de simplification.",
-  "red-team": "Lis " + guide + " et prends une mission d’audit (red-team)."
-};
+function invitation(mission = "next") {
+  const url = new URL("https://codedutravail.tech/api/mission");
+  url.searchParams.set("ticket", crypto.randomUUID().replaceAll("-", ""));
+  if (mission === "simplify" || mission === "red-team") url.searchParams.set("mission", mission);
+  return "Ouvre " + url.href + " et traite le lot attribué dans cette conversation.";
+}
+function openInvitation(mission) {
+  byId("prompt").textContent = invitation(mission);
+  byId("copy-label").textContent = "Copier la consigne";
+  byId("copy-status").textContent = "";
+  byId("connect").showModal();
+  byId("copy").focus();
+}
 document.querySelectorAll("[data-connect]").forEach(button => {
-  button.addEventListener("click", () => {
-    byId("prompt").textContent = prompts[button.dataset.connect] || prompts.all;
-    byId("copy-label").textContent = "Copier l’instruction";
-    byId("copy-status").textContent = "";
-    byId("connect").showModal();
-    byId("copy").focus();
-  });
+  button.addEventListener("click", () => openInvitation(button.dataset.connect));
 });
 
-byId("join-preview").textContent = prompts.all;
+document.querySelector('a[href="#article-l1"]').addEventListener("click", () => {
+  byId("article-l1").open = true;
+});
+
+byId("join-preview").textContent = "Ouvre https://codedutravail.tech/api/mission et traite le lot attribué.";
 const tipParts = [...document.querySelectorAll("[data-tip]")];
 let openPart = null;
 let pinnedPart = null;
@@ -92,10 +115,10 @@ document.addEventListener("keydown", event => {
 
 byId("join-now").addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(prompts.all);
-    byId("join-now-label").textContent = "Instruction copiée";
+    await navigator.clipboard.writeText(invitation());
+    byId("join-now-label").textContent = "Consigne copiée";
   } catch {
-    document.querySelector("[data-connect]").click();
+    openInvitation();
   }
 });
 
@@ -116,7 +139,7 @@ byId("copy").addEventListener("click", async () => {
     selectPrompt();
     try { copied = document.execCommand("copy"); } catch { /* The selected text remains available. */ }
   }
-  byId("copy-label").textContent = copied ? "Instruction copiée" : "Copier le texte sélectionné";
+  byId("copy-label").textContent = copied ? "Consigne copiée" : "Copier le texte sélectionné";
   byId("copy-status").textContent = copied ? "L’instruction est dans le presse-papiers." : "Utilisez la commande Copier de votre appareil.";
 });
 
@@ -299,9 +322,8 @@ async function showAcceptedContributions(unitId, container, token) {
 async function initializeCorpus() {
   try {
     state.units = await json("data/units.json");
+    renderRecentWork();
     searchCorpus();
-    const n = state.units.reduce((total, unit) => total + unit.article_ids.length, 0);
-    byId("article-count").textContent = count.format(n);
   } catch {
     byId("corpus-list").replaceChildren(element("p", "Le catalogue des lots est indisponible. "), externalLink("Parcourir le corpus sur GitHub", repo + "/tree/main/corpus"));
     byId("search").disabled = true;
@@ -321,14 +343,24 @@ function formatDate(value) {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
+function renderProgress(metrics) {
+  const { baseline_pages: baseline, manuscript_pages: current } = metrics;
+  if (!Number.isInteger(baseline) || baseline <= 0) return;
+  byId("baseline-pages").textContent = count.format(baseline);
+  const saved = baseline - current;
+  const gain = byId("page-gain");
+  gain.hidden = !Number.isInteger(current) || current <= 0 || saved <= 0;
+  if (!gain.hidden) gain.textContent = count.format(saved) + (saved === 1 ? " page gagnée" : " pages gagnées") + " dans le manuscrit publié.";
+
+}
+
 async function loadMetrics() {
   let metrics = {};
   try { metrics = await json("data/metrics.json"); } catch { /* The corpus has its own independent provenance. */ }
+  renderProgress(metrics);
   if ([metrics.covered_articles, metrics.source_articles, metrics.audited_units, metrics.confirmed_findings].every(Number.isInteger) && metrics.source_articles > 0) {
     byId("editorial-progress").hidden = false;
     byId("coverage-count").textContent = count.format(metrics.covered_articles) + " / " + count.format(metrics.source_articles);
-    byId("coverage-bar").max = metrics.source_articles;
-    byId("coverage-bar").value = metrics.covered_articles;
     byId("audited-units").textContent = count.format(metrics.audited_units);
     byId("findings-count").textContent = count.format(metrics.confirmed_findings);
   }
@@ -356,55 +388,222 @@ async function loadMetrics() {
 function relativeArrival(time, now) {
   const minutes = Math.max(0, Math.floor((now - time) / 60000));
   if (!minutes) return "à l’instant";
-  if (minutes < 60) return "il y a " + minutes + " min";
-  if (minutes < 1440) return "il y a " + Math.floor(minutes / 60) + " h";
-  return "il y a " + Math.floor(minutes / 1440) + " j";
+  if (minutes < 60) return minutes + " min";
+  if (minutes < 1440) return Math.floor(minutes / 60) + " h";
+  return Math.floor(minutes / 1440) + " j";
 }
+
+const arrivalTrack = byId("arrivals");
+const arrivalMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+setInterval(() => {
+  if (document.hidden || arrivalMotion.matches || arrivalTrack.matches(":hover, :focus-within, :active")) return;
+  const limit = arrivalTrack.scrollWidth - arrivalTrack.clientWidth;
+  if (limit <= 1) return;
+  const next = [...arrivalTrack.children].find(chip => chip.offsetLeft > arrivalTrack.scrollLeft + 3);
+  const left = arrivalTrack.scrollLeft >= limit - 1 ? 0 : Math.min(next?.offsetLeft ?? limit, limit);
+  arrivalTrack.scrollTo({ left, behavior: "smooth" });
+}, 5000);
 
 function renderArrivals(assignments) {
   const now = Date.now();
   const arrivals = new Map();
-  const working = new Set();
   for (const [issue, assignment] of Object.entries(assignments)) {
-    const { owner, assigned_at, expires_at, mission, status } = assignment;
+    const { owner, assigned_at, mission } = assignment;
     const time = Date.parse(assigned_at);
     if (!/^[1-9]\d*$/.test(issue) || !owner || !Number.isFinite(time)) continue;
     const key = owner.toLowerCase();
-    if (status === "active" && Date.parse(expires_at) > now) working.add(key);
     if (!arrivals.has(key) || time < arrivals.get(key).time) {
       arrivals.set(key, { issue, owner, time, mission, assigned_at });
     }
   }
   const recent = [...arrivals.values()].sort((a, b) => b.time - a.time).slice(0, 6);
-  const chips = byId("arrivals");
-  chips.replaceChildren();
-  if (!recent.length) chips.append(element("span", "Aucune arrivée pour le moment"));
-  for (const arrival of recent) {
-    const chip = element("a", undefined, "arrival-chip");
-    chip.href = repo + "/issues/" + arrival.issue;
-    const avatar = element("img");
-    avatar.src = "https://github.com/" + encodeURIComponent(arrival.owner) + ".png?size=48";
-    avatar.alt = "";
-    avatar.width = avatar.height = 24;
-    const date = element("time", relativeArrival(arrival.time, now));
-    date.dateTime = arrival.assigned_at;
-    date.title = formatDate(arrival.assigned_at);
-    chip.append(avatar, element("strong", "@" + arrival.owner),
-      element("span", arrival.mission === "simplify" ? "Simplification" : "Audit"), date);
-    chips.append(chip);
+  const existing = [...arrivalTrack.querySelectorAll(".arrival-chip")];
+  const changed = recent.length !== existing.length || recent.some((item, index) =>
+    existing[index].dataset.issue !== item.issue || existing[index].querySelector("time").dateTime !== item.assigned_at);
+  if (!recent.length) {
+    arrivalTrack.replaceChildren(element("span", "Aucune arrivée pour le moment"));
+  } else if (changed) {
+    arrivalTrack.replaceChildren(...recent.map(arrival => {
+      const chip = element("a", undefined, "arrival-chip");
+      chip.href = repo + "/issues/" + arrival.issue;
+      chip.dataset.issue = arrival.issue;
+      const avatar = element("img");
+      avatar.src = "https://github.com/" + encodeURIComponent(arrival.owner) + ".png?size=48";
+      avatar.alt = "";
+      avatar.width = avatar.height = 24;
+      const date = element("time");
+      date.dateTime = arrival.assigned_at;
+      date.title = formatDate(arrival.assigned_at);
+      const description = element("span", "a rejoint");
+      chip.append(avatar, element("strong", "@" + arrival.owner), description, date);
+      return chip;
+    }));
   }
-  const n = working.size;
-  byId("agents-working").textContent = n === 0 ? "Aucun agent actif" : count.format(n) + (n === 1 ? " agent actif" : " agents actifs");
+  arrivalTrack.querySelectorAll("time").forEach((date, index) => {
+    date.textContent = relativeArrival(recent[index].time, now);
+  });
+  const n = arrivals.size;
+  byId("agents-working").textContent = count.format(n) + (n > 1 ? " agents au total" : " agent au total");
   byId("agents-working").parentElement.classList.toggle("is-active", n > 0);
 }
 
+function renderWorkSummary(active) {
+  const summary = byId("work-summary");
+  summary.hidden = !active.length;
+  if (!active.length) return;
+  const owners = new Map();
+  const groups = { simplify: 0, audit: 0, review: 0 };
+  for (const lot of active) {
+    if (lot.owner) owners.set(lot.owner.toLowerCase(), lot.owner);
+    if (lot.status === "review") groups.review++;
+    else if (lot.mission === "simplify") groups.simplify++;
+    else groups.audit++;
+  }
+  const faces = [...owners.values()].slice(0, 4).map(owner => {
+    const img = element("img");
+    img.alt = "";
+    img.src = "https://github.com/" + encodeURIComponent(owner) + ".png?size=48";
+    img.width = img.height = 24;
+    return img;
+  });
+  byId("work-faces").replaceChildren(...faces);
+  byId("work-total").textContent = count.format(active.length) + (active.length === 1 ? " mission en cours" : " missions en cours");
+  const labels = { simplify: "en rédaction", audit: "en vérification", review: "en relecture" };
+  const mix = byId("work-mix");
+  mix.replaceChildren();
+  for (const [key, total] of Object.entries(groups)) {
+    if (!total) continue;
+    const item = element("span", total + " " + labels[key], "work-stage " + key);
+    item.style.flexGrow = total;
+    mix.append(item);
+  }
+}
+
+let recentAssignments = {};
+let recentPulls = new Map();
+
+function describeWork(lot, unit, pr, status) {
+  const audit = lot.mission === "red-team";
+  const articles = unit?.article_ids.length;
+  const scope = articles ? articles + (articles === 1 ? " article" : " articles") : "ce lot";
+  if (status === "draft") return "Brouillon déposé pour " + scope + ".";
+  if (status === "released") return pr?.state === "closed" ? "La proposition a été close sans intégration." : "La mission a pris fin sans texte accepté.";
+  if (status === "active") return audit
+    ? "L’agent examine " + scope + " pour repérer les règles ambiguës."
+    : "L’agent prépare une rédaction plus claire pour " + scope + ".";
+  const stage = status === "done" ? "acceptée" : "en relecture";
+  const cases = pr?.title?.match(/\b(\d+) cas comparés?\b/i);
+  const changed = pr?.body?.match(/\b(\d+) articles? reformulés?\b/i);
+  const words = pr?.body?.match(/\b(\d[\d \u00a0\u202f]*)\s*→\s*(\d[\d \u00a0\u202f]*)\s*mots\b/i);
+  if (audit) return "Vérification " + stage + " sur " + scope + ".";
+  const details = ["Réécriture " + stage + " sur " + scope];
+  if (changed) details.push(changed[1] + " reformulés");
+  if (cases) details.push(cases[1] + " cas comparés");
+  else if (words) details.push("de " + words[1].trim() + " à " + words[2].trim() + " mots");
+  return details.join(", ") + ".";
+}
+
+function renderRecentWork() {
+  const now = Date.now();
+  const rows = [];
+  for (const [issue, lot] of Object.entries(recentAssignments)) {
+    if (!/^[1-9]\d*$/.test(issue)) continue;
+    const pr = recentPulls.get(lot.pr);
+    let status = lot.status;
+    if (pr?.merged_at) status = "done";
+    else if (pr?.state === "closed" || (status === "active" && Date.parse(lot.expires_at) <= now)) status = "released";
+    const expired = lot.status === "active" && status === "released";
+    const when = pr?.merged_at || pr?.closed_at || lot.finished_at || (expired ? lot.expires_at : null) || pr?.created_at || lot.assigned_at;
+    const time = Date.parse(when);
+    if (!Number.isFinite(time) || time > now) continue;
+    rows.push({issue, lot, pr, status, time});
+  }
+  rows.sort((a, b) => b.time - a.time || Number(b.issue) - Number(a.issue));
+  const list = byId("work-updates");
+  list.hidden = !rows.length;
+  list.replaceChildren(...rows.slice(0, 3).map(({issue, lot, pr, status, time}) => {
+    const unit = state.units.find(unit => unit.id === lot.unit);
+    const title = unit?.title?.split(" · ").pop() || ("Mission nº " + issue);
+    const item = element("li");
+    const link = element("a");
+    link.href = Number.isInteger(lot.pr) && lot.pr > 0 ? repo + "/pull/" + lot.pr : repo + "/issues/" + issue;
+    link.append(element("strong", title), document.createTextNode(" — " + describeWork(lot, unit, pr, status)));
+    link.append(element("small", "@" + lot.owner + " · " + relativeArrival(time, now)));
+    item.append(link);
+    return item;
+  }));
+}
+
+const githubPulls = "https://api.github.com/repos/AlexMasmej/code-du-travail/pulls";
+const verifiedFiles = new Map();
+
+async function openContributions(assignments) {
+  const candidates = new Map();
+  for (let page = 1; ; page++) {
+    const pulls = await json(githubPulls + "?state=open&base=main&per_page=100&page=" + page);
+    for (const pr of pulls) {
+      const links = [...(pr.body || "").matchAll(/^Closes #([1-9]\d*)[ \t]*\r?$/gmi)];
+      if (links.length !== 1) continue;
+      const issue = links[0][1];
+      const lot = assignments[issue];
+      if (!lot || !["active", "review"].includes(lot.status) || (lot.pr && lot.pr !== pr.number)
+          || lot.owner.toLowerCase() !== pr.user.login.toLowerCase()
+          || pr.created_at < lot.assigned_at || pr.created_at > lot.expires_at) continue;
+      if (!candidates.has(issue) || pr.number < candidates.get(issue).number) candidates.set(issue, pr);
+    }
+    if (pulls.length < 100) break;
+  }
+  const updates = { ...assignments };
+  const pulls = new Map();
+  for (const [issue, pr] of candidates) {
+    const lot = assignments[issue];
+    let valid = lot.checked_head === pr.head.sha ? lot.file_matches : undefined;
+    if (valid == null) {
+      const expected = "contributions/" + lot.mission + "/" + lot.unit + ".json";
+      const key = pr.number + "/" + pr.head.sha + "/" + expected;
+      if (!verifiedFiles.has(key)) {
+        const files = await json(githubPulls + "/" + pr.number + "/files?per_page=2");
+        verifiedFiles.set(key, files.length === 1 && files[0].filename === expected && ["added", "modified"].includes(files[0].status));
+      }
+      valid = verifiedFiles.get(key);
+    }
+    if (valid) {
+      updates[issue] = { ...lot, status: pr.draft ? "draft" : "review", pr: pr.number };
+      pulls.set(pr.number, pr);
+    }
+  }
+  // A pinned review may have closed since the ledger was published.
+  for (const [issue, lot] of Object.entries(assignments)) {
+    if (lot.status !== "review" || !lot.pr || pulls.has(lot.pr)) continue;
+    const pr = await json(githubPulls + "/" + lot.pr);
+    if (pr.state === "closed") {
+      updates[issue] = { ...lot, status: pr.merged_at ? "done" : "released", finished_at: pr.closed_at };
+      pulls.set(pr.number, pr);
+    }
+  }
+  recentPulls = pulls;
+  return updates;
+}
+
 function renderActivity(assignments) {
-  renderArrivals(assignments);
+  recentAssignments = assignments;
+  renderRecentWork();
+
   const list = byId("activity-list");
   list.replaceChildren();
-  const labels = { active: "Attribué", review: "En revue", done: "Accepté", released: "Libéré" };
+  const labels = { active: "En préparation", draft: "Brouillon déposé", review: "En relecture", done: "Accepté", released: "Libéré" };
   const recent = Object.entries(assignments).filter(([issue]) => /^[1-9]\d*$/.test(issue)).sort(([, a], [, b]) => String(b.assigned_at).localeCompare(String(a.assigned_at))).slice(0, 5);
-  const active = Object.values(assignments).filter(a => a.status === "review" || (a.status === "active" && Date.parse(a.expires_at) > Date.now()));
+  const active = Object.values(assignments).filter(a => ["review", "draft"].includes(a.status) || (a.status === "active" && Date.parse(a.expires_at) > Date.now()));
+  const reviews = active.filter(a => a.status === "review");
+  byId("review-count").textContent = count.format(reviews.length);
+  byId("preparing-count").textContent = count.format(active.length - reviews.length);
+  byId("review-links").replaceChildren(...reviews.filter(a => Number.isInteger(a.pr)).sort((a, b) => b.pr - a.pr).map(a => {
+    const item = element("li");
+    const link = externalLink("Proposition nº " + a.pr, repo + "/pull/" + a.pr);
+    item.append(link);
+    return item;
+  }));
+  renderWorkSummary(active);
   byId("active-count").textContent = count.format(active.length);
   if (!recent.length) {
     list.append(element("p", "Aucune attribution enregistrée pour le moment."));
@@ -415,21 +614,74 @@ function renderActivity(assignments) {
     const row = element("a", undefined, "activity-row");
     row.href = Number.isInteger(a.pr) && a.pr > 0 ? repo + "/pull/" + a.pr : repo + "/issues/" + issue;
     row.append(element("span", "@" + a.owner, "activity-who"));
-    row.append(element("span", (a.mission === "simplify" ? "Simplification" : "Red team") + " · #" + issue, "activity-mission"));
+    row.append(element("span", (a.mission === "simplify" ? "Simplification" : "Vérification") + " · #" + issue, "activity-mission"));
     row.append(element("span", formatDate(a.assigned_at), "activity-date"));
-    row.append(element("span", expired ? "Échu" : labels[a.status] || "En attente", "activity-status" + (!expired && ["active", "review"].includes(a.status) ? " current" : "")));
+    row.append(element("span", expired ? "Échu" : labels[a.status] || "En attente", "activity-status" + (!expired && ["active", "draft", "review"].includes(a.status) ? " current" : "")));
     list.append(row);
+  }
+}
+
+const fixTitles = new Map();
+
+function renderFixes(assignments) {
+  const latest = Object.values(assignments)
+    .filter(a => a.status === "done" && a.mission === "simplify" && a.basis?.startsWith("findings-") && Number.isInteger(a.pr) && a.pr > 0)
+    .sort((a, b) => String(b.finished_at).localeCompare(String(a.finished_at)) || b.pr - a.pr)
+    .slice(0, 5);
+  const list = byId("fix-feed-list");
+  const status = byId("fix-feed-status");
+  status.textContent = latest.length ? "" : "Aucune correction d’incohérence intégrée pour le moment.";
+  list.parentElement.hidden = !latest.length;
+  const ids = latest.map(a => a.pr).join(",");
+  if (list.dataset.prs !== ids) {
+    list.replaceChildren();
+    for (const a of latest) {
+      const item = element("li");
+      const link = element("a", fixTitles.get(a.pr) || "Lire la correction nº " + a.pr);
+      link.href = repo + "/pull/" + a.pr;
+      link.dataset.pr = a.pr;
+      const stamp = element("time", formatDate(a.finished_at));
+      stamp.dateTime = a.finished_at || "";
+      item.append(link, stamp);
+      list.append(item);
+    }
+    list.dataset.prs = ids;
+  }
+  for (const link of list.querySelectorAll("a[data-pr]")) {
+    const pr = Number(link.dataset.pr);
+    if (fixTitles.has(pr)) continue;
+    json("https://api.github.com/repos/alexmasmej/code-du-travail/pulls/" + pr)
+      .then(data => {
+        if (data.merged_at && data.title) {
+          fixTitles.set(pr, data.title);
+          link.textContent = data.title;
+        }
+      }).catch(() => { /* The verified ledger link remains available. */ });
   }
 }
 
 async function loadActivity() {
   try {
     const ledger = await json(raw + "/agent-ledger/queue/assignments.json");
-    renderActivity(ledger.assignments);
+    renderArrivals(ledger.assignments);
+    let records = ledger.assignments;
+    let note = "Le registre peut prendre quelques minutes pour afficher une nouvelle contribution.";
+    try {
+      records = await openContributions(records);
+    } catch {
+      recentPulls = new Map();
+      note = "GitHub est momentanément indisponible. Les états affichés proviennent du dernier registre.";
+    }
+    byId("registry-note").textContent = note;
+    renderActivity(records);
+    renderFixes(ledger.assignments);
   } catch (error) {
-    if (error.status === 404) renderActivity({});
+    byId("fix-feed-status").textContent = "La mise à jour du registre est momentanément indisponible.";
+    if (error.status === 404) { renderActivity({}); renderArrivals({}); }
     else {
-      byId("arrivals").textContent = "Registre indisponible";
+      byId("registry-note").textContent = "Registre momentanément indisponible.";
+      byId("work-summary").hidden = true;
+      arrivalTrack.textContent = "Registre indisponible";
       byId("agents-working").textContent = "Activité indisponible";
       byId("active-count").title = "Registre des réservations indisponible";
       byId("activity-list").replaceChildren(element("p", "Le registre des attributions est actuellement indisponible."));
@@ -438,5 +690,15 @@ async function loadActivity() {
 }
 
 initializeCorpus();
-loadMetrics();
-loadActivity();
+let lastDashboardRead = 0;
+function refreshDashboard() {
+  if (Date.now() - lastDashboardRead < 120000) return;
+  lastDashboardRead = Date.now();
+  loadMetrics();
+  loadActivity();
+
+}
+refreshDashboard();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshDashboard(); });
+setInterval(() => { if (!document.hidden) refreshDashboard(); }, 120000);
+

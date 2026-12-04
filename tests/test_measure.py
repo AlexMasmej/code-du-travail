@@ -54,6 +54,20 @@ class MeasuringTest(unittest.TestCase):
         self.write("corpus/manifest.json", dict(manifest, full_scope_verified=False))
         self.assertFalse(measure.build(self.root, self.root / "out")["goal_met"])
 
+    def test_lines_and_verified_corrections(self):
+        self.articles[0]["text"] = "Une phrase longue. " * 100
+        self.write("corpus/articles/lot.json", self.articles)
+        initial = measure.build(self.root, self.root / "out")
+        self.assertEqual(initial["lines_saved"], 0)
+        finding = {"target": "draft", "disposition": "constat"}
+        self.write("contributions/red-team/lot.json", {"unit": "lot", "mission": "red-team", "findings": [finding, finding]})
+        self.write("contributions/simplify/lot.json", {"unit": "lot", "mission": "simplify", "addresses": [2],
+                   "sections": [{"article_ids": ["1", "2"], "text": "Une phrase courte."}]})
+        edited = measure.build(self.root, self.root / "out")
+        self.assertEqual(edited["fixed_findings"], 1)
+        self.assertGreater(edited["lines_saved"], 0)
+        self.assertEqual(edited["lines_saved"], initial["source_lines"] - edited["manuscript_lines"])
+
     def test_embedded_tables_and_merged_cells(self):
         dom = html.fromstring("<div><center><table><tr><td>A</td><td>B</td></tr></table></center></div>")
         self.assertIsInstance(list(measure.html_flow(dom))[0], LongTable)
