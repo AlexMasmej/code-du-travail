@@ -71,3 +71,50 @@ jobs:
           )
           gh api graphql -f query="$query" -f owner="$OWNER" -f name="$NAME" -F number="$PR_NUMBER" |
             python3 -m json.tool
+      - name: Probe combined history pagination with two items per page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          NAME="${GITHUB_REPOSITORY#*/}"
+          query=$(cat <<'GRAPHQL'
+          query($owner:String!,$name:String!,$number:Int!,$after:String) {
+            repository(owner:$owner,name:$name) {
+              pullRequest(number:$number) {
+                number headRefOid baseRefOid baseRefName
+                timelineItems(first:2,after:$after,itemTypes:[ISSUE_COMMENT,COMMENT_DELETED_EVENT]) {
+                  totalCount filteredCount pageCount updatedAt pageInfo {hasNextPage endCursor}
+                  nodes {
+                    __typename
+                    ... on IssueComment {id fullDatabaseId createdAt author {login}}
+                    ... on CommentDeletedEvent {id createdAt deletedCommentAuthor {login}}
+                  }
+                }
+              }
+            }
+          }
+          GRAPHQL
+          )
+          gh api graphql -f query="$query" -f owner="$OWNER" -f name="$NAME" -F number="$PR_NUMBER" \
+            > "$RUNNER_TEMP/combined-first.json"
+          probe_cursor="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["data"]["repository"]["pullRequest"]["timelineItems"]["pageInfo"]["endCursor"] or "")' "$RUNNER_TEMP/combined-first.json")"
+          [[ -n "$probe_cursor" ]]
+          gh api graphql -f query="$query" -f owner="$OWNER" -f name="$NAME" -F number="$PR_NUMBER" -f after="$probe_cursor" \
+            > "$RUNNER_TEMP/combined-second.json"
+          python3 - "$RUNNER_TEMP/combined-first.json" "$RUNNER_TEMP/combined-second.json" <<'PY'
+          import json, sys
+          for label, path in zip(("first", "second"), sys.argv[1:]):
+              payload = json.load(open(path))
+              if payload.get("errors"):
+                  raise SystemExit(json.dumps(payload["errors"]))
+              pr = payload["data"]["repository"]["pullRequest"]
+              timeline = pr["timelineItems"]
+              print(json.dumps({"page": label, "head": pr["headRefOid"], "base": pr["baseRefOid"],
+                                "totalCount": timeline["totalCount"], "filteredCount": timeline["filteredCount"],
+                                "pageCount": timeline["pageCount"], "updatedAt": timeline["updatedAt"],
+                                "pageInfo": timeline["pageInfo"], "nodes": timeline["nodes"]}, indent=2))
+          PY
