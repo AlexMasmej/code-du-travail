@@ -28,7 +28,7 @@ La preuve juridique conserve l'attribution et ses conditions. Seuls `checked_hea
 
 Le lancement planifié toutes les cinq minutes est une reprise de secours, sans garantie de ponctualité de GitHub. Les signaux de contribution réveillent aussi la même file sérialisée. Un événement `workflow_run` issu d'une PR ne dispose que d'un accès en lecture au cache : il transmet uniquement un réveil sans paramètres à `workflow_dispatch` sur `main`. Cette inspection enregistre le curseur de parcours et ses délais de relance. Un échec de persistance doit apparaître dans les contrôles ; il ne faut pas déduire la santé de la file de la seule couleur du job de signal.
 
-Le workflow « Tests du projet » vérifie séparément la base et la tête proposée, sans jeton d'écriture ni identifiants Git conservés. Il ne publie aucun verdict juridique. La fusion continue d'utiliser exclusivement le worker protégé existant.
+Le job « tests-projet » du signal de contribution vérifie séparément la base et la tête proposée, sans jeton d'écriture ni identifiants Git conservés. Il ne publie aucun verdict juridique. La fusion continue d'utiliser exclusivement le worker protégé existant.
 
 ## Plafond de pagination dans la procédure historique
 
