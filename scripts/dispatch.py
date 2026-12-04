@@ -10,6 +10,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -74,7 +75,33 @@ def match_prs(pulls, default_branch):
     return links
 
 
-def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, failed_review_expired):
+# Keep a share of first-pass lots available to agents with web access only.
+def web_task(task):
+    mission, unit, basis = task
+    return unit.startswith("lot-") and unit.endswith(("0", "4", "8")) and basis in ("initial", "source")
+
+
+WEB_TICKET = re.compile(r"^Mission-Web: ([a-f0-9]{32})[ \t]*\r?$", re.M)
+
+
+def web_reservation(ticket, mission, lookup):
+    params = urllib.parse.urlencode({"ticket": ticket, "mission": mission, "format": "json",
+                                     "action": "lookup" if lookup else "join"})
+    try:
+        with urllib.request.urlopen("https://codedutravail.tech/api/mission?" + params, timeout=15) as response:
+            claim = json.load(response)
+    except urllib.error.HTTPError as exc:
+        if exc.code in (404, 409, 410):
+            return None
+        print(f"Réservation web indisponible (HTTP {exc.code}) ; nouvel essai au prochain passage.")
+        return None
+    except (urllib.error.URLError, TimeoutError):
+        print("Réservation web indisponible ; nouvel essai au prochain passage.")
+        return None
+    return (claim["mission"], claim["unit"], claim["basis"])
+
+
+def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, failed_review_expired, reserve=None):
     """A complete scan of outstanding requests also recovers coalesced workflow events."""
     records = ledger["assignments"]
     current = utc_string(now)
@@ -131,6 +158,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         if task[:2] not in occupied and task not in completed:
             available[task[0]].append(task)
     load = {m: sum(r["status"] != "released" and r["mission"] == m for r in records.values()) for m in MISSIONS}
+    used_tickets = {r["web_ticket"] for r in records.values() if "web_ticket" in r}
     for number, issue in sorted(open_issues.items(), key=lambda pair: int(pair[0])):
         if number in records:
             continue
@@ -141,14 +169,32 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         options = [m for m in MISSIONS if available[m] and requested in (m, "next")]
         if not options:
             continue
-        mission = min(options, key=lambda m: load[m])
-        # The corpus manifest determines stable priority; hands join or leave independently.
-        _, unit, basis = available[mission].pop(0)
+        ticket_match = WEB_TICKET.search(issue.get("body") or "")
+        ticket = ticket_match.group(1) if ticket_match else None
+        if ticket and ticket in used_tickets:
+            continue
+        native = {m: [t for t in available[m] if not web_task(t)] for m in options}
+        eligible = [m for m in options if native[m]]
+        if ticket or not eligible:
+            if not reserve:
+                continue
+            # Ordinary GitHub agents can also use the web pool once their queue is empty.
+            ticket = ticket or uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
+            choice = reserve(ticket, requested, bool(ticket_match))
+            if not choice or choice[0] not in options or choice not in available[choice[0]] or not web_task(choice):
+                continue
+            mission, unit, basis = choice
+        else:
+            mission = min(eligible, key=lambda m: load[m])
+            _, unit, basis = native[mission][0]
         # Repair and shortening may both be eligible for an already covered unit.
         available[mission] = [task for task in available[mission] if task[1] != unit]
         load[mission] += 1
         records[number] = dict(owner=issue["user"]["login"], unit=unit, mission=mission, basis=basis,
                                status="active", pr=None, assigned_at=current, expires_at=utc_string(now + LEASE))
+        if ticket:
+            records[number]["web_ticket"] = ticket
+            used_tickets.add(ticket)
 
 
 class GitHub:
@@ -289,7 +335,7 @@ def run_once(api, default_branch, root):
                 issues.append(direct)
     now = datetime.now(timezone.utc)
     reconcile(ledger, issues, api.relevant_pulls(ledger["assignments"], now), tasks, now, default_branch,
-              api.file_matches, api.failed_review_expired)
+              api.file_matches, api.failed_review_expired, web_reservation)
     # Commit assignments before notifying anyone. If the action fails, the next run resumes here.
     if ledger != before or sha is None:
         sha = api.save(ledger, sha, "Synchroniser les lots de travail")
