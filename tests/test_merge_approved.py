@@ -9,12 +9,12 @@ from copy import deepcopy
 from io import BytesIO, StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import merge_approved
-from merge_approved import ProtectedMergeAPI, merge_candidate, merge_ready, run
+from merge_approved import ProtectedMergeAPI, merge_candidate, merge_ready, run_target
 from validate_contribution import Invalid
 
 HEAD, BASE, MERGED = "1" * 40, "2" * 40, "3" * 40
@@ -46,6 +46,7 @@ class API:
             self.writes.append((path, payload, method))
             return {"merged": True, "sha": MERGED}
         return {"pulls/8": self.pr, "actions/runs/99": self.run,
+                f"compare/{BASE}...{HEAD}?per_page=1": {"merge_base_commit": {"sha": BASE}},
                 "issues/8/comments?per_page=100&page=1": self.comments,
                 "issues/7": {"state": self.issue}, "git/ref/heads/main": {"object": {"sha": self.tip}},
                 "git/commits/" + MERGED: {"parents": [{"sha": sha} for sha in self.parents]}}[path]
@@ -148,16 +149,48 @@ class MergeTests(unittest.TestCase):
             self.assertFalse(merge_ready(api, REPO, "main", api.pr, HEAD, BASE))
         self.assertFalse(api.writes)
 
-    def test_one_success_per_base_and_no_action_on_failed_validation(self):
+    def test_duplicate_dispatch_after_merge_uses_no_second_mutation(self):
         api = API()
-        rows = [dict(api.ready, number=n) for n in (8, 9)]
-        with patch("merge_approved.merge_candidate", return_value=MERGED) as merge:
-            self.assertEqual(run(api, REPO, "main", "Owner", Path.cwd(), rows), 8)
-            merge.assert_called_once()
-        with patch("merge_approved.evaluate", return_value=("pending", "aucune décision")):
-            with self.assertRaises(Invalid):
-                merge_candidate(api, REPO, "main", "Owner", Path.cwd(), 8)
-        self.assertFalse(api.writes)
+        with patch("merge_approved.review_pages", return_value=[api.ready]), \
+             patch("merge_approved.evaluate", return_value=("success", "ok")):
+            self.assertEqual(run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE), 8)
+            api.pr["state"] = "closed"
+            api.tip = MERGED
+            self.assertIsNone(run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE))
+        self.assertEqual(api.writes, [("pulls/8/merge", {"sha": HEAD, "merge_method": "merge"}, "PUT")])
+
+    def test_changed_base_or_head_discards_target_before_comparison_or_refresh(self):
+        for head, base in ((HEAD, MERGED), (MERGED, BASE)):
+            with self.subTest(head=head, base=base):
+                api = API()
+                api.pr["head"]["sha"] = head
+                api.tip = base
+                api.request = Mock(wraps=api.request)
+                self.assertIsNone(run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE))
+                self.assertEqual([c.args[0] for c in api.request.call_args_list],
+                                 ["pulls/8", "git/ref/heads/main"])
+                self.assertEqual(api.writes, [])
+
+    def test_advancing_main_during_final_read_prevents_merge(self):
+        api = API()
+        request = api.request
+        refs = 0
+
+        def advancing(path, payload=None, **kwargs):
+            nonlocal refs
+            if path == "git/ref/heads/main":
+                refs += 1
+                if refs == 3:
+                    api.tip = MERGED
+            return request(path, payload, **kwargs)
+
+        with patch.object(api, "request", side_effect=advancing), \
+             patch("merge_approved.review_pages", return_value=[api.ready]), \
+             patch("merge_approved.evaluate", return_value=("success", "ok")):
+            self.assertIsNone(run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE))
+        self.assertEqual(refs, 3)
+        self.assertEqual(api.writes, [])
+
 
 class SyncedContributionTests(unittest.TestCase):
     """Replay a fork update with the accepted #113 fiche and the real validator."""
@@ -232,7 +265,7 @@ class SyncedContributionTests(unittest.TestCase):
     def merge(self):
         with patch("merge_approved.GitHub.request", autospec=True, side_effect=self.transport), \
              patch("orchestrator_gate.subprocess.check_output", return_value=BASE), \
-             patch("merge_approved.review_pages", side_effect=lambda repo, number: [deepcopy(self.ready)]):
+             patch("merge_approved.review_pages", side_effect=lambda *args: [deepcopy(self.ready)]):
             return merge_candidate(self.api, REPO, "main", "Owner", self.base_tree, 113)
 
     def refresh_fixture(self):
@@ -276,7 +309,7 @@ class SyncedContributionTests(unittest.TestCase):
 
         with patch("merge_approved.GitHub.request", autospec=True, side_effect=transport), \
              patch("orchestrator_gate.subprocess.check_output", return_value=BASE), \
-             patch("merge_approved.subprocess.run") as wake:
+             patch("subprocess.run") as wake:
             self.refresh_fixture()
             self.pr["head"]["sha"] = self.old
             self.comments[:] = [self.decision(self.old)]
@@ -291,11 +324,9 @@ class SyncedContributionTests(unittest.TestCase):
             commit["statusCheckRollup"]["state"] = "PENDING"
             output = StringIO()
             with patch("merge_approved.review_pages", return_value=[row]), redirect_stdout(output):
-                self.assertIsNone(run(self.api, REPO, "main", "Owner", self.base_tree, [row]))
+                self.assertIsNone(run_target(self.api, REPO, "main", "Owner", self.base_tree, 113, self.old, BASE))
             self.assertEqual(self.writes, [("pulls/113/update-branch", {"expected_head_sha": self.old})])
-            wake.assert_called_once_with(
-                ["gh", "workflow", "run", "review.yml", "--repo", REPO, "--ref", "main", "-f", "pr=113"],
-                check=True)
+            wake.assert_not_called()
             self.assertEqual(notices, [])
             for sha in (self.old, BASE, HEAD, self.blob):
                 self.assertIn(sha, output.getvalue())
@@ -320,7 +351,7 @@ class SyncedContributionTests(unittest.TestCase):
 
         with patch("merge_approved.GitHub.request", autospec=True, side_effect=transport), \
              patch("orchestrator_gate.subprocess.check_output", return_value=BASE), \
-             patch("merge_approved.subprocess.run") as wake:
+             patch("subprocess.run") as wake:
             self.refresh_fixture()
             self.pr["head"]["sha"] = self.old
             self.pr["maintainer_can_modify"] = False
@@ -346,7 +377,7 @@ class SyncedContributionTests(unittest.TestCase):
 
         with patch("merge_approved.GitHub.request", autospec=True, side_effect=transport), \
              patch("orchestrator_gate.subprocess.check_output", return_value=BASE), \
-             patch("merge_approved.subprocess.run") as wake:
+             patch("subprocess.run") as wake:
             self.refresh_fixture()
             self.pr["head"]["sha"] = self.old
             row = dict(self.ready, headRefOid=self.old)
@@ -432,39 +463,6 @@ class SyncedContributionTests(unittest.TestCase):
         with self.assertRaises(Invalid):
             self.merge()
         self.assertEqual(self.writes, [])
-
-
-class WorkflowWakeTests(unittest.TestCase):
-    def test_only_successful_inspect_or_gate_on_latest_notified_attempt_wakes_queue(self):
-        event = {"workflow_run": {"id": 205, "run_attempt": 2, "status": "completed", "conclusion": "success",
-                                 "head_branch": "main", "repository": {"full_name": REPO}}}
-        for path, name in (("review-sweep.yml", "inspect"), ("review.yml", "gate")):
-            with self.subTest(workflow=path):
-                event["workflow_run"]["path"] = ".github/workflows/" + path
-                job = {"name": name, "status": "completed", "conclusion": "success"}
-                api = API()
-                jobs = {"total_count": 1, "jobs": [job]}
-                api.request = {"actions/runs/205/attempts/2/jobs?per_page=100": jobs}.__getitem__
-                self.assertTrue(merge_approved.trusted_wake(api, "workflow_run", event, REPO, "main"))
-                job["conclusion"] = "skipped"
-                self.assertFalse(merge_approved.trusted_wake(api, "workflow_run", event, REPO, "main"))
-                job["conclusion"] = "success"
-                jobs["total_count"] = 2
-                self.assertFalse(merge_approved.trusted_wake(api, "workflow_run", event, REPO, "main"))
-
-    def test_negative_or_foreign_wake_does_not_read_jobs(self):
-        event = {"status": "completed", "conclusion": "success", "head_branch": "main",
-                 "path": ".github/workflows/review.yml", "repository": {"full_name": REPO}}
-        api = API()
-        api.request = lambda path: self.fail(f"Unexpected job scan: {path}")
-        for change in ({"conclusion": "failure"}, {"conclusion": "cancelled"}, {"status": "in_progress"},
-                       {"head_branch": "fork"}, {"repository": {"full_name": "elsewhere/fork"}},
-                       {"path": ".github/workflows/pages.yml"}):
-            with self.subTest(change=change):
-                self.assertFalse(merge_approved.trusted_wake(
-                    api, "workflow_run", {"workflow_run": dict(event, **change)}, REPO, "main"))
-        for event_name in ("push", "workflow_dispatch"):
-            self.assertTrue(merge_approved.trusted_wake(api, event_name, {}, REPO, "main"))
 
 
 class ProtectionTests(unittest.TestCase):

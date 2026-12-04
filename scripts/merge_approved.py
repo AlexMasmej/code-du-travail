@@ -2,15 +2,14 @@
 import json
 import os
 import re
-import subprocess
 import time
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
 
-from orchestrator_gate import (CHECK, GitHub, SHA, all_comments, base_tip, evaluate, lease_number,
+from orchestrator_gate import (CHECK, GitHub, SHA, StaleBranch, all_comments, base_tip, evaluate, lease_number,
                                live_pr, pr_number, revision, verdict)
-from review_sweep import BOT, comments, login, pull_requests
+from review_sweep import BOT, login
 from validate_contribution import Invalid, PATH, require
 
 
@@ -65,7 +64,7 @@ def passed_check(context):
             and context.get("conclusion") in {"SUCCESS", "NEUTRAL", "SKIPPED"})
 
 
-def trusted_run(api, repository, branch, base, url):
+def trusted_run(api, repository, branch, base, url, *, conclusion="success"):
     prefix = re.escape(f"https://github.com/{repository}/actions/runs/")
     match = re.fullmatch(prefix + rf"([1-9][0-9]*)#base-{base}", url or "", re.IGNORECASE)
     if not match:
@@ -73,7 +72,7 @@ def trusted_run(api, repository, branch, base, url):
     run = api.request(f"actions/runs/{match[1]}")
     return (run["repository"]["full_name"].casefold() == repository.casefold()
             and run["path"] == ".github/workflows/review.yml" and run["head_branch"] == branch
-            and run["head_sha"] == base and run["status"] == "completed" and run["conclusion"] == "success")
+            and run["head_sha"] == base and run["status"] == "completed" and run["conclusion"] == conclusion)
 
 
 ACTIONS_APP_ID = 15368
@@ -168,13 +167,13 @@ class ProtectedMergeAPI(GitHub):
         return super().request(endpoint, payload, method=method)
 
 
-def review_pages(repository, number):
+def review_pages(repository, number, api=None):
     owner, name = repository.split("/")
+    if api is None:
+        api = GitHub(repository, os.environ["GH_TOKEN"])
     variables = {"owner": owner, "name": name, "number": number, "after": None, "checks": None}
     while True:
-        data = subprocess.check_output(["gh", "api", "graphql", "--input", "-"],
-            input=json.dumps({"query": READY, "variables": variables}), text=True)
-        response = json.loads(data)
+        response = api.graphql(READY, variables)
         require(not response.get("errors"), "GitHub n’a pas pu vérifier les revues et les contrôles.")
         pr = response["data"]["repository"]["pullRequest"]
         yield pr
@@ -194,7 +193,7 @@ def merge_ready(api, repository, branch, pr, head, base):
     ignored_preview = False
     merge_state = None
     needs_exception = False
-    for fresh in review_pages(repository, pr["number"]):
+    for fresh in review_pages(repository, pr["number"], api):
         gate = checked_gate(fresh, head)
         reviews = fresh["latestOpinionatedReviews"]["nodes"]
         if (fresh["state"] != "OPEN" or fresh["isDraft"] or fresh["baseRefName"] != branch
@@ -223,12 +222,13 @@ def merge_ready(api, repository, branch, pr, head, base):
     return merge_state if trusted_run(api, repository, branch, base, url) else False
 
 
-def merge_candidate(api, repository, branch, reviewer, root, number):
+def merge_candidate(api, repository, branch, reviewer, root, number, *, expected=None):
     pr = live_pr(api, number, branch)
+    head, base = pr["head"]["sha"], pr["base"]["sha"]
     require(pr["state"] == "open" and not pr["draft"] and pr["base"]["ref"] == branch
             and pr["base"]["repo"]["full_name"].casefold() == repository.casefold(), "PR indisponible.")
-    head, base = pr["head"]["sha"], pr["base"]["sha"]
     require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions invalides.")
+    require(expected is None or (head, base) == expected, "La version demandée a changé.")
     require(evaluate(api, root, pr, reviewer)[0] == "success", "Décision ou dossier en attente.")
     merge_state = merge_ready(api, repository, branch, pr, head, base)
     require(merge_state, "Contrôles GitHub ou revues en attente.")
@@ -346,7 +346,7 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
     ancestor, before = reviewed_diff(api, pr, base, behind_only=True)
     if ancestor == base:
         return False
-    for fresh in review_pages(repository, number):
+    for fresh in review_pages(repository, number, api):
         if (fresh["state"] != "OPEN" or fresh["isDraft"] or fresh["baseRefName"] != branch
                 or fresh["headRefOid"] != expected_head or fresh["mergeable"] != "MERGEABLE"
                 or fresh["reviewDecision"] == "CHANGES_REQUESTED"
@@ -402,65 +402,40 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
             print(f"PR #{number} · actualisation encore en cours. Nouvelle tête à revoir intégralement.")
     except Invalid as error:
         print(f"PR #{number} · preuve d’actualisation incomplète, revue intégrale nécessaire · {error}")
-    finally:
-        # The trusted gate resolves this PR's live revisions; the sweep/cloud reviewer owns the decision.
-        subprocess.run(["gh", "workflow", "run", "review.yml", "--repo", repository, "--ref", branch,
-                        "-f", f"pr={number}"], check=True)
+    # The next signal or bounded reconciliation handles the newly verified head.
     return True
 
 
-def run(api, repository, branch, reviewer, root, queue):
-    rows = list(queue)
-    for row in rows:
-        number = pr_number(row["number"])
-        if row["isDraft"] or not checked_gate(row, row["headRefOid"]):
-            continue
+def run_target(api, repository, branch, reviewer, root, number, head, base):
+    """Treat a dispatch as a routing hint. Only the current live pair can act."""
+    number = pr_number(number)
+    require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions de fusion invalides.")
+    try:
         try:
-            sha = merge_candidate(api, repository, branch, reviewer, root, number)
-        except Invalid as error:
-            print(f"PR #{number} en attente · {error}")
-            continue
-        except HTTPError as error:
-            if error.code not in (405, 409, 422):
-                raise
-            print(f"PR #{number} différée par GitHub · HTTP {error.code}.")
-            continue
-        print(f"PR #{number} fusionnée · {sha}")
-        return number  # The base has moved. All other verdicts must match the new base.
-    candidates = [row for row in rows if not row["isDraft"] and row.get("changedFiles") == 1 and "comments" in row]
-    if candidates:
-        base = base_tip(api, branch)
-        for row in candidates:
-            number, head = pr_number(row["number"]), row["headRefOid"]
-            try:
-                if verdict(comments(api, row), reviewer, head, base) != "accepter":
-                    continue
-                if refresh_candidate(api, repository, branch, reviewer, root, number, head, base):
-                    print(f"PR #{number} · actualisation demandée ; nouvelle décision requise.")
-                    return None
-            except Invalid as error:
-                print(f"PR #{number} en attente · {error}")
-            except HTTPError as error:
-                if error.code not in (404, 405, 409, 422):
-                    raise
-                print(f"PR #{number} · actualisation différée par GitHub (HTTP {error.code}).")
-    print("Aucune contribution prête à fusionner.")
+            sha = merge_candidate(api, repository, branch, reviewer, root, number, expected=(head, base))
+        except StaleBranch:
+            # evaluate confirms a current acceptance before reporting stale ancestry.
+            if refresh_candidate(api, repository, branch, reviewer, root, number, head, base):
+                print(f"PR #{number} · actualisation demandée, nouvelle décision requise.")
+            return None
+    except Invalid as error:
+        print(f"PR #{number} en attente · {error}")
+        return None
+    except HTTPError as error:
+        if error.code not in (405, 409, 422):
+            raise
+        print(f"PR #{number} différée par GitHub · HTTP {error.code}.")
+        return None
+    print(f"PR #{number} fusionnée · {sha}")
+    return number
+
+
+def run(api, repository, branch, reviewer, root, queue):
+    """The legacy queue entry point considers only its first row."""
+    row = next(iter(queue), None)
+    if row and not row["isDraft"] and checked_gate(row, row["headRefOid"]):
+        return run_target(api, repository, branch, reviewer, root, row["number"], row["headRefOid"], row["baseRefOid"])
     return None
-
-
-def trusted_wake(api, event_name, event, repository, branch):
-    if event_name != "workflow_run":
-        return event_name in ("push", "workflow_dispatch")
-    wake = event.get("workflow_run") or {}
-    job_name = {".github/workflows/review.yml": "gate", ".github/workflows/review-sweep.yml": "inspect"}.get(wake.get("path"))
-    if (not job_name or wake.get("status") != "completed" or wake.get("conclusion") != "success"
-            or wake.get("head_branch") != branch or (wake.get("repository") or {}).get("full_name") != repository):
-        return False
-    run_id, attempt = pr_number(wake["id"]), pr_number(wake["run_attempt"])
-    page = api.request(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
-    return len(page["jobs"]) == page["total_count"] and any(
-        job["name"] == job_name and job["status"] == "completed" and job["conclusion"] == "success"
-        for job in page["jobs"])
 
 
 if __name__ == "__main__":
@@ -469,10 +444,10 @@ if __name__ == "__main__":
     account = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
     api = ProtectedMergeAPI(repo, os.environ["GH_TOKEN"], default)
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
-    if not trusted_wake(api, os.environ["GITHUB_EVENT_NAME"], event, repo, default):
-        print("Aucun contrôle ou passage de la file à traiter.")
-        raise SystemExit(0)
-    merged = run(api, repo, default, account, Path.cwd(), pull_requests(repo, default))
+    require(os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
+            and os.environ["GITHUB_REF"] == f"refs/heads/{default}", "Déclencheur de fusion invalide.")
+    target = event["inputs"]
+    merged = run_target(api, repo, default, account, Path.cwd(), target["pr"], target["head"], target["base"])
     if merged:
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             print(f"pr={merged}", file=output)

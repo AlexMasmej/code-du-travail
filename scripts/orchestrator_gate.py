@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
@@ -48,10 +49,31 @@ WEBSITE_PATH = re.compile(
 class GitHubRateLimit(RuntimeError):
     """The installation cannot serve the remaining requests in this pass."""
 
+    def __init__(self, reason, headers=None):
+        headers = headers or {}
+        now = int(time.time())
+        retry = headers.get("Retry-After", "")
+        reset = headers.get("X-RateLimit-Reset", "")
+        deadlines = []
+        if retry.isdecimal():
+            deadlines.append(now + int(retry))
+        elif retry:
+            try:
+                deadlines.append(int(parsedate_to_datetime(retry).timestamp()))
+            except (ValueError, TypeError, OverflowError):
+                pass
+        if reset.isdecimal() and (not deadlines or headers.get("X-RateLimit-Remaining") == "0"):
+            deadlines.append(int(reset))
+        self.retry_at = max(now + 1, max(deadlines, default=now + 60))
+        until = datetime.fromtimestamp(self.retry_at, timezone.utc).isoformat()
+        super().__init__(f"{reason} Reprise au plus tôt à {until}.")
+
 
 class GitHub:
     def __init__(self, repo, token):
         self.url = f"https://api.github.com/repos/{repo}/"
+        self.reserve = 0
+        self._reserve_stop = None
         self.headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "code-du-travail-orchestrateur"}
 
@@ -66,11 +88,44 @@ class GitHub:
         return self._request(endpoint, None, "GET")
 
     def _request(self, endpoint, payload, method):
+        return self._send(self.url + endpoint, payload, method, endpoint)
+
+    def quota_preflight(self):
+        # GET /rate_limit does not consume the primary REST budget. Its two
+        # pools are distinct; either can block background reconciliation.
+        resources = self._send("https://api.github.com/rate_limit", None, "GET", "rate_limit")["resources"]
+        for name in ("core", "graphql"):
+            pool = resources[name]
+            if pool["remaining"] <= self.reserve:
+                raise GitHubRateLimit(f"Réserve GitHub atteinte ({name}).",
+                                      {"X-RateLimit-Reset": str(pool["reset"])})
+
+    def graphql(self, query, variables):
+        data = self._send("https://api.github.com/graphql", {"query": query, "variables": variables},
+                          "POST", "graphql")
+        errors = data.get("errors", [])
+        if any(e.get("type") == "RATE_LIMITED" or "rate limit" in e.get("message", "").lower()
+               for e in errors):
+            raise GitHubRateLimit("Quota GitHub atteint (GraphQL).", self._last_headers)
+        if errors:
+            raise RuntimeError(f"Échec GraphQL : {errors[0].get('type', 'erreur')}")
+        return data
+
+    def _send(self, url, payload, method, endpoint):
+        if self._reserve_stop:
+            raise self._reserve_stop
         body = json.dumps(payload).encode() if payload is not None else None
-        req = Request(self.url + endpoint, headers=self.headers, data=body, method=method)
+        req = Request(url, headers=self.headers, data=body, method=method)
         try:
             with urlopen(req, timeout=30) as response:
-                return json.load(response)
+                self._last_headers = getattr(response, "headers", {}) or {}
+                remaining = self._last_headers.get("X-RateLimit-Remaining", "")
+                if self.reserve and remaining.isdecimal() and int(remaining) <= self.reserve:
+                    # Return the acknowledged response (it may be a dispatch)
+                    # before preventing the next call from consuming the reserve.
+                    self._reserve_stop = GitHubRateLimit("Réserve GitHub atteinte.", self._last_headers)
+                data = response.read()
+                return json.loads(data) if data else None
         except HTTPError as error:
             if error.code not in (403, 429):
                 raise
@@ -81,12 +136,7 @@ class GitHub:
             retry = headers.get("Retry-After")
             if (error.code == 429 or headers.get("X-RateLimit-Remaining") == "0"
                     or retry or b"rate limit" in detail.lower()):
-                reset = headers.get("X-RateLimit-Reset", "")
-                when = f" Nouvelle tentative après {retry} s." if retry and retry.isdecimal() else ""
-                if reset.isdecimal() and len(reset) <= 10:
-                    stamp = datetime.fromtimestamp(int(reset), timezone.utc).isoformat()
-                    when += f" Réinitialisation annoncée à {stamp}."
-                raise GitHubRateLimit(f"Quota GitHub atteint sur {endpoint} (HTTP {error.code}).{when}") from error
+                raise GitHubRateLimit(f"Quota GitHub atteint sur {endpoint} (HTTP {error.code}).", headers) from error
             raise HTTPError(error.url, error.code, error.reason, error.headers, BytesIO(detail)) from error
 
     def status(self, sha, base, state, message):
@@ -471,7 +521,11 @@ def live_pr(api, number, branch):
     return pr
 
 
-def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None):
+class StaleBranch(Invalid):
+    """A valid, accepted contribution needs an ordinary branch synchronization."""
+
+
+def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assignment_snapshot=None):
     head, base = pr["head"]["sha"], pr["base"]["sha"]
     tree_base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     require(tree_base == base, "La branche de base a avancé. Relancer le contrôle.")
@@ -495,15 +549,18 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None):
     ledger = get_ledger(api)
     issue_number = check_assignment(ledger, pr, data, datetime.now(timezone.utc))
     require(api.request(f"issues/{issue_number}")["state"] == "open", "L’attribution est fermée.")
-    check_basis(ledger["assignments"][issue_number], data, root)
+    assigned = ledger["assignments"][issue_number]
+    check_basis(assigned, data, root)
+    if assignment_snapshot is not None:
+        assignment_snapshot.update(assigned)
     print(f"Dossier conforme. {summary}")
     refs = [row["article_id"] for row in data["sources"]] if data["mission"] == "cross-check" else []
     if cross_refs is not None:
         cross_refs.extend(refs)
     decision = verdict(all_comments(api, pr["number"]), reviewer, head, base, refs)
     if decision == "accepter":
-        if for_merge:
-            require(not behind, "Actualiser la branche de la PR depuis main.")
+        if for_merge and behind:
+            raise StaleBranch("Actualiser la branche de la PR depuis main.")
         return "success", "Dossier conforme. Équivalence ou constat vérifié par l’orchestrateur."
     if decision in ("corriger", "hors-mandat"):
         return "failure", f"Décision de l’orchestrateur : {decision}. Voir sa revue sur la PR."
@@ -569,6 +626,12 @@ def resolve_pr(api, event_name, event, reviewer):
                 (actor["login"].casefold() != reviewer.casefold() and
                  not (actor.get("type") == "User" and actor["login"].casefold() == owner.casefold()))):
             return None
+        if event.get("action") == "created":
+            lines = (event["comment"].get("body") or "").strip().splitlines()
+            if not lines or not (DECISION.fullmatch(lines[0]) or
+                                 re.fullmatch(rf"/maintenance (?:examiner|approuver|retirer) {SHA} {SHA}", lines[0])):
+                return None
+        # Edits/deletions can withdraw a decision even when the new body is ordinary text.
         return pr_number(event["issue"]["number"])
     if event_name == "workflow_dispatch":
         return pr_number(event["inputs"]["pr"])
@@ -579,6 +642,37 @@ def revision(pr):
     return (pr["number"], pr["head"]["sha"], pr["base"]["sha"], pr["base"]["ref"],
             pr.get("body"), pr["state"], pr.get("draft"), pr.get("changed_files"),
             (pr["head"].get("repo") or {}).get("full_name"), (pr.get("user") or {}).get("login"))
+
+
+def already_published(api, repository, number, head, base, branch, state, message):
+    # Statuses live on a commit, which can be shared by several PRs. Check the
+    # source workflow and PR as well as the complete result before suppressing a write.
+    statuses = api.request(f"commits/{head}/statuses?per_page=100")
+    row = next((s for s in statuses if s["context"] == CHECK), None)
+    if not row or (row["state"], row.get("description")) != (state, message[:140]):
+        return False
+    actor = row.get("creator") or {}
+    if (actor.get("type"), actor.get("login")) != ("Bot", "github-actions[bot]"):
+        return False
+    url = re.escape(f"https://github.com/{repository}/actions/runs/")
+    match = re.fullmatch(url + rf"([1-9][0-9]*)#base-{base}", row.get("target_url") or "", re.I)
+    if not match:
+        return False
+    run = api.request(f"actions/runs/{match[1]}")
+    return (run.get("path") == ".github/workflows/review.yml" and run.get("head_sha") == base
+            and run.get("head_branch") == branch and run.get("status") == "completed"
+            and (run.get("repository") or {}).get("full_name", "").casefold() == repository.casefold()
+            and run.get("display_title") in (f"revue #{number}", f"revue #{number} {head} {base}")
+            and run.get("conclusion") == ("failure" if state == "failure" else "success"))
+
+
+def direct_review_event(event_name, event):
+    if event_name == "issue_comment":
+        return True
+    run = event.get("workflow_run") or {}
+    return (event_name == "workflow_run" and run.get("event") == "pull_request"
+            and run.get("name") == "Signal de contribution" and run.get("path") == ".github/workflows/pr-signal.yml"
+            and run.get("repository", {}).get("id") == event["repository"]["id"])
 
 
 def main():
@@ -601,24 +695,25 @@ def main():
     # A delayed run must identify its own checkout, including when the current tip differs.
     base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     inputs = event.get("inputs") or {}
+    if pr["base"]["sha"] != base:
+        return
+    pinned = bool(inputs.get("head") or inputs.get("base"))
+    if pinned and (inputs.get("head"), inputs.get("base")) != (head, base):
+        return
     notified_attempt = None
     if any(inputs.get(key) for key in ("tested_head", "tested_base", "technical_run", "technical_attempt")):
         if (inputs.get("tested_head"), inputs.get("tested_base")) != (head, base) or pr["base"]["sha"] != base:
             return
         notified_attempt = (pr_number(inputs.get("technical_run")), pr_number(inputs.get("technical_attempt")))
-    if notified_attempt is None:
-        api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
+    legal = False
     try:
-        require(pr["base"]["sha"] == base, "La branche de base a avancé. Relancer le contrôle.")
         source = pr["head"].get("repo") or {}
         scope = (api, repo, pr["user"]["login"], source.get("full_name", ""), head, base, pr["changed_files"])
         website = owner_website_change(*scope)
         listed = not website and owner_admin_change(*scope)
         explicit = None if website or listed else explicit_tooling_route(api, repo, number, *scope[2:])
-        if notified_attempt is not None:
-            if not (listed or explicit == "technical"):
-                return
-            api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
+        if notified_attempt is not None and not (listed or explicit == "technical"):
+            return
         if website:
             state, message = "success", WEBSITE_STATUS
         elif explicit == "classification":
@@ -626,20 +721,20 @@ def main():
         elif listed or explicit == "technical":
             state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
         else:
-            refs = []
-            state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False, cross_refs=refs)
+            legal = True
+            refs, assigned = [], {}
+            state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False,
+                                      cross_refs=refs, assignment_snapshot=assigned)
             if state == "success":
                 # Withdrawals and edits during a long legal/structural check must fail closed.
                 require(verdict(all_comments(api, number), reviewer, head, base, refs) == "accepter",
                         "La décision de revue a changé.")
                 assignment = lease_number(pr.get("body"))
                 require(api.request(f"issues/{assignment}")["state"] == "open", "L’attribution a été fermée.")
-        latest = live_pr(api, number, branch)
-        require(revision(latest) == revision(pr), "La PR a changé pendant la revue. Relancer le contrôle.")
+                require(get_ledger(api)["assignments"].get(assignment) == assigned,
+                        "L’attribution a changé pendant la revue.")
         if state == "success" and message == ADMIN_APPROVED:
             state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
-            require(revision(live_pr(api, number, branch)) == revision(pr),
-                    "La PR a changé avant publication de la décision de maintenance.")
         if explicit == "technical" and explicit_tooling_route(api, repo, number, *scope[2:]) != "technical":
             state, message = "pending", ADMIN_CLASSIFICATION
     except Invalid as exc:
@@ -647,8 +742,25 @@ def main():
     except (HTTPError, OSError, ValueError, KeyError, TypeError) as exc:
         state, message = "error", f"Contrôle indisponible ({type(exc).__name__}). Relancer après vérification."
         print(f"Échec de lecture : {type(exc).__name__} ({getattr(exc, 'code', '')}).")
+    # Reuse only a result we have independently recalculated. In particular, a
+    # closed assignment or an edited/deleted verdict on the same commits takes effect.
+    duplicate = legal and state != "error" and already_published(
+        api, repo, number, head, base, branch, state, message)
+    latest = live_pr(api, number, branch)
+    if latest["base"]["ref"] != branch or latest["base"]["sha"] != base:
+        return
+    if revision(latest) != revision(pr):
+        if pinned or latest["state"] != "open" or latest["draft"]:
+            return
+        state, message = "failure", "La PR a changé pendant la revue. Relancer le contrôle."
+        duplicate = False
     print(f"Contrôle {state} : {message}")
-    api.status(head, base, state, message)
+    if not duplicate:
+        api.status(head, base, state, message)
+        if legal and state == "success" and direct_review_event(os.getenv("GITHUB_EVENT_NAME"), event):
+            require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions de notification invalides.")
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                print(f"pr={number}\nhead={head}\nbase={base}", file=output)
     if state in ("failure", "error"):
         sys.exit(1)
 
