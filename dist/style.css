@@ -35,7 +35,7 @@ h1{margin:1.5rem 0 1.48rem;font-size:clamp(3.75rem,5.25vw,5.6rem);letter-spacing
 h1 em{font-weight:400;color:var(--red);letter-spacing:-.064em}
 .hero-content>p,.section-intro,.method-intro>p{color:#55574f;line-height:1.65}
 .hero-content>p{max-width:30.5rem;font-size:1.06rem}
-.hero-content strong{color:var(--ink);font-weight:600}
+.hero-content > p strong{color:var(--ink);font-weight:600}
 .hero-actions,.modal-actions{display:flex;align-items:center;gap:1.58rem;flex-wrap:wrap}
 .hero-actions{margin-top:1.78rem}
 .button{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:.77rem 1.06rem;border:1px solid transparent;border-radius:5px;font:550 .89rem/1.4 var(--sans)}
@@ -353,7 +353,7 @@ dialog p{color:#51534b}
 .example-links a:hover { color: var(--red); }
 .activity-section .join-strip { padding: 0 0 1.1rem; }
 .activity-section .strip-inner { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.5rem; }
-.hero-actions .join-pill { margin: 0; z-index: 2; }
+.hero-content > .join-pill { margin: 0 0 1.2rem; z-index: 2; }
 .activity-section .join-strip::before { content: none; }
 @media (max-width: 52rem) {
   .examples-section { grid-template-columns: 1fr; gap: 1.5rem; }
