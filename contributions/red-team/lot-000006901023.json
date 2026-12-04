@@ -1,0 +1,40 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006901023",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000035652942",
+        "LEGIARTI000035652933",
+        "LEGIARTI000035643899",
+        "LEGIARTI000035652923"
+      ],
+      "facts": "Dans une entreprise d'au moins 50 salariés dotée d'un comité social et économique (CSE), un accord de méthode (article L. 1233-21) ou un accord collectif majoritaire de PSE (article L. 1233-24-1) aménage les modalités de consultation du CSE. Lors de la contestation de l'accord (article L. 1233-24) ou du contrôle administratif de sa conformité à l'article L. 1233-24-3, une organisation syndicale invoque la violation des règles non dérogeables visées aux articles L. 1233-23 (1°) et L. 1233-24-3 (2°), ainsi que l'obligation de consultation sur le projet de restructuration visée aux articles L. 1233-30 (I, 1°) et L. 1233-33.",
+      "reading_a": "Selon la lettre des textes en vigueur, les articles L. 1233-23 (1°) et L. 1233-24-3 (2°) interdisent de déroger aux « articles L. 2323-2, L. 2323-4 et L. 2323-5 », et les articles L. 1233-30 (I, 1°) et L. 1233-33 renvoient à « l'article L. 2323-31 ». Or, tous ces articles du chapitre relatif au comité d'entreprise ont été abrogés lors de la création du CSE au 1er janvier 2018 et ne figurent plus dans le code en vigueur. Faute de renvoi actualisé vers les dispositions du CSE, les règles impératives visées par ces renvois sont matériellement absentes du corpus législatif.",
+      "reading_b": "Selon une lecture par substitution implicite fondée sur l'ordonnance n° 2017-1386 du 22 septembre 2017 ayant recodifié les attributions du CSE au chapitre II du titre Ier du livre III de la deuxième partie, les renvois aux anciens articles L. 2323-2, L. 2323-4, L. 2323-5 et L. 2323-31 doivent être lus comme visant leurs équivalents actuels applicables au CSE (articles L. 2312-14, L. 2312-15, L. 2312-16 et L. 2312-39), afin de préserver l'effet utile des interdictions de déroger et de la consultation sur l'opération projetée.",
+      "consequence": "La sécurité juridique du contrôle de légalité des accords de méthode et des accords majoritaires de PSE dépend d'une correspondance implicite non inscrite dans la loi entre des articles abrogés et des dispositions recodifiées dont la rédaction a évolué lors du passage au CSE.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000032344944"
+      ],
+      "facts": "Un employeur procède au licenciement économique individuel d'un cadre mentionné au 2° de l'article L. 1441-13 et expédie la lettre recommandée de licenciement 8 jours ouvrables après la date prévue de l'entretien préalable.",
+      "expected": "Le délai minimal légal n'est pas respecté.",
+      "reasoning": "Si l'article L. 1233-15 fixe un délai minimal de 7 jours ouvrables en règle générale, il porte expressément ce délai à 15 jours ouvrables pour le licenciement individuel d'un membre du personnel d'encadrement mentionné au 2° de l'article L. 1441-13."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035643922",
+        "LEGIARTI000035643913"
+      ],
+      "facts": "Une entreprise de 70 salariés procède à 19 licenciements économiques répartis sur une même année civile sans jamais atteindre 10 salariés sur 30 jours ni plus de 10 salariés sur 3 mois consécutifs, puis envisage un nouveau licenciement économique en février de l'année civile suivante.",
+      "expected": "Ce nouveau licenciement économique est soumis aux dispositions du chapitre III (régime du grand licenciement collectif avec PSE).",
+      "reasoning": "En application de l'article L. 1233-27, lorsqu'une entreprise d'au moins 50 salariés a licencié plus de 18 salariés pour motif économique sur une année civile sans avoir été tenue de présenter un PSE au titre de L. 1233-26 ou L. 1233-28, tout nouveau licenciement économique envisagé au cours des trois premiers mois de l'année civile suivante est soumis aux dispositions du chapitre III."
+    }
+  ]
+}
