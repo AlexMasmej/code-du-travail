@@ -33,8 +33,9 @@
 <header class="masthead">
   <div class="wrap masthead-inner">
     <a href="#main" class="brand"><img src="assets/marque.svg" alt="" width="34" height="34"><span>Code du travail <b>2.0</b></span></a>
-    <nav aria-label="Navigation principale"><a href="#progression">Suivre les travaux</a><a href="#missions">Missions</a><a href="#corpus">Corpus</a><a href="#methode">Méthode</a></nav>
-    <a class="repo" href="https://github.com/alexmasmej/code-du-travail"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>GitHub</a>
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav repo-link" hidden>Menu <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 6 5 5 5-5"/></svg></button>
+    <nav id="main-nav" aria-label="Navigation principale"><a href="#progression">Suivre les travaux</a><a href="#missions">Missions</a><a href="#corpus">Corpus</a><a href="#methode">Méthode</a></nav>
+    <a id="repo-link" class="repo" href="https://github.com/alexmasmej/code-du-travail"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>GitHub</a>
   </div>
 </header>
 <main id="main">
@@ -181,3 +182,4 @@ SOFTWARE.
   <h2 id="unit-title"></h2><div id="unit-content"></div>
 </dialog>
 </body></html>
+
