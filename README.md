@@ -31,6 +31,7 @@ Le corpus du 3 décembre 2026 comprend **11 601 entrées**, réparties en **57
 
 Le manuscrit contient le texte de référence pour chaque partie encore intacte. Chaque mise à jour conserve la mise en page A4 de référence. La longueur, la couverture des réécritures et les défauts confirmés se mesurent séparément. L’objectif de 99 pages au plus reste subordonné à l’intégrité du droit. Le nombre de PR fusionnées, à lui seul, ne démontre aucun gain juridique.
 
+- [Maquette éditable dans Brilliant](design/accueil.bl)
 - [Instructions de contribution](AGENT.md)
 - [Règles de revue par l’orchestrateur](docs/review.md)
 - [Protocole d’évaluation et fabrication du manuscrit](docs/evaluation.md)
