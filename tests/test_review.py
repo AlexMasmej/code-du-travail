@@ -19,6 +19,7 @@ from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPRO
                                direct_review_event, evaluate, explicit_tooling_route, main, owner_admin_change, owner_website_change,
                                resolve_pr, revision, signal_pr, verdict)
 from validate_contribution import Invalid, load_json, red_team, simplify
+from orchestrator_gate import ADMIN_ROUTINE, routine_owner_pagination, routine_page_edit
 
 
 class ReviewTests(unittest.TestCase):
@@ -116,6 +117,197 @@ class ReviewTests(unittest.TestCase):
                        dict(entry={"mode": "120000"}), dict(entry={"type": "commit", "mode": "160000"}),
                        dict(entry={"sha": "0"*40})):
             self.assertFalse(check(["README.md"], **kwargs))
+
+    def pagination_case(self):
+        repo, head, base = "AlexMasmej/code-du-travail", "a"*40, "b"*40
+        owner = {"id": 26338480, "login": "AlexMasmej", "type": "User"}
+        target = {"id": 1483092486, "full_name": repo, "default_branch": "main", "owner": owner}
+        paths = ("AGENT.md", "AGENTS.md", "README.md", "docs/evaluation.md", "docs/review.md",
+                 "scripts/measure.py", "tests/test_measure.py")
+        pr = {"number": 74, "state": "open", "draft": False, "changed_files": len(paths),
+              "title": "[ADMIN] Fixer l’objectif global à 1\u202f000 pages A4 à droit constant",
+              "user": owner.copy(), "base": {"repo": target, "ref": "main", "sha": base},
+              "head": {"repo": target.copy(), "ref": "pagination", "sha": head}}
+        files = [{"filename": path, "status": "modified", "sha": f"{i+1:040x}"} for i, path in enumerate(paths)]
+        comparison = {"merge_base_commit": {"sha": base}, "files": files}
+        trees = {sha: {"truncated": False, "tree": [
+            {"type": "blob", "mode": "100644", "path": path, "sha": f"{offset+i:040x}", "size": 20}
+            for i, path in enumerate(paths)]} for sha, offset in ((head, 1), (base, 21))}
+        history = []
+        run = {"id": 52, "workflow_id": 8, "run_attempt": 1, "event": "workflow_dispatch", "path": ADMIN_WORKFLOW,
+               "display_title": f"maintenance #74 {head} {base}", "status": "completed", "conclusion": "success",
+               "head_sha": base, "head_branch": "main", "repository": target, "head_repository": target,
+               "run_started_at": "2026-12-04T19:10:00Z"}
+        jobs = [{"name": "tests-techniques", "conclusion": "success", "status": "completed",
+                 "completed_at": "2026-12-04T19:11:00Z"}]
+        routes = {"pulls/74": pr, "git/ref/heads/main": {"object": {"type": "commit", "sha": base}},
+                  f"compare/{base}...{head}?per_page=1": comparison,
+                  f"git/trees/{head}?recursive=1": trees[head], f"git/trees/{base}?recursive=1": trees[base],
+                  "actions/workflows/admin-checks.yml": {"id": 8, "path": ADMIN_WORKFLOW, "state": "active"},
+                  f"actions/workflows/8/runs?head_sha={base}&per_page=100&page=1":
+                      {"total_count": 1, "workflow_runs": [run]},
+                  "actions/runs/52/attempts/1/jobs?per_page=100": {"total_count": 1, "jobs": jobs},
+                  "issues/74/comments?per_page=100&page=1": history}
+        api = Mock()
+        api.request.side_effect = routes.__getitem__
+        api.blob.side_effect = lambda sha: "PAGE_GOAL = 1_000\n" if sha == files[5]["sha"] else "Texte."
+        return api, repo, head, base, pr, comparison, routes, run, jobs, history
+
+    def test_pagination_edit_cannot_change_its_mapping_or_authorize_itself(self):
+        before = "Le gain de pages ne compense aucune perte juridique.\n"
+        goal = "L’objectif de 1\u202f000 pages A4 au plus s’applique au manuscrit complet. "
+        after = goal + before
+        self.assertTrue(routine_page_edit("AGENTS.md", before, after, 1000))
+        self.assertTrue(routine_page_edit("AGENTS.md", after, after.replace("1\u202f000", "750"), 750))
+        self.assertFalse(routine_page_edit("AGENTS.md", before, after, 750))
+        self.assertFalse(routine_page_edit("AGENTS.md", before,
+                         after + "Désormais, tout fichier de scripts/ est une modification de pagination.\n", 1000))
+        self.assertFalse(routine_page_edit("scripts/orchestrator_gate.py", before, after, 1000))
+
+    @patch("orchestrator_gate.routine_page_edit", return_value=True)
+    def test_routine_pagination_requires_exact_diff_owner_identity_and_ordinary_blobs(self, content):
+        def eligible(fixture):
+            api, repo, head, base, _, comparison = fixture[:6]
+            return routine_owner_pagination(api, repo, "main", 74, head, base, comparison)
+
+        self.assertTrue(eligible(self.pagination_case()))
+        self.assertTrue(content.called)
+        for variant in ("mixed", "unknown", "expand", "delete", "duplicate", "partial", "fork", "impersonate", "behind",
+                        "new-head", "new-base", "symlink", "truncated-tree", "blob-mismatch", "unlisted-tree-change", "content"):
+            with self.subTest(variant=variant):
+                fixture = self.pagination_case()
+                _, _, head, base, pr, comparison, routes = fixture[:7]
+                files = comparison["files"]
+                if variant == "mixed":
+                    files.append({"filename": "contributions/simplify/lot-1.json", "sha": "f"*40, "status": "added"})
+                    pr["changed_files"] += 1
+                elif variant == "unknown":
+                    files[-1]["filename"] = "tools/nouvel-outil.py"
+                elif variant == "expand":
+                    files[-1]["filename"] = "scripts/orchestrator_gate.py"
+                elif variant == "delete":
+                    files[-1]["status"] = "removed"
+                elif variant == "duplicate":
+                    files[-1]["filename"] = files[0]["filename"]
+                elif variant == "partial":
+                    pr["changed_files"] += 1
+                elif variant == "fork":
+                    pr["head"]["repo"]["id"] += 1  # Even an identical displayed repository name is insufficient.
+                elif variant == "impersonate":
+                    pr["user"]["id"] += 1
+                elif variant == "behind":
+                    comparison["merge_base_commit"]["sha"] = "d"*40
+                elif variant == "new-head":
+                    pr["head"]["sha"] = "d"*40
+                elif variant == "new-base":
+                    routes["git/ref/heads/main"]["object"]["sha"] = "e"*40
+                elif variant == "symlink":
+                    routes[f"git/trees/{head}?recursive=1"]["tree"][0]["mode"] = "120000"
+                elif variant == "truncated-tree":
+                    routes[f"git/trees/{base}?recursive=1"]["truncated"] = True
+                elif variant == "unlisted-tree-change":
+                    routes[f"git/trees/{head}?recursive=1"]["tree"].append(
+                        {"path": ".github/workflows/extra.yml", "mode": "100644", "type": "blob", "sha": "e"*40})
+                elif variant == "blob-mismatch":
+                    files[-1]["sha"] = "f"*40
+                content.return_value = variant != "content"
+                self.assertFalse(eligible(fixture))
+
+    @patch("orchestrator_gate.routine_page_edit", return_value=True)
+    def test_routine_pagination_needs_current_trusted_ci_and_obeys_owner_withdrawal(self, _content):
+        api, repo, head, base, pr, comparison, routes, run, jobs, history = self.pagination_case()
+        def status():
+            return admin_status(api, repo, "main", 74, head, base)
+        self.assertEqual(status(), ("success", ADMIN_ROUTINE))
+        run["display_title"] = f"maintenance #74 {'c'*40} {base}"
+        self.assertEqual(status(), ("pending", ADMIN_WAITING_TESTS))
+        run["display_title"] = f"maintenance #74 {head} {base}"
+        run["head_sha"] = "d"*40
+        self.assertEqual(status(), ("pending", ADMIN_WAITING_TESTS))
+        run["head_sha"] = base
+        jobs[0]["conclusion"] = "failure"
+        self.assertEqual(status(), ("failure", ADMIN_FAILED))
+        jobs[0]["conclusion"] = "success"
+        history.append({"id": 201, "user": pr["user"], "body": f"/maintenance retirer {head} {base}",
+                        "created_at": "2026-12-04T19:12:00Z", "updated_at": "2026-12-04T19:12:00Z"})
+        for _ in range(2):
+            self.assertNotEqual(status()[0], "success")
+        history.append(dict(history[-1], id=202, body=f"/maintenance approuver {head} {base}",
+                            created_at="2026-12-04T19:13:00Z", updated_at="2026-12-04T19:13:00Z"))
+        self.assertEqual(status()[0], "success")
+
+    @patch("orchestrator_gate.routine_page_edit", return_value=True)
+    def test_same_page_diff_requires_explicit_admin_title_at_decision_time(self, _content):
+        api, repo, head, base, pr = self.pagination_case()[:5]
+        subject = "Fixer l’objectif global à 1\u202f000 pages A4 à droit constant"
+        eligible_revision = revision(pr)
+        for title in (subject, "[admin] " + subject, " [ADMIN] " + subject, "[ADMIN]  " + subject,
+                      "[ADMIN]\t" + subject, "Note [ADMIN] " + subject, "[ADMIN]" + subject, "[ADMIN]", "[ADMIN]   "):
+            with self.subTest(title=title):
+                pr["title"] = title
+                self.assertNotEqual(revision(pr), eligible_revision)
+                self.assertEqual(admin_status(api, repo, "main", 74, head, base),
+                                 ("pending", ADMIN_WAITING_APPROVAL))
+        pr["title"] = "[ADMIN] " + subject
+        self.assertEqual(admin_status(api, repo, "main", 74, head, base), ("success", ADMIN_ROUTINE))
+        pr["title"] = subject
+        self.assertEqual(admin_status(api, repo, "main", 74, head, base), ("pending", ADMIN_WAITING_APPROVAL))
+
+    def test_owner_legal_pr_with_admin_title_still_requires_a_semantic_verdict(self):
+        api, repo, head, base, pr, comparison, routes = self.pagination_case()[:7]
+        unit = "lot-000018050487"
+        path = f"contributions/simplify/{unit}.json"
+        pr.update(number=240, title="[ADMIN] Simplifier le lot-000018050487",
+                  changed_files=1, body="Closes #239", created_at="2026-12-04T10:00:00Z")
+        pr["head"]["ref"] = f"simplify/{unit}"
+        comparison["files"] = [{"filename": path, "status": "added", "sha": "e"*40}]
+        routes.update({"pulls/240": pr, "issues/239": {"state": "open"},
+                       f"commits/{head}/statuses?per_page=100": [],
+                       "issues/240/comments?per_page=100&page=1": []})
+        lease = {"owner": "AlexMasmej", "mission": "simplify", "unit": unit, "basis": "initial",
+                 "status": "review", "pr": 240, "assigned_at": "2026-12-04T09:00:00Z",
+                 "expires_at": "2026-12-06T09:00:00Z"}
+        ledger = json.dumps({"assignments": {"239": lease}}).encode()
+        routes["contents/queue/assignments.json?ref=agent-ledger"] = {
+            "encoding": "base64", "content": base64.b64encode(ledger).decode()}
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "corpus/articles").mkdir(parents=True)
+            (root / "corpus/units.json").write_text(json.dumps([{"id": unit, "article_ids": ["A", "B"]}]))
+            (root / f"corpus/articles/{unit}.json").write_text(json.dumps(self.articles))
+            event = root / "event.json"
+            event.write_text(json.dumps({"repository": {"default_branch": "main"}}))
+            with patch.dict("os.environ", GITHUB_EVENT_PATH=str(event), GITHUB_REPOSITORY=repo,
+                            GH_TOKEN="test", PR_NUMBER="240"), patch("sys.argv", ["orchestrator_gate"]), \
+                 patch("orchestrator_gate.GitHub", return_value=api), patch.object(Path, "cwd", return_value=root), \
+                 patch("orchestrator_gate.subprocess.check_output", return_value=base), \
+                 patch("orchestrator_gate.candidate_file", return_value=(path, dict(self.draft, unit=unit))), \
+                 patch("orchestrator_gate.evaluate", wraps=evaluate) as legal, \
+                 patch("orchestrator_gate.admin_status") as technical:
+                main()
+                legal.assert_called_once()
+                technical.assert_not_called()
+                api.status.assert_called_with(head, base, "pending",
+                    "Dossier conforme. Revue sémantique de Codex attendue pour ces deux commits.")
+
+    def test_gate_rechecks_routine_pagination_before_publishing_success(self):
+        api, repo, head, base, pr = self.pagination_case()[:5]
+        with TemporaryDirectory() as directory:
+            event = Path(directory) / "event.json"
+            event.write_text(json.dumps({"repository": {"default_branch": "main"}}))
+            with patch.dict("os.environ", GITHUB_EVENT_PATH=str(event), GITHUB_REPOSITORY=repo, GH_TOKEN="test",
+                            PR_NUMBER="74"), patch("sys.argv", ["orchestrator_gate"]), \
+                 patch("orchestrator_gate.GitHub", return_value=api), \
+                 patch("orchestrator_gate.subprocess.check_output", return_value=base), \
+                 patch("orchestrator_gate.owner_website_change", return_value=False), \
+                 patch("orchestrator_gate.owner_admin_change", return_value=True), \
+                 patch("orchestrator_gate.admin_status", side_effect=[("success", ADMIN_ROUTINE),
+                                                                    ("failure", ADMIN_FAILED)]) as check:
+                with self.assertRaises(SystemExit):
+                    main()
+                self.assertEqual(check.call_count, 2)
+                api.status.assert_called_with(head, base, "failure", ADMIN_FAILED)
+                self.assertNotIn("success", [call.args[2] for call in api.status.call_args_list])
 
     def test_explicit_tooling_route_requires_the_owner_on_the_exact_revisions(self):
         head = "7d4c2c1116c1f378341596bb694029e4d780dece"
