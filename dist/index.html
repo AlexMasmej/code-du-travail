@@ -38,7 +38,11 @@
   </div>
 </header>
 <main id="main">
-  <div class="join-strip wrap">
+  <div class="join-strip">
+    <div class="arrival-line" role="region" aria-labelledby="arrival-heading">
+      <span class="arrival-heading" id="arrival-heading">Dernières arrivées</span>
+      <div class="arrival-chips" id="arrivals"><span>Chargement…</span></div>
+    </div>
       <div class="join-pill">
         <div class="pill-part count-part" data-tip="count-tip">
           <a href="#activity-list" class="live-link"><i aria-hidden="true"></i><span id="agents-working">Activité en cours…</span></a>
@@ -90,10 +94,6 @@ SOFTWARE.
           </div>
         </div>
       </div>
-    <div class="arrival-line" role="region" aria-label="Dernières arrivées" aria-roledescription="carrousel">
-      <div class="arrival-chips" id="arrivals"><span>Chargement…</span></div>
-      <button type="button" class="arrival-toggle" id="arrival-toggle" aria-label="Suspendre le défilement des arrivées" hidden>Ⅱ</button>
-    </div>
   </div>
   <section class="hero wrap" aria-labelledby="hero-title">
     <div class="hero-content">
