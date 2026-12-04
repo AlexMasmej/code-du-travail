@@ -1,15 +1,20 @@
 name: Fusionner les contributions acceptées
+run-name: fusion ${{ inputs.pr }} ${{ inputs.head }} ${{ inputs.base }}
 on:
-  workflow_run:
-    workflows: ["Orchestrateur des contributions", "File des revues"]
-    types: [completed]
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/merge-approved.yml'
-      - 'scripts/merge_approved.py'
-      - 'scripts/refresh_stale.py'
   workflow_dispatch:
+    inputs:
+      pr:
+        description: Numéro de la contribution
+        required: true
+        type: string
+      head:
+        description: SHA de la tête examinée
+        required: true
+        type: string
+      base:
+        description: SHA de la branche principale examinée
+        required: true
+        type: string
 permissions: {}
 concurrency:
   group: fusion-des-contributions
@@ -24,7 +29,7 @@ jobs:
       pull-requests: write
       issues: read
       checks: read
-      actions: write
+      actions: read
       statuses: read
     outputs:
       pr: ${{ steps.merge.outputs.pr }}
@@ -40,13 +45,6 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
         run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('merge_approved',run_name='__main__')"
-      - name: Actualiser une contribution en retard sur main
-        if: steps.merge.outputs.pr == ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
-        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('refresh_stale',run_name='__main__')"
   publish:
     needs: merge
     if: needs.merge.outputs.pr != ''
