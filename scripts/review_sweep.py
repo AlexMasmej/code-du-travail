@@ -145,6 +145,8 @@ def sweep(api, repository, branch, reviewer, prs, summary):
                                 "Applique les règles de revue du dépôt à cette contribution. "
                                 "Pour une simplification, compare chaque règle à sa source. "
                                 "Pour un audit, vérifie les lectures adverses et leurs renvois. "
+                                "Pour cross-check, relis les sources de chacun des lots. Cite tous leurs identifiants "
+                                "et publie ton propre cas avec les trois lignes prévues dans docs/review.md. "
                                 "Rejoue les cas fournis et ajoute un cas limite indépendant. "
                                 "Publie un avis motivé en français avec article, faits et résultat, "
                                 "même si tu ne trouves aucun défaut. Une réaction seule laisse la revue en attente.\n\n" +

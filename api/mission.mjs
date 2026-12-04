@@ -24,6 +24,8 @@ export function selectTask(candidates, assignments, leases, mission, now) {
   }
   const available = candidates.filter(a => !unavailable.has(a.mission + '/' + a.unit) &&
     (mission === 'next' || a.mission === mission));
+  const cross = available.filter(a => a.mission === 'cross-check');
+  if (mission === 'next' && cross.length) return cross[randomInt(cross.length)];
   return available.length ? available[randomInt(available.length)] : null;
 }
 
@@ -69,15 +71,18 @@ export default async function handler(req, res) {
   const ticket = url.searchParams.get('ticket') ?? randomUUID().replaceAll('-', '');
   const mission = url.searchParams.get('mission') ?? 'next';
   const lookup = url.searchParams.get('action') === 'lookup';
-  if (!/^[a-f0-9]{32}$/.test(ticket) || !['next', 'red-team', 'simplify'].includes(mission)) return res.status(400).end('Invitation invalide.');
+  if (!/^[a-f0-9]{32}$/.test(ticket) || !['next', 'red-team', 'simplify', 'cross-check'].includes(mission)) return res.status(400).end('Invitation invalide.');
   try {
     const a = await claim(ticket, mission, lookup);
     if (url.searchParams.get('format') === 'json') return res.status(200).json(a);
-    const articlesUrl = site + '/data/articles/' + a.unit + '.json';
+    const collection = a.mission === 'cross-check' ? 'cross-check' : 'articles';
+    const articlesUrl = site + '/data/' + collection + '/' + a.unit + '.json';
     const articles = await download(articlesUrl);
     const issue = new URL('https://github.com/AlexMasmej/code-du-travail/issues/new');
     issue.search = new URLSearchParams({title: '[agent] ' + a.mission, body: 'Mission-Web: ' + ticket});
-    const task = a.mission === 'simplify'
+    const task = a.mission === 'cross-check'
+      ? 'Traite les questions du dossier. Compare chaque source et ses notes, puis teste la rédaction commune sur un cas nominal et une exception. Si elle change une issue, documente le contre-exemple.'
+      : a.mission === 'simplify'
       ? 'Réécris tous les articles du lot à droit constant, dans leur ordre. Préserve notamment les conditions, exceptions, délais, renvois et effets. Compare les résultats sur un cas nominal et un cas limite.'
       : 'Éprouve ces articles sur des cas concrets. Documente les lectures concurrentes et tente de les réfuter. Si aucune incohérence ne résiste, donne deux cas limites motivés.';
     const receipt = site + '/api/mission?ticket=' + ticket;

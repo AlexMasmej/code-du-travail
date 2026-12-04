@@ -103,6 +103,10 @@ def check_assignment(ledger, pr, data, now):
 def check_basis(item, data, root):
     unit = item["unit"]
     basis = item["basis"]
+    if item["mission"] == "cross-check":
+        # validate() has reconstructed this immutable, source-addressed packet from main.
+        require(basis == "cross-" + unit, "Le dossier inter-lots ne correspond pas à la réservation.")
+        return
     draft_path = root / "contributions/simplify" / f"{unit}.json"
     audit_path = root / "contributions/red-team" / f"{unit}.json"
     previous = read(audit_path)["findings"] if audit_path.exists() else []
@@ -134,7 +138,7 @@ def check_basis(item, data, root):
                     "La rectification doit viser un constat encore ouvert du tour attribué.")
 
 
-def verdict(comments, reviewer, head, base):
+def verdict(comments, reviewer, head, base, cross_refs=()):
     decision = None
     for comment in comments:
         if comment["user"]["login"].casefold() != reviewer.casefold():
@@ -146,6 +150,13 @@ def verdict(comments, reviewer, head, base):
         if match and match.groups()[1:] == (head, base):
             # A malformed new decision cannot fall back to a previous pass.
             valid = len(" ".join(lines[1:]).strip()) >= 40
+            if cross_refs and match[1] == "accepter":
+                body = "\n".join(lines[1:])
+                source_lines = [line for line in lines[1:] if line.startswith("Issue selon les sources : ")]
+                cited = set(re.findall(r"\bLEGIARTI[0-9]+\b", " ".join(source_lines)))
+                valid = valid and set(cross_refs) <= cited and all(
+                    re.search(r"^" + label + r" : (?=.{16,}$)\S", body, re.M)
+                    for label in ("Cas indépendant", "Issue selon les sources", "Issue selon la proposition"))
             decision = match[1] if valid else "corriger"
     return decision
 
@@ -179,7 +190,7 @@ def live_pr(api, number, branch):
     return pr
 
 
-def evaluate(api, root, pr, reviewer, *, for_merge=True):
+def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None):
     head, base = pr["head"]["sha"], pr["base"]["sha"]
     tree_base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     require(tree_base == base, "La branche de base a avancé. Relancer le contrôle.")
@@ -193,7 +204,10 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True):
         compare = api.request(f"compare/{base}...{head}?per_page=1")
         require(compare["merge_base_commit"]["sha"] == base, "Actualiser la branche de la PR depuis main.")
     print(f"Dossier conforme. {summary}")
-    decision = verdict(all_comments(api, pr["number"]), reviewer, head, base)
+    refs = [row["article_id"] for row in data["sources"]] if data["mission"] == "cross-check" else []
+    if cross_refs is not None:
+        cross_refs.extend(refs)
+    decision = verdict(all_comments(api, pr["number"]), reviewer, head, base, refs)
     if decision == "accepter":
         return "success", "Dossier conforme. Équivalence ou constat vérifié par l’orchestrateur."
     if decision in ("corriger", "hors-mandat"):
@@ -274,10 +288,11 @@ def main():
     base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
     try:
-        state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False)
+        refs = []
+        state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False, cross_refs=refs)
         if state == "success":
             # Withdrawals and edits during a long legal/structural check must fail closed.
-            require(verdict(all_comments(api, number), reviewer, head, pr["base"]["sha"]) == "accepter",
+            require(verdict(all_comments(api, number), reviewer, head, pr["base"]["sha"], refs) == "accepter",
                     "La décision de revue a changé.")
             assignment = lease_number(pr.get("body"))
             require(api.request(f"issues/{assignment}")["state"] == "open", "L’attribution a été fermée.")
