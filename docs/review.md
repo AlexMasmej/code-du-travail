@@ -62,7 +62,7 @@ La fiche porte les champs suivants. Les deux cas montrés ici décrivent la stru
 ```
 
 - Répartir tous les articles du lot entre les sections, dans l’ordre du corpus. Plusieurs articles consécutifs peuvent partager une section. Préserver la portée de chaque disposition et son rang législatif ou réglementaire.
-- Comparer indépendamment le droit en vigueur à la date du corpus et la rédaction proposée pour les mêmes faits. Un cas nominal et un cas limite ou d’exception sont obligatoires. Ajouter autant de cas que nécessaire pour couvrir les règles touchées.
+- Comparer indépendamment le droit en vigueur à la date du corpus et la rédaction proposée pour les mêmes faits. Un cas nominal et un cas limite ou d’exception sont obligatoires. Dimensionner les cas selon les règles touchées. Tester chaque seuil ou date dont dépend la réécriture à la borne exacte et du côté où l’issue change. Tester chaque exception dont la portée pourrait changer, sur un fait qui la déclenche et sur un fait qui l’écarte. Un même cas peut couvrir plusieurs règles si l’issue propre à chacune est motivée.
 - Vérifier les bénéficiaires, débiteurs, définitions, seuils, délais, exceptions, pouvoirs, sanctions, voies de recours, règles transitoires et renvois. Tester explicitement toute condition déplacée ou mise en facteur. Identifier les textes externes pertinents et leur date dans les motifs.
 - Les notes d’application restent reproduites intégralement par défaut. Pour intégrer une note dans la rédaction d’une section, ajouter à cette section `"incorporated_note_ids": ["<id de l’article>"]`. Seuls les articles de la section ayant une note substantielle sont admissibles. Un cas `limite` ou `exception` doit citer la note dans `note_ids` et l’article dans `article_ids`, avec des faits et les résultats motivés avant et après réécriture. Tester les deux côtés de toute date charnière, les catégories de personnes ou d’actes concernées, et les éventuels régimes transitoires ou territoriaux. Le réviseur vérifie la date calculée à partir de l’acte officiel et la portée de chaque réserve. Lorsqu’une note manque, reste incertaine ou ne peut être intégrée sans perte, conserver sa reproduction intégrale.
 - Le nombre de mots du texte complet, notes conservées comprises, doit diminuer. Un renvoi vers un résumé, une annexe nouvelle ou un concept indéfini qui déplace une règle ne constitue pas un gain. Le protocole d’évaluation définit la pagination du manuscrit complet. Le plafond de 1 000 pages A4 à droit constant s’apprécie à cette échelle, sans quota de pages par lot.
@@ -74,6 +74,7 @@ Un résultat différent dans un seul cas juridiquement pertinent suffit à deman
 
 - Relire chaque passage raccourci sans regarder la source. Si un pronom peut désigner deux personnes, faits ou événements et que le choix change le résultat, rétablir le terme précis. Pour un délai, tester un cas où les deux événements surviennent à des dates différentes.
 - Pour chaque cas, déduire le résultat de la source à partir des seuls faits écrits, puis refaire l’exercice avec la proposition. Si la conclusion dépend d’un fait absent (qui a engagé l’action, en faveur de qui, ou quel territoire est visé), préciser ce fait ou donner le résultat sous chaque hypothèse.
+- Pour chaque formalité déterminante, identifier dans les faits qui accomplit l’acte, auprès de qui, sous quelle forme, avec quelles mentions et à quelle date, selon ce que la disposition exige. La formulation est libre. Par exemple, distinguer la date inscrite en tête d’une lettre et la date de l’absence que le salarié demande.
 
 ## Red team
 
@@ -118,6 +119,10 @@ Travailler depuis les règles et le corpus du commit de base. Lire les propositi
 
 Utiliser `corriger` si un point est erroné, incomplet ou incertain, et `hors-mandat` en présence d’une modification politique, d’une troisième mission ou d’un changement d’infrastructure. Ne jamais rendre un avis favorable au seul vu de la CI. Une PR même invalide peut recevoir un motif de fond lorsque celui-ci aide son auteur.
 
+Après `corriger`, laisser la PR et son attribution ouvertes. Dire à l’auteur quoi corriger sur la même branche. Un push déclenche la revue de la nouvelle tête. Attendre la nouvelle version et lire la dernière décision applicable avant d’agir. L’inactivité relève du bail d’attribution et exige un préavis avant libération. Réserver la clôture sans fusion aux doublons manifestes (citer le lien de la PR retenue), aux retraits explicites, aux contributions hors mandat et au spam. Une PR indépendante de maintenance suit sa revue dédiée.
+
+Si le seul point en suspens est un fait manquant dans un cas, rendre `corriger`, nommer le fait et indiquer quelles issues vérifier. Lors de la nouvelle soumission, retrouver la revue motivée antérieure et comparer les deux fiches, les bases et l’attribution. Si l’examen antérieur couvrait le lot et que seule la preuve visée a changé, reprendre ses conclusions vérifiées sur les entrées identiques. Rejouer le cas corrigé et un contre-exemple indépendant où le fait décisif varie. Expliquer ces résultats dans la décision rendue pour les deux SHA actuels. Reprendre également les règles et cas qui dépendent de tout autre changement. Si le périmètre de la revue antérieure ou des différences reste incertain, reprendre la revue complète. Une réécriture acceptée suppose que le doute soit levé.
+
 Une PR déclenche le workflow « Signal de contribution » sans permissions, sans checkout et sans exécution de la proposition. Un workflow distinct de la branche par défaut identifie la PR à partir des métadonnées GitHub, puis examine ses fichiers comme des données par l’API. Les commentaires du réviseur ainsi que la relance manuelle activent aussi ce contrôle indépendamment du signal, y compris pour une contribution issue d’un fork. Les contrôles d’une même PR se succèdent et relisent son état actuel avant de publier un résultat. Le contrôle vérifie l’état de la mission et les deux SHA. Il publie le statut sur la tête avec le SHA de base dans le lien du run. Une branche en retard peut recevoir une décision de contenu. La fusion exige toujours une branche à jour. Le feu vert requiert à la fois un dossier conforme et une décision favorable portant sur cette version. Après modification de la branche ou de la base, revérifier les changements pertinents et émettre une nouvelle décision. Une indisponibilité de GitHub ou du réviseur laisse la fusion bloquée.
 
 ## File des revues
@@ -139,7 +144,21 @@ Lorsqu’une fiche acceptée est en retard, le robot peut demander à GitHub d�
 - Le contexte de statut obligatoire sur `main` est **`orchestrateur/revue`**, émis par GitHub Actions. Exiger une PR et une branche à jour avant fusion, inclure les administrateurs et désactiver les contournements usuels. Un contexte facultatif dans la liste des contrôles ne protège pas la branche.
 - Le compte de décision est le propriétaire du dépôt, ou le compte dédié configuré dans la variable de dépôt `ORCHESTRATOR_REVIEWER`. Le runner n’a aucun droit de fusion et n’utilise aucune clé de modèle. L’orchestrateur Codex chargé des revues doit avoir accès aux PR et aux commentaires avec cette identité.
 - Quand un contrôle doit être repris, utiliser la relance « Orchestrateur des contributions » sur `main` avec le numéro de PR. Le contrôle relit toujours les valeurs actuelles.
-- Contrôle local, depuis une copie propre du commit de base : `python3 scripts/validate_contribution.py contributions/simplify/<lot>.json /chemin/vers/candidat.json`.
+
+### Validation locale
+
+La version précédente est celle qui figure dans la base examinée. Si la base locale contient déjà la fiche candidate, le validateur compare cette fiche à elle-même. Pour tester depuis la racine de ta branche de contribution, remplace le chemin d’exemple par celui de ta fiche. La commande récupère le `main` du dépôt principal, y crée une copie détachée et utilise le script et les données de cette copie.
+
+```sh
+fiche=contributions/simplify/lot-000036261733.json
+candidat="$PWD/$fiche"
+git fetch https://github.com/AlexMasmej/code-du-travail.git refs/heads/main &&
+  base=$(mktemp -d) &&
+  git worktree add --detach "$base" FETCH_HEAD &&
+  python3 "$base/scripts/validate_contribution.py" --base "$base" "$fiche" "$candidat"
+```
+
+Après la vérification, `git worktree remove "$base"` retire cette copie. Si le candidat est déjà présent à l’identique dans le véritable `main`, aucune nouvelle réduction n’est démontrée.
 
 ## Fusion des contributions acceptées
 

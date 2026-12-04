@@ -26,6 +26,8 @@ MISSIONS = ("simplify", "red-team", "cross-check")
 REQUEST_TITLE = re.compile(r"^\[agent\]\s+(next|simplify|red-team|cross-check)$", re.I)
 ISSUE_LINK = re.compile(r"^Closes #([1-9][0-9]*)[ \t]*\r?$", re.I | re.M)
 LEASE = timedelta(hours=48)
+REMINDER_NOTICE = LEASE / 2
+INACTIVE_CORRECTION = "correction demandée et délai de réponse écoulé"
 
 
 def utc_string(value):
@@ -141,8 +143,9 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         elif pr and pr["state"] == "open":
             head = pr["head"]["sha"]
             if record.get("checked_head") != head:
+                record.pop("next_status_check", None)
                 record.update(checked_head=head, file_matches=file_matches(pr, record))
-            if not record["file_matches"]:
+            if not record["file_matches"] and record["pr"] is None:
                 if current >= record["expires_at"]:
                     record.update(status="released", reason="fiche attendue absente de la PR", finished_at=current)
                 else:
@@ -150,9 +153,11 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             else:
                 # Review time is unlimited until a failing verdict is left unanswered.
                 record.update(status="review", pr=pr["number"])
-                if pr["updated_at"] <= utc_string(now - LEASE) and record.get("next_status_check", "") <= current:
+                # Automated requests and preview comments also touch updated_at. Only the
+                # decision, contributor's response and delivered notice count as lease activity.
+                if pr["created_at"] <= utc_string(now - REMINDER_NOTICE) and record.get("next_status_check", "") <= current:
                     if failed_review_expired(pr, now):
-                        record.update(status="released", reason="correction demandée et délai de réponse écoulé",
+                        record.update(status="released", reason=INACTIVE_CORRECTION,
                                       finished_at=current)
                     else:
                         record["next_status_check"] = utc_string(now + timedelta(hours=6))
@@ -222,6 +227,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
 class GitHub:
     def __init__(self, repository, token):
         self.base = "https://api.github.com/repos/" + repository
+        self.reviewer = (os.environ.get("ORCHESTRATOR_REVIEWER") or repository.split("/")[0]).casefold()
         self.headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "code-du-travail-orchestrator"}
 
@@ -298,15 +304,56 @@ class GitHub:
         return len(files) == 1 and files[0]["filename"] == expected and files[0]["status"] in ("added", "modified")
 
     def failed_review_expired(self, pr, now):
-        cutoff = utc_string(now - LEASE)
-        if pr["updated_at"] > cutoff:
+        # Read the current pair directly; unrelated CI failures cannot expire a legal review.
+        number = pr["number"]
+        fresh = self.call(f"pulls/{number}")
+        head = fresh["head"]["sha"]
+        if fresh["state"] != "open" or head != pr["head"]["sha"] or fresh["base"]["ref"] != pr["base"]["ref"]:
             return False
-        # A slow first review must never forfeit a timely submission. Reclaim only after a failure
-        # issued by the project's gate, followed by two full days with no update or new verdict.
-        combined = self.call(f"commits/{pr['head']['sha']}/status")
-        return any(status["context"] == "orchestrateur/revue" and status["state"] == "failure"
-                   and status["updated_at"] <= cutoff and status["creator"]["login"] == "github-actions[bot]"
-                   for status in combined["statuses"])
+        branch = "git/ref/heads/" + urllib.parse.quote(fresh["base"]["ref"], safe="")
+        base = self.call(branch)["object"]["sha"]
+        discussion = f"issues/{number}/comments"
+        comments = list(self.pages(discussion))
+        by_owner = fresh["user"]["login"].casefold()
+        last_reply = ""
+        correction = None
+        for comment in comments:
+            login = comment["user"]["login"].casefold()
+            if login == by_owner:
+                last_reply = max(last_reply, comment["updated_at"])
+            if login != self.reviewer:
+                continue
+            lines = (comment.get("body") or "").strip().splitlines()
+            if not lines:
+                continue
+            if lines[0] in (f"/orchestrateur {decision} {head} {base}"
+                            for decision in ("corriger", "hors-mandat", "accepter")):
+                correction = (comment if lines[0] == f"/orchestrateur corriger {head} {base}"
+                              and len(" ".join(lines[1:]).strip()) >= 40 else None)
+        if correction is None:
+            return False
+        activity = max(correction["updated_at"], last_reply)
+        if activity > utc_string(now - REMINDER_NOTICE):
+            return False
+        marker = f"<!-- correction-lease:{head}:{base}:{correction['id']}:{activity} -->"
+        warned = next((comment for comment in comments if comment["user"]["login"] == "github-actions[bot]"
+                       and marker in (comment.get("body") or "").splitlines()), None)
+        # Do not release or remind based on an outdated listing during a synchronize or a base change.
+        latest = self.call(f"pulls/{number}")
+        if (latest["state"] != "open" or latest["head"]["sha"] != head
+                or latest["base"]["ref"] != fresh["base"]["ref"]
+                or latest["updated_at"] != fresh["updated_at"] or self.call(branch)["object"]["sha"] != base):
+            return False
+        if warned:
+            return (activity <= utc_string(now - LEASE)
+                    and warned["created_at"] <= utc_string(now - REMINDER_NOTICE))
+        expires = utc_string(max(now + REMINDER_NOTICE, datetime.fromisoformat(activity.replace("Z", "+00:00")) + LEASE))
+        message = (f"@{fresh['user']['login']}, le lot vous reste attribué pendant la correction. "
+                   "Poussez la fiche corrigée sur cette branche pour déclencher sa relecture, "
+                   "ou répondez ici si la correction est en cours. Sans activité, le lot pourra être libéré "
+                   f"à partir du {expires} (UTC).\n\n{marker}")
+        self.call(discussion, "POST", {"body": message})
+        return False
 
     def notify(self, number, record):
         marker = f"<!-- assignment:{number}:{record['status']} -->"
@@ -360,6 +407,17 @@ def run_once(api, default_branch, root):
     now = datetime.now(timezone.utc)
     reconcile(ledger, issues, api.relevant_pulls(ledger["assignments"], now), tasks, now, default_branch,
               api.file_matches, api.failed_review_expired, web_reservation)
+    # The scan and web lookups can take time. Confirm each newly expired correction
+    # again before committing its release and any reassignment in a single ledger write.
+    for number, record in ledger["assignments"].items():
+        prior = before["assignments"].get(number)
+        if (record["status"] == "released" and record.get("reason") == INACTIVE_CORRECTION
+                and prior and prior["status"] != "released"):
+            expected = {"number": record["pr"], "head": {"sha": record["checked_head"]},
+                        "base": {"ref": default_branch}}
+            if not api.failed_review_expired(expected, datetime.now(timezone.utc)):
+                print("L’activité de la PR a changé. Attribution conservée jusqu’au prochain passage.")
+                return
     # Commit assignments before notifying anyone. If the action fails, the next run resumes here.
     if ledger != before or sha is None:
         sha = api.save(ledger, sha, "Synchroniser les lots de travail")
