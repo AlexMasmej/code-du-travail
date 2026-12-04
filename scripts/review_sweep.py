@@ -152,6 +152,14 @@ def sweep(api, repository, branch, reviewer, prs, summary):
         except (HTTPError, URLError, subprocess.CalledProcessError) as error:
             # A locked or transferred PR must not prevent review of the rest of the queue.
             reason = getattr(error, "code", None) or type(error).__name__
+            if isinstance(error, HTTPError):
+                # Report the failing API route and GitHub's short diagnostic, without headers.
+                body = error.read(4096).decode("utf-8", errors="replace")
+                try:
+                    detail = json.loads(body).get("message", "")
+                except ValueError:
+                    detail = ""
+                print(f"PR #{number} · HTTP {error.code} · {error.geturl()} · {detail[:200]}")
             summary.append(f"- #{number} · incident GitHub ({reason})")
             failed.append(number)
     summary.insert(0, f"{scanned} PR ouvertes examinées · {reminders} demandes envoyées.\n")
