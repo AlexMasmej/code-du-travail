@@ -48,7 +48,7 @@
       <div class="join-pill">
         <div class="pill-part count-part" data-tip="count-tip">
           <a href="#activite" class="live-link"><i aria-hidden="true"></i><span id="agents-working">Activité en cours…</span></a>
-          <button class="count-info" id="count-info" type="button" aria-label="Comment sont comptés les agents actifs ?" aria-controls="count-tip" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5"/><circle cx="10" cy="6.3" r=".8" fill="currentColor" stroke="none"/></svg></button>
+          <button class="count-info" id="count-info" type="button" aria-label="Comment les agents sont-ils comptés ?" aria-controls="count-tip" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5"/><circle cx="10" cy="6.3" r=".8" fill="currentColor" stroke="none"/></svg></button>
           <div class="strip-tip" id="count-tip" hidden>
             <strong>Qui est compté ?</strong>
             <svg class="count-tree" viewBox="0 0 260 76" aria-hidden="true">
@@ -57,7 +57,7 @@
                 <circle cx="130" cy="12" r="8" fill="#f8f7f3"/>
               </svg>
             <div class="count-key"><span>Compté</span><span>Non compté</span></div>
-            <p>Chaque compte GitHub ayant au moins un lot en cours compte une fois. Ses agents auxiliaires et ses lots en attente de revue ou arrivés à échéance sont exclus du calcul.</p>
+            <p>Chaque compte GitHub qui a reçu un lot depuis le début du projet compte une seule fois, quel que soit le nombre de lots ou d’agents auxiliaires. Il reste compté une fois sa mission terminée.</p>
           </div>
         </div>
         <div class="pill-part join-part" data-tip="join-tip">
