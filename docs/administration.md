@@ -5,19 +5,11 @@
 | Objet de la PR | Vérification | Décision |
 | --- | --- | --- |
 | Fiche de simplification, d’audit ou de vérification inter-lots | Le contrôleur lit la fiche comme une donnée, vérifie son attribution et utilise le corpus et les règles de la base. Le réviseur reproduit les cas et construit son propre contre-exemple. | Le compte habilité publie le verdict juridique motivé pour les SHA complets de la tête et de la base. La fusion d’une fiche acceptée exige une branche à jour et le contrôle `orchestrateur/revue` au vert sur ces versions. |
-| Maintenance administrative du propriétaire | La PR provient d’une branche du dépôt principal. Le code de la base contrôle l’auteur, l’origine et la liste complète des modifications. Seuls les ajouts et modifications de fichiers ordinaires expressément admis par `ADMIN_PATHS` sont admissibles. Les tests techniques portent sur la paire de commits examinée. | Le propriétaire approuve explicitement après lecture du diff et des tests. La fusion administrative relève du mainteneur. |
+| Maintenance administrative du propriétaire | La PR provient d’une branche du dépôt principal. Le code de la base contrôle l’auteur, l’origine et la liste complète des modifications. Sont admissibles les ajouts et modifications de fichiers ordinaires expressément admis par `ADMIN_PATHS`, ainsi que la modification isolée du fichier ordinaire existant `api/mission.mjs`. La file classe automatiquement ces PR en maintenance à chaque révision, sans commande de classement. Les tests techniques portent sur la paire de commits examinée. | Le propriétaire approuve explicitement après lecture du diff et des tests. La fusion administrative relève du mainteneur. |
 
 Un fork, une fiche juridique mêlée à de l’outillage, un chemin inconnu ou un diff incomplet ne bénéficie pas de la voie administrative. Scinder une proposition mixte permet d’examiner la fiche selon son attribution et l’outillage selon ses propres effets. Les changements d’interface, de guide public ou de déploiement se proposent dans [le dépôt du site](https://github.com/AlexMasmej/code-du-travail-site). La file juridique ne sollicite pas de verdict sur une maintenance reconnue.
 
 Pour les critères de fond et la liste technique faisant foi, consulter le [protocole de revue](review.md) et le [contrôleur du dépôt](../scripts/orchestrator_gate.py).
-
-## Demander personnellement le classement d’une modification de l’API
-
-Pour une PR qui modifie uniquement le fichier ordinaire existant `api/mission.mjs`, Alex Masmej peut demander la revue technique. Il ouvre lui-même la conversation de sa PR sur GitHub et crée un nouveau commentaire dont la première ligne est `/maintenance examiner <SHA-tête> <SHA-main>`, en remplaçant les paramètres par les deux SHA complets actuels. En cas de changement de tête ou de base, un nouveau commentaire personnel est nécessaire. La modification ou la suppression du commentaire lui retire son effet. Aucun agent, même connecté au compte AlexMasmej, ne publie cette commande au nom d’Alex.
-
-Le contrôleur vérifie l’identifiant numérique du compte GitHub, la PR ouverte dans le dépôt du propriétaire, le diff complet, les objets Git et les deux révisions. Il exige un commentaire original sans modification enregistrée et sans GitHub App indiquée par GitHub. Un jeton personnel peut produire la même identité GitHub : ces vérifications ne prouvent pas la présence physique d’Alex. La publication personnelle est une règle d’exploitation.
-
-La commande sélectionne uniquement la revue technique. Une branche en retard doit être actualisée. Le succès des tests et l’approbation ultérieure du propriétaire restent nécessaires. Les chemins administratifs déjà expressément admis gardent leur procédure. Un autre chemin d’outillage non admis reste en attente de classement. Les forks, le corpus, les contributions et les diffs mixtes restent soumis à la revue juridique.
 
 ## Approuver ou retirer une approbation de maintenance
 

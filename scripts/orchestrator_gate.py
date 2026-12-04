@@ -26,7 +26,6 @@ ADMIN_APPROVED = "Maintenance du dépôt. Tests réussis et approbation explicit
 ADMIN_WAITING_TESTS = "Maintenance du dépôt. Tests techniques attendus pour ces versions."
 ADMIN_WAITING_REBASE = "Maintenance du dépôt. Mettre la branche à jour depuis la base avant validation."
 ADMIN_WAITING_APPROVAL = "Maintenance du dépôt. Approbation explicite du propriétaire attendue pour ces versions."
-ADMIN_CLASSIFICATION = "Classement maintenance requis. Vérifier le périmètre et la demande personnelle du propriétaire."
 ADMIN_FAILED = "Maintenance du dépôt. Les tests techniques de ces versions ont échoué."
 ADMIN_WORKFLOW = ".github/workflows/admin-checks.yml"
 ADMIN_PATHS = frozenset({
@@ -95,16 +94,18 @@ def admin_comparison(api, base, head):
     return api.request(f"compare/{base}...{head}?per_page=1")
 
 
-def owner_admin_change(api, repository, author, head_repo, head, base, changed_files, *, allowed_paths=ADMIN_PATHS):
+def owner_admin_change(api, repository, author, head_repo, head, base, changed_files):
     if (author.casefold() != repository.split("/")[0].casefold() or head_repo.casefold() != repository.casefold()
             or not re.fullmatch(SHA, head) or not re.fullmatch(SHA, base)
-            or not isinstance(changed_files, int) or not 0 < changed_files <= len(allowed_paths)):
+            or not isinstance(changed_files, int) or not 0 < changed_files <= len(ADMIN_PATHS)):
         return False
     comparison = admin_comparison(api, base, head)
     files = comparison["files"]
     common = comparison.get("merge_base_commit", {}).get("sha", "")
+    reservation_only = (len(files) == 1 and files[0]["filename"] == "api/mission.mjs"
+                        and files[0]["status"] == "modified")
     if (not re.fullmatch(SHA, common) or len(files) != changed_files or len({f["filename"] for f in files}) != changed_files
-            or any(f["filename"] not in allowed_paths or f["status"] not in ("added", "modified")
+            or any((f["filename"] not in ADMIN_PATHS and not reservation_only) or f["status"] not in ("added", "modified")
                    or "previous_filename" in f for f in files)):
         return False
     # Reject symlinks, submodules, mode changes, and incomplete Git tree responses.
@@ -125,53 +126,6 @@ def owner_admin_change(api, repository, author, head_repo, head, base, changed_f
                     or (not original and item["sha"] != change.get("sha"))):
                 return False
     return True
-
-
-def explicit_tooling_route(api, repository, number, author, head_repo, head, base, changed_files):
-    owner = repository.split("/")[0].casefold()
-    if (repository.casefold() != "alexmasmej/code-du-travail" or author.casefold() != owner
-            or head_repo.casefold() != repository.casefold() or not re.fullmatch(SHA, head)
-            or not re.fullmatch(SHA, base) or type(changed_files) is not int or not 0 < changed_files < 300):
-        return None
-    files = admin_comparison(api, base, head)["files"]
-    paths = frozenset(change["filename"] for change in files)
-    if (len(files) != changed_files or len(paths) != changed_files or paths <= ADMIN_PATHS
-            or ("api/mission.mjs" in paths and len(paths) != 1)
-            or not all(path.startswith(("api/", "scripts/", "tests/", "tools/", ".github/workflows/", ".github/actions/"))
-                       for path in paths)):
-        return None
-
-    number = pr_number(number)
-    pr = live_pr(api, number, "main")
-    target = pr["base"].get("repo") or {}
-    source = pr["head"].get("repo") or {}
-    actor = pr.get("user") or {}
-    owner_id = 26338480
-    if (pr["state"] != "open" or pr["draft"] or pr["base"]["ref"] != "main"
-            or pr["head"]["sha"] != head or pr["base"]["sha"] != base or pr["changed_files"] != changed_files
-            or actor.get("type") != "User" or actor.get("id") != owner_id or actor.get("login", "").casefold() != owner
-            or (target.get("owner") or {}).get("id") != owner_id
-            or type(target.get("id")) is not int or target["id"] <= 0 or source.get("id") != target["id"]
-            or target.get("full_name", "").casefold() != repository.casefold()
-            or source.get("full_name", "").casefold() != repository.casefold()):
-        return None
-    # For classification only: every path must be an ordinary, fully verified tooling blob.
-    # Only the separately enumerated API change below can enter the technical runner.
-    if not owner_admin_change(api, repository, author, head_repo, head, base, changed_files, allowed_paths=paths):
-        return None
-    if paths != {"api/mission.mjs"} or files[0]["status"] != "modified":
-        return "classification"
-
-    command = f"/maintenance examiner {head} {base}"
-    for comment in all_comments(api, number):
-        user = comment.get("user") or {}
-        lines = (comment.get("body") or "").splitlines()
-        created = comment.get("created_at")
-        if (user.get("type") == "User" and user.get("id") == owner_id and user.get("login", "").casefold() == owner
-                and comment.get("performed_via_github_app", True) is None and github_time(created) is not None
-                and created == comment.get("updated_at") and lines and lines[0] == command):
-            return "technical"
-    return "classification"
 
 
 def github_time(value):
@@ -557,25 +511,19 @@ def main():
     if any(inputs.get(key) for key in ("tested_head", "tested_base", "technical_run", "technical_attempt")):
         if (inputs.get("tested_head"), inputs.get("tested_base")) != (head, base) or pr["base"]["sha"] != base:
             return
+        source = pr["head"].get("repo") or {}
+        if not owner_admin_change(api, repo, pr["user"]["login"], source.get("full_name", ""),
+                                  head, base, pr["changed_files"]):
+            return
         notified_attempt = (pr_number(inputs.get("technical_run")), pr_number(inputs.get("technical_attempt")))
-    if notified_attempt is None:
-        api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
+    api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
     try:
         require(pr["base"]["sha"] == base, "La branche de base a avancé. Relancer le contrôle.")
         source = pr["head"].get("repo") or {}
         scope = (api, repo, pr["user"]["login"], source.get("full_name", ""), head, base, pr["changed_files"])
-        website = owner_website_change(*scope)
-        listed = not website and owner_admin_change(*scope)
-        explicit = None if website or listed else explicit_tooling_route(api, repo, number, *scope[2:])
-        if notified_attempt is not None:
-            if not (listed or explicit == "technical"):
-                return
-            api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
-        if website:
+        if owner_website_change(*scope):
             state, message = "success", WEBSITE_STATUS
-        elif explicit == "classification":
-            state, message = "pending", ADMIN_CLASSIFICATION
-        elif listed or explicit == "technical":
+        elif notified_attempt is not None or owner_admin_change(*scope):
             state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
         else:
             refs = []
@@ -592,8 +540,6 @@ def main():
             state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
             require(revision(live_pr(api, number, branch)) == revision(pr),
                     "La PR a changé avant publication de la décision de maintenance.")
-        if explicit == "technical" and explicit_tooling_route(api, repo, number, *scope[2:]) != "technical":
-            state, message = "pending", ADMIN_CLASSIFICATION
     except Invalid as exc:
         state, message = "failure", " ".join(str(exc).split())
     except (HTTPError, OSError, ValueError, KeyError, TypeError) as exc:

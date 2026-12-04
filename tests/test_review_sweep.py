@@ -10,7 +10,7 @@ from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from review_sweep import BOT, MARKER, NATIVE_REQUEST, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep
-from orchestrator_gate import (ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
+from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, WEBSITE_STATUS)
 
 
@@ -162,40 +162,6 @@ class ReviewSweepTests(unittest.TestCase):
                 self.assertIn("0 demandes", summary[0])
                 should_repair = published != (expected[0].upper(), expected[1])
                 self.assertEqual(dispatch.call_count, int(should_repair))
-
-    @patch("review_sweep.subprocess.run")
-    def test_owner_api_without_classification_marker_gets_only_a_gate_refresh(self, dispatch):
-        name = "AlexMasmej/code-du-travail"
-        owner = {"id": 26338480, "login": "AlexMasmej", "type": "User"}
-        repo = {"id": 1483092486, "full_name": name, "owner": owner}
-        pr = dict(item(91, state="FAILURE"), author={"login": owner["login"]}, changedFiles=1,
-                  headRepository={"nameWithOwner": name})
-        path, blob = "api/mission.mjs", "a" * 40
-        routes = {
-            "git/ref/heads/main": {"object": {"sha": BASE}},
-            "pulls/91": {"state": "open", "draft": False, "user": owner, "changed_files": 1,
-                         "head": {"sha": HEAD, "repo": repo}, "base": {"sha": BASE, "ref": "main", "repo": repo}},
-            f"compare/{BASE}...{HEAD}?per_page=1": {"merge_base_commit": {"sha": BASE},
-                                                    "files": [{"filename": path, "status": "modified", "sha": blob}]},
-            "issues/91/comments?per_page=100&page=1": [],
-        }
-        for commit, sha in ((BASE, "b" * 40), (HEAD, blob)):
-            routes[f"git/trees/{commit}?recursive=1"] = {"truncated": False, "tree": [
-                {"path": path, "type": "blob", "mode": "100644", "sha": sha}]}
-        api = Mock()
-        api.request.side_effect = routes.__getitem__  # Only the listed reads are allowed.
-        summary = []
-        self.assertEqual(sweep(api, name, "main", owner["login"], [pr], summary), [])
-        self.assertIn("0 demandes", summary[0])
-        self.assertIn(ADMIN_CLASSIFICATION, summary[1])
-        dispatch.assert_called_once_with(["gh", "workflow", "run", "review.yml", "--repo", name,
-                                          "--ref", "main", "-f", "pr=91"], check=True)
-
-        dispatch.reset_mock()
-        pr["commits"]["nodes"][0]["commit"]["status"]["context"].update(
-            state="PENDING", description=ADMIN_CLASSIFICATION)
-        self.assertEqual(sweep(api, name, "main", owner["login"], [pr], []), [])
-        dispatch.assert_not_called()
 
     @patch("review_sweep.subprocess.run")
     def test_dispatch_from_main_once_for_an_owner_maintenance_pair(self, launch):
