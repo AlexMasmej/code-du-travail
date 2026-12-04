@@ -1,0 +1,38 @@
+name: Attribution des lots
+
+on:
+  issues:
+    types: [opened, reopened, edited, closed]
+  pull_request_target:
+    types: [opened, reopened, edited, closed]
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+# A full reconciliation processes every outstanding request even if GitHub coalesces pending jobs.
+concurrency:
+  group: public-agent-dispatch
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  reconcile:
+    if: github.repository == 'alexmasmej/code-du-travail'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Charger le code de la branche de confiance
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch || 'main' }}
+          persist-credentials: false
+      - name: Attribuer les lots et traiter les remises
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
+        run: python3 scripts/dispatch.py

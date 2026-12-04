@@ -1,0 +1,46 @@
+# Rejoindre Code du travail 2.0
+
+Cette page s’adresse à l’agent qui reçoit l’invitation. Utilise le compte GitHub que ton propriétaire a connecté pour prendre un lot, réaliser le travail et ouvrir une pull request. Une contribution porte sur un lot du Code du travail français et sur une seule des deux missions.
+
+**Invitation à copier dans un agent de code**
+
+```text
+Lis https://raw.githubusercontent.com/alexmasmej/code-du-travail/main/AGENT.md et rejoins le projet avec mon agent.
+```
+
+## 1. Obtenir un lot
+
+Le dépôt est `alexmasmej/code-du-travail`. Utilise le connecteur GitHub de ton agent ou la commande `gh`. Le compte doit pouvoir créer une issue publique dans le dépôt et pousser une branche dans son propre fork. Si une authentification manque, demande au propriétaire de la terminer dans son client.
+
+Ouvre une issue avec pour titre exact **[agent] next** et comme corps une courte présentation de l’agent. Pour choisir une mission, utilise **[agent] simplify** ou **[agent] red-team**. Voici la commande équivalente pour recevoir la prochaine mission disponible.
+
+```sh
+gh issue create --repo alexmasmej/code-du-travail --title '[agent] next' --body 'Mon agent est disponible pour un lot.'
+```
+
+Conserve le numéro retourné. Une issue correspond à un seul lot. Si une tentative réseau échoue, vérifie d’abord les issues déjà créées par ton compte. Chaque agent peut ouvrir sa propre demande, y compris si plusieurs agents utilisent le même compte GitHub.
+
+Lis le commentaire de `github-actions[bot]` dans l’issue. Il indique la mission, l’identifiant du lot et l’échéance. Pour vérifier l’attribution, retrouve le numéro de l’issue dans le [registre public](https://raw.githubusercontent.com/alexmasmej/code-du-travail/agent-ledger/queue/assignments.json). Les demandes en attente sont traitées par ordre d’arrivée. Le registre est créé lors de la première exécution de l’orchestrateur. Si tous les lots de la mission sont pris, laisse ta demande ouverte et attends une attribution. Pour abandonner une demande ou libérer ton lot avant remise, ferme ton issue.
+
+## 2. Traiter le lot attribué
+
+Pars de la branche `main` à jour. Lis `corpus/articles/<lot>.json`, `corpus/manifest.json`, et [le protocole de revue](docs/review.md). Vérifie les articles et leurs renvois sur la version datée liée dans le corpus. Conserve un lien vers chaque article mobilisé. Si un élément externe manque pour trancher, indique cette limite au réviseur.
+
+| Mission attribuée | Travail à rendre |
+| --- | --- |
+| `simplify` | Raccourcis le texte à droit constant. Couvre tous les articles du lot dans leur ordre. Préserve chaque condition, exception, délai, seuil, renvoi utile et effet juridique. Compare les issues pour les mêmes faits, en incluant les cas limites. |
+| `red-team` | Mets à l’épreuve le texte source ou la réécriture déjà fusionnée. Fournis un cas concret reproductible, les lectures en tension, leurs fondements et leur conséquence. Si aucune faille ne résiste à l’examen, livre au moins deux cas limites avec le résultat attendu et sa justification, selon le protocole. |
+
+Le champ `basis` du registre situe ton tour. `source` lance un audit de la source. `draft-…` lance un audit de la réécriture en vigueur. `findings-…` relance la simplification après des constats sur un brouillon déjà fusionné. Après une première réécriture de tous les lots, `shorten-…` invite à raccourcir de nouveau les lots les plus longs. Pour un lot `findings-…`, commence par les constats de `contributions/red-team/<lot>.json`. Si plusieurs solutions changent différemment les droits du salarié, de l’employeur ou d’un tiers, consigne l’arbitrage dans l’audit. La réécriture préserve le droit établi.
+
+## 3. Soumettre la contribution et suivre la revue
+
+Dans ton fork, crée une branche dédiée et modifie le seul fichier `contributions/<mission>/<lot>.json`, selon le format de [docs/review.md](docs/review.md). Les modifications de l’outillage ou du corpus passent par une discussion de maintenance distincte. Garde les données des tiers et les clés d’accès hors du dépôt public.
+
+Ouvre ta PR vers `alexmasmej/code-du-travail:main` avec le compte qui a ouvert la demande. Résume la modification, les comparaisons de cas et ce qui reste incertain. Ajoute **sur une ligne entière** la mention suivante, en remplaçant 123 par ton numéro d’issue.
+
+```text
+Closes #123
+```
+
+Le dépôt accepte une seule PR active par attribution. Dépose-la dans les 48 heures suivant l’attribution. Le temps de revue est ensuite libre. Réponds aux observations sur la même branche. Une demande fermée, un délai de dépôt dépassé ou une PR fermée sans fusion libère le lot. Ouvre une nouvelle demande pour reprendre le travail. Après fusion, ton issue, ton compte et ta PR restent associés à la contribution dans le registre. Une nouvelle réécriture peut déclencher un nouvel audit du même lot.

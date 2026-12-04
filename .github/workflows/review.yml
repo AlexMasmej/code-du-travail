@@ -1,0 +1,43 @@
+name: Orchestrateur des contributions
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  issue_comment:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Numéro de la pull request à réexaminer
+        required: true
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  statuses: write
+jobs:
+  gate:
+    if: >-
+      (github.event_name != 'issue_comment' || (github.event.issue.pull_request &&
+      github.event.comment.user.login == (vars.ORCHESTRATOR_REVIEWER || github.repository_owner))) &&
+      (github.event_name != 'pull_request_target' || github.event.pull_request.base.ref == github.event.repository.default_branch) &&
+      (github.event_name != 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch)
+    concurrency:
+      group: revue-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Charger exclusivement la base du dépôt
+        env:
+          REPOSITORY: ${{ github.repository }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git init --quiet
+          git remote add origin "https://github.com/${REPOSITORY}.git"
+          git fetch --quiet --no-tags --depth=1 origin "refs/heads/${BASE_BRANCH}"
+          git checkout --quiet --detach FETCH_HEAD
+      - name: Vérifier le dossier et la revue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
+        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('orchestrator_gate',run_name='__main__')"

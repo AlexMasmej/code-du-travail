@@ -1,0 +1,208 @@
+"""Trusted PR gate: read contributions as blobs, bind Codex's verdict to both commits."""
+import base64
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+from dispatch import digest
+from validate_contribution import Invalid, PATH, load_json, read, require, validate
+
+
+SHA = r"[a-f0-9]{40}"
+DECISION = re.compile(rf"/orchestrateur (accepter|corriger|hors-mandat) ({SHA}) ({SHA})")
+CHECK = "orchestrateur/revue"
+MAX_BYTES = 512 * 1024
+
+
+class GitHub:
+    def __init__(self, repo, token):
+        self.url = f"https://api.github.com/repos/{repo}/"
+        self.headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                        "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "code-du-travail-orchestrateur"}
+
+    def request(self, endpoint, payload=None):
+        body = json.dumps(payload).encode() if payload is not None else None
+        req = Request(self.url + endpoint, headers=self.headers, data=body)
+        with urlopen(req, timeout=30) as response:
+            return json.load(response)
+
+    def status(self, sha, state, message):
+        run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+        self.request(f"statuses/{sha}", {"state": state, "context": CHECK, "description": message[:140],
+                                         "target_url": run_url})
+
+    def blob(self, sha):
+        require(re.fullmatch(SHA, sha), "Blob Git invalide.")
+        return decode(self.request(f"git/blobs/{sha}"))
+
+
+def decode(obj):
+    require(obj["encoding"] == "base64", "Encodage Git inattendu.")
+    return base64.b64decode(obj["content"]).decode("utf-8")
+
+
+def candidate_file(api, pr):
+    require(pr["changed_files"] == 1, "La PR doit modifier exactement une fiche de mission.")
+    files = api.request(f"pulls/{pr['number']}/files?per_page=2")
+    require(len(files) == 1, "Liste de fichiers incohérente.")
+    file = files[0]
+    path = file["filename"]
+    require(file["status"] in ("added", "modified") and PATH.fullmatch(path),
+            "Seuls l'ajout ou la modification d'une fiche de mission sont admis.")
+    tree_sha = api.request(f"git/commits/{pr['head']['sha']}")["tree"]["sha"]
+    # Walk only the three path components. Truncation is never interpreted as evidence.
+    parts = path.split("/")
+    for i, part in enumerate(parts):
+        tree = api.request(f"git/trees/{tree_sha}")
+        require(not tree["truncated"], "Arbre Git tronqué.")
+        entries = [entry for entry in tree["tree"] if entry["path"] == part]
+        require(len(entries) == 1, "Fiche absente de l'arbre proposé.")
+        entry = entries[0]
+        if i < len(parts) - 1:
+            require(entry["type"] == "tree", "Conteneur Git inattendu.")
+            tree_sha = entry["sha"]
+    require(entry["mode"] == "100644" and entry["type"] == "blob" and entry["sha"] == file["sha"],
+            "La contribution doit être un fichier texte ordinaire.")
+    require(0 < entry["size"] <= MAX_BYTES, "Fiche vide ou supérieure à 512 Kio.")
+    return path, load_json(api.blob(entry["sha"]))
+
+
+def lease_number(body):
+    # GitHub's own closing keyword closes the assignment when the PR actually lands.
+    issues = re.findall(r"(?im)^Closes #([1-9][0-9]*)[ \t]*\r?$", body or "")
+    require(len(issues) == 1, "Ajouter une seule ligne « Closes #123 » avec le numéro d'attribution.")
+    return issues[0]
+
+
+def check_assignment(ledger, pr, data, now):
+    number = lease_number(pr.get("body"))
+    item = ledger["assignments"].get(number)
+    require(item and item["owner"].casefold() == pr["user"]["login"].casefold(),
+            "Attribution absente ou réservée à un autre compte.")
+    require((item["unit"], item["mission"]) == (data["unit"], data["mission"]),
+            "Cette attribution correspond à une autre mission ou à un autre lot.")
+    opened = datetime.fromisoformat(pr["created_at"].replace("Z", "+00:00"))
+    earliest = datetime.fromisoformat(item["assigned_at"].replace("Z", "+00:00"))
+    latest = datetime.fromisoformat(item["expires_at"].replace("Z", "+00:00"))
+    require(earliest <= opened <= latest and opened <= now, "La PR doit être ouverte pendant l’attribution.")
+    if item["status"] == "review":
+        require(item["pr"] == pr["number"], "Une autre PR occupe cette attribution.")
+    else:
+        require(item["status"] == "active" and item.get("pr") in (None, pr["number"]),
+                "Cette attribution a pris fin.")
+    return number
+
+
+def check_basis(item, data, root):
+    unit = item["unit"]
+    basis = item["basis"]
+    draft_path = root / "contributions/simplify" / f"{unit}.json"
+    audit_path = root / "contributions/red-team" / f"{unit}.json"
+    previous = read(audit_path)["findings"] if audit_path.exists() else []
+    if item["mission"] == "red-team":
+        target = "source"
+        if basis.startswith("draft-"):
+            require(draft_path.is_file() and basis == "draft-" + digest(read(draft_path)["sections"]),
+                    "La réécriture auditée a changé. Fermer la demande et reprendre un lot.")
+            target = "draft"
+        else:
+            require(basis == "source", "Tour de red team inconnu.")
+        require(all(f["target"] == target for f in data["findings"][len(previous):]),
+                "Les nouveaux constats doivent viser la version attribuée.")
+    elif basis == "initial":
+        require(not draft_path.exists(), "Une première réécriture existe déjà. Reprendre un lot.")
+    else:
+        actionable = [f for f in previous if f["target"] == "draft" and f["disposition"] == "constat"]
+        require(basis == "findings-" + digest(actionable) and data.get("addresses"),
+                "La rectification doit viser les constats du tour attribué.")
+
+
+def verdict(comments, reviewer, head, base):
+    decision = None
+    for comment in comments:
+        if comment["user"]["login"].casefold() != reviewer.casefold():
+            continue
+        lines = comment["body"].strip().splitlines()
+        if not lines:
+            continue
+        match = DECISION.fullmatch(lines[0])
+        if match and match.groups()[1:] == (head, base):
+            # A malformed new decision cannot fall back to a previous pass.
+            valid = len(" ".join(lines[1:]).strip()) >= 40
+            decision = match[1] if valid else "corriger"
+    return decision
+
+
+def all_comments(api, number):
+    page = 1
+    while True:
+        batch = api.request(f"issues/{number}/comments?per_page=100&page={page}")
+        yield from batch  # GitHub returns issue comments in ascending ID order.
+        if len(batch) < 100:
+            break
+        page += 1
+
+
+def evaluate(api, root, pr, reviewer):
+    head, base = pr["head"]["sha"], pr["base"]["sha"]
+    tree_base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    require(tree_base == base, "La branche de base a avancé. Relancer le contrôle.")
+    path, data = candidate_file(api, pr)
+    summary = validate(root, path, data)
+    item = api.request("contents/queue/assignments.json?ref=agent-ledger")
+    ledger = load_json(decode(item) if item.get("encoding") == "base64" else api.blob(item["sha"]))
+    issue_number = check_assignment(ledger, pr, data, datetime.now(timezone.utc))
+    require(api.request(f"issues/{issue_number}")["state"] == "open", "L’attribution est fermée.")
+    check_basis(ledger["assignments"][issue_number], data, root)
+    compare = api.request(f"compare/{base}...{head}?per_page=1")
+    require(compare["merge_base_commit"]["sha"] == base, "Actualiser la branche de la PR depuis main.")
+    print(f"Dossier conforme. {summary}")
+    decision = verdict(all_comments(api, pr["number"]), reviewer, head, base)
+    if decision == "accepter":
+        return "success", "Dossier conforme. Équivalence ou constat vérifié par l’orchestrateur."
+    if decision in ("corriger", "hors-mandat"):
+        return "failure", f"Décision de l’orchestrateur : {decision}. Voir sa revue sur la PR."
+    return "pending", "Dossier conforme. Revue sémantique de Codex attendue pour ces deux commits."
+
+
+def main():
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+    repo = os.environ["GITHUB_REPOSITORY"]
+    api = GitHub(repo, os.environ["GH_TOKEN"])
+    number = event.get("number") or event.get("issue", {}).get("number") or event["inputs"]["pr"]
+    require(re.fullmatch(r"[1-9][0-9]*", str(number)), "Numéro de PR incorrect.")
+    pr = api.request(f"pulls/{number}")
+    if pr["state"] != "open" or pr["base"]["ref"] != event["repository"]["default_branch"]:
+        return
+    head = pr["head"]["sha"]
+    reviewer = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
+    # Issue comments can only trigger a re-evaluation. Only the allowlisted identity
+    # can supply the semantic verdict. A contributor's own workflow never runs here.
+    if "comment" in event and event["comment"]["user"]["login"].casefold() != reviewer.casefold():
+        return
+    api.status(head, "pending", "Vérification de la mission et de la décision de revue.")
+    try:
+        state, message = evaluate(api, Path.cwd(), pr, reviewer)
+        latest = api.request(f"pulls/{number}")
+        require((latest["head"]["sha"], latest["base"]["sha"], latest.get("body"), latest["state"]) ==
+                (head, pr["base"]["sha"], pr.get("body"), "open"),
+                "La PR a changé pendant la revue. Relancer le contrôle.")
+    except Invalid as exc:
+        state, message = "failure", " ".join(str(exc).split())
+    except (HTTPError, OSError, ValueError, KeyError, TypeError) as exc:
+        state, message = "error", f"Contrôle indisponible ({type(exc).__name__}). Relancer après vérification."
+        print(f"Échec de lecture : {type(exc).__name__} ({getattr(exc, 'code', '')}).")
+    print(f"Contrôle {state} : {message}")
+    api.status(head, state, message)
+    if state in ("failure", "error"):
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
