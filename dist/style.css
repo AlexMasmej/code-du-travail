@@ -297,3 +297,70 @@ dialog p{color:#51534b}
   .hero-actions .primary, .modal-actions .primary { width: 100%; }
   .bookplate.binding { width: min(100%, 15rem); }
 }
+
+.examples-section {
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+  align-items: start;
+  gap: clamp(2rem, 6vw, 6rem);
+}
+.examples-intro h2 { max-width: 10em; }
+.examples-intro p { max-width: 32rem; margin: 1rem 0; color: var(--muted); }
+.examples-list { border-top: 1px solid var(--line); }
+.examples-list details { border-bottom: 1px solid var(--line); }
+.examples-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.6rem;
+  padding: .9rem 0;
+  list-style: none;
+  cursor: pointer;
+  font: 400 clamp(1.4rem, 2.3vw, 1.9rem)/1.2 var(--serif);
+  letter-spacing: -.025em;
+}
+.examples-list summary::-webkit-details-marker { display: none; }
+.examples-list summary::after {
+  content: "";
+  flex: none;
+  width: .55rem;
+  height: .55rem;
+  margin: 0 .3rem .2rem 0;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.examples-list details[open] summary { color: var(--red); }
+.examples-list details[open] summary::after { transform: rotate(225deg); margin-bottom: -.2rem; }
+.example-body { padding: 0 0 1.5rem; }
+.example-body > * + * { margin-top: 1rem; }
+.example-body p { max-width: 64ch; }
+.wording {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  padding: 1.15rem 1.25rem;
+  background: #f0efe8;
+  border-radius: .3rem;
+}
+.wording dt { font: 600 .875rem/1.4 var(--sans); color: var(--muted); }
+.wording dd { margin-top: .45rem; font: 400 1.25rem/1.35 var(--serif); letter-spacing: -.02em; }
+.wording > div:last-child dd { color: var(--red); }
+.example-links { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; }
+.example-links a { font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; }
+.example-links a:hover { color: var(--red); }
+.activity-section .join-strip { padding: 0 0 1.1rem; }
+.activity-section .strip-inner { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.5rem; }
+.activity-section .join-pill { margin: 0; }
+.activity-section .join-strip::before { content: none; }
+@media (max-width: 52rem) {
+  .examples-section { grid-template-columns: 1fr; gap: 1.5rem; }
+  .examples-intro h2 { max-width: none; }
+}
+@media (max-width: 45rem) {
+  .hero { gap: 1rem; padding-block: 2rem 1rem; }
+}
+@media (max-width: 32rem) {
+  .wording { grid-template-columns: 1fr; gap: 1rem; }
+}
