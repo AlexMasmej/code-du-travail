@@ -161,13 +161,13 @@ def admin_runs(api, workflow_id, base, title):
         if expected is None:
             expected = result["total_count"]
         if expected != result["total_count"] or expected > 1000:
-            return []
+            return None
         rows = result["workflow_runs"]
         seen.update(row["id"] for row in rows)
         runs.extend(row for row in rows if row.get("display_title") == title)
         if len(rows) < 100 or page * 100 >= expected:
             break
-    return runs if len(seen) == expected else []
+    return runs if len(seen) == expected else None
 
 
 def admin_tests(api, repository, branch, number, head, base):
@@ -182,7 +182,10 @@ def admin_tests(api, repository, branch, number, head, base):
     workflow_id = pr_number(workflow["id"])
     title = f"maintenance #{pr_number(number)} {head} {base}"
     trusted = []
-    for run in admin_runs(api, workflow_id, base, title):
+    runs = admin_runs(api, workflow_id, base, title)
+    if runs is None:
+        return "pending", None
+    for run in runs:
         if (run.get("workflow_id") == workflow_id and run.get("path") == ADMIN_WORKFLOW
                 and run.get("head_sha") == base
                 and (run.get("repository") or {}).get("full_name", "").casefold() == repository.casefold()

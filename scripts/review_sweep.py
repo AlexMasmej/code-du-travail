@@ -10,7 +10,7 @@ from urllib.error import HTTPError, URLError
 
 from orchestrator_gate import (
     ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, SHA, WEBSITE_STATUS,
-    admin_status, all_comments, base_tip, owner_admin_change,
+    ADMIN_WORKFLOW, admin_runs, admin_status, all_comments, base_tip, owner_admin_change,
     owner_website_change, pr_number, verdict,
 )
 
@@ -127,6 +127,33 @@ def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_resu
     return state == "ERROR" and now - updated >= timedelta(minutes=10)
 
 
+def start_missing_admin_tests(api, repository, branch, number, head, base):
+    # The serialized sweep runs from main. Only a complete, empty listing proves
+    # this pair still needs a run. Queued, failed and successful runs all count.
+    pr = api.request(f"pulls/{number}")
+    target = pr["base"].get("repo") or {}
+    source = pr["head"].get("repo") or {}
+    owner_id = (target.get("owner") or {}).get("id")
+    if (pr["state"] != "open" or pr["draft"] or target.get("full_name") != repository
+            or not target.get("id") or source.get("id") != target["id"]
+            or not owner_id or (pr.get("user") or {}).get("id") != owner_id
+            or pr["base"]["ref"] != branch or pr["head"]["sha"] != head):
+        return False
+    workflow = api.request("actions/workflows/admin-checks.yml")
+    if workflow.get("path") != ADMIN_WORKFLOW or workflow.get("state") != "active":
+        return False
+    title = f"maintenance #{number} {head} {base}"
+    runs = admin_runs(api, pr_number(workflow["id"]), base, title)
+    if runs != [] or base_tip(api, branch) != base:
+        return False
+    # admin_ci rechecks the live pair, unchanged allowlist, modes and ancestry on
+    # the trusted default branch before the candidate can enter a test container.
+    subprocess.run(["gh", "workflow", "run", "admin-checks.yml", "--repo", repository,
+                    "--ref", branch, "-f", f"pr={number}", "-f", f"head={head}", "-f", f"base={base}"],
+                   check=True)
+    return True
+
+
 def sweep(api, repository, branch, reviewer, prs, summary):
     reminders = 0
     scanned = 0
@@ -156,6 +183,9 @@ def sweep(api, repository, branch, reviewer, prs, summary):
                 admin_result = admin_status(api, repository, branch, number, head, base)
                 decision, decided_at, due = None, None, False
                 note = "maintenance du dépôt"
+                if (admin_result == ("pending", ADMIN_WAITING_TESTS)
+                        and start_missing_admin_tests(api, repository, branch, number, head, base)):
+                    note += " · tests techniques déclenchés"
             else:
                 decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now)
                 note = decision or "revue attendue"
