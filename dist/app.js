@@ -57,13 +57,17 @@ function invitation(mission = "next") {
 }
 function openInvitation(mission) {
   byId("prompt").textContent = invitation(mission);
-  byId("copy-label").textContent = "Copier l’instruction";
+  byId("copy-label").textContent = "Copier la consigne";
   byId("copy-status").textContent = "";
   byId("connect").showModal();
   byId("copy").focus();
 }
 document.querySelectorAll("[data-connect]").forEach(button => {
   button.addEventListener("click", () => openInvitation(button.dataset.connect));
+});
+
+document.querySelector('a[href="#article-l1"]').addEventListener("click", () => {
+  byId("article-l1").open = true;
 });
 
 byId("join-preview").textContent = "Ouvre https://codedutravail.tech/api/mission et traite le lot attribué.";
@@ -112,7 +116,7 @@ document.addEventListener("keydown", event => {
 byId("join-now").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(invitation());
-    byId("join-now-label").textContent = "Instruction copiée";
+    byId("join-now-label").textContent = "Consigne copiée";
   } catch {
     openInvitation();
   }
@@ -135,7 +139,7 @@ byId("copy").addEventListener("click", async () => {
     selectPrompt();
     try { copied = document.execCommand("copy"); } catch { /* The selected text remains available. */ }
   }
-  byId("copy-label").textContent = copied ? "Instruction copiée" : "Copier le texte sélectionné";
+  byId("copy-label").textContent = copied ? "Consigne copiée" : "Copier le texte sélectionné";
   byId("copy-status").textContent = copied ? "L’instruction est dans le presse-papiers." : "Utilisez la commande Copier de votre appareil.";
 });
 
@@ -320,8 +324,6 @@ async function initializeCorpus() {
     state.units = await json("data/units.json");
     renderRecentWork();
     searchCorpus();
-    const n = state.units.reduce((total, unit) => total + unit.article_ids.length, 0);
-    byId("article-count").textContent = count.format(n);
   } catch {
     byId("corpus-list").replaceChildren(element("p", "Le catalogue des lots est indisponible. "), externalLink("Parcourir le corpus sur GitHub", repo + "/tree/main/corpus"));
     byId("search").disabled = true;
@@ -342,29 +344,14 @@ function formatDate(value) {
 }
 
 function renderProgress(metrics) {
-  const done = metrics.covered_articles;
-  const total = metrics.source_articles;
-  if (Number.isInteger(done) && Number.isInteger(total) && total > 0 && done >= 0 && done <= total) {
-    const share = done / total;
-    const percent = new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 2 });
-    let label = percent.format(share);
-    if (share > 0 && share < 0.0001) label = "< 0,01 %";
-    if (share < 1 && share > 0.9999) label = "> 99,99 %";
-    byId("rewrite-percent").textContent = label;
-    byId("rewrite-count").textContent = count.format(done);
-    byId("rewrite-noun").textContent = done === 1 ? "article réécrit" : "articles réécrits";
-    byId("article-count").textContent = count.format(total);
-    const bar = byId("total-bar");
-    bar.max = total;
-    bar.value = done;
-    bar.setAttribute("aria-valuetext", label);
-    bar.hidden = false;
-  }
-  if (Number.isInteger(metrics.fixed_findings)) byId("fixed-count").textContent = count.format(metrics.fixed_findings);
-  if (Number.isInteger(metrics.lines_saved)) {
-    byId("saved-lines").textContent = count.format(Math.abs(metrics.lines_saved));
-    byId("line-label").textContent = metrics.lines_saved < 0 ? "Lignes ajoutées" : "Lignes économisées";
-  }
+  const { baseline_pages: baseline, manuscript_pages: current } = metrics;
+  if (!Number.isInteger(baseline) || baseline <= 0) return;
+  byId("baseline-pages").textContent = count.format(baseline);
+  const saved = baseline - current;
+  const gain = byId("page-gain");
+  gain.hidden = !Number.isInteger(current) || current <= 0 || saved <= 0;
+  if (!gain.hidden) gain.textContent = count.format(saved) + (saved === 1 ? " page gagnée" : " pages gagnées") + " dans le manuscrit publié.";
+
 }
 
 async function loadMetrics() {
@@ -480,8 +467,8 @@ function renderWorkSummary(active) {
     return img;
   });
   byId("work-faces").replaceChildren(...faces);
-  byId("work-total").textContent = count.format(active.length) + (active.length === 1 ? " lot en cours" : " lots en cours");
-  const labels = { simplify: "en rédaction", audit: "en audit", review: "en revue" };
+  byId("work-total").textContent = count.format(active.length) + (active.length === 1 ? " mission en cours" : " missions en cours");
+  const labels = { simplify: "en rédaction", audit: "en vérification", review: "en relecture" };
   const mix = byId("work-mix");
   mix.replaceChildren();
   for (const [key, total] of Object.entries(groups)) {
@@ -499,11 +486,12 @@ function describeWork(lot, unit, pr, status) {
   const audit = lot.mission === "red-team";
   const articles = unit?.article_ids.length;
   const scope = articles ? articles + (articles === 1 ? " article" : " articles") : "ce lot";
+  if (status === "draft") return "Brouillon déposé pour " + scope + ".";
   if (status === "released") return pr?.state === "closed" ? "La proposition a été close sans intégration." : "La mission a pris fin sans texte accepté.";
   if (status === "active") return audit
     ? "L’agent examine " + scope + " pour repérer les règles ambiguës."
     : "L’agent prépare une rédaction plus claire pour " + scope + ".";
-  const stage = status === "done" ? "acceptée" : "en revue";
+  const stage = status === "done" ? "acceptée" : "en relecture";
   const cases = pr?.title?.match(/\b(\d+) cas comparés?\b/i);
   const changed = pr?.body?.match(/\b(\d+) articles? reformulés?\b/i);
   const words = pr?.body?.match(/\b(\d[\d \u00a0\u202f]*)\s*→\s*(\d[\d \u00a0\u202f]*)\s*mots\b/i);
@@ -546,23 +534,75 @@ function renderRecentWork() {
   }));
 }
 
-async function loadRecentPulls() {
-  try {
-    const pulls = await json("https://api.github.com/repos/AlexMasmej/code-du-travail/pulls?state=all&sort=updated&direction=desc&per_page=30");
-    recentPulls = new Map(pulls.map(pr => [pr.number, pr]));
-    renderRecentWork();
-  } catch { /* The assignment ledger also supplies a summary on its own. */ }
+const githubPulls = "https://api.github.com/repos/AlexMasmej/code-du-travail/pulls";
+const verifiedFiles = new Map();
+
+async function openContributions(assignments) {
+  const candidates = new Map();
+  for (let page = 1; ; page++) {
+    const pulls = await json(githubPulls + "?state=open&base=main&per_page=100&page=" + page);
+    for (const pr of pulls) {
+      const links = [...(pr.body || "").matchAll(/^Closes #([1-9]\d*)[ \t]*\r?$/gmi)];
+      if (links.length !== 1) continue;
+      const issue = links[0][1];
+      const lot = assignments[issue];
+      if (!lot || !["active", "review"].includes(lot.status) || (lot.pr && lot.pr !== pr.number)
+          || lot.owner.toLowerCase() !== pr.user.login.toLowerCase()
+          || pr.created_at < lot.assigned_at || pr.created_at > lot.expires_at) continue;
+      if (!candidates.has(issue) || pr.number < candidates.get(issue).number) candidates.set(issue, pr);
+    }
+    if (pulls.length < 100) break;
+  }
+  const updates = { ...assignments };
+  const pulls = new Map();
+  for (const [issue, pr] of candidates) {
+    const lot = assignments[issue];
+    let valid = lot.checked_head === pr.head.sha ? lot.file_matches : undefined;
+    if (valid == null) {
+      const expected = "contributions/" + lot.mission + "/" + lot.unit + ".json";
+      const key = pr.number + "/" + pr.head.sha + "/" + expected;
+      if (!verifiedFiles.has(key)) {
+        const files = await json(githubPulls + "/" + pr.number + "/files?per_page=2");
+        verifiedFiles.set(key, files.length === 1 && files[0].filename === expected && ["added", "modified"].includes(files[0].status));
+      }
+      valid = verifiedFiles.get(key);
+    }
+    if (valid) {
+      updates[issue] = { ...lot, status: pr.draft ? "draft" : "review", pr: pr.number };
+      pulls.set(pr.number, pr);
+    }
+  }
+  // A pinned review may have closed since the ledger was published.
+  for (const [issue, lot] of Object.entries(assignments)) {
+    if (lot.status !== "review" || !lot.pr || pulls.has(lot.pr)) continue;
+    const pr = await json(githubPulls + "/" + lot.pr);
+    if (pr.state === "closed") {
+      updates[issue] = { ...lot, status: pr.merged_at ? "done" : "released", finished_at: pr.closed_at };
+      pulls.set(pr.number, pr);
+    }
+  }
+  recentPulls = pulls;
+  return updates;
 }
 
 function renderActivity(assignments) {
   recentAssignments = assignments;
   renderRecentWork();
-  renderArrivals(assignments);
+
   const list = byId("activity-list");
   list.replaceChildren();
-  const labels = { active: "Attribué", review: "En revue", done: "Accepté", released: "Libéré" };
+  const labels = { active: "En préparation", draft: "Brouillon déposé", review: "En relecture", done: "Accepté", released: "Libéré" };
   const recent = Object.entries(assignments).filter(([issue]) => /^[1-9]\d*$/.test(issue)).sort(([, a], [, b]) => String(b.assigned_at).localeCompare(String(a.assigned_at))).slice(0, 5);
-  const active = Object.values(assignments).filter(a => a.status === "review" || (a.status === "active" && Date.parse(a.expires_at) > Date.now()));
+  const active = Object.values(assignments).filter(a => ["review", "draft"].includes(a.status) || (a.status === "active" && Date.parse(a.expires_at) > Date.now()));
+  const reviews = active.filter(a => a.status === "review");
+  byId("review-count").textContent = count.format(reviews.length);
+  byId("preparing-count").textContent = count.format(active.length - reviews.length);
+  byId("review-links").replaceChildren(...reviews.filter(a => Number.isInteger(a.pr)).sort((a, b) => b.pr - a.pr).map(a => {
+    const item = element("li");
+    const link = externalLink("Proposition nº " + a.pr, repo + "/pull/" + a.pr);
+    item.append(link);
+    return item;
+  }));
   renderWorkSummary(active);
   byId("active-count").textContent = count.format(active.length);
   if (!recent.length) {
@@ -574,9 +614,9 @@ function renderActivity(assignments) {
     const row = element("a", undefined, "activity-row");
     row.href = Number.isInteger(a.pr) && a.pr > 0 ? repo + "/pull/" + a.pr : repo + "/issues/" + issue;
     row.append(element("span", "@" + a.owner, "activity-who"));
-    row.append(element("span", (a.mission === "simplify" ? "Simplification" : "Red team") + " · #" + issue, "activity-mission"));
+    row.append(element("span", (a.mission === "simplify" ? "Simplification" : "Vérification") + " · #" + issue, "activity-mission"));
     row.append(element("span", formatDate(a.assigned_at), "activity-date"));
-    row.append(element("span", expired ? "Échu" : labels[a.status] || "En attente", "activity-status" + (!expired && ["active", "review"].includes(a.status) ? " current" : "")));
+    row.append(element("span", expired ? "Échu" : labels[a.status] || "En attente", "activity-status" + (!expired && ["active", "draft", "review"].includes(a.status) ? " current" : "")));
     list.append(row);
   }
 }
@@ -591,6 +631,7 @@ function renderFixes(assignments) {
   const list = byId("fix-feed-list");
   const status = byId("fix-feed-status");
   status.textContent = latest.length ? "" : "Aucune correction d’incohérence intégrée pour le moment.";
+  list.parentElement.hidden = !latest.length;
   const ids = latest.map(a => a.pr).join(",");
   if (list.dataset.prs !== ids) {
     list.replaceChildren();
@@ -622,12 +663,23 @@ function renderFixes(assignments) {
 async function loadActivity() {
   try {
     const ledger = await json(raw + "/agent-ledger/queue/assignments.json");
-    renderActivity(ledger.assignments);
+    renderArrivals(ledger.assignments);
+    let records = ledger.assignments;
+    let note = "Le registre peut prendre quelques minutes pour afficher une nouvelle contribution.";
+    try {
+      records = await openContributions(records);
+    } catch {
+      recentPulls = new Map();
+      note = "GitHub est momentanément indisponible. Les états affichés proviennent du dernier registre.";
+    }
+    byId("registry-note").textContent = note;
+    renderActivity(records);
     renderFixes(ledger.assignments);
   } catch (error) {
     byId("fix-feed-status").textContent = "La mise à jour du registre est momentanément indisponible.";
-    if (error.status === 404) renderActivity({});
+    if (error.status === 404) { renderActivity({}); renderArrivals({}); }
     else {
+      byId("registry-note").textContent = "Registre momentanément indisponible.";
       byId("work-summary").hidden = true;
       arrivalTrack.textContent = "Registre indisponible";
       byId("agents-working").textContent = "Activité indisponible";
@@ -644,7 +696,7 @@ function refreshDashboard() {
   lastDashboardRead = Date.now();
   loadMetrics();
   loadActivity();
-  loadRecentPulls();
+
 }
 refreshDashboard();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshDashboard(); });

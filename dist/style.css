@@ -447,3 +447,24 @@ dialog p{color:#51534b}
 .work-updates strong { font-weight: 630; }
 .work-updates small { display: block; color: var(--muted); font-size: .76rem; margin-top: .12rem; }
 .work-updates a:hover strong { color: var(--red); text-decoration: underline; }
+
+.hero-actions {gap:.4rem 1.2rem;margin-top:.6rem}
+.hero-actions .primary {background:var(--red);min-height:44px}
+.hero-actions .primary:hover {background:#79303a}
+.hero-content .project-credit {max-width:none;margin-top:.65rem;font-size:.84rem;line-height:1.55;color:var(--muted)}
+.project-credit a {text-decoration:underline;text-underline-offset:.18em}
+@media (max-width:52rem) {
+  .masthead-inner .brand {white-space:nowrap;font-size:clamp(1rem,4.65vw,1.4rem);min-height:44px}
+}
+@media (max-width:45rem) {
+  .hero-actions {display:flex;justify-content:flex-start;gap:.15rem 1rem}
+  .hero-actions .primary {width:auto}
+  .hero .project-credit a,.examples-intro .text-link,.example-links a,.resource-links a,.foot .brand,.small-link,.source-link,.work-updates a {display:inline-flex;align-items:center;min-height:44px}
+  .work-updates a {display:block}
+  .activity-row,.unit-row,.arrival-chip {min-height:44px}
+}
+@media (max-width:23rem) {
+  .masthead-inner {column-gap:.35rem}
+  .masthead-inner .brand {gap:.3rem}
+  .menu-toggle {padding-inline:.45rem}
+}
