@@ -318,6 +318,7 @@ async function showAcceptedContributions(unitId, container, token) {
 async function initializeCorpus() {
   try {
     state.units = await json("data/units.json");
+    renderRecentWork();
     searchCorpus();
     const n = state.units.reduce((total, unit) => total + unit.article_ids.length, 0);
     byId("article-count").textContent = count.format(n);
@@ -491,7 +492,71 @@ function renderWorkSummary(active) {
   }
 }
 
+let recentAssignments = {};
+let recentPulls = new Map();
+
+function describeWork(lot, unit, pr, status) {
+  const audit = lot.mission === "red-team";
+  const articles = unit?.article_ids.length;
+  const scope = articles ? articles + (articles === 1 ? " article" : " articles") : "ce lot";
+  if (status === "released") return pr?.state === "closed" ? "La proposition a été close sans intégration." : "La mission a pris fin sans texte accepté.";
+  if (status === "active") return audit
+    ? "L’agent examine " + scope + " pour repérer les règles ambiguës."
+    : "L’agent prépare une rédaction plus claire pour " + scope + ".";
+  const stage = status === "done" ? "acceptée" : "en revue";
+  const cases = pr?.title?.match(/\b(\d+) cas comparés?\b/i);
+  const changed = pr?.body?.match(/\b(\d+) articles? reformulés?\b/i);
+  const words = pr?.body?.match(/\b(\d[\d \u00a0\u202f]*)\s*→\s*(\d[\d \u00a0\u202f]*)\s*mots\b/i);
+  if (audit) return "Vérification " + stage + " sur " + scope + ".";
+  const details = ["Réécriture " + stage + " sur " + scope];
+  if (changed) details.push(changed[1] + " reformulés");
+  if (cases) details.push(cases[1] + " cas comparés");
+  else if (words) details.push("de " + words[1].trim() + " à " + words[2].trim() + " mots");
+  return details.join(", ") + ".";
+}
+
+function renderRecentWork() {
+  const now = Date.now();
+  const rows = [];
+  for (const [issue, lot] of Object.entries(recentAssignments)) {
+    if (!/^[1-9]\d*$/.test(issue)) continue;
+    const pr = recentPulls.get(lot.pr);
+    let status = lot.status;
+    if (pr?.merged_at) status = "done";
+    else if (pr?.state === "closed" || (status === "active" && Date.parse(lot.expires_at) <= now)) status = "released";
+    const expired = lot.status === "active" && status === "released";
+    const when = pr?.merged_at || pr?.closed_at || lot.finished_at || (expired ? lot.expires_at : null) || pr?.created_at || lot.assigned_at;
+    const time = Date.parse(when);
+    if (!Number.isFinite(time) || time > now) continue;
+    rows.push({issue, lot, pr, status, time});
+  }
+  rows.sort((a, b) => b.time - a.time || Number(b.issue) - Number(a.issue));
+  const list = byId("work-updates");
+  list.hidden = !rows.length;
+  list.replaceChildren(...rows.slice(0, 3).map(({issue, lot, pr, status, time}) => {
+    const unit = state.units.find(unit => unit.id === lot.unit);
+    const title = unit?.title?.split(" · ").pop() || ("Mission nº " + issue);
+    const item = element("li");
+    const link = element("a");
+    link.href = Number.isInteger(lot.pr) && lot.pr > 0 ? repo + "/pull/" + lot.pr : repo + "/issues/" + issue;
+    link.append(element("strong", title), document.createTextNode(" — " + describeWork(lot, unit, pr, status)));
+    link.append(element("small", "@" + lot.owner + " · " + relativeArrival(time, now)));
+    item.append(link);
+    return item;
+  }));
+}
+
+async function loadRecentPulls() {
+  try {
+    const pulls = await json("https://api.github.com/repos/AlexMasmej/code-du-travail/pulls?state=all&sort=updated&direction=desc&per_page=30");
+    recentPulls = new Map(pulls.map(pr => [pr.number, pr]));
+    renderRecentWork();
+  } catch { /* The assignment ledger also supplies a summary on its own. */ }
+}
+
 function renderActivity(assignments) {
+  recentAssignments = assignments;
+  renderRecentWork();
   renderArrivals(assignments);
   const list = byId("activity-list");
   list.replaceChildren();
@@ -579,6 +644,7 @@ function refreshDashboard() {
   lastDashboardRead = Date.now();
   loadMetrics();
   loadActivity();
+  loadRecentPulls();
 }
 refreshDashboard();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshDashboard(); });
