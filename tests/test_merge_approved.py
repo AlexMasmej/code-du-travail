@@ -53,14 +53,17 @@ class API:
 
 
 class MergeTests(unittest.TestCase):
-    def candidate(self, api):
+    def candidate(self, api, **kwargs):
         with patch("merge_approved.review_pages", return_value=[api.ready]), \
              patch("merge_approved.evaluate", return_value=("success", "ok")):
-            return merge_candidate(api, REPO, "main", "Owner", Path.cwd(), 8)
+            return merge_candidate(api, REPO, "main", "Owner", Path.cwd(), 8, **kwargs)
 
     def test_normal_merge_binds_head_and_verifies_parentage(self):
         api = API()
-        self.assertEqual(self.candidate(api), MERGED)
+        with TemporaryDirectory() as temp:
+            output = Path(temp) / "outputs"
+            self.assertEqual(self.candidate(api, publication_output=output), MERGED)
+            self.assertEqual(output.read_text(), "pr=8\n")
         self.assertEqual(api.writes, [("pulls/8/merge", {"sha": HEAD, "merge_method": "merge"}, "PUT")])
         api.parents = ["4" * 40, HEAD]
         with self.assertRaisesRegex(RuntimeError, "parents"):
@@ -190,6 +193,142 @@ class MergeTests(unittest.TestCase):
             self.assertIsNone(run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE))
         self.assertEqual(refs, 3)
         self.assertEqual(api.writes, [])
+
+
+class OwnerMergeTests(unittest.TestCase):
+    def setUp(self):
+        self.repo = "AlexMasmej/code-du-travail"
+        self.api = ProtectedMergeAPI(self.repo, "unused", "main")
+        self.number = 253
+        description = merge_approved.OWNER_APPROVED
+        self.metadata = {"id": 123, "full_name": self.repo, "owner": {"id": 26338480}}
+        self.pr = {
+            "number": self.number, "state": "open", "draft": False, "changed_files": 1,
+            "title": "[ADMIN] Mise à jour de la fusion", "body": "",
+            "user": {"id": 26338480, "login": "AlexMasmej", "type": "User"},
+            "base": {"repo": dict(self.metadata), "ref": "main", "sha": BASE},
+            "head": {"repo": dict(self.metadata), "ref": "maintenance/merge", "sha": HEAD},
+            "mergeable": True, "mergeable_state": "clean",
+        }
+        self.ready = dict(API().ready, isCrossRepository=False)
+        commit = self.ready["commits"]["nodes"][0]["commit"]
+        self.gate = commit["status"]["context"]
+        self.required_check = {"__typename": "CheckRun", "status": "COMPLETED", "conclusion": "SUCCESS",
+                               "isRequired": True}
+        self.rollup = commit["statusCheckRollup"]
+        self.rollup.update(contexts={"pageInfo": {"hasNextPage": False}, "nodes": [
+            {"__typename": "StatusContext", "context": "orchestrateur/revue", "state": "SUCCESS", "isRequired": True},
+            self.required_check,
+        ]})
+        self.gate.update(description=description, targetUrl=f"https://github.com/{self.repo}/actions/runs/99#base-{BASE}")
+        self.run = dict(API().run, repository={"full_name": self.repo}, display_title=f"revue #253 {HEAD} {BASE}")
+        path = ".github/workflows/merge-approved.yml"
+        def tree(sha):
+            return {"truncated": False, "tree": [{"path": path, "type": "blob", "mode": "100644", "sha": sha}]}
+        self.events = []
+        self.routes = {
+            "pulls/253": self.pr, "git/ref/heads/main": {"object": {"type": "commit", "sha": BASE}},
+            f"compare/{BASE}...{HEAD}?per_page=1": {"merge_base_commit": {"sha": BASE}, "files": [
+                {"status": "modified", "filename": path, "sha": "b"*40}]},
+            f"git/trees/{BASE}?recursive=1": tree("a"*40), f"git/trees/{HEAD}?recursive=1": tree("b"*40),
+            "issues/253/events?per_page=100&page=1": self.events, "actions/runs/99": self.run,
+            "rules/branches/main?per_page=100&page=1": [],
+            "branches/main/protection": {"enforce_admins": {"enabled": True}, "required_status_checks": {
+                "strict": True, "checks": [{"context": "orchestrateur/revue", "app_id": 15368}]}},
+            f"git/commits/{MERGED}": {"parents": [{"sha": BASE}, {"sha": HEAD}]},
+        }
+        self.writes = []
+        self.during_protection = None
+        self.checkout = BASE
+
+    def transport(self, client, path, payload=None, *, method=None):
+        if method == "PUT":
+            self.writes.append((path, payload))
+            return {"merged": True, "sha": MERGED}
+        if path == "branches/main/protection" and self.during_protection:
+            self.during_protection()
+        return deepcopy(self.routes[path])
+
+    def merge(self, publication_output=None):
+        with patch("merge_approved.GitHub.request", autospec=True, side_effect=self.transport), \
+             patch("merge_approved.subprocess.check_output", return_value=self.checkout), \
+             patch("merge_approved.review_pages", side_effect=lambda *args: [deepcopy(self.ready)]):
+            return run_target(self.api, self.repo, "main", "AlexMasmej", Path.cwd(), 253, HEAD, BASE,
+                              publication_output=publication_output)
+
+    def test_owner_uses_protected_merge_without_legal_data_ci_or_publication(self):
+        with TemporaryDirectory() as temp, patch("merge_approved.evaluate") as legal:
+            output = Path(temp) / "outputs"
+            self.assertEqual(self.merge(output), 253)
+            self.pr["state"] = "closed"
+            self.assertIsNone(self.merge(output))
+            self.assertFalse(output.exists())
+            legal.assert_not_called()
+        self.assertEqual(self.writes, [("pulls/253/merge", {"sha": HEAD, "merge_method": "merge"})])
+
+    def test_another_prs_status_legacy_approval_or_unfinished_check_cannot_merge(self):
+        for desc, title, state in [
+            (merge_approved.OWNER_APPROVED, f"revue #252 {HEAD} {BASE}", "SUCCESS"),
+            (merge_approved.OWNER_APPROVED, f"revue #253 {'4'*40} {BASE}", "SUCCESS"),
+            ("Dossier conforme.", f"revue #253 {HEAD} {BASE}", "SUCCESS"),
+            (merge_approved.OWNER_APPROVED, f"revue #253 {HEAD} {BASE}", "PENDING"),
+        ]:
+            with self.subTest(title=title, state=state):
+                self.gate["description"], self.run["display_title"] = desc, title
+                self.rollup["state"] = state
+                self.required_check["status"] = "IN_PROGRESS" if state == "PENDING" else "COMPLETED"
+                self.assertIsNone(self.merge())
+                self.assertFalse(self.writes)
+
+    def test_owner_ignores_only_explicitly_optional_checks_and_never_a_blocked_merge(self):
+        self.pr["mergeable_state"] = "unstable"
+        self.ready["mergeStateStatus"] = "UNSTABLE"
+        self.rollup["state"] = "FAILURE"
+        self.required_check["conclusion"] = "FAILURE"
+        self.assertIsNone(self.merge())
+        del self.required_check["isRequired"]
+        self.assertIsNone(self.merge())
+        self.required_check["isRequired"] = False
+        self.ready["mergeStateStatus"] = "BLOCKED"
+        self.assertIsNone(self.merge())
+        self.assertFalse(self.writes)
+        self.ready["mergeStateStatus"] = "UNSTABLE"
+        self.assertEqual(self.merge(), 253)
+        self.assertEqual(len(self.writes), 1)
+
+    def test_prior_or_reverted_title_edit_at_write_boundary_blocks_owner_merge(self):
+        for mutation in [
+            lambda: self.events.append({"event": "renamed"}),
+            lambda: self.pr.update(title="[ADMIN] Changement récent"),
+            lambda: self.pr["user"].update(id=1),
+            lambda: self.pr["head"]["repo"].update(id=999),
+            lambda: self.routes["git/ref/heads/main"]["object"].update(sha="4"*40),
+        ]:
+            with self.subTest(mutation=mutation):
+                self.during_protection = mutation
+                self.assertIsNone(self.merge())
+                self.assertFalse(self.writes)
+                self.events.clear()
+                self.pr["title"] = "[ADMIN] Mise à jour de la fusion"
+                self.pr["user"]["id"] = 26338480
+                self.pr["head"]["repo"]["id"] = self.metadata["id"]
+                self.routes["git/ref/heads/main"]["object"]["sha"] = BASE
+
+    def test_edited_title_cannot_fall_into_a_legal_evaluation(self):
+        self.events.append({"event": "renamed"})
+        with patch("merge_approved.evaluate") as legal:
+            self.assertIsNone(self.merge())
+            legal.assert_not_called()
+        self.assertFalse(self.writes)
+
+    def test_stale_worker_checkout_or_missing_strict_protection_blocks(self):
+        self.checkout = "4" * 40
+        self.assertIsNone(self.merge())
+        self.checkout = BASE
+        self.routes["branches/main/protection"] = {}
+        with self.assertRaisesRegex(RuntimeError, "strict"):
+            self.merge()
+        self.assertFalse(self.writes)
 
 
 class SyncedContributionTests(unittest.TestCase):
