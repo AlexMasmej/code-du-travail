@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from scripts import dispatch
 
 START = datetime(2026, 9, 1, 10, tzinfo=timezone.utc)
@@ -88,19 +88,105 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual(rows["1"]["status"], "released")
         self.assertEqual(rows["2"]["status"], "active")
 
-    def test_reclaim_requires_old_failed_verdict_and_an_inactive_pr(self):
-        api = dispatch.GitHub("test/test", "unused")
-        pr = pull(7, updated_at=dispatch.utc_string(START))
-        t = START + timedelta(days=4)
-        entry = {"context": "orchestrateur/revue", "state": "failure", "updated_at": dispatch.utc_string(START),
-                 "creator": {"login": "github-actions[bot]"}}
-        with patch.object(api, "call", return_value={"statuses": [entry]}):
-            self.assertTrue(api.failed_review_expired(pr, t))
-            entry["state"] = "pending"
-            self.assertFalse(api.failed_review_expired(pr, t))
-            entry["state"] = "failure"
-            pr["updated_at"] = dispatch.utc_string(t)
-            self.assertFalse(api.failed_review_expired(pr, t))
+    def test_corrected_and_temporarily_incomplete_heads_keep_the_submitted_assignment(self):
+        apply(self.ledger, [issue(1)])
+        pr = pull(7)
+        rows = apply(self.ledger, [issue(1), issue(2)], [pr])
+        rows["1"]["next_status_check"] = "2099-01-01T00:00:00Z"
+        pr["head"]["sha"] = "c" * 40
+        apply(self.ledger, [issue(1), issue(2)], [pr], now=START + timedelta(days=3), files_ok=False)
+        self.assertEqual((rows["1"]["status"], rows["1"]["pr"], rows["1"]["file_matches"]),
+                         ("review", 7, False))
+        self.assertNotIn("2", rows)
+        self.assertNotEqual(rows["1"].get("next_status_check"), "2099-01-01T00:00:00Z")
+        pr["head"]["sha"] = "d" * 40
+        apply(self.ledger, [issue(1), issue(2)], [pr], now=START + timedelta(days=4))
+        self.assertTrue(rows["1"]["file_matches"])
+        self.assertEqual(rows["1"]["checked_head"], pr["head"]["sha"])
+        self.assertNotIn("2", rows)
+
+    def test_automated_comments_do_not_postpone_checking_an_old_contribution(self):
+        apply(self.ledger, [issue(1)])
+        now = START + timedelta(days=4)
+        pr = pull(7, updated_at=dispatch.utc_string(now))
+        with patch("scripts.dispatch.GitHub.failed_review_expired", return_value=False) as check:
+            dispatch.reconcile(self.ledger, [issue(1)], [pr], [("simplify", "unit", "initial")],
+                               now, "main", lambda pr, record: True, check)
+        check.assert_called_once_with(pr, now)
+        self.assertEqual(self.ledger["assignments"]["1"]["status"], "review")
+
+    def test_inactivity_requires_current_correction_and_delivered_notice(self):
+        api = dispatch.GitHub("example/repo", "unused")
+        api.reviewer = "reviewer"
+        pr = pull(7)
+        base = "b" * 40
+        head = pr["head"]["sha"]
+        comments = []
+        now = START + timedelta(days=3)
+
+        def add(login, body, at):
+            timestamp = dispatch.utc_string(at)
+            comments.append(dict(id=len(comments) + 1, user={"login": login}, body=body,
+                                 created_at=timestamp, updated_at=timestamp))
+
+        def call(path, method="GET", data=None):
+            if path == "pulls/7":
+                return pr
+            if path == "git/ref/heads/main":
+                return {"object": {"sha": base}}
+            self.assertEqual((path, method), ("issues/7/comments", "POST"))
+            add("github-actions[bot]", data["body"], now)
+
+        command = f"/orchestrateur corriger {head} {base}\nLa condition essentielle de ce cas doit être établie."
+        with patch.object(api, "call", side_effect=call), patch.object(api, "pages", side_effect=lambda _: comments):
+            add("intrus", command, START)
+            add("reviewer", command.replace(base, "0" * 40), START)
+            self.assertFalse(api.failed_review_expired(pr, now))
+            self.assertEqual(len(comments), 2)
+            add("reviewer", command, START)
+            self.assertFalse(api.failed_review_expired(pr, now))
+            self.assertEqual(len(comments), 4)
+            self.assertIn("lot vous reste attribué", comments[-1]["body"])
+            self.assertFalse(api.failed_review_expired(pr, now))
+            self.assertEqual(len(comments), 4)
+            self.assertFalse(api.failed_review_expired(pr, now + dispatch.REMINDER_NOTICE - timedelta(seconds=1)))
+            self.assertTrue(api.failed_review_expired(pr, now + dispatch.REMINDER_NOTICE))
+            add("agent1", "Je reprends la correction.", now + dispatch.REMINDER_NOTICE)
+            self.assertFalse(api.failed_review_expired(pr, now + dispatch.REMINDER_NOTICE))
+            fresh_time = now + 2 * dispatch.LEASE
+            add("reviewer", command.replace("corriger", "accepter"), fresh_time)
+            self.assertFalse(api.failed_review_expired(pr, fresh_time + dispatch.LEASE))
+            self.assertEqual(len(comments), 6)
+
+    def test_response_during_scan_cancels_release_and_reassignment_together(self):
+        apply(self.ledger, [issue(1)])
+        apply(self.ledger, [issue(1)], [pull(7)])
+        api = Mock()
+        api.load.return_value = (self.ledger, "previous")
+        api.pages.return_value = [issue(1), issue(2)]
+        api.relevant_pulls.return_value = [pull(7)]
+        api.failed_review_expired.side_effect = [True, False]
+        with tempfile.TemporaryDirectory() as folder, patch("builtins.print"), patch.object(dispatch, "datetime") as clock:
+            clock.now.return_value = START + timedelta(days=4)
+            root = Path(folder)
+            (root / "corpus").mkdir()
+            (root / "corpus/units.json").write_text('[{"id":"unit"}]')
+            dispatch.run_once(api, "main", root)
+        self.assertEqual(api.failed_review_expired.call_count, 2)
+        api.save.assert_not_called()
+        api.notify.assert_not_called()
+
+    def test_warning_checks_head_again_before_sending(self):
+        api = dispatch.GitHub("example/repo", "unused")
+        api.reviewer = "reviewer"
+        pr = pull(8)
+        base = "b" * 40
+        command = "/orchestrateur corriger {} {}\nIl manque le fait dont dépend la conclusion dans le cas 4.".format(pr["head"]["sha"], base)
+        comment = dict(id=1, body=command, user={"login": "reviewer"}, updated_at=dispatch.utc_string(START))
+        fresh = pull(8, head={"sha": "c" * 40})
+        with patch.object(api, "call", side_effect=[pr, {"object": {"sha": base}}, fresh]) as calls, patch.object(api, "pages", return_value=[comment]):
+            self.assertFalse(api.failed_review_expired(pr, START + dispatch.LEASE))
+            self.assertEqual(calls.call_count, 3)
 
     def test_red_team_review_released_if_the_reviewed_draft_changes(self):
         initial = [("red-team", "unit", "draft-a")]
