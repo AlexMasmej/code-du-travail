@@ -8,6 +8,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode, quote
@@ -18,6 +19,7 @@ from validate_contribution import Invalid, PATH, load_json, read, require, valid
 
 
 SHA = r"[a-f0-9]{40}"
+IMMUTABLE_READ = re.compile(rf"(?:git/(?:trees|commits|blobs)/{SHA}(?:\?recursive=1)?|compare/{SHA}\.\.\.{SHA}\?per_page=1)")
 DECISION = re.compile(rf"/orchestrateur (accepter|corriger|hors-mandat) ({SHA}) ({SHA})")
 CHECK = "orchestrateur/revue"
 MAX_BYTES = 512 * 1024
@@ -43,6 +45,10 @@ WEBSITE_PATH = re.compile(
 )
 
 
+class GitHubRateLimit(RuntimeError):
+    """The installation cannot serve the remaining requests in this pass."""
+
+
 class GitHub:
     def __init__(self, repo, token):
         self.url = f"https://api.github.com/repos/{repo}/"
@@ -50,10 +56,38 @@ class GitHub:
                         "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "code-du-travail-orchestrateur"}
 
     def request(self, endpoint, payload=None, *, method=None):
+        if payload is None and method in (None, "GET") and IMMUTABLE_READ.fullmatch(endpoint):
+            return self._git_read(endpoint)
+        return self._request(endpoint, payload, method)
+
+    @lru_cache(maxsize=64)
+    def _git_read(self, endpoint):
+        # Names, refs, comments, leases, protection and check results must always be live.
+        return self._request(endpoint, None, "GET")
+
+    def _request(self, endpoint, payload, method):
         body = json.dumps(payload).encode() if payload is not None else None
         req = Request(self.url + endpoint, headers=self.headers, data=body, method=method)
-        with urlopen(req, timeout=30) as response:
-            return json.load(response)
+        try:
+            with urlopen(req, timeout=30) as response:
+                return json.load(response)
+        except HTTPError as error:
+            if error.code not in (403, 429):
+                raise
+            # An ordinary denial on a fork is local to the PR. A rate limit is shared
+            # by the installation. Stop the pass instead of querying every other PR.
+            detail = error.read(4096)
+            headers = error.headers or {}
+            retry = headers.get("Retry-After")
+            if (error.code == 429 or headers.get("X-RateLimit-Remaining") == "0"
+                    or retry or b"rate limit" in detail.lower()):
+                reset = headers.get("X-RateLimit-Reset", "")
+                when = f" Nouvelle tentative après {retry} s." if retry and retry.isdecimal() else ""
+                if reset.isdecimal() and len(reset) <= 10:
+                    stamp = datetime.fromtimestamp(int(reset), timezone.utc).isoformat()
+                    when += f" Réinitialisation annoncée à {stamp}."
+                raise GitHubRateLimit(f"Quota GitHub atteint sur {endpoint} (HTTP {error.code}).{when}") from error
+            raise HTTPError(error.url, error.code, error.reason, error.headers, BytesIO(detail)) from error
 
     def status(self, sha, base, state, message):
         run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
@@ -441,21 +475,35 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None):
     head, base = pr["head"]["sha"], pr["base"]["sha"]
     tree_base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     require(tree_base == base, "La branche de base a avancé. Relancer le contrôle.")
+    behind = False
+    if for_merge and pr.get("changed_files") == 1:
+        comparison = api.request(f"compare/{base}...{head}?per_page=1")
+        behind = comparison["merge_base_commit"]["sha"] != base
+        if behind:
+            history = list(all_comments(api, pr["number"]))
+            preliminary = verdict(history, reviewer, head, base)
+            if preliminary is None:
+                return "pending", "La fiche attend un verdict sur ces révisions."
+            if preliminary != "accepter":
+                return "failure", f"Décision de l’orchestrateur : {preliminary}. Voir sa revue sur la PR."
+            marker = f"<!-- actualisation-fork:{head} -->"
+            if any(item.get("user", {}).get("login") == "github-actions[bot]"
+                   and (item.get("body") or "").splitlines()[-1:] == [marker] for item in history):
+                return "pending", "Actualisation de la branche déjà demandée au contributeur."
     path, data = candidate_file(api, pr)
     summary = validate(root, path, data)
     ledger = get_ledger(api)
     issue_number = check_assignment(ledger, pr, data, datetime.now(timezone.utc))
     require(api.request(f"issues/{issue_number}")["state"] == "open", "L’attribution est fermée.")
     check_basis(ledger["assignments"][issue_number], data, root)
-    if for_merge:
-        compare = api.request(f"compare/{base}...{head}?per_page=1")
-        require(compare["merge_base_commit"]["sha"] == base, "Actualiser la branche de la PR depuis main.")
     print(f"Dossier conforme. {summary}")
     refs = [row["article_id"] for row in data["sources"]] if data["mission"] == "cross-check" else []
     if cross_refs is not None:
         cross_refs.extend(refs)
     decision = verdict(all_comments(api, pr["number"]), reviewer, head, base, refs)
     if decision == "accepter":
+        if for_merge:
+            require(not behind, "Actualiser la branche de la PR depuis main.")
         return "success", "Dossier conforme. Équivalence ou constat vérifié par l’orchestrateur."
     if decision in ("corriger", "hors-mandat"):
         return "failure", f"Décision de l’orchestrateur : {decision}. Voir sa revue sur la PR."

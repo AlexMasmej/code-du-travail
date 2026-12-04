@@ -3,13 +3,15 @@ import json
 import os
 import re
 import subprocess
+import time
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
 
-from orchestrator_gate import GitHub, SHA, all_comments, evaluate, lease_number, pr_number, verdict
-from review_sweep import BOT, login, pull_requests
-from validate_contribution import Invalid, require
+from orchestrator_gate import (CHECK, GitHub, SHA, all_comments, base_tip, evaluate, lease_number,
+                               live_pr, pr_number, revision, verdict)
+from review_sweep import BOT, comments, login, pull_requests
+from validate_contribution import Invalid, PATH, require
 
 
 # Re-read GitHub's merge calculation and full check rollup immediately before merging.
@@ -74,6 +76,98 @@ def trusted_run(api, repository, branch, base, url):
             and run["head_sha"] == base and run["status"] == "completed" and run["conclusion"] == "success")
 
 
+ACTIONS_APP_ID = 15368
+
+
+def has_required_gate(checks, app_field):
+    return any(check.get("context") == CHECK and check.get(app_field) == ACTIONS_APP_ID
+               for check in checks or [])
+
+
+def strict_gate_rule(rule):
+    parameters = rule.get("parameters") or {}
+    return (rule.get("type") == "required_status_checks"
+            and parameters.get("strict_required_status_checks_policy") is True
+            and has_required_gate(parameters.get("required_status_checks"), "integration_id"))
+
+
+def require_strict_gate(api, branch):
+    # Effective branch rules include rules inherited from a parent organization.
+    # The ordinary merge endpoint accepts an expected head, but no expected base.
+    name = quote(branch, safe="")
+    diagnostics = []
+
+    def read(endpoint):
+        try:
+            return api.request(endpoint)
+        except HTTPError as error:
+            if error.code not in (403, 404):
+                raise
+            diagnostics.append(f"{endpoint} : HTTP {error.code}")
+            return None
+
+    page = 1
+    while True:
+        rules = read(f"rules/branches/{name}?per_page=100&page={page}")
+        if rules is None:
+            break
+        for rule in rules:
+            if not strict_gate_rule(rule):
+                continue
+            rule_id = rule.get("ruleset_id")
+            if type(rule_id) is not int or rule_id <= 0:
+                continue
+            source = read(f"rulesets/{rule_id}")
+            if not source or source.get("id") != rule_id or source.get("enforcement") != "active":
+                continue
+            # Missing bypass_actors can mean GitHub hid them from this token.
+            bypass = source.get("current_user_can_bypass")
+            if bypass == "never" or (bypass is None and source.get("bypass_actors") == []):
+                if any(strict_gate_rule(item) for item in source.get("rules", [])):
+                    return
+        if len(rules) < 100:
+            break
+        page += 1
+
+    classic = read(f"branches/{name}/protection") or {}
+    checks = classic.get("required_status_checks") or {}
+    reviews = classic.get("required_pull_request_reviews") or {}
+    allowances = reviews.get("bypass_pull_request_allowances") or {}
+    if (checks.get("strict") is True and has_required_gate(checks.get("checks"), "app_id")
+            and (classic.get("enforce_admins") or {}).get("enabled") is True
+            and not any(app.get("id") == ACTIONS_APP_ID for app in allowances.get("apps", []))):
+        return
+    details = " (" + ", ".join(diagnostics) + ")" if diagnostics else ""
+    raise RuntimeError(f"Fusion suspendue : impossible de confirmer sur {branch} le contrôle obligatoire "
+                       f"strict {CHECK} de GitHub Actions sans contournement pour ce jeton{details}.")
+
+
+class ProtectedMergeAPI(GitHub):
+    """Limit writes to protected merges, branch updates with an expected SHA, and sync notices."""
+
+    def __init__(self, repository, token, branch):
+        super().__init__(repository, token)
+        self.branch = branch
+
+    def request(self, endpoint, payload=None, *, method=None):
+        if payload is not None or method not in (None, "GET"):
+            if method == "PUT" and re.fullmatch(r"pulls/[1-9][0-9]*/merge", endpoint):
+                require(isinstance(payload, dict) and set(payload) == {"sha", "merge_method"}
+                        and payload["merge_method"] == "merge" and re.fullmatch(SHA, payload["sha"]),
+                        "Paramètres de fusion invalides.")
+                require_strict_gate(self, self.branch)
+            elif method == "PUT" and re.fullmatch(r"pulls/[1-9][0-9]*/update-branch", endpoint):
+                require(isinstance(payload, dict) and set(payload) == {"expected_head_sha"}
+                        and re.fullmatch(SHA, payload["expected_head_sha"]), "Tête attendue manquante.")
+            else:
+                require(method in (None, "POST") and re.fullmatch(r"issues/[1-9][0-9]*/comments", endpoint)
+                        and isinstance(payload, dict) and set(payload) == {"body"}
+                        and payload["body"].startswith("Actualisation de la contribution.")
+                        and re.search(rf"<!-- actualisation-fork:{SHA} -->\Z", payload["body"]),
+                        "Écriture étrangère à la fusion ou à l’actualisation.")
+        return super().request(endpoint, payload, method=method)
+
+
 def review_pages(repository, number):
     owner, name = repository.split("/")
     variables = {"owner": owner, "name": name, "number": number, "after": None, "checks": None}
@@ -86,7 +180,7 @@ def review_pages(repository, number):
         yield pr
         reviews = pr["latestOpinionatedReviews"]["pageInfo"]
         rollup = pr["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
-        checks = rollup["contexts"]["pageInfo"]
+        checks = rollup["contexts"]["pageInfo"] if rollup else {"hasNextPage": False}
         if not reviews["hasNextPage"] and not checks["hasNextPage"]:
             return
         if reviews["hasNextPage"]:
@@ -130,27 +224,28 @@ def merge_ready(api, repository, branch, pr, head, base):
 
 
 def merge_candidate(api, repository, branch, reviewer, root, number):
-    pr = api.request(f"pulls/{number}")
+    pr = live_pr(api, number, branch)
     require(pr["state"] == "open" and not pr["draft"] and pr["base"]["ref"] == branch
             and pr["base"]["repo"]["full_name"].casefold() == repository.casefold(), "PR indisponible.")
     head, base = pr["head"]["sha"], pr["base"]["sha"]
     require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions invalides.")
-    # Revalidate the actual one-file contribution, lease, Git ancestry and exact owner verdict
-    # from the trusted base. A forged commit status can never authorize a merge by itself.
-    refs = []
-    require(evaluate(api, root, pr, reviewer, cross_refs=refs)[0] == "success", "Décision ou dossier en attente.")
+    require(evaluate(api, root, pr, reviewer)[0] == "success", "Décision ou dossier en attente.")
     merge_state = merge_ready(api, repository, branch, pr, head, base)
     require(merge_state, "Contrôles GitHub ou revues en attente.")
-    latest = api.request(f"pulls/{number}")
-    require((latest["state"], latest["draft"], latest["head"]["sha"], latest["base"]["sha"],
-             latest["base"]["ref"], latest.get("body"), latest["mergeable"], latest["mergeable_state"])
-            == ("open", False, head, base, branch, pr.get("body"), True, merge_state), "La PR a changé.")
-    require(api.request(f"issues/{lease_number(pr.get('body'))}")["state"] == "open", "Attribution fermée.")
+
+    latest = live_pr(api, number, branch)
+    require(revision(latest) == revision(pr) and latest["mergeable"] is True
+            and latest["mergeable_state"] == merge_state, "La PR a changé.")
+    # Revalidate the actual fiche on the trusted base after the initial check rollup.
+    # evaluate re-reads the ledger, the assignment issue, ancestry, and the owner decision.
+    refs = []
+    require(evaluate(api, root, latest, reviewer, cross_refs=refs)[0] == "success",
+            "Décision ou dossier en attente.")
+    require(merge_ready(api, repository, branch, latest, head, base) == merge_state,
+            "Les contrôles ont changé.")
+    require(api.request(f"issues/{lease_number(latest.get('body'))}")["state"] == "open", "Attribution fermée.")
     require(verdict(all_comments(api, number), reviewer, head, base, refs) == "accepter", "Décision retirée.")
-    require(api.request("git/ref/heads/" + quote(branch, safe=""))["object"]["sha"] == base,
-            "La branche de base a avancé.")
-    if merge_state == "unstable":
-        require(merge_ready(api, repository, branch, pr, head, base) == merge_state, "Les contrôles ont changé.")
+    require(base_tip(api, branch) == base, "La branche de base a avancé.")
     # GitHub's ordinary merge operation enforces the expected head and applicable rules.
     # A strict up-to-date branch rule also enforces freshness of the base on the server.
     result = api.request(f"pulls/{number}/merge", {"sha": head, "merge_method": "merge"}, method="PUT")
@@ -162,8 +257,161 @@ def merge_candidate(api, repository, branch, reviewer, root, number):
     return result["sha"]
 
 
+def ordinary_blob(api, commit, path):
+    tree_sha = api.request(f"git/commits/{commit}")["tree"]["sha"]
+    parts = path.split("/")
+    for i, name in enumerate(parts):
+        tree = api.request(f"git/trees/{tree_sha}")
+        require(tree.get("truncated") is False, "Arbre Git incomplet.")
+        matches = [entry for entry in tree["tree"] if entry["path"] == name]
+        if not matches:
+            return None
+        require(len(matches) == 1, "Chemin ambigu.")
+        entry = matches[0]
+        require(re.fullmatch(SHA, entry["sha"]), "Identifiant d’objet Git invalide.")
+        if i == len(parts) - 1:
+            require(entry["type"] == "blob" and entry["mode"] == "100644", "Fiche non ordinaire.")
+            return entry["sha"]
+        require(entry["type"] == "tree" and entry["mode"] == "040000", "Répertoire Git invalide.")
+        tree_sha = entry["sha"]
+
+
+def reviewed_diff(api, pr, base, *, behind_only=False):
+    head = pr["head"]["sha"]
+    comparison = api.request(f"compare/{base}...{head}?per_page=1")
+    ancestor = comparison["merge_base_commit"]["sha"]
+    require(re.fullmatch(SHA, ancestor), "Ancêtre commun invalide.")
+    if behind_only and ancestor == base:
+        return ancestor, None
+    files = comparison.get("files", [])
+    live_files = api.request(f"pulls/{pr['number']}/files?per_page=2")
+    require(pr.get("changed_files") == 1 and len(files) == len(live_files) == 1,
+            "Différentiel complet de la fiche indisponible.")
+    path, status, blob = (files[0].get(key) for key in ("filename", "status", "sha"))
+    require(path and PATH.fullmatch(path) and status in ("added", "modified") and re.fullmatch(SHA, blob or "")
+            and (path, status, blob) == tuple(live_files[0].get(key) for key in ("filename", "status", "sha"))
+            and ordinary_blob(api, head, path) == blob, "Le différentiel ne correspond pas à la fiche.")
+    original = ordinary_blob(api, ancestor, path)
+    require((original is None) == (status == "added"), "État antérieur de la fiche incohérent.")
+    return ancestor, (path, status, blob, original)
+
+
+def verified_refresh(api, number, branch, old_head, base, before):
+    # GitHub applies update-branch asynchronously. A delayed update never carries an approval.
+    for delay in (0, 2, 4, 8, 12, 18):
+        if delay:
+            time.sleep(delay)
+        pr = live_pr(api, number, branch)
+        require(pr["state"] == "open" and not pr["draft"] and pr["base"]["ref"] == branch,
+                "La PR a changé pendant l’actualisation.")
+        head = pr["head"]["sha"]
+        if pr["base"]["sha"] != base:
+            return head, False
+        if head == old_head:
+            continue
+        parents = api.request(f"git/commits/{head}")["parents"]
+        if sorted(parent["sha"] for parent in parents) != sorted([old_head, base]):
+            return head, False
+        try:
+            ancestor, after = reviewed_diff(api, pr, base)
+        except Invalid as error:
+            print(f"PR #{number} · revue complète requise · {error}")
+            return head, False
+        current = live_pr(api, number, branch)
+        return head, (revision(current) == revision(pr) and ancestor == base and after == before)
+    return None, False
+
+
+def has_notice(items, marker):
+    return any(item["user"]["login"] == BOT and item["body"].splitlines()[-1:] == [marker] for item in items)
+
+
+def sync_notice(api, number, marker, message):
+    if not has_notice(all_comments(api, number), marker):
+        api.request(f"issues/{number}/comments", {"body": f"Actualisation de la contribution. {message}\n\n{marker}"})
+
+
+def refresh_candidate(api, repository, branch, reviewer, root, number, expected_head, base):
+    marker = f"<!-- actualisation-fork:{expected_head} -->"
+    pr = live_pr(api, number, branch)
+    source = pr["head"].get("repo") or {}
+    target = pr["base"].get("repo") or {}
+    if (pr["state"] != "open" or pr["draft"] or pr["base"]["ref"] != branch or pr["base"]["sha"] != base
+            or pr["head"]["sha"] != expected_head or pr["mergeable"] is not True
+            or target.get("full_name", "").casefold() != repository.casefold() or not source.get("full_name")):
+        return False
+    fork = source["full_name"].casefold() != repository.casefold()
+    if not fork and pr["head"]["ref"] in (branch, "agent-ledger", "review-ledger"):
+        return False
+    ancestor, before = reviewed_diff(api, pr, base, behind_only=True)
+    if ancestor == base:
+        return False
+    for fresh in review_pages(repository, number):
+        if (fresh["state"] != "OPEN" or fresh["isDraft"] or fresh["baseRefName"] != branch
+                or fresh["headRefOid"] != expected_head or fresh["mergeable"] != "MERGEABLE"
+                or fresh["reviewDecision"] == "CHANGES_REQUESTED"
+                or any(r["state"] == "CHANGES_REQUESTED" for r in fresh["latestOpinionatedReviews"]["nodes"])):
+            return False
+
+    def still_accepted():
+        latest = live_pr(api, number, branch)
+        if revision(latest) != revision(pr):
+            return False
+        refs = []
+        if evaluate(api, root, latest, reviewer, for_merge=False, cross_refs=refs)[0] != "success":
+            return False
+        latest = live_pr(api, number, branch)
+        items = list(all_comments(api, number))
+        return (revision(latest) == revision(pr) and latest.get("mergeable") is True
+                and latest["head"]["ref"] == pr["head"]["ref"]
+                and latest.get("maintainer_can_modify") == pr.get("maintainer_can_modify")
+                and verdict(items, reviewer, expected_head, base, refs) == "accepter"
+                and not has_notice(items, marker)
+                and api.request(f"issues/{lease_number(pr.get('body'))}")["state"] == "open"
+                and base_tip(api, branch) == base)
+
+    if not still_accepted():
+        return False
+    notice = (f"Le robot ne peut pas actualiser ce fork. Merci de fusionner `{branch}` "
+              f"dans la branche de cette PR et de pousser le résultat. La nouvelle tête sera revue.")
+    if fork and pr.get("maintainer_can_modify") is not True:
+        sync_notice(api, number, marker, notice)
+        return False
+    try:
+        api.request(f"pulls/{number}/update-branch", {"expected_head_sha": expected_head}, method="PUT")
+    except HTTPError as error:
+        if not fork or error.code != 403:
+            raise
+        detail = error.read(4096).decode("utf-8", errors="replace").lower()
+        headers = {key.lower(): value for key, value in (error.headers or {}).items()}
+        if ("rate limit" in detail or "retry-after" in headers or headers.get("x-ratelimit-remaining") == "0"
+                or not any(reason in detail for reason in ("write access", "resource not accessible", "permission"))):
+            raise
+        if still_accepted():
+            sync_notice(api, number, marker, notice)
+        return False
+
+    try:
+        head, verified = verified_refresh(api, number, branch, expected_head, base, before)
+        if verified:
+            print(f"PR #{number} · parents Git de {head} confirmés : {expected_head} et {base}. "
+                  f"Le différentiel complet et le blob {before[2]} sont identiques. Nouvelle décision requise.")
+        elif head:
+            print(f"PR #{number} · filiation, base ou différentiel non confirmés pour {head}. Revue complète requise.")
+        else:
+            print(f"PR #{number} · actualisation encore en cours. Nouvelle tête à revoir intégralement.")
+    except Invalid as error:
+        print(f"PR #{number} · preuve d’actualisation incomplète, revue intégrale nécessaire · {error}")
+    finally:
+        # The trusted gate resolves this PR's live revisions; the sweep/cloud reviewer owns the decision.
+        subprocess.run(["gh", "workflow", "run", "review.yml", "--repo", repository, "--ref", branch,
+                        "-f", f"pr={number}"], check=True)
+    return True
+
+
 def run(api, repository, branch, reviewer, root, queue):
-    for row in queue:
+    rows = list(queue)
+    for row in rows:
         number = pr_number(row["number"])
         if row["isDraft"] or not checked_gate(row, row["headRefOid"]):
             continue
@@ -179,15 +427,52 @@ def run(api, repository, branch, reviewer, root, queue):
             continue
         print(f"PR #{number} fusionnée · {sha}")
         return number  # The base has moved. All other verdicts must match the new base.
+    candidates = [row for row in rows if not row["isDraft"] and row.get("changedFiles") == 1 and "comments" in row]
+    if candidates:
+        base = base_tip(api, branch)
+        for row in candidates:
+            number, head = pr_number(row["number"]), row["headRefOid"]
+            try:
+                if verdict(comments(api, row), reviewer, head, base) != "accepter":
+                    continue
+                if refresh_candidate(api, repository, branch, reviewer, root, number, head, base):
+                    print(f"PR #{number} · actualisation demandée ; nouvelle décision requise.")
+                    return None
+            except Invalid as error:
+                print(f"PR #{number} en attente · {error}")
+            except HTTPError as error:
+                if error.code not in (404, 405, 409, 422):
+                    raise
+                print(f"PR #{number} · actualisation différée par GitHub (HTTP {error.code}).")
     print("Aucune contribution prête à fusionner.")
     return None
+
+
+def trusted_wake(api, event_name, event, repository, branch):
+    if event_name != "workflow_run":
+        return event_name in ("push", "workflow_dispatch")
+    wake = event.get("workflow_run") or {}
+    job_name = {".github/workflows/review.yml": "gate", ".github/workflows/review-sweep.yml": "inspect"}.get(wake.get("path"))
+    if (not job_name or wake.get("status") != "completed" or wake.get("conclusion") != "success"
+            or wake.get("head_branch") != branch or (wake.get("repository") or {}).get("full_name") != repository):
+        return False
+    run_id, attempt = pr_number(wake["id"]), pr_number(wake["run_attempt"])
+    page = api.request(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
+    return len(page["jobs"]) == page["total_count"] and any(
+        job["name"] == job_name and job["status"] == "completed" and job["conclusion"] == "success"
+        for job in page["jobs"])
 
 
 if __name__ == "__main__":
     repo = os.environ["GITHUB_REPOSITORY"]
     default = os.environ["DEFAULT_BRANCH"]
     account = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
-    merged = run(GitHub(repo, os.environ["GH_TOKEN"]), repo, default, account, Path.cwd(), pull_requests(repo, default))
+    api = ProtectedMergeAPI(repo, os.environ["GH_TOKEN"], default)
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+    if not trusted_wake(api, os.environ["GITHUB_EVENT_NAME"], event, repo, default):
+        print("Aucun contrôle ou passage de la file à traiter.")
+        raise SystemExit(0)
+    merged = run(api, repo, default, account, Path.cwd(), pull_requests(repo, default))
     if merged:
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             print(f"pr={merged}", file=output)

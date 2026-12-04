@@ -5,13 +5,16 @@ import sys
 import unittest
 from copy import deepcopy
 from datetime import datetime, timezone
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from dispatch import digest
 from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS,
+                               GitHub, GitHubRateLimit,
                                ADMIN_WORKFLOW, WEBSITE_STATUS, admin_status, check_assignment, check_basis,
                                evaluate, explicit_tooling_route, main, owner_admin_change, owner_website_change,
                                resolve_pr, revision, signal_pr, verdict)
@@ -19,6 +22,31 @@ from validate_contribution import Invalid, load_json, red_team, simplify
 
 
 class ReviewTests(unittest.TestCase):
+    def test_installation_budget_caches_only_immutable_reads(self):
+        api = GitHub("owner/repo", "test")
+        git_object = "git/trees/" + "f" * 40
+        responses = [BytesIO(b'{"tree": []}'), BytesIO(b'{"state":"pending"}'), BytesIO(b'{"state":"success"}')]
+        with patch("orchestrator_gate.urlopen", side_effect=responses) as fetch:
+            self.assertEqual(api.request(git_object), api.request(git_object))
+            self.assertEqual(api.request("pulls/1")["state"], "pending")
+            self.assertEqual(api.request("pulls/1")["state"], "success")
+        self.assertEqual(fetch.call_count, 3)
+
+    def test_rate_limit_stops_the_pass_and_preserves_fork_permission_errors(self):
+        api = GitHub("owner/repo", "test")
+        for code, headers, body in ((403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1796400000"}, b"{}"),
+                                    (403, {}, b'{"message":"API rate limit exceeded for installation"}'),
+                                    (429, {"Retry-After": "55"}, b"{}")):
+            with self.subTest(code=code, headers=headers):
+                error = HTTPError("https://api.github.com/", code, "Forbidden", headers, BytesIO(body))
+                with patch("orchestrator_gate.urlopen", side_effect=error), self.assertRaises(GitHubRateLimit):
+                    api.request("pulls/113")
+        denied = b'{"message":"Resource not accessible by integration"}'
+        error = HTTPError("https://api.github.com/", 403, "Forbidden", {}, BytesIO(denied))
+        with patch("orchestrator_gate.urlopen", side_effect=error), self.assertRaises(HTTPError) as caught:
+            api.request("pulls/113/update-branch", {"expected_head_sha": "a" * 40}, method="PUT")
+        self.assertEqual(caught.exception.read(), denied)
+
     def test_admin_route_uses_actual_paths_and_ordinary_git_blobs_for_owner_only(self):
         head, base, blob = "a"*40, "b"*40, "c"*40
         def check(paths, *, author="owner", source="owner/repo", change=None, entry=None, count=None, truncated=False, common=base):
@@ -459,6 +487,15 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual("success", evaluate(API(), root, pr, "owner", for_merge=False)[0])
             with self.assertRaisesRegex(Invalid, "Actualiser la branche"):
                 evaluate(API(), root, pr, "owner")
+            comments = routes["issues/42/comments?per_page=100&page=1"]
+            comments.append({"user": {"login": "github-actions[bot]"},
+                             "body": f"Actualisation demandée.\n<!-- actualisation-fork:{head} -->"})
+            self.assertEqual("pending", evaluate(API(), root, pr, "owner")[0])
+            comments.pop()
+            comments.append({"user": {"login": "owner"},
+                             "body": f"/orchestrateur corriger {head} {base}\nCorriger le fait qui conditionne le délai applicable dans ce cas."})
+            self.assertEqual("failure", evaluate(API(), root, pr, "owner")[0])
+            comments.pop()
             routes["git/trees/t2"]["tree"][0]["mode"] = "120000"
             with self.assertRaises(Invalid):
                 evaluate(API(), root, pr, "owner")

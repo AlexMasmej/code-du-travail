@@ -126,6 +126,12 @@ La demande ou la fin du workflow « Signal de contribution » réveille la file 
 
 Pour chaque couple de commits sans décision, la file demande une revue native sur la PR avec `@codex review`. Cette revue applique les [règles de lecture juridique](../AGENTS.md) et demande à Codex de publier les faits, les textes et l’issue d’un cas indépendant. Si la décision tarde, elle réessaie après trente minutes, puis au plus une fois par jour pour les mêmes commits. Chaque passage envoie au plus 24 demandes dans l’ordre d’ouverture. La file peut aussi relancer le contrôle `orchestrateur/revue` quand il manque, a rencontré une erreur transitoire ou doit prendre en compte un nouveau verdict. L’avis de Codex et ses éventuels commentaires sur des lignes alimentent la décision. Une réaction emoji ou un bilan générique laisse le contrôle en attente. Pour valider la version examinée, le compte autorisé publie une décision motivée liée aux deux commits selon le protocole ci-dessus.
 
+## Fusion après acceptation
+
+Le verdict `accepter` du réviseur autorisé suffit pour la décision de fond d’une fiche juridique. Le workflow de fusion traite les PR une par une. Il relit la pointe Git de `main`, l’attribution, le ticket, le dernier verdict et les contrôles de la tête. GitHub doit aussi imposer le contrôle de revue émis par GitHub Actions et exiger que la branche soit à jour. L’approbation de maintenance concerne les PR techniques.
+
+Lorsqu’une fiche acceptée est en retard, le robot peut demander à GitHub d’actualiser sa branche à partir de la tête attendue. Pour un fork, il vérifie que le contributeur a autorisé les modifications. Si GitHub refuse cette opération faute d’accès, la PR reçoit une seule consigne pour cette tête. Après synchronisation, le réviseur vérifie les parents Git, le différentiel complet et le blob de la fiche, puis le protocole, le validateur, le corpus avec ses notes et ses renvois, les travaux intégrés dont dépend le lot, le bail et la conversation. Il rejoue la contre-épreuve et rend sa décision sur la paire actuelle. Une modification pertinente exige une nouvelle analyse de fond. Une pièce dont l’identité reste incertaine exige une revue complète. La fusion attend le contrôle vert de cette paire.
+
 ## Configuration du dépôt
 
 - Le contexte de statut obligatoire sur `main` est **`orchestrateur/revue`**, émis par GitHub Actions. Exiger une PR et une branche à jour avant fusion, inclure les administrateurs et désactiver les contournements usuels. Un contexte facultatif dans la liste des contrôles ne protège pas la branche.
