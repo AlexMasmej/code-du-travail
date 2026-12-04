@@ -4,6 +4,7 @@ const repository = "https://github.com/AlexMasmej/code-du-travail";
 const pulls = "https://api.github.com/repos/AlexMasmej/code-du-travail/pulls?state=all&sort=updated&direction=desc&per_page=30";
 const every = 120_000;
 const $ = id => document.getElementById(id);
+const preview = Boolean($("home-proposals"));
 const number = new Intl.NumberFormat("fr-FR");
 const date = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 const clock = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -58,6 +59,20 @@ function excerpt(body) {
   return plain.length <= 245 ? plain : plain.slice(0, 242).replace(/\s+\S*$/, "") + "…";
 }
 
+function drawPreview() {
+  const list = $("proposals");
+  list.replaceChildren();
+  for (const item of proposals.slice(0, 3)) {
+    const row = node("li");
+    const link = node("a");
+    link.href = repository + "/pull/" + item.id;
+    link.append(node("span", states[item.state] + " · nº " + item.id, "preview-status " + item.state), document.createTextNode(item.title));
+    row.append(link);
+    list.append(row);
+  }
+  if (!proposals.length) list.append(node("li", "Aucune proposition pour le moment."));
+}
+
 function draw() {
   const list = $("proposals");
   const items = (proposals || []).filter(item => filter === "all" || item.state === filter);
@@ -95,7 +110,10 @@ async function updateFeed() {
     }));
     const signature = JSON.stringify(items);
     proposals = items;
-    if (fingerprint !== signature) draw();
+    if (fingerprint !== signature) {
+      if (preview) drawPreview();
+      else draw();
+    }
     fingerprint = signature;
     lastRead = new Date();
     $("freshness").textContent = "Actualisé à " + clock.format(lastRead);
@@ -110,8 +128,14 @@ async function updateFeed() {
 async function refresh() {
   if (busy || document.hidden || Date.now() - lastAttempt < every) return;
   busy = true;
+  const firstRead = lastAttempt === 0;
   lastAttempt = Date.now();
-  try { await Promise.all([updateEdition(), updateFeed()]); }
+  try {
+    const updates = [updateFeed()];
+    if (!preview) updates.push(updateEdition());
+    else if (!firstRead) updates.push(loadMetrics());
+    await Promise.all(updates);
+  }
   finally { busy = false; }
 }
 
@@ -123,7 +147,7 @@ for (const button of document.querySelectorAll("[data-filter]")) {
     draw();
   });
 }
-$("more").addEventListener("click", () => { limit += 5; draw(); });
+if (!preview) $("more").addEventListener("click", () => { limit += 5; draw(); });
 document.addEventListener("visibilitychange", refresh);
 setInterval(refresh, every);
 refresh();

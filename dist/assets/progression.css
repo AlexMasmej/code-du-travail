@@ -1,0 +1,45 @@
+#progression {
+  --panel-ink: #f6f4ec;
+  --panel-muted: #c3c9ba;
+  --panel-rule: #50594c;
+  --panel-accent: #d3e99e;
+  background: #293228;
+  color: var(--panel-ink);
+}
+.chantier {padding-block: clamp(1.5rem, 3.2vw, 3rem)}
+.chantier-head, .preview-head, .milestone-heading, .chantier-foot {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem;
+}
+.chantier-head {padding-bottom: 1.35rem; border-bottom: 1px solid var(--panel-rule)}
+.chantier-head h2 {font-size: clamp(2rem, 3.5vw, 3.5rem)}
+.chantier-link {font-size: .9rem; text-decoration: underline; text-underline-offset: .25em}
+.chantier-grid {display: grid; grid-template-columns: .95fr 1.05fr; gap: clamp(2rem, 5vw, 5rem); padding-block: 1.7rem}
+.score {min-width: 0}
+.score-label {font-size: 1rem; font-weight: 600}
+.score-number {display: block; color: var(--panel-accent); font: 400 clamp(3.5rem, 6.5vw, 6rem)/1.1 var(--serif); letter-spacing: -.055em}
+.score-detail, .milestone p, .chantier-foot, #progression #freshness, #progression #feed-note {color: var(--panel-muted)}
+.score-detail {font-size: .98rem}
+.milestone {margin-top: 1.1rem; max-width: 30rem}
+.milestone-heading {font-size: .94rem}
+.milestone-heading strong {color: var(--panel-accent); font-variant-numeric: tabular-nums}
+.milestone progress {width: 100%; height: .5rem; margin: .45rem 0 .15rem; display: block; border: 0; border-radius: 1rem; overflow: hidden; appearance: none; background: var(--panel-rule); color: var(--panel-accent)}
+.milestone progress::-webkit-progress-bar {background: var(--panel-rule)}
+.milestone progress::-webkit-progress-value {background: var(--panel-accent)}
+.milestone progress::-moz-progress-bar {background: var(--panel-accent)}
+.milestone p, .chantier-foot, .preview-head span, #progression #feed-note {font-size: .875rem}
+.proposition-preview {border-left: 1px solid var(--panel-rule); padding-left: clamp(1.5rem, 4vw, 4rem); min-width: 0}
+.preview-head h3 {font-size: 1.55rem; letter-spacing: -.04em}
+.proposition-preview ol {list-style: none; padding: 0; margin: .5rem 0 0}
+.proposition-preview li {border-top: 1px solid var(--panel-rule); padding: .6rem 0}
+.proposition-preview li a {display: block; line-height: 1.35; overflow-wrap: anywhere}
+.proposition-preview li a:hover, .chantier a:hover {color: var(--panel-accent)}
+.preview-status {display: block; margin-bottom: .16rem; font-size: .8rem; color: var(--panel-muted)}
+.preview-status.merged {color: var(--panel-accent)}
+.chantier-foot {border-top: 1px solid var(--panel-rule); padding-top: .8rem}
+.chantier-foot strong {color: var(--panel-ink)}
+.chantier a:focus-visible {outline-color: var(--panel-accent)}
+@media(max-width: 760px) {
+  .chantier-grid {grid-template-columns: 1fr; gap: 1.4rem}
+  .proposition-preview {border-left: 0; border-top: 1px solid var(--panel-rule); padding: 1.15rem 0 0}
+  .milestone {max-width: none}
+}
