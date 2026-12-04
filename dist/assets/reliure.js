@@ -1,66 +1,31 @@
 (() => {
-  const figure = document.querySelector('.binding');
-  if (!figure) return;
-  const film = figure.querySelector('video');
-  const toggle = figure.querySelector('.binding-toggle');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let inView = false;
-  let pausedByUser = false;
+  const film = document.querySelector('.binding video');
+  if (!film) return;
 
-  function showControl(paused) {
-    toggle.toggleAttribute('data-paused', paused);
-    const label = paused ? 'Lire l’animation' : 'Mettre l’animation en pause';
-    toggle.setAttribute('aria-label', label);
-    toggle.title = label;
-    toggle.hidden = reduced.matches;
+  const picture = film.parentElement.querySelector('picture');
+  const poster = picture.querySelector('source[media="(min-width: 721px)"]');
+  const desktop = matchMedia('(min-width: 721px) and (prefers-reduced-motion: no-preference)');
+
+  function useAnimatedImage() {
+    if (!desktop.matches) return;
+    film.hidden = true;
+    poster.remove();
   }
 
   function update() {
-    if (reduced.matches || document.hidden || !inView) {
+    if (!desktop.matches) {
       film.pause();
-      if (reduced.matches) {
-        film.hidden = true;
-        toggle.hidden = true;
-      }
       return;
     }
-    if (film.error) return;
-    if (pausedByUser) {
-      film.pause();
-      showControl(true);
-      return;
-    }
-    if (!film.hasAttribute('src')) {
-      film.poster = figure.querySelector('img').src;
-      film.src = film.dataset.src;
-    }
-    film.hidden = false;
+    if (film.hidden) return;
+    if (film.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) film.load();
     film.play().catch(error => {
-      if (error.name === 'NotAllowedError') {
-        pausedByUser = true;
-        showControl(true);
-      }
+      if (error.name !== 'AbortError') useAnimatedImage();
     });
   }
 
-  film.addEventListener('playing', () => showControl(false));
-  film.addEventListener('error', () => {
-    film.hidden = true;
-    toggle.hidden = true;
-  });
-  toggle.addEventListener('click', () => {
-    pausedByUser = !pausedByUser;
-    update();
-  });
-  reduced.addEventListener('change', update);
-  document.addEventListener('visibilitychange', update);
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      inView = entry.intersectionRatio >= 0.25;
-      update();
-    }, { threshold: [0, 0.25] }).observe(figure);
-  } else {
-    inView = true;
-    update();
-  }
+  film.addEventListener('error', useAnimatedImage);
+  film.querySelector('source').addEventListener('error', useAnimatedImage);
+  desktop.addEventListener('change', update);
+  update();
 })();
