@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
-from orchestrator_gate import GitHub, SHA, all_comments, base_tip, pr_number, verdict
+from orchestrator_gate import GitHub, SHA, WEBSITE_STATUS, all_comments, base_tip, owner_website_change, pr_number, verdict
 
 
 # Reading comments and the status in the same paginated request keeps 100 simultaneous
@@ -19,7 +19,8 @@ QUERY = """query($owner:String!, $name:String!, $branch:String!, $after:String) 
                  orderBy:{field:CREATED_AT,direction:ASC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number isDraft headRefOid baseRefOid mergeStateStatus
+        number isDraft headRefOid baseRefOid mergeStateStatus changedFiles
+        author { login } headRepository { nameWithOwner }
         commits(last:1) { nodes { commit { oid status { context(name:"orchestrateur/revue") {
           state updatedAt description targetUrl creator { login __typename }
         } } } } }
@@ -90,7 +91,7 @@ def review_state(items, reviewer, head, base, now):
     return decision, decided_at, not decision and (not beats or now - max(beats) >= retry)
 
 
-def stale_gate(pr, base, decision, decided_at, now):
+def stale_gate(pr, base, decision, decided_at, now, *, website=False):
     nodes = pr["commits"]["nodes"]
     if not nodes or nodes[0]["commit"]["oid"] != pr["headRefOid"]:
         return True
@@ -99,6 +100,10 @@ def stale_gate(pr, base, decision, decided_at, now):
             or not (status.get("targetUrl") or "").endswith(f"#base-{base}")):
         return True
     state, updated = status["state"], timestamp(status["updatedAt"])
+    if website:
+        if state in ("PENDING", "ERROR"):
+            return now - updated >= timedelta(minutes=10)
+        return state != "SUCCESS" or status["description"] != WEBSITE_STATUS
     if decided_at and decided_at > updated:
         return True
     if state == "SUCCESS":
@@ -126,9 +131,16 @@ def sweep(api, repository, branch, reviewer, prs, summary):
             raise ValueError("Identifiants de révision invalides.")
         try:
             now = datetime.now(timezone.utc)
-            decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now)
-            repair = stale_gate(pr, base, decision, decided_at, now)
-            note = decision or "revue attendue"
+            source = pr.get("headRepository") or {}
+            website = owner_website_change(api, repository, login(pr.get("author")),
+                                           source.get("nameWithOwner", ""), head, base, pr.get("changedFiles"))
+            if website:
+                decision, decided_at, due = None, None, False
+                note = "maintenance du site"
+            else:
+                decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now)
+                note = decision or "revue attendue"
+            repair = stale_gate(pr, base, decision, decided_at, now, website=website)
             if repair or (due and reminders < MAX_REMINDERS):
                 current = api.request(f"pulls/{number}")
                 if (current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch

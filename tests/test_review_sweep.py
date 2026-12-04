@@ -10,6 +10,7 @@ from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from review_sweep import BOT, MARKER, NATIVE_REQUEST, pull_requests, review_state, stale_gate, sweep
+from orchestrator_gate import WEBSITE_STATUS
 
 
 HEAD, BASE = "1" * 40, "2" * 40
@@ -102,3 +103,24 @@ class ReviewSweepTests(unittest.TestCase):
         get.side_effect = [page([{"number": 1}], "c1"), page([{"number": 2}])]
         self.assertEqual(list(pull_requests("owner/name", "main")), [{"number": 1}, {"number": 2}])
         self.assertEqual(json.loads(get.call_args_list[1].kwargs["input"])["variables"]["after"], "c1")
+
+    @patch("review_sweep.subprocess.run")
+    def test_owner_website_sweep_repairs_status_without_requesting_legal_review(self, dispatch):
+        pr = dict(item(9, state="FAILURE"), author={"login": "Owner"}, changedFiles=1,
+                  headRepository={"nameWithOwner": "Owner/project"})
+        api = Mock()
+        routes = {"git/ref/heads/main": {"object": {"sha": BASE}},
+                  f"compare/{BASE}...{HEAD}?per_page=1": {"files": [{"filename": "dist/favicon.ico",
+                                                                     "status": "added"}]},
+                  "pulls/9": {"state": "open", "draft": False, "head": {"sha": HEAD}, "base": {"ref": "main"}}}
+        api.request.side_effect = routes.__getitem__
+        summary = []
+        self.assertEqual(sweep(api, "Owner/project", "main", "Owner", [pr], summary), [])
+        dispatch.assert_called_once()
+        self.assertIn("maintenance du site", summary[1])
+        self.assertIn("0 demandes", summary[0])
+        dispatch.reset_mock()
+        status = pr["commits"]["nodes"][0]["commit"]["status"]["context"]
+        status.update(state="SUCCESS", description=WEBSITE_STATUS)
+        self.assertEqual(sweep(api, "Owner/project", "main", "Owner", [pr], []), [])
+        dispatch.assert_not_called()

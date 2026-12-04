@@ -19,6 +19,11 @@ SHA = r"[a-f0-9]{40}"
 DECISION = re.compile(rf"/orchestrateur (accepter|corriger|hors-mandat) ({SHA}) ({SHA})")
 CHECK = "orchestrateur/revue"
 MAX_BYTES = 512 * 1024
+WEBSITE_STATUS = "Maintenance du site. Revue juridique sans objet."
+WEBSITE_PATH = re.compile(
+    r"dist/(?:index\.html|app\.js|style\.css|favicon\.ico|suivi/(?:index\.html|suivi\.(?:js|css))|"
+    r"assets/[\w-]+(?:\.[\w-]+)*\.(?:css|js|svg|png|webp|jpg|jpeg|ico|mp4))"
+)
 
 
 class GitHub:
@@ -46,6 +51,25 @@ class GitHub:
 def decode(obj):
     require(obj["encoding"] == "base64", "Encodage Git inattendu.")
     return base64.b64decode(obj["content"]).decode("utf-8")
+
+
+def owner_website_change(api, repository, author, head_repo, head, base, changed_files):
+    if (author.casefold() != repository.split("/")[0].casefold()
+            or head_repo.casefold() != repository.casefold() or not changed_files):
+        return False
+    # GitHub's comparison binds both revisions and returns at most 300 changed paths.
+    # An incomplete or ambiguous diff must go through the normal gate.
+    files = api.request(f"compare/{base}...{head}?per_page=1")["files"]
+    if not files or len(files) != changed_files or len(files) >= 300:
+        return False
+    for change in files:
+        if change["status"] not in ("added", "modified", "removed", "renamed"):
+            return False
+        if not WEBSITE_PATH.fullmatch(change["filename"]):
+            return False
+        if change["status"] == "renamed" and not WEBSITE_PATH.fullmatch(change.get("previous_filename", "")):
+            return False
+    return True
 
 
 def candidate_file(api, pr):
@@ -288,14 +312,20 @@ def main():
     base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
     try:
-        refs = []
-        state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False, cross_refs=refs)
-        if state == "success":
-            # Withdrawals and edits during a long legal/structural check must fail closed.
-            require(verdict(all_comments(api, number), reviewer, head, pr["base"]["sha"], refs) == "accepter",
-                    "La décision de revue a changé.")
-            assignment = lease_number(pr.get("body"))
-            require(api.request(f"issues/{assignment}")["state"] == "open", "L’attribution a été fermée.")
+        require(pr["base"]["sha"] == base, "La branche de base a avancé. Relancer le contrôle.")
+        source = pr["head"].get("repo") or {}
+        if owner_website_change(api, repo, pr["user"]["login"], source.get("full_name", ""),
+                                head, base, pr["changed_files"]):
+            state, message = "success", WEBSITE_STATUS
+        else:
+            refs = []
+            state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False, cross_refs=refs)
+            if state == "success":
+                # Withdrawals and edits during a long legal/structural check must fail closed.
+                require(verdict(all_comments(api, number), reviewer, head, base, refs) == "accepter",
+                        "La décision de revue a changé.")
+                assignment = lease_number(pr.get("body"))
+                require(api.request(f"issues/{assignment}")["state"] == "open", "L’attribution a été fermée.")
         latest = live_pr(api, number, branch)
         require(revision(latest) == revision(pr), "La PR a changé pendant la revue. Relancer le contrôle.")
     except Invalid as exc:

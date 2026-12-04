@@ -7,11 +7,12 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from dispatch import digest
-from orchestrator_gate import check_assignment, check_basis, evaluate, resolve_pr, revision, signal_pr, verdict
+from orchestrator_gate import (WEBSITE_STATUS, check_assignment, check_basis, evaluate, main, owner_website_change,
+                               resolve_pr, revision, signal_pr, verdict)
 from validate_contribution import Invalid, load_json, red_team, simplify
 
 
@@ -121,6 +122,55 @@ class ReviewTests(unittest.TestCase):
     def test_json_rejects_duplicate_keys(self):
         with self.assertRaises(Invalid):
             load_json('{"unit":"a","unit":"b"}')
+
+    def test_website_scope_requires_owner_same_repository_and_complete_frontend_diff(self):
+        api = Mock()
+        head, base = "a" * 40, "b" * 40
+        def website(files, author="Owner", source="OWNER/project", count=None):
+            api.request.return_value = {"files": files}
+            return owner_website_change(api, "owner/project", author, source, head, base,
+                                        len(files) if count is None else count)
+        page = {"status": "modified", "filename": "dist/index.html"}
+        image = {"status": "added", "filename": "dist/assets/partage-version-ia.jpg"}
+        self.assertFalse(website([page], author="contributor"))
+        self.assertFalse(website([page], source="owner/fork"))
+        self.assertFalse(website([page], source=""))
+        api.request.assert_not_called()
+        self.assertTrue(website([page, image]))
+        api.request.assert_called_once_with(f"compare/{base}...{head}?per_page=1")
+        for path in ("contributions/simplify/lot.json", "corpus/manifest.json", "scripts/measure.py",
+                     ".github/workflows/review.yml", "dist/data/metrics.json", "api/revue.mjs"):
+            with self.subTest(path=path):
+                self.assertFalse(website([page, dict(page, filename=path)]))
+                self.assertFalse(website([dict(image, status="renamed", previous_filename=path)]))
+        self.assertFalse(website([dict(image, status="renamed")]))
+        self.assertFalse(website([page], count=2))
+        self.assertFalse(website([]))
+
+    def test_website_status_is_bound_to_live_revision_and_cannot_approve_a_legal_merge(self):
+        repo, head, base = "Owner/project", "a" * 40, "b" * 40
+        pr = {"number": 9, "state": "open", "draft": False, "user": {"login": "Owner"},
+              "head": {"sha": head, "repo": {"full_name": repo}}, "base": {"ref": "main", "sha": base},
+              "changed_files": 2}
+        api = Mock()
+        api.request.return_value = {"files": [{"filename": path, "status": "modified"}
+                                             for path in ("dist/index.html", "dist/suivi/index.html")]}
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "event.json"
+            path.write_text(json.dumps({"repository": {"default_branch": "main"}}))
+            with patch.dict("os.environ", GITHUB_EVENT_PATH=str(path), GITHUB_REPOSITORY=repo,
+                            GH_TOKEN="test-token", PR_NUMBER="9"), patch("sys.argv", ["orchestrator_gate"]), \
+                 patch("orchestrator_gate.GitHub", return_value=api), \
+                 patch("orchestrator_gate.subprocess.check_output", return_value=base), \
+                 patch("orchestrator_gate.live_pr", return_value=pr) as current:
+                main()
+                api.status.assert_called_with(head, base, "success", WEBSITE_STATUS)
+                current.side_effect = [pr, dict(pr, head={"sha": "c" * 40})]
+                with self.assertRaises(SystemExit):
+                    main()
+                self.assertEqual(api.status.call_args.args[2], "failure")
+                with self.assertRaisesRegex(Invalid, "une fiche"):
+                    evaluate(api, Path(directory), pr, "Owner")
 
     def test_verdict_requires_reviewer_and_both_shas(self):
         head, base = "1" * 40, "2" * 40
