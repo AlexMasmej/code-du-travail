@@ -5,7 +5,11 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode, quote
@@ -16,27 +20,125 @@ from validate_contribution import Invalid, PATH, load_json, read, require, valid
 
 
 SHA = r"[a-f0-9]{40}"
+IMMUTABLE_READ = re.compile(rf"(?:git/(?:trees|commits|blobs)/{SHA}(?:\?recursive=1)?|compare/{SHA}\.\.\.{SHA}\?per_page=1)")
 DECISION = re.compile(rf"/orchestrateur (accepter|corriger|hors-mandat) ({SHA}) ({SHA})")
 CHECK = "orchestrateur/revue"
 MAX_BYTES = 512 * 1024
 WEBSITE_STATUS = "Maintenance du site. Revue juridique sans objet."
+ADMIN_APPROVED = "Maintenance du dépôt. Tests réussis et approbation explicite du propriétaire."
+ADMIN_ROUTINE = "Maintenance de pagination. Périmètre vérifié et tests réussis pour ces versions."
+ADMIN_WAITING_TESTS = "Maintenance du dépôt. Tests techniques attendus pour ces versions."
+ADMIN_WAITING_REBASE = "Maintenance du dépôt. Mettre la branche à jour depuis la base avant validation."
+ADMIN_WAITING_APPROVAL = "Maintenance du dépôt. Approbation explicite du propriétaire attendue pour ces versions."
+ADMIN_CLASSIFICATION = "Classement maintenance requis. Vérifier le périmètre et la demande personnelle du propriétaire."
+ADMIN_FAILED = "Maintenance du dépôt. Les tests techniques de ces versions ont échoué."
+ADMIN_WORKFLOW = ".github/workflows/admin-checks.yml"
+ADMIN_PATHS = frozenset({
+    "README.md", "AGENT.md", "AGENTS.md", "docs/administration.md", "docs/evaluation.md", "docs/review.md",
+    ADMIN_WORKFLOW, ".github/workflows/review.yml", ".github/workflows/review-sweep.yml", ".github/workflows/dispatch.yml",
+    "scripts/admin_ci.py", "scripts/dispatch.py", "scripts/orchestrator_gate.py",
+    "scripts/measure.py", "scripts/review_sweep.py", "scripts/merge_approved.py", "scripts/validate_contribution.py",
+    "tests/test_admin_ci.py", "tests/test_dispatch.py", "tests/test_measure.py", "tests/test_merge_approved.py",
+    "tests/test_review.py", "tests/test_review_sweep.py", "tests/test_web_reservation.py",
+})
 WEBSITE_PATH = re.compile(
     r"dist/(?:index\.html|app\.js|style\.css|favicon\.ico|suivi/(?:index\.html|suivi\.(?:js|css))|"
     r"assets/[\w-]+(?:\.[\w-]+)*\.(?:css|js|svg|png|webp|jpg|jpeg|ico|mp4))"
 )
 
 
+class GitHubRateLimit(RuntimeError):
+    """The installation cannot serve the remaining requests in this pass."""
+
+    def __init__(self, reason, headers=None):
+        headers = headers or {}
+        now = int(time.time())
+        retry = headers.get("Retry-After", "")
+        reset = headers.get("X-RateLimit-Reset", "")
+        deadlines = []
+        if retry.isdecimal():
+            deadlines.append(now + int(retry))
+        elif retry:
+            try:
+                deadlines.append(int(parsedate_to_datetime(retry).timestamp()))
+            except (ValueError, TypeError, OverflowError):
+                pass
+        if reset.isdecimal() and (not deadlines or headers.get("X-RateLimit-Remaining") == "0"):
+            deadlines.append(int(reset))
+        self.retry_at = max(now + 1, max(deadlines, default=now + 60))
+        until = datetime.fromtimestamp(self.retry_at, timezone.utc).isoformat()
+        super().__init__(f"{reason} Reprise au plus tôt à {until}.")
+
+
 class GitHub:
     def __init__(self, repo, token):
         self.url = f"https://api.github.com/repos/{repo}/"
+        self.reserve = 0
+        self._reserve_stop = None
         self.headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "code-du-travail-orchestrateur"}
 
     def request(self, endpoint, payload=None, *, method=None):
+        if payload is None and method in (None, "GET") and IMMUTABLE_READ.fullmatch(endpoint):
+            return self._git_read(endpoint)
+        return self._request(endpoint, payload, method)
+
+    @lru_cache(maxsize=64)
+    def _git_read(self, endpoint):
+        # Names, refs, comments, leases, protection and check results must always be live.
+        return self._request(endpoint, None, "GET")
+
+    def _request(self, endpoint, payload, method):
+        return self._send(self.url + endpoint, payload, method, endpoint)
+
+    def quota_preflight(self):
+        # GET /rate_limit does not consume the primary REST budget. Its two
+        # pools are distinct; either can block background reconciliation.
+        resources = self._send("https://api.github.com/rate_limit", None, "GET", "rate_limit")["resources"]
+        for name in ("core", "graphql"):
+            pool = resources[name]
+            if pool["remaining"] <= self.reserve:
+                raise GitHubRateLimit(f"Réserve GitHub atteinte ({name}).",
+                                      {"X-RateLimit-Reset": str(pool["reset"])})
+
+    def graphql(self, query, variables):
+        data = self._send("https://api.github.com/graphql", {"query": query, "variables": variables},
+                          "POST", "graphql")
+        errors = data.get("errors", [])
+        if any(e.get("type") == "RATE_LIMITED" or "rate limit" in e.get("message", "").lower()
+               for e in errors):
+            raise GitHubRateLimit("Quota GitHub atteint (GraphQL).", self._last_headers)
+        if errors:
+            raise RuntimeError(f"Échec GraphQL : {errors[0].get('type', 'erreur')}")
+        return data
+
+    def _send(self, url, payload, method, endpoint):
+        if self._reserve_stop:
+            raise self._reserve_stop
         body = json.dumps(payload).encode() if payload is not None else None
-        req = Request(self.url + endpoint, headers=self.headers, data=body, method=method)
-        with urlopen(req, timeout=30) as response:
-            return json.load(response)
+        req = Request(url, headers=self.headers, data=body, method=method)
+        try:
+            with urlopen(req, timeout=30) as response:
+                self._last_headers = getattr(response, "headers", {}) or {}
+                remaining = self._last_headers.get("X-RateLimit-Remaining", "")
+                if self.reserve and remaining.isdecimal() and int(remaining) <= self.reserve:
+                    # Return the acknowledged response (it may be a dispatch)
+                    # before preventing the next call from consuming the reserve.
+                    self._reserve_stop = GitHubRateLimit("Réserve GitHub atteinte.", self._last_headers)
+                data = response.read()
+                return json.loads(data) if data else None
+        except HTTPError as error:
+            if error.code not in (403, 429):
+                raise
+            # An ordinary denial on a fork is local to the PR. A rate limit is shared
+            # by the installation. Stop the pass instead of querying every other PR.
+            detail = error.read(4096)
+            headers = error.headers or {}
+            retry = headers.get("Retry-After")
+            if (error.code == 429 or headers.get("X-RateLimit-Remaining") == "0"
+                    or retry or b"rate limit" in detail.lower()):
+                raise GitHubRateLimit(f"Quota GitHub atteint sur {endpoint} (HTTP {error.code}).", headers) from error
+            raise HTTPError(error.url, error.code, error.reason, error.headers, BytesIO(detail)) from error
 
     def status(self, sha, base, state, message):
         run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
@@ -70,6 +172,382 @@ def owner_website_change(api, repository, author, head_repo, head, base, changed
         if change["status"] == "renamed" and not WEBSITE_PATH.fullmatch(change.get("previous_filename", "")):
             return False
     return True
+
+
+@lru_cache(maxsize=64)
+def admin_comparison(api, base, head):
+    # Both object names are immutable. Cache only this comparison, never decisions, jobs or ref tips.
+    return api.request(f"compare/{base}...{head}?per_page=1")
+
+
+@lru_cache(maxsize=8)
+def admin_tree(api, commit):
+    tree = api.request(f"git/trees/{commit}?recursive=1")
+    if tree.get("truncated") is not False:
+        return None
+    return {entry["path"]: entry for entry in tree["tree"]}
+
+
+def owner_admin_change(api, repository, author, head_repo, head, base, changed_files, *, allowed_paths=ADMIN_PATHS):
+    if (author.casefold() != repository.split("/")[0].casefold() or head_repo.casefold() != repository.casefold()
+            or not re.fullmatch(SHA, head) or not re.fullmatch(SHA, base)
+            or not isinstance(changed_files, int) or not 0 < changed_files <= len(allowed_paths)):
+        return False
+    comparison = admin_comparison(api, base, head)
+    files = comparison["files"]
+    common = comparison.get("merge_base_commit", {}).get("sha", "")
+    if (not re.fullmatch(SHA, common) or len(files) != changed_files or len({f["filename"] for f in files}) != changed_files
+            or any(f["filename"] not in allowed_paths or f["status"] not in ("added", "modified")
+                   or "previous_filename" in f for f in files)):
+        return False
+    # Reject symlinks, submodules, mode changes, and incomplete Git tree responses.
+    # Only regular data blobs at the allowed path can supply the diff on both sides.
+    for commit, original in ((common, True), (head, False)):
+        entries = admin_tree(api, commit)
+        if entries is None:
+            return False
+        for change in files:
+            item = entries.get(change["filename"])
+            if original and change["status"] == "added":
+                if item is not None:
+                    return False
+                continue
+            if (not item or item.get("type") != "blob" or item.get("mode") != "100644"
+                    or not re.fullmatch(SHA, item.get("sha", ""))
+                    or (not original and item["sha"] != change.get("sha"))):
+                return False
+    return True
+
+
+def explicit_tooling_route(api, repository, number, author, head_repo, head, base, changed_files):
+    owner = repository.split("/")[0].casefold()
+    if (repository.casefold() != "alexmasmej/code-du-travail" or author.casefold() != owner
+            or head_repo.casefold() != repository.casefold() or not re.fullmatch(SHA, head)
+            or not re.fullmatch(SHA, base) or type(changed_files) is not int or not 0 < changed_files < 300):
+        return None
+    files = admin_comparison(api, base, head)["files"]
+    paths = frozenset(change["filename"] for change in files)
+    if (len(files) != changed_files or len(paths) != changed_files or paths <= ADMIN_PATHS
+            or ("api/mission.mjs" in paths and len(paths) != 1)
+            or not all(path.startswith(("api/", "scripts/", "tests/", "tools/", ".github/workflows/", ".github/actions/"))
+                       for path in paths)):
+        return None
+
+    number = pr_number(number)
+    pr = live_pr(api, number, "main")
+    target = pr["base"].get("repo") or {}
+    source = pr["head"].get("repo") or {}
+    actor = pr.get("user") or {}
+    owner_id = 26338480
+    if (pr["state"] != "open" or pr["draft"] or pr["base"]["ref"] != "main"
+            or pr["head"]["sha"] != head or pr["base"]["sha"] != base or pr["changed_files"] != changed_files
+            or actor.get("type") != "User" or actor.get("id") != owner_id or actor.get("login", "").casefold() != owner
+            or (target.get("owner") or {}).get("id") != owner_id
+            or type(target.get("id")) is not int or target["id"] <= 0 or source.get("id") != target["id"]
+            or target.get("full_name", "").casefold() != repository.casefold()
+            or source.get("full_name", "").casefold() != repository.casefold()):
+        return None
+    # For classification only: every path must be an ordinary, fully verified tooling blob.
+    # Only the separately enumerated API change below can enter the technical runner.
+    if not owner_admin_change(api, repository, author, head_repo, head, base, changed_files, allowed_paths=paths):
+        return None
+    if paths != {"api/mission.mjs"} or files[0]["status"] != "modified":
+        return "classification"
+
+    command = f"/maintenance examiner {head} {base}"
+    for comment in all_comments(api, number):
+        user = comment.get("user") or {}
+        lines = (comment.get("body") or "").splitlines()
+        created = comment.get("created_at")
+        if (user.get("type") == "User" and user.get("id") == owner_id and user.get("login", "").casefold() == owner
+                and comment.get("performed_via_github_app", True) is None and github_time(created) is not None
+                and created == comment.get("updated_at") and lines and lines[0] == command):
+            return "technical"
+    return "classification"
+
+
+def github_time(value):
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (AttributeError, ValueError):
+        return None
+    return parsed if parsed.tzinfo is not None else None
+
+
+def admin_approval(comments, owner, head, base, completed_at, *, initial=False):
+    decision = initial
+    for comment in comments:
+        actor = comment.get("user") or {}
+        if actor.get("type") != "User" or actor.get("login", "").casefold() != owner.casefold():
+            continue
+        lines = (comment.get("body") or "").splitlines()
+        if lines and lines[0] == f"/maintenance retirer {head} {base}":
+            decision = False
+        elif lines and lines[0] == f"/maintenance approuver {head} {base}":
+            # Require a new comment after the successful job, even when an old comment
+            # was edited later. A tie at the API's timestamp resolution proves no order.
+            created_at = github_time(comment.get("created_at"))
+            decision = created_at is not None and created_at > completed_at
+    return decision
+
+
+def admin_runs(api, workflow_id, base, title):
+    # GitHub's filtered runs endpoint has a 1,000-result cap. Never infer a passing
+    # result from an incomplete listing. Newest matching run wins, including reruns.
+    runs = []
+    seen = set()
+    expected = None
+    for page in range(1, 11):
+        result = api.request(f"actions/workflows/{workflow_id}/runs?head_sha={base}&per_page=100&page={page}")
+        if expected is None:
+            expected = result["total_count"]
+        if expected != result["total_count"] or expected > 1000:
+            return None
+        rows = result["workflow_runs"]
+        seen.update(row["id"] for row in rows)
+        runs.extend(row for row in rows if row.get("display_title") == title)
+        if len(rows) < 100 or page * 100 >= expected:
+            break
+    return runs if len(seen) == expected else None
+
+
+def admin_tests(api, repository, branch, number, head, base, notified_attempt=None):
+    try:
+        workflow = api.request("actions/workflows/admin-checks.yml")
+    except HTTPError as error:
+        if error.code == 404:
+            return "pending", None
+        raise
+    if workflow.get("path") != ADMIN_WORKFLOW or workflow.get("state") != "active":
+        return "pending", None
+    workflow_id = pr_number(workflow["id"])
+    title = f"maintenance #{pr_number(number)} {head} {base}"
+    trusted = []
+    runs = admin_runs(api, workflow_id, base, title)
+    if runs is None:
+        return "pending", None
+    for run in runs:
+        if (run.get("workflow_id") == workflow_id and run.get("path") == ADMIN_WORKFLOW
+                and run.get("head_sha") == base
+                and (run.get("repository") or {}).get("full_name", "").casefold() == repository.casefold()
+                and (run.get("head_repository") or {}).get("full_name", "").casefold() == repository.casefold()
+                and run.get("event") in ("pull_request_target", "workflow_dispatch")
+                and (run["event"] != "workflow_dispatch" or run.get("head_branch") == branch)):
+            trusted.append(run)
+    if notified_attempt is not None:
+        run_id, attempt = notified_attempt
+        if not any(row["id"] == run_id and row["run_attempt"] >= attempt for row in trusted):
+            return "pending", None
+    if not trusted:
+        return "pending", None
+    # A rerun of an older run has the same ID. Compare the start of each current
+    # attempt, not just run IDs; queued first attempts use their creation time.
+    attempts = []
+    for row in trusted:
+        started_at = row.get("run_started_at")
+        if not started_at and row["run_attempt"] == 1:
+            started_at = row.get("created_at")
+        start = github_time(started_at)
+        if start is None:
+            return "pending", None
+        attempts.append((start, row["id"], row["run_attempt"], row))
+    run = max(attempts, key=lambda item: item[:3])[3]
+    if run["status"] != "completed":
+        return "pending", None
+    if run["conclusion"] != "success":
+        return "failure", None
+    # Attempt-specific job listing prevents an old passing job from satisfying a retry.
+    jobs = api.request(f"actions/runs/{pr_number(run['id'])}/attempts/{pr_number(run['run_attempt'])}/jobs?per_page=100")
+    if jobs["total_count"] != len(jobs["jobs"]):
+        return "failure", None
+    required = [job for job in jobs["jobs"] if job["name"] == "tests-techniques"]
+    if len(required) != 1 or required[0]["status"] != "completed" or required[0]["conclusion"] != "success":
+        return "failure", None
+    finished = github_time(required[0].get("completed_at"))
+    return ("success", finished) if finished is not None else ("failure", None)
+
+
+# Only these literal edits can introduce the shared page cap. Later changes
+# substitute its numeric value in the same positions. All other bytes come
+# directly from the trusted base, including intervening changes to review rules.
+_PAGE_CAP_TEST = '''    def test_page_goal_includes_one_thousand_pages(self):
+        self.write("contributions/simplify/lot.json", {
+            "mission": "simplify", "unit": "lot",
+            "sections": [{"article_ids": ["1", "2"], "text": "Règle."}],
+        })
+        for pages, expected in [(0, False), ({goal}, True), ({next}, False)]:
+            with self.subTest(pages=pages):
+                def render(path, *args):
+                    path.touch()
+                    return pages, 100
+
+                with patch.object(measure, "render_pdf", side_effect=render):
+                    metrics = measure.build(self.root, self.root / "out")
+                self.assertEqual(metrics["page_goal"], {goal})
+                self.assertEqual(metrics["goal_met"], expected)
+
+'''
+_NEXT_MEASURE_TEST = "    def test_lines_and_verified_corrections(self):\n"
+_PAGE_CAP_EDITS = {
+    "AGENT.md": (
+        ("## Comment tester l’objectif des 100 pages ?",
+         "## Comment tester l’objectif de {goal} pages A4 au plus ?"),
+        ("Les 100 pages sont une hypothèse à tester à l’échelle du Code.",
+         "L’hypothèse à tester est celle d’un Code complet qui tient en {goal} pages A4 au plus, à droit constant."),
+    ),
+    "AGENTS.md": (
+        ("Le gain de pages ne compense aucune perte juridique.",
+         "L’objectif de {goal} pages A4 au plus s’applique au manuscrit complet. "
+         "Le gain de pages ne compense aucune perte juridique."),
+    ),
+    "README.md": (
+        ("Ils cherchent à produire un texte de moins de 100 pages, à droit constant,",
+         "Ils cherchent à ramener le manuscrit complet à {goal} pages A4 au plus, à droit constant,"),
+        ("L’objectif de 99 pages au plus reste subordonné à l’intégrité du droit.",
+         "L’objectif de {goal} pages A4 au plus pour l’ensemble du manuscrit reste subordonné à l’intégrité du droit."),
+    ),
+    "docs/evaluation.md": (
+        ("**99 pages A4 au maximum pour le périmètre complet**",
+         "**{goal} pages A4 au maximum pour le périmètre complet**"),
+        ("et descendre sous 100 pages pour que `goal_met` devienne vrai.",
+         "et compter au plus {goal} pages A4 pour que `goal_met` devienne vrai."),
+    ),
+    "docs/review.md": (
+        ("Le protocole d’évaluation définit la pagination du manuscrit complet.",
+         "Le protocole d’évaluation définit la pagination du manuscrit complet. "
+         "Le plafond de {goal} pages A4 à droit constant s’apprécie à cette échelle, sans quota de pages par lot."),
+    ),
+    "scripts/measure.py": (
+        ('ROOT = Path(__file__).resolve().parents[1]\nMARGIN = 22 * mm',
+         'ROOT = Path(__file__).resolve().parents[1]\nPAGE_GOAL = {goal}\nMARGIN = 22 * mm'),
+        ('"manuscript_pages": pages, "page_goal": 99,',
+         '"manuscript_pages": pages, "page_goal": PAGE_GOAL,'),
+        ('"goal_met": full_scope and covered == manifest["article_count"] and 0 < pages < 100,',
+         '"goal_met": full_scope and covered == manifest["article_count"] and 0 < pages <= PAGE_GOAL,'),
+    ),
+    "tests/test_measure.py": (
+        ("from pathlib import Path\n\nsys.path.insert(", "from pathlib import Path\nfrom unittest.mock import patch\n\nsys.path.insert("),
+        (_NEXT_MEASURE_TEST, _PAGE_CAP_TEST + _NEXT_MEASURE_TEST),
+    ),
+}
+PAGE_PATHS = frozenset(_PAGE_CAP_EDITS)
+
+
+def routine_page_edit(path, before, after, goal):
+    rules = _PAGE_CAP_EDITS.get(path)
+    if not rules or type(goal) is not int or not 1 <= goal <= 999999 or before == after:
+        return False
+
+    def render(template, value):
+        separator = "_" if path.endswith(".py") else "\u202f"
+        return (template.replace("{goal}", f"{value:,}".replace(",", separator))
+                .replace("{next}", f"{value + 1:,}".replace(",", separator)))
+
+    def matches(old_goal=None):
+        expected = before
+        for legacy, template in rules:
+            source = legacy if old_goal is None else render(template, old_goal)
+            if expected.count(source) != 1:
+                return False
+            expected = expected.replace(source, render(template, goal), 1)
+        return expected == after
+
+    # Recover the prior value from a complete canonical fragment of the trusted
+    # file. Never execute either blob, parse a candidate-supplied pattern or
+    # normalize surrounding text. Formatting and each occurrence must agree.
+    first = next(template for _, template in rules if "{goal}" in template)
+    prefix, suffix = first.split("{goal}", 1)
+    end = re.split(r"\{(?:goal|next)\}", suffix, maxsplit=1)[0]
+    values = re.findall(re.escape(prefix) + r"([1-9][0-9_\u202f]{0,7})" + re.escape(end), before)
+    if len(values) == 1:
+        value = int(values[0].replace("_", "").replace("\u202f", ""))
+        if render(first, value) in before:
+            if value == goal:
+                return False
+            if matches(value):
+                return True
+    return goal == 1000 and matches()
+
+
+@lru_cache(maxsize=16)
+def verified_page_goal(api, base, head):
+    # These are immutable trees already checked for completeness, modes and paths.
+    before, after = admin_tree(api, base), admin_tree(api, head)
+    # Compare both complete trees as well: the PR summary must account for every
+    # changed leaf. Only directory object IDs on the seven paths can also change.
+    parents = {path.rsplit("/", 1)[0] for path in PAGE_PATHS if "/" in path}
+    def entry(tree, path):
+        item = tree.get(path, {})
+        return item.get("type"), item.get("mode"), item.get("sha")
+    for path in before.keys() | after.keys():
+        left, right = entry(before, path), entry(after, path)
+        if path in PAGE_PATHS:
+            if left == right:
+                return False
+        elif left != right and not (path in parents and left[:2] == right[:2] == ("tree", "040000")):
+            return False
+    for path in PAGE_PATHS:
+        if any(tree[path].get("size", MAX_BYTES + 1) > MAX_BYTES for tree in (before, after)):
+            return False
+    measure = api.blob(after["scripts/measure.py"]["sha"])
+    literals = re.findall(r"^PAGE_GOAL = ([0-9_]+)$", measure, re.M)
+    if len(literals) != 1 or not re.fullmatch(r"[1-9][0-9_]{0,8}", literals[0]):
+        return False
+    goal = int(literals[0].replace("_", ""))
+    if not 1 <= goal <= 999999:
+        return False
+    return all(routine_page_edit(path, api.blob(before[path]["sha"]),
+                                 measure if path == "scripts/measure.py" else api.blob(after[path]["sha"]), goal)
+               for path in sorted(PAGE_PATHS))
+
+
+def admin_title(pr):
+    return re.fullmatch(r"\[ADMIN\] \S[^\r\n]*", pr.get("title") or "") is not None
+
+
+def routine_owner_pagination(api, repository, branch, number, head, base, comparison):
+    changes = comparison.get("files") or []
+    if (repository.casefold() != "alexmasmej/code-du-travail" or branch != "main"
+            or comparison.get("merge_base_commit", {}).get("sha") != base
+            or len(changes) != len(PAGE_PATHS) or {c["filename"] for c in changes} != PAGE_PATHS
+            or any(c["status"] != "modified" or "previous_filename" in c for c in changes)):
+        return False
+    pr = live_pr(api, number, branch)
+    target, source = pr["base"].get("repo") or {}, pr["head"].get("repo") or {}
+    actor = pr.get("user") or {}
+    if (pr["state"] != "open" or pr["draft"] or pr["base"]["ref"] != branch
+            or (pr["head"]["sha"], pr["base"]["sha"]) != (head, base)
+            or actor.get("type") != "User" or actor.get("id") != 26338480
+            or (target.get("owner") or {}).get("id") != actor["id"]
+            or type(target.get("id")) is not int or target["id"] <= 0 or source.get("id") != target["id"]
+            or target.get("full_name", "").casefold() != repository.casefold()
+            or pr["changed_files"] != len(changes)):
+        return False
+    return (owner_admin_change(api, repository, actor["login"], source.get("full_name", ""), head, base,
+                               pr["changed_files"], allowed_paths=PAGE_PATHS)
+            and admin_title(pr)
+            and verified_page_goal(api, base, head))
+
+
+def admin_status(api, repository, branch, number, head, base, notified_attempt=None):
+    comparison = admin_comparison(api, base, head)
+    if comparison.get("merge_base_commit", {}).get("sha") != base:
+        return "pending", ADMIN_WAITING_REBASE
+    tests, finished = admin_tests(api, repository, branch, number, head, base, notified_attempt)
+    # The notification job can still be finishing while this gate starts. Read
+    # the authoritative run list again, including any newer attempt for this pair.
+    if notified_attempt is not None:
+        for delay in (2, 4, 8, 16, 30):
+            if tests != "pending":
+                break
+            time.sleep(delay)
+            tests, finished = admin_tests(api, repository, branch, number, head, base, notified_attempt)
+    if tests != "success":
+        return (tests, ADMIN_FAILED if tests == "failure" else ADMIN_WAITING_TESTS)
+    routine = routine_owner_pagination(api, repository, branch, number, head, base, comparison)
+    if not admin_approval(all_comments(api, number), repository.split("/")[0], head, base, finished, initial=routine):
+        return "pending", ADMIN_WAITING_APPROVAL
+    return "success", ADMIN_ROUTINE if routine else ADMIN_APPROVED
 
 
 def candidate_file(api, pr):
@@ -214,25 +692,46 @@ def live_pr(api, number, branch):
     return pr
 
 
-def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None):
+class StaleBranch(Invalid):
+    """A valid, accepted contribution needs an ordinary branch synchronization."""
+
+
+def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assignment_snapshot=None):
     head, base = pr["head"]["sha"], pr["base"]["sha"]
     tree_base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     require(tree_base == base, "La branche de base a avancé. Relancer le contrôle.")
+    behind = False
+    if for_merge and pr.get("changed_files") == 1:
+        comparison = api.request(f"compare/{base}...{head}?per_page=1")
+        behind = comparison["merge_base_commit"]["sha"] != base
+        if behind:
+            history = list(all_comments(api, pr["number"]))
+            preliminary = verdict(history, reviewer, head, base)
+            if preliminary is None:
+                return "pending", "La fiche attend un verdict sur ces révisions."
+            if preliminary != "accepter":
+                return "failure", f"Décision de l’orchestrateur : {preliminary}. Voir sa revue sur la PR."
+            marker = f"<!-- actualisation-fork:{head} -->"
+            if any(item.get("user", {}).get("login") == "github-actions[bot]"
+                   and (item.get("body") or "").splitlines()[-1:] == [marker] for item in history):
+                return "pending", "Actualisation de la branche déjà demandée au contributeur."
     path, data = candidate_file(api, pr)
     summary = validate(root, path, data)
     ledger = get_ledger(api)
     issue_number = check_assignment(ledger, pr, data, datetime.now(timezone.utc))
     require(api.request(f"issues/{issue_number}")["state"] == "open", "L’attribution est fermée.")
-    check_basis(ledger["assignments"][issue_number], data, root)
-    if for_merge:
-        compare = api.request(f"compare/{base}...{head}?per_page=1")
-        require(compare["merge_base_commit"]["sha"] == base, "Actualiser la branche de la PR depuis main.")
+    assigned = ledger["assignments"][issue_number]
+    check_basis(assigned, data, root)
+    if assignment_snapshot is not None:
+        assignment_snapshot.update(assigned)
     print(f"Dossier conforme. {summary}")
     refs = [row["article_id"] for row in data["sources"]] if data["mission"] == "cross-check" else []
     if cross_refs is not None:
         cross_refs.extend(refs)
     decision = verdict(all_comments(api, pr["number"]), reviewer, head, base, refs)
     if decision == "accepter":
+        if for_merge and behind:
+            raise StaleBranch("Actualiser la branche de la PR depuis main.")
         return "success", "Dossier conforme. Équivalence ou constat vérifié par l’orchestrateur."
     if decision in ("corriger", "hors-mandat"):
         return "failure", f"Décision de l’orchestrateur : {decision}. Voir sa revue sur la PR."
@@ -272,14 +771,38 @@ def signal_pr(api, event):
 
 def resolve_pr(api, event_name, event, reviewer):
     if event_name == "workflow_run":
+        run = event["workflow_run"]
+        if run.get("path") == ADMIN_WORKFLOW:
+            repo = event["repository"]
+            target = re.fullmatch(rf"maintenance #([1-9][0-9]*) ({SHA}) ({SHA})", run.get("display_title") or "")
+            if (not target or run.get("event") not in ("pull_request_target", "workflow_dispatch")
+                    or run.get("head_sha") != target[3]
+                    or run.get("repository", {}).get("id") != repo["id"]
+                    or (run["event"] == "workflow_dispatch" and run.get("head_branch") != repo["default_branch"])):
+                return None
+            number = pr_number(target[1])
+            pr = live_pr(api, number, repo["default_branch"])
+            if (pr["state"] == "open" and pr["base"]["ref"] == repo["default_branch"]
+                    and (pr["head"]["sha"], pr["base"]["sha"]) == (target[2], target[3])):
+                return number
+            return None
         return signal_pr(api, event)
     if event_name == "issues":
         number = get_ledger(api)["assignments"].get(str(event["issue"]["number"]), {}).get("pr")
         return pr_number(number) if number else None
     if event_name == "issue_comment":
+        actor = event["comment"]["user"]
+        owner = event.get("repository", {}).get("owner", {}).get("login", "")
         if (not event["issue"].get("pull_request") or
-                event["comment"]["user"]["login"].casefold() != reviewer.casefold()):
+                (actor["login"].casefold() != reviewer.casefold() and
+                 not (actor.get("type") == "User" and actor["login"].casefold() == owner.casefold()))):
             return None
+        if event.get("action") == "created":
+            lines = (event["comment"].get("body") or "").strip().splitlines()
+            if not lines or not (DECISION.fullmatch(lines[0]) or
+                                 re.fullmatch(rf"/maintenance (?:examiner|approuver|retirer) {SHA} {SHA}", lines[0])):
+                return None
+        # Edits/deletions can withdraw a decision even when the new body is ordinary text.
         return pr_number(event["issue"]["number"])
     if event_name == "workflow_dispatch":
         return pr_number(event["inputs"]["pr"])
@@ -288,7 +811,41 @@ def resolve_pr(api, event_name, event, reviewer):
 
 def revision(pr):
     return (pr["number"], pr["head"]["sha"], pr["base"]["sha"], pr["base"]["ref"],
-            pr.get("body"), pr["state"], pr.get("draft"))
+            pr.get("body"), pr["state"], pr.get("draft"), pr.get("changed_files"),
+            (pr["head"].get("repo") or {}).get("full_name"), (pr.get("user") or {}).get("login"),
+            (pr["head"].get("repo") or {}).get("id"), (pr["base"].get("repo") or {}).get("id"),
+            (pr.get("user") or {}).get("id"), admin_title(pr))
+
+
+def already_published(api, repository, number, head, base, branch, state, message):
+    # Statuses live on a commit, which can be shared by several PRs. Check the
+    # source workflow and PR as well as the complete result before suppressing a write.
+    statuses = api.request(f"commits/{head}/statuses?per_page=100")
+    row = next((s for s in statuses if s["context"] == CHECK), None)
+    if not row or (row["state"], row.get("description")) != (state, message[:140]):
+        return False
+    actor = row.get("creator") or {}
+    if (actor.get("type"), actor.get("login")) != ("Bot", "github-actions[bot]"):
+        return False
+    url = re.escape(f"https://github.com/{repository}/actions/runs/")
+    match = re.fullmatch(url + rf"([1-9][0-9]*)#base-{base}", row.get("target_url") or "", re.I)
+    if not match:
+        return False
+    run = api.request(f"actions/runs/{match[1]}")
+    return (run.get("path") == ".github/workflows/review.yml" and run.get("head_sha") == base
+            and run.get("head_branch") == branch and run.get("status") == "completed"
+            and (run.get("repository") or {}).get("full_name", "").casefold() == repository.casefold()
+            and run.get("display_title") in (f"revue #{number}", f"revue #{number} {head} {base}")
+            and run.get("conclusion") == ("failure" if state == "failure" else "success"))
+
+
+def direct_review_event(event_name, event):
+    if event_name == "issue_comment":
+        return True
+    run = event.get("workflow_run") or {}
+    return (event_name == "workflow_run" and run.get("event") == "pull_request"
+            and run.get("name") == "Signal de contribution" and run.get("path") == ".github/workflows/pr-signal.yml"
+            and run.get("repository", {}).get("id") == event["repository"]["id"])
 
 
 def main():
@@ -310,31 +867,77 @@ def main():
     head = pr["head"]["sha"]
     # A delayed run must identify its own checkout, including when the current tip differs.
     base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
+    inputs = event.get("inputs") or {}
+    if pr["base"]["sha"] != base:
+        return
+    pinned = bool(inputs.get("head") or inputs.get("base"))
+    if pinned and (inputs.get("head"), inputs.get("base")) != (head, base):
+        return
+    notified_attempt = None
+    if any(inputs.get(key) for key in ("tested_head", "tested_base", "technical_run", "technical_attempt")):
+        if (inputs.get("tested_head"), inputs.get("tested_base")) != (head, base) or pr["base"]["sha"] != base:
+            return
+        notified_attempt = (pr_number(inputs.get("technical_run")), pr_number(inputs.get("technical_attempt")))
+    legal = False
     try:
-        require(pr["base"]["sha"] == base, "La branche de base a avancé. Relancer le contrôle.")
         source = pr["head"].get("repo") or {}
-        if owner_website_change(api, repo, pr["user"]["login"], source.get("full_name", ""),
-                                head, base, pr["changed_files"]):
+        scope = (api, repo, pr["user"]["login"], source.get("full_name", ""), head, base, pr["changed_files"])
+        website = owner_website_change(*scope)
+        listed = not website and owner_admin_change(*scope)
+        explicit = None if website or listed else explicit_tooling_route(api, repo, number, *scope[2:])
+        if notified_attempt is not None and not (listed or explicit == "technical"):
+            return
+        if website:
             state, message = "success", WEBSITE_STATUS
+        elif explicit == "classification":
+            state, message = "pending", ADMIN_CLASSIFICATION
+        elif listed or explicit == "technical":
+            state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
         else:
-            refs = []
-            state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False, cross_refs=refs)
+            legal = True
+            refs, assigned = [], {}
+            state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False,
+                                      cross_refs=refs, assignment_snapshot=assigned)
             if state == "success":
                 # Withdrawals and edits during a long legal/structural check must fail closed.
                 require(verdict(all_comments(api, number), reviewer, head, base, refs) == "accepter",
                         "La décision de revue a changé.")
                 assignment = lease_number(pr.get("body"))
                 require(api.request(f"issues/{assignment}")["state"] == "open", "L’attribution a été fermée.")
-        latest = live_pr(api, number, branch)
-        require(revision(latest) == revision(pr), "La PR a changé pendant la revue. Relancer le contrôle.")
+                require(get_ledger(api)["assignments"].get(assignment) == assigned,
+                        "L’attribution a changé pendant la revue.")
+        if state == "success" and message == ADMIN_APPROVED:
+            state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
+        if explicit == "technical" and explicit_tooling_route(api, repo, number, *scope[2:]) != "technical":
+            state, message = "pending", ADMIN_CLASSIFICATION
+        if state == "success" and message == ADMIN_ROUTINE:
+            state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
+            require(revision(live_pr(api, number, branch)) == revision(pr),
+                    "La PR a changé avant publication de la décision de pagination.")
     except Invalid as exc:
         state, message = "failure", " ".join(str(exc).split())
     except (HTTPError, OSError, ValueError, KeyError, TypeError) as exc:
         state, message = "error", f"Contrôle indisponible ({type(exc).__name__}). Relancer après vérification."
         print(f"Échec de lecture : {type(exc).__name__} ({getattr(exc, 'code', '')}).")
+    # Reuse only a result we have independently recalculated. In particular, a
+    # closed assignment or an edited/deleted verdict on the same commits takes effect.
+    duplicate = legal and state != "error" and already_published(
+        api, repo, number, head, base, branch, state, message)
+    latest = live_pr(api, number, branch)
+    if latest["base"]["ref"] != branch or latest["base"]["sha"] != base:
+        return
+    if revision(latest) != revision(pr):
+        if pinned or latest["state"] != "open" or latest["draft"]:
+            return
+        state, message = "failure", "La PR a changé pendant la revue. Relancer le contrôle."
+        duplicate = False
     print(f"Contrôle {state} : {message}")
-    api.status(head, base, state, message)
+    if not duplicate:
+        api.status(head, base, state, message)
+        if legal and state == "success" and direct_review_event(os.getenv("GITHUB_EVENT_NAME"), event):
+            require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions de notification invalides.")
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                print(f"pr={number}\nhead={head}\nbase={base}", file=output)
     if state in ("failure", "error"):
         sys.exit(1)
 
