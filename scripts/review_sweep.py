@@ -9,9 +9,9 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 from orchestrator_gate import (
-    ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, SHA, WEBSITE_STATUS,
+    ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, SHA, WEBSITE_STATUS,
     ADMIN_WORKFLOW, admin_runs, admin_status, all_comments, base_tip, owner_admin_change,
-    owner_website_change, pr_number, verdict,
+    explicit_tooling_route, owner_website_change, pr_number, verdict,
 )
 
 
@@ -109,7 +109,7 @@ def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_resu
         if state == expected_state.upper() and status["description"] == expected_message:
             return False
         if state == "ERROR" or (state == "PENDING" and
-                                status["description"] not in (ADMIN_WAITING_TESTS, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE)):
+                                status["description"] not in (ADMIN_CLASSIFICATION, ADMIN_WAITING_TESTS, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE)):
             return now - updated >= timedelta(minutes=10)
         return True
     if website:
@@ -127,7 +127,7 @@ def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_resu
     return state == "ERROR" and now - updated >= timedelta(minutes=10)
 
 
-def start_missing_admin_tests(api, repository, branch, number, head, base):
+def start_missing_admin_tests(api, repository, branch, number, head, base, *, explicit=False):
     # The serialized sweep runs from main. Only a complete, empty listing proves
     # this pair still needs a run. Queued, failed and successful runs all count.
     pr = api.request(f"pulls/{number}")
@@ -138,6 +138,9 @@ def start_missing_admin_tests(api, repository, branch, number, head, base):
             or not target.get("id") or source.get("id") != target["id"]
             or not owner_id or (pr.get("user") or {}).get("id") != owner_id
             or pr["base"]["ref"] != branch or pr["head"]["sha"] != head):
+        return False
+    if explicit and explicit_tooling_route(api, repository, number, pr["user"]["login"], source["full_name"],
+                                          head, base, pr["changed_files"]) != "technical":
         return False
     workflow = api.request("actions/workflows/admin-checks.yml")
     if workflow.get("path") != ADMIN_WORKFLOW or workflow.get("state") != "active":
@@ -175,16 +178,22 @@ def sweep(api, repository, branch, reviewer, prs, summary):
                       head, base, pr.get("changedFiles"))
             website = owner_website_change(*change)
             admin = not website and owner_admin_change(*change)
+            explicit = None if website or admin else explicit_tooling_route(api, repository, number, *change[2:])
             admin_result = None
             if website:
                 decision, decided_at, due = None, None, False
                 note = "maintenance du site"
-            elif admin:
+            elif explicit == "classification":
+                admin_result = ("pending", ADMIN_CLASSIFICATION)
+                decision, decided_at, due = None, None, False
+                note = ADMIN_CLASSIFICATION
+            elif admin or explicit == "technical":
                 admin_result = admin_status(api, repository, branch, number, head, base)
                 decision, decided_at, due = None, None, False
                 note = "maintenance du dépôt"
                 if (admin_result == ("pending", ADMIN_WAITING_TESTS)
-                        and start_missing_admin_tests(api, repository, branch, number, head, base)):
+                        and start_missing_admin_tests(api, repository, branch, number, head, base,
+                                                      explicit=explicit == "technical")):
                     note += " · tests techniques déclenchés"
             else:
                 decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now)

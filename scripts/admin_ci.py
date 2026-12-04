@@ -4,7 +4,7 @@ import os
 import re
 from pathlib import Path
 
-from orchestrator_gate import GitHub, SHA, live_pr, owner_admin_change, pr_number
+from orchestrator_gate import GitHub, SHA, explicit_tooling_route, live_pr, owner_admin_change, pr_number
 
 
 def eligible_head(api, event, event_name, ref, base):
@@ -31,9 +31,10 @@ def eligible_head(api, event, event_name, ref, base):
             or source.get("id") != repository["id"] or pr["base"]["repo"]["id"] != repository["id"]
             or pr["head"]["sha"] != head or pr["base"]["sha"] != base):
         return None
-    if not owner_admin_change(api, repository["full_name"], pr["user"]["login"], source["full_name"],
-                              head, base, pr["changed_files"]):
-        return None
+    scope = (pr["user"]["login"], source["full_name"], head, base, pr["changed_files"])
+    if not owner_admin_change(api, repository["full_name"], *scope):
+        if explicit_tooling_route(api, repository["full_name"], number, *scope) != "technical":
+            return None
     comparison = api.request(f"compare/{base}...{head}?per_page=1")
     if comparison.get("merge_base_commit", {}).get("sha") != base:
         return None
