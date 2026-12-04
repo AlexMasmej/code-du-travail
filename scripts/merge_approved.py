@@ -93,14 +93,15 @@ def merge_candidate(api, repository, branch, reviewer, root, number):
     require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions invalides.")
     # Revalidate the actual one-file contribution, lease, Git ancestry and exact owner verdict
     # from the trusted base. A forged commit status can never authorize a merge by itself.
-    require(evaluate(api, root, pr, reviewer)[0] == "success", "Décision ou dossier en attente.")
+    refs = []
+    require(evaluate(api, root, pr, reviewer, cross_refs=refs)[0] == "success", "Décision ou dossier en attente.")
     require(merge_ready(api, repository, branch, pr, head, base), "Contrôles GitHub ou revues en attente.")
     latest = api.request(f"pulls/{number}")
     require((latest["state"], latest["draft"], latest["head"]["sha"], latest["base"]["sha"],
              latest["base"]["ref"], latest.get("body"), latest["mergeable"], latest["mergeable_state"])
             == ("open", False, head, base, branch, pr.get("body"), True, "clean"), "La PR a changé.")
     require(api.request(f"issues/{lease_number(pr.get('body'))}")["state"] == "open", "Attribution fermée.")
-    require(verdict(all_comments(api, number), reviewer, head, base) == "accepter", "Décision retirée.")
+    require(verdict(all_comments(api, number), reviewer, head, base, refs) == "accepter", "Décision retirée.")
     require(api.request("git/ref/heads/" + quote(branch, safe=""))["object"]["sha"] == base,
             "La branche de base a avancé.")
     # GitHub's ordinary merge operation enforces the expected head and applicable rules.
