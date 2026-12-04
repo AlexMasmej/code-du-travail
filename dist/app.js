@@ -343,6 +343,25 @@ function formatDate(value) {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
+function renderMilestone({ covered_articles: done, source_articles: total }) {
+  const panel = byId("milestone");
+  panel.hidden = !Number.isInteger(done) || !Number.isInteger(total) || total <= 0 || done < 0 || done > total;
+  if (panel.hidden) return;
+
+  const milestones = [1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+  const target = milestones.find(n => n > done && n < total) || total;
+  const articleLabel = n => n === 1 ? "article réécrit" : "articles réécrits";
+  byId("milestone-label").textContent = done === total ? "Code entièrement réécrit" :
+    "Prochain palier · " + count.format(target) + " " + articleLabel(target);
+  const percent = new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 2 });
+  byId("milestone-percent").textContent = percent.format(done / target);
+  const bar = byId("milestone-bar");
+  bar.max = target;
+  bar.value = done;
+  byId("milestone-caption").textContent = count.format(done) + " " + articleLabel(done) +
+    " sur les " + count.format(total) + " du Code.";
+}
+
 function renderProgress(metrics) {
   const { baseline_pages: baseline, manuscript_pages: current } = metrics;
   if (!Number.isInteger(baseline) || baseline <= 0) return;
@@ -357,6 +376,7 @@ function renderProgress(metrics) {
 async function loadMetrics() {
   let metrics = {};
   try { metrics = await json("data/metrics.json"); } catch { /* The corpus has its own independent provenance. */ }
+  renderMilestone(metrics);
   renderProgress(metrics);
   if ([metrics.covered_articles, metrics.source_articles, metrics.audited_units, metrics.confirmed_findings].every(Number.isInteger) && metrics.source_articles > 0) {
     byId("editorial-progress").hidden = false;

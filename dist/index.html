@@ -131,6 +131,14 @@ SOFTWARE.
   <section id="progression" aria-labelledby="progression-title">
     <div class="wrap chantier">
       <header class="chantier-head"><h2 id="progression-title">La réécriture en direct</h2><a href="suivi/">Tableau de bord complet</a></header>
+      <div class="milestone" id="milestone" hidden>
+        <div class="milestone-heading">
+          <label id="milestone-label" for="milestone-bar">Prochain palier</label>
+          <strong id="milestone-percent"></strong>
+        </div>
+        <progress id="milestone-bar" aria-describedby="milestone-caption"></progress>
+        <p id="milestone-caption"></p>
+      </div>
       <div class="chantier-grid">
         <div>
           <dl class="activity-counts">
