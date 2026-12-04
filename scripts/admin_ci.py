@@ -4,7 +4,9 @@ import os
 import re
 from pathlib import Path
 
-from orchestrator_gate import GitHub, SHA, explicit_tooling_route, live_pr, owner_admin_change, pr_number
+from orchestrator_gate import (
+    GitHub, SHA, admin_title, explicit_tooling_route, live_pr, owner_admin_change, pr_number,
+)
 
 
 def eligible_head(api, event, event_name, ref, base):
@@ -32,6 +34,10 @@ def eligible_head(api, event, event_name, ref, base):
             or pr["head"]["sha"] != head or pr["base"]["sha"] != base):
         return None
     scope = (pr["user"]["login"], source["full_name"], head, base, pr["changed_files"])
+    # The [ADMIN] owner decision examines Git data on trusted main. Even a
+    # manual or delayed technical dispatch cannot start candidate code for it.
+    if admin_title(pr):
+        return None
     if not owner_admin_change(api, repository["full_name"], *scope):
         if explicit_tooling_route(api, repository["full_name"], number, *scope) != "technical":
             return None
