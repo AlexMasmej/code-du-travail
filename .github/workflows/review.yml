@@ -16,61 +16,8 @@ jobs:
   inspect:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/admin/audit-history-probe'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
-      - name: Read public review history metadata
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ inputs.pr }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
-          OWNER="${GITHUB_REPOSITORY%%/*}"
-          NAME="${GITHUB_REPOSITORY#*/}"
-          query=$(cat <<'GRAPHQL'
-          query($owner:String!,$name:String!,$number:Int!) {
-            repository(owner:$owner,name:$name) {
-              pullRequest(number:$number) {
-                number headRefOid baseRefOid baseRefName
-                comments(first:100) {
-                  totalCount pageInfo {hasNextPage endCursor}
-                  nodes {
-                    id fullDatabaseId createdAt updatedAt lastEditedAt includesCreatedEdit
-                    author {login __typename} editor {login __typename}
-                    userContentEdits(first:1) {totalCount}
-                  }
-                }
-                combined: timelineItems(first:100,itemTypes:[ISSUE_COMMENT,COMMENT_DELETED_EVENT]) {
-                  totalCount filteredCount pageCount updatedAt pageInfo {hasNextPage endCursor}
-                  nodes {
-                    __typename
-                    ... on IssueComment {
-                      id fullDatabaseId createdAt updatedAt lastEditedAt includesCreatedEdit
-                      author {login __typename} editor {login __typename}
-                      userContentEdits(first:1) {totalCount}
-                    }
-                    ... on CommentDeletedEvent {
-                      id createdAt actor {login} deletedCommentAuthor {login}
-                    }
-                  }
-                }
-                deletedOnly: timelineItems(first:100,itemTypes:[COMMENT_DELETED_EVENT]) {
-                  totalCount filteredCount pageCount updatedAt pageInfo {hasNextPage endCursor}
-                  nodes {
-                    __typename
-                    ... on CommentDeletedEvent {
-                      id createdAt actor {login} deletedCommentAuthor {login}
-                    }
-                  }
-                }
-              }
-            }
-          }
-          GRAPHQL
-          )
-          gh api graphql -f query="$query" -f owner="$OWNER" -f name="$NAME" -F number="$PR_NUMBER" |
-            python3 -m json.tool
       - name: Probe combined history pagination with two items per page
         env:
           GH_TOKEN: ${{ github.token }}
@@ -117,4 +64,63 @@ jobs:
                                 "totalCount": timeline["totalCount"], "filteredCount": timeline["filteredCount"],
                                 "pageCount": timeline["pageCount"], "updatedAt": timeline["updatedAt"],
                                 "pageInfo": timeline["pageInfo"], "nodes": timeline["nodes"]}, indent=2))
+          PY
+      - name: Check out the exact candidate without credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 4158af8ea87319c2644792c3029d3c5a5cdd8ea1
+          path: candidate
+          persist-credentials: false
+      - name: Check out trusted dependency definitions
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: c5561ad60e184abc32cbfdf8cf883e0e6f3db548
+          path: trusted-main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install unchanged trusted print dependencies
+        run: python -m pip install --only-binary=:all: -r trusted-main/scripts/requirements-print.txt
+      - name: Run the complete candidate test suite
+        working-directory: candidate
+        run: python -m unittest discover -s tests -v
+      - name: Exercise candidate durable history against live GitHub metadata without writes
+        working-directory: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr }}
+          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER || github.repository_owner }}
+        run: |
+          python -I - <<'PY'
+          import json, os, re, sys
+          sys.path.insert(0, "scripts")
+          from orchestrator_gate import GitHub, all_comments, live_pr
+          from verdict_proof import REVIEW_HISTORY, durable_history, selected_verdict
+
+          class ReadOnlyGitHub(GitHub):
+              def request(self, endpoint, payload=None, *, method=None):
+                  if payload is not None or method not in (None, "GET"):
+                      raise RuntimeError("The diagnostic denies all REST writes")
+                  return super().request(endpoint, payload, method=method)
+              def graphql(self, query, variables):
+                  if query != REVIEW_HISTORY:
+                      raise RuntimeError("The diagnostic permits only the production history query")
+                  return super().graphql(query, variables)
+
+          number = os.environ["PR_NUMBER"]
+          if not re.fullmatch(r"[1-9][0-9]*", number):
+              raise SystemExit("Invalid pull request number")
+          api = ReadOnlyGitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"])
+          pr = live_pr(api, int(number), "main")
+          comments = list(all_comments(api, int(number)))
+          reviewer = os.environ["ORCHESTRATOR_REVIEWER"]
+          selected = selected_verdict(comments, reviewer)
+          if selected is None or selected[3] != "accepter":
+              raise SystemExit("No current favorable verdict is available for this read-only probe")
+          evidence = durable_history(api, pr, comments, reviewer, selected[0])
+          print(json.dumps({"pr": int(number), "head": pr["head"]["sha"], "base": pr["base"]["sha"],
+                            "reviewer": reviewer, "favorable_comment": selected[0]["id"],
+                            "authorized_comment_count": sum(c.get("user", {}).get("login", "").casefold() == reviewer.casefold() for c in comments),
+                            "durable_evidence_count": len(evidence), "production_history_verified": True}, indent=2))
           PY
