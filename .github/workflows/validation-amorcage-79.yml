@@ -1,0 +1,103 @@
+name: Validation technique de la PR 79
+on:
+  push:
+    branches: ['ci/amorcage-79-55750644-b5fad61d']
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE: b5fad61d9dd0790a5ee4be0498d77e80ed7798ab
+      HEAD_EXPECTED: 55750644450fe94870ceb5af63c02b99c3d44b7a
+    steps:
+      - name: Vérifier les deux révisions, le propriétaire et le diff autorisé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/"$GITHUB_REPOSITORY"/git/ref/heads/main --jq .object.sha | grep -Fx "$BASE"
+          gh api repos/"$GITHUB_REPOSITORY"/pulls/79 > "$RUNNER_TEMP/pr79.json"
+          jq -e --arg h "$HEAD_EXPECTED" --arg b "$BASE" '.state=="open" and .draft==false and .user.id==26338480 and .head.repo.id==.base.repo.id and .head.repo.full_name=="AlexMasmej/code-du-travail" and .head.sha==$h and .base.ref=="main" and .base.sha==$b and .changed_files==11' "$RUNNER_TEMP/pr79.json"
+          gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD_EXPECTED?per_page=1" > "$RUNNER_TEMP/diff.json"
+          jq -e --arg b "$BASE" '.merge_base_commit.sha==$b and (.files|length)==11 and all(.files[]; .status=="modified" or .status=="added")' "$RUNNER_TEMP/diff.json"
+          jq -r '.files[].filename' "$RUNNER_TEMP/diff.json" | LC_ALL=C sort > "$RUNNER_TEMP/paths"
+          diff -u - "$RUNNER_TEMP/paths" <<'PATHS'
+          .github/workflows/admin-checks.yml
+          .github/workflows/review.yml
+          AGENTS.md
+          docs/administration.md
+          docs/review.md
+          scripts/admin_ci.py
+          scripts/orchestrator_gate.py
+          scripts/review_sweep.py
+          tests/test_admin_ci.py
+          tests/test_review.py
+          tests/test_review_sweep.py
+          PATHS
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b5fad61d9dd0790a5ee4be0498d77e80ed7798ab
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 55750644450fe94870ceb5af63c02b99c3d44b7a
+          path: candidat
+          persist-credentials: false
+      - name: Préparer les dépendances de test depuis la base
+        run: |
+          mkdir "$RUNNER_TEMP/image"
+          cp base/scripts/requirements-print.txt "$RUNNER_TEMP/image/"
+          cat > "$RUNNER_TEMP/image/Dockerfile" <<'DOCKERFILE'
+          FROM python:3.12-slim-bookworm
+          COPY requirements-print.txt /tmp/requirements-print.txt
+          RUN python -m pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: -r /tmp/requirements-print.txt
+          DOCKERFILE
+          docker build -t cdt-tests "$RUNNER_TEMP/image"
+      - name: Tester la base, le candidat et les règles de revue de la base
+        run: |
+          set -euo pipefail
+          # Exposer uniquement les fichiers versionnés, dans un conteneur neuf à chaque passage.
+          for tree in base candidat; do
+            mkdir "$RUNNER_TEMP/$tree"
+            git -C "$tree" archive HEAD | tar -x -C "$RUNNER_TEMP/$tree"
+          done
+          docker_args=(--rm --network none --read-only --user 65534:65534
+            --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --memory 3g --cpus 2
+            --tmpfs /tmp:rw,nosuid,nodev,size=512m
+            --workdir /source -e PYTHONDONTWRITEBYTECODE=1)
+          marker=$(cat /proc/sys/kernel/random/uuid)
+          echo "::stop-commands::$marker"
+          trap 'echo "::$marker::"' EXIT
+          run_tests=(python -I -c '
+          import sys
+          import unittest
+          sys.path.append("/source")
+          suite = unittest.TestSuite()
+          for pattern in sys.argv[1:] or ["test*.py"]:
+              found = unittest.defaultTestLoader.discover("/source/tests", pattern=pattern)
+              if not found.countTestCases():
+                  raise SystemExit("Aucun test découvert pour " + pattern)
+              suite.addTests(found)
+          sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())
+          ')
+          mount_base="type=bind,src=$RUNNER_TEMP/base,dst=/source,readonly"
+          mount_head="type=bind,src=$RUNNER_TEMP/candidat,dst=/source,readonly"
+          docker run "${docker_args[@]}" --mount "$mount_base" cdt-tests "${run_tests[@]}"
+          docker run "${docker_args[@]}" --mount "$mount_head" cdt-tests "${run_tests[@]}"
+          # Le périmètre, les décisions, les contrôles inter-lots et la fusion gardent leurs tests de main.
+          docker run "${docker_args[@]}" --mount "$mount_head" \
+            --mount "type=bind,src=$RUNNER_TEMP/base/tests,dst=/source/tests,readonly" \
+            cdt-tests "${run_tests[@]}" test_review.py test_review_sweep.py \
+            test_cross_check.py test_merge_approved.py
+      - name: Confirmer les versions après les tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/"$GITHUB_REPOSITORY"/git/ref/heads/main --jq .object.sha | grep -Fx "$BASE"
+          gh api repos/"$GITHUB_REPOSITORY"/pulls/79 --jq '.head.sha' | grep -Fx "$HEAD_EXPECTED"
+          echo "PR 79 · base $BASE · tête $HEAD_EXPECTED · suites base, tête et contrôles hérités réussies sur $RUNNER_OS" >> "$GITHUB_STEP_SUMMARY"
