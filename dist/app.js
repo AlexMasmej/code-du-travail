@@ -321,9 +321,37 @@ function formatDate(value) {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
+function renderMilestone(metrics) {
+  const done = metrics.covered_articles;
+  const total = metrics.source_articles;
+  if (!Number.isInteger(done) || !Number.isInteger(total) || total <= 0 || done < 0 || done > total) return;
+  const percentage = new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 2 });
+  function formatShare(value, maximum) {
+    if (value > 0 && value / maximum < 0.0001) return "< 0,01 %";
+    if (value < maximum && value / maximum > 0.9999) return "> 99,99 %";
+    return percentage.format(value / maximum);
+  }
+  byId("rewrite-percent").textContent = formatShare(done, total);
+  byId("rewrite-count").textContent = count.format(done);
+  byId("rewrite-noun").textContent = done === 1 ? "article réécrit" : "articles réécrits";
+  byId("article-count").textContent = count.format(total);
+
+  const milestones = [1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+  const target = milestones.find(n => n > done && n < total) || total;
+  const left = target - done;
+  const noun = target === 1 ? " article" : " articles";
+  byId("milestone-label").textContent = left ? "Prochain palier · " + count.format(target) + noun : "Dernier palier atteint";
+  byId("milestone-percent").textContent = formatShare(done, target);
+  byId("milestone-bar").max = target;
+  byId("milestone-bar").value = done;
+  byId("milestone-caption").textContent = left ? "Encore " + count.format(left) + (left === 1 ? " article à réécrire." : " articles à réécrire.") : "Chaque article du corpus a une réécriture acceptée.";
+  byId("milestone").hidden = false;
+}
+
 async function loadMetrics() {
   let metrics = {};
   try { metrics = await json("data/metrics.json"); } catch { /* The corpus has its own independent provenance. */ }
+  renderMilestone(metrics);
   if ([metrics.covered_articles, metrics.source_articles, metrics.audited_units, metrics.confirmed_findings].every(Number.isInteger) && metrics.source_articles > 0) {
     byId("editorial-progress").hidden = false;
     byId("coverage-count").textContent = count.format(metrics.covered_articles) + " / " + count.format(metrics.source_articles);
