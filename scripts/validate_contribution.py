@@ -64,31 +64,52 @@ def words(text):
     return len(re.findall(r"[^\W_]+(?:[’'-][^\W_]+)*", text, re.UNICODE))
 
 
-def section_words(document):
-    return sum(words(section["text"]) for section in document["sections"])
+def note_refs(value, allowed, field):
+    refs = records(value, field, 0)
+    require(all(isinstance(ref, str) and ref in allowed for ref in refs),
+            f"Chaque référence de {field} doit identifier une note motivée dans le périmètre indiqué.")
+    distinct(refs, field)
+    return set(refs)
+
+
+def complete_words(document, notes):
+    incorporated = {ref for section in document["sections"] for ref in section.get("incorporated_note_ids", [])}
+    return (sum(words(section["text"]) for section in document["sections"])
+            + sum(words(note) for ref, note in notes.items() if ref not in incorporated))
 
 
 def simplify(data, source, previous, red):
     fields(data, ("mission", "unit", "sections", "cases"), ("addresses",))
     ids = [article["id"] for article in source]
     known = set(ids)
+    notes = {article["id"]: article["note"] for article in source if article.get("note", "").strip()}
+    incorporated = set()
+    tested_notes = set()
     mapped = []
     for section in records(data["sections"], "sections"):
-        fields(section, ("article_ids", "text"))
+        fields(section, ("article_ids", "text"), ("incorporated_note_ids",))
         paragraph(section["text"], "text")
-        mapped.extend(article_refs(section["article_ids"], known, known))
+        refs = article_refs(section["article_ids"], known, known)
+        mapped.extend(refs)
+        incorporated.update(note_refs(section.get("incorporated_note_ids", []), notes.keys() & set(refs),
+                                      "incorporated_note_ids"))
     require(mapped == ids, "Chaque article doit figurer une fois, dans l'ordre du corpus.")
     cases = records(data["cases"], "cases", 2)
     kinds = set()
     facts = []
     for case in cases:
-        fields(case, ("kind", "article_ids", "facts", "source_outcome", "draft_outcome"))
+        fields(case, ("kind", "article_ids", "facts", "source_outcome", "draft_outcome"), ("note_ids",))
         require(case["kind"] in ("nominal", "limite", "exception"), "Type de cas invalide.")
         kinds.add(case["kind"])
-        article_refs(case["article_ids"], known, known)
+        refs = article_refs(case["article_ids"], known, known)
+        evidence = note_refs(case.get("note_ids", []), incorporated & set(refs), "note_ids")
+        require(not evidence or case["kind"] in ("limite", "exception"),
+                "Tester chaque note incorporée au moyen d’un cas limite ou d’exception.")
+        tested_notes.update(evidence)
         for field in ("facts", "source_outcome", "draft_outcome"):
             paragraph(case[field], field)
         facts.append(case["facts"].strip().casefold())
+    require(tested_notes == incorporated, "Chaque note incorporée doit être citée dans un cas limite ou d’exception.")
     distinct(facts, "les faits des cas")
     require("nominal" in kinds and kinds & {"limite", "exception"},
             "Fournir un cas nominal et un cas limite ou une exception.")
@@ -101,12 +122,15 @@ def simplify(data, source, previous, red):
         finding = findings[index - 1]
         require(finding["target"] == "draft" and finding["disposition"] == "constat",
                 "Seul un défaut établi dans la réécriture peut justifier cette rectification.")
-    new_count = section_words(data)
-    require(0 < new_count < sum(words(article["text"]) for article in source),
-            "Le texte proposé doit être plus court que l'ensemble des articles d'origine.")
-    if previous and not addresses:
-        require(new_count < section_words(previous), "La nouvelle version doit aussi raccourcir la précédente.")
-    return f"{len(ids)} articles couverts, {new_count} mots proposés, {len(cases)} cas."
+    prior_addresses = set(previous.get("addresses", [])) if previous else set()
+    require(prior_addresses <= set(addresses), "Conserver les numéros des constats déjà corrigés.")
+    new_count = complete_words(data, notes)
+    baseline = sum(words(article["text"]) for article in source) + sum(words(note) for note in notes.values())
+    require(0 < new_count < baseline, "Le texte complet avec ses notes doit être plus court que la source.")
+    if previous and set(addresses) == prior_addresses:
+        require(new_count < complete_words(previous, notes),
+                "La nouvelle version doit raccourcir la précédente, notes conservées comprises.")
+    return f"{len(ids)} articles couverts, {new_count} mots avec notes, {len(cases)} cas."
 
 
 def red_team(data, unit, known, previous, draft_article_ids):

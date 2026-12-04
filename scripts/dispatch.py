@@ -18,7 +18,7 @@ REGISTRY_BRANCH = "agent-ledger"
 REGISTRY_FILE = "queue/assignments.json"
 MISSIONS = ("simplify", "red-team")
 REQUEST_TITLE = re.compile(r"^\[agent\]\s+(next|simplify|red-team)$", re.I)
-ISSUE_LINK = re.compile(r"^Closes #(\d+)[ \t]*\r?$", re.I | re.M)
+ISSUE_LINK = re.compile(r"^Closes #([1-9][0-9]*)[ \t]*\r?$", re.I | re.M)
 LEASE = timedelta(hours=48)
 
 
@@ -72,12 +72,13 @@ def match_prs(pulls, default_branch):
     return links
 
 
-def reconcile(ledger, issues, pulls, tasks, now, default_branch, merged_file_matches):
+def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, failed_review_expired):
     """A complete scan of outstanding requests also recovers coalesced workflow events."""
     records = ledger["assignments"]
     current = utc_string(now)
     open_issues = {str(issue["number"]): issue for issue in issues if "pull_request" not in issue}
     linked = match_prs(pulls, default_branch)
+    task_versions = set(tasks)
     for issue, record in records.items():
         if record["status"] not in ("active", "review"):
             continue
@@ -90,13 +91,32 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, merged_file_mat
         if record["pr"] is not None:
             eligible = [pr for pr in eligible if pr["number"] == record["pr"]]
         pr = min(eligible, key=lambda item: item["number"], default=None)
-        if pr and pr.get("merged_at") and merged_file_matches(pr, record):
+        if pr and pr.get("merged_at") and file_matches(pr, record):
             record.update(status="done", pr=pr["number"], finished_at=current)
+        elif (record["basis"].startswith("draft-") and
+              (record["mission"], record["unit"], record["basis"]) not in task_versions):
+            record.update(status="released", reason="réécriture modifiée depuis l'attribution de l'audit",
+                          finished_at=current)
         elif issue not in open_issues:
             record.update(status="released", reason="demande fermée", finished_at=current)
         elif pr and pr["state"] == "open":
-            # The deadline is for opening the PR. Time spent in review never forfeits a lease.
-            record.update(status="review", pr=pr["number"])
+            head = pr["head"]["sha"]
+            if record.get("checked_head") != head:
+                record.update(checked_head=head, file_matches=file_matches(pr, record))
+            if not record["file_matches"]:
+                if current >= record["expires_at"]:
+                    record.update(status="released", reason="fiche attendue absente de la PR", finished_at=current)
+                else:
+                    record.update(status="active", pr=None)
+            else:
+                # Review time is unlimited until a failing verdict is left unanswered.
+                record.update(status="review", pr=pr["number"])
+                if pr["updated_at"] <= utc_string(now - LEASE) and record.get("next_status_check", "") <= current:
+                    if failed_review_expired(pr, now):
+                        record.update(status="released", reason="correction demandée et délai de réponse écoulé",
+                                      finished_at=current)
+                    else:
+                        record["next_status_check"] = utc_string(now + timedelta(hours=6))
         elif record["pr"] is not None or pr:
             record.update(status="released", reason="PR fermée ou lien retiré", finished_at=current)
         elif current >= record["expires_at"]:
@@ -183,17 +203,40 @@ class GitHub:
             payload["sha"] = sha
         return self.call(f"contents/{REGISTRY_FILE}", "PUT", payload)["content"]["sha"]
 
-    def recent_pulls(self, since):
-        if since:
-            for pr in self.pages("pulls?state=all&sort=created&direction=desc"):
-                if pr["created_at"] < since:
-                    break
-                yield pr
+    def relevant_pulls(self, records, now):
+        pending = [r for r in records.values() if r["status"] in ("active", "review")]
+        if not pending:
+            return
+        pinned = {r["pr"] for r in pending if r["pr"] is not None}
+        for pr in self.pages("pulls?state=open"):
+            pinned.discard(pr["number"])
+            yield pr
+        # A closed PR can arrive between two sweeps before its number is pinned. Scan back to
+        # the oldest unsubmitted assignment, without replaying the history of long-running reviews.
+        cutoff = min([utc_string(now - timedelta(hours=1))] + [r["assigned_at"] for r in pending if not r["pr"]])
+        for pr in self.pages("pulls?state=closed&sort=updated&direction=desc"):
+            if pr["updated_at"] < cutoff:
+                break
+            pinned.discard(pr["number"])
+            yield pr
+        for number in sorted(pinned):
+            yield self.call(f"pulls/{number}")
 
-    def merged_file_matches(self, pr, record):
+    def file_matches(self, pr, record):
         expected = f"contributions/{record['mission']}/{record['unit']}.json"
         files = self.call(f"pulls/{pr['number']}/files?per_page=2")
         return len(files) == 1 and files[0]["filename"] == expected and files[0]["status"] in ("added", "modified")
+
+    def failed_review_expired(self, pr, now):
+        cutoff = utc_string(now - LEASE)
+        if pr["updated_at"] > cutoff:
+            return False
+        # A slow first review must never forfeit a timely submission. Reclaim only after a failure
+        # issued by the project's gate, followed by two full days with no update or new verdict.
+        combined = self.call(f"commits/{pr['head']['sha']}/status")
+        return any(status["context"] == "orchestrateur/revue" and status["state"] == "failure"
+                   and status["updated_at"] <= cutoff and status["creator"]["login"] == "github-actions[bot]"
+                   for status in combined["statuses"])
 
     def notify(self, number, record):
         marker = f"<!-- assignment:{number}:{record['status']} -->"
@@ -221,21 +264,30 @@ class GitHub:
             time.sleep(1)
 
 
-def run():
-    api = GitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"])
-    default_branch = os.environ["DEFAULT_BRANCH"]
-    units = json.loads((REPOSITORY / "corpus/units.json").read_text())
+def run_once(api, default_branch, root):
+    units = json.loads((root / "corpus/units.json").read_text())
     if not isinstance(units, list) or len({u["id"] for u in units}) != len(units):
         raise ValueError("Invalid corpus/units.json")
-    tasks = unit_tasks(units, REPOSITORY)
+    tasks = unit_tasks(units, root)
     api.ensure_branch(default_branch)
     ledger, sha = api.load()
     before = copy.deepcopy(ledger)
     issues = list(api.pages("issues?state=open&sort=created&direction=asc"))
-    since = min((r["assigned_at"] for r in ledger["assignments"].values()
-                 if r["status"] in ("active", "review")), default=None)
-    reconcile(ledger, issues, api.recent_pulls(since), tasks, datetime.now(timezone.utc), default_branch,
-              api.merged_file_matches)
+    # Issues can move between pages when other contributors close their leases mid-scan.
+    observed = {str(item["number"]) for item in issues}
+    for number, record in ledger["assignments"].items():
+        if record["status"] in ("active", "review") and number not in observed:
+            try:
+                direct = api.call(f"issues/{number}")
+            except urllib.error.HTTPError as exc:
+                if exc.code not in (404, 410):
+                    raise
+                continue
+            if direct["state"] == "open":
+                issues.append(direct)
+    now = datetime.now(timezone.utc)
+    reconcile(ledger, issues, api.relevant_pulls(ledger["assignments"], now), tasks, now, default_branch,
+              api.file_matches, api.failed_review_expired)
     # Commit assignments before notifying anyone. If the action fails, the next run resumes here.
     if ledger != before or sha is None:
         sha = api.save(ledger, sha, "Synchroniser les lots de travail")
@@ -244,11 +296,34 @@ def run():
     if outstanding:
         # Checkpoint in batches so that interrupted deliveries need few API reads on replay.
         for index, (number, record) in enumerate(outstanding, start=1):
-            api.notify(number, record)
+            try:
+                api.notify(number, record)
+            except urllib.error.HTTPError as exc:
+                if exc.code not in (404, 410):
+                    raise
+                # An issue can be deleted/transferred. Never stall other agents on its receipt.
+                record["notification_unavailable"] = True
             record["notified"] = record["status"]
             if index % 25 == 0 or index == len(outstanding):
                 sha = api.save(ledger, sha, "Confirmer les notifications aux agents")
     print(f"{len(ledger['assignments'])} demandes attribuées au total.")
+
+
+def run():
+    api = GitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"])
+    for attempt in range(3):
+        try:
+            run_once(api, os.environ["DEFAULT_BRANCH"], REPOSITORY)
+            return
+        except urllib.error.HTTPError as exc:
+            transient = exc.code in (409, 429, 500, 502, 503, 504) or exc.headers.get("Retry-After")
+            if not transient or attempt == 2:
+                raise
+            delay = int(exc.headers.get("Retry-After", 2 ** (attempt + 1)))
+            if delay > 60:
+                raise
+            # Restart from the committed ledger, including after an ambiguous write outcome.
+            time.sleep(max(1, delay))
 
 
 if __name__ == "__main__":

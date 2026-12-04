@@ -1,0 +1,114 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import audit
+import measure
+from lxml import html
+from reportlab.platypus import LongTable
+
+
+class MeasuringTest(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name)
+        self.articles = [{"id": str(i), "number": f"L{i}", "path": ["Titre I"],
+                          "text": "Une règle précise.", "note": "Disposition transitoire."}
+                         for i in (1, 2)]
+        self.write("corpus/manifest.json", {"article_count": 2, "unit_count": 1, "as_of": "2026-12-03",
+                                            "full_scope_verified": True, "source_sha256": "fixture"})
+        self.write("corpus/units.json", [{"id": "lot", "article_ids": ["1", "2"]}])
+        self.write("corpus/articles/lot.json", self.articles)
+
+    def write(self, relative, data):
+        dest = self.root / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(json.dumps(data))
+
+    def test_unwritten_articles_and_determinism(self):
+        destination = self.root / "out"
+        first = measure.build(self.root, destination)
+        first_pdf = (destination / "manuscrit.pdf").read_bytes()
+        repeat = measure.build(self.root, destination)
+        self.assertEqual(first_pdf, (destination / "manuscrit.pdf").read_bytes())
+        self.assertEqual(first, repeat)
+        self.assertEqual((first["covered_articles"], first["manuscript_pages"]), (0, 1))
+        self.assertFalse(first["goal_met"])
+        self.assertEqual(first["baseline_pages"], first["manuscript_pages"])
+        self.assertIsNone(first["rejected_findings"])
+
+    def test_required_coverage_and_unverified_scope(self):
+        record = {"mission": "simplify", "unit": "lot", "sections": [
+            {"article_ids": ["1"], "text": "Règle."}]}
+        self.write("contributions/simplify/lot.json", record)
+        with self.assertRaises(ValueError):
+            measure.build(self.root, self.root / "out")
+        record["sections"][0]["article_ids"].append("2")
+        self.write("contributions/simplify/lot.json", record)
+        self.assertTrue(measure.build(self.root, self.root / "out")["goal_met"])
+        manifest = measure.read_json(self.root / "corpus/manifest.json")
+        self.write("corpus/manifest.json", dict(manifest, full_scope_verified=False))
+        self.assertFalse(measure.build(self.root, self.root / "out")["goal_met"])
+
+    def test_embedded_tables_and_merged_cells(self):
+        dom = html.fromstring("<div><center><table><tr><td>A</td><td>B</td></tr></table></center></div>")
+        self.assertIsInstance(list(measure.html_flow(dom))[0], LongTable)
+        dom = html.fromstring("<table><tr><td rowspan='2'>Montant</td><td>10</td></tr>"
+                              "<tr><td>20</td></tr></table>")
+        rows = [p.getPlainText() for p in measure.table_flow(dom)]
+        self.assertIn("C1, L1–2 · Montant", rows[0])
+        self.assertIn("C2 · 20", rows[1])
+
+    def test_empty_note_markup_and_reviewed_incorporation(self):
+        self.assertEqual(list(measure.notes_flow(
+            {"number": "L1", "note": "", "note_html": "<p><br/></p>"}, False)), [])
+        self.assertEqual(list(measure.html_flow(html.fromstring("<p><br/></p>"))), [])
+        self.articles[0]["requires_facsimile"] = True
+        self.articles[0]["note"] = "Note de A."
+        self.articles[1]["note"] = "Note de B."
+        self.write("corpus/articles/lot.json", self.articles)
+        record = {"mission": "simplify", "unit": "lot", "sections": [{
+            "article_ids": ["1", "2"], "text": "Effets A incorporés.", "incorporated_note_ids": ["1"]}]}
+        self.write("contributions/simplify/lot.json", record)
+        flow = [p.getPlainText() for p in measure.manuscript_flow({"lot": self.articles}, {"lot": record})]
+        self.assertIn("Note de B.", flow)
+        self.assertNotIn("Note de A.", flow)
+        self.assertTrue(any("fac-similé" in line for line in flow))
+        dest = self.root / "aveugle-notes"
+        audit.draw(self.root, dest, "graine", 2)
+        for packet in measure.read_json(dest / "dossiers.json")["cases"]:
+            versions = [packet[s] for s in ("A", "B")]
+            self.assertTrue(all("Note de B." in version for version in versions))
+            self.assertEqual(sum("Note de A." in version for version in versions), 1)
+        record["sections"][0]["incorporated_note_ids"] = ["3"]
+        with self.assertRaises(ValueError):
+            measure.groups(self.articles, record)
+
+    def test_paired_scores_and_blinding(self):
+        dest = self.root / "audit"
+        audit.draw(self.root, dest, "graine", 2)
+        docs = measure.read_json(dest / "dossiers.json")
+        self.assertTrue(all(p["A"] == p["B"] for p in docs["cases"]))
+        keys = measure.read_json(dest / "cle-privee.json")
+        ratings = measure.read_json(dest / "jugements.json")
+        with self.assertRaises(ValueError):
+            audit.score(keys, ratings)
+        for key, r in zip(keys, ratings):
+            r.update(A=False, B=False, motif_A="Décision A", motif_B="Décision B")
+            r[key["source"]] = True
+        ratings[0]["A"] = "inevaluable"
+        result = audit.score(keys, ratings)
+        self.assertEqual(result["evaluated"], 1)
+        self.assertEqual(result["paired"]["source_only"], 1)
+        self.assertEqual(result["relative_reduction"], 1)
+        self.assertIsNone(result["paired_bootstrap_95_percentage_points"])
+        with self.assertRaises(ValueError):
+            audit.score(keys, ratings[:1])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,40 @@
+"""Expose the pinned corpus to the public reader and build its article number index."""
+
+import json
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def prepare(root=ROOT):
+    corpus = root / "corpus"
+    output = root / "dist/data"
+    output.mkdir(parents=True, exist_ok=True)
+    units = json.loads((corpus / "units.json").read_text())
+    manifest = json.loads((corpus / "manifest.json").read_text())
+    index = []
+    seen = set()
+    for unit in units:
+        source = corpus / "articles" / (unit["id"] + ".json")
+        rows = json.loads(source.read_text())
+        if [a["id"] for a in rows] != unit["article_ids"]:
+            raise ValueError(f"Index désynchronisé pour {unit['id']}")
+        for article in rows:
+            if article["id"] in seen:
+                raise ValueError(f"Article en double : {article['id']}")
+            seen.add(article["id"])
+            index.append([article["number"], unit["id"], article["id"]])
+        target = output / "articles" / source.name
+        target.parent.mkdir(exist_ok=True)
+        shutil.copyfile(source, target)
+    if len(units) != manifest["unit_count"] or len(index) != manifest["article_count"]:
+        raise ValueError("Le manifeste et l’index doivent couvrir le même corpus.")
+    for file in ("units.json", "manifest.json"):
+        shutil.copyfile(corpus / file, output / file)
+    (output / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+    print(f"{len(index)} articles de référence dans {len(units)} lots.")
+
+
+if __name__ == "__main__":
+    prepare()

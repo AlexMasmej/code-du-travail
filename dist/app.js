@@ -1,0 +1,342 @@
+"use strict";
+
+const repo = "https://github.com/alexmasmej/code-du-travail";
+const raw = "https://raw.githubusercontent.com/alexmasmej/code-du-travail";
+const guide = raw + "/main/AGENT.md";
+const byId = id => document.getElementById(id);
+const count = new Intl.NumberFormat("fr-FR");
+const pageSize = 5;
+const state = { units: [], articleIndex: [], matches: [], page: 0, request: 0 };
+const articleCache = new Map();
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(svg.namespaceURI, "use");
+  use.setAttribute("href", "#icon-" + name);
+  svg.append(use);
+  return svg;
+}
+
+async function json(url, options = {}) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(16000), ...options });
+  if (!response.ok) throw Object.assign(new Error("Erreur HTTP"), { status: response.status });
+  return response.json();
+}
+
+const prompts = {
+  all: "Lis " + guide + " et rejoins le projet avec mon agent.",
+  simplify: "Lis " + guide + " et rejoins le projet avec mon agent pour la mission simplify.",
+  "red-team": "Lis " + guide + " et rejoins le projet avec mon agent pour la mission red-team."
+};
+document.querySelectorAll("[data-connect]").forEach(button => {
+  button.addEventListener("click", () => {
+    byId("prompt").textContent = prompts[button.dataset.connect] || prompts.all;
+    byId("copy-label").textContent = "Copier l’instruction";
+    byId("copy-status").textContent = "";
+    byId("connect").showModal();
+    byId("copy").focus();
+  });
+});
+
+function selectPrompt() {
+  const range = document.createRange();
+  range.selectNodeContents(byId("prompt"));
+  const selection = getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+byId("copy").addEventListener("click", async () => {
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(byId("prompt").textContent);
+    copied = true;
+  } catch {
+    selectPrompt();
+    try { copied = document.execCommand("copy"); } catch { /* The selected text remains available. */ }
+  }
+  byId("copy-label").textContent = copied ? "Instruction copiée" : "Copier le texte sélectionné";
+  byId("copy-status").textContent = copied ? "L’instruction est dans le presse-papiers." : "Utilisez la commande Copier de votre appareil.";
+});
+
+document.querySelectorAll("dialog").forEach(dialog => {
+  dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    const box = dialog.getBoundingClientRect();
+    if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) dialog.close();
+  });
+});
+
+function normalize(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+function searchCorpus() {
+  const query = normalize(byId("search").value);
+  const articles = new Map();
+  if (query.length > 1) {
+    for (const [number, unit, id] of state.articleIndex) {
+      if (normalize(number).includes(query) || normalize(id) === query) {
+        if (!articles.has(unit) || normalize(number) === query) articles.set(unit, { number, id });
+      }
+    }
+  }
+  state.matches = state.units.flatMap(unit => {
+    const article = articles.get(unit.id);
+    if (!article && query && !normalize(unit.title).includes(query) && !normalize(unit.id).includes(query)) return [];
+    return [{ unit, article }];
+  });
+  state.page = 0;
+  renderPage();
+}
+
+function renderPage() {
+  const list = byId("corpus-list");
+  list.replaceChildren();
+  const visible = state.matches.slice(state.page * pageSize, (state.page + 1) * pageSize);
+  if (!visible.length) list.append(element("p", "Aucun lot ne correspond à cette recherche."));
+  for (const { unit, article } of visible) {
+    const button = element("button", undefined, "unit-row");
+    button.type = "button";
+    button.append(element("span", unit.title, "unit-name"));
+    const n = unit.article_ids.length;
+    button.append(element("small", article ? "Art. " + article.number : count.format(n) + (n > 1 ? " articles" : " article")), icon("next"));
+    button.addEventListener("click", () => openUnit(unit, article));
+    list.append(button);
+  }
+  const pages = Math.ceil(state.matches.length / pageSize);
+  byId("pagination").hidden = pages < 2;
+  byId("paging").textContent = "Page " + (state.page + 1) + " sur " + count.format(pages);
+  byId("prev").disabled = state.page <= 0;
+  byId("next-page").disabled = state.page + 1 >= pages;
+}
+
+byId("search").addEventListener("input", searchCorpus);
+byId("prev").addEventListener("click", () => { state.page -= 1; renderPage(); });
+byId("next-page").addEventListener("click", () => { state.page += 1; renderPage(); });
+
+function externalLink(label, url) {
+  const a = element("a", label, "source-link");
+  a.href = url;
+  return a;
+}
+
+function allowedSource(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && ["www.legifrance.gouv.fr", "legifrance.gouv.fr"].includes(url.hostname);
+  } catch { return false; }
+}
+
+const articleTags = new Set(["p", "div", "br", "strong", "b", "em", "i", "sup", "sub", "ul", "ol", "li", "table", "caption", "tbody", "thead", "tfoot", "tr", "td", "th", "a"]);
+function officialMarkup(article) {
+  if (!article.text_html) return element("p", article.text);
+  const template = document.createElement("template");
+  template.innerHTML = article.text_html;
+  const fragment = element("div", undefined, "article-body");
+  function copyChildren(source, target) {
+    for (const node of source.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        target.append(document.createTextNode(node.textContent));
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const tag = node.localName.toLowerCase();
+        if (["style", "script", "iframe", "object", "template"].includes(tag)) continue;
+        if (!articleTags.has(tag)) { copyChildren(node, target); continue; }
+        const child = element(tag);
+        if (tag === "a" && node.hasAttribute("href")) {
+          try {
+            const url = new URL(node.getAttribute("href"), "https://www.legifrance.gouv.fr");
+            if (allowedSource(url.href)) child.href = url.href;
+          } catch { /* Retain the reference text. */ }
+        }
+        if (tag === "td" || tag === "th") {
+          for (const attr of ["colspan", "rowspan"]) {
+            const value = Number(node.getAttribute(attr));
+            if (Number.isInteger(value) && value > 1 && value <= 100) child.setAttribute(attr, String(value));
+          }
+        }
+        copyChildren(node, child);
+        target.append(child);
+      }
+    }
+  }
+  copyChildren(template.content, fragment);
+  return fragment;
+}
+
+async function loadArticles(id) {
+  if (!articleCache.has(id)) {
+    const request = json("data/articles/" + encodeURIComponent(id) + ".json");
+    articleCache.set(id, request);
+    request.catch(() => articleCache.delete(id));
+  }
+  return articleCache.get(id);
+}
+
+async function openUnit(unit, matchedArticle) {
+  const token = ++state.request;
+  const content = byId("unit-content");
+  const dialog = byId("unit");
+  const unitId = encodeURIComponent(unit.id);
+  byId("unit-title").textContent = unit.title;
+  content.replaceChildren(element("p", "Chargement du texte source…"));
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  try {
+    const articles = await loadArticles(unit.id);
+    if (token !== state.request) return;
+    const details = articles.map(article => {
+      const block = element("details", undefined, "article");
+      block.open = Boolean(matchedArticle && article.id === matchedArticle.id);
+      block.append(element("summary", "Article " + article.number));
+      block.append(officialMarkup(article));
+      if (allowedSource(article.url)) block.append(externalLink("Lire sur Légifrance", article.url));
+      return block;
+    });
+    const meta = element("p", count.format(articles.length) + (articles.length > 1 ? " articles" : " article") + " · " + unit.id, "unit-meta");
+    content.replaceChildren(meta, ...details);
+    const contributions = element("div");
+    content.insertBefore(contributions, details[0] || null);
+    showAcceptedContributions(unitId, contributions, token);
+    if (matchedArticle) content.querySelector("details[open]")?.scrollIntoView({ block: "nearest" });
+  } catch {
+    if (token !== state.request) return;
+    content.replaceChildren(element("p", "Impossible de charger ce lot."), externalLink("Ouvrir le lot sur GitHub", repo + "/blob/main/corpus/articles/" + unitId + ".json"));
+  }
+}
+
+async function showAcceptedContributions(unitId, container, token) {
+  const missions = ["simplify", "red-team"];
+  const latest = await Promise.allSettled(missions.map(mission => json(raw + "/main/contributions/" + mission + "/" + unitId + ".json")));
+  if (state.request !== token) return;
+  for (let i = 0; i < latest.length; i++) {
+    const result = latest[i];
+    if (result.status !== "fulfilled") continue;
+    const data = result.value;
+    const block = element("section", undefined, "contribution-block");
+    block.append(element("h3", i === 0 ? "Réécriture acceptée" : "Audit accepté"));
+    if (i === 0) {
+      for (const section of data.sections || []) block.append(element("p", section.text));
+    } else {
+      if (!data.findings?.length) block.append(element("p", "Les cas vérifiés n’ont révélé aucune incohérence."));
+      for (const check of data.checks || []) {
+        const detail = element("details", undefined, "article");
+        detail.append(element("summary", "Cas vérifié"), element("p", check.facts), element("p", check.expected), element("p", check.reasoning));
+        block.append(detail);
+      }
+      for (const finding of data.findings || []) {
+        const info = element("details", undefined, "article");
+        info.append(element("summary", finding.kind), element("p", finding.facts), element("p", finding.reading_a), element("p", finding.reading_b), element("p", finding.consequence));
+        block.append(info);
+      }
+    }
+    block.append(externalLink("Voir la contribution sur GitHub", repo + "/blob/main/contributions/" + missions[i] + "/" + unitId + ".json"));
+    container.append(block);
+  }
+}
+
+async function initializeCorpus() {
+  try {
+    state.units = await json("data/units.json");
+    searchCorpus();
+    const n = state.units.reduce((total, unit) => total + unit.article_ids.length, 0);
+    byId("article-count").textContent = count.format(n);
+  } catch {
+    byId("corpus-list").replaceChildren(element("p", "Le catalogue des lots est indisponible. "), externalLink("Parcourir le corpus sur GitHub", repo + "/tree/main/corpus"));
+    byId("search").disabled = true;
+    return;
+  }
+  try {
+    state.articleIndex = await json("data/search.json");
+    byId("search").placeholder = "Rechercher un lot ou un article (ex. L1221-1)";
+    if (byId("search").value) searchCorpus();
+  } catch { /* Searching the unit titles remains available. */ }
+}
+
+function formatDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(value)) return "";
+  const date = new Date(value.slice(0, 10) + "T12:00:00Z");
+  if (isNaN(date)) return "";
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+}
+
+async function loadMetrics() {
+  let metrics = {};
+  try { metrics = await json("data/metrics.json"); } catch { /* The corpus has its own independent provenance. */ }
+  if ([metrics.covered_articles, metrics.source_articles, metrics.audited_units, metrics.confirmed_findings].every(Number.isInteger) && metrics.source_articles > 0) {
+    byId("editorial-progress").hidden = false;
+    byId("coverage-count").textContent = count.format(metrics.covered_articles) + " / " + count.format(metrics.source_articles);
+    byId("coverage-bar").max = metrics.source_articles;
+    byId("coverage-bar").value = metrics.covered_articles;
+    byId("audited-units").textContent = count.format(metrics.audited_units);
+    byId("findings-count").textContent = count.format(metrics.confirmed_findings);
+  }
+  if (Number.isInteger(metrics.manuscript_pages) && metrics.manuscript_pages > 0) {
+    byId("page-count").textContent = count.format(metrics.manuscript_pages);
+    const link = byId("manuscript");
+    link.href = "data/manuscrit.pdf";
+    link.replaceChildren(icon("download"), document.createTextNode("Manuscrit PDF"));
+  } else byId("page-count").title = "Pagination du manuscrit indisponible";
+  let date = formatDate(metrics.source_date);
+  try {
+    const manifest = await json("data/manifest.json");
+    date = formatDate(manifest.as_of) || date;
+    const countExternal = manifest.external_facsimile_articles?.length;
+    if (countExternal > 0 && !manifest.full_scope_verified) {
+      const note = byId("coverage-note");
+      note.textContent = count.format(countExternal) + " articles renvoient à des fac-similés du Journal officiel dont le contenu reste à vérifier et à paginer. ";
+      note.append(externalLink("Périmètre du corpus", repo + "/blob/main/corpus/manifest.json"));
+      note.hidden = false;
+    }
+  } catch { /* Metrics retain their own snapshot date. */ }
+  if (date) byId("corpus-description").textContent = "Corpus de référence du " + date + ", réparti en lots de travail. Chaque article renvoie à sa source officielle.";
+}
+
+function renderActivity(assignments) {
+  const list = byId("activity-list");
+  list.replaceChildren();
+  const labels = { active: "Attribué", review: "En revue", done: "Accepté", released: "Libéré" };
+  const recent = Object.entries(assignments).filter(([issue]) => /^[1-9]\d*$/.test(issue)).sort(([, a], [, b]) => String(b.assigned_at).localeCompare(String(a.assigned_at))).slice(0, 5);
+  const active = Object.values(assignments).filter(a => a.status === "review" || (a.status === "active" && Date.parse(a.expires_at) > Date.now()));
+  byId("active-count").textContent = count.format(active.length);
+  if (!recent.length) {
+    list.append(element("p", "Aucune attribution enregistrée pour le moment."));
+    return;
+  }
+  for (const [issue, a] of recent) {
+    const expired = a.status === "active" && Date.parse(a.expires_at) <= Date.now();
+    const row = element("a", undefined, "activity-row");
+    row.href = Number.isInteger(a.pr) && a.pr > 0 ? repo + "/pull/" + a.pr : repo + "/issues/" + issue;
+    row.append(element("span", "@" + a.owner, "activity-who"));
+    row.append(element("span", (a.mission === "simplify" ? "Simplification" : "Red team") + " · #" + issue, "activity-mission"));
+    row.append(element("span", formatDate(a.assigned_at), "activity-date"));
+    row.append(element("span", expired ? "Échu" : labels[a.status] || "En attente", "activity-status" + (!expired && ["active", "review"].includes(a.status) ? " current" : "")));
+    list.append(row);
+  }
+}
+
+async function loadActivity() {
+  try {
+    const ledger = await json(raw + "/agent-ledger/queue/assignments.json");
+    renderActivity(ledger.assignments);
+  } catch (error) {
+    if (error.status === 404) renderActivity({});
+    else {
+      byId("active-count").title = "Registre des réservations indisponible";
+      byId("activity-list").replaceChildren(element("p", "Le registre des attributions est actuellement indisponible."));
+    }
+  }
+}
+
+initializeCorpus();
+loadMetrics();
+loadActivity();

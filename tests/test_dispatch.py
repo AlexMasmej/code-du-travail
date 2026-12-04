@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 from scripts import dispatch
 
 START = datetime(2026, 9, 1, 10, tzinfo=timezone.utc)
@@ -14,12 +15,12 @@ def issue(number, target="next", owner=None):
 
 
 def pull(number, **overrides):
-    return dict({"number": number, "body": "Closes #1", "base": {"ref": "main"}, "user": {"login": "agent1"},
-                 "created_at": dispatch.utc_string(START + timedelta(hours=1)), "state": "open"}, **overrides)
+    return dict({"number": number, "body": "Closes #1", "base": {"ref": "main"}, "head": {"sha": "a" * 40}, "user": {"login": "agent1"},
+                 "created_at": dispatch.utc_string(START + timedelta(hours=1)), "updated_at": dispatch.utc_string(START + timedelta(hours=1)), "state": "open"}, **overrides)
 
 
 def apply(ledger, issues, pulls=(), tasks=(("simplify", "unit", "initial"),), now=START, files_ok=True):
-    dispatch.reconcile(ledger, issues, pulls, tasks, now, "main", lambda pr, record: files_ok)
+    dispatch.reconcile(ledger, issues, pulls, tasks, now, "main", lambda pr, record: files_ok, lambda pr, now: False)
     return ledger["assignments"]
 
 
@@ -68,6 +69,93 @@ class DispatchTests(unittest.TestCase):
         bad = pull(9, user={"login": "agent2"}, body="Closes #2", state="closed", merged_at="y")
         rows = apply(self.ledger, [issue(2)], [bad], files_ok=False)
         self.assertEqual(rows["2"]["status"], "released")
+
+    def test_long_running_review_recovers_a_missed_closure_without_replaying_old_prs(self):
+        api = dispatch.GitHub("test/test", "unused")
+        old = pull(4, state="closed")
+        record = {"status": "review", "pr": 4, "assigned_at": dispatch.utc_string(START)}
+        with patch.object(api, "pages", side_effect=[[], [old]]) as listing, patch.object(api, "call", return_value=old) as get:
+            result = list(api.relevant_pulls({"1": record}, START + timedelta(days=30)))
+        self.assertEqual(result, [old])
+        self.assertEqual(listing.call_count, 2)
+        get.assert_called_once_with("pulls/4")
+
+    def test_unrelated_pr_cannot_hold_slot_in_review(self):
+        apply(self.ledger, [issue(1)])
+        rows = apply(self.ledger, [issue(1), issue(2)], [pull(8)], files_ok=False)
+        self.assertEqual(rows["1"]["status"], "active")
+        rows = apply(self.ledger, [issue(1), issue(2)], [pull(8)], files_ok=False, now=START + timedelta(days=3))
+        self.assertEqual(rows["1"]["status"], "released")
+        self.assertEqual(rows["2"]["status"], "active")
+
+    def test_reclaim_requires_old_failed_verdict_and_an_inactive_pr(self):
+        api = dispatch.GitHub("test/test", "unused")
+        pr = pull(7, updated_at=dispatch.utc_string(START))
+        t = START + timedelta(days=4)
+        entry = {"context": "orchestrateur/revue", "state": "failure", "updated_at": dispatch.utc_string(START),
+                 "creator": {"login": "github-actions[bot]"}}
+        with patch.object(api, "call", return_value={"statuses": [entry]}):
+            self.assertTrue(api.failed_review_expired(pr, t))
+            entry["state"] = "pending"
+            self.assertFalse(api.failed_review_expired(pr, t))
+            entry["state"] = "failure"
+            pr["updated_at"] = dispatch.utc_string(t)
+            self.assertFalse(api.failed_review_expired(pr, t))
+
+    def test_red_team_review_released_if_the_reviewed_draft_changes(self):
+        initial = [("red-team", "unit", "draft-a")]
+        apply(self.ledger, [issue(1)], tasks=initial)
+        apply(self.ledger, [issue(1)], [pull(2)], tasks=initial)
+        rows = apply(self.ledger, [issue(1), issue(3)], [pull(2)], tasks=[("red-team", "unit", "draft-b")])
+        self.assertEqual(rows["1"]["status"], "released")
+        self.assertEqual(rows["3"]["basis"], "draft-b")
+
+    def test_crash_after_notifications_does_not_duplicate_a_lease_or_a_comment(self):
+        # The receipt is committed only after delivery; recovery finds the signed prior comment.
+        class SimulatedAPI(dispatch.GitHub):
+            def __init__(self):
+                self.ledger = {"version": 1, "assignments": {}}
+                self.comments = []
+                self.writes = 0
+
+            def ensure_branch(self, branch):
+                self.assert_main = branch
+
+            def load(self):
+                return copy.deepcopy(self.ledger), str(self.writes) if self.writes else None
+
+            def save(self, ledger, sha, message):
+                self.ledger = copy.deepcopy(ledger)
+                self.writes += 1
+                return str(self.writes)
+
+            def pages(self, path):
+                if path.startswith("issues?"):
+                    return [issue(1)]
+                if path == "issues/1/comments":
+                    return self.comments
+                if path.startswith("pulls?"):
+                    return []
+                raise AssertionError(path)
+
+            def call(self, path, method="GET", data=None):
+                if path == "issues/1/comments" and method == "POST":
+                    self.comments.append({"body": data["body"], "user": {"login": "github-actions[bot]"}})
+                    raise ConnectionError("lost receipt")
+                raise AssertionError((method, path))
+
+        api = SimulatedAPI()
+        with tempfile.TemporaryDirectory() as folder, patch("builtins.print"):
+            root = Path(folder)
+            (root / "corpus").mkdir()
+            (root / "corpus/units.json").write_text('[{"id":"unit"}]')
+            with self.assertRaises(ConnectionError):
+                dispatch.run_once(api, "main", root)
+            self.assertEqual(len(api.ledger["assignments"]), 1)
+            self.assertNotIn("notified", api.ledger["assignments"]["1"])
+            dispatch.run_once(api, "main", root)
+            self.assertEqual(len(api.comments), 1)
+            self.assertEqual(api.ledger["assignments"]["1"]["notified"], "active")
 
     def test_political_decisions_do_not_open_simplification_tasks(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -118,9 +118,19 @@ def check_basis(item, data, root):
     elif basis == "initial":
         require(not draft_path.exists(), "Une première réécriture existe déjà. Reprendre un lot.")
     else:
-        actionable = [f for f in previous if f["target"] == "draft" and f["disposition"] == "constat"]
-        require(basis == "findings-" + digest(actionable) and data.get("addresses"),
-                "La rectification doit viser les constats du tour attribué.")
+        require(draft_path.is_file(), "La réécriture de référence est introuvable.")
+        draft = read(draft_path)
+        addressed = set(draft.get("addresses", []))
+        new_repairs = set(data.get("addresses", [])) - addressed
+        if basis.startswith("shorten-"):
+            require(basis == "shorten-" + digest(draft["sections"]), "La réécriture à raccourcir a changé.")
+            require(not new_repairs, "Le tour de compression doit raccourcir le texte, sans déclarer de rectification.")
+            # validate() already required a strict reduction versus this draft (including notes).
+        else:
+            actionable = [f for i, f in enumerate(previous, 1) if i not in addressed
+                          and f["target"] == "draft" and f["disposition"] == "constat"]
+            require(basis == "findings-" + digest(actionable) and new_repairs,
+                    "La rectification doit viser un constat encore ouvert du tour attribué.")
 
 
 def verdict(comments, reviewer, head, base):
@@ -149,14 +159,18 @@ def all_comments(api, number):
         page += 1
 
 
+def get_ledger(api):
+    item = api.request("contents/queue/assignments.json?ref=agent-ledger")
+    return load_json(decode(item) if item.get("encoding") == "base64" else api.blob(item["sha"]))
+
+
 def evaluate(api, root, pr, reviewer):
     head, base = pr["head"]["sha"], pr["base"]["sha"]
     tree_base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     require(tree_base == base, "La branche de base a avancé. Relancer le contrôle.")
     path, data = candidate_file(api, pr)
     summary = validate(root, path, data)
-    item = api.request("contents/queue/assignments.json?ref=agent-ledger")
-    ledger = load_json(decode(item) if item.get("encoding") == "base64" else api.blob(item["sha"]))
+    ledger = get_ledger(api)
     issue_number = check_assignment(ledger, pr, data, datetime.now(timezone.utc))
     require(api.request(f"issues/{issue_number}")["state"] == "open", "L’attribution est fermée.")
     check_basis(ledger["assignments"][issue_number], data, root)
@@ -175,7 +189,13 @@ def main():
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     repo = os.environ["GITHUB_REPOSITORY"]
     api = GitHub(repo, os.environ["GH_TOKEN"])
-    number = event.get("number") or event.get("issue", {}).get("number") or event["inputs"]["pr"]
+    if os.environ.get("GITHUB_EVENT_NAME") == "issues":
+        # A closure revokes any already-green status for this assignment's open PR.
+        number = get_ledger(api)["assignments"].get(str(event["issue"]["number"]), {}).get("pr")
+        if number is None:
+            return
+    else:
+        number = event.get("number") or event.get("issue", {}).get("number") or event["inputs"]["pr"]
     require(re.fullmatch(r"[1-9][0-9]*", str(number)), "Numéro de PR incorrect.")
     pr = api.request(f"pulls/{number}")
     if pr["state"] != "open" or pr["base"]["ref"] != event["repository"]["default_branch"]:

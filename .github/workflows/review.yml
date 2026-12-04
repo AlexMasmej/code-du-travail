@@ -2,6 +2,8 @@ name: Orchestrateur des contributions
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, edited, ready_for_review]
+  issues:
+    types: [closed, reopened]
   issue_comment:
     types: [created, edited, deleted]
   workflow_dispatch:

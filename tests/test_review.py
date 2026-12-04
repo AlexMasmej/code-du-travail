@@ -1,12 +1,16 @@
 """Regression tests for legal-evidence intake and exact-revision review."""
+import base64
+import json
 import sys
 import unittest
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from orchestrator_gate import check_assignment, verdict
+from orchestrator_gate import check_assignment, evaluate, verdict
 from validate_contribution import Invalid, load_json, red_team, simplify
 
 
@@ -63,6 +67,47 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual("accepter", verdict(entries, "owner", head, base))
         entries.append(comment("owner", "corriger"))
         self.assertEqual("corriger", verdict(entries, "owner", head, base))
+
+    def test_trusted_gate_integrates_tree_lease_structure_and_semantics(self):
+        head, base, blob = "a" * 40, "b" * 40, "c" * 40
+        pr = {"number": 42, "head": {"sha": head}, "base": {"sha": base},
+              "body": "Closes #12", "user": {"login": "auteur"}, "changed_files": 1,
+              "created_at": "2020-01-02T00:00:00Z"}
+        path = "contributions/simplify/lot.json"
+        item = {"owner": "auteur", "mission": "simplify", "unit": "lot", "basis": "initial",
+                "status": "review", "pr": 42, "assigned_at": "2020-01-01T00:00:00Z",
+                "expires_at": "2020-01-03T00:00:00Z"}
+        ledger = json.dumps({"assignments": {"12": item}}).encode()
+        routes = {"pulls/42/files?per_page=2": [{"filename": path, "sha": blob, "status": "added"}],
+                  f"git/commits/{head}": {"tree": {"sha": "t0"}},
+                  "contents/queue/assignments.json?ref=agent-ledger": {
+                      "encoding": "base64", "content": base64.b64encode(ledger).decode()},
+                  "issues/12": {"state": "open"},
+                  f"compare/{base}...{head}?per_page=1": {"merge_base_commit": {"sha": base}},
+                  "issues/42/comments?per_page=100&page=1": []}
+        for i, part in enumerate(path.split("/")):
+            entry = {"path": part, "type": "tree", "sha": f"t{i + 1}"}
+            if i == 2:
+                entry.update(type="blob", mode="100644", size=100, sha=blob)
+            routes[f"git/trees/t{i}"] = {"truncated": False, "tree": [entry]}
+        class API:
+            request = staticmethod(routes.__getitem__)
+            def blob(_, sha):
+                self.assertEqual(sha, blob)
+                return json.dumps(self.draft)
+        with TemporaryDirectory() as directory, patch("orchestrator_gate.subprocess.check_output", return_value=base):
+            root = Path(directory)
+            (root / "corpus/articles").mkdir(parents=True)
+            (root / "corpus/units.json").write_text(json.dumps([{"id": "lot", "article_ids": ["A", "B"]}]))
+            (root / "corpus/articles/lot.json").write_text(json.dumps(self.articles))
+            self.assertEqual("pending", evaluate(API(), root, pr, "owner")[0])
+            routes["issues/42/comments?per_page=100&page=1"].append(
+                {"user": {"login": "owner"}, "body": f"/orchestrateur accepter {head} {base}\n"
+                 "Les conséquences concordent pour les deux articles, y compris le cas limite."})
+            self.assertEqual("success", evaluate(API(), root, pr, "owner")[0])
+            routes["git/trees/t2"]["tree"][0]["mode"] = "120000"
+            with self.assertRaises(Invalid):
+                evaluate(API(), root, pr, "owner")
 
     def test_lease_checks_owner_pr_scope_and_expiry(self):
         pr = {"number": 50, "body": "Closes #12", "user": {"login": "Alice"},
