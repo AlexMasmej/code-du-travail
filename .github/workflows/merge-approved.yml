@@ -1,0 +1,56 @@
+name: Fusionner les contributions acceptées
+on:
+  workflow_run:
+    workflows: ["Orchestrateur des contributions", "File des revues"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/merge-approved.yml'
+      - 'scripts/merge_approved.py'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: fusion-des-contributions
+  cancel-in-progress: false
+jobs:
+  merge:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+      issues: read
+      checks: read
+      actions: read
+      statuses: read
+    outputs:
+      pr: ${{ steps.merge.outputs.pr }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - id: merge
+        name: Vérifier la décision, le lot et le dernier état GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
+        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('merge_approved',run_name='__main__')"
+  publish:
+    needs: merge
+    if: needs.merge.outputs.pr != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Actualiser le manuscrit public et les attributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          gh workflow run dispatch.yml --repo "$REPO" --ref "$BRANCH"
+          gh workflow run pages.yml --repo "$REPO" --ref "$BRANCH"
