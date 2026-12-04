@@ -355,6 +355,13 @@ dialog p{color:#51534b}
   #join-now .icon { width: .86rem; }
   .agent-emblems svg { width: .95rem; height: .95rem; }
 }
+@media (max-width: 23rem) {
+  .arrival-line { display: grid; gap: .25rem; }
+  .arrival-heading { max-width: none; }
+  .arrival-chips { width: 100%; }
+  #join-now .agent-emblems { display: none; }
+  #join-now, .join-pill .count-part { padding-inline: .3rem; }
+}
 @media (max-width: 52rem) {
   .examples-section { grid-template-columns: 1fr; gap: 1.5rem; }
   .examples-intro h2 { max-width: none; }
