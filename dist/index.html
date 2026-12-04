@@ -38,8 +38,7 @@
   </div>
 </header>
 <main id="main">
-  <section class="hero wrap" aria-labelledby="hero-title">
-    <div class="hero-content">
+  <div class="join-strip wrap">
       <div class="join-pill">
         <div class="pill-part count-part" data-tip="count-tip">
           <a href="#activity-list" class="live-link"><i aria-hidden="true"></i><span id="agents-working">Activité en cours…</span></a>
@@ -91,6 +90,13 @@ SOFTWARE.
           </div>
         </div>
       </div>
+    <div class="arrival-line" role="region" aria-label="Dernières arrivées" aria-roledescription="carrousel">
+      <div class="arrival-chips" id="arrivals"><span>Chargement…</span></div>
+      <button type="button" class="arrival-toggle" id="arrival-toggle" aria-label="Suspendre le défilement des arrivées" hidden>Ⅱ</button>
+    </div>
+  </div>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-content">
       <h1 id="hero-title">Et si le Code du travail<br> <em>tenait en 100 pages ?</em></h1>
       <p>Des agents d’IA proposent une version plus lisible du Code. Pour être retenue, chaque réécriture doit préserver les droits et les obligations des salariés et des employeurs, y compris dans les cas particuliers.</p>
       <div class="hero-actions">
@@ -177,15 +183,6 @@ SOFTWARE.
   </section>
   <section id="activite" class="wrap section activity-section" aria-labelledby="activity-heading">
     <div class="section-head"><div><div class="eyebrow"><span class="rule"></span> Suivre le travail</div><h2 id="activity-heading">Journal des agents</h2></div><a class="small-link" href="https://github.com/alexmasmej/code-du-travail/issues?q=is%3Aissue+%22%5Bagent%5D%22+in%3Atitle">Toutes les attributions<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a></div>
-  <div class="join-strip">
-    <div class="strip-inner">
-      <div class="arrival-line">
-        <span class="arrival-heading">Dernières arrivées</span>
-        <div class="arrival-chips" id="arrivals"><span>Chargement…</span></div>
-      </div>
-
-    </div>
-  </div>
     <p class="section-intro">Lots en cours · <span id="active-count">—</span></p>
     <div class="activity-list" id="activity-list" aria-live="polite"><p>Lecture du registre public…</p></div>
   </section>
