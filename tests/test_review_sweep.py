@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from review_sweep import BOT, MARKER, NATIVE_REQUEST, pull_requests, review_state, stale_gate, sweep
+from review_sweep import BOT, MARKER, NATIVE_REQUEST, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep
 from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, WEBSITE_STATUS)
 
@@ -162,6 +162,40 @@ class ReviewSweepTests(unittest.TestCase):
                 self.assertIn("0 demandes", summary[0])
                 should_repair = published != (expected[0].upper(), expected[1])
                 self.assertEqual(dispatch.call_count, int(should_repair))
+
+    @patch("review_sweep.subprocess.run")
+    def test_dispatch_from_main_once_for_an_owner_maintenance_pair(self, launch):
+        api = Mock()
+        target = {"full_name": "o/r", "id": 10, "owner": {"id": 21}}
+        pr = {"state": "open", "draft": False, "user": {"id": 21},
+              "head": {"repo": {"id": 10}, "sha": HEAD}, "base": {"ref": "main", "repo": target}}
+        listing = {"total_count": 0, "workflow_runs": []}
+        routes = {"pulls/9": pr, "git/ref/heads/main": {"object": {"sha": BASE}},
+                  "actions/workflows/admin-checks.yml": {"state": "active", "id": 1,
+                                                        "path": ".github/workflows/admin-checks.yml"},
+                  f"actions/workflows/1/runs?head_sha={BASE}&per_page=100&page=1": listing}
+        api.request.side_effect = routes.__getitem__
+        def attempt():
+            return start_missing_admin_tests(api, "o/r", "main", 9, HEAD, BASE)
+        self.assertTrue(attempt())
+        launch.assert_called_once_with(["gh", "workflow", "run", "admin-checks.yml", "--repo", "o/r",
+                                        "--ref", "main", "-f", "pr=9", "-f", f"head={HEAD}", "-f", f"base={BASE}"],
+                                       check=True)
+        launch.reset_mock()
+        listing["total_count"] = 1
+        self.assertFalse(attempt())  # Incomplete results cannot justify dispatch.
+        listing["workflow_runs"] = [{"id": 42, "display_title": f"maintenance #9 {HEAD} {BASE}"}]
+        self.assertFalse(attempt())  # Includes queued, finished and failed attempts.
+        listing.update(total_count=0, workflow_runs=[])
+        routes["git/ref/heads/main"]["object"]["sha"] = "3" * 40
+        self.assertFalse(attempt())
+        routes["git/ref/heads/main"]["object"]["sha"] = BASE
+        pr["head"]["repo"]["id"] = 77
+        self.assertFalse(attempt())
+        pr["head"]["repo"]["id"] = 10
+        pr["user"]["id"] = 77
+        self.assertFalse(attempt())
+        launch.assert_not_called()
 
     @patch("review_sweep.time.sleep")
     @patch("review_sweep.admin_status")
