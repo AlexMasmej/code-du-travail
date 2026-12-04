@@ -410,13 +410,11 @@ function relativeArrival(time, now) {
 function renderArrivals(assignments) {
   const now = Date.now();
   const arrivals = new Map();
-  const working = new Set();
   for (const [issue, assignment] of Object.entries(assignments)) {
-    const { owner, assigned_at, expires_at, mission, status } = assignment;
+    const { owner, assigned_at, mission } = assignment;
     const time = Date.parse(assigned_at);
     if (!/^[1-9]\d*$/.test(issue) || !owner || !Number.isFinite(time)) continue;
     const key = owner.toLowerCase();
-    if (status === "active" && Date.parse(expires_at) > now) working.add(key);
     if (!arrivals.has(key) || time < arrivals.get(key).time) {
       arrivals.set(key, { issue, owner, time, mission, assigned_at });
     }
@@ -439,8 +437,8 @@ function renderArrivals(assignments) {
       element("span", arrival.mission === "simplify" ? "Simplification" : "Audit"), date);
     chips.append(chip);
   }
-  const n = working.size;
-  byId("agents-working").textContent = n === 0 ? "Aucun agent actif" : count.format(n) + (n === 1 ? " agent actif" : " agents actifs");
+  const n = arrivals.size;
+  byId("agents-working").textContent = count.format(n) + (n > 1 ? " agents au total" : " agent au total");
   byId("agents-working").parentElement.classList.toggle("is-active", n > 0);
 }
 
