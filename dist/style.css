@@ -374,18 +374,21 @@ dialog p{color:#51534b}
 }
 
 .hero {
-  grid-template-columns: minmax(0, 1.92fr) minmax(0, 1fr);
-  grid-template-areas: "join join" "headline book";
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  grid-template-areas: "join join" "headline activity";
   align-content: center;
   gap: 1.5rem clamp(2rem, 4vw, 4rem);
-  padding-block: 1.25rem clamp(2.5rem, 4vw, 4rem);
+  padding-block: 1.25rem clamp(1.75rem, 3vw, 3rem);
 }
-.hero-content { grid-area: headline; align-self: start; padding-top: clamp(1rem, 4vw, 4rem); min-width: 0; }
+.hero-content { grid-area: headline; align-self: center; min-width: 0; }
 .hero h1 { font-size: clamp(3.6rem, 6.55vw, 5.65rem); line-height: .99; }
-.hero-content > p { max-width: 38rem; text-wrap: pretty; }
+.hero-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 33%); align-items: center; gap: .75rem; }
+.hero-description p { max-width: 32rem; font-size: 1.06rem; line-height: 1.55; color: #55574f; text-wrap: pretty; }
+.hero-intro .binding { width: 100%; }
+.hero-content h1 { margin-bottom: .75rem; }
 .hero-actions { margin-top: .85rem; }
-.hero-work { grid-area: book; display: grid; justify-items: center; min-width: 0; }
-.hero-work .binding { width: 100%; }
+.hero-work { grid-area: activity; display: grid; align-self: center; min-width: 0; border-left: 1px solid var(--line); padding-left: clamp(1.25rem, 2.2vw, 2rem); }
+.hero-work:has(.work-summary[hidden]):has(.work-updates[hidden]) { visibility: hidden; }
 .work-summary { width: 100%; display: grid; gap: .6rem; padding: .5rem .25rem; }
 .work-caption, .work-faces { display: flex; align-items: center; }
 .work-caption { gap: .45rem; }
@@ -407,13 +410,16 @@ dialog p{color:#51534b}
 .hero .arrival-chip { background: transparent; }
 .hero .arrival-chips { mask-image: linear-gradient(to right, black 88%, transparent); }
 @media (max-width: 61rem) and (min-width: 721px) {
-  .hero { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); grid-template-areas: "join join" "headline book"; }
+  .hero { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); grid-template-areas: "join join" "headline activity"; }
 }
 @media (max-width: 720px) {
-  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "join" "headline" "book"; gap: 1rem; padding-block: 2rem 1.5rem; }
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "join" "headline" "activity"; gap: 1rem; padding-block: 2rem 1.5rem; }
   .hero h1 { font-size: clamp(2.85rem, 10.7vw, 4.6rem); }
   .hero-actions { display: flex; margin-top: .25rem; }
-  .hero-work .binding { width: min(100%, 16rem); }
+  .hero-intro { grid-template-columns: minmax(0, 1fr) clamp(7rem, 29vw, 12rem); }
+  .hero-description p { font-size: 1rem; }
+  .hero-work { border-left: 0; border-top: 1px solid var(--line); padding: .75rem 0 0; }
+  .hero-work:has(.work-summary[hidden]):has(.work-updates[hidden]) { display: none; }
   .hero-content { padding-top: 0; }
   .hero .join-strip { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
   .hero .join-strip .join-pill { max-width: 100%; }
