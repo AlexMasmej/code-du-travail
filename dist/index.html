@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="assets/progression.css">
   <script src="app.js" defer></script>
   <script type="module" src="suivi/suivi.js"></script>
-  <script src="assets/reliure.js" defer></script>
+  <script src="assets/reliure.js?v=2" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -105,12 +105,15 @@ SOFTWARE.
     </div>
     <figure class="bookplate binding">
       <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="assets/reliure-fine.webp">
-        <img src="assets/reliure.webp" width="1080" height="784" alt="Un épais Code du travail à reliure rouge s’amincit jusqu’à former un volume de quelques pages." fetchpriority="high">
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/reliure-fine.webp?v=2">
+        <img src="assets/reliure.webp?v=2" width="1080" height="784" alt="Un épais Code du travail à reliure rouge s’amincit jusqu’à former un volume de quelques pages." fetchpriority="high">
       </picture>
-      <video muted playsinline preload="none" data-src="assets/reliure.mp4" aria-hidden="true" hidden></video>
-      <button class="binding-replay" type="button" aria-label="Revoir l’animation" title="Revoir l’animation" hidden>
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10a8.5 8.5 0 1 1 1.7 7.4M3.5 4.5V10H9"/></svg>
+      <video muted playsinline loop preload="none" data-src="assets/reliure.mp4?v=2" aria-hidden="true" hidden></video>
+      <button class="binding-toggle" type="button" aria-label="Mettre l’animation en pause" title="Mettre l’animation en pause" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path class="binding-pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+          <path class="binding-play" d="m7 4 13 8-13 8z"/>
+        </svg>
       </button>
     </figure>
   </section>
