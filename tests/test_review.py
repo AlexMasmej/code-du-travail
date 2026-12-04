@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from dispatch import digest
 from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS,
                                ADMIN_WORKFLOW, WEBSITE_STATUS, admin_status, check_assignment, check_basis,
-                               evaluate, main, owner_admin_change, owner_website_change,
+                               evaluate, explicit_tooling_route, main, owner_admin_change, owner_website_change,
                                resolve_pr, revision, signal_pr, verdict)
 from validate_contribution import Invalid, load_json, red_team, simplify
 
@@ -51,6 +51,77 @@ class ReviewTests(unittest.TestCase):
                        dict(entry={"mode": "120000"}), dict(entry={"type": "commit", "mode": "160000"}),
                        dict(entry={"sha": "0"*40})):
             self.assertFalse(check(["README.md"], **kwargs))
+
+    def test_explicit_tooling_route_requires_the_owner_on_the_exact_revisions(self):
+        head = "7d4c2c1116c1f378341596bb694029e4d780dece"
+        base = "157fd7fe1ce76a5be03c37b2b2893b55124a4ee4"
+        owner = {"login": "AlexMasmej", "type": "User", "id": 26338480}
+        stamp = "2026-12-04T11:00:00Z"
+        marker = {"id": 901, "user": owner, "author_association": "OWNER",
+                  "performed_via_github_app": None, "created_at": stamp, "updated_at": stamp,
+                  "body": f"/maintenance examiner {head} {base}"}
+
+        def classify(paths, comments=(), *, number=91, author=owner, fork=False, mode="100644"):
+            name = "AlexMasmej/code-du-travail"
+            repo = {"id": 1483092486, "full_name": name, "owner": owner, "default_branch": "main"}
+            source = dict(repo, id=400, full_name="floledniv/code-du-travail") if fork else repo
+            pr = {"number": number, "state": "open", "draft": False, "user": author,
+                  "changed_files": len(paths), "head": {"sha": head, "repo": source},
+                  "base": {"sha": base, "repo": repo, "ref": "main"}}
+            old = "b5fad61d9dd0790a5ee4be0498d77e80ed7798ab"
+            files = [{"filename": path, "sha": f"{i+30:040x}", "status": "modified"}
+                     for i, path in enumerate(paths)]
+            tree = [{"path": f["filename"], "type": "blob", "mode": "100644", "sha": f["sha"]}
+                    for f in files]
+            routes = {
+                f"pulls/{number}": pr,
+                "git/ref/heads/main": {"object": {"type": "commit", "sha": base}},
+                f"compare/{base}...{head}?per_page=1": {"files": files, "merge_base_commit": {"sha": old}},
+                f"git/trees/{old}?recursive=1": {"truncated": False, "tree": [
+                    dict(entry, sha=f"{i+70:040x}") for i, entry in enumerate(tree)]},
+                f"git/trees/{head}?recursive=1": {"truncated": False, "tree": [
+                    dict(entry, mode=mode) for entry in tree]},
+                f"issues/{number}/comments?per_page=100&page=1": list(comments[:100]),
+                f"issues/{number}/comments?per_page=100&page=2": list(comments[100:]),
+            }
+            api = Mock()
+            api.request.side_effect = routes.__getitem__
+            return explicit_tooling_route(api, name, number, author["login"], source["full_name"],
+                                          head, base, len(files))
+
+        api_path = ["api/mission.mjs"]  # #91: only the reservation backend changed.
+        self.assertEqual(classify(api_path), "classification")
+        unrelated = [dict(marker, id=i + 1, body="Discussion du ticket.") for i in range(100)]
+        self.assertEqual(classify(api_path, unrelated + [marker]), "technical")
+
+        other = {"login": "contributeur", "type": "User", "id": 202}
+        bot = {"login": "github-actions[bot]", "type": "Bot", "id": 41898282}
+        for label, invalid in (
+            ("ancienne tête", dict(marker, body=f"/maintenance examiner {'a'*40} {base}")),
+            ("ancienne base", dict(marker, body=f"/maintenance examiner {head} {'f'*40}")),
+            ("commande citée", dict(marker, body="Citation\n" + marker["body"])),
+            ("login seul", dict(marker, user=dict(owner, id=202))),
+            ("bot", dict(marker, user=bot)),
+            ("tiers", dict(marker, user=other)),
+            ("application déléguée", dict(marker, performed_via_github_app={"id": 302, "slug": "reviewer"})),
+            ("commentaire modifié", dict(marker, updated_at="2026-12-04T11:01:00Z")),
+        ):
+            with self.subTest(label=label):
+                self.assertEqual(classify(api_path, [invalid]), "classification")
+
+        legal = "contributions/simplify/lot-000054703418.json"
+        fork_legal = "contributions/red-team/lot-000048600654.json"
+        self.assertIsNone(classify([legal], [marker], number=37))  # Owner-authored legal contribution.
+        self.assertIsNone(classify([fork_legal], [marker], number=108, author=other, fork=True))
+        self.assertIsNone(classify(api_path + [legal], [marker]))
+        self.assertIsNone(classify(api_path + ["README.md"], [marker]))
+        self.assertIsNone(classify(api_path + ["scripts/dispatch.py"], [marker]))
+        self.assertIsNone(classify(api_path + ["corpus/manifest.json"], [marker]))
+        self.assertIsNone(classify(["corpus/manifest.json"], [marker]))
+        self.assertEqual(classify(["api/autre-outil.mjs"], [marker]), "classification")
+        self.assertNotEqual(classify(api_path, [marker], fork=True), "technical")
+        self.assertNotEqual(classify(api_path, [marker], author=other), "technical")
+        self.assertNotEqual(classify(api_path, [marker], mode="120000"), "technical")
 
     def test_admin_gate_requires_latest_trusted_tests_and_live_human_approval(self):
         repo, owner = "owner/repo", "Owner"

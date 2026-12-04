@@ -11,6 +11,14 @@ Un fork, une fiche juridique mêlée à de l’outillage, un chemin inconnu ou u
 
 Pour les critères de fond et la liste technique faisant foi, consulter le [protocole de revue](review.md) et le [contrôleur du dépôt](../scripts/orchestrator_gate.py).
 
+## Demander personnellement le classement d’une modification de l’API
+
+Pour une PR qui modifie uniquement le fichier ordinaire existant `api/mission.mjs`, Alex Masmej peut demander la revue technique. Il ouvre lui-même la conversation de sa PR sur GitHub et crée un nouveau commentaire dont la première ligne est `/maintenance examiner <SHA-tête> <SHA-main>`, en remplaçant les paramètres par les deux SHA complets actuels. En cas de changement de tête ou de base, un nouveau commentaire personnel est nécessaire. La modification ou la suppression du commentaire lui retire son effet. Aucun agent, même connecté au compte AlexMasmej, ne publie cette commande au nom d’Alex.
+
+Le contrôleur vérifie l’identifiant numérique du compte GitHub, la PR ouverte dans le dépôt du propriétaire, le diff complet, les objets Git et les deux révisions. Il exige un commentaire original sans modification enregistrée et sans GitHub App indiquée par GitHub. Un jeton personnel peut produire la même identité GitHub : ces vérifications ne prouvent pas la présence physique d’Alex. La publication personnelle est une règle d’exploitation.
+
+La commande sélectionne uniquement la revue technique. Une branche en retard doit être actualisée. Le succès des tests et l’approbation ultérieure du propriétaire restent nécessaires. Les chemins administratifs déjà expressément admis gardent leur procédure. Un autre chemin d’outillage non admis reste en attente de classement. Les forks, le corpus, les contributions et les diffs mixtes restent soumis à la revue juridique.
+
 ## Approuver ou retirer une approbation de maintenance
 
 La « File des revues » examine les PR depuis la branche par défaut. Pour une maintenance admissible à jour, elle appelle automatiquement le workflow `admin-checks.yml` sur cette branche avec le numéro de PR et les deux SHA, après avoir vérifié qu’aucune exécution de cette paire ne figure dans l’historique complet. Le job `perimetre` relit les identités, le diff et les révisions avant les tests. En cas d’échec, consulter la tentative avant une relance manuelle. Une fiche juridique de fork suit le protocole de revue de fond.
