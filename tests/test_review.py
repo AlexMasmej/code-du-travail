@@ -798,7 +798,8 @@ class ReviewTests(unittest.TestCase):
                                 "target_url": f"https://github.com/{repo}/actions/runs/103#base-{base_sha}",
                                 "creator": {"login": "github-actions[bot]", "type": "Bot"}})
 
-        def evaluate_snapshot(*args, assignment_snapshot, **kwargs):
+        def evaluate_snapshot(*args, assignment_snapshot, authorization_snapshot, **kwargs):
+            authorization_snapshot.update({"history": deepcopy(routes["issues/42/comments?per_page=100&page=1"])})
             assignment_snapshot.update(issued)
             return "success", "Dossier conforme."
 
@@ -824,13 +825,13 @@ class ReviewTests(unittest.TestCase):
                 run()
                 self.assertEqual(output.read_text(), "")
                 self.assertEqual(writes, [(head, base, "success")])
-                self.assertEqual(evaluate_mock.call_count, 2)
+                self.assertEqual(evaluate_mock.call_count, 6)
 
                 # A durable dispatch whose head or base changed does no validation or writes.
                 run(h=other)
                 run(b=other, event_name="workflow_dispatch")
                 self.assertEqual(output.read_text(), "")
-                self.assertEqual(evaluate_mock.call_count, 2)
+                self.assertEqual(evaluate_mock.call_count, 6)
                 current.side_effect = [pr, dict(pr, base={"ref": "main", "sha": other})]
                 run()
                 self.assertEqual(len(writes), 1)
