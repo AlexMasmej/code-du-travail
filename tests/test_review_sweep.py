@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from review_sweep import BOT, MARKER, pull_requests, review_state, stale_gate, sweep
+from review_sweep import BOT, MARKER, NATIVE_REQUEST, pull_requests, review_state, stale_gate, sweep
 
 
 HEAD, BASE = "1" * 40, "2" * 40
@@ -32,8 +32,10 @@ def comment(login, body, minutes=0):
 
 class ReviewSweepTests(unittest.TestCase):
     def test_no_repeated_comments_for_same_revision_or_completed_decision(self):
-        mark = MARKER.format(head=HEAD, base=BASE)
+        old_mark = MARKER.format(head=HEAD, base=BASE)
+        mark = NATIVE_REQUEST + "\n\nConsigne.\n\n" + old_mark
         evaluate = lambda history, base=BASE: review_state(history, "owner", HEAD, base, NOW)
+        self.assertTrue(evaluate([comment(BOT, old_mark)])[2])
         self.assertTrue(evaluate([comment("other", mark)])[2])
         self.assertFalse(evaluate([comment(BOT, mark, 29)])[2])
         self.assertTrue(evaluate([comment(BOT, mark, 30)])[2])
@@ -79,7 +81,11 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(sweep(api, "o/r", "main", "owner", prs, summary), [2])
         self.assertEqual(len(api.posted), 1)
         self.assertEqual(api.posted[0][0], "issues/3/comments")
-        self.assertIn(MARKER.format(head=HEAD, base=BASE), api.posted[0][1]["body"])
+        body = api.posted[0][1]["body"]
+        self.assertEqual(body.splitlines()[0], "@codex review")
+        self.assertIn("chaque règle", body)
+        self.assertIn("cas limite indépendant", body)
+        self.assertEqual(body.splitlines()[-1], MARKER.format(head=HEAD, base=BASE))
         self.assertIn("5 PR ouvertes", summary[0])
         run.assert_not_called()
 
