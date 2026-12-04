@@ -168,7 +168,10 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         if task[:2] not in occupied and task not in completed:
             available[task[0]].append(task)
     load = {m: sum(r["status"] != "released" and r["mission"] == m for r in records.values()) for m in MISSIONS}
-    used_tickets = {r["web_ticket"] for r in records.values() if "web_ticket" in r}
+    ticket_records = {}
+    for record in records.values():
+        if "web_ticket" in record:
+            ticket_records.setdefault(record["web_ticket"], []).append(record)
     for number, issue in sorted(open_issues.items(), key=lambda pair: int(pair[0])):
         if number in records:
             continue
@@ -181,7 +184,11 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             continue
         ticket_match = WEB_TICKET.search(issue.get("body") or "")
         ticket = ticket_match.group(1) if ticket_match else None
-        if ticket and ticket in used_tickets:
+        # A ticket is public once posted. Only its first account may present it again, and only
+        # after every earlier claim was released, so that a closed PR can be resubmitted.
+        owner = issue["user"]["login"].casefold()
+        if ticket and any(r["status"] != "released" or r["owner"].casefold() != owner
+                          for r in ticket_records.get(ticket, [])):
             continue
         native = {m: [t for t in available[m] if not web_task(t)] for m in options}
         eligible = [m for m in options if native[m]]
@@ -216,7 +223,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
                                status="active", pr=None, assigned_at=current, expires_at=utc_string(now + LEASE))
         if ticket:
             records[number]["web_ticket"] = ticket
-            used_tickets.add(ticket)
+            ticket_records.setdefault(ticket, []).append(records[number])
 
 
 class GitHub:
