@@ -1,0 +1,40 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000035643013",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "lacune",
+      "article_ids": [
+        "LEGIARTI000035643871",
+        "LEGIARTI000035643868",
+        "LEGIARTI000035643865",
+        "LEGIARTI000035643875"
+      ],
+      "facts": "Dans une entreprise d'au moins 50 salariés dotée d'un comité social et économique central et de plusieurs comités d'établissement, le comité central décide de recourir à l'assistance d'un expert dans le cadre d'un projet de licenciement collectif d'au moins 10 salariés (article L. 1233-36). L'employeur informe l'autorité administrative du siège de la consultation et de la désignation de l'expert (article L. 1233-51), mais ne lui transmet ni le rapport de l'expert ni les modifications éventuelles du projet de licenciement.",
+      "reading_a": "Selon la lettre de l'article L. 1233-37, lorsque le comité social et économique central recourt à l'assistance d'un expert, « l'article L. 1233-50 ne s'applique pas ». Or, c'est précisément la seconde phrase de l'article L. 1233-50 qui impose à l'employeur de transmettre à l'autorité administrative le rapport de l'expert et les modifications éventuelles du projet, tandis que l'article L. 1233-51 n'impose d'informer l'autorité administrative du siège que « de cette consultation et, le cas échéant, de la désignation d'un expert ». L'employeur n'est donc pas légalement tenu par ces articles de transmettre le rapport de l'expert ni les modifications du projet.",
+      "reading_b": "Selon une lecture finaliste des articles L. 1233-37, L. 1233-50 et L. 1233-51 combinés avec les pouvoirs de contrôle de l'administration (articles L. 1233-57-2 et L. 1233-57-3), la mise à l'écart de l'article L. 1233-50 par l'article L. 1233-37 viserait uniquement à centraliser les échanges auprès de l'autorité administrative du siège (article L. 1233-51) plutôt qu'auprès des autorités locales, sans dispenser l'employeur de communiquer le rapport d'expertise et les modifications du projet à l'autorité compétente.",
+      "consequence": "En cas d'expertise décidée par le CSE central, le défaut de transmission du rapport de l'expert et des modifications du projet à l'autorité administrative du siège est soit conforme à la lettre combinée des articles L. 1233-37 et L. 1233-51, soit constitutif d'un manquement pouvant justifier une injonction (article L. 1233-57-5) ou affecter la régularité contrôlée lors de la validation ou de l'homologation.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000027566048",
+        "LEGIARTI000035652911"
+      ],
+      "facts": "Une entreprise de 80 salariés transmet un document unilatéral de PSE complet (article L. 1233-24-4) à l'autorité administrative le 1er avril, puis notifie les licenciements le 18 avril sans avoir reçu de décision d'homologation.",
+      "expected": "Les ruptures des contrats de travail sont nulles.",
+      "reasoning": "Le délai d'homologation d'un document unilatéral est de 21 jours à compter de sa réception (article L. 1233-57-4, soit jusqu'au 22 avril) et l'article L. 1233-39 interdit à peine de nullité toute rupture avant la notification de la décision d'homologation ou l'expiration de ce délai."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000029144908"
+      ],
+      "facts": "Un salarié licencié pour motif économique demande à bénéficier de la priorité de réembauche 6 mois après la rupture de son contrat, puis informe son ancien employeur au 8e mois qu'il vient d'obtenir une nouvelle qualification professionnelle.",
+      "expected": "L'employeur doit l'informer des emplois devenus disponibles compatibles avec sa qualification initiale et avec sa nouvelle qualification jusqu'au terme du délai d'un an à compter de la rupture.",
+      "reasoning": "En application de l'article L. 1233-45, la priorité de réembauche dure un an à compter de la rupture dès lors que le salarié en fait la demande durant ce délai, et s'étend à la nouvelle qualification acquise dès lors qu'il en informe l'employeur."
+    }
+  ]
+}
