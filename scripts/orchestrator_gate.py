@@ -5,7 +5,9 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode, quote
@@ -20,6 +22,21 @@ DECISION = re.compile(rf"/orchestrateur (accepter|corriger|hors-mandat) ({SHA}) 
 CHECK = "orchestrateur/revue"
 MAX_BYTES = 512 * 1024
 WEBSITE_STATUS = "Maintenance du site. Revue juridique sans objet."
+ADMIN_APPROVED = "Maintenance du dépôt. Tests réussis et approbation explicite du propriétaire."
+ADMIN_WAITING_TESTS = "Maintenance du dépôt. Tests techniques attendus pour ces versions."
+ADMIN_WAITING_REBASE = "Maintenance du dépôt. Mettre la branche à jour depuis la base avant validation."
+ADMIN_WAITING_APPROVAL = "Maintenance du dépôt. Approbation explicite du propriétaire attendue pour ces versions."
+ADMIN_CLASSIFICATION = "Classement maintenance requis. Vérifier le périmètre et la demande personnelle du propriétaire."
+ADMIN_FAILED = "Maintenance du dépôt. Les tests techniques de ces versions ont échoué."
+ADMIN_WORKFLOW = ".github/workflows/admin-checks.yml"
+ADMIN_PATHS = frozenset({
+    "README.md", "AGENT.md", "AGENTS.md", "docs/administration.md", "docs/evaluation.md", "docs/review.md",
+    ADMIN_WORKFLOW, ".github/workflows/review.yml", ".github/workflows/review-sweep.yml", ".github/workflows/dispatch.yml",
+    "scripts/admin_ci.py", "scripts/dispatch.py", "scripts/orchestrator_gate.py",
+    "scripts/measure.py", "scripts/review_sweep.py", "scripts/merge_approved.py", "scripts/validate_contribution.py",
+    "tests/test_admin_ci.py", "tests/test_dispatch.py", "tests/test_measure.py", "tests/test_merge_approved.py",
+    "tests/test_review.py", "tests/test_review_sweep.py", "tests/test_web_reservation.py",
+})
 WEBSITE_PATH = re.compile(
     r"dist/(?:index\.html|app\.js|style\.css|favicon\.ico|suivi/(?:index\.html|suivi\.(?:js|css))|"
     r"assets/[\w-]+(?:\.[\w-]+)*\.(?:css|js|svg|png|webp|jpg|jpeg|ico|mp4))"
@@ -70,6 +87,212 @@ def owner_website_change(api, repository, author, head_repo, head, base, changed
         if change["status"] == "renamed" and not WEBSITE_PATH.fullmatch(change.get("previous_filename", "")):
             return False
     return True
+
+
+@lru_cache(maxsize=64)
+def admin_comparison(api, base, head):
+    # Both object names are immutable. Cache only this comparison, never decisions, jobs or ref tips.
+    return api.request(f"compare/{base}...{head}?per_page=1")
+
+
+def owner_admin_change(api, repository, author, head_repo, head, base, changed_files, *, allowed_paths=ADMIN_PATHS):
+    if (author.casefold() != repository.split("/")[0].casefold() or head_repo.casefold() != repository.casefold()
+            or not re.fullmatch(SHA, head) or not re.fullmatch(SHA, base)
+            or not isinstance(changed_files, int) or not 0 < changed_files <= len(allowed_paths)):
+        return False
+    comparison = admin_comparison(api, base, head)
+    files = comparison["files"]
+    common = comparison.get("merge_base_commit", {}).get("sha", "")
+    if (not re.fullmatch(SHA, common) or len(files) != changed_files or len({f["filename"] for f in files}) != changed_files
+            or any(f["filename"] not in allowed_paths or f["status"] not in ("added", "modified")
+                   or "previous_filename" in f for f in files)):
+        return False
+    # Reject symlinks, submodules, mode changes, and incomplete Git tree responses.
+    # Only regular data blobs at the allowed path can supply the diff on both sides.
+    for commit, original in ((common, True), (head, False)):
+        tree = api.request(f"git/trees/{commit}?recursive=1")
+        if tree.get("truncated") is not False:
+            return False
+        entries = {entry["path"]: entry for entry in tree["tree"]}
+        for change in files:
+            item = entries.get(change["filename"])
+            if original and change["status"] == "added":
+                if item is not None:
+                    return False
+                continue
+            if (not item or item.get("type") != "blob" or item.get("mode") != "100644"
+                    or not re.fullmatch(SHA, item.get("sha", ""))
+                    or (not original and item["sha"] != change.get("sha"))):
+                return False
+    return True
+
+
+def explicit_tooling_route(api, repository, number, author, head_repo, head, base, changed_files):
+    owner = repository.split("/")[0].casefold()
+    if (repository.casefold() != "alexmasmej/code-du-travail" or author.casefold() != owner
+            or head_repo.casefold() != repository.casefold() or not re.fullmatch(SHA, head)
+            or not re.fullmatch(SHA, base) or type(changed_files) is not int or not 0 < changed_files < 300):
+        return None
+    files = admin_comparison(api, base, head)["files"]
+    paths = frozenset(change["filename"] for change in files)
+    if (len(files) != changed_files or len(paths) != changed_files or paths <= ADMIN_PATHS
+            or ("api/mission.mjs" in paths and len(paths) != 1)
+            or not all(path.startswith(("api/", "scripts/", "tests/", "tools/", ".github/workflows/", ".github/actions/"))
+                       for path in paths)):
+        return None
+
+    number = pr_number(number)
+    pr = live_pr(api, number, "main")
+    target = pr["base"].get("repo") or {}
+    source = pr["head"].get("repo") or {}
+    actor = pr.get("user") or {}
+    owner_id = 26338480
+    if (pr["state"] != "open" or pr["draft"] or pr["base"]["ref"] != "main"
+            or pr["head"]["sha"] != head or pr["base"]["sha"] != base or pr["changed_files"] != changed_files
+            or actor.get("type") != "User" or actor.get("id") != owner_id or actor.get("login", "").casefold() != owner
+            or (target.get("owner") or {}).get("id") != owner_id
+            or type(target.get("id")) is not int or target["id"] <= 0 or source.get("id") != target["id"]
+            or target.get("full_name", "").casefold() != repository.casefold()
+            or source.get("full_name", "").casefold() != repository.casefold()):
+        return None
+    # For classification only: every path must be an ordinary, fully verified tooling blob.
+    # Only the separately enumerated API change below can enter the technical runner.
+    if not owner_admin_change(api, repository, author, head_repo, head, base, changed_files, allowed_paths=paths):
+        return None
+    if paths != {"api/mission.mjs"} or files[0]["status"] != "modified":
+        return "classification"
+
+    command = f"/maintenance examiner {head} {base}"
+    for comment in all_comments(api, number):
+        user = comment.get("user") or {}
+        lines = (comment.get("body") or "").splitlines()
+        created = comment.get("created_at")
+        if (user.get("type") == "User" and user.get("id") == owner_id and user.get("login", "").casefold() == owner
+                and comment.get("performed_via_github_app", True) is None and github_time(created) is not None
+                and created == comment.get("updated_at") and lines and lines[0] == command):
+            return "technical"
+    return "classification"
+
+
+def github_time(value):
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (AttributeError, ValueError):
+        return None
+    return parsed if parsed.tzinfo is not None else None
+
+
+def admin_approval(comments, owner, head, base, completed_at):
+    decision = False
+    for comment in comments:
+        actor = comment.get("user") or {}
+        if actor.get("type") != "User" or actor.get("login", "").casefold() != owner.casefold():
+            continue
+        lines = (comment.get("body") or "").splitlines()
+        if lines and lines[0] == f"/maintenance retirer {head} {base}":
+            decision = False
+        elif lines and lines[0] == f"/maintenance approuver {head} {base}":
+            # Require a new comment after the successful job, even when an old comment
+            # was edited later. A tie at the API's timestamp resolution proves no order.
+            created_at = github_time(comment.get("created_at"))
+            decision = created_at is not None and created_at > completed_at
+    return decision
+
+
+def admin_runs(api, workflow_id, base, title):
+    # GitHub's filtered runs endpoint has a 1,000-result cap. Never infer a passing
+    # result from an incomplete listing. Newest matching run wins, including reruns.
+    runs = []
+    seen = set()
+    expected = None
+    for page in range(1, 11):
+        result = api.request(f"actions/workflows/{workflow_id}/runs?head_sha={base}&per_page=100&page={page}")
+        if expected is None:
+            expected = result["total_count"]
+        if expected != result["total_count"] or expected > 1000:
+            return None
+        rows = result["workflow_runs"]
+        seen.update(row["id"] for row in rows)
+        runs.extend(row for row in rows if row.get("display_title") == title)
+        if len(rows) < 100 or page * 100 >= expected:
+            break
+    return runs if len(seen) == expected else None
+
+
+def admin_tests(api, repository, branch, number, head, base, notified_attempt=None):
+    try:
+        workflow = api.request("actions/workflows/admin-checks.yml")
+    except HTTPError as error:
+        if error.code == 404:
+            return "pending", None
+        raise
+    if workflow.get("path") != ADMIN_WORKFLOW or workflow.get("state") != "active":
+        return "pending", None
+    workflow_id = pr_number(workflow["id"])
+    title = f"maintenance #{pr_number(number)} {head} {base}"
+    trusted = []
+    runs = admin_runs(api, workflow_id, base, title)
+    if runs is None:
+        return "pending", None
+    for run in runs:
+        if (run.get("workflow_id") == workflow_id and run.get("path") == ADMIN_WORKFLOW
+                and run.get("head_sha") == base
+                and (run.get("repository") or {}).get("full_name", "").casefold() == repository.casefold()
+                and (run.get("head_repository") or {}).get("full_name", "").casefold() == repository.casefold()
+                and run.get("event") in ("pull_request_target", "workflow_dispatch")
+                and (run["event"] != "workflow_dispatch" or run.get("head_branch") == branch)):
+            trusted.append(run)
+    if notified_attempt is not None:
+        run_id, attempt = notified_attempt
+        if not any(row["id"] == run_id and row["run_attempt"] >= attempt for row in trusted):
+            return "pending", None
+    if not trusted:
+        return "pending", None
+    # A rerun of an older run has the same ID. Compare the start of each current
+    # attempt, not just run IDs; queued first attempts use their creation time.
+    attempts = []
+    for row in trusted:
+        started_at = row.get("run_started_at")
+        if not started_at and row["run_attempt"] == 1:
+            started_at = row.get("created_at")
+        start = github_time(started_at)
+        if start is None:
+            return "pending", None
+        attempts.append((start, row["id"], row["run_attempt"], row))
+    run = max(attempts, key=lambda item: item[:3])[3]
+    if run["status"] != "completed":
+        return "pending", None
+    if run["conclusion"] != "success":
+        return "failure", None
+    # Attempt-specific job listing prevents an old passing job from satisfying a retry.
+    jobs = api.request(f"actions/runs/{pr_number(run['id'])}/attempts/{pr_number(run['run_attempt'])}/jobs?per_page=100")
+    if jobs["total_count"] != len(jobs["jobs"]):
+        return "failure", None
+    required = [job for job in jobs["jobs"] if job["name"] == "tests-techniques"]
+    if len(required) != 1 or required[0]["status"] != "completed" or required[0]["conclusion"] != "success":
+        return "failure", None
+    finished = github_time(required[0].get("completed_at"))
+    return ("success", finished) if finished is not None else ("failure", None)
+
+
+def admin_status(api, repository, branch, number, head, base, notified_attempt=None):
+    comparison = admin_comparison(api, base, head)
+    if comparison.get("merge_base_commit", {}).get("sha") != base:
+        return "pending", ADMIN_WAITING_REBASE
+    tests, finished = admin_tests(api, repository, branch, number, head, base, notified_attempt)
+    # The notification job can still be finishing while this gate starts. Read
+    # the authoritative run list again, including any newer attempt for this pair.
+    if notified_attempt is not None:
+        for delay in (2, 4, 8, 16, 30):
+            if tests != "pending":
+                break
+            time.sleep(delay)
+            tests, finished = admin_tests(api, repository, branch, number, head, base, notified_attempt)
+    if tests != "success":
+        return (tests, ADMIN_FAILED if tests == "failure" else ADMIN_WAITING_TESTS)
+    if not admin_approval(all_comments(api, number), repository.split("/")[0], head, base, finished):
+        return "pending", ADMIN_WAITING_APPROVAL
+    return "success", ADMIN_APPROVED
 
 
 def candidate_file(api, pr):
@@ -272,13 +495,31 @@ def signal_pr(api, event):
 
 def resolve_pr(api, event_name, event, reviewer):
     if event_name == "workflow_run":
+        run = event["workflow_run"]
+        if run.get("path") == ADMIN_WORKFLOW:
+            repo = event["repository"]
+            target = re.fullmatch(rf"maintenance #([1-9][0-9]*) ({SHA}) ({SHA})", run.get("display_title") or "")
+            if (not target or run.get("event") not in ("pull_request_target", "workflow_dispatch")
+                    or run.get("head_sha") != target[3]
+                    or run.get("repository", {}).get("id") != repo["id"]
+                    or (run["event"] == "workflow_dispatch" and run.get("head_branch") != repo["default_branch"])):
+                return None
+            number = pr_number(target[1])
+            pr = live_pr(api, number, repo["default_branch"])
+            if (pr["state"] == "open" and pr["base"]["ref"] == repo["default_branch"]
+                    and (pr["head"]["sha"], pr["base"]["sha"]) == (target[2], target[3])):
+                return number
+            return None
         return signal_pr(api, event)
     if event_name == "issues":
         number = get_ledger(api)["assignments"].get(str(event["issue"]["number"]), {}).get("pr")
         return pr_number(number) if number else None
     if event_name == "issue_comment":
+        actor = event["comment"]["user"]
+        owner = event.get("repository", {}).get("owner", {}).get("login", "")
         if (not event["issue"].get("pull_request") or
-                event["comment"]["user"]["login"].casefold() != reviewer.casefold()):
+                (actor["login"].casefold() != reviewer.casefold() and
+                 not (actor.get("type") == "User" and actor["login"].casefold() == owner.casefold()))):
             return None
         return pr_number(event["issue"]["number"])
     if event_name == "workflow_dispatch":
@@ -288,7 +529,8 @@ def resolve_pr(api, event_name, event, reviewer):
 
 def revision(pr):
     return (pr["number"], pr["head"]["sha"], pr["base"]["sha"], pr["base"]["ref"],
-            pr.get("body"), pr["state"], pr.get("draft"))
+            pr.get("body"), pr["state"], pr.get("draft"), pr.get("changed_files"),
+            (pr["head"].get("repo") or {}).get("full_name"), (pr.get("user") or {}).get("login"))
 
 
 def main():
@@ -310,13 +552,31 @@ def main():
     head = pr["head"]["sha"]
     # A delayed run must identify its own checkout, including when the current tip differs.
     base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
+    inputs = event.get("inputs") or {}
+    notified_attempt = None
+    if any(inputs.get(key) for key in ("tested_head", "tested_base", "technical_run", "technical_attempt")):
+        if (inputs.get("tested_head"), inputs.get("tested_base")) != (head, base) or pr["base"]["sha"] != base:
+            return
+        notified_attempt = (pr_number(inputs.get("technical_run")), pr_number(inputs.get("technical_attempt")))
+    if notified_attempt is None:
+        api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
     try:
         require(pr["base"]["sha"] == base, "La branche de base a avancé. Relancer le contrôle.")
         source = pr["head"].get("repo") or {}
-        if owner_website_change(api, repo, pr["user"]["login"], source.get("full_name", ""),
-                                head, base, pr["changed_files"]):
+        scope = (api, repo, pr["user"]["login"], source.get("full_name", ""), head, base, pr["changed_files"])
+        website = owner_website_change(*scope)
+        listed = not website and owner_admin_change(*scope)
+        explicit = None if website or listed else explicit_tooling_route(api, repo, number, *scope[2:])
+        if notified_attempt is not None:
+            if not (listed or explicit == "technical"):
+                return
+            api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
+        if website:
             state, message = "success", WEBSITE_STATUS
+        elif explicit == "classification":
+            state, message = "pending", ADMIN_CLASSIFICATION
+        elif listed or explicit == "technical":
+            state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
         else:
             refs = []
             state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False, cross_refs=refs)
@@ -328,6 +588,12 @@ def main():
                 require(api.request(f"issues/{assignment}")["state"] == "open", "L’attribution a été fermée.")
         latest = live_pr(api, number, branch)
         require(revision(latest) == revision(pr), "La PR a changé pendant la revue. Relancer le contrôle.")
+        if state == "success" and message == ADMIN_APPROVED:
+            state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
+            require(revision(live_pr(api, number, branch)) == revision(pr),
+                    "La PR a changé avant publication de la décision de maintenance.")
+        if explicit == "technical" and explicit_tooling_route(api, repo, number, *scope[2:]) != "technical":
+            state, message = "pending", ADMIN_CLASSIFICATION
     except Invalid as exc:
         state, message = "failure", " ".join(str(exc).split())
     except (HTTPError, OSError, ValueError, KeyError, TypeError) as exc:

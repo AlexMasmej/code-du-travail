@@ -8,7 +8,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
-from orchestrator_gate import GitHub, SHA, WEBSITE_STATUS, all_comments, base_tip, owner_website_change, pr_number, verdict
+from orchestrator_gate import (
+    ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, SHA, WEBSITE_STATUS,
+    ADMIN_WORKFLOW, admin_runs, admin_status, all_comments, base_tip, owner_admin_change,
+    explicit_tooling_route, owner_website_change, pr_number, verdict,
+)
 
 
 # Reading comments and the status in the same paginated request keeps 100 simultaneous
@@ -91,7 +95,7 @@ def review_state(items, reviewer, head, base, now):
     return decision, decided_at, not decision and (not beats or now - max(beats) >= retry)
 
 
-def stale_gate(pr, base, decision, decided_at, now, *, website=False):
+def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_result=None):
     nodes = pr["commits"]["nodes"]
     if not nodes or nodes[0]["commit"]["oid"] != pr["headRefOid"]:
         return True
@@ -100,6 +104,14 @@ def stale_gate(pr, base, decision, decided_at, now, *, website=False):
             or not (status.get("targetUrl") or "").endswith(f"#base-{base}")):
         return True
     state, updated = status["state"], timestamp(status["updatedAt"])
+    if admin_result is not None:
+        expected_state, expected_message = admin_result
+        if state == expected_state.upper() and status["description"] == expected_message:
+            return False
+        if state == "ERROR" or (state == "PENDING" and
+                                status["description"] not in (ADMIN_CLASSIFICATION, ADMIN_WAITING_TESTS, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE)):
+            return now - updated >= timedelta(minutes=10)
+        return True
     if website:
         if state in ("PENDING", "ERROR"):
             return now - updated >= timedelta(minutes=10)
@@ -113,6 +125,36 @@ def stale_gate(pr, base, decision, decided_at, now, *, website=False):
         if decision or not (status["description"] or "").startswith("Dossier conforme."):
             return now - updated >= timedelta(minutes=10)
     return state == "ERROR" and now - updated >= timedelta(minutes=10)
+
+
+def start_missing_admin_tests(api, repository, branch, number, head, base, *, explicit=False):
+    # The serialized sweep runs from main. Only a complete, empty listing proves
+    # this pair still needs a run. Queued, failed and successful runs all count.
+    pr = api.request(f"pulls/{number}")
+    target = pr["base"].get("repo") or {}
+    source = pr["head"].get("repo") or {}
+    owner_id = (target.get("owner") or {}).get("id")
+    if (pr["state"] != "open" or pr["draft"] or target.get("full_name") != repository
+            or not target.get("id") or source.get("id") != target["id"]
+            or not owner_id or (pr.get("user") or {}).get("id") != owner_id
+            or pr["base"]["ref"] != branch or pr["head"]["sha"] != head):
+        return False
+    if explicit and explicit_tooling_route(api, repository, number, pr["user"]["login"], source["full_name"],
+                                          head, base, pr["changed_files"]) != "technical":
+        return False
+    workflow = api.request("actions/workflows/admin-checks.yml")
+    if workflow.get("path") != ADMIN_WORKFLOW or workflow.get("state") != "active":
+        return False
+    title = f"maintenance #{number} {head} {base}"
+    runs = admin_runs(api, pr_number(workflow["id"]), base, title)
+    if runs != [] or base_tip(api, branch) != base:
+        return False
+    # admin_ci rechecks the live pair, unchanged allowlist, modes and ancestry on
+    # the trusted default branch before the candidate can enter a test container.
+    subprocess.run(["gh", "workflow", "run", "admin-checks.yml", "--repo", repository,
+                    "--ref", branch, "-f", f"pr={number}", "-f", f"head={head}", "-f", f"base={base}"],
+                   check=True)
+    return True
 
 
 def sweep(api, repository, branch, reviewer, prs, summary):
@@ -132,15 +174,31 @@ def sweep(api, repository, branch, reviewer, prs, summary):
         try:
             now = datetime.now(timezone.utc)
             source = pr.get("headRepository") or {}
-            website = owner_website_change(api, repository, login(pr.get("author")),
-                                           source.get("nameWithOwner", ""), head, base, pr.get("changedFiles"))
+            change = (api, repository, login(pr.get("author")), source.get("nameWithOwner", ""),
+                      head, base, pr.get("changedFiles"))
+            website = owner_website_change(*change)
+            admin = not website and owner_admin_change(*change)
+            explicit = None if website or admin else explicit_tooling_route(api, repository, number, *change[2:])
+            admin_result = None
             if website:
                 decision, decided_at, due = None, None, False
                 note = "maintenance du site"
+            elif explicit == "classification":
+                admin_result = ("pending", ADMIN_CLASSIFICATION)
+                decision, decided_at, due = None, None, False
+                note = ADMIN_CLASSIFICATION
+            elif admin or explicit == "technical":
+                admin_result = admin_status(api, repository, branch, number, head, base)
+                decision, decided_at, due = None, None, False
+                note = "maintenance du dépôt"
+                if (admin_result == ("pending", ADMIN_WAITING_TESTS)
+                        and start_missing_admin_tests(api, repository, branch, number, head, base,
+                                                      explicit=explicit == "technical")):
+                    note += " · tests techniques déclenchés"
             else:
                 decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now)
                 note = decision or "revue attendue"
-            repair = stale_gate(pr, base, decision, decided_at, now, website=website)
+            repair = stale_gate(pr, base, decision, decided_at, now, website=website, admin_result=admin_result)
             if repair or (due and reminders < MAX_REMINDERS):
                 current = api.request(f"pulls/{number}")
                 if (current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch
