@@ -10,7 +10,8 @@ from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from review_sweep import BOT, MARKER, NATIVE_REQUEST, pull_requests, review_state, stale_gate, sweep
-from orchestrator_gate import WEBSITE_STATUS
+from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
+                               ADMIN_WAITING_TESTS, WEBSITE_STATUS)
 
 
 HEAD, BASE = "1" * 40, "2" * 40
@@ -124,3 +125,62 @@ class ReviewSweepTests(unittest.TestCase):
         status.update(state="SUCCESS", description=WEBSITE_STATUS)
         self.assertEqual(sweep(api, "Owner/project", "main", "Owner", [pr], []), [])
         dispatch.assert_not_called()
+
+    @patch("review_sweep.subprocess.run")
+    @patch("review_sweep.admin_status")
+    def test_admin_sweep_repairs_only_changed_outcomes_without_legal_review(self, technical, dispatch):
+        pr = dict(item(65), author={"login": "Owner"}, changedFiles=1,
+                  headRepository={"nameWithOwner": "Owner/project"})
+        api = Mock()
+        routes = {"git/ref/heads/main": {"object": {"sha": BASE}},
+                  f"compare/{BASE}...{HEAD}?per_page=1": {"merge_base_commit": {"sha": BASE},
+                                                         "files": [{"filename": "README.md", "status": "modified",
+                                                                     "sha": "a" * 40}]},
+                  "pulls/65": {"state": "open", "draft": False, "head": {"sha": HEAD}, "base": {"ref": "main"}}}
+        for commit, blob in ((BASE, "b" * 40), (HEAD, "a" * 40)):
+            routes[f"git/trees/{commit}?recursive=1"] = {
+                "truncated": False, "tree": [{"path": "README.md", "type": "blob", "mode": "100644", "sha": blob}]}
+        api.request.side_effect = routes.__getitem__
+        status = pr["commits"]["nodes"][0]["commit"]["status"]["context"]
+        for published, expected in (
+                (("PENDING", ADMIN_WAITING_TESTS), ("pending", ADMIN_WAITING_TESTS)),
+                (("PENDING", ADMIN_WAITING_TESTS), ("pending", ADMIN_WAITING_APPROVAL)),
+                (("PENDING", ADMIN_WAITING_REBASE), ("pending", ADMIN_WAITING_TESTS)),
+                (("PENDING", ADMIN_WAITING_APPROVAL), ("success", ADMIN_APPROVED)),
+                (("SUCCESS", ADMIN_APPROVED), ("success", ADMIN_APPROVED)),
+                (("SUCCESS", ADMIN_APPROVED), ("pending", ADMIN_WAITING_APPROVAL)),
+                (("PENDING", ADMIN_WAITING_TESTS), ("failure", ADMIN_FAILED)),
+                (("FAILURE", ADMIN_FAILED), ("failure", ADMIN_FAILED))):
+            with self.subTest(published=published, expected=expected):
+                status.update(state=published[0], description=published[1])
+                technical.return_value = expected
+                dispatch.reset_mock()
+                summary = []
+                self.assertEqual(sweep(api, "Owner/project", "main", "Owner", [pr], summary), [])
+                technical.assert_called_with(api, "Owner/project", "main", 65, HEAD, BASE)
+                self.assertIn("maintenance du dépôt", summary[1])
+                self.assertIn("0 demandes", summary[0])
+                should_repair = published != (expected[0].upper(), expected[1])
+                self.assertEqual(dispatch.call_count, int(should_repair))
+
+    @patch("review_sweep.time.sleep")
+    @patch("review_sweep.admin_status")
+    def test_mixed_changes_and_forks_cannot_use_admin_route(self, technical, sleep):
+        for source, filenames in (
+                ("Other/project", ["README.md"]),
+                ("Owner/project", ["README.md", "contributions/simplify/lot-001.json"])):
+            with self.subTest(source=source, files=filenames):
+                pr = dict(item(10), author={"login": "Owner"}, changedFiles=len(filenames),
+                          headRepository={"nameWithOwner": source})
+                api = Mock()
+                routes = {"git/ref/heads/main": {"object": {"sha": BASE}},
+                          f"compare/{BASE}...{HEAD}?per_page=1":
+                              {"files": [{"filename": path, "status": "modified"} for path in filenames]},
+                          "pulls/10": {"state": "open", "draft": False, "head": {"sha": HEAD}, "base": {"ref": "main"}},
+                          "issues/10/comments?per_page=100&page=1": []}
+                api.request.side_effect = lambda endpoint, payload=None: routes[endpoint] if payload is None else {}
+                self.assertEqual(sweep(api, "Owner/project", "main", "Owner", [pr], []), [])
+                technical.assert_not_called()
+                endpoint, payload = api.request.call_args.args
+                self.assertEqual(endpoint, "issues/10/comments")
+                self.assertEqual(payload["body"].splitlines()[0], NATIVE_REQUEST)

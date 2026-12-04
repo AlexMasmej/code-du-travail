@@ -2,6 +2,8 @@
 
 Toute PR à destination de `main` passe par le contrôle `orchestrateur/revue`. Le robot vérifie la forme et l’attribution. Codex examine le sens juridique en comparant le texte proposé au corpus figé. Le motif et les deux identifiants de commit examinés restent publics sur la PR.
 
+Les PR de maintenance sur les chemins expressément admis, ouvertes par le propriétaire depuis le dépôt principal, suivent la [procédure technique de maintenance](administration.md). Une modification du corpus ou des contributions relève toujours du contrôle juridique.
+
 ## Dossier commun
 
 Une PR modifie une seule fiche JSON UTF-8, sous `contributions/simplify/<lot>.json`, `contributions/red-team/<lot>.json` ou `contributions/cross-check/<dossier>.json`. Son corps contient une ligne `Closes #123` qui désigne l’issue d’attribution du même compte GitHub, du même lot et de la même mission. Remplacer `123` et `<lot>` par les identifiants attribués. La base, les règles de validation et les données de mesure sont maintenues séparément des contributions.
