@@ -171,6 +171,10 @@ class ReviewTests(unittest.TestCase):
                 {"user": {"login": "owner"}, "body": f"/orchestrateur accepter {head} {base}\n"
                  "Les conséquences concordent pour les deux articles, y compris le cas limite."})
             self.assertEqual("success", evaluate(API(), root, pr, "owner")[0])
+            routes[f"compare/{base}...{head}?per_page=1"]["merge_base_commit"]["sha"] = "d" * 40
+            self.assertEqual("success", evaluate(API(), root, pr, "owner", for_merge=False)[0])
+            with self.assertRaisesRegex(Invalid, "Actualiser la branche"):
+                evaluate(API(), root, pr, "owner")
             routes["git/trees/t2"]["tree"][0]["mode"] = "120000"
             with self.assertRaises(Invalid):
                 evaluate(API(), root, pr, "owner")

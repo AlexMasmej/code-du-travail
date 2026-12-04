@@ -1,15 +1,12 @@
 name: File des revues
 on:
-  workflow_run:
-    workflows: ["Signal de contribution"]
-    types: [completed]
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft]
   schedule:
     - cron: '2-59/5 * * * *'
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/review-sweep.yml'
-      - 'scripts/review_sweep.py'
   workflow_dispatch:
 permissions: {}
 concurrency:
@@ -17,9 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   inspect:
-    if: >-
-      github.ref_name == github.event.repository.default_branch &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request')
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -45,7 +45,7 @@ def checked_gate(pr, head, full=False):
 
 def trusted_run(api, repository, branch, base, url):
     prefix = re.escape(f"https://github.com/{repository}/actions/runs/")
-    match = re.fullmatch(prefix + r"([1-9][0-9]*)", url or "", re.IGNORECASE)
+    match = re.fullmatch(prefix + rf"([1-9][0-9]*)#base-{base}", url or "", re.IGNORECASE)
     if not match:
         return False
     run = api.request(f"actions/runs/{match[1]}")

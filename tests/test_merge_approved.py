@@ -11,7 +11,7 @@ from validate_contribution import Invalid
 
 HEAD, BASE, MERGED = "1" * 40, "2" * 40, "3" * 40
 REPO = "Owner/code-du-travail"
-URL = f"https://github.com/{REPO}/actions/runs/99"
+URL = f"https://github.com/{REPO}/actions/runs/99#base-{BASE}"
 REASON = "Les exceptions et les conséquences sont conservées, y compris à l’échéance."
 
 

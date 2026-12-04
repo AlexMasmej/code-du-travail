@@ -20,6 +20,7 @@ def item(number=1, state="PENDING", age=15):
     return {"number": number, "isDraft": False, "headRefOid": HEAD, "baseRefOid": BASE,
             "comments": {"pageInfo": {"hasPreviousPage": False}, "nodes": []},
             "commits": {"nodes": [{"commit": {"oid": HEAD, "status": {"context": {
+                "targetUrl": f"https://github.com/o/r/actions/runs/1#base-{BASE}",
                 "state": state, "updatedAt": (NOW - timedelta(minutes=age)).isoformat(),
                 "description": "Dossier conforme. Revue attendue.",
                 "creator": {"login": "github-actions", "__typename": "Bot"}}}}}]}}
@@ -48,16 +49,18 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(evaluate([comment("OWNER", decision)])[0], "corriger")
 
     def test_status_recovery_and_old_base_or_withdrawn_verdict(self):
-        self.assertFalse(stale_gate(item(), None, None, NOW))
-        self.assertTrue(stale_gate(item(state="SUCCESS"), None, None, NOW))
-        self.assertFalse(stale_gate(item(state="SUCCESS"), "accepter", NOW-timedelta(hours=1), NOW))
-        self.assertTrue(stale_gate(item(state="SUCCESS"), "corriger", NOW, NOW))
-        self.assertFalse(stale_gate(item(state="FAILURE"), "accepter", NOW-timedelta(hours=1), NOW))
-        self.assertFalse(stale_gate(item(state="ERROR", age=3), None, None, NOW))
-        self.assertTrue(stale_gate(item(state="ERROR", age=10), None, None, NOW))
+        self.assertFalse(stale_gate(item(), BASE, None, None, NOW))
+        self.assertTrue(stale_gate(item(state="SUCCESS"), BASE, None, None, NOW))
+        self.assertFalse(stale_gate(item(state="SUCCESS"), BASE, "accepter", NOW-timedelta(hours=1), NOW))
+        self.assertTrue(stale_gate(item(state="SUCCESS"), BASE, "corriger", NOW, NOW))
+        self.assertFalse(stale_gate(item(state="FAILURE"), BASE, "accepter", NOW-timedelta(hours=1), NOW))
+        self.assertFalse(stale_gate(item(state="ERROR", age=3), BASE, None, None, NOW))
+        self.assertTrue(stale_gate(item(state="ERROR", age=10), BASE, None, None, NOW))
+        for state in ("FAILURE", "SUCCESS", "PENDING"):
+            self.assertTrue(stale_gate(item(state=state), "3"*40, None, None, NOW))
         missing = item()
         missing["commits"]["nodes"][0]["commit"]["status"] = None
-        self.assertTrue(stale_gate(missing, None, None, NOW))
+        self.assertTrue(stale_gate(missing, BASE, None, None, NOW))
 
     @patch("review_sweep.time.sleep")
     @patch("review_sweep.subprocess.run")
@@ -65,8 +68,10 @@ class ReviewSweepTests(unittest.TestCase):
         class API:
             posted = []
             def request(self, path, payload=None):
+                if path == "git/ref/heads/main":
+                    return {"object": {"sha": BASE}}
                 if path.startswith("pulls/"):
-                    return {"state": "open", "draft": False, "base": {"ref": "main", "sha": BASE},
+                    return {"state": "open", "draft": False, "base": {"ref": "main", "sha": "3"*40},
                             "head": {"sha": HEAD if path != "pulls/4" else "4" * 40}}
                 if "?" in path:
                     if path.startswith("issues/5/"):
@@ -77,7 +82,7 @@ class ReviewSweepTests(unittest.TestCase):
                 self.posted.append((path, payload))
         api = API()
         summary = []
-        prs = [dict(item(), isDraft=True), item(2), item(3), item(4), item(5)]
+        prs = [dict(item(), isDraft=True), item(2), dict(item(3), baseRefOid="3"*40), item(4), item(5)]
         self.assertEqual(sweep(api, "o/r", "main", "owner", prs, summary), [2])
         self.assertEqual(len(api.posted), 1)
         self.assertEqual(api.posted[0][0], "issues/3/comments")
