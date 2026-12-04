@@ -55,14 +55,15 @@ function invitation(mission = "next") {
   if (mission === "simplify" || mission === "red-team") url.searchParams.set("mission", mission);
   return "Ouvre " + url.href + " et traite le lot attribué dans cette conversation.";
 }
+function openInvitation(mission) {
+  byId("prompt").textContent = invitation(mission);
+  byId("copy-label").textContent = "Copier l’instruction";
+  byId("copy-status").textContent = "";
+  byId("connect").showModal();
+  byId("copy").focus();
+}
 document.querySelectorAll("[data-connect]").forEach(button => {
-  button.addEventListener("click", () => {
-    byId("prompt").textContent = invitation(button.dataset.connect);
-    byId("copy-label").textContent = "Copier l’instruction";
-    byId("copy-status").textContent = "";
-    byId("connect").showModal();
-    byId("copy").focus();
-  });
+  button.addEventListener("click", () => openInvitation(button.dataset.connect));
 });
 
 byId("join-preview").textContent = "Ouvre https://codedutravail.tech/api/mission et traite le lot attribué.";
@@ -113,7 +114,7 @@ byId("join-now").addEventListener("click", async () => {
     await navigator.clipboard.writeText(invitation());
     byId("join-now-label").textContent = "Instruction copiée";
   } catch {
-    document.querySelector("[data-connect]").click();
+    openInvitation();
   }
 });
 
