@@ -1,24 +1,17 @@
 {
   "mission": "red-team",
   "unit": "lot-000006901578",
-  "findings": [
+  "findings": [],
+  "checks": [
     {
-      "target": "source",
-      "kind": "renvoi",
       "article_ids": [
-        "LEGIARTI000033023181",
         "LEGIARTI000028689464",
-        "LEGIARTI000019353505",
         "LEGIARTI000035652769"
       ],
-      "facts": "Un groupe comprend deux filiales A et B totalisant chacune 100 suffrages exprimés au premier tour des dernières élections des titulaires au CSE, tenues à la même date. Dans la filiale A, un syndicat local S1 déclare lors du dépôt de sa liste son affiliation à la confédération C et obtient 12 suffrages (12 %). Dans la filiale B, un syndicat local S2, statutairement affilié à la confédération C, omet d'indiquer cette affiliation lors du dépôt de sa liste et obtient 12 suffrages (12 %). La confédération C revendique la représentativité au niveau du groupe (seuil de 10 % sur les 200 suffrages du groupe) en additionnant les voix de S1 et S2.",
-      "reading_a": "Selon la lettre des renvois, l'article L. 2122-4 (rédaction en vigueur depuis le 10 août 2016) apprécie la représentativité au niveau du groupe « conformément aux règles définies aux articles L. 2122-1 à L. 2122-3 », sans mentionner l'article L. 2122-3-1 (pourtant en vigueur depuis le 1er janvier 2015 et placé après L. 2122-3). En outre, la sanction de l'article L. 2122-3-1 ne s'applique qu'à « la mesure de l'audience prévue au 5° de l'article L. 2121-1 », lequel vise limitativement les articles L. 2122-1, L. 2122-5, L. 2122-6 et L. 2122-9 sans citer l'article L. 2122-4. La déchéance d'agrégation pour défaut d'indication d'affiliation ne s'applique donc pas au niveau du groupe : C totalise 24/200 suffrages (12 %) et est représentative au niveau du groupe.",
-      "reading_b": "Selon une lecture par chaîne de renvoi et cohérence de la section 1, l'article L. 2122-4 renvoie à l'article L. 2122-1, qui renvoie aux critères de l'article L. 2121-1 (dont le 5° cite L. 2122-1). La règle de l'article L. 2122-3-1 conditionne dès le dépôt de la liste d'entreprise l'attribution des suffrages d'un syndicat affilié à l'organisation syndicale à laquelle il est affilié pour toute mesure d'audience consolidée. Faute d'indication d'affiliation par S2 lors du dépôt de sa liste, la confédération C ne recueille pas ses 12 voix et ne totalise que 12/200 suffrages (6 %), de sorte qu'elle n'est pas représentative au niveau du groupe.",
-      "consequence": "Selon la lecture retenue, la confédération C atteint 12 % (représentative au niveau du groupe, habilitée à négocier et signer un accord de groupe) ou reste à 6 % (non représentative au niveau du groupe).",
-      "disposition": "arbitrage-requis"
-    }
-  ],
-  "checks": [
+      "facts": "Dans une entreprise B de 100 suffrages exprimés au premier tour des titulaires au CSE, un syndicat local S2, statutairement affilié à la confédération C, omet d'indiquer cette affiliation lors du dépôt de sa liste et obtient 12 suffrages (12 %).",
+      "expected": "Pour la mesure de l'audience prévue au 5° de l'article L. 2121-1 dans l'entreprise B, la confédération C ne recueille pas les 12 suffrages de S2 : son audience dans B est de 0 %.",
+      "reasoning": "L'article L. 2122-3-1 prévoit qu'à défaut d'indication de l'affiliation lors du dépôt de la liste, l'organisation syndicale ne recueille pas les suffrages exprimés en faveur du syndicat qui lui est affilié pour cette mesure d'audience. Le contrôle est borné à l'entreprise B et ne tranche pas le niveau du groupe, pour lequel aucune règle propre d'attribution ne ressort du texte."
+    },
     {
       "article_ids": [
         "LEGIARTI000019353553",
