@@ -1,0 +1,56 @@
+name: Tests du projet
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/**'
+      - 'docs/**'
+      - 'AGENT.md'
+      - 'AGENTS.md'
+permissions:
+  contents: read
+concurrency:
+  group: tests-projet-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installer les dépendances définies par la base
+        run: |
+          python -m pip install --only-binary=:all: -r base/scripts/requirements-print.txt
+      - name: Tester la base puis les régressions du candidat
+        shell: bash
+        run: |
+          set -euo pipefail
+          marker=$(cat /proc/sys/kernel/random/uuid)
+          echo "::stop-commands::$marker"
+          trap 'echo "::$marker::"' EXIT
+          for tree in base candidate; do
+            cd "$GITHUB_WORKSPACE/$tree"
+            python -I -c '
+          import sys, unittest
+          from pathlib import Path
+          sys.path.append(str(Path.cwd()))
+          suite = unittest.defaultTestLoader.discover(sys.argv[1])
+          if not suite.countTestCases():
+              raise SystemExit("Aucun test découvert.")
+          raise SystemExit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())
+          ' tests
+          done

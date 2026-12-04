@@ -855,16 +855,70 @@ class ReviewTests(unittest.TestCase):
                 self.assertIn("attribution a changé", statuses[0]["description"])
                 self.assertEqual(output.read_text(), "")
 
-                # Even a new green on a repair dispatch must not dispatch the sweep again.
+                # A newly green exact repair hands the pair back to the queue;
+                # repeating that same verified status must not create a wake loop.
                 ledger["assignments"]["1"] = dict(issued)
                 run(event_name="workflow_dispatch")
                 self.assertEqual(writes[-1], (head, base, "success"))
+                self.assertEqual(output.read_text(), f"pr=42\nhead={head}\nbase={base}\n")
+                run(event_name="workflow_dispatch")
                 self.assertEqual(output.read_text(), "")
                 evaluate_mock.side_effect = None
                 evaluate_mock.return_value = ("failure", "Décision de l’orchestrateur : corriger.")
                 with self.assertRaises(SystemExit):
                     run()
                 self.assertEqual(output.read_text(), "")
+
+    def test_exact_dispatched_rechecks_notify_but_incomplete_or_unpinned_wakes_do_not(self):
+        inputs = {"pr": "9", "head": "a" * 40, "base": "b" * 40}
+        self.assertTrue(direct_review_event("workflow_dispatch", {"inputs": inputs}))
+        for key, value in (("pr", ""), ("pr", "-9"), ("head", "a" * 39),
+                           ("base", None), ("base", "b" * 40 + "\n")):
+            with self.subTest(key=key, value=value):
+                self.assertFalse(direct_review_event("workflow_dispatch", {"inputs": dict(inputs, **{key: value})}))
+        self.assertFalse(direct_review_event("workflow_dispatch", {}))
+
+    def test_post_sync_gate_hands_only_a_current_authorized_pair_back_to_queue(self):
+        head, base = "a" * 40, "b" * 40
+        repository = {"id": 9, "full_name": "owner/repo", "default_branch": "main", "owner": {"id": 26338480}}
+        pr = {"number": 42, "state": "open", "draft": False, "title": "Contribution", "body": "Closes #12",
+              "user": {"id": 8, "login": "author"}, "changed_files": 1,
+              "head": {"sha": head, "repo": {"id": 10, "full_name": "author/repo"}},
+              "base": {"sha": base, "ref": "main", "repo": repository}}
+        for variant in ("current", "stale-head", "revoked"):
+            with self.subTest(variant=variant), TemporaryDirectory() as folder:
+                path = Path(folder)
+                event = {"repository": repository, "inputs": {"pr": "42", "head": head, "base": base}}
+                if variant == "stale-head":
+                    event["inputs"]["head"] = "c" * 40
+                (path / "event.json").write_text(json.dumps(event))
+                (path / "output").touch()
+                api = Mock()
+                api.request.return_value = {"state": "open"}
+                with patch.dict("os.environ", {"GITHUB_EVENT_PATH": str(path / "event.json"),
+                        "GITHUB_REPOSITORY": "owner/repo", "GITHUB_EVENT_NAME": "workflow_dispatch",
+                        "GH_TOKEN": "test", "PR_NUMBER": "42", "GITHUB_OUTPUT": str(path / "output")}), \
+                        patch("orchestrator_gate.GitHub", return_value=api), \
+                        patch("orchestrator_gate.live_pr", return_value=pr), \
+                        patch("orchestrator_gate.subprocess.check_output", return_value=base), \
+                        patch("orchestrator_gate.owner_website_change", return_value=False), \
+                        patch("orchestrator_gate.project_admin_route", return_value=None), \
+                        patch("orchestrator_gate.record_withdrawal", return_value=False), \
+                        patch("orchestrator_gate.evaluate", return_value=("success", "Dossier vérifié.")), \
+                        patch("orchestrator_gate.authorization_current", return_value=variant != "revoked"), \
+                        patch("orchestrator_gate.get_ledger", return_value={"assignments": {"12": {}}}), \
+                        patch("orchestrator_gate.already_published", return_value=False):
+                    if variant == "revoked":
+                        with self.assertRaises(SystemExit):
+                            main()
+                    else:
+                        main()
+                output = (path / "output").read_text()
+                self.assertEqual(output, f"pr=42\nhead={head}\nbase={base}\n" if variant == "current" else "")
+                if variant == "stale-head":
+                    api.status.assert_not_called()
+                else:
+                    self.assertEqual(api.status.call_args.args[2], "success" if variant == "current" else "failure")
 
     def test_only_real_contribution_signals_and_verdict_events_notify(self):
         run = {"name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",

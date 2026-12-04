@@ -4,12 +4,14 @@ import json
 import sys
 import unittest
 from copy import deepcopy
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from orchestrator_gate import CHECK, admin_tree, changed_tree_paths, record_withdrawal
+from dispatch import reconcile
 from validate_contribution import Invalid
 from verdict_proof import (PROOF_PREFIX, REVIEW_INPUTS, WITHDRAWAL_PREFIX, artifact_name,
                            legal_dependencies, references, resolve_authorization, selected_verdict, withdrawn)
@@ -134,6 +136,58 @@ class ProofTests(unittest.TestCase):
         self.pr["head"]["sha"] = self.head if sync else self.old_head
         if not sync:
             self.common[self.base, self.old_head] = self.old_base
+
+    def test_dispatch_checked_head_cache_refresh_does_not_change_assignment_authority(self):
+        self.assignment.update(status="review", pr=42, assigned_at="2026-12-01T09:00:00Z",
+                               expires_at="2026-12-03T09:00:00Z", notified="active",
+                               checked_head=self.old_head, file_matches=True)
+        original = self.seal()
+        self.advance()
+        current_pr = dict(self.pr, state="open", merged_at=None)
+        current_pr["base"]["ref"] = "main"
+        ledger = {"assignments": {"12": self.assignment}}
+        # Exercise the actual production reconciler; only its cache pointer moves.
+        before = deepcopy(self.assignment)
+        reconcile(ledger, [{"number": 12}], [current_pr], [],
+                  datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc), "main",
+                  lambda pr, record: True, lambda pr, now: False)
+        self.assertEqual(self.assignment["checked_head"], self.head)
+        self.assertEqual({key for key in self.assignment if self.assignment[key] != before.get(key)}, {"checked_head"})
+        carried = self.resolve()
+        self.assertIsNotNone(carried)
+        self.assertEqual(carried.fingerprint, original.fingerprint)
+        self.assertNotIn("checked_head", carried.snapshot["assignment"])
+        self.assertTrue(carried.snapshot["assignment"]["file_matches"])
+
+    def test_inactivity_inspection_schedule_is_bookkeeping_but_grant_fields_remain_bound(self):
+        self.assignment.update(checked_head=self.old_head, next_status_check="2026-12-01T14:00:00Z",
+                               status="review", pr=42, assigned_at="2026-12-01T09:00:00Z",
+                               expires_at="2026-12-03T09:00:00Z", file_matches=True)
+        original = self.seal()
+        self.advance()
+        self.assignment.update(checked_head=self.head, next_status_check="2026-12-01T20:00:00Z")
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+        for key, changed in (("owner", "other"), ("unit", "lot-b"), ("mission", "red-team"),
+                             ("basis", "changed"), ("status", "released"), ("pr", 43),
+                             ("assigned_at", "2026-12-01T08:00:00Z"), ("expires_at", "2026-12-04T09:00:00Z"),
+                             ("file_matches", False), ("unknown_future_authority", "changed")):
+            with self.subTest(key=key):
+                old, existed = self.assignment.get(key), key in self.assignment
+                self.assignment[key] = changed
+                self.assertIsNone(self.resolve())
+                if existed:
+                    self.assignment[key] = old
+                else:
+                    del self.assignment[key]
+
+    def test_invalid_bookkeeping_metadata_fails_closed(self):
+        for key, invalid in (("checked_head", "not-a-sha"), ("checked_head", None),
+                             ("next_status_check", "not-a-date"), ("next_status_check", None)):
+            with self.subTest(key=key, invalid=invalid):
+                self.assignment[key] = invalid
+                with self.assertRaises(Invalid):
+                    self.resolve()
+                del self.assignment[key]
 
     def test_exact_seal_carries_unrelated_base_and_identical_sync_with_durable_history(self):
         original = self.seal()
