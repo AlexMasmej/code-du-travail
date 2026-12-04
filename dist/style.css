@@ -132,3 +132,31 @@ dialog p{color:#51534b}
 .article-body{margin:.75rem 0;color:#44463e;overflow-x:auto}.article-body p{white-space:normal}.article-body table{border-collapse:collapse;font-size:.87rem;margin:.75rem 0}.article-body td,.article-body th{border:1px solid #d2cfc2;padding:.45rem;vertical-align:top}.article-body a{font-size:inherit}.article-body p:empty{display:none}
 
 .editorial-progress{display:grid;grid-template-columns:1.6fr 1fr 1fr;border-block:1px solid var(--line);margin:1.5rem 0;padding:1rem 0;gap:1.5rem}.editorial-progress>div{display:flex;flex-direction:column}.progress-label{font-size:.83rem;color:var(--muted)}.editorial-progress strong{font:400 1.65rem/1.3 var(--serif);letter-spacing:-.035em}.editorial-progress progress{appearance:none;height:3px;border:none;width:min(14rem,100%);background:#dcd7c9;accent-color:var(--red);margin-top:.3rem}.editorial-progress progress::-webkit-progress-bar{background:#dcd7c9}.editorial-progress progress::-webkit-progress-value{background:var(--red)}.editorial-progress progress::-moz-progress-bar{background:var(--red)}@media(max-width:600px){.editorial-progress{grid-template-columns:1fr 1fr;gap:.7rem}.editorial-progress>div:first-child{grid-column:1/-1}}
+
+.join-strip { padding-top: 1.5rem; font-size: .84rem; }
+.arrival-line, .arrival-chips, .arrival-chip, .join-pill, .live-link, .join-pill button {
+  display: flex; align-items: center;
+}
+.arrival-line { gap: .85rem; min-width: 0; }
+.arrival-heading { flex: none; color: var(--muted); font: 600 .67rem/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.arrival-chips { gap: .5rem; min-width: 0; overflow-x: auto; padding: .25rem; color: var(--muted); scrollbar-width: thin; }
+.arrival-chip, .join-pill { border: 1px solid var(--line); background: #fff; border-radius: 2rem; }
+.arrival-chip { gap: .5rem; flex: none; padding: .24rem .7rem .24rem .25rem; white-space: nowrap; }
+.arrival-chip img { border-radius: 50%; background: #eee8d9; }
+.arrival-chip strong { color: var(--ink); font-size: .82rem; }
+.arrival-chip span, .arrival-chip time { font: .71rem/1.4 var(--mono); }
+.arrival-chip time::before { content: "· "; }
+.join-pill { width: fit-content; max-width: 100%; margin-top: .7rem; overflow: hidden; box-shadow: 0 3px 10px #29241b0b; font-weight: 600; }
+.live-link, .join-pill button { justify-content: center; gap: .5rem; min-height: 2.65rem; padding: .5rem .85rem; }
+.live-link i { width: .55rem; height: .55rem; flex: none; border-radius: 50%; background: #aaa99e; }
+.live-link.is-active i { background: #41996a; box-shadow: 0 0 0 3px #e3f2e9; }
+.join-pill button { border: 0; border-left: 1px solid var(--line); background: transparent; }
+.join-pill .icon { width: .92rem; height: .92rem; }
+.arrival-chip:hover, .join-pill button:hover, .live-link:hover { background: #f2f0e9; }
+.join-pill :focus-visible, .arrival-chip:focus-visible { outline-offset: -3px; }
+.join-strip + .hero { padding-top: clamp(1.4rem, 3vw, 2.6rem); }
+@media (max-width: 35rem) {
+  .arrival-line { flex-wrap: wrap; gap: .28rem; }
+  .arrival-chips { max-width: 100%; }
+  .live-link, .join-pill button { padding-inline: .68rem; font-size: .78rem; }
+}

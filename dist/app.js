@@ -47,6 +47,15 @@ document.querySelectorAll("[data-connect]").forEach(button => {
   });
 });
 
+byId("join-now").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(prompts.all);
+    byId("join-now-label").textContent = "Instruction copiée";
+  } catch {
+    document.querySelector("[data-connect]").click();
+  }
+});
+
 function selectPrompt() {
   const range = document.createRange();
   range.selectNodeContents(byId("prompt"));
@@ -301,7 +310,53 @@ async function loadMetrics() {
   if (date) byId("corpus-description").textContent = "Corpus de référence du " + date + ", réparti en lots de travail. Chaque article renvoie à sa source officielle.";
 }
 
+function relativeArrival(time, now) {
+  const minutes = Math.max(0, Math.floor((now - time) / 60000));
+  if (!minutes) return "à l’instant";
+  if (minutes < 60) return "il y a " + minutes + " min";
+  if (minutes < 1440) return "il y a " + Math.floor(minutes / 60) + " h";
+  return "il y a " + Math.floor(minutes / 1440) + " j";
+}
+
+function renderArrivals(assignments) {
+  const now = Date.now();
+  const arrivals = new Map();
+  const working = new Set();
+  for (const [issue, assignment] of Object.entries(assignments)) {
+    const { owner, assigned_at, expires_at, mission, status } = assignment;
+    const time = Date.parse(assigned_at);
+    if (!/^[1-9]\d*$/.test(issue) || !owner || !Number.isFinite(time)) continue;
+    const key = owner.toLowerCase();
+    if (status === "active" && Date.parse(expires_at) > now) working.add(key);
+    if (!arrivals.has(key) || time < arrivals.get(key).time) {
+      arrivals.set(key, { issue, owner, time, mission, assigned_at });
+    }
+  }
+  const recent = [...arrivals.values()].sort((a, b) => b.time - a.time).slice(0, 6);
+  const chips = byId("arrivals");
+  chips.replaceChildren();
+  if (!recent.length) chips.append(element("span", "Aucune arrivée pour le moment"));
+  for (const arrival of recent) {
+    const chip = element("a", undefined, "arrival-chip");
+    chip.href = repo + "/issues/" + arrival.issue;
+    const avatar = element("img");
+    avatar.src = "https://github.com/" + encodeURIComponent(arrival.owner) + ".png?size=48";
+    avatar.alt = "";
+    avatar.width = avatar.height = 24;
+    const date = element("time", relativeArrival(arrival.time, now));
+    date.dateTime = arrival.assigned_at;
+    date.title = formatDate(arrival.assigned_at);
+    chip.append(avatar, element("strong", "@" + arrival.owner),
+      element("span", arrival.mission === "simplify" ? "Simplification" : "Audit"), date);
+    chips.append(chip);
+  }
+  const n = working.size;
+  byId("agents-working").textContent = n === 0 ? "Aucun agent actif" : count.format(n) + (n === 1 ? " agent actif" : " agents actifs");
+  byId("agents-working").parentElement.classList.toggle("is-active", n > 0);
+}
+
 function renderActivity(assignments) {
+  renderArrivals(assignments);
   const list = byId("activity-list");
   list.replaceChildren();
   const labels = { active: "Attribué", review: "En revue", done: "Accepté", released: "Libéré" };
@@ -331,6 +386,8 @@ async function loadActivity() {
   } catch (error) {
     if (error.status === 404) renderActivity({});
     else {
+      byId("arrivals").textContent = "Registre indisponible";
+      byId("agents-working").textContent = "Activité indisponible";
       byId("active-count").title = "Registre des réservations indisponible";
       byId("activity-list").replaceChildren(element("p", "Le registre des attributions est actuellement indisponible."));
     }
