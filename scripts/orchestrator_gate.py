@@ -27,9 +27,9 @@ class GitHub:
         self.headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "code-du-travail-orchestrateur"}
 
-    def request(self, endpoint, payload=None):
+    def request(self, endpoint, payload=None, *, method=None):
         body = json.dumps(payload).encode() if payload is not None else None
-        req = Request(self.url + endpoint, headers=self.headers, data=body)
+        req = Request(self.url + endpoint, headers=self.headers, data=body, method=method)
         with urlopen(req, timeout=30) as response:
             return json.load(response)
 

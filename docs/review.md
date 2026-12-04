@@ -92,3 +92,9 @@ Pour chaque couple de commits sans décision, la file demande une revue native s
 - Le compte de décision est le propriétaire du dépôt, ou le compte dédié configuré dans la variable de dépôt `ORCHESTRATOR_REVIEWER`. Le runner n’a aucun droit de fusion et n’utilise aucune clé de modèle. L’orchestrateur Codex chargé des revues doit avoir accès aux PR et aux commentaires avec cette identité.
 - Quand un contrôle doit être repris, utiliser la relance « Orchestrateur des contributions » sur `main` avec le numéro de PR. Le contrôle relit toujours les valeurs actuelles.
 - Contrôle local, depuis une copie propre du commit de base : `python3 scripts/validate_contribution.py contributions/simplify/<lot>.json /chemin/vers/candidat.json`.
+
+## Fusion des contributions acceptées
+
+Après le contrôle d’une PR et après chaque passage de la file, le workflow « Fusionner les contributions acceptées » cherche une PR prête sur la branche par défaut. Il relit le dossier, le lot, le dernier verdict du compte autorisé et les deux commits. Il exige le succès du contrôle `orchestrateur/revue` publié par le workflow de revue sur la version de base, des contrôles GitHub au vert, une branche à jour et une PR fusionnable sans demande de modification active. Une réaction de Codex ne déclenche aucune fusion.
+
+Le robot utilise la fusion ordinaire de GitHub avec le SHA de tête attendu. Il relit le SHA de `main` juste avant l’appel et vérifie les deux parents du commit obtenu. L’API fixe atomiquement le SHA de tête. Pour que GitHub bloque aussi une avancée concurrente de `main` entre la dernière lecture et la fusion, activer la protection stricte décrite ci-dessus. Les exécutions du robot sont sérialisées. Chaque fusion change la base et impose une nouvelle décision pour les autres PR. Après une fusion, les workflows de publication et d’attribution sont relancés.
