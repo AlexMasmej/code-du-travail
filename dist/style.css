@@ -156,7 +156,7 @@ dialog p{color:#51534b}
 .count-part { gap: .13rem; padding: 0 .68rem 0 .95rem; }
 .live-link { gap: .57rem; min-height: 2.78rem; }
 .live-link i { width: .62rem; height: .62rem; border-radius: 50%; background: #a9aba7; box-shadow: 0 0 0 3px #f1f2ef; }
-.live-link.is-active i { background: #51ac7c; box-shadow: 0 0 0 3px #edf7f0; }
+.live-link.is-active i { background: #397b69; box-shadow: 0 0 0 3px #e9f2ed; }
 .join-pill button { border: 0; background: transparent; font: inherit; }
 .count-info { justify-content: center; color: #686963; padding: .2rem; min-width: 1.6rem; min-height: 2.75rem; }
 .count-info svg { width: 1.06rem; height: 1.06rem; fill: none; stroke: currentColor; stroke-width: 1.55; }
@@ -374,6 +374,10 @@ dialog p{color:#51534b}
 }
 
 .hero {
+  --ink: #203047;
+  --red: #943a45;
+  --muted: #565e69;
+  color: var(--ink);
   grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
   grid-template-areas: "join join" "headline activity";
   align-content: center;
@@ -383,7 +387,7 @@ dialog p{color:#51534b}
 .hero-content { grid-area: headline; align-self: center; min-width: 0; }
 .hero h1 { font-size: clamp(3.6rem, 6.55vw, 5.65rem); line-height: .99; }
 .hero-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 33%); align-items: center; gap: .75rem; }
-.hero-description p { max-width: 32rem; font-size: 1.06rem; line-height: 1.55; color: #55574f; text-wrap: pretty; }
+.hero-description p { max-width: 32rem; font-size: 1.06rem; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
 .hero-intro .binding { width: 100%; }
 .hero-content h1 { margin-bottom: .75rem; }
 .hero-actions { margin-top: .85rem; }
@@ -397,15 +401,15 @@ dialog p{color:#51534b}
 .work-faces img + img { margin-left: -.5rem; }
 .work-mix { display: flex; gap: .35rem; }
 .work-stage { flex-basis: auto; white-space: nowrap; border-top: 3px solid; padding-top: .28rem; font: .76rem/1.4 var(--sans); color: var(--muted); }
-.work-stage.simplify { border-color: #ab6457; }
-.work-stage.audit { border-color: #aa8b4d; }
-.work-stage.review { border-color: #64806c; }
+.work-stage.simplify { color: #285a83; }
+.work-stage.audit { color: #825a19; }
+.work-stage.review { color: #326c62; }
 .work-summary:hover strong { text-decoration: underline; text-underline-offset: .2em; }
 .hero .join-strip {
   grid-area: join; align-self: start; padding: 0;
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .6rem;
 }
-.hero .join-pill { margin: 0; max-width: 100%; }
+.hero .join-pill { margin: 0; max-width: 100%; color: var(--ink); border-color: #d7dadc; }
 .hero .arrival-line { display: flex; min-width: 0; }
 .hero .arrival-chip { background: transparent; }
 .hero .arrival-chips { mask-image: linear-gradient(to right, black 88%, transparent); }
