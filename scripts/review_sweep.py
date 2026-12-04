@@ -386,6 +386,23 @@ def exact_target(event):
     return number, inputs["head"], inputs["base"]
 
 
+def wake_target(event_name, event):
+    """A completed contribution signal is only a wake; never trust its inputs or artifacts."""
+    if event_name == "workflow_run":
+        run = event.get("workflow_run") or {}
+        if (run.get("name") != "Signal de contribution" or
+                run.get("path") != ".github/workflows/pr-signal.yml" or
+                run.get("event") != "pull_request" or run.get("status") != "completed" or
+                run.get("conclusion") != "success"):
+            raise ValueError("Signal de reprise inattendu.")
+        return None
+    if event_name == "workflow_dispatch":
+        return exact_target(event)
+    if event_name not in ("schedule", "push"):
+        raise ValueError("Événement de reprise inattendu.")
+    return None
+
+
 def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None):
     previous = checkpoint.read_text(encoding="utf8") if checkpoint.exists() else "{}"
     state = json.loads(previous)
@@ -439,7 +456,8 @@ if __name__ == "__main__":
     try:
         errors = reconcile(GitHub(repo, os.environ["GH_TOKEN"]), repo, default, account,
                            Path(os.environ["SWEEP_CHECKPOINT"]), entries,
-                           target=exact_target(json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())))
+                           target=wake_target(os.environ["GITHUB_EVENT_NAME"],
+                                              json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())))
     finally:
         report = "\n".join(entries) + "\n"
         print(report)
