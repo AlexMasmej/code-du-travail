@@ -100,6 +100,69 @@ class ReviewTests(unittest.TestCase):
                         [comment(), comment("retirer")]):
             self.assertEqual(status([latest], history), ("pending", ADMIN_WAITING_APPROVAL))
 
+    @patch("orchestrator_gate.time.sleep")
+    def test_maintenance_completion_reconciles_early_gate_without_approving(self, sleep):
+        head, base, repo = "a" * 40, "b" * 40, "Owner/project"
+        pr = {"number": 72, "state": "open", "draft": False, "user": {"login": "Owner"},
+              "head": {"sha": head, "repo": {"full_name": repo}}, "base": {"ref": "main", "sha": base},
+              "changed_files": 1}
+        run = dict(id=52, run_attempt=2, workflow_id=8, path=ADMIN_WORKFLOW,
+                   display_title=f"maintenance #72 {head} {base}", event="workflow_dispatch",
+                   repository={"full_name": repo}, head_repository={"full_name": repo}, head_branch="main",
+                   head_sha=base, run_started_at="2026-12-04T10:55:00Z", status="completed", conclusion="success")
+        running = dict(run, status="in_progress", conclusion=None)
+        older = dict(run, id=51, run_started_at="2026-12-04T09:00:00Z")
+        listing = f"actions/workflows/8/runs?head_sha={base}&per_page=100&page=1"
+        job = dict(name="tests-techniques", status="completed", conclusion="success", completed_at="2026-12-04T10:55:18Z")
+        routes = {f"compare/{base}...{head}?per_page=1": {"merge_base_commit": {"sha": base}},
+                  "actions/workflows/admin-checks.yml": {"id": 8, "path": ADMIN_WORKFLOW, "state": "active"},
+                  "actions/runs/52/attempts/2/jobs?per_page=100": {"total_count": 1, "jobs": [job]},
+                  "issues/72/comments?per_page=100&page=1": []}
+        def request(path):
+            if path == listing:
+                rows = next(history)
+                return {"total_count": len(rows), "workflow_runs": rows}
+            return routes[path]
+        api = Mock()
+        api.request.side_effect = request
+        inputs = dict(pr="72", tested_head=head, tested_base=base, technical_run="52", technical_attempt="2")
+        with TemporaryDirectory() as directory:
+            event = Path(directory) / "event.json"
+            def dispatch(values):
+                event.write_text(json.dumps({"repository": {"default_branch": "main"}, "inputs": values}))
+                main()
+            with patch.dict("os.environ", GITHUB_EVENT_PATH=str(event), GITHUB_REPOSITORY=repo,
+                            GH_TOKEN="test-token", PR_NUMBER="72"), patch("sys.argv", ["orchestrator_gate"]), \
+                 patch("orchestrator_gate.GitHub", return_value=api), \
+                 patch("orchestrator_gate.subprocess.check_output", return_value=base), \
+                 patch("orchestrator_gate.live_pr", return_value=pr), \
+                 patch("orchestrator_gate.owner_website_change", return_value=False), \
+                 patch("orchestrator_gate.owner_admin_change", return_value=True):
+                history = iter([[running]])
+                dispatch({"pr": "72"})
+                api.status.assert_called_with(head, base, "pending", ADMIN_WAITING_TESTS)
+                sleep.assert_not_called()
+
+                # An older passing run alone cannot satisfy the completion notice.
+                history = iter([[older], [running], [run]])
+                dispatch(inputs)
+                self.assertEqual(sleep.call_count, 2)
+                api.status.assert_called_with(head, base, "pending", ADMIN_WAITING_APPROVAL)
+
+                # A newer failed attempt takes precedence over the notifying success.
+                newer = dict(run, id=53, run_started_at="2026-12-04T11:00:00Z", conclusion="failure")
+                history = iter([[run, newer]])
+                with self.assertRaises(SystemExit):
+                    dispatch(inputs)
+                api.status.assert_called_with(head, base, "failure", ADMIN_FAILED)
+
+                api.status.reset_mock()
+                dispatch(dict(inputs, tested_head="c" * 40))
+                dispatch(dict(inputs, tested_base="d" * 40))
+                with patch("orchestrator_gate.owner_admin_change", return_value=False):
+                    dispatch(inputs)
+                api.status.assert_not_called()
+
     def test_admin_notifications_handle_owner_separate_from_reviewer_and_stale_workflow(self):
         head, base = "a"*40, "b"*40
         repo = {"owner": {"login": "Owner"}, "id": 7, "default_branch": "main"}

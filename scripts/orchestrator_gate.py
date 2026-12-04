@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -170,7 +171,7 @@ def admin_runs(api, workflow_id, base, title):
     return runs if len(seen) == expected else None
 
 
-def admin_tests(api, repository, branch, number, head, base):
+def admin_tests(api, repository, branch, number, head, base, notified_attempt=None):
     try:
         workflow = api.request("actions/workflows/admin-checks.yml")
     except HTTPError as error:
@@ -193,6 +194,10 @@ def admin_tests(api, repository, branch, number, head, base):
                 and run.get("event") in ("pull_request_target", "workflow_dispatch")
                 and (run["event"] != "workflow_dispatch" or run.get("head_branch") == branch)):
             trusted.append(run)
+    if notified_attempt is not None:
+        run_id, attempt = notified_attempt
+        if not any(row["id"] == run_id and row["run_attempt"] >= attempt for row in trusted):
+            return "pending", None
     if not trusted:
         return "pending", None
     # A rerun of an older run has the same ID. Compare the start of each current
@@ -222,11 +227,19 @@ def admin_tests(api, repository, branch, number, head, base):
     return ("success", finished) if finished is not None else ("failure", None)
 
 
-def admin_status(api, repository, branch, number, head, base):
+def admin_status(api, repository, branch, number, head, base, notified_attempt=None):
     comparison = admin_comparison(api, base, head)
     if comparison.get("merge_base_commit", {}).get("sha") != base:
         return "pending", ADMIN_WAITING_REBASE
-    tests, finished = admin_tests(api, repository, branch, number, head, base)
+    tests, finished = admin_tests(api, repository, branch, number, head, base, notified_attempt)
+    # The notification job can still be finishing while this gate starts. Read
+    # the authoritative run list again, including any newer attempt for this pair.
+    if notified_attempt is not None:
+        for delay in (2, 4, 8, 16, 30):
+            if tests != "pending":
+                break
+            time.sleep(delay)
+            tests, finished = admin_tests(api, repository, branch, number, head, base, notified_attempt)
     if tests != "success":
         return (tests, ADMIN_FAILED if tests == "failure" else ADMIN_WAITING_TESTS)
     if not admin_approval(all_comments(api, number), repository.split("/")[0], head, base, finished):
@@ -491,6 +504,16 @@ def main():
     head = pr["head"]["sha"]
     # A delayed run must identify its own checkout, including when the current tip differs.
     base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    inputs = event.get("inputs") or {}
+    notified_attempt = None
+    if any(inputs.get(key) for key in ("tested_head", "tested_base", "technical_run", "technical_attempt")):
+        if (inputs.get("tested_head"), inputs.get("tested_base")) != (head, base) or pr["base"]["sha"] != base:
+            return
+        source = pr["head"].get("repo") or {}
+        if not owner_admin_change(api, repo, pr["user"]["login"], source.get("full_name", ""),
+                                  head, base, pr["changed_files"]):
+            return
+        notified_attempt = (pr_number(inputs.get("technical_run")), pr_number(inputs.get("technical_attempt")))
     api.status(head, base, "pending", "Vérification de la mission et de la décision de revue.")
     try:
         require(pr["base"]["sha"] == base, "La branche de base a avancé. Relancer le contrôle.")
@@ -498,8 +521,8 @@ def main():
         scope = (api, repo, pr["user"]["login"], source.get("full_name", ""), head, base, pr["changed_files"])
         if owner_website_change(*scope):
             state, message = "success", WEBSITE_STATUS
-        elif owner_admin_change(*scope):
-            state, message = admin_status(api, repo, branch, number, head, base)
+        elif notified_attempt is not None or owner_admin_change(*scope):
+            state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
         else:
             refs = []
             state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False, cross_refs=refs)
@@ -512,7 +535,7 @@ def main():
         latest = live_pr(api, number, branch)
         require(revision(latest) == revision(pr), "La PR a changé pendant la revue. Relancer le contrôle.")
         if state == "success" and message == ADMIN_APPROVED:
-            state, message = admin_status(api, repo, branch, number, head, base)
+            state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
             require(revision(live_pr(api, number, branch)) == revision(pr),
                     "La PR a changé avant publication de la décision de maintenance.")
     except Invalid as exc:

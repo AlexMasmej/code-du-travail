@@ -12,6 +12,18 @@ on:
       pr:
         description: Numéro de la pull request à réexaminer
         required: true
+      tested_head:
+        description: SHA de tête du contrôle de maintenance terminé
+        type: string
+      tested_base:
+        description: SHA de base du contrôle de maintenance terminé
+        type: string
+      technical_run:
+        description: Identifiant du workflow technique à retrouver dans l’historique de confiance
+        type: string
+      technical_attempt:
+        description: Numéro de tentative du workflow technique
+        type: string
 permissions: {}
 jobs:
   resolve:
