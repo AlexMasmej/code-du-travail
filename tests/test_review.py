@@ -5,21 +5,86 @@ import sys
 import unittest
 from copy import deepcopy
 from datetime import datetime, timezone
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from dispatch import digest
 from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS,
+                               GitHub, GitHubRateLimit,
                                ADMIN_WORKFLOW, WEBSITE_STATUS, admin_status, check_assignment, check_basis,
-                               evaluate, explicit_tooling_route, main, owner_admin_change, owner_website_change,
+                               direct_review_event, evaluate, explicit_tooling_route, main, owner_admin_change, owner_website_change,
                                resolve_pr, revision, signal_pr, verdict)
 from validate_contribution import Invalid, load_json, red_team, simplify
 from orchestrator_gate import ADMIN_ROUTINE, routine_owner_pagination, routine_page_edit
 
 
 class ReviewTests(unittest.TestCase):
+    def test_shared_quota_deadlines_and_successful_dispatch_at_reserve(self):
+        api = GitHub("owner/repo", "test")
+        for code, headers, deadline in (
+            (429, {"Retry-After": "90"}, 1090),
+            (403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1250"}, 1250),
+            (429, {"Retry-After": "90", "X-RateLimit-Remaining": "0",
+                   "X-RateLimit-Reset": "1250"}, 1250),
+        ):
+            with self.subTest(code=code, headers=headers):
+                error = HTTPError(api.url, code, "limit", headers, BytesIO(b"{}"))
+                with patch("orchestrator_gate.time.time", return_value=1000), patch(
+                    "orchestrator_gate.urlopen", side_effect=error
+                ), self.assertRaises(GitHubRateLimit) as caught:
+                    api.request("pulls/149")
+                self.assertEqual(caught.exception.retry_at, deadline)
+
+        api.reserve = 150
+        response = BytesIO(b"")
+        response.headers = {"X-RateLimit-Remaining": "150", "X-RateLimit-Reset": "1250"}
+        with patch("orchestrator_gate.time.time", return_value=1000), patch(
+            "orchestrator_gate.urlopen", return_value=response
+        ) as fetch:
+            self.assertIsNone(api.request("actions/workflows/review.yml/dispatches", {"ref": "main"}))
+            with self.assertRaises(GitHubRateLimit) as caught:
+                api.request("pulls/159")
+            self.assertEqual(caught.exception.retry_at, 1250)
+            self.assertEqual(fetch.call_count, 1)
+
+    def test_graphql_partial_rate_error_is_not_a_successful_page(self):
+        response = BytesIO(b'{"data":{"repository":null},"errors":[{"type":"RATE_LIMITED"}]}')
+        response.headers = {"X-RateLimit-Reset": "2500"}
+        with patch("orchestrator_gate.time.time", return_value=2000), patch(
+            "orchestrator_gate.urlopen", return_value=response
+        ), self.assertRaises(GitHubRateLimit) as caught:
+            GitHub("owner/repo", "test").graphql("query { viewer { login } }", {})
+        self.assertEqual(caught.exception.retry_at, 2500)
+
+    def test_installation_budget_caches_only_immutable_reads(self):
+        api = GitHub("owner/repo", "test")
+        git_object = "git/trees/" + "f" * 40
+        responses = [BytesIO(b'{"tree": []}'), BytesIO(b'{"state":"pending"}'), BytesIO(b'{"state":"success"}')]
+        with patch("orchestrator_gate.urlopen", side_effect=responses) as fetch:
+            self.assertEqual(api.request(git_object), api.request(git_object))
+            self.assertEqual(api.request("pulls/1")["state"], "pending")
+            self.assertEqual(api.request("pulls/1")["state"], "success")
+        self.assertEqual(fetch.call_count, 3)
+
+    def test_rate_limit_stops_the_pass_and_preserves_fork_permission_errors(self):
+        api = GitHub("owner/repo", "test")
+        for code, headers, body in ((403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1796400000"}, b"{}"),
+                                    (403, {}, b'{"message":"API rate limit exceeded for installation"}'),
+                                    (429, {"Retry-After": "55"}, b"{}")):
+            with self.subTest(code=code, headers=headers):
+                error = HTTPError("https://api.github.com/", code, "Forbidden", headers, BytesIO(body))
+                with patch("orchestrator_gate.urlopen", side_effect=error), self.assertRaises(GitHubRateLimit):
+                    api.request("pulls/113")
+        denied = b'{"message":"Resource not accessible by integration"}'
+        error = HTTPError("https://api.github.com/", 403, "Forbidden", {}, BytesIO(denied))
+        with patch("orchestrator_gate.urlopen", side_effect=error), self.assertRaises(HTTPError) as caught:
+            api.request("pulls/113/update-branch", {"expected_head_sha": "a" * 40}, method="PUT")
+        self.assertEqual(caught.exception.read(), denied)
+
     def test_admin_route_uses_actual_paths_and_ordinary_git_blobs_for_owner_only(self):
         head, base, blob = "a"*40, "b"*40, "c"*40
         def check(paths, *, author="owner", source="owner/repo", change=None, entry=None, count=None, truncated=False, common=base):
@@ -598,6 +663,110 @@ class ReviewTests(unittest.TestCase):
                 with self.assertRaisesRegex(Invalid, "une fiche"):
                     evaluate(api, Path(directory), pr, "Owner")
 
+    def test_duplicate_gate_and_stale_dispatch_recheck_live_inputs(self):
+        head, base, other = "a" * 40, "b" * 40, "c" * 40
+        repo, number = "owner/project", 42
+        pr = {"number": number, "state": "open", "draft": False, "body": "Closes #1",
+              "user": {"login": "author"}, "changed_files": 1, "base": {"ref": "main", "sha": base},
+              "head": {"sha": head, "repo": {"full_name": "author/fork"}}}
+        issued = {"pr": number, "owner": "author", "unit": "lot", "mission": "simplify"}
+        ledger = {"assignments": {"1": dict(issued)}}
+        comment = {"user": {"login": "owner"}, "body": f"/orchestrateur accepter {head} {base}\n"
+                   "Les deux cas et le cas indépendant donnent le même résultat."}
+        statuses, writes = [], []
+        routes = {f"commits/{head}/statuses?per_page=100": statuses, "issues/1": {"state": "open"},
+                  "issues/42/comments?per_page=100&page=1": [comment],
+                  "actions/runs/103": {"path": ".github/workflows/review.yml", "head_branch": "main",
+                                       "head_sha": base, "status": "completed", "conclusion": "success",
+                                       "display_title": f"revue #42 {head} {base}", "repository": {"full_name": repo}}}
+        api = Mock()
+        api.request.side_effect = routes.__getitem__
+
+        def publish(sha, base_sha, state, message):
+            writes.append((sha, base_sha, state))
+            statuses.insert(0, {"context": "orchestrateur/revue", "state": state, "description": message,
+                                "target_url": f"https://github.com/{repo}/actions/runs/103#base-{base_sha}",
+                                "creator": {"login": "github-actions[bot]", "type": "Bot"}})
+
+        def evaluate_snapshot(*args, assignment_snapshot, **kwargs):
+            assignment_snapshot.update(issued)
+            return "success", "Dossier conforme."
+
+        api.status.side_effect = publish
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "event"
+            output = Path(tmp) / "output"
+            def run(h=head, b=base, event_name="issue_comment"):
+                output.write_text("")
+                path.write_text(json.dumps({"repository": {"default_branch": "main"},
+                                            "inputs": {"pr": "42", "head": h, "base": b}}))
+                with patch.dict("os.environ", GITHUB_EVENT_NAME=event_name, GITHUB_OUTPUT=str(output)):
+                    main()
+            with patch.dict("os.environ", GITHUB_EVENT_PATH=str(path), GITHUB_REPOSITORY=repo,
+                            GH_TOKEN="test", PR_NUMBER="42"), patch("sys.argv", ["gate"]), \
+                 patch("orchestrator_gate.GitHub", return_value=api), \
+                 patch("orchestrator_gate.subprocess.check_output", return_value=base), \
+                 patch("orchestrator_gate.live_pr", return_value=pr) as current, \
+                 patch("orchestrator_gate.evaluate", side_effect=evaluate_snapshot) as evaluate_mock, \
+                 patch("orchestrator_gate.get_ledger", return_value=ledger):
+                run()
+                self.assertEqual(output.read_text(), f"pr=42\nhead={head}\nbase={base}\n")
+                run()
+                self.assertEqual(output.read_text(), "")
+                self.assertEqual(writes, [(head, base, "success")])
+                self.assertEqual(evaluate_mock.call_count, 2)
+
+                # A durable dispatch whose head or base changed does no validation or writes.
+                run(h=other)
+                run(b=other, event_name="workflow_dispatch")
+                self.assertEqual(output.read_text(), "")
+                self.assertEqual(evaluate_mock.call_count, 2)
+                current.side_effect = [pr, dict(pr, base={"ref": "main", "sha": other})]
+                run()
+                self.assertEqual(len(writes), 1)
+                current.side_effect = None
+
+                # Editing a verdict, closing the ticket, or releasing a lease invalidates
+                # the existing green even though the two Git commits have not moved.
+                routes["issues/42/comments?per_page=100&page=1"] = []
+                with self.assertRaises(SystemExit):
+                    run()
+                self.assertEqual(writes[-1], (head, base, "failure"))
+                routes["issues/42/comments?per_page=100&page=1"] = [comment]
+                routes["issues/1"]["state"] = "closed"
+                with self.assertRaises(SystemExit):
+                    run()
+                self.assertIn("fermée", statuses[0]["description"])
+                routes["issues/1"]["state"] = "open"
+                ledger["assignments"]["1"]["status"] = "released"
+                with self.assertRaises(SystemExit):
+                    run()
+                self.assertIn("attribution a changé", statuses[0]["description"])
+                self.assertEqual(output.read_text(), "")
+
+                # Even a new green on a repair dispatch must not dispatch the sweep again.
+                ledger["assignments"]["1"] = dict(issued)
+                run(event_name="workflow_dispatch")
+                self.assertEqual(writes[-1], (head, base, "success"))
+                self.assertEqual(output.read_text(), "")
+                evaluate_mock.side_effect = None
+                evaluate_mock.return_value = ("failure", "Décision de l’orchestrateur : corriger.")
+                with self.assertRaises(SystemExit):
+                    run()
+                self.assertEqual(output.read_text(), "")
+
+    def test_only_real_contribution_signals_and_verdict_events_notify(self):
+        run = {"name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",
+               "repository": {"id": 9}, "event": "pull_request"}
+        event = {"repository": {"id": 9}, "workflow_run": run}
+        self.assertTrue(direct_review_event("issue_comment", {}))
+        self.assertTrue(direct_review_event("workflow_run", event))
+        for event_name in ("workflow_dispatch", "issues", "push"):
+            self.assertFalse(direct_review_event(event_name, event))
+        for change in ({"repository": {"id": 8}}, {"path": ".github/workflows/admin-checks.yml"},
+                       {"event": "pull_request_target"}, {"name": "other"}):
+            self.assertFalse(direct_review_event("workflow_run", dict(event, workflow_run=dict(run, **change))))
+
     def test_verdict_requires_reviewer_and_both_shas(self):
         head, base = "1" * 40, "2" * 40
         def comment(who, decision="accepter", h=head, b=base):
@@ -651,6 +820,15 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual("success", evaluate(API(), root, pr, "owner", for_merge=False)[0])
             with self.assertRaisesRegex(Invalid, "Actualiser la branche"):
                 evaluate(API(), root, pr, "owner")
+            comments = routes["issues/42/comments?per_page=100&page=1"]
+            comments.append({"user": {"login": "github-actions[bot]"},
+                             "body": f"Actualisation demandée.\n<!-- actualisation-fork:{head} -->"})
+            self.assertEqual("pending", evaluate(API(), root, pr, "owner")[0])
+            comments.pop()
+            comments.append({"user": {"login": "owner"},
+                             "body": f"/orchestrateur corriger {head} {base}\nCorriger le fait qui conditionne le délai applicable dans ce cas."})
+            self.assertEqual("failure", evaluate(API(), root, pr, "owner")[0])
+            comments.pop()
             routes["git/trees/t2"]["tree"][0]["mode"] = "120000"
             with self.assertRaises(Invalid):
                 evaluate(API(), root, pr, "owner")
@@ -681,6 +859,17 @@ class ReviewTests(unittest.TestCase):
         pr["head"]["repo"]["id"] = 2
         pr["state"] = "closed"
         self.assertIsNone(signal_pr(API(), event))
+
+    def test_comment_creation_only_runs_a_gate_for_commands_but_edits_and_deletions_invalidate(self):
+        pair = "a" * 40 + " " + "b" * 40
+        event = {"issue": {"number": 23, "pull_request": {"url": "pr"}}, "action": "created",
+                 "comment": {"user": {"login": "owner"}, "body": "@codex review"}}
+        self.assertIsNone(resolve_pr(None, "issue_comment", event, "owner"))
+        for action in ("edited", "deleted"):
+            self.assertEqual(23, resolve_pr(None, "issue_comment", dict(event, action=action), "owner"))
+        for first in ("/orchestrateur accepter", "/orchestrateur corriger", "/maintenance retirer"):
+            event["comment"]["body"] = f"{first} {pair}\nMotifs de la décision."
+            self.assertEqual(23, resolve_pr(None, "issue_comment", event, "owner"))
 
     def test_owner_comment_and_manual_event_resolve_independently_of_signal(self):
         event = {"issue": {"number": 23, "pull_request": {"url": "PR"}}, "comment": {"user": {"login": "Owner"}}}
