@@ -8,7 +8,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
-from orchestrator_gate import GitHub, SHA, WEBSITE_STATUS, all_comments, base_tip, owner_website_change, pr_number, verdict
+from orchestrator_gate import (
+    ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, SHA, WEBSITE_STATUS,
+    admin_status, all_comments, base_tip, owner_admin_change,
+    owner_website_change, pr_number, verdict,
+)
 
 
 # Reading comments and the status in the same paginated request keeps 100 simultaneous
@@ -91,7 +95,7 @@ def review_state(items, reviewer, head, base, now):
     return decision, decided_at, not decision and (not beats or now - max(beats) >= retry)
 
 
-def stale_gate(pr, base, decision, decided_at, now, *, website=False):
+def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_result=None):
     nodes = pr["commits"]["nodes"]
     if not nodes or nodes[0]["commit"]["oid"] != pr["headRefOid"]:
         return True
@@ -100,6 +104,14 @@ def stale_gate(pr, base, decision, decided_at, now, *, website=False):
             or not (status.get("targetUrl") or "").endswith(f"#base-{base}")):
         return True
     state, updated = status["state"], timestamp(status["updatedAt"])
+    if admin_result is not None:
+        expected_state, expected_message = admin_result
+        if state == expected_state.upper() and status["description"] == expected_message:
+            return False
+        if state == "ERROR" or (state == "PENDING" and
+                                status["description"] not in (ADMIN_WAITING_TESTS, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE)):
+            return now - updated >= timedelta(minutes=10)
+        return True
     if website:
         if state in ("PENDING", "ERROR"):
             return now - updated >= timedelta(minutes=10)
@@ -132,15 +144,22 @@ def sweep(api, repository, branch, reviewer, prs, summary):
         try:
             now = datetime.now(timezone.utc)
             source = pr.get("headRepository") or {}
-            website = owner_website_change(api, repository, login(pr.get("author")),
-                                           source.get("nameWithOwner", ""), head, base, pr.get("changedFiles"))
+            change = (api, repository, login(pr.get("author")), source.get("nameWithOwner", ""),
+                      head, base, pr.get("changedFiles"))
+            website = owner_website_change(*change)
+            admin = not website and owner_admin_change(*change)
+            admin_result = None
             if website:
                 decision, decided_at, due = None, None, False
                 note = "maintenance du site"
+            elif admin:
+                admin_result = admin_status(api, repository, branch, number, head, base)
+                decision, decided_at, due = None, None, False
+                note = "maintenance du dépôt"
             else:
                 decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now)
                 note = decision or "revue attendue"
-            repair = stale_gate(pr, base, decision, decided_at, now, website=website)
+            repair = stale_gate(pr, base, decision, decided_at, now, website=website, admin_result=admin_result)
             if repair or (due and reminders < MAX_REMINDERS):
                 current = api.request(f"pulls/{number}")
                 if (current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch

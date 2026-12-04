@@ -11,12 +11,112 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from dispatch import digest
-from orchestrator_gate import (WEBSITE_STATUS, check_assignment, check_basis, evaluate, main, owner_website_change,
+from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS,
+                               ADMIN_WORKFLOW, WEBSITE_STATUS, admin_status, check_assignment, check_basis,
+                               evaluate, main, owner_admin_change, owner_website_change,
                                resolve_pr, revision, signal_pr, verdict)
 from validate_contribution import Invalid, load_json, red_team, simplify
 
 
 class ReviewTests(unittest.TestCase):
+    def test_admin_route_uses_actual_paths_and_ordinary_git_blobs_for_owner_only(self):
+        head, base, blob = "a"*40, "b"*40, "c"*40
+        def check(paths, *, author="owner", source="owner/repo", change=None, entry=None, count=None, truncated=False, common=base):
+            files = [dict(filename=p, status="modified", sha=blob) for p in paths]
+            if change:
+                files[-1].update(change)
+            entries = [dict(path=p, type="blob", mode="100644", sha=blob) for p in paths]
+            if entry:
+                entries[-1].update(entry)
+            routes = {f"compare/{base}...{head}?per_page=1": {"files": files, "merge_base_commit":{"sha":common}},
+                      f"git/trees/{head}?recursive=1": {"truncated": truncated, "tree": entries},
+                      f"git/trees/{common}?recursive=1": {"truncated": False, "tree": entries}}
+            api = Mock()
+            api.request.side_effect = routes.__getitem__
+            return owner_admin_change(api, "Owner/repo", author, source, head, base,
+                                      count if count is not None else len(paths))
+
+        for paths in (["AGENT.md", "AGENTS.md", "README.md", "docs/evaluation.md", "docs/review.md",
+                       "scripts/measure.py", "tests/test_measure.py"],  # #74
+                      ["AGENT.md", "AGENTS.md", "docs/review.md"],  # #75
+                      ["AGENT.md", "scripts/dispatch.py", "tests/test_web_reservation.py"],  # #72
+                      [ADMIN_WORKFLOW, ".github/workflows/review.yml", "scripts/orchestrator_gate.py"]):
+            self.assertTrue(check(paths))
+        self.assertTrue(check(["README.md"], common="e"*40))
+        for bad in ("corpus/manifest.json", "contributions/simplify/a.json", "dist/index.html",
+                    ".github/protection-main.json", "../../README.md", "api/mission.mjs"):
+            self.assertFalse(check(["README.md", bad]))
+        for kwargs in (dict(author="outsider"), dict(source="owner/fork"), dict(truncated=True), dict(count=2),
+                       dict(change={"status": "renamed", "previous_filename": "corpus/manifest.json"}),
+                       dict(entry={"mode": "120000"}), dict(entry={"type": "commit", "mode": "160000"}),
+                       dict(entry={"sha": "0"*40})):
+            self.assertFalse(check(["README.md"], **kwargs))
+
+    def test_admin_gate_requires_latest_trusted_tests_and_live_human_approval(self):
+        repo, owner = "owner/repo", "Owner"
+        head, base, old = "a"*40, "b"*40, "c"*40
+        title = f"maintenance #74 {head} {base}"
+        latest = dict(id=52, run_attempt=2, display_title=title, workflow_id=8, path=ADMIN_WORKFLOW,
+                      run_started_at="2026-12-04T08:59:00Z",
+                      head_sha=base, head_branch="main", status="completed", conclusion="success",
+                      repository={"full_name": repo}, head_repository={"full_name": repo}, event="workflow_dispatch")
+        good = dict(latest, id=51)
+        job = {"name": "tests-techniques", "status": "completed", "conclusion": "success",
+               "completed_at": "2026-12-04T09:00:00Z"}
+        def comment(cmd="approuver", who=owner, kind="User", h=head, b=base, when="2026-12-04T09:00:01Z"):
+            return {"user": {"login": who, "type": kind}, "body": f"/maintenance {cmd} {h} {b}", "created_at": when}
+        def status(runs, comments, jobs=None, common=base):
+            jobs = [job] if jobs is None else jobs
+            api = Mock()
+            routes = {f"compare/{base}...{head}?per_page=1": {"merge_base_commit":{"sha":common}},
+                      "actions/workflows/admin-checks.yml": {"id": 8, "path": ADMIN_WORKFLOW, "state": "active"},
+                      f"actions/workflows/8/runs?head_sha={base}&per_page=100&page=1":
+                          {"total_count": len(runs), "workflow_runs": runs},
+                      "issues/74/comments?per_page=100&page=1": comments}
+            for run in runs:
+                routes[f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100"] = {
+                    "total_count": len(jobs), "jobs": jobs}
+            api.request.side_effect = routes.__getitem__
+            return admin_status(api, repo, "main", 74, head, base)
+        for run in (latest, dict(latest, event="pull_request_target")):
+            self.assertEqual(status([run], [comment()]), ("success", ADMIN_APPROVED))
+        self.assertEqual(status([latest], [comment()], common=old), ("pending", ADMIN_WAITING_REBASE))
+        for bad in (dict(event="pull_request"), dict(head_branch="fork"), dict(head_sha=old),
+                    dict(workflow_id=9), dict(path=".github/workflows/other.yml"),
+                    dict(repository={"full_name":"elsewhere/repo"}), dict(head_repository={"full_name":"outsider/fork"}),
+                    dict(display_title=f"maintenance #74 {old} {base}")):
+            self.assertEqual(status([dict(latest, **bad)], [comment()]), ("pending", ADMIN_WAITING_TESTS))
+        self.assertEqual(status([good, dict(latest, status="queued")], [comment()]), ("pending", ADMIN_WAITING_TESTS))
+        self.assertEqual(status([dict(latest, conclusion="failure"), good], [comment()]), ("failure", ADMIN_FAILED))
+        later_retry = dict(good, run_started_at="2026-12-04T09:01:00Z", run_attempt=3, conclusion="failure")
+        self.assertEqual(status([latest, later_retry], [comment()]), ("failure", ADMIN_FAILED))
+        self.assertEqual(status([latest], [comment()], [dict(job, completed_at="2026-12-04T09:04:00Z")]),
+                         ("pending", ADMIN_WAITING_APPROVAL))
+        for jobs in ([], [dict(job, conclusion="skipped")], [dict(job, completed_at=None)], [job, job]):
+            self.assertEqual(status([latest], [comment()], jobs), ("failure", ADMIN_FAILED))
+        for history in ([], [comment(kind="Bot")], [comment(who="other")], [comment(h=old)], [comment(b=old)],
+                        [comment(when=None)], [comment(when="2026-12-04T09:00:00Z")],
+                        [dict(comment(when="2026-12-04T08:59:00Z"), updated_at="2026-12-04T09:00:01Z")],
+                        [comment(), comment("retirer")]):
+            self.assertEqual(status([latest], history), ("pending", ADMIN_WAITING_APPROVAL))
+
+    def test_admin_notifications_handle_owner_separate_from_reviewer_and_stale_workflow(self):
+        head, base = "a"*40, "b"*40
+        repo = {"owner": {"login": "Owner"}, "id": 7, "default_branch": "main"}
+        event = {"repository": repo, "issue": {"number": 74, "pull_request": {"url":"pr"}},
+                 "comment": {"user": {"login": "OWNER", "type": "User"}}}
+        self.assertEqual(resolve_pr(None, "issue_comment", event, "reviewer"), 74)
+        event["comment"]["user"]["type"] = "Bot"
+        self.assertIsNone(resolve_pr(None, "issue_comment", event, "reviewer"))
+        run = {"event": "workflow_dispatch", "path": ADMIN_WORKFLOW, "head_sha": base, "head_branch": "main",
+               "display_title": f"maintenance #74 {head} {base}", "repository": {"id": 7}}
+        api = Mock()
+        api.request.side_effect = {"pulls/74": {"state": "open", "head": {"sha":head}, "base": {"ref":"main"}},
+                                   "git/ref/heads/main": {"object": {"sha":base}}}.__getitem__
+        self.assertEqual(resolve_pr(api, "workflow_run", {"repository":repo, "workflow_run":run}, "reviewer"), 74)
+        stale = dict(run, display_title=f"maintenance #74 {'f'*40} {base}")
+        self.assertIsNone(resolve_pr(api, "workflow_run", {"repository":repo, "workflow_run":stale}, "reviewer"))
+
     def setUp(self):
         self.articles = [{"id": key, "text": "chaque condition conserve tous ses effets éventuels"} for key in "AB"]
         self.draft = {
