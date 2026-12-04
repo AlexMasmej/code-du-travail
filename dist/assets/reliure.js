@@ -2,24 +2,32 @@
   const figure = document.querySelector('.binding');
   if (!figure) return;
   const film = figure.querySelector('video');
-  const replay = figure.querySelector('button');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let visible = false;
-  let blocked = false;
+  const toggle = figure.querySelector('.binding-toggle');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let inView = false;
+  let pausedByUser = false;
+
+  function showControl(paused) {
+    toggle.toggleAttribute('data-paused', paused);
+    const label = paused ? 'Lire l’animation' : 'Mettre l’animation en pause';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+    toggle.hidden = reduced.matches;
+  }
 
   function update() {
-    if (motion.matches || document.hidden || !visible) {
+    if (reduced.matches || document.hidden || !inView) {
       film.pause();
-      if (motion.matches) {
+      if (reduced.matches) {
         film.hidden = true;
-        replay.hidden = true;
+        toggle.hidden = true;
       }
       return;
     }
     if (film.error) return;
-    if (film.ended || blocked) {
-      film.hidden = !film.ended;
-      replay.hidden = false;
+    if (pausedByUser) {
+      film.pause();
+      showControl(true);
       return;
     }
     if (!film.hasAttribute('src')) {
@@ -28,42 +36,31 @@
     }
     film.hidden = false;
     film.play().catch(error => {
-      if (error.name !== 'NotAllowedError') return;
-      blocked = true;
-      replay.setAttribute('aria-label', 'Lire l’animation');
-      replay.title = 'Lire l’animation';
-      replay.hidden = motion.matches;
+      if (error.name === 'NotAllowedError') {
+        pausedByUser = true;
+        showControl(true);
+      }
     });
   }
 
-  film.addEventListener('playing', () => {
-    film.hidden = motion.matches;
-    replay.hidden = true;
-  });
-  film.addEventListener('ended', () => {
-    replay.setAttribute('aria-label', 'Revoir l’animation');
-    replay.title = 'Revoir l’animation';
-    replay.hidden = motion.matches;
-  });
+  film.addEventListener('playing', () => showControl(false));
   film.addEventListener('error', () => {
     film.hidden = true;
-    replay.hidden = true;
+    toggle.hidden = true;
   });
-  replay.addEventListener('click', () => {
-    blocked = false;
-    film.currentTime = 0;
+  toggle.addEventListener('click', () => {
+    pausedByUser = !pausedByUser;
     update();
   });
-  motion.addEventListener('change', update);
+  reduced.addEventListener('change', update);
   document.addEventListener('visibilitychange', update);
   if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= 0.25;
       update();
-    }, { threshold: [0, 0.25] });
-    observer.observe(figure);
+    }, { threshold: [0, 0.25] }).observe(figure);
   } else {
-    visible = true;
+    inView = true;
     update();
   }
 })();

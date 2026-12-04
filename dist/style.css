@@ -190,15 +190,26 @@ dialog p{color:#51534b}
   .join-pill { flex-wrap: wrap; justify-content: center; }
 }
 
-.binding { position: relative; }
+.bookplate.binding { position: relative; aspect-ratio: 1080 / 784; background: var(--paper); }
 .binding picture, .binding video { display: block; width: 100%; height: 100%; }
-.binding video { position: absolute; inset: 0; object-fit: cover; }
-.binding-replay {
-  position: absolute; right: .7rem; bottom: .7rem;
-  display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
-  background: transparent; border: 0; padding: 0; border-radius: 50%; color: #625e53;
+.binding video { position: absolute; inset: 0; object-fit: contain; }
+.binding::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--paper), transparent 3%, transparent 97%, var(--paper)),
+              linear-gradient(0deg, var(--paper), transparent 3%, transparent 97%, var(--paper));
 }
-.binding-replay:hover, .binding-replay:focus-visible { background: #faf8efb8; color: var(--ink); }
+.binding-toggle {
+  position: absolute; z-index: 1; right: .4rem; bottom: .4rem;
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+  background: transparent; border: 0; padding: 0; border-radius: 50%; color: #655f53;
+}
+.binding-toggle:hover, .binding-toggle:focus-visible { background: #eceae3; color: var(--ink); }
+.binding-play, .binding-toggle[data-paused] .binding-pause { display: none; }
+.binding-toggle[data-paused] .binding-play { display: inline; }
+@media (hover: hover) and (pointer: fine) {
+  .binding-toggle { opacity: 0; }
+  .binding:hover .binding-toggle, .binding-toggle:focus-visible, .binding-toggle[data-paused] { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .binding video, .binding-replay { display: none; }
+  .binding video, .binding-toggle { display: none; }
 }
