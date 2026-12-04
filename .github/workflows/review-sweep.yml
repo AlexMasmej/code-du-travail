@@ -1,8 +1,8 @@
 name: File des revues
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft]
+  workflow_run:
+    workflows: ["Signal de contribution"]
+    types: [requested, completed]
   schedule:
     - cron: '2-59/5 * * * *'
   push:
@@ -14,7 +14,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   inspect:
-    if: github.ref_name == github.event.repository.default_branch
+    if: >-
+      github.ref_name == github.event.repository.default_branch &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
