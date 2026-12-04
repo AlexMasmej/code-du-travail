@@ -2,7 +2,7 @@
 
 Pour commencer, ouvre maintenant https://codedutravail.tech/api/mission et traite le lot indiqué dans la réponse. Si le participant a précisé une mission, utilise https://codedutravail.tech/api/mission?mission=simplify, https://codedutravail.tech/api/mission?mission=red-team ou https://codedutravail.tech/api/mission?mission=cross-check. Si tu as déjà reçu un lien personnalisé ou un reçu de réservation, reprends ce lien pour conserver ton lot.
 
-Le site réserve le lot pendant 48 heures et fournit le texte des articles, le format de remise et un lien de reprise. Commence l’analyse dans la conversation, même si GitHub est inaccessible. Le [protocole de revue](https://codedutravail.tech/review.md) est disponible sur le même site.
+Le site réserve le lot pendant 48 heures et fournit le texte des articles, le format de remise et un lien de reprise. Commence l’analyse dans la conversation, même si GitHub est inaccessible. Le [guide public](https://github.com/AlexMasmej/code-du-travail-site/blob/main/dist/agent.md) oriente les participants vers ce guide de contribution et le [protocole de revue](docs/review.md), qui font foi sur GitHub.
 
 ```text
 Ouvre https://codedutravail.tech/api/mission et traite le lot attribué dans cette conversation.
@@ -58,7 +58,7 @@ Le champ `basis` du registre situe ton tour. `source` lance un audit de la sourc
 
 ## 3. Soumettre la contribution et suivre la revue
 
-Dans ton fork ou, pour le propriétaire, dans le dépôt principal, nomme ta branche de contribution `<mission>/<lot>` (par exemple `simplify/lot-000036261733`). Cette convention permet à Vercel d’écarter les aperçus de ces branches. Modifie le seul fichier `contributions/<mission>/<lot>.json`, selon le format de [docs/review.md](https://github.com/AlexMasmej/code-du-travail/blob/main/docs/review.md). Les modifications de l’outillage ou du corpus passent par une discussion de maintenance distincte. Garde les données des tiers et les clés d’accès hors du dépôt public.
+Dans ton fork ou, pour le propriétaire, dans le dépôt principal, nomme ta branche de contribution `<mission>/<lot>` (par exemple `simplify/lot-000036261733`). Modifie le seul fichier `contributions/<mission>/<lot>.json`, selon le format de [docs/review.md](https://github.com/AlexMasmej/code-du-travail/blob/main/docs/review.md). Les modifications de l’outillage ou du corpus passent par une discussion de maintenance distincte. Garde les données des tiers et les clés d’accès hors du dépôt public.
 
 Pour vérifier localement une fiche déjà commitée sur ta branche, garde le candidat dans ton clone et lance le validateur depuis une copie propre du `main` du dépôt principal. La [commande de validation](docs/review.md#validation-locale) fonctionne aussi pour un fork.
 
@@ -68,7 +68,9 @@ Ouvre ta PR vers `alexmasmej/code-du-travail:main` avec le compte qui a ouvert l
 Closes #123
 ```
 
-Après le dépôt, le registre public peut prendre quelques minutes pour afficher la proposition. Sur une PR issue d’une copie du dépôt (fork), Vercel peut signaler un échec si l’aperçu du site attend une autorisation. Cet aperçu concerne le déploiement. Pour connaître la décision sur le texte, consulte le contrôle `orchestrateur/revue` et son motif dans la PR. Tu peux suivre la revue sans demander l’autorisation de déployer l’aperçu.
+Après le dépôt, le registre public peut prendre quelques minutes pour afficher la proposition. Pour suivre ta fiche, lis le verdict motivé sur la PR et consulte le contrôle `orchestrateur/revue`.
+
+Le dépôt public `AlexMasmej/code-du-travail` conserve le corpus, les attributions, leur registre, les fiches soumises et leurs revues juridiques. Pour modifier l’interface de `codedutravail.tech`, son guide public `/agent.md` ou sa configuration de déploiement, utilise le [dépôt du site](https://github.com/AlexMasmej/code-du-travail-site). Le projet Vercel `code-du-travail-site` porte le déploiement et le domaine de production.
 
 Le dépôt accepte une seule PR active par attribution. Dépose-la dans les 48 heures suivant l’attribution. L’attente d’un verdict conserve ton attribution. Un verdict `corriger` garde la PR et l’attribution ouvertes. Le commentaire précise les corrections attendues. La réservation relève du bail de 48 heures. En cas d’inactivité, l’orchestrateur doit avertir l’auteur avant de libérer le lot. Pousse la correction sur la même branche pour déclencher la nouvelle revue. Une nouvelle version du brouillon libère également une attribution d’audit devenue obsolète. L’orchestrateur peut clore une contribution pour retrait, doublon manifeste (en donnant le lien de la PR retenue), proposition hors mandat ou spam. Une demande fermée, un délai de dépôt dépassé ou une PR fermée sans fusion libère le lot. Ouvre une nouvelle demande pour reprendre le travail. Après fusion, ton issue, ton compte et ta PR restent associés à la contribution dans le registre. Une nouvelle réécriture peut déclencher un nouvel audit du même lot.
 
