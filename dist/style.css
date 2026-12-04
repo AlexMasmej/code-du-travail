@@ -263,12 +263,13 @@ dialog p{color:#51534b}
 }
 
 @media (max-width: 45rem) {
-  .join-strip { padding: .4rem 0 0; }
-  .join-strip::before, .arrival-line, .join-part { display: none; }
-  .join-pill { margin: 0; background: transparent; border: 0; box-shadow: none; }
-  .count-part { padding: 0; gap: 0; }
+  .activity-section .join-strip { display: none; }
+  .join-strip::before, .arrival-line { display: none; }
+  .count-part { gap: 0; }
   .live-link { min-height: 2.75rem; font-weight: 550; color: var(--muted); }
-  .count-info, .page-button, .close { min-width: 2.75rem; min-height: 2.75rem; }
+  .page-button, .close { min-width: 2.75rem; min-height: 2.75rem; }
+  .join-pill .pill-part { position: static; }
+  .join-part::before { position: static; align-self: stretch; margin-block: .32rem; flex: none; }
   .strip-tip { left: 0; max-width: min(19.5rem, calc(100vw - 2.5rem)); }
   .join-strip + .hero { padding-block: .5rem 1.25rem; gap: 1rem; }
   .hero h1 { font-size: clamp(2.65rem, 9.4vw, 4rem); line-height: 1.02; margin: 0 0 .8rem; text-wrap: balance; }
@@ -352,7 +353,7 @@ dialog p{color:#51534b}
 .example-links a:hover { color: var(--red); }
 .activity-section .join-strip { padding: 0 0 1.1rem; }
 .activity-section .strip-inner { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.5rem; }
-.activity-section .join-pill { margin: 0; }
+.hero-actions .join-pill { margin: 0; z-index: 2; }
 .activity-section .join-strip::before { content: none; }
 @media (max-width: 52rem) {
   .examples-section { grid-template-columns: 1fr; gap: 1.5rem; }
