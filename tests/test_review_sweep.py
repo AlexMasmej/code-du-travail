@@ -254,6 +254,67 @@ class ReviewSweepTests(unittest.TestCase):
                 self.assertEqual(endpoint, "issues/10/comments")
                 self.assertEqual(payload["body"].splitlines()[0], NATIVE_REQUEST)
 
+    @patch("review_sweep.time.sleep")
+    @patch("review_sweep.admin_status", return_value=("pending", ADMIN_WAITING_TESTS))
+    def test_admin_prefix_routes_the_complete_diff_before_requesting_a_review(self, technical, sleep):
+        repository = "AlexMasmej/code-du-travail"
+        actor = {"login": "AlexMasmej", "id": 26338480, "type": "User"}
+        repo = {"full_name": repository, "id": 1483092486, "owner": actor}
+        title = "[ADMIN] Vérifier le circuit de fusion"
+        workflow = ".github/workflows/merge-approved.yml"
+        legal = "contributions/simplify/lot-000018050487.json"
+        for kind, paths, fork_id, live_title in (
+                ("technical", [workflow, "docs/review.md", "scripts/merge_approved.py"], repo["id"], title),
+                ("classification", ["tools/prototype.py", "docs/review.md"], repo["id"], title),
+                ("legal", [legal], repo["id"], title),
+                ("mixed", [workflow, legal], repo["id"], title),
+                ("fork", [workflow], 42, title),
+                ("fork-site", ["dist/favicon.ico"], 42, title),
+                ("tagged", ["tools/prototype.py", "docs/review.md"], repo["id"], title),
+                ("retitled", [workflow, legal], repo["id"], "Fiche sans préfixe")):
+            with self.subTest(kind=kind):
+                api, writes = Mock(), []
+                pr = dict(item(135, state="FAILURE"), title=title, author=actor, changedFiles=len(paths),
+                          headRepository={"nameWithOwner": repository})
+                if kind == "tagged":
+                    pr["title"] = "Outillage sans préfixe"
+                live = {"state": "open", "draft": False, "title": live_title, "number": 135, "changed_files": len(paths),
+                        "user": actor, "base": {"sha": BASE, "ref": "main", "repo": repo},
+                        "head": {"sha": HEAD, "repo": dict(repo, id=fork_id)}}
+                files = [{"filename": path, "sha": format(i + 1, "040x"), "status": "modified"}
+                         for i, path in enumerate(paths)]
+                if kind in ("classification", "tagged"):
+                    files[0]["status"] = "added"
+                routes = {"pulls/135": live, "git/ref/heads/main": {"object": {"sha": BASE}},
+                          f"compare/{BASE}...{HEAD}?per_page=1": {"merge_base_commit": {"sha": BASE}, "files": files},
+                          "issues/135/comments?per_page=100&page=1": [],
+                          "actions/workflows/admin-checks.yml": {"id": 1, "path": ".github/workflows/admin-checks.yml",
+                                                                "state": "active"},
+                          f"actions/workflows/1/runs?head_sha={BASE}&per_page=100&page=1":
+                              {"total_count": 0, "workflow_runs": []}}
+                for commit, offset in ((HEAD, 0), (BASE, 10)):
+                    routes[f"git/trees/{commit}?recursive=1"] = {"truncated": False, "tree": [
+                        {"path": path, "sha": format(i + 1 + offset, "040x"), "type": "blob", "mode": "100644"}
+                        for i, path in enumerate(paths) if commit == HEAD or files[i]["status"] != "added"]}
+                def request(endpoint, payload=None):
+                    if payload is None:
+                        return routes[endpoint]
+                    writes.append(endpoint)
+                api.request.side_effect = request
+                technical.reset_mock()
+                summary = []
+                self.assertEqual(sweep(api, repository, "main", actor["login"], [pr], summary, state={}), [])
+                self.assertEqual(technical.called, kind == "technical")
+                self.assertEqual("issues/135/comments" in writes, kind in ("legal", "mixed", "fork", "fork-site"))
+                self.assertEqual("actions/workflows/admin-checks.yml/dispatches" in writes, kind == "technical")
+                if kind == "classification":
+                    self.assertIn(ADMIN_CLASSIFICATION, summary[1])
+                if kind in ("technical", "classification"):
+                    self.assertIn("actions/workflows/review.yml/dispatches", writes)
+                    self.assertNotIn("actions/workflows/merge-approved.yml/dispatches", writes)
+                if kind in ("retitled", "tagged"):
+                    self.assertEqual(writes, [])
+
     def test_changed_first_then_bounded_cursor_wraps_without_revisiting_unchanged_priority(self):
         def page(numbers, more):
             return {"data": {"repository": {"pullRequests": {"pageInfo": {"hasNextPage": more},
@@ -274,6 +335,17 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(state["cursor"], "7")
         self.assertEqual(api.graphql.call_args_list[3].args[1]["after"], "2")
         self.assertEqual(len(api.graphql.call_args_list), 6)
+
+    def test_title_change_is_a_new_priority_candidate_on_the_same_pair(self):
+        pr = dict(item(135), title="Améliorer la fusion", updatedAt=NOW.isoformat())
+        page = {"data": {"repository": {"pullRequests": {"pageInfo": {"hasNextPage": False},
+                                                        "edges": [{"cursor": "135", "node": pr}]}}}}
+        empty = {"data": {"repository": {"pullRequests": {"pageInfo": {"hasNextPage": False}, "edges": []}}}}
+        api, state = Mock(), {}
+        api.graphql.side_effect = [page, empty] * 2
+        self.assertEqual(list(candidates(api, "o/r", "main", state, BASE)), [pr])
+        pr["title"] = "[ADMIN] Améliorer la fusion"
+        self.assertEqual(list(candidates(api, "o/r", "main", state, BASE)), [pr])
 
     def test_dispatch_dedupe_tracks_decision_base_and_expiry(self):
         api, state = Mock(), {}

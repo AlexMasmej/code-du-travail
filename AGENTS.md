@@ -4,7 +4,7 @@ Pour récupérer un lot et soumettre une contribution, suivre [le guide de parti
 
 Avant de soumettre une simplification, appliquer la [relecture avant dépôt](docs/review.md#relecture-avant-dépôt) aux passages reformulés et aux cas fournis.
 
-Pour une PR d’outillage qu’Alex Masmej ouvre depuis une branche de ce dépôt, écrire le titre sous la forme `[ADMIN] Sujet`, avec une espace après le crochet et un sujet non vide. Le contrôleur de `main` vérifie l’identité de l’auteur, le dépôt d’origine et le diff complet avant le classement. Les tests techniques doivent avoir réussi sur la tête et la base actuelles. Les modifications sensibles suivent la procédure d’approbation du propriétaire. [Procédure du mainteneur](docs/administration.md)
+Pour les PR d’outillage ou de code du projet ouvertes par Alex ou ses agents sous le compte GitHub `AlexMasmej` depuis une branche de ce dépôt, utiliser le titre `[ADMIN] Sujet`. La file et le contrôleur de `main` vérifient le compte, le dépôt d’origine et le diff complet. Un changement de code reconnu passe aux tests techniques. Un chemin d’outillage encore inconnu attend son classement sans solliciter le réviseur juridique. La CI porte sur la tête et la base actuelles. Alex approuve personnellement les changements de maintenance après les tests, sauf pour l’ajustement exact du plafond de pagination décrit dans la procédure. [Procédure du mainteneur](docs/administration.md)
 
 Toute modification du corpus ou d’une fiche passe par la revue juridique, y compris si Alex en est l’auteur ou si le titre commence par `[ADMIN] `.
 

@@ -12,6 +12,7 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from admin_ci import eligible_head
 from dispatch import digest
 from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS,
                                GitHub, GitHubRateLimit,
@@ -19,7 +20,7 @@ from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPRO
                                direct_review_event, evaluate, explicit_tooling_route, main, owner_admin_change, owner_website_change,
                                resolve_pr, revision, signal_pr, verdict)
 from validate_contribution import Invalid, load_json, red_team, simplify
-from orchestrator_gate import ADMIN_ROUTINE, routine_owner_pagination, routine_page_edit
+from orchestrator_gate import ADMIN_CLASSIFICATION, ADMIN_ROUTINE, routine_owner_pagination, routine_page_edit
 
 
 class ReviewTests(unittest.TestCase):
@@ -118,13 +119,14 @@ class ReviewTests(unittest.TestCase):
                        dict(entry={"sha": "0"*40})):
             self.assertFalse(check(["README.md"], **kwargs))
 
-    def pagination_case(self):
+    def pagination_case(self, *, paths=None, number=74):
         repo, head, base = "AlexMasmej/code-du-travail", "a"*40, "b"*40
         owner = {"id": 26338480, "login": "AlexMasmej", "type": "User"}
         target = {"id": 1483092486, "full_name": repo, "default_branch": "main", "owner": owner}
-        paths = ("AGENT.md", "AGENTS.md", "README.md", "docs/evaluation.md", "docs/review.md",
-                 "scripts/measure.py", "tests/test_measure.py")
-        pr = {"number": 74, "state": "open", "draft": False, "changed_files": len(paths),
+        if paths is None:
+            paths = ("AGENT.md", "AGENTS.md", "README.md", "docs/evaluation.md", "docs/review.md",
+                     "scripts/measure.py", "tests/test_measure.py")
+        pr = {"number": number, "state": "open", "draft": False, "changed_files": len(paths),
               "title": "[ADMIN] Fixer l’objectif global à 1\u202f000 pages A4 à droit constant",
               "user": owner.copy(), "base": {"repo": target, "ref": "main", "sha": base},
               "head": {"repo": target.copy(), "ref": "pagination", "sha": head}}
@@ -135,22 +137,25 @@ class ReviewTests(unittest.TestCase):
             for i, path in enumerate(paths)]} for sha, offset in ((head, 1), (base, 21))}
         history = []
         run = {"id": 52, "workflow_id": 8, "run_attempt": 1, "event": "workflow_dispatch", "path": ADMIN_WORKFLOW,
-               "display_title": f"maintenance #74 {head} {base}", "status": "completed", "conclusion": "success",
+               "display_title": f"maintenance #{number} {head} {base}", "status": "completed", "conclusion": "success",
                "head_sha": base, "head_branch": "main", "repository": target, "head_repository": target,
                "run_started_at": "2026-12-04T19:10:00Z"}
         jobs = [{"name": "tests-techniques", "conclusion": "success", "status": "completed",
                  "completed_at": "2026-12-04T19:11:00Z"}]
-        routes = {"pulls/74": pr, "git/ref/heads/main": {"object": {"type": "commit", "sha": base}},
+        routes = {f"pulls/{number}": pr, "git/ref/heads/main": {"object": {"type": "commit", "sha": base}},
                   f"compare/{base}...{head}?per_page=1": comparison,
                   f"git/trees/{head}?recursive=1": trees[head], f"git/trees/{base}?recursive=1": trees[base],
                   "actions/workflows/admin-checks.yml": {"id": 8, "path": ADMIN_WORKFLOW, "state": "active"},
                   f"actions/workflows/8/runs?head_sha={base}&per_page=100&page=1":
                       {"total_count": 1, "workflow_runs": [run]},
                   "actions/runs/52/attempts/1/jobs?per_page=100": {"total_count": 1, "jobs": jobs},
-                  "issues/74/comments?per_page=100&page=1": history}
+                  f"issues/{number}/comments?per_page=100&page=1": history,
+                  f"commits/{head}/statuses?per_page=100": []}
         api = Mock()
         api.request.side_effect = routes.__getitem__
-        api.blob.side_effect = lambda sha: "PAGE_GOAL = 1_000\n" if sha == files[5]["sha"] else "Texte."
+        blobs = {item["sha"]: "PAGE_GOAL = 1_000\n" if item["filename"] == "scripts/measure.py" else "Texte."
+                 for item in files}
+        api.blob.side_effect = lambda sha: blobs.get(sha, "Texte.")
         return api, repo, head, base, pr, comparison, routes, run, jobs, history
 
     def test_pagination_edit_cannot_change_its_mapping_or_authorize_itself(self):
@@ -252,6 +257,55 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(admin_status(api, repo, "main", 74, head, base), ("success", ADMIN_ROUTINE))
         pr["title"] = subject
         self.assertEqual(admin_status(api, repo, "main", 74, head, base), ("pending", ADMIN_WAITING_APPROVAL))
+
+    def test_gate_and_ci_route_verified_project_changes_independently_of_approval(self):
+        # Real paths in #135, including the merge workflow and review documentation.
+        known = (".github/workflows/merge-approved.yml", ".github/workflows/review-sweep.yml",
+                 ".github/workflows/review.yml", "docs/review.md", "scripts/orchestrator_gate.py",
+                 "scripts/review_sweep.py", "scripts/merge_approved.py", "tests/test_merge_approved.py",
+                 "tests/test_review_sweep.py", "tests/test_review.py")
+        cases = (
+            ("known", known, ADMIN_WAITING_APPROVAL),
+            ("new-tool", ("tools/new-build-check.py", "docs/administration.md"), ADMIN_CLASSIFICATION),
+            ("false-owner", ("scripts/orchestrator_gate.py",), "legal"),
+            ("fork", ("docs/review.md",), "legal"),
+            ("mixed", (known[0], "contributions/simplify/lot-000018050487.json"), "legal"),
+            ("hidden-legal-file", (known[0],), "legal"),
+            ("partial-tree", (known[0],), ADMIN_CLASSIFICATION),
+        )
+        for label, paths, expected in cases:
+            with self.subTest(label=label), TemporaryDirectory() as directory:
+                api, repo, head, base, pr, comparison, routes = self.pagination_case(paths=paths, number=135)[:7]
+                pr["title"] = "[ADMIN] Contrôler la fusion des réécritures"
+                if label == "fork":
+                    # A matching name and title must not substitute for the immutable repository ID.
+                    pr["head"]["repo"] = dict(pr["base"]["repo"], id=777)
+                if label == "hidden-legal-file":
+                    routes[f"git/trees/{head}?recursive=1"]["tree"].append(
+                        {"path": "corpus/manifest.json", "type": "blob", "mode": "100644", "sha": "e"*40})
+                if label == "partial-tree":
+                    routes[f"git/trees/{head}?recursive=1"]["truncated"] = True
+                if label == "false-owner":
+                    pr["user"] = dict(pr["user"], id=777)
+                if label == "new-tool":
+                    comparison["files"][0]["status"] = "added"
+                    routes[f"git/trees/{base}?recursive=1"]["tree"].pop(0)
+                event = {"repository": pr["base"]["repo"], "inputs": {"pr": "135", "head": head, "base": base}}
+                candidate = eligible_head(api, event, "workflow_dispatch", "refs/heads/main", base)
+                self.assertEqual(candidate, head if label == "known" else None)
+                event_file = Path(directory) / "event.json"
+                event_file.write_text(json.dumps(event))
+                with patch.dict("os.environ", GITHUB_EVENT_PATH=str(event_file), GITHUB_REPOSITORY=repo,
+                                GH_TOKEN="test", PR_NUMBER="135"), patch("sys.argv", ["orchestrator_gate"]), \
+                     patch("orchestrator_gate.GitHub", return_value=api), \
+                     patch("orchestrator_gate.subprocess.check_output", return_value=base), \
+                     patch("orchestrator_gate.evaluate", return_value=("pending", "legal")) as legal:
+                    main()
+                    self.assertEqual(legal.call_count, int(expected == "legal"))
+                    api.status.assert_called_with(head, base, "pending", expected)
+                if label == "known":
+                    routes["git/ref/heads/main"]["object"]["sha"] = "f"*40
+                    self.assertIsNone(eligible_head(api, event, "workflow_dispatch", "refs/heads/main", base))
 
     def test_owner_legal_pr_with_admin_title_still_requires_a_semantic_verdict(self):
         api, repo, head, base, pr, comparison, routes = self.pagination_case()[:7]

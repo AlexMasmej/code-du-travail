@@ -2,7 +2,7 @@
 
 Toute PR à destination de `main` passe par le contrôle `orchestrateur/revue`. Le robot vérifie la forme et l’attribution. Codex examine le sens juridique en comparant le texte proposé au corpus figé. Le motif et les deux identifiants de commit examinés restent publics sur la PR.
 
-Les PR de maintenance sur les chemins expressément admis, ouvertes par le propriétaire depuis le dépôt principal, suivent la [procédure technique de maintenance](administration.md). Une modification du corpus ou des contributions relève toujours du contrôle juridique.
+Les PR de code du projet ouvertes depuis le dépôt principal sous le compte du propriétaire peuvent demander le classement technique avec un titre `[ADMIN] Sujet`. Le contrôleur vérifie le diff et applique la [procédure technique de maintenance](administration.md). Une modification du corpus ou des contributions relève toujours du contrôle juridique.
 
 ## Dossier commun
 
