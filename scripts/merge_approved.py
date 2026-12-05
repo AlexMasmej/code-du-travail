@@ -275,6 +275,7 @@ class ProtectedMergeAPI(GitHub):
         self.branch = branch
         self.repository = repository
         self._fork_sync_token = fork_sync_token
+        self._read_retry_used = False
 
     def request(self, endpoint, payload=None, *, method=None, before_merge=None, notice_pr=None, before_notice=None,
                 fork_sync=False, before_sync=None):
@@ -328,7 +329,25 @@ class ProtectedMergeAPI(GitHub):
                         and payload["body"].startswith("Actualisation de la contribution.")
                         and re.search(rf"<!-- actualisation-fork:{SHA} -->\Z", payload["body"]),
                         "Écriture étrangère à la fusion ou à l’actualisation.")
-        return super().request(endpoint, payload, method=method)
+        try:
+            return super().request(endpoint, payload, method=method)
+        except HTTPError as error:
+            headers = {key.lower(): value for key, value in (error.headers or {}).items()}
+            remaining = headers.get("x-ratelimit-remaining", "")
+            if (payload is not None or method not in (None, "GET") or self._read_retry_used
+                    or error.code not in (500, 502, 503, 504) or "retry-after" in headers
+                    or (remaining.isdecimal() and int(remaining) <= self.reserve)):
+                raise
+            # A transient final protection read must not require an agent to
+            # rerun the whole job. One extra GET is the entire worker's budget;
+            # writes and their potentially ambiguous outcomes are never retried.
+            self._read_retry_used = True
+            print(f"Lecture GitHub {endpoint} interrompue (HTTP {error.code}) ; une seule reprise après 1 s.")
+            error.close()
+            time.sleep(1)
+            # Read again, without caching mutable state or bypassing any of the
+            # caller's subsequent head/base, decision and protection checks.
+            return super().request(endpoint, payload, method=method)
 
 
 def review_pages(repository, number, api=None, branch="main"):

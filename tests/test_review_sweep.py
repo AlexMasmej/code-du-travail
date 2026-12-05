@@ -1,5 +1,6 @@
 """Regression tests for periodic, revision-bound reviewer recovery."""
 import io
+import hashlib
 import json
 import os
 import runpy
@@ -15,12 +16,172 @@ from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from review_sweep import filing_signal, direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing, observe_review, review_worklist, save_review_worklist
+from review_sweep import reviewer_lease_transition, reviewer_lease_json, REVIEWER_LEASE_MAX_GENERATION
 from orchestrator_gate import (GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, OWNER_APPROVED, WEBSITE_STATUS)
 
 
 HEAD, BASE = "1" * 40, "2" * 40
 NOW = datetime(2026, 12, 4, tzinfo=timezone.utc)
+
+
+class ReviewerLeaseTests(unittest.TestCase):
+    def stamp(self, seconds=0):
+        return (NOW + timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def setUp(self):
+        self.state = reviewer_lease_transition({"operation": "seed", "now": self.stamp()})["state"]
+        self.sha = self.blob(self.state)
+
+    def blob(self, state):
+        data = (json.dumps(state, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+        return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+    def plan(self, operation, seconds=0, actor="hourly", nonce="1" * 32, **extra):
+        return reviewer_lease_transition({"operation": operation, "state": self.state, "sha": self.sha,
+            "run_id": actor, "nonce": nonce, "now": self.stamp(seconds), **extra})
+
+    def cas(self, plan):
+        self.assertEqual(plan["action"], "write")
+        if plan["expected_sha"] != self.sha:
+            return False
+        self.assertEqual(json.loads(plan["content"]), plan["state"])
+        self.state = deepcopy(plan["state"])
+        self.sha = self.blob(self.state)
+        return True
+
+    def test_competing_acquisitions_have_one_cas_winner_and_no_plan_authorizes_publication(self):
+        original = deepcopy(self.state)
+        hourly = self.plan("acquire")
+        event = self.plan("acquire", actor="event", nonce="2" * 32)
+        self.assertEqual(self.state, original)
+        self.assertFalse(hourly["can_publish"])
+        self.assertFalse(event["can_publish"])
+        self.assertTrue(self.cas(event))
+        self.assertFalse(self.cas(hourly))
+        self.assertEqual(self.plan("check", expected_generation=1)["reason"], "not-holder")
+        self.assertTrue(self.plan("check", actor="event", nonce="2" * 32,
+                                 expected_generation=1)["can_publish"])
+
+    def test_foreign_holder_cannot_renew_release_or_check_even_with_matching_run_id(self):
+        self.cas(self.plan("acquire"))
+        for actor, nonce in (("event", "1" * 32), ("hourly", "2" * 32)):
+            for operation in ("renew", "release", "check"):
+                with self.subTest(actor=actor, operation=operation):
+                    extra = {"expected_generation": 1} if operation == "check" else {}
+                    outcome = self.plan(operation, actor=actor, nonce=nonce, **extra)
+                    self.assertEqual(outcome["reason"], "not-holder")
+                    self.assertFalse(outcome["can_publish"])
+
+    def test_expiry_requires_clock_skew_grace_and_a_fresh_nonce(self):
+        self.cas(self.plan("acquire"))
+        self.assertEqual(self.plan("acquire", 1229, "event", "2" * 32)["reason"], "held")
+        self.assertEqual(self.plan("acquire", 1230)["reason"], "fresh-nonce-required")
+        next_owner = self.plan("acquire", 1230, "event", "2" * 32)
+        self.assertTrue(self.cas(next_owner))
+        self.assertEqual(self.state["generation"], 2)
+        self.assertEqual(self.plan("renew", 1231)["reason"], "not-holder")
+
+    def test_expired_owner_cannot_extend_release_or_publish(self):
+        self.cas(self.plan("acquire"))
+        for operation in ("renew", "release", "check"):
+            extra = {"expected_generation": 1} if operation == "check" else {}
+            self.assertEqual(self.plan(operation, 1170, **extra)["reason"], "expired-or-uncertain")
+
+    def test_renewal_and_release_increment_generation_and_prevent_aba(self):
+        initial_sha = self.sha
+        stale_acquire = self.plan("acquire", actor="event", nonce="2" * 32)
+        self.cas(self.plan("acquire"))
+        self.cas(self.plan("renew"))
+        self.assertEqual(self.state["generation"], 2)
+        self.assertEqual(self.state["holder"]["acquired_at"], self.stamp())
+        self.cas(self.plan("release"))  # Even equal timestamps cannot recreate the initial blob.
+        self.assertIsNone(self.state["holder"])
+        self.assertEqual(self.state["generation"], 3)
+        self.assertNotEqual(self.sha, initial_sha)
+        self.assertFalse(self.cas(stale_acquire))
+        self.cas(self.plan("acquire", actor="event", nonce="2" * 32))
+        self.assertEqual(self.state["generation"], 4)
+
+    def test_check_requires_confirmed_generation_and_recent_renewal(self):
+        self.cas(self.plan("acquire"))
+        self.assertFalse(self.plan("check")["can_publish"])
+        self.assertEqual(self.plan("check", expected_generation=0)["reason"], "generation-changed")
+        self.assertTrue(self.plan("check", 29, expected_generation=1)["can_publish"])
+        self.assertEqual(self.plan("check", 30, expected_generation=1)["reason"], "renew-required")
+        self.cas(self.plan("renew", 31))
+        self.assertFalse(self.plan("check", 31, expected_generation=1)["can_publish"])
+        self.assertTrue(self.plan("check", 31, expected_generation=2)["can_publish"])
+
+    def test_publication_margin_includes_two_minutes_plus_clock_skew(self):
+        self.cas(self.plan("acquire", ttl_seconds=180))
+        check = self.plan("check", 29, expected_generation=1)
+        self.assertTrue(check["can_publish"])
+        self.assertEqual(check["recheck_by"], self.stamp(30))
+        self.assertFalse(self.plan("check", 30, expected_generation=1)["can_publish"])
+
+    def test_bad_ttl_is_rejected_without_changing_state(self):
+        for ttl in (179, 1201, True, 1200.0, "1200", None, -1):
+            with self.subTest(ttl=ttl), self.assertRaises(ValueError):
+                self.plan("acquire", ttl_seconds=ttl)
+        self.assertEqual(self.state["generation"], 0)
+
+    def test_future_and_regressed_clocks_fail_closed(self):
+        self.cas(self.plan("acquire", 20))
+        self.assertEqual(self.plan("renew", 0)["reason"], "clock-regressed")
+        self.assertEqual(self.plan("check", 0, expected_generation=1)["reason"], "clock-regressed")
+        with self.assertRaises(ValueError):
+            self.plan("acquire", -11, "event", "2" * 32)
+
+    def test_unknown_or_malformed_state_is_never_treated_as_an_unlocked_file(self):
+        good = deepcopy(self.state)
+        invalid = [None, {}, [], {**good, "schema": 2}, {**good, "schema": True},
+                   {**good, "generation": True}, {**good, "generation": -1},
+                   {**good, "generation": REVIEWER_LEASE_MAX_GENERATION + 1},
+                   {**good, "updated_at": "2026-12-04T00:00:00+00:00"},
+                   {**good, "updated_at": "2026-99-04T00:00:00Z"},
+                   {**good, "unknown": "value"}, {**good, "holder": {}}]
+        for state in invalid:
+            with self.subTest(state=state), self.assertRaises(ValueError):
+                self.state = state
+                self.plan("acquire")
+
+    def test_malformed_holder_chronology_and_unbounded_ttl_are_rejected(self):
+        self.cas(self.plan("acquire"))
+        original = deepcopy(self.state)
+        for changes in ({"expires_at": self.stamp(1201)}, {"expires_at": self.stamp(0)},
+                        {"renewed_at": self.stamp(1)}, {"acquired_at": self.stamp(1)},
+                        {"nonce": "not-random"}, {"run_id": ""}, {"unknown": True}):
+            self.state = deepcopy(original)
+            self.state["holder"].update(changes)
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.plan("renew")
+
+    def test_generation_cannot_wrap(self):
+        self.state["generation"] = REVIEWER_LEASE_MAX_GENERATION
+        with self.assertRaises(ValueError):
+            self.plan("acquire")
+
+    def test_invalid_request_or_sha_cannot_produce_write(self):
+        for changes in ({"sha": None}, {"sha": "a" * 39}, {"nonce": "secret"},
+                        {"run_id": "contains spaces"}, {"operation": []}, {"unexpected": True}):
+            request = {"operation": "acquire", "state": self.state, "sha": self.sha,
+                       "run_id": "hourly", "nonce": "1" * 32, "now": self.stamp()}
+            request.update(changes)
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                reviewer_lease_transition(request)
+
+    def test_stdin_adapter_rejects_ambiguous_json_and_performs_no_remote_call(self):
+        for raw in ('{"operation":"seed","operation":"check","now":"' + self.stamp() + '"}',
+                    '{"operation":"seed","now":NaN}', "[]", " " * 16385):
+            with self.subTest(raw=raw[:80]), self.assertRaises(ValueError):
+                reviewer_lease_json(raw)
+        with patch("review_sweep.GitHub", side_effect=AssertionError("network access")), \
+             patch("review_sweep.subprocess.check_output", side_effect=AssertionError("CLI access")):
+            result = json.loads(reviewer_lease_json(json.dumps({"operation": "seed", "now": self.stamp()})))
+        self.assertEqual(result["branch"], "review-control")
+        self.assertEqual(result["path"], "queue/reviewer-lease.json")
+        self.assertFalse(result["can_publish"])
 
 
 def item(number=1, state="PENDING", age=15):
@@ -800,7 +961,7 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(state["substantive_reviews"]["1"]["waiting_since"], (NOW + timedelta(minutes=10)).isoformat())
 
     @patch("review_sweep.datetime", wraps=datetime)
-    def test_partial_worklist_interleaves_old_acceptance_first_external_and_other_work(self, clock):
+    def test_partial_worklist_interleaves_first_external_old_acceptance_and_other_work(self, clock):
         clock.now.return_value = NOW
         state = {"worklist_main_sha": BASE, "last_inspection_at": NOW.timestamp(), "retry_at": NOW.timestamp()+600}
         for number, external, verdict in ((1, False, "accepter"), (2, True, None), (3, False, None),
@@ -811,7 +972,7 @@ class ReviewSweepTests(unittest.TestCase):
             prior = None if not verdict else (comment("owner", f"/orchestrateur {verdict} {HEAD} {BASE}\nMotif juridique vérifié.", 60), HEAD, BASE, verdict)
             observe_review(state, "o/r", row, BASE, [], prior, verdict, NOW, False)
         rows, omitted = review_worklist(state, NOW)
-        self.assertEqual([row["pr"] for row in rows], [4, 2, 3, 1, 5])
+        self.assertEqual([row["pr"] for row in rows], [2, 4, 3, 1, 5])
         self.assertEqual(omitted, 0)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)/"state.json"
@@ -822,7 +983,37 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertTrue(report["routing_only"])
         self.assertTrue(report["read_before_act"])
         self.assertEqual(report["retry_at"], state["retry_at"])
-        self.assertEqual(report["items"][0]["last_verdict"]["head"], HEAD)
+        accepted = next(row for row in report["items"] if row["pr"] == 4)
+        self.assertEqual(accepted["last_verdict"]["head"], HEAD)
+
+    def test_external_acceptance_first_review_and_returned_correction_survive_large_internal_backlog(self):
+        state = {}
+        def add(number, external, verdict=None, *, corrected=False, hours=10):
+            row = dict(item(number), createdAt=(NOW - timedelta(hours=hours)).isoformat(),
+                       author={"login": "external" if external else "owner"},
+                       headRepository={"nameWithOwner": "external/r" if external else "o/r"})
+            prior_head = "c" * 40 if corrected else HEAD
+            prior = None if not verdict else (comment("owner", f"/orchestrateur {verdict} {prior_head} {BASE}\n"
+                "Le cas indépendant révèle une condition décisive à conserver.", 60), prior_head, BASE, verdict)
+            observe_review(state, "o/r", row, BASE, [], prior, None if corrected else verdict, NOW, False)
+        for number in range(1, 241):
+            add(number, False, "accepter" if number % 2 else None)
+        add(1001, True, "accepter", hours=0.1)
+        add(1002, True, hours=0.1)
+        add(1003, True, "corriger", corrected=True, hours=0.1)
+        add(1004, True, "corriger", hours=20)
+        rows, omitted = review_worklist(state, NOW)
+        # None of the three actionable external classes can be buried behind
+        # the older internal backlog or dropped by the 200-observation bound.
+        self.assertEqual({row["pr"] for row in rows[:3]}, {1001, 1002, 1003})
+        self.assertEqual({row["state"].startswith("accepted_") for row in rows[3:5]}, {True, False})
+        self.assertTrue(all(not row["external"] for row in rows[3:5]))
+        self.assertNotIn(1004, [row["pr"] for row in rows])  # Still awaiting its author's correction.
+        self.assertEqual(len(rows), 200)
+        self.assertEqual(omitted, 44)
+        returned = next(row for row in rows if row["pr"] == 1003)
+        self.assertEqual(returned["last_verdict"]["decision"], "corriger")
+        self.assertFalse(returned["state"].startswith("accepted_"))
 
     def test_worklist_bounds_and_stale_observations_never_claim_a_complete_queue(self):
         state = {}
@@ -1682,6 +1873,77 @@ class SweepAdmissionTests(unittest.TestCase):
         self.assertEqual(work["base"], BASE)
         self.assertFalse(work["request_matches_pair"])
         self.assertIsNone(work["last_verdict"])
+
+    def pending_first_review(self):
+        pr = self.add(9)
+        pr["updatedAt"] = stamp(-1200)
+        pr["commits"]["nodes"][0]["commit"]["status"] = deepcopy(item()["commits"]["nodes"][0]["commit"]["status"])
+        gate = pr["commits"]["nodes"][0]["commit"]["status"]["context"]
+        gate["targetUrl"] = f"https://github.com/{REPO['full_name']}/actions/runs/1#base-{'a'*40}"
+        pr["comments"]["nodes"][0].update(createdAt=stamp(-5400), updatedAt=stamp(-5400),
+            body=NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base="a"*40))
+        return pr, gate
+
+    def test_ten_main_advances_do_not_repeat_gate_for_unchanged_first_review_but_actual_verdict_does(self):
+        pr, gate = self.pending_first_review()
+        for number in range(2, 12):
+            base = f"{number:040x}"
+            self.clock.now.return_value = NOW + timedelta(minutes=number)
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                   state=self.state, base=base), [])
+            work = self.state["substantive_reviews"]["9"]
+            self.assertEqual(work["base"], base)
+            self.assertEqual(work["state"], "review_overdue")
+            self.assertEqual(work["waiting_since"], stamp(-5400))
+            self.assertTrue(work["gate_repair_required"])
+            self.assertEqual(work["gate_repair_deferred"], "first_verdict_pending")
+        self.assertEqual(self.reads, [])
+        self.assertEqual(self.writes, [])
+        # A real decision cannot inherit the old pending status. Its exact
+        # current pair must go through the trusted gate before any merge.
+        pr["comments"]["nodes"].append({"author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur accepter {HEAD} {BASE}\nLa règle et ses exceptions donnent la même issue dans le cas indépendant.",
+            "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()})
+        self.clock.now.return_value = NOW
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+        self.assertNotIn("gate_repair_deferred", self.state["substantive_reviews"]["9"])
+
+    def test_first_review_deferral_never_hides_changed_head_error_untrusted_status_or_correction(self):
+        for change in ("new-head", "missing-request", "error", "transient", "untrusted", "actor-type", "foreign-run",
+                       "wrong-commit", "corriger", "ambiguous", "explicit-recheck"):
+            with self.subTest(change=change):
+                self.rows.clear()
+                self.runs.clear()
+                self.reads.clear()
+                self.writes.clear()
+                self.state.clear()
+                pr, gate = self.pending_first_review()
+                if change == "new-head":
+                    pr["comments"]["nodes"][0]["body"] = NATIVE_REQUEST + "\n" + MARKER.format(head="c"*40, base=BASE)
+                elif change == "missing-request":
+                    pr["comments"]["nodes"] = []
+                elif change == "error":
+                    gate.update(state="ERROR", description="Incident GitHub.")
+                elif change == "transient":
+                    gate["description"] = "Contrôle en cours."
+                elif change == "untrusted":
+                    gate["creator"]["login"] = "other"
+                elif change == "actor-type":
+                    gate["creator"] = {"login": BOT, "__typename": "User"}
+                elif change == "foreign-run":
+                    gate["targetUrl"] = f"https://github.com/other/repo/actions/runs/1#base-{'a'*40}"
+                elif change == "wrong-commit":
+                    pr["commits"]["nodes"][0]["commit"]["oid"] = "c"*40
+                elif change in ("corriger", "ambiguous"):
+                    action = "corriger" if change == "corriger" else "invalide"
+                    pr["comments"]["nodes"].append({"author": {"login": "owner", "__typename": "User"},
+                        "body": f"/orchestrateur {action} {HEAD} {BASE}\nLa condition décisive ne figure pas dans le cas de contrôle.",
+                        "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()})
+                self.assertEqual(self.inspect(recheck_numbers=(9,) if change == "explicit-recheck" else ()), [])
+                self.assertTrue(any(path == DISPATCH for path, _ in self.writes))
+                self.assertFalse(any("merge-approved" in path for path, _ in self.writes))
+                self.assertNotIn("gate_repair_deferred", self.state["substantive_reviews"]["9"])
 
     def test_existing_fresh_read_removes_closed_work_without_an_extra_lookup(self):
         self.add_failed_dispatch()
