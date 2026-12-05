@@ -1,5 +1,6 @@
 """Trusted PR gate: read contributions as blobs, bind Codex's verdict to both commits."""
 import base64
+from copy import deepcopy
 import json
 import os
 import re
@@ -15,7 +16,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
 
-from dispatch import digest
+from dispatch import ApiUsage, digest
 from validate_contribution import Invalid, PATH, load_json, read, require, validate
 
 
@@ -74,6 +75,7 @@ class GitHubRateLimit(RuntimeError):
 class GitHub:
     def __init__(self, repo, token):
         self.url = f"https://api.github.com/repos/{repo}/"
+        self.usage = ApiUsage()
         self.reserve = 0
         self._reserve_stop = None
         self.headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
@@ -118,9 +120,12 @@ class GitHub:
             raise self._reserve_stop
         body = json.dumps(payload).encode() if payload is not None else None
         req = Request(url, headers=self.headers, data=body, method=method)
+        pool = endpoint if endpoint in ("graphql", "rate_limit") else "core"
+        self.usage.calls[pool] += 1
         try:
             with urlopen(req, timeout=30) as response:
                 self._last_headers = getattr(response, "headers", {}) or {}
+                self.usage.observe(pool, self._last_headers)
                 remaining = self._last_headers.get("X-RateLimit-Remaining", "")
                 if self.reserve and remaining.isdecimal() and int(remaining) <= self.reserve:
                     # Return the acknowledged response (it may be a dispatch)
@@ -129,6 +134,7 @@ class GitHub:
                 data = response.read()
                 return json.loads(data) if data else None
         except HTTPError as error:
+            self.usage.observe(pool, error.headers)
             if error.code not in (403, 429):
                 raise
             # An ordinary denial on a fork is local to the PR. A rate limit is shared
@@ -282,7 +288,11 @@ def personal_tooling_decision(api, number, owner, head, base):
 PROJECT_CODE_DIRS = ("scripts/", "tests/", "tools/", "api/", "src/", "lib/", "bin/", "internal/",
                      "automation/", "packages/", ".github/workflows/", ".github/actions/")
 PROJECT_DIRS = PROJECT_CODE_DIRS + ("docs/", ".github/", "config/", "ci/")
-PROJECT_FILES = ADMIN_PATHS | {".github/workflows/merge-approved.yml"}
+PROJECT_FILES = ADMIN_PATHS | {
+    ".github/workflows/merge-approved.yml",
+    "scripts/verdict_proof.py", "tests/test_verdict_proof.py",
+    "scripts/verify_publication.py", "tests/test_publication.py",
+}
 PROJECT_ROOT_FILES = {".gitignore", ".gitattributes", "LICENSE", "Makefile", "Dockerfile", "package.json",
                       "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "pyproject.toml", "requirements.txt"}
 PROJECT_METADATA = {".editorconfig", ".dockerignore", "CONTRIBUTING.md", "CHANGELOG.md", "SECURITY.md",
@@ -823,7 +833,9 @@ class StaleBranch(Invalid):
     """A valid, accepted contribution needs an ordinary branch synchronization."""
 
 
-def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assignment_snapshot=None):
+def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assignment_snapshot=None,
+             authorization_snapshot=None):
+    from verdict_proof import resolve_authorization, selected_verdict
     head, base = pr["head"]["sha"], pr["base"]["sha"]
     tree_base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     require(tree_base == base, "La branche de base a avancé. Relancer le contrôle.")
@@ -831,22 +843,13 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assign
     if for_merge and pr.get("changed_files") == 1:
         comparison = api.request(f"compare/{base}...{head}?per_page=1")
         behind = comparison["merge_base_commit"]["sha"] != base
-        if behind:
-            history = list(all_comments(api, pr["number"]))
-            preliminary = verdict(history, reviewer, head, base)
-            if preliminary is None:
-                return "pending", "La fiche attend un verdict sur ces révisions."
-            if preliminary != "accepter":
-                return "failure", f"Décision de l’orchestrateur : {preliminary}. Voir sa revue sur la PR."
-            marker = f"<!-- actualisation-fork:{head} -->"
-            if any(item.get("user", {}).get("login") == "github-actions[bot]"
-                   and (item.get("body") or "").splitlines()[-1:] == [marker] for item in history):
-                return "pending", "Actualisation de la branche déjà demandée au contributeur."
+    history = list(all_comments(api, pr["number"]))
     path, data = candidate_file(api, pr)
     summary = validate(root, path, data)
     ledger = get_ledger(api)
     issue_number = check_assignment(ledger, pr, data, datetime.now(timezone.utc))
-    require(api.request(f"issues/{issue_number}")["state"] == "open", "L’attribution est fermée.")
+    issue = api.request(f"issues/{issue_number}")
+    require(issue["state"] == "open", "L’attribution est fermée.")
     assigned = ledger["assignments"][issue_number]
     check_basis(assigned, data, root)
     if assignment_snapshot is not None:
@@ -855,14 +858,69 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assign
     refs = [row["article_id"] for row in data["sources"]] if data["mission"] == "cross-check" else []
     if cross_refs is not None:
         cross_refs.extend(refs)
-    decision = verdict(all_comments(api, pr["number"]), reviewer, head, base, refs)
-    if decision == "accepter":
+    latest = selected_verdict(history, reviewer, refs)
+    decision = latest[3] if latest else None
+    exact = latest is not None and latest[1:3] == (head, base)
+    authorization = None
+    # Old callers and legacy comments can still obtain their exact-revision
+    # result, but never mint a transferable proof without complete metadata.
+    sealable = latest is not None and type(latest[0].get("id")) is int
+    if decision == "accepter" and sealable:
+        authorization = resolve_authorization(api, root, pr, reviewer, path, data, assigned, issue, history, refs)
+    if decision == "accepter" and (authorization is not None or exact and not sealable):
+        if authorization_snapshot is not None:
+            authorization_snapshot.update(deepcopy({"proof": authorization.snapshot if authorization else None,
+                                           "history": history, "assignment": assigned, "issue": issue,
+                                           "source": latest[1:3]}))
         if for_merge and behind:
+            marker = f"<!-- actualisation-fork:{head} -->"
+            if any(item.get("user", {}).get("login") == "github-actions[bot]"
+                   and (item.get("body") or "").splitlines()[-1:] == [marker] for item in history):
+                return "pending", "Actualisation de la branche déjà demandée au contributeur."
             raise StaleBranch("Actualiser la branche de la PR depuis main.")
-        return "success", "Dossier conforme. Équivalence ou constat vérifié par l’orchestrateur."
+        return "success", (authorization.message if authorization else
+                           "Dossier conforme. Équivalence ou constat vérifié par l’orchestrateur.")
     if decision in ("corriger", "hors-mandat"):
         return "failure", f"Décision de l’orchestrateur : {decision}. Voir sa revue sur la PR."
     return "pending", "Dossier conforme. Revue sémantique de Codex attendue pour ces deux commits."
+
+
+def authorization_current(api, root, pr, reviewer, snapshot, cross_refs=()):
+    """Re-read all mutable authorization inputs immediately before a trusted write."""
+    from verdict_proof import selected_verdict
+    latest = selected_verdict(list(all_comments(api, pr["number"])), reviewer, cross_refs)
+    if latest is None or latest[3] != "accepter":
+        return False
+    current = {}
+    state, _ = evaluate(api, root, pr, reviewer, for_merge=False, authorization_snapshot=current, assignment_snapshot={})
+    return state == "success" and current == snapshot
+
+
+def record_withdrawal(api, event_name, event, pr, reviewer, base):
+    """Durable tombstone: deleting/editing a verdict must not resurrect an earlier one."""
+    from verdict_proof import WITHDRAWAL_PREFIX
+    if event_name != "issue_comment" or event.get("action") not in ("edited", "deleted"):
+        return False
+    comment = event.get("comment") or {}
+    if comment.get("user", {}).get("login", "").casefold() != reviewer.casefold():
+        return False
+    number = pr_number(comment.get("id"))
+    heads = {pr["head"]["sha"]}
+    for row in list(all_comments(api, pr["number"])) + [comment]:
+        if row.get("user", {}).get("login", "").casefold() != reviewer.casefold():
+            continue
+        lines = (row.get("body") or "").strip().splitlines()
+        match = DECISION.fullmatch(lines[0]) if lines else None
+        if match and row.get("id", number) <= number:
+            heads.add(match[2])
+    # The original body of an edited comment is not available from GitHub.
+    # Invalidating every earlier authorization head fails closed for this PR.
+    run_url = (f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/"
+               f"{os.environ['GITHUB_RUN_ID']}#base-{base}")
+    for head in sorted(heads):
+        api.request(f"statuses/{head}", {"state": "success", "context": f"orchestrateur/retrait-{pr['number']}",
+                    "description": WITHDRAWAL_PREFIX + str(number), "target_url": run_url})
+    return True
 
 
 def pr_number(value):
@@ -977,6 +1035,14 @@ def bound_gate_run(api, repository, number, head, base, branch, url):
 def direct_review_event(event_name, event):
     if event_name == "issue_comment":
         return True
+    if event_name == "workflow_dispatch":
+        # A post-sync recheck must hand its independently verified green pair
+        # back to the existing queue. main() already checks the trusted checkout,
+        # current revisions, full authorization and duplicate status before use.
+        inputs = event.get("inputs") or {}
+        return (re.fullmatch(r"[1-9][0-9]*", str(inputs.get("pr", ""))) is not None
+                and all(isinstance(inputs.get(key), str) and re.fullmatch(SHA, inputs[key])
+                        for key in ("head", "base")))
     run = event.get("workflow_run") or {}
     return (event_name == "workflow_run" and run.get("event") == "pull_request"
             and run.get("name") == "Signal de contribution" and run.get("path") == ".github/workflows/pr-signal.yml"
@@ -988,6 +1054,7 @@ def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     reviewer = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
     api = GitHub(repo, os.environ["GH_TOKEN"])
+    api.usage.report_at_exit()
     if "--resolve" in sys.argv:
         number = resolve_pr(api, os.environ["GITHUB_EVENT_NAME"], event, reviewer)
         if number is not None:
@@ -1046,13 +1113,16 @@ def main():
             state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
         else:
             legal = True
-            refs, assigned = [], {}
+            refs, assigned, authorization = [], {}, {}
+            withdrawal = record_withdrawal(api, os.getenv("GITHUB_EVENT_NAME"), event, pr, reviewer, base)
             state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False,
-                                      cross_refs=refs, assignment_snapshot=assigned)
+                                      cross_refs=refs, assignment_snapshot=assigned, authorization_snapshot=authorization)
+            if withdrawal:
+                state, message = "failure", "La revue a été modifiée ou retirée. Nouveau verdict requis."
             if state == "success":
                 # Withdrawals and edits during a long legal/structural check must fail closed.
-                require(verdict(all_comments(api, number), reviewer, head, base, refs) == "accepter",
-                        "La décision de revue a changé.")
+                require(authorization_current(api, Path.cwd(), pr, reviewer, authorization, refs),
+                        "La décision ou la preuve de revue a changé.")
                 assignment = lease_number(pr.get("body"))
                 require(api.request(f"issues/{assignment}")["state"] == "open", "L’attribution a été fermée.")
                 require(get_ledger(api)["assignments"].get(assignment) == assigned,
@@ -1084,6 +1154,16 @@ def main():
     elif route == "owner" and state == "success":
         if project_admin_route(api, repo, number, *scope[2:], title=latest.get("title"), pr=latest) != "owner":
             state, message, duplicate = "pending", ADMIN_CLASSIFICATION, False
+    if legal and state == "success":
+        try:
+            if not authorization_current(api, Path.cwd(), pr, reviewer, authorization, refs):
+                state, message, duplicate = "failure", "La preuve de revue a changé avant publication.", False
+            if revision(live_pr(api, number, branch)) != revision(pr):
+                return
+        except Invalid as exc:
+            state, message, duplicate = "failure", " ".join(str(exc).split()), False
+        except (HTTPError, OSError, ValueError, KeyError, TypeError):
+            state, message, duplicate = "error", "Preuve de revue indisponible avant publication.", False
     print(f"Contrôle {state} : {message}")
     if not duplicate:
         api.status(head, base, state, message)
@@ -1091,6 +1171,15 @@ def main():
             require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions de notification invalides.")
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                 print(f"pr={number}\nhead={head}\nbase={base}", file=output)
+    if legal and state == "success" and authorization.get("proof"):
+        from verdict_proof import artifact_name, digest
+        fingerprint = digest(authorization["proof"])
+        proof_file = Path(os.environ["RUNNER_TEMP"]) / "legal-proof.json"
+        proof_file.write_text(json.dumps({"schema": 1, "pr": number, "head": head, "base": base,
+                                          "fingerprint": fingerprint}, sort_keys=True), encoding="utf-8")
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            print(f"proof_name={artifact_name(number, head, base, fingerprint, pr_number(os.environ.get('GITHUB_RUN_ATTEMPT', '1')))}", file=output)
+            print(f"proof_path={proof_file}", file=output)
     if state in ("failure", "error"):
         sys.exit(1)
 
