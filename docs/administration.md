@@ -93,3 +93,11 @@ Le jeu de règles « Protect main » exige le statut de confiance `orchestrateur
 Le projet Vercel `code-du-travail-site` sert `codedutravail.tech`. L’interface, le déploiement et la gestion du domaine relèvent du dépôt site. Pour vérifier le parcours d’accueil, suivre les liens de `/agent.md` jusqu’aux deux documents canoniques du dépôt public.
 
 [Guide de participation](../AGENT.md) · [Instructions de revue](../AGENTS.md) · [Registre d’attribution](https://github.com/AlexMasmej/code-du-travail/blob/agent-ledger/queue/assignments.json) · [Calcul des indicateurs](../scripts/measure.py) · [Protocole d’évaluation](evaluation.md)
+
+## Suivre la consommation de l’API GitHub
+
+Le résumé Actions de chaque processus Python de revue, de fusion, de maintenance ou d’attribution indique ses requêtes REST et GraphQL, y compris les tentatives en erreur. Les sondes de quota sont comptées à part. Le solde affiché provient de la dernière réponse de GitHub et peut aussi évoluer sous l’effet d’autres exécutions. Les appels des actions tierces et les commandes `gh` des jobs de notification sont hors de ce compteur.
+
+L’attribution lit les PR par pages de 50 avec leur premier fichier et leur nombre de fichiers. Elle récupère les PR épinglées manquantes par groupes de 30. Une réponse GraphQL en erreur interrompt la lecture avant l’enregistrement des attributions. La réserve de 150 laisse de la capacité à la revue et à la fusion.
+
+La file regroupe pendant une minute les réveils généraux suivant une inspection générale réussie. Les réveils ciblés et les passages planifiés restent indépendants de ce délai. Une fiche déjà en attente de revue peut être omise au prochain passage du curseur pendant cinq minutes au plus, ou jusqu’à sa prochaine relance si elle arrive plus tôt. Un changement de base, de tête, de commentaire visible ou de statut annule cette optimisation. Le contrôleur et le travailleur de fusion continuent à vérifier les données actuelles avant toute décision.
