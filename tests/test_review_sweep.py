@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from review_sweep import BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind
+from review_sweep import BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing
 from orchestrator_gate import (GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, OWNER_APPROVED, WEBSITE_STATUS)
 
@@ -326,7 +326,7 @@ class ReviewSweepTests(unittest.TestCase):
                 ("push", {}, None), ("schedule", {}, None)):
             with self.subTest(event_name=event_name, target=expected):
                 self.assertEqual(run_event(api, "o/r", "main", "owner", path, [], event_name, event), [])
-                self.assertEqual(inspect.call_args.kwargs, {"target": expected})
+                self.assertEqual(inspect.call_args.kwargs, {"target": expected, "broad_wake": event_name == "workflow_dispatch" and expected is None})
         api.request.assert_not_called()
 
     @patch("review_sweep.owner_website_change", return_value=False)
@@ -361,11 +361,12 @@ class ReviewSweepTests(unittest.TestCase):
         api.request.side_effect = request
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "state.json"
-            for expected_cursor in ("2", None):
+            for tick, expected_cursor in enumerate(("2", None)):
                 run_event(api, "o/r", "main", "owner", None, [], "workflow_run", self.recovery_event())
                 entries = []
-                self.assertEqual(run_event(api, "o/r", "main", "owner", path, entries,
-                                           "workflow_dispatch", {"inputs": {}}), [])
+                with patch("review_sweep.time.time", return_value=NOW.timestamp() + 61*tick):
+                    self.assertEqual(run_event(api, "o/r", "main", "owner", path, entries,
+                                               "workflow_dispatch", {"inputs": {}}), [])
                 self.assertEqual(json.loads(path.read_text())["cursor"], expected_cursor)
                 self.assertIn("2 PR ouvertes examinées", entries[0])
         self.assertEqual(scans, [None, "2"])
@@ -968,6 +969,58 @@ class ReviewSweepTests(unittest.TestCase):
             self.assertEqual(sweep(api, repo, "main", "AlexMasmej", [row], [], state=state, base=BASE,
                                    merge_only=targeted), [])
         self.assertEqual(writes, ["actions/workflows/review.yml/dispatches"])
+
+    def test_single_filing_only_rules_out_privileged_routes_with_complete_evidence(self):
+        pr = {"changedFiles": 1, "files": {"nodes": [{"path": "contributions/simplify/u.json", "changeType": "ADDED"}],
+                                           "pageInfo": {"hasNextPage": False}}}
+        self.assertTrue(single_filing(pr))
+        for path, change, more, count in [("scripts/dispatch.py", "MODIFIED", False, 1),
+                ("contributions/simplify/u.json", "RENAMED", False, 1),
+                ("contributions/simplify/u.json", "ADDED", True, 1),
+                ("contributions/simplify/u.json", "ADDED", False, 2)]:
+            pr["changedFiles"] = count
+            pr["files"]["nodes"] = [{"path": path, "changeType": change}]
+            pr["files"]["pageInfo"]["hasNextPage"] = more
+            self.assertFalse(single_filing(pr))
+
+    @patch("review_sweep.datetime", wraps=datetime)
+    def test_idle_filing_avoids_rest_and_reappears_on_edit_gate_base_or_reminder(self, clock):
+        clock.now.return_value = NOW
+        pr = dict(item(), title="Simplifier", changedFiles=1, updatedAt=NOW.isoformat(),
+                  files={"nodes":[{"path":"contributions/simplify/u.json","changeType":"MODIFIED"}],
+                         "pageInfo":{"hasNextPage":False}})
+        stamp = (NOW-timedelta(minutes=29)).isoformat()
+        pr["comments"]["nodes"] = [{"author":{"login":"github-actions","__typename":"Bot"},
+                                    "body":NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD,base=BASE),
+                                    "updatedAt":stamp,"createdAt":stamp}]
+        api, state = Mock(), {}
+        self.assertEqual(sweep(api, "o/r", "main", "owner", [pr], [], state=state, base=BASE), [])
+        api.request.assert_not_called()
+        def scan(base, after_seconds):
+            api.graphql.return_value = {"data":{"repository":{"pullRequests":{
+                "edges":[{"node":pr,"cursor":"x"}],"pageInfo":{"hasNextPage":False}}}}}
+            with patch("review_sweep.time.time", return_value=NOW.timestamp()+after_seconds):
+                return list(candidates(api, "o/r", "main", state, base, recent_limit=0))
+        self.assertEqual(scan(BASE, 15), [])
+        self.assertEqual(scan(BASE, 61), [pr])
+        self.assertEqual(scan("a"*40, 15), [pr])
+        pr["comments"]["nodes"][0]["body"] += " edit"
+        self.assertEqual(scan(BASE, 15), [pr])
+        pr["comments"]["nodes"][0]["body"] = pr["comments"]["nodes"][0]["body"][:-5]
+        pr["commits"]["nodes"][0]["commit"]["status"]["context"]["state"] = "SUCCESS"
+        self.assertEqual(scan(BASE, 15), [pr])
+
+    def test_duplicate_broad_wake_is_free_but_exact_wake_still_checks_quota(self):
+        with tempfile.TemporaryDirectory() as folder, patch("review_sweep.time.time", return_value=NOW.timestamp()):
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps({"last_broad_at": NOW.timestamp()-1}))
+            api = Mock()
+            self.assertEqual(reconcile(api, "o/r", "main", "r", path, [], broad_wake=True), [])
+            self.assertEqual(api.mock_calls, [])
+            api.quota_preflight.side_effect = GitHubRateLimit("quota")
+            with self.assertRaises(GitHubRateLimit):
+                reconcile(api, "o/r", "main", "r", path, [], target=(1, HEAD, BASE))
+            api.quota_preflight.assert_called_once()
 
     def test_changed_first_then_bounded_cursor_wraps_without_revisiting_unchanged_priority(self):
         def page(numbers, more):
