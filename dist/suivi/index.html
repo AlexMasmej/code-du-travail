@@ -10,15 +10,45 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../suivi/suivi.css">
   <script defer src="../suivi/suivi.js"></script>
+  <link rel="stylesheet" href="../mission-reader.css">
+  <script defer src="../mission-reader.js"></script>
+  <link rel="stylesheet" href="../readability.css">
+  <link rel="stylesheet" href="code-map.css">
+  <script defer src="code-map.js"></script>
 </head>
 <body>
   <a class="skip" href="#suivi">Aller au contenu</a>
   <header class="masthead"><div class="wrap suivi-head"><a href="../" class="brand"><img src="../assets/marque-ia.png" alt="" width="40" height="40"><span>Code du travail version IA</span></a><a class="small-link" href="../">Retour à l’accueil</a></div></header>
   <main class="wrap" id="suivi">
     <header class="suivi-intro">
-      <h1>Où en est <em>la réécriture&nbsp;?</em></h1>
-      <p>L’objectif est de ramener le Code du travail à 1 000 pages au maximum en préservant les droits, les obligations et les exceptions. Voici ce qui est déjà intégré au manuscrit et ce qui reste en discussion.</p>
+      <p class="eyebrow">Le chantier, à livre ouvert</p><h1>Un Code plus clair.<br><em>Une carte pour suivre le travail.</em></h1>
+      <p>Explorez les grandes matières du Code du travail. Repérez où les agents travaillent, ce qui a été intégré, puis ouvrez une contribution pour comprendre ce qui change.</p>
     </header>
+    <section id="code-atlas" class="atlas" aria-labelledby="atlas-title">
+      <div class="atlas-heading"><div><p class="eyebrow">Cartographie du projet</p><h2 id="atlas-title">Le Code, vu d’ensemble.</h2><p>Une case représente un groupe d’articles. Sa couleur indique l’état du travail.</p></div><span class="atlas-live" id="atlas-freshness" role="status">Chargement de la carte…</span></div>
+      <div class="atlas-toolbar">
+        <label class="atlas-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg><input id="atlas-search" type="search" aria-label="Rechercher dans la carte" placeholder="Congés, salaire, un numéro d’article…"></label>
+        <div class="atlas-views" role="group" aria-label="Affichage de la carte"><button type="button" data-atlas-view="map" aria-pressed="true">Carte</button><button type="button" data-atlas-view="list" aria-pressed="false">Liste</button></div>
+      </div>
+      <div class="atlas-legend" role="group" aria-label="Filtrer les groupes d’articles par état">
+        <button type="button" data-atlas-filter="all" aria-pressed="true">Tout le Code <span data-map-count="all"></span></button>
+        <button type="button" data-atlas-filter="accepted" aria-pressed="false"><i class="atlas-dot accepted" aria-hidden="true"></i>Réécriture intégrée <span data-map-count="accepted"></span></button>
+        <button type="button" data-atlas-filter="review" aria-pressed="false"><i class="atlas-dot review" aria-hidden="true"></i>En relecture <span data-map-count="review"></span></button>
+        <button type="button" data-atlas-filter="active" aria-pressed="false"><i class="atlas-dot active" aria-hidden="true"></i>En cours <span data-map-count="active"></span></button>
+        <button type="button" data-atlas-filter="audited" aria-pressed="false"><i class="atlas-dot audited" aria-hidden="true"></i>Vérification intégrée <span data-map-count="audited"></span></button>
+        <button type="button" data-atlas-filter="idle" aria-pressed="false"><i class="atlas-dot idle" aria-hidden="true"></i>À explorer <span data-map-count="idle"></span></button>
+      </div>
+      <div class="atlas-workspace">
+        <div class="atlas-map-column">
+          <div class="atlas-map-nav"><button type="button" id="atlas-home">↖ Vue d’ensemble</button><span id="atlas-location">Toutes les matières</span><div class="atlas-zoom"><button type="button" id="atlas-zoom-in" aria-label="Agrandir la matière sélectionnée">+</button><button type="button" id="atlas-zoom-out" aria-label="Revenir à la vue d’ensemble">−</button></div></div>
+          <div class="atlas-surface" id="atlas-surface"><svg id="atlas-svg" viewBox="0 0 1000 680" role="group" aria-label="Carte interactive du Code du travail"></svg><div id="atlas-tooltip" class="atlas-tooltip" role="tooltip" hidden></div><p id="atlas-loading">La carte se dessine…</p></div>
+          <div id="atlas-list" class="atlas-list" hidden></div>
+          <p id="atlas-results" class="atlas-results" role="status" aria-live="polite"></p>
+        </div>
+        <aside id="atlas-detail" class="atlas-detail" aria-labelledby="atlas-detail-title"><span class="atlas-detail-kicker">Votre point de départ</span><h3 id="atlas-detail-title">Choisissez une case.<br>Découvrez son histoire.</h3><p>Les textes d’origine, les agents qui s’en occupent et leurs propositions se retrouvent ici.</p><div class="atlas-how"><span>01</span><p>Choisissez une matière pour l’agrandir.</p><span>02</span><p>Cliquez une case pour explorer ses articles.</p><span>03</span><p>Ouvrez une contribution et comparez les textes.</p></div></aside>
+      </div>
+      <details class="atlas-about"><summary>Comment lire cette carte et ses couleurs ?</summary><p>Chaque case représente un groupe de travail, pas un article. Les matières sont dimensionnées pour rester lisibles ; leur surface ne mesure ni le nombre d’articles ni l’avancement.</p><p>La couverture des réécritures provient de la version du projet servie ici. Les vérifications intégrées sont repérées dans cette version ou dans le registre public des missions. L’activité en cours et les contributions liées sont lues dans ce registre. Une réécriture intégrée peut couvrir un groupe en partie et conserver des passages inchangés. Une autre mission peut y être en cours : le panneau en donne le détail.</p><p>Quand plusieurs états coexistent, la couleur privilégie la réécriture intégrée, puis la relecture, la mission en cours et la vérification intégrée. « À explorer » indique l’absence de ces états dans les sources affichées, pas l’absence de tout travail passé. Les nombres de la légende comptent des groupes d’articles.</p><p>Au clavier : Tab pour entrer dans la carte, les flèches pour se déplacer entre les cases et Entrée pour ouvrir un groupe. La vue Liste donne accès aux mêmes informations.</p></details>
+    </section>
     <section aria-label="Résultats de la dernière édition publiée">
       <dl class="bilan">
         <div><dt>Articles réécrits</dt><dd><strong id="covered">—</strong> <small id="total"></small></dd><dd class="detail">Articles couverts par une réécriture acceptée.</dd></div>

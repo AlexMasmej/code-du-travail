@@ -6,8 +6,10 @@ from pathlib import Path
 
 if __package__:
     from .dispatch import packets, unit_tasks, web_task
+    from .code_map import build_map
 else:
     from dispatch import packets, unit_tasks, web_task
+    from code_map import build_map
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,6 +47,9 @@ def prepare(root=ROOT):
     directory.mkdir(exist_ok=True)
     for key, packet in dossiers.items():
         (directory / f"{key}.json").write_text(json.dumps(packet, ensure_ascii=False))
+    map_data = build_map(root, units, dossiers)
+    map_data["source_date"] = manifest["as_of"]
+    (output / "code-map.json").write_text(json.dumps(map_data, ensure_ascii=False, separators=(",", ":")))
     candidates = [dict(mission=m, unit=u, basis=b) for m,u,b in unit_tasks(units, root, dossiers) if web_task((m,u,b))]
     (output / "web-missions.json").write_text(json.dumps(candidates, separators=(",", ":")))
     print(f"{len(index)} articles de référence dans {len(units)} lots.")

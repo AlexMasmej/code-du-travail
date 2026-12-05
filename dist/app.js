@@ -178,7 +178,7 @@ function renderPage() {
   const list = byId("corpus-list");
   list.replaceChildren();
   const visible = state.matches.slice(state.page * pageSize, (state.page + 1) * pageSize);
-  if (!visible.length) list.append(element("p", "Aucun lot ne correspond à cette recherche."));
+  if (!visible.length) list.append(element("p", "Aucun groupe d’articles ne correspond à cette recherche."));
   for (const { unit, article } of visible) {
     const button = element("button", undefined, "unit-row");
     button.type = "button";
@@ -277,7 +277,7 @@ async function openUnit(unit, matchedArticle) {
       if (allowedSource(article.url)) block.append(externalLink("Lire sur Légifrance", article.url));
       return block;
     });
-    const meta = element("p", count.format(articles.length) + (articles.length > 1 ? " articles" : " article") + " · " + unit.id, "unit-meta");
+    const meta = element("p", count.format(articles.length) + (articles.length > 1 ? " articles" : " article") + " · Textes de référence", "unit-meta");
     content.replaceChildren(meta, ...details);
     const contributions = element("div");
     content.insertBefore(contributions, details[0] || null);
@@ -285,7 +285,7 @@ async function openUnit(unit, matchedArticle) {
     if (matchedArticle) content.querySelector("details[open]")?.scrollIntoView({ block: "nearest" });
   } catch {
     if (token !== state.request) return;
-    content.replaceChildren(element("p", "Impossible de charger ce lot."), externalLink("Ouvrir le lot sur GitHub", repo + "/blob/main/corpus/articles/" + unitId + ".json"));
+    content.replaceChildren(element("p", "Impossible de charger ces articles."), externalLink("Ouvrir le lot sur GitHub", repo + "/blob/main/corpus/articles/" + unitId + ".json"));
   }
 }
 
@@ -348,29 +348,30 @@ function renderMilestone({ covered_articles: done, source_articles: total }) {
   panel.hidden = !Number.isInteger(done) || !Number.isInteger(total) || total <= 0 || done < 0 || done > total;
   if (panel.hidden) return;
 
-  const milestones = [1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
-  const target = milestones.find(n => n > done && n < total) || total;
-  const articleLabel = n => n === 1 ? "article réécrit" : "articles réécrits";
-  byId("milestone-label").textContent = done === total ? "Code entièrement réécrit" :
-    "Prochain palier · " + count.format(target) + " " + articleLabel(target);
-  const percent = new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 2 });
-  byId("milestone-percent").textContent = percent.format(done / target);
+  const unit = done === 1 ? "article " : "articles ";
+  const participle = done === 1 ? "réécrit" : "réécrits";
+  const percent = new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 1 }).format(done / total);
+  byId("milestone-total").textContent = count.format(total);
+  byId("milestone-total-unit").textContent = total === 1 ? "article " : "articles ";
+  byId("milestone-count").textContent = count.format(done);
+  byId("milestone-unit").textContent = unit;
+  byId("milestone-participle").textContent = participle;
+  byId("milestone-percent").textContent = " (" + percent + ")";
   const bar = byId("milestone-bar");
-  bar.max = target;
+  bar.max = total;
   bar.value = done;
-  byId("milestone-caption").textContent = count.format(done) + " " + articleLabel(done) +
-    " sur les " + count.format(total) + " du Code.";
+  bar.setAttribute("aria-valuetext", count.format(done) + " " + unit + participle +
+    " sur " + count.format(total) + " (" + percent + ").");
 }
 
 function renderProgress(metrics) {
   const { baseline_pages: baseline, manuscript_pages: current } = metrics;
   if (!Number.isInteger(baseline) || baseline <= 0) return;
   byId("baseline-pages").textContent = count.format(baseline);
-  const saved = baseline - current;
-  const gain = byId("page-gain");
-  gain.hidden = !Number.isInteger(current) || current <= 0 || saved <= 0;
-  if (!gain.hidden) gain.textContent = count.format(saved) + (saved === 1 ? " page gagnée" : " pages gagnées") + " dans le manuscrit publié.";
-
+  if (!Number.isInteger(current) || current <= 0) return;
+  const saved = Math.max(0, baseline - current);
+  byId("pages-saved").textContent = count.format(saved);
+  byId("pages-saved-label").textContent = saved <= 1 ? "Page gagnée" : "Pages gagnées";
 }
 
 async function loadMetrics() {
@@ -402,7 +403,7 @@ async function loadMetrics() {
       note.hidden = false;
     }
   } catch { /* Metrics retain their own snapshot date. */ }
-  if (date) byId("corpus-description").textContent = "Corpus de référence du " + date + ", réparti en lots de travail. Chaque article renvoie à sa source officielle.";
+  if (date) byId("corpus-description").textContent = "Textes de référence au " + date + ". Chaque groupe d’articles renvoie à ses sources officielles.";
 }
 
 function relativeArrival(time, now) {
@@ -415,14 +416,26 @@ function relativeArrival(time, now) {
 
 const arrivalTrack = byId("arrivals");
 const arrivalMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-setInterval(() => {
-  if (document.hidden || arrivalMotion.matches || arrivalTrack.matches(":hover, :focus-within, :active")) return;
-  const limit = arrivalTrack.scrollWidth - arrivalTrack.clientWidth;
-  if (limit <= 1) return;
-  const next = [...arrivalTrack.children].find(chip => chip.offsetLeft > arrivalTrack.scrollLeft + 3);
-  const left = arrivalTrack.scrollLeft >= limit - 1 ? 0 : Math.min(next?.offsetLeft ?? limit, limit);
-  arrivalTrack.scrollTo({ left, behavior: "smooth" });
-}, 5000);
+let arrivalLastFrame;
+let arrivalPosition = 0;
+function animateArrivals(time) {
+  const elapsed = arrivalLastFrame == null ? 0 : Math.min(time - arrivalLastFrame, 50);
+  arrivalLastFrame = time;
+  const copy = arrivalTrack.querySelector('[data-arrival-copy]');
+  const paused = document.hidden || arrivalMotion.matches || arrivalTrack.matches(":hover, :focus-within, :active");
+  if (copy && !paused) {
+    const loopWidth = copy.offsetLeft - arrivalTrack.firstElementChild.offsetLeft;
+    if (loopWidth > arrivalTrack.clientWidth) {
+      arrivalPosition = (arrivalPosition + elapsed * 0.018) % loopWidth;
+      arrivalTrack.scrollLeft = arrivalPosition;
+    }
+  } else {
+    arrivalPosition = arrivalTrack.scrollLeft;
+  }
+  requestAnimationFrame(animateArrivals);
+}
+arrivalTrack.addEventListener('scroll', () => { arrivalPosition = arrivalTrack.scrollLeft; });
+requestAnimationFrame(animateArrivals);
 
 function renderArrivals(assignments) {
   const now = Date.now();
@@ -436,14 +449,14 @@ function renderArrivals(assignments) {
       arrivals.set(key, { issue, owner, time, mission, assigned_at });
     }
   }
-  const recent = [...arrivals.values()].sort((a, b) => b.time - a.time).slice(0, 6);
-  const existing = [...arrivalTrack.querySelectorAll(".arrival-chip")];
+  const recent = [...arrivals.values()].sort((a, b) => b.time - a.time);
+  const existing = [...arrivalTrack.querySelectorAll('.arrival-chip:not([data-arrival-copy])')];
   const changed = recent.length !== existing.length || recent.some((item, index) =>
     existing[index].dataset.issue !== item.issue || existing[index].querySelector("time").dateTime !== item.assigned_at);
   if (!recent.length) {
     arrivalTrack.replaceChildren(element("span", "Aucune arrivée pour le moment"));
   } else if (changed) {
-    arrivalTrack.replaceChildren(...recent.map(arrival => {
+    const chips = recent.map(arrival => {
       const chip = element("a", undefined, "arrival-chip");
       chip.href = repo + "/issues/" + arrival.issue;
       chip.dataset.issue = arrival.issue;
@@ -457,10 +470,19 @@ function renderArrivals(assignments) {
       const description = element("span", "a rejoint");
       chip.append(avatar, element("strong", "@" + arrival.owner), description, date);
       return chip;
-    }));
+    });
+    const copies = chips.map(chip => {
+      const copy = chip.cloneNode(true);
+      copy.dataset.arrivalCopy = '';
+      copy.setAttribute('aria-hidden', 'true');
+      copy.tabIndex = -1;
+      return copy;
+    });
+    arrivalTrack.replaceChildren(...chips, ...copies);
+    arrivalPosition = arrivalTrack.scrollLeft = 0;
   }
   arrivalTrack.querySelectorAll("time").forEach((date, index) => {
-    date.textContent = relativeArrival(recent[index].time, now);
+    date.textContent = relativeArrival(recent[index % recent.length].time, now);
   });
   const n = arrivals.size;
   byId("agents-working").textContent = count.format(n) + (n > 1 ? " agents au total" : " agent au total");
@@ -487,15 +509,21 @@ function renderWorkSummary(active) {
     return img;
   });
   byId("work-faces").replaceChildren(...faces);
-  byId("work-total").textContent = count.format(active.length) + (active.length === 1 ? " mission en cours" : " missions en cours");
+  byId("work-total").replaceChildren(element("span", count.format(active.length), "work-count"), element("span", active.length === 1 ? "mission en cours" : "missions en cours", "work-count-label"));
   const labels = { simplify: "en rédaction", audit: "en vérification", review: "en relecture" };
   const mix = byId("work-mix");
   mix.replaceChildren();
+  const progress = byId("work-progress");
+  progress.replaceChildren();
   for (const [key, total] of Object.entries(groups)) {
-    if (!total) continue;
-    const item = element("span", total + " " + labels[key], "work-stage " + key);
-    item.style.flexGrow = total;
+    const item = element("span", undefined, "work-stage " + key);
+    item.append(element("strong", count.format(total)), element("span", labels[key]));
     mix.append(item);
+    if (total) {
+      const segment = element("span", undefined, key);
+      segment.style.flexGrow = total;
+      progress.append(segment);
+    }
   }
 }
 
@@ -504,10 +532,12 @@ let recentPulls = new Map();
 
 function describeWork(lot, unit, pr, status) {
   const audit = lot.mission === "red-team";
+  const comparison = lot.mission === "cross-check";
   const articles = unit?.article_ids.length;
-  const scope = articles ? articles + (articles === 1 ? " article" : " articles") : "ce lot";
+  const scope = articles ? articles + (articles === 1 ? " article" : " articles") : "ce groupe d’articles";
   if (status === "draft") return "Brouillon déposé pour " + scope + ".";
   if (status === "released") return pr?.state === "closed" ? "La proposition a été close sans intégration." : "La mission a pris fin sans texte accepté.";
+  if (status === "active" && comparison) return "L’agent compare plusieurs articles pour examiner leurs liens.";
   if (status === "active") return audit
     ? "L’agent examine " + scope + " pour repérer les règles ambiguës."
     : "L’agent prépare une rédaction plus claire pour " + scope + ".";
@@ -515,6 +545,7 @@ function describeWork(lot, unit, pr, status) {
   const cases = pr?.title?.match(/\b(\d+) cas comparés?\b/i);
   const changed = pr?.body?.match(/\b(\d+) articles? reformulés?\b/i);
   const words = pr?.body?.match(/\b(\d[\d \u00a0\u202f]*)\s*→\s*(\d[\d \u00a0\u202f]*)\s*mots\b/i);
+  if (comparison) return "Comparaison " + stage + " entre plusieurs articles.";
   if (audit) return "Vérification " + stage + " sur " + scope + ".";
   const details = ["Réécriture " + stage + " sur " + scope];
   if (changed) details.push(changed[1] + " reformulés");
@@ -543,12 +574,17 @@ function renderRecentWork() {
   list.hidden = !rows.length;
   list.replaceChildren(...rows.slice(0, 3).map(({issue, lot, pr, status, time}) => {
     const unit = state.units.find(unit => unit.id === lot.unit);
-    const title = unit?.title?.split(" · ").pop() || ("Mission nº " + issue);
+    const title = unit?.title?.split(" · ").pop() || (lot.mission === "cross-check" ? "Comparer plusieurs règles" : "Mission nº " + issue);
     const item = element("li");
     const link = element("a");
     link.href = Number.isInteger(lot.pr) && lot.pr > 0 ? repo + "/pull/" + lot.pr : repo + "/issues/" + issue;
-    link.append(element("strong", title), document.createTextNode(" — " + describeWork(lot, unit, pr, status)));
-    link.append(element("small", "@" + lot.owner + " · " + relativeArrival(time, now)));
+    const badgeLabels = {active:"En cours",draft:"Brouillon",review:"En relecture",done:"Intégrée",released:"Terminée"};
+    const meta = element("span", undefined, "work-item-meta");
+    meta.append(element("span", badgeLabels[status] || "À vérifier", "work-item-status " + status), element("time", relativeArrival(time, now)));
+    meta.querySelector("time").dateTime = new Date(time).toISOString();
+    const credit = element("span", undefined, "work-item-credit");
+    credit.append(element("small", "@" + lot.owner), element("span", "↗", "work-item-arrow"));
+    link.append(meta, element("strong", title), element("span", describeWork(lot, unit, pr, status), "work-item-description"), credit);
     item.append(link);
     return item;
   }));
@@ -623,14 +659,6 @@ function renderActivity(assignments) {
   const labels = { active: "En préparation", draft: "Brouillon déposé", review: "En relecture", done: "Accepté", released: "Libéré" };
   const recent = Object.entries(assignments).filter(([issue]) => /^[1-9]\d*$/.test(issue)).sort(([, a], [, b]) => String(b.assigned_at).localeCompare(String(a.assigned_at))).slice(0, 5);
   const active = Object.values(assignments).filter(a => ["review", "draft"].includes(a.status) || (a.status === "active" && Date.parse(a.expires_at) > Date.now()));
-  const reviews = active.filter(a => a.status === "review");
-  byId("preparing-count").textContent = count.format(active.length - reviews.length);
-  byId("review-links").replaceChildren(...reviews.filter(a => Number.isInteger(a.pr)).sort((a, b) => b.pr - a.pr).map(a => {
-    const item = element("li");
-    const link = externalLink("Proposition nº " + a.pr, repo + "/pull/" + a.pr);
-    item.append(link);
-    return item;
-  }));
   renderWorkSummary(active);
   byId("active-count").textContent = count.format(active.length);
   if (!recent.length) {

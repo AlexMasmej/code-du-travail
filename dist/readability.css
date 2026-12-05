@@ -1,0 +1,120 @@
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("assets/fonts/source-sans-3.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/source-serif-4-italic.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("assets/fonts/source-serif-4.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* A shared, self-hosted type system for reading, comparing and exploring. */
+:root {--sans:"Source Sans 3",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--serif:"Source Serif 4",Georgia,serif;--ink:#263129;--muted:#62695f;--red:#963f43;--line:#dedfd5}
+body {font:400 1.0625rem/1.65 var(--sans);font-optical-sizing:auto}
+h1,h2,h3 {letter-spacing:-.035em;text-wrap:balance}
+h2 {font-size:clamp(2rem,3.4vw,3rem);line-height:1.15}
+a,button,input,summary {text-underline-offset:.2em}
+input {font-size:1rem}
+.brand {font:600 1.25rem/1.2 var(--serif);letter-spacing:-.035em}
+.eyebrow {font:600 .7rem/1.5 var(--sans);letter-spacing:.12em}
+.wrap {width:min(calc(100% - 6rem),76rem)}
+.section {padding-block:clamp(2.5rem,4.5vw,4.5rem)}
+.hero h1 {font-size:clamp(3.2rem,5.6vw,5rem);line-height:1.08;letter-spacing:-.05em}
+.hero h1 em {letter-spacing:-.045em}
+.hero-description p {font-size:1.1rem;line-height:1.65;max-width:34rem}
+.hero-intro {grid-template-columns:minmax(0,1fr) minmax(8rem,27%);gap:1rem}
+.hero-actions {gap:.75rem 1.25rem;margin-top:1.25rem}
+.button {font-size:.94rem;font-weight:600;border-radius:6px;min-height:44px;padding:.7rem 1.05rem}
+.hero-work {font-size:.9rem}
+.work-caption {flex-wrap:wrap}
+.work-caption strong {font-size:.94rem}
+.work-mix {flex-wrap:wrap}
+.work-stage {white-space:normal;min-width:0;font-size:.8rem;flex:1 1 4rem}
+.work-updates a {font-size:.96rem;line-height:1.55;padding:.8rem .1rem}
+.work-updates small {font-size:.81rem;margin-top:.25rem}
+.hero-content .project-credit {font-size:.8rem;line-height:1.55;margin-top:1rem}
+.examples-section {grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:clamp(2rem,5vw,5rem)}
+.examples-intro h2 {font-size:clamp(2rem,3vw,2.9rem);max-width:12ch;line-height:1.15}
+.examples-intro p {max-width:33ch;font-size:1rem;line-height:1.75}
+.examples-intro .text-link {font-size:.87rem}
+.examples-list>details>summary {font:600 1.15rem/1.5 var(--sans);letter-spacing:-.01em;padding:1.15rem 0;min-height:4rem;gap:.85rem;color:var(--ink)}
+.examples-list>details>summary>span:not(.example-number) {flex:1}
+.example-number {font:500 .75rem/1.5 var(--sans);color:#888f82;font-variant-numeric:tabular-nums}
+.examples-list>details[open]>summary {color:var(--ink)}
+.examples-list>details[open]>summary .example-number {color:var(--red)}
+.examples-list>details>summary::after {width:.4rem;height:.4rem;color:#7b8276}
+.example-body {font-size:1rem;line-height:1.7;padding-bottom:1.5rem}
+.example-body p {max-width:68ch;text-wrap:pretty}
+.example-body strong {font-weight:600}
+.example-body>.case-source-note:first-child {font-size:.82rem;line-height:1.6;padding:.7rem .9rem;border-left:2px solid #c8c1a6;background:#f0eee6;border-radius:0 5px 5px 0}
+.example-body>.case-source-note {font-size:.84rem;line-height:1.65}
+.example-evidence {border:0!important;margin-top:1rem;padding-top:.2rem}
+.example-evidence>summary {font:600 .84rem/1.5 var(--sans);color:#596451;cursor:pointer;list-style:revert;padding:.35rem 0;min-height:44px;display:list-item}
+.example-evidence>summary::after {display:none}
+.example-evidence .case-source-note {font-size:.82rem;margin:.5rem 0}
+.example-evidence .example-links {margin-top:.5rem;gap:.4rem 1rem}
+.example-links a {font-size:.84rem}
+.example-body .mission-action {font-size:.87rem}
+.chantier-head h2 {font-size:clamp(1.9rem,3vw,2.7rem)}
+.activity-counts dd {font:500 clamp(2.5rem,5vw,4rem)/1.1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.activity-counts dt {font:500 1rem/1.4 var(--sans);margin-top:.5rem;letter-spacing:0}
+.page-journey {font:400 clamp(2rem,3.8vw,3.3rem)/1.2 var(--serif);letter-spacing:-.035em;flex-wrap:wrap}
+.milestone {border-radius:7px}
+.milestone-labels {min-height:3.4rem}
+.milestone-done strong {font-size:1.4rem}
+.milestone-total strong {font-size:1.1rem}
+.pages-saved-context {font-size:.84em;color:var(--subtle);margin-top:.1rem}
+.search {background:#fffefa;border-radius:7px;max-width:42rem;padding:.7rem .95rem}
+.unit-name {font-size:.98rem}
+.unit-row {padding:1rem .25rem}
+.unit-row small {font-size:.82rem}
+.activity-row {padding:.9rem 0;font-size:.94rem}
+.activity-mission,.activity-date {font-size:.84rem}
+.editorial-progress strong {font:500 1.4rem/1.4 var(--sans)}
+.steps h3 {font:600 1.12rem/1.4 var(--sans);letter-spacing:-.01em}
+.steps p,.method-intro>p {font-size:1rem;line-height:1.7}
+.steps li:before {font-family:var(--sans)}
+.mission-reader h2 {font-size:clamp(1.8rem,3.5vw,2.5rem);line-height:1.2}
+.reader-section h3 {font:600 1.12rem/1.4 var(--sans);letter-spacing:-.01em;margin-bottom:.6rem}
+.reader-section p,.reader-comparison p,.reader-case p {font-size:1rem;line-height:1.75}
+.reader-compare-grid {gap:.75rem}
+.reader-compare-grid>div {padding:1rem 1.15rem}
+.reader-compare-grid h4,.reader-case h4 {font-size:.78rem}
+.reader-articles summary,.reader-comparison summary {font-size:.94rem}
+.reader-callout {font-size:.92rem}
+.reader-header .eyebrow {font-size:.68rem}
+.reader-meta {font-size:.82rem}
+.reader-scope {font-size:.84rem!important}
+.suivi-intro h1 {font-size:clamp(2.7rem,5vw,4.5rem);line-height:1.1}
+.proposals h3 {font:600 1.13rem/1.45 var(--sans);letter-spacing:-.01em}
+.row-summary {font-size:1rem;line-height:1.65}
+.suivi-columns .feed h2,.suivi-columns .case h2 {font-size:2rem}
+@media(max-width:1000px){.wrap{width:calc(100% - 4rem)}.hero{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+@media(max-width:800px){.examples-section{grid-template-columns:1fr;gap:1.5rem}.examples-intro h2{max-width:none;font-size:2rem}.examples-intro p{max-width:60ch;margin:.75rem 0}.examples-intro .text-link{display:inline-block}}
+@media(max-width:720px){.wrap{width:calc(100% - 2.5rem)}.hero{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:clamp(2.5rem,9vw,3.7rem);line-height:1.1}.hero-intro{grid-template-columns:minmax(0,1fr) clamp(6.5rem,25vw,10rem)}.hero-description p{font-size:1rem}.hero-work{padding-top:1rem}.hero-work .work-updates{display:grid;grid-template-columns:1fr;gap:0}.hero .project-credit a{min-height:0;display:inline}.brand{font-size:1.15rem}.activity-counts dd{font-size:2.7rem}.activity-counts dt{font-size:.94rem}.reader-section p{font-size:.98rem}.hero h1 br{display:none}.hero h1 em{display:block}}
+@media(max-width:440px){.hero-intro{grid-template-columns:1fr}.hero-intro .binding{width:8rem;justify-self:center}.hero-description p{max-width:36ch}.examples-list>details>summary{font-size:1.06rem;gap:.65rem}.example-body{font-size:.97rem}.hero-actions{align-items:flex-start}.wording dd,.wording>div:last-child dd{font-size:1rem;line-height:1.65}.reader-meta{font-size:.78rem}}
+@media(max-width:960px){
+  .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"join" "headline" "activity"}
+  .hero-work{border-left:0;border-top:1px solid var(--line);padding:1rem 0 0}
+}
+@media(min-width:721px) and (max-width:960px){
+  .hero-work .work-updates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  .hero-work .work-updates li{border:0}
+  .hero-work .work-caption{gap:.65rem}
+  .hero-work .work-mix{max-width:28rem}
+}
