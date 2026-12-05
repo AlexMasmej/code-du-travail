@@ -1,4 +1,5 @@
 name: File des revues
+run-name: ${{ inputs.mode == 'heartbeat' && 'Inspection de secours' || 'File des revues' }}
 on:
   # Contribution activity also advances the bounded recovery cursor when cron is delayed.
   # Do not subscribe to review completion: the gate already sends an exact-pair wake.
@@ -11,6 +12,11 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      mode:
+        description: Recontrôler une paire synchronisée ou vérifier sa fusion
+        type: choice
+        options: [merge, recheck, heartbeat]
+        default: merge
       pr:
         description: Numéro de PR pour vérifier uniquement la fusion
         type: string
