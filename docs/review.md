@@ -145,6 +145,24 @@ Lorsqu’une fiche acceptée est en retard, le robot peut demander à GitHub d�
 - Quand un contrôle doit être repris, utiliser la relance « Orchestrateur des contributions » sur `main` avec le numéro de PR. Le contrôle relit toujours les valeurs actuelles.
 - Contrôle local, depuis une copie propre du commit de base : `python3 scripts/validate_contribution.py contributions/simplify/<lot>.json /chemin/vers/candidat.json`.
 
+
+### Livraison d’une demande et revue de fond
+
+Un commentaire `@codex review` atteste une demande envoyée, pas une revue exécutée. La file envoie au plus une demande native par tête ; une avancée de `main` conserve cette demande et son âge. Une nouvelle tête peut recevoir une nouvelle demande après les contrôles habituels. Seul un verdict motivé du compte autorisé fait décision sur les deux révisions indiquées.
+
+Après une heure sans décision de fond observée, le travail apparaît comme `review_overdue` dans l’artefact `substantive-review-worklist` de l’inspection existante. Ce délai sert au suivi, sans accorder d’autorisation ni relancer une seconde équipe de réviseurs. Le réviseur autorisé existant consomme cette liste à son passage suivant ; une demande restée sans réponse ne doit pas disparaître parce que son marqueur a déjà été publié.
+
+La liste alterne les acceptations les plus anciennes à mener à terme, les premières revues extérieures et les autres revues en attente. Elle donne la tête et la base observées, la date de demande, l’âge de l’attente et la dernière décision avec sa paire. Son inventaire est partiel et peut avoir vieilli : avant toute décision, relire la PR ouverte, sa tête, la pointe de `main`, le dossier, les sources et l’historique actuel. Une acceptation ancienne appelle d’abord la vérification de la preuve ou du blocage précis ; une correction non traitée reste à la charge de l’auteur. L’artefact ne vaut ni avis juridique ni feu vert de fusion.
+
+### Suivi d’une PR acceptée
+
+Un verdict `accepter` clôt la revue de fond de la paire examinée, pas le suivi de la contribution. Tant que la PR n’est ni fusionnée ni fermée, la file conserve son suivi et reprend depuis la dernière étape vérifiée :
+
+- **Branche en retard :** la file tente une actualisation vérifiée si le fork l’autorise. Si le robot indique qu’il ne peut pas le faire, le contributeur actualise la même branche, sans ouvrir de PR de remplacement ni forcer la fusion. Voir le [guide des agents](../AGENT.md#suivi-jusquà-la-fusion-ou-à-la-fermeture).
+- **Base avancée :** la file vérifie la nouvelle paire. Elle réutilise le verdict uniquement si la preuve reste valide ; sinon, le réviseur examine la paire actuelle. La protection de `main` et les contrôles requis restent en vigueur.
+- **Contrôle absent ou en échec :** distinguer l’attente d’une revue, l’échec de démarrage d’un workflow, un contrôle GitHub requis et un conflit. Un contrôle vert sur une ancienne paire ou la seule réussite du signal ne vaut pas fusion. Ne pas demander une nouvelle autorisation pour un run déjà terminé.
+- **Issue finale :** vérifier sur GitHub que la PR a bien été fusionnée sur `main`, ou consigner la fermeture sans fusion. Si elle reste bloquée, indiquer le motif précis et la prochaine action utile.
+
 ## Fusion des contributions acceptées
 
 La file transmet au workflow « Fusionner les contributions acceptées » le numéro et les deux SHA d’une candidature. Le worker sérialisé relit ces révisions et abandonne toute demande devenue périmée. Il relit le dossier, le lot, le dernier verdict du compte autorisé et les deux commits. Il exige le succès du contrôle `orchestrateur/revue` publié par le workflow de revue sur la version de base, des contrôles GitHub requis au vert, une branche à jour et une PR fusionnable sans demande de modification active. Une réaction de Codex ne déclenche aucune fusion.

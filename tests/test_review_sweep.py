@@ -1,6 +1,8 @@
 """Regression tests for periodic, revision-bound reviewer recovery."""
 import io
 import json
+import os
+import runpy
 import sys
 import tempfile
 import unittest
@@ -12,7 +14,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from review_sweep import direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing
+from review_sweep import filing_signal, direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing, observe_review, review_worklist, save_review_worklist
 from orchestrator_gate import (GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, OWNER_APPROVED, WEBSITE_STATUS)
 
@@ -395,12 +397,109 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(api.reserve, 150)
         self.assertEqual(api.quota_preflight.call_count, 2)
 
+    def filing_event(self):
+        repo = {"id": 1483092486, "full_name": "AlexMasmej/code-du-travail", "default_branch": "main"}
+        return {"number": 9, "action": "synchronize", "repository": repo, "sender": {"id": 19},
+                "pull_request": {"number": 9, "draft": False, "head": {"sha": HEAD, "repo": FORK},
+                                 "base": {"sha": "c"*40, "ref": "main", "repo": repo}}}
+
+    def test_filing_signal_checks_complete_live_metadata_before_exporting_any_target(self):
+        event = self.filing_event()
+        repo = event["repository"]
+        row = admission_fixture(source=FORK)[0]
+        row["headRepository"]["databaseId"] = FORK["id"]
+        api = Mock()
+        live = {"databaseId": repo["id"], "ref": {"target": {"oid": BASE}}, "pullRequest": row}
+        api.graphql.return_value = {"data": {"repository": live}}
+        def signal(e=event):
+            return filing_signal(api, repo["full_name"], "main", e)
+        self.assertEqual(signal(), (9, HEAD, BASE))  # The opening base is stale.
+        for change in ({"changedFiles": 2}, {"changedFiles": None}, {"changedFiles": True},
+                       {"headRefOid": "b"*40}, {"headRepository": None}, {"isDraft": True},
+                       {"files": {"nodes": row["files"]["nodes"], "pageInfo": {"hasNextPage": True}}},
+                       {"files": {"nodes": [], "pageInfo": {"hasNextPage": False}}}):
+            with self.subTest(change=change):
+                live["pullRequest"] = dict(row, **change)
+                self.assertIsNone(signal())
+        for path, status in ((".github/workflows/review.yml", "MODIFIED"), ("scripts/x.py", "ADDED"),
+                             ("contributions/cross-check/x.json", "RENAMED"),
+                             ("contributions/cross-check/x.json", "DELETED")):
+            live["pullRequest"] = dict(row, files={"pageInfo": {"hasNextPage": False},
+                                      "nodes": [{"path": path, "changeType": status}]})
+            self.assertIsNone(signal())
+        api.reset_mock()
+        self.assertIsNone(signal(dict(event, sender={"id": 41898282})))
+        api.graphql.assert_not_called()
+        api.request.assert_not_called()
+
+    def test_read_only_signal_entry_point_exports_only_the_validated_pair(self):
+        event = self.filing_event()
+        row = admission_fixture(source=FORK)[0]
+        row["headRepository"]["databaseId"] = FORK["id"]
+        api = Mock()
+        api.graphql.return_value = {"data": {"repository": {"databaseId": event["repository"]["id"],
+            "ref": {"target": {"oid": BASE}}, "pullRequest": row}}}
+        with tempfile.TemporaryDirectory() as folder:
+            event_path, outputs = Path(folder)/"event", Path(folder)/"outputs"
+            event_path.write_text(json.dumps(event))
+            with (patch.dict(os.environ, GH_TOKEN="unused", GITHUB_REPOSITORY=event["repository"]["full_name"],
+                             GITHUB_EVENT_NAME="pull_request_target", DEFAULT_BRANCH="main",
+                             GITHUB_EVENT_PATH=str(event_path), GITHUB_OUTPUT=str(outputs)),
+                  patch("orchestrator_gate.GitHub", return_value=api),
+                  patch.object(sys, "argv", ["review_sweep", "--filing-signal"]), self.assertRaises(SystemExit) as exit):
+                runpy.run_module("review_sweep", run_name="__main__")
+            self.assertEqual(exit.exception.code, 0)
+            self.assertEqual(outputs.read_text(), f"pr=9\nhead={HEAD}\nbase={BASE}\n")
+        api.request.assert_not_called()
+
+    def test_deferred_filing_rechecks_its_scope_before_sweeping_or_dispatching(self):
+        api = Mock()
+        row = admission_fixture(source=FORK)[0]
+        api.request.return_value = {"object": {"sha": BASE}}
+        api.graphql.return_value = {"data": {"repository": {"pullRequest": dict(row, changedFiles=2)}}}
+        inputs = {"mode": "filing", "pr": "9", "head": HEAD, "base": BASE}
+        with tempfile.TemporaryDirectory() as folder, patch("review_sweep.sweep") as inspect:
+            self.assertEqual(run_event(api, "o/r", "main", "owner", Path(folder)/"checkpoint", [],
+                                       "workflow_dispatch", {"inputs": inputs}), [])
+        inspect.assert_not_called()
+        api.request.assert_called_once_with("git/ref/heads/main")
+
+    def test_legal_files_reach_the_existing_trusted_workflow_run_gate(self):
+        workflows = Path(__file__).resolve().parents[1]/".github/workflows"
+        worker = (workflows/"review-sweep.yml").read_text()
+        candidate = (workflows/"pr-signal.yml").read_text()
+        gate = (workflows/"review.yml").read_text()
+        trigger = candidate.split("\npermissions:")[0]
+        signal = candidate.split("\n  signal:\n")[1].split("\n  tests-projet:\n")[0]
+        self.assertIn("\n  pull_request:\n", trigger)
+        self.assertNotIn("paths:", trigger)
+        self.assertNotIn("paths-ignore:", trigger)
+        self.assertIn("synchronize", trigger)
+        self.assertIn("permissions: {}", candidate)
+        self.assertNotIn("uses:", signal)
+        self.assertNotIn("GH_TOKEN", signal)
+        self.assertNotIn("pull_request_target:", worker)
+        self.assertNotIn("filing-wake:", worker)
+        self.assertNotIn("pull_request_target:", candidate)
+        self.assertIn("if: startsWith(github.event.pull_request.title, '[ADMIN] ')", candidate)
+        self.assertIn("ref: ${{ github.event.pull_request.head.sha }}", candidate)
+        self.assertIn('workflows: ["Signal de contribution", "Contrôles techniques du mainteneur"]', gate)
+        self.assertIn("github.event.workflow_run.event == 'pull_request'", gate)
+        self.assertIn("ref: ${{ github.sha }}", gate)
+        self.assertNotIn("github.event.pull_request.head.sha", gate)
+        self.assertNotIn("actions/download-artifact", gate)
+        self.assertIn('workflows: ["Orchestrateur des contributions"]', worker)
+        self.assertIn('["schedule","push","workflow_dispatch"]', worker.split("\n  inspect:\n")[1])
+
     def test_post_sync_and_background_share_gate_admission_in_both_orders(self):
-        for modes in (("recheck", None), (None, "recheck")):
+        for modes in (("recheck", None), (None, "recheck"), ("filing", "recheck", None),
+                      (None, "recheck", "filing"), ("filing", "filing")):
             with self.subTest(modes=modes), tempfile.TemporaryDirectory() as folder:
                 row, status, history, writes, _, update = self.carry_scenario()
                 status["targetUrl"] = ""
                 row.update(state="OPEN", baseRefName="main", updatedAt=NOW.isoformat())
+                row["files"] = admission_fixture(source=FORK)[0]["files"]
+                row["headRepository"] = {"nameWithOwner": FORK["full_name"]}
                 page = {"edges": [{"node": row, "cursor": "9"}], "pageInfo": {"hasNextPage": False}}
                 api = Mock()
                 def query(_, variables):
@@ -521,7 +620,7 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertNotIn("github.event.workflow_run.conclusion", relay)
         self.assertNotIn("actions/cache", relay)
         self.assertNotIn("pull-requests:", relay)
-        self.assertIn("github.event_name != 'workflow_run'", inspect)
+        self.assertIn('["schedule","push","workflow_dispatch"]', inspect)
         self.assertNotIn("cache-mode: write", workflow)
         self.assertNotIn("\nconcurrency:\n", workflow)
         self.assertIn("concurrency:\n      group: file-des-revues-reveils\n      queue: single\n      cancel-in-progress: false", relay)
@@ -671,11 +770,79 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertFalse(evaluate([comment(BOT, mark, 30)])[2])
         self.assertFalse(evaluate([comment(BOT, mark, 500), comment(BOT, mark, 400)])[2])
         self.assertFalse(evaluate([comment(BOT, mark, 2000), comment(BOT, mark, 1440)])[2])
-        self.assertTrue(evaluate([comment(BOT, mark)], base="3"*40)[2])
+        self.assertFalse(evaluate([comment(BOT, mark)], base="3"*40)[2])
+        self.assertTrue(review_state([comment(BOT, mark)], "owner", "3"*40, BASE)[2])
         decision = f"/orchestrateur corriger {HEAD} {BASE}\nLe texte omet la condition applicable aux demandes encore pendantes."
         self.assertTrue(evaluate([comment("untrusted", decision)])[2])
         self.assertFalse(evaluate([comment("OWNER", decision)])[2])
         self.assertEqual(evaluate([comment("OWNER", decision)])[0], "corriger")
+
+    def test_native_delivery_expires_into_visible_work_without_another_comment_or_verdict(self):
+        state = {}
+        row = dict(item(), createdAt=(NOW - timedelta(hours=3)).isoformat(),
+                   author={"login": "newcomer"}, headRepository={"nameWithOwner": "newcomer/r"})
+        history = [comment(BOT, NATIVE_REQUEST + "\n\n" + MARKER.format(head=HEAD, base=BASE), 90)]
+        self.assertEqual(review_state(history, "owner", HEAD, BASE), (None, None, False))
+        observe_review(state, "o/r", row, BASE, history, None, None, NOW, False)
+        first = state["substantive_reviews"]["1"]
+        self.assertEqual(first["state"], "review_overdue")
+        self.assertIsNone(first["last_verdict"])
+        self.assertTrue(first["request_matches_pair"])
+        observe_review(state, "o/r", row, "3"*40, history, None, None, NOW + timedelta(minutes=5), True)
+        moved = state["substantive_reviews"]["1"]
+        self.assertEqual(moved["waiting_since"], first["waiting_since"])
+        self.assertFalse(moved["request_matches_pair"])
+        self.assertEqual(moved["request_base"], BASE)
+        self.assertTrue(moved["gate_repair_required"])
+        row["headRefOid"] = "4"*40
+        observe_review(state, "o/r", row, "3"*40, history, None, None, NOW + timedelta(minutes=10), True)
+        self.assertIsNone(state["substantive_reviews"]["1"]["requested_at"])
+        self.assertEqual(state["substantive_reviews"]["1"]["waiting_since"], (NOW + timedelta(minutes=10)).isoformat())
+
+    @patch("review_sweep.datetime", wraps=datetime)
+    def test_partial_worklist_interleaves_old_acceptance_first_external_and_other_work(self, clock):
+        clock.now.return_value = NOW
+        state = {"worklist_main_sha": BASE, "last_inspection_at": NOW.timestamp(), "retry_at": NOW.timestamp()+600}
+        for number, external, verdict in ((1, False, "accepter"), (2, True, None), (3, False, None),
+                                          (4, False, "accepter"), (5, True, "corriger")):
+            row = dict(item(number), createdAt=(NOW - timedelta(hours=number)).isoformat(),
+                       author={"login": "external" if external else "owner"},
+                       headRepository={"nameWithOwner": "external/r" if external else "o/r"})
+            prior = None if not verdict else (comment("owner", f"/orchestrateur {verdict} {HEAD} {BASE}\nMotif juridique vérifié.", 60), HEAD, BASE, verdict)
+            observe_review(state, "o/r", row, BASE, [], prior, verdict, NOW, False)
+        rows, omitted = review_worklist(state, NOW)
+        self.assertEqual([row["pr"] for row in rows], [4, 2, 3, 1, 5])
+        self.assertEqual(omitted, 0)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/"state.json"
+            save_review_worklist(state, path, [])
+            report = json.loads(path.with_name("review-worklist.json").read_text())
+        self.assertEqual(report["main_sha"], BASE)
+        self.assertFalse(report["complete"])
+        self.assertTrue(report["routing_only"])
+        self.assertTrue(report["read_before_act"])
+        self.assertEqual(report["retry_at"], state["retry_at"])
+        self.assertEqual(report["items"][0]["last_verdict"]["head"], HEAD)
+
+    def test_worklist_bounds_and_stale_observations_never_claim_a_complete_queue(self):
+        state = {}
+        for number in range(1, 203):
+            row = dict(item(number), createdAt=(NOW - timedelta(hours=3)).isoformat())
+            observe_review(state, "o/r", row, BASE, [], None, None, NOW, False)
+        state["substantive_reviews"]["1"]["observed_at"] = (NOW - timedelta(hours=25)).isoformat()
+        rows, omitted = review_worklist(state, NOW)
+        self.assertEqual(len(rows), 200)
+        self.assertEqual(omitted, 1)
+        self.assertNotIn(1, [row["pr"] for row in rows])
+
+    def test_worklist_delivery_uses_the_existing_inspection_without_another_scheduler(self):
+        workflow = (Path(__file__).resolve().parents[1]/".github/workflows/review-sweep.yml").read_text()
+        relay, inspect = workflow.split("\n  relay:\n", 1)[1].split("\n  inspect:\n", 1)
+        self.assertNotIn("upload-artifact", relay)
+        self.assertIn("name: substantive-review-worklist", inspect)
+        self.assertIn("steps.inspect.outputs.worklist == 'written'", inspect)
+        self.assertIn("path: ${{ runner.temp }}/file-des-revues/review-worklist.json", inspect)
+        self.assertEqual(workflow.count("    - cron:"), 1)
 
     def test_corrected_head_gets_one_request_after_validation_across_inspections(self):
         from orchestrator_gate import CORRECTED_REVIEW
@@ -1501,6 +1668,34 @@ class SweepAdmissionTests(unittest.TestCase):
         return sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
                      state=self.state, base=BASE, **kwargs)
 
+    def test_overdue_native_request_is_recoverable_work_without_more_api_reads_or_comments(self):
+        pr = self.add(9)
+        pr["commits"]["nodes"][0]["commit"]["status"] = item()["commits"]["nodes"][0]["commit"]["status"]
+        request = pr["comments"]["nodes"][0]
+        request.update(createdAt=stamp(-5400), updatedAt=stamp(-5400),
+                       body=NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base="a"*40))
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.reads, [])
+        self.assertEqual(self.writes, [])
+        work = self.state["substantive_reviews"]["9"]
+        self.assertEqual(work["state"], "review_overdue")
+        self.assertEqual(work["base"], BASE)
+        self.assertFalse(work["request_matches_pair"])
+        self.assertIsNone(work["last_verdict"])
+
+    def test_existing_fresh_read_removes_closed_work_without_an_extra_lookup(self):
+        self.add_failed_dispatch()
+        def request(endpoint, payload=None):
+            result = self.request(endpoint, payload)
+            if endpoint == "pulls/9":
+                result["state"] = "closed"
+            return result
+        self.api.request.side_effect = request
+        self.assertEqual(self.inspect(), [])
+        self.assertNotIn("9", self.state["substantive_reviews"])
+        self.assertEqual(self.reads.count("pulls/9"), 1)
+        self.assertEqual(self.writes, [])
+
     def add_failed_dispatch(self, number=9, *, age=60, conclusion="failure"):
         pr, _, run = admission_fixture(number)
         pr["updatedAt"] = stamp(-1200)
@@ -1558,7 +1753,8 @@ class SweepAdmissionTests(unittest.TestCase):
                               **{field: failed[field] + 1})
                 self.runs[:] = [failed, active]
                 self.assertEqual(self.inspect(), [])
-                self.assertEqual(self.state, original)
+                self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
                 self.assertEqual(self.writes, [])
 
     def test_active_rerun_of_consumed_failure_prevents_another_replacement(self):
@@ -1570,7 +1766,8 @@ class SweepAdmissionTests(unittest.TestCase):
         self.clock.now.return_value = NOW + timedelta(seconds=60)
         original = deepcopy(self.state)
         self.assertEqual(self.inspect(), [])
-        self.assertEqual(self.state, original)
+        self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
         self.assertEqual([path for path, _ in self.writes], [DISPATCH])
         rerun.update(status="completed", conclusion="failure")
         self.assertEqual(self.inspect(), [])
@@ -1585,7 +1782,8 @@ class SweepAdmissionTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.runs[:] = [failed, dict(failed, id=failed["id"] + 1, **change)]
                 self.assertEqual(self.inspect(), [])
-                self.assertEqual(self.state, original)
+                self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
                 self.assertEqual(self.writes, [])
 
     def test_semantic_failure_does_not_release_a_failed_workflow_lease(self):
@@ -1594,7 +1792,8 @@ class SweepAdmissionTests(unittest.TestCase):
             state="FAILURE", description="Correction demandée par la revue.")
         original = deepcopy(self.state)
         self.assertEqual(self.inspect(), [])
-        self.assertEqual(self.state, original)
+        self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
         self.assertEqual(self.writes, [])
         self.assertEqual(self.reads, [])
 
@@ -1612,7 +1811,8 @@ class SweepAdmissionTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.runs[:] = [dict(run, **change)]
                 self.assertEqual(self.inspect(), [])
-                self.assertEqual(self.state, original)
+                self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
                 self.assertEqual(self.writes, [])
 
     def test_ambiguous_same_second_or_newly_delivered_run_retains_lease(self):
@@ -1644,7 +1844,8 @@ class SweepAdmissionTests(unittest.TestCase):
         self.api.request.side_effect = GitHubRateLimit("quota")
         with self.assertRaises(GitHubRateLimit):
             self.inspect()
-        self.assertEqual(self.state, original)
+        self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
         self.assertEqual(self.writes, [])
 
     def test_single_probe_replaces_multiple_repairs_and_sets_no_dispatch_lease(self):
