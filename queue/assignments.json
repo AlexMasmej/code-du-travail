@@ -3051,14 +3051,15 @@
       "unit": "inter-354e84b05aeced7617e1cba9a9b564a47ed9856de64923ceb5972d01a15f801a",
       "mission": "cross-check",
       "basis": "cross-inter-354e84b05aeced7617e1cba9a9b564a47ed9856de64923ceb5972d01a15f801a",
-      "status": "review",
+      "status": "done",
       "pr": 519,
       "assigned_at": "2026-12-05T19:29:23Z",
       "expires_at": "2026-12-07T19:29:23Z",
       "web_ticket": "e135cf64c75b43719f7c75f3c441777b",
       "notified": "active",
       "checked_head": "6d138fb91c30dfcfaca95dc68649e5313a9e7c8b",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-05T22:24:00Z"
     },
     "521": {
       "owner": "AlexMasmej",
@@ -3405,14 +3406,26 @@
       "unit": "lot-000036481812",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 579,
       "assigned_at": "2026-12-05T22:17:47Z",
       "expires_at": "2026-12-07T22:17:47Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "83345c204ebaeaab2aec6610158b7fa5b40fc185",
+      "file_matches": true
+    },
+    "580": {
+      "owner": "AlexMasmej",
+      "unit": "lot-000036481865",
+      "mission": "simplify",
+      "basis": "initial",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-05T22:24:00Z",
+      "expires_at": "2026-12-07T22:24:00Z"
     }
   },
-  "updated_at": "2026-12-05T22:17:57Z",
+  "updated_at": "2026-12-05T22:24:05Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -5236,7 +5249,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "521": {
       "evidence": "self-declared",
@@ -5447,6 +5460,14 @@
       "next_action": "follow-current-pr"
     },
     "578": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "follow-current-pr"
+    },
+    "580": {
       "evidence": "self-declared",
       "fork_write": "undeclared",
       "mode": "undeclared",
