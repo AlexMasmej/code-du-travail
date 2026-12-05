@@ -464,29 +464,31 @@ class ReviewSweepTests(unittest.TestCase):
         inspect.assert_not_called()
         api.request.assert_called_once_with("git/ref/heads/main")
 
-    def test_workflow_isolates_fork_metadata_wake_from_candidate_ci_and_caches(self):
+    def test_legal_files_reach_the_existing_trusted_workflow_run_gate(self):
         workflows = Path(__file__).resolve().parents[1]/".github/workflows"
         worker = (workflows/"review-sweep.yml").read_text()
         candidate = (workflows/"pr-signal.yml").read_text()
-        scope, remaining = worker.split("\n  filing-scope:\n")[1].split("\n  filing-wake:\n")
-        wake = remaining.split("\n  relay:\n")[0]
-        self.assertIn("github.event_name == 'pull_request_target'", scope)
-        self.assertIn("ref: ${{ github.sha }}", scope)
-        self.assertIn("repository: ${{ github.repository }}", scope)
-        self.assertIn("persist-credentials: false", scope)
-        self.assertNotIn(": write", scope)
-        self.assertNotIn("uses:", wake)
-        self.assertIn("needs: filing-scope", wake)
-        self.assertIn("actions: write", wake)
-        self.assertIn("mode=filing", wake)
-        self.assertNotIn("cache", scope + wake)
+        gate = (workflows/"review.yml").read_text()
+        trigger = candidate.split("\npermissions:")[0]
+        signal = candidate.split("\n  signal:\n")[1].split("\n  tests-projet:\n")[0]
+        self.assertIn("\n  pull_request:\n", trigger)
+        self.assertNotIn("paths:", trigger)
+        self.assertNotIn("paths-ignore:", trigger)
+        self.assertIn("synchronize", trigger)
+        self.assertIn("permissions: {}", candidate)
+        self.assertNotIn("uses:", signal)
+        self.assertNotIn("GH_TOKEN", signal)
+        self.assertNotIn("pull_request_target:", worker)
+        self.assertNotIn("filing-wake:", worker)
         self.assertNotIn("pull_request_target:", candidate)
         self.assertIn("if: startsWith(github.event.pull_request.title, '[ADMIN] ')", candidate)
         self.assertIn("ref: ${{ github.event.pull_request.head.sha }}", candidate)
-        for mission in ("simplify", "red-team", "cross-check"):
-            pattern = f"'contributions/{mission}/*.json'"
-            self.assertIn(pattern, worker.split("  workflow_run:")[0])
-            self.assertIn(pattern, candidate.split("    paths-ignore:")[1].split("    types:")[0])
+        self.assertIn('workflows: ["Signal de contribution", "Contrôles techniques du mainteneur"]', gate)
+        self.assertIn("github.event.workflow_run.event == 'pull_request'", gate)
+        self.assertIn("ref: ${{ github.sha }}", gate)
+        self.assertNotIn("github.event.pull_request.head.sha", gate)
+        self.assertNotIn("actions/download-artifact", gate)
+        self.assertIn('workflows: ["Orchestrateur des contributions"]', worker)
         self.assertIn('["schedule","push","workflow_dispatch"]', worker.split("\n  inspect:\n")[1])
 
     def test_post_sync_and_background_share_gate_admission_in_both_orders(self):
