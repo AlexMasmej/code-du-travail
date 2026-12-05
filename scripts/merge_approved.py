@@ -19,7 +19,7 @@ from validate_contribution import Invalid, PATH, require
 # Page through formal change requests, including ones on a branch without required reviews.
 READY = """query($owner:String!,$name:String!,$number:Int!,$base_ref:String!,$after:String,$checks:String) {
   repository(owner:$owner,name:$name) {
-    ref(qualifiedName:$base_ref) {target {oid}}
+    ref(qualifiedName:$base_ref) {target {oid} branchProtectionRule {requiresStatusChecks requiredStatusCheckContexts}}
     pullRequest(number:$number) {
       state isDraft isCrossRepository baseRefName headRefOid baseRefOid mergeable mergeStateStatus reviewDecision
       latestOpinionatedReviews(first:100,after:$after) {
@@ -29,7 +29,7 @@ READY = """query($owner:String!,$name:String!,$number:Int!,$base_ref:String!,$af
           contexts(first:100,after:$checks) {pageInfo {hasNextPage endCursor} nodes {
             __typename
             ... on StatusContext {context state description targetUrl creator {login __typename} isRequired(pullRequestNumber:$number)}
-            ... on CheckRun {status conclusion isRequired(pullRequestNumber:$number)}
+            ... on CheckRun {name status conclusion isRequired(pullRequestNumber:$number)}
           }}
         }
         status {context(name:"orchestrateur/revue") {state description targetUrl creator {login __typename}}}
@@ -49,15 +49,6 @@ def checked_gate(pr, head):
             or login(gate.get("creator")) != BOT):
         return None
     return gate
-
-
-def optional_fork_preview(context):
-    return (context.get("__typename") == "StatusContext" and context.get("context") == "Vercel"
-            and context.get("isRequired") is False and context.get("state") == "FAILURE"
-            and context.get("description") == "Authorization required to deploy."
-            and (context.get("targetUrl") or "").startswith("https://vercel.com/git/authorize?")
-            and (context.get("creator") or {}).get("__typename") == "Bot"
-            and login(context["creator"]) == "vercel[bot]")
 
 
 def passed_check(context):
@@ -188,6 +179,7 @@ def review_pages(repository, number, api=None, branch="main"):
         live_base = ((repository_state.get("ref") or {}).get("target") or {}).get("oid")
         require(re.fullmatch(SHA, live_base or ""), "Pointe de fusion GitHub non vérifiable.")
         require(pr is not None, "PR de fusion GitHub introuvable.")
+        pr["classicProtection"] = repository_state["ref"].get("branchProtectionRule", {})
         pr["liveBaseRefOid"] = live_base
         yield pr
         reviews = pr["latestOpinionatedReviews"]["pageInfo"]
@@ -201,68 +193,103 @@ def review_pages(repository, number, api=None, branch="main"):
             variables["checks"] = checks["endCursor"]
 
 
+def required_contexts(api, branch, classic):
+    """Include effective requirements with no result on this head yet."""
+    required = set()
+    if classic is not None:
+        require(isinstance(classic, dict) and type(classic.get("requiresStatusChecks")) is bool,
+                "Contrôles classiques de la branche inconnus.")
+        if classic["requiresStatusChecks"]:
+            names = classic.get("requiredStatusCheckContexts")
+            require(isinstance(names, list) and all(isinstance(n, str) and n for n in names),
+                    "Liste des contrôles classiques illisible.")
+            required.update(names)
+    page = 1
+    while True:
+        try:
+            rules = api.request(f"rules/branches/{quote(branch, safe='')}?per_page=100&page={page}")
+        except HTTPError as error:
+            if error.code not in (403, 404):
+                raise
+            raise Invalid(f"Règles effectives de {branch} indisponibles (HTTP {error.code}).") from error
+        require(isinstance(rules, list), "Règles effectives inconnues.")
+        for rule in rules:
+            kind = rule.get("type")
+            require(kind in {"required_status_checks", "pull_request", "deletion", "non_fast_forward",
+                             "creation", "update", "required_linear_history", "required_signatures"},
+                    f"Règle non vérifiable pour une fusion instable : {kind}.")
+            if kind == "required_status_checks":
+                checks = (rule.get("parameters") or {}).get("required_status_checks")
+                require(isinstance(checks, list) and all(isinstance(c, dict) and isinstance(c.get("context"), str)
+                        and c["context"] for c in checks), "Liste des contrôles obligatoires illisible.")
+                required.update(c["context"] for c in checks)
+        if len(rules) < 100:
+            require(CHECK in required, f"Obligation de {CHECK} non confirmée dans les règles de branche.")
+            return required
+        page += 1
+
+
 def merge_ready(api, repository, branch, pr, head, base, *, owner=False):
-    url = None
-    ignored_preview = False
-    merge_state = None
-    needs_exception = False
-    owner_required_gate = False
-    owner_optional_blocker = False
-    needs_optional_blocker = False
+    required_passed = set()
+    gate_required = False
+    optional_unfinished = False
+    snapshot = None
     for fresh in review_pages(repository, pr["number"], api, branch):
+        require(fresh["state"] == "OPEN" and not fresh["isDraft"], "PR fermée ou en brouillon.")
+        require(fresh["baseRefName"] == branch and (fresh["headRefOid"], fresh.get("liveBaseRefOid")) == (head, base),
+                "La tête ou la base a changé pendant la vérification GitHub.")
+        decision = fresh["reviewDecision"]
+        require(decision in (None, "APPROVED"), f"Revue GitHub : {decision}.")
+        require(all(r["state"] != "CHANGES_REQUESTED" for r in fresh["latestOpinionatedReviews"]["nodes"]),
+                "Une revue GitHub demande des modifications.")
+        require(fresh["mergeable"] == "MERGEABLE", f"Fusion GitHub : {fresh['mergeable']}.")
+        state = fresh["mergeStateStatus"]
         gate = checked_gate(fresh, head)
-        reviews = fresh["latestOpinionatedReviews"]["nodes"]
-        if (fresh["state"] != "OPEN" or fresh["isDraft"] or fresh["baseRefName"] != branch
-            or (fresh["headRefOid"], fresh.get("liveBaseRefOid")) != (head, base)
-            or fresh["mergeable"] != "MERGEABLE" or fresh["mergeStateStatus"] not in {"CLEAN", "UNSTABLE"}
-            or fresh["reviewDecision"] in ("CHANGES_REQUESTED", "REVIEW_REQUIRED")
-            or any(review["state"] == "CHANGES_REQUESTED" for review in reviews) or not gate):
-            return False
-        if owner and (fresh.get("isCrossRepository") is not False or gate.get("description") != OWNER_APPROVED
-                      or gate.get("creator", {}).get("__typename") != "Bot"):
-            return False
-        merge_state = fresh["mergeStateStatus"].lower()
-        rollup = fresh["commits"]["nodes"][0]["commit"].get("statusCheckRollup") or {}
+        require(gate, f"Contrôle {CHECK} absent, périmé ou non validé par GitHub Actions.")
         if owner:
-            # Optional checks can make an otherwise mergeable PR UNSTABLE. Only
-            # GitHub can say which contexts are required for this specific PR.
-            if rollup.get("state") not in {"SUCCESS", "PENDING", "EXPECTED", "FAILURE", "ERROR"}:
-                return False
-            needs_optional_blocker |= rollup["state"] != "SUCCESS" or merge_state == "unstable"
-            contexts = rollup.get("contexts") or {}
-            if not contexts.get("pageInfo") or not isinstance(contexts.get("nodes"), list):
-                return False
-            for context in contexts["nodes"]:
-                required = context.get("isRequired")
-                if type(required) is not bool or (required and not passed_check(context)):
-                    return False
-                if not required and not passed_check(context):
-                    owner_optional_blocker = True
-                if required and context.get("__typename") == "StatusContext" and context.get("context") == CHECK:
-                    owner_required_gate = True
-        elif rollup.get("state") != "SUCCESS" or merge_state == "unstable":
-            if not fresh.get("isCrossRepository") or rollup.get("state") != "FAILURE":
-                return False
-            needs_exception = True
-            contexts = rollup.get("contexts") or {}
-            if not contexts.get("nodes") or not contexts.get("pageInfo"):
-                return False
-            for context in contexts["nodes"]:
-                if optional_fork_preview(context):
-                    ignored_preview = True
-                elif not passed_check(context):
-                    return False
-        url = gate.get("targetUrl")
-    if needs_exception and not ignored_preview:
-        return False
+            require(fresh.get("isCrossRepository") is False and gate.get("description") == OWNER_APPROVED
+                    and gate.get("creator", {}).get("__typename") == "Bot", "Voie propriétaire non confirmée.")
+        rollup = fresh["commits"]["nodes"][0]["commit"].get("statusCheckRollup") or {}
+        aggregate = rollup.get("state")
+        require(aggregate in {"SUCCESS", "PENDING", "EXPECTED", "FAILURE", "ERROR"},
+                f"État des contrôles indisponible (fusion {state}).")
+        current = (state, aggregate, gate.get("targetUrl"), fresh.get("classicProtection", {}))
+        require(snapshot is None or snapshot == current, "État GitHub modifié pendant la pagination.")
+        snapshot = current
+        contexts = rollup.get("contexts") or {}
+        require(isinstance(contexts.get("nodes"), list) and type((contexts.get("pageInfo") or {}).get("hasNextPage")) is bool,
+                "Liste des contrôles GitHub incomplète.")
+        for check in contexts["nodes"]:
+            kind = check.get("__typename")
+            label = check.get("context") if kind == "StatusContext" else check.get("name")
+            required = check.get("isRequired")
+            require(kind in {"StatusContext", "CheckRun"} and type(required) is bool,
+                    f"Caractère obligatoire du contrôle {label or kind} inconnu.")
+            passed = passed_check(check)
+            if required:
+                outcome = check.get("conclusion") or check.get("status") or check.get("state")
+                require(passed, f"Contrôle obligatoire {label or kind} : {outcome} (fusion {state}).")
+                required_passed.add(label)
+                gate_required |= kind == "StatusContext" and label == CHECK
+            elif not passed:
+                optional_unfinished = True
+    require(snapshot and gate_required, f"Contrôle obligatoire {CHECK} absent du bilan GitHub.")
+    state, aggregate, url, classic = snapshot
+    require(state in {"CLEAN", "UNSTABLE"}, f"GitHub bloque la fusion : {state}.")
+    if state == "UNSTABLE" or aggregate != "SUCCESS":
+        if not owner:
+            absent = required_contexts(api, branch, classic) - required_passed
+            require(not absent, f"Contrôles obligatoires absents : {', '.join(sorted(absent))}.")
+        # A suite without check runs may coexist with a fully green commit rollup.
+        require(optional_unfinished or (not owner and aggregate == "SUCCESS"),
+                f"Bilan {aggregate} inexpliqué pour la fusion {state}.")
     if owner:
-        if not owner_required_gate or (needs_optional_blocker and not owner_optional_blocker):
-            return False
         run = bound_gate_run(api, repository, pr["number"], head, base, branch, url)
-        if not run or run.get("status") != "completed" or run.get("conclusion") != "success":
-            return False
-        return merge_state
-    return merge_state if trusted_run(api, repository, branch, base, url) else False
+        require(run and run.get("status") == "completed" and run.get("conclusion") == "success",
+                "Exécution du contrôle propriétaire non confirmée pour ces révisions.")
+    else:
+        require(trusted_run(api, repository, branch, base, url), "Exécution du contrôle juridique non confirmée.")
+    return state.lower()
 
 
 def owner_route(api, repository, pr):
@@ -290,10 +317,9 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
         checkout = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
         require(checkout == base, "Le code de fusion ne correspond pas à la base examinée.")
     else:
-        require(evaluate(api, root, pr, reviewer, authorization_snapshot=authorization)[0] == "success",
-                "Décision ou dossier en attente.")
+        status, reason = evaluate(api, root, pr, reviewer, authorization_snapshot=authorization)
+        require(status == "success", reason)
     merge_state = merge_ready(api, repository, branch, pr, head, base, owner=owner)
-    require(merge_state, "Contrôles GitHub ou revues en attente.")
 
     latest = live_pr(api, number, branch)
     require(revision(latest) == revision(pr) and latest["mergeable"] is True
@@ -301,9 +327,9 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
     refs = []
     if not owner:
         rechecked = {}
-        require(evaluate(api, root, latest, reviewer, cross_refs=refs,
-                         authorization_snapshot=rechecked)[0] == "success" and rechecked == authorization,
-                "Décision ou dossier en attente.")
+        status, reason = evaluate(api, root, latest, reviewer, cross_refs=refs, authorization_snapshot=rechecked)
+        require(status == "success", reason)
+        require(rechecked == authorization, "Preuve du verdict modifiée pendant la vérification.")
     require(merge_ready(api, repository, branch, latest, head, base, owner=owner) == merge_state,
             "Les contrôles ont changé.")
 
@@ -501,6 +527,7 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
               f"dans la branche de cette PR et de pousser le résultat. La nouvelle tête sera revue.")
     if fork and pr.get("maintainer_can_modify") is not True:
         sync_notice(api, number, marker, notice)
+        print(f"PR #{number} · actualisation attendue du contributeur (fork en lecture seule).")
         return False
     try:
         api.request(f"pulls/{number}/update-branch", {"expected_head_sha": expected_head}, method="PUT")
@@ -542,7 +569,8 @@ def run_target(api, repository, branch, reviewer, root, number, head, base, *, p
         try:
             sha = merge_candidate(api, repository, branch, reviewer, root, number, expected=(head, base),
                                   publication_output=publication_output)
-        except StaleBranch:
+        except StaleBranch as error:
+            print(f"PR #{number} · {error}")
             # evaluate confirms a current acceptance before reporting stale ancestry.
             if refresh_candidate(api, repository, branch, reviewer, root, number, head, base,
                                  recheck_output=publication_output):
@@ -554,7 +582,11 @@ def run_target(api, repository, branch, reviewer, root, number, head, base, *, p
     except HTTPError as error:
         if error.code not in (405, 409, 422):
             raise
-        print(f"PR #{number} différée par GitHub · HTTP {error.code}.")
+        try:
+            detail = " ".join(json.loads(error.read(4096)).get("message", "").split())[:400]
+        except (ValueError, OSError, AttributeError):
+            detail = ""
+        print(f"PR #{number} différée par GitHub · HTTP {error.code} {detail}".rstrip())
         return None
     print(f"PR #{number} fusionnée · {sha}")
     return number
