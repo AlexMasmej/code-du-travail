@@ -1,10 +1,13 @@
 import copy
+import io
+import urllib.error
 import json
+import re
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from scripts import dispatch
 
 START = datetime(2026, 9, 1, 10, tzinfo=timezone.utc)
@@ -74,11 +77,70 @@ class DispatchTests(unittest.TestCase):
         api = dispatch.GitHub("test/test", "unused")
         old = pull(4, state="closed")
         record = {"status": "review", "pr": 4, "assigned_at": dispatch.utc_string(START)}
-        with patch.object(api, "pages", side_effect=[[], [old]]) as listing, patch.object(api, "call", return_value=old) as get:
+        with patch.object(api, "pull_pages", side_effect=[[], [old]]) as listing, patch.object(api, "pinned_pulls", return_value=[old]) as get:
             result = list(api.relevant_pulls({"1": record}, START + timedelta(days=30)))
         self.assertEqual(result, [old])
         self.assertEqual(listing.call_count, 2)
-        get.assert_called_once_with("pulls/4")
+        get.assert_called_once_with({4})
+
+    def test_graph_inventory_batches_file_evidence_and_pins_without_rest(self):
+        api = dispatch.GitHub("o/r", "unused")
+        record = {"mission": "simplify", "unit": "u"}
+        def row(n):
+            return {"number": n, "body": "Closes #1", "state": "MERGED", "createdAt": "a", "updatedAt": "b",
+                    "mergedAt": "b", "headRefOid": "1"*40, "baseRefName": "main",
+                    "author": {"login": "agent", "__typename": "Bot"}, "changedFiles": 1,
+                    "files": {"pageInfo": {"hasNextPage": False},
+                              "nodes": [{"path": "contributions/simplify/u.json", "changeType": "MODIFIED"}]}}
+        with patch.object(api, "call", side_effect=AssertionError("REST")), patch.object(api, "graph") as graph:
+            graph.side_effect = [{"pullRequests": {"nodes": [row(1)], "pageInfo": {"hasNextPage": True, "endCursor": "c"}}},
+                                 {"pullRequests": {"nodes": [row(2)], "pageInfo": {"hasNextPage": False}}}]
+            results = list(api.pull_pages(["CLOSED", "MERGED"]))
+            self.assertEqual([r["number"] for r in results], [1, 2])
+            self.assertEqual(graph.call_args.kwargs["after"], "c")
+            self.assertEqual(results[0]["user"]["login"], "agent[bot]")
+            self.assertTrue(api.file_matches(results[0], record))
+            graph.reset_mock()
+            graph.side_effect = [{f"p{n}":row(n) for n in range(1,31)}, {"p31":row(31)}]
+            self.assertEqual(len(list(api.pinned_pulls(range(1,32)))), 31)
+            self.assertEqual(graph.call_count, 2)
+        pr = results[0]
+        pr["files"]["nodes"][0]["changeType"] = "RENAMED"
+        self.assertFalse(api.file_matches(pr, record))
+        pr["changed_files"] = 2
+        self.assertFalse(api.file_matches(pr, record))
+        pr["changed_files"], pr["files"]["nodes"] = 1, []
+        with self.assertRaises(ValueError):
+            api.file_matches(pr, record)
+
+    def test_usage_counts_attempted_requests_including_failures_without_reporting_input(self):
+        api = dispatch.GitHub("o/r", "unused")
+        response = io.BytesIO(b"{}")
+        response.headers = {"X-RateLimit-Remaining": "350"}
+        failure = urllib.error.HTTPError("unused", 403, "denied", {"X-RateLimit-Remaining": "78"}, None)
+        with patch("urllib.request.urlopen", side_effect=[response, failure]):
+            api.call("pulls/91")
+            with self.assertRaises(urllib.error.HTTPError):
+                api.graph("private query")
+        self.assertEqual(api.usage.calls, {"core": 1, "graphql": 1})
+        self.assertEqual(api.usage.remaining, {"core": "350", "graphql": "78"})
+        with patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": ""}), patch("builtins.print") as output:
+            api.usage.report()
+            self.assertIn("REST 1 · GraphQL 1", output.call_args.args[0])
+            self.assertNotIn("private", output.call_args.args[0])
+
+    def test_assignment_reserve_prevents_work_even_with_spare_graphql(self):
+        api = dispatch.GitHub("o/r", "unused")
+        with patch.object(api, "send", return_value={"resources": {"core": {"remaining": 150, "reset": 42},
+                                                                  "graphql": {"remaining": 4900, "reset": 42}}}):
+            with self.assertRaises(dispatch.AssignmentBudgetLow):
+                api.check_budget()
+
+    def test_graphql_partial_error_never_becomes_an_empty_inventory(self):
+        api = dispatch.GitHub("o/r", "unused")
+        with patch.object(api, "send", return_value={"errors": [{"type": "RATE_LIMITED"}], "data": {"repository": {}}}):
+            with self.assertRaises(RuntimeError):
+                list(api.pull_pages(["OPEN"]))
 
     def test_unrelated_pr_cannot_hold_slot_in_review(self):
         apply(self.ledger, [issue(1)])
@@ -128,6 +190,9 @@ class DispatchTests(unittest.TestCase):
                 self.ledger = copy.deepcopy(ledger)
                 self.writes += 1
                 return str(self.writes)
+
+            def pull_pages(self, states):
+                return []
 
             def pages(self, path):
                 if path.startswith("issues?"):
@@ -206,6 +271,228 @@ class DispatchTests(unittest.TestCase):
             rows = apply(self.ledger, [issue(i, "simplify") for i in range(1, 4)], tasks=tasks)
             self.assertEqual(len(rows), 2)
             self.assertEqual(len({r["unit"] for r in rows.values()}), 2)
+
+
+class AssignmentBackoffTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.checkpoint = Path(folder.name) / "state.json"
+        self.output = Path(folder.name) / "output"
+        self.env = patch.dict("os.environ", {"DISPATCH_STATE": str(self.checkpoint),
+                                            "GITHUB_OUTPUT": str(self.output),
+                                            "GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "unused",
+                                            "DEFAULT_BRANCH": "main", "GITHUB_STEP_SUMMARY": ""})
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        for name in ("builtins.print", "scripts.dispatch.ApiUsage.report_at_exit"):
+            handle = patch(name)
+            handle.start()
+            self.addCleanup(handle.stop)
+        self.clock = patch("scripts.dispatch.time.time", return_value=1000)
+        self.now = self.clock.start()
+        self.addCleanup(self.clock.stop)
+
+    @staticmethod
+    def response(data, headers=None):
+        result = io.BytesIO(json.dumps(data).encode())
+        result.headers = headers or {}
+        return result
+
+    def state(self):
+        return json.loads(self.checkpoint.read_text())
+
+    def test_confirmed_limits_stop_after_one_attempt_and_honor_provider_deadlines(self):
+        cases = [
+            (429, {}, b"", 1060),
+            (403, {}, b'{"message":"You have exceeded a secondary rate limit."}', 1060),
+            (403, {"Retry-After": "300"}, b"", 1300),
+            (429, {"Retry-After": "Thu, 01 Jan 1970 00:23:20 GMT"}, b"", 1400),
+            (403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1600"}, b"", 1600),
+            (429, {"Retry-After": "90", "X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1700"}, b"", 1700),
+            (429, {"Retry-After": "invalid", "X-RateLimit-Remaining": "4000", "X-RateLimit-Reset": "4000"}, b"", 1060),
+        ]
+        for code, headers, body, deadline in cases:
+            with self.subTest(code=code, headers=headers):
+                api = dispatch.GitHub("o/r", "unused")
+                error = urllib.error.HTTPError("unused", code, "limited", headers, io.BytesIO(body))
+                with patch("urllib.request.urlopen", side_effect=error) as request:
+                    with self.assertRaises(dispatch.AssignmentRateLimit) as caught:
+                        api.call("issues")
+                    self.assertEqual(caught.exception.retry_at, deadline)
+                    with self.assertRaises(dispatch.AssignmentRateLimit):
+                        api.check_budget()
+                    self.assertEqual(request.call_count, 1)
+                    self.assertEqual(api.usage.calls, {"core": 1})
+
+    def test_graphql_limit_uses_headers_and_never_returns_partial_inventory(self):
+        for error in ({"type": "RATE_LIMITED"}, {"message": "API rate limit exceeded"}):
+            with self.subTest(error=error):
+                api = dispatch.GitHub("o/r", "unused")
+                reply = self.response({"errors": [error], "data": {"repository": {"pullRequests": []}}},
+                                      {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1900"})
+                with patch("urllib.request.urlopen", return_value=reply):
+                    with self.assertRaises(dispatch.AssignmentRateLimit) as caught:
+                        list(api.pull_pages(["OPEN"]))
+                self.assertEqual(caught.exception.retry_at, 1900)
+
+    def test_secondary_pause_survives_runs_without_sleep_or_a_second_quota_probe(self):
+        api = dispatch.GitHub("o/r", "unused")
+        error = urllib.error.HTTPError("unused", 429, "limited", {"Retry-After": "300"}, io.BytesIO(b""))
+        with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                patch("scripts.dispatch.run_once", side_effect=lambda *_: api.call("issues")) as work, \
+                patch("urllib.request.urlopen", side_effect=error) as request, \
+                patch("scripts.dispatch.time.sleep") as sleep:
+            dispatch.run()
+        self.assertEqual(self.state(), {"version": 1, "retry_at": 1300, "throttle_count": 1})
+        self.assertEqual(request.call_count, 1)
+        self.assertEqual(work.call_count, 1)
+        sleep.assert_not_called()
+        self.assertEqual(self.output.read_text(), "checkpoint=changed\n")
+        saved = self.checkpoint.read_text()
+        self.now.return_value = 1299
+        with patch("scripts.dispatch.GitHub") as construct, patch("urllib.request.urlopen") as request:
+            dispatch.run()
+        construct.assert_not_called()
+        request.assert_not_called()
+        self.assertEqual(self.checkpoint.read_text(), saved)
+        self.assertEqual(self.output.read_text(), "checkpoint=changed\n")
+
+    def test_repeated_secondary_limits_back_off_exponentially_and_success_clears_episode(self):
+        for count, now, deadline in ((1, 1000, 1060), (2, 1061, 1181), (7, 5000, 8600)):
+            self.now.return_value = now
+            if count == 7:
+                self.checkpoint.write_text(json.dumps({"version": 1, "retry_at": 4000, "throttle_count": 7}))
+            api = dispatch.GitHub("o/r", "unused")
+            error = urllib.error.HTTPError("unused", 429, "limited", {}, io.BytesIO(b""))
+            with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                    patch("scripts.dispatch.run_once", side_effect=lambda *_: api.call("issues")), \
+                    patch("urllib.request.urlopen", side_effect=error):
+                dispatch.run()
+            self.assertEqual(self.state(), {"version": 1, "retry_at": deadline, "throttle_count": count})
+        self.now.return_value = 8600
+        api = dispatch.GitHub("o/r", "unused")
+        with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                patch("scripts.dispatch.run_once") as work:
+            dispatch.run()
+        work.assert_called_once()
+        self.assertEqual(self.state(), {"version": 1})
+
+    def test_primary_reserve_checks_both_pools_and_persists_the_latest_reset(self):
+        pools = {"core": {"remaining": 150, "reset": 2200}, "graphql": {"remaining": 120, "reset": 2300}}
+        with patch("urllib.request.urlopen", return_value=self.response({"resources": pools})) as request, \
+                patch("scripts.dispatch.run_once") as work:
+            dispatch.run()
+        self.assertEqual(request.call_count, 1)
+        work.assert_not_called()
+        self.assertEqual(self.state(), {"version": 1, "retry_at": 2300})
+
+    def test_final_acknowledged_write_preserves_its_receipt_and_reserve_pause(self):
+        api = dispatch.GitHub("o/r", "unused")
+        receipts = []
+        reply = self.response({"sha": "saved"}, {"X-RateLimit-Remaining": "150", "X-RateLimit-Reset": "2500"})
+        with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                patch("scripts.dispatch.run_once", side_effect=lambda *_: receipts.append(api.call("ledger", "PUT", {}))), \
+                patch("urllib.request.urlopen", return_value=reply) as request:
+            dispatch.run()
+        self.assertEqual(receipts, [{"sha": "saved"}])
+        self.assertEqual(request.call_count, 1)
+        self.assertEqual(self.state(), {"version": 1, "retry_at": 2500})
+
+    def test_permission_denial_remains_fatal_without_a_shared_pause(self):
+        api = dispatch.GitHub("o/r", "unused")
+        error = urllib.error.HTTPError("unused", 403, "denied", {"X-RateLimit-Remaining": "4000"},
+                                       io.BytesIO(b'{"message":"Resource not accessible by integration"}'))
+        with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                patch("scripts.dispatch.run_once", side_effect=lambda *_: api.call("issues")), \
+                patch("urllib.request.urlopen", side_effect=error), patch("scripts.dispatch.time.sleep") as sleep:
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                dispatch.run()
+        self.assertEqual(caught.exception.code, 403)
+        self.assertIn(b"Resource not accessible", caught.exception.read())
+        sleep.assert_not_called()
+        self.assertFalse(self.checkpoint.exists())
+
+    def test_conflicts_and_server_errors_restart_from_the_committed_ledger(self):
+        api = dispatch.GitHub("o/r", "unused")
+        errors = [urllib.error.HTTPError("unused", code, "transient", {}, None) for code in (409, 502)]
+        with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                patch("scripts.dispatch.run_once", side_effect=lambda *_: api.call("ledger")) as work, \
+                patch("urllib.request.urlopen", side_effect=errors + [self.response({})]), \
+                patch("scripts.dispatch.time.sleep") as sleep:
+            dispatch.run()
+        self.assertEqual(work.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [2, 4])
+        self.assertEqual(self.state(), {"version": 1})
+
+    def test_healthy_runs_create_one_clear_checkpoint_and_do_not_rewrite_it(self):
+        for _ in range(2):
+            api = dispatch.GitHub("o/r", "unused")
+            with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                    patch("scripts.dispatch.run_once"):
+                dispatch.run()
+        self.assertEqual(self.state(), {"version": 1})
+        self.assertEqual(self.output.read_text(), "checkpoint=changed\n")
+
+    def test_relay_checks_backoff_without_credentials_requests_or_mutation(self):
+        self.checkpoint.write_text(json.dumps({"version": 1, "retry_at": 1200, "throttle_count": 1}))
+        saved = self.checkpoint.read_text()
+        with patch.dict("os.environ", {"DISPATCH_STATE": str(self.checkpoint), "GITHUB_OUTPUT": str(self.output)}, clear=True), \
+                patch("scripts.dispatch.GitHub") as construct, patch("urllib.request.urlopen") as request:
+            self.assertFalse(dispatch.check_backoff())
+            self.now.return_value = 1200
+            self.assertTrue(dispatch.check_backoff())
+        construct.assert_not_called()
+        request.assert_not_called()
+        self.assertEqual(self.checkpoint.read_text(), saved)
+        self.assertEqual(self.output.read_text(), "ready=false\nready=true\n")
+
+    def test_invalid_checkpoint_blocks_both_worker_and_relay_before_any_api(self):
+        invalid = [[], {"version": 2}, {"version": True}, {"version": 1, "retry_at": True},
+                   {"version": 1, "retry_at": float("nan")}, {"version": 1, "retry_at": -1},
+                   {"version": 1, "throttle_count": 8}]
+        for state in invalid:
+            with self.subTest(state=state), patch("scripts.dispatch.GitHub") as construct:
+                self.checkpoint.write_text(json.dumps(state))
+                with self.assertRaises(ValueError):
+                    dispatch.run()
+                with self.assertRaises(ValueError):
+                    dispatch.check_backoff()
+                construct.assert_not_called()
+
+    def test_workflow_uses_one_trusted_cache_writer_and_verifies_without_rest(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/dispatch.yml").read_text()
+        parts = re.split(r"^  ([a-z_]+):\n", workflow.split("jobs:\n", 1)[1], flags=re.M)
+        jobs = dict(zip(parts[1::2], parts[2::2]))
+        relay, worker = jobs["relay"], jobs["reconcile"]
+        self.assertIn("github.event_name == 'issues'", relay)
+        self.assertIn("github.event.issue.id != 6804947235", relay)
+        self.assertIn("github.event.workflow_run.event == 'pull_request'", relay)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/pr-signal.yml'", relay)
+        self.assertIn("github.event.workflow_run.repository.id == github.event.repository.id", relay)
+        self.assertIn("--check-backoff", relay)
+        self.assertIn("steps.readiness.outputs.ready == 'true'", relay)
+        self.assertNotIn("actions/cache/save@", relay)
+        self.assertNotIn("contents: write", relay)
+        self.assertNotIn("issues: write", relay)
+        worker_guard = worker.split("runs-on:", 1)[0]
+        self.assertIn('fromJSON(\'["push","schedule","workflow_dispatch"]\')', worker_guard)
+        for block in (relay, worker):
+            self.assertIn("github.ref == format('refs/heads/{0}', github.event.repository.default_branch)", block)
+            self.assertIn("github.event.repository.id == 1483092486", block)
+            self.assertIn("github.event.repository.owner.id == 26338480", block)
+            self.assertIn("ref: refs/heads/${{ github.event.repository.default_branch", block)
+            self.assertIn("persist-credentials: false", block)
+        self.assertEqual(workflow.count("group: public-agent-dispatch\n"), 1)
+        self.assertNotIn("actions: write", worker)
+        after_save = worker.split("uses: actions/cache/save@", 1)[1]
+        exact_lookup = after_save.split("uses: actions/cache/restore@", 1)[1]
+        self.assertIn("lookup-only: true", exact_lookup)
+        self.assertIn("fail-on-cache-miss: true", exact_lookup)
+        self.assertNotIn("restore-keys:", exact_lookup)
+        self.assertIn('test "$CACHE_HIT" = true', exact_lookup)
+        self.assertIn('test "$CACHE_MATCHED_KEY" = "$EXPECTED_KEY"', exact_lookup)
+        self.assertNotIn("gh ", after_save)
 
 
 if __name__ == "__main__":

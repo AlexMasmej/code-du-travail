@@ -50,6 +50,7 @@ def eligible_head(api, event, event_name, ref, base):
 def main():
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     api = GitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"])
+    api.usage.report_at_exit()
     head = eligible_head(api, event, os.environ["GITHUB_EVENT_NAME"], os.environ["GITHUB_REF"],
                          os.environ["GITHUB_SHA"])
     if head:
