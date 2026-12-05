@@ -1,6 +1,7 @@
 """Reconcile open PRs from trusted GitHub metadata. Only the reviewer can issue a verdict."""
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -50,7 +51,7 @@ CURSOR_LIMIT = 2
 DISPATCH_TTL = 30 * 60
 SIGNAL_LIFETIME = timedelta(seconds=120)
 SIGNAL_DELIVERY = timedelta(seconds=15)
-HEARTBEAT_MAX_AGE = 30 * 60
+HEARTBEAT_MAX_AGE = 5 * 60
 QUOTA_RESERVE = 150
 # Background reconciliation leaves this smaller band for admitting one already
 # accepted exact pair. The existing worker still verifies proof and protection.
@@ -639,10 +640,21 @@ def run_event(api, repo, branch, account, checkpoint, entries, event_name, event
                      broad_wake=(event_name == "workflow_dispatch" and target is None))
 
 
-def verify_checkpoint(api, branch, run_id, attempt):
+def checkpoint_suffix(state):
+    # Expose only scheduling metadata, never the cursor or PR data.
+    fields = []
+    for name in ("last_inspection_at", "retry_at"):
+        value = state.get(name, 0)
+        if type(value) not in (float, int) or not 0 <= value <= 9999999999:
+            raise ValueError("Horodatage du curseur invalide")
+        fields.append(str(math.ceil(value)))
+    return "-clock1-" + "-".join(fields)
+
+
+def verify_checkpoint(api, branch, run_id, attempt, suffix=""):
     # cache/save can report a warning while the job remains green. Verify one
     # exact run/attempt key in the trusted branch scope, without restoring data.
-    key = f"revue-curseur-v1-{pr_number(run_id)}-{pr_number(attempt)}"
+    key = f"revue-curseur-v1-{pr_number(run_id)}-{pr_number(attempt)}{suffix}"
     ref = "refs/heads/" + branch
     result = api.request("actions/caches?" + urlencode({"key": key, "ref": ref, "per_page": 2}))
     rows = result.get("actions_caches") if isinstance(result, dict) else None
@@ -700,8 +712,8 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
     if broad_wake and 0 <= now - state.get("last_broad_at", 0) < 60:
         entries.append("Réveil général regroupé avec une inspection réussie depuis moins d’une minute.")
         return []
-    if heartbeat and now - state.get("last_inspection_at", 0) < HEARTBEAT_MAX_AGE:
-        entries.append("Une inspection a déjà parcouru la file dans les trente dernières minutes.")
+    if heartbeat and 0 <= now - state.get("last_inspection_at", 0) < HEARTBEAT_MAX_AGE:
+        entries.append("Une inspection a déjà parcouru la file dans les cinq dernières minutes.")
         return []
     deferred = state.get("retry_at", 0) > now
     if deferred:
@@ -759,7 +771,7 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             rows = candidates(api, repo, branch, state, base)
             errors = sweep(api, repo, branch, account, rows, entries, state=state, base=base)
         if not errors:
-            state["last_inspection_at"] = now
+            state["last_inspection_at"] = time.time()
             if target is None:
                 state["last_broad_at"] = now
         return errors
@@ -783,6 +795,7 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             if os.environ.get("GITHUB_OUTPUT"):
                 with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf8") as output:
                     output.write("checkpoint=changed\n")
+                    output.write(f"clock={checkpoint_suffix(state)}\n")
 
 
 
@@ -793,7 +806,8 @@ if __name__ == "__main__":
     api.usage.report_at_exit()
     if "--verify-checkpoint" in sys.argv:
         verify_checkpoint(api, default,
-                          os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"])
+                          os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"],
+                          os.environ.get("CHECKPOINT_CLOCK", ""))
         raise SystemExit(0)
     account = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
     entries = []
