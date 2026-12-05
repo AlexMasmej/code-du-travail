@@ -1,4 +1,5 @@
 """Reconcile open PRs from trusted GitHub metadata. Only the reviewer can issue a verdict."""
+import hashlib
 import json
 import os
 import re
@@ -44,6 +45,7 @@ ONE = """query($owner:String!, $name:String!, $number:Int!) {
 RECENT_LIMIT = 2
 CURSOR_LIMIT = 2
 DISPATCH_TTL = 30 * 60
+HEARTBEAT_MAX_AGE = 30 * 60
 QUOTA_RESERVE = 150
 # Background reconciliation leaves this smaller band for admitting one already
 # accepted exact pair. The existing worker still verifies proof and protection.
@@ -135,12 +137,14 @@ def dispatch(api, workflow, branch, inputs, *, legacy_repository=None):
     api.request(f"actions/workflows/{workflow}/dispatches", {"ref": branch, "inputs": inputs})
 
 
-def dispatch_once(api, state, repository, workflow, branch, number, head, base, cause, now, *, conclusion="success", wait_gate=False, owner_title=None):
+def dispatch_once(api, state, repository, workflow, branch, number, head, base, cause, now, *, conclusion="success", wait_gate=False, owner_title=None, decision_key=None):
     # An unconsumed dispatch can be replaced after the lease (e.g. an Actions cancellation).
     # A new head, base or verdict bypasses the old lease. A checkpoint never authorizes a gate or merge.
     key = f"{workflow}:{number}"
     dispatches = state.setdefault("dispatches", {})
-    pair = [head, base, OWNER_APPROVED if owner_title is not None else cause]
+    if owner_title is not None:
+        decision_key = OWNER_APPROVED
+    pair = [head, base, cause if decision_key is None else decision_key]
     prior = dispatches.get(key)
     if prior and prior["pair"] == pair and prior["expires"] > now:
         return False
@@ -282,6 +286,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 summary.append(f"- #{number} · aucune fusion automatique pour ce classement")
                 continue
             admin_result = None
+            decision_version = None
             if route in ("owner", "stale-owner"):
                 admin_result = ("success", OWNER_APPROVED) if route == "owner" else ("pending", ADMIN_WAITING_REBASE)
                 decision, decided_at, due = None, None, False
@@ -302,12 +307,16 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                                                       explicit=True, scheduled=scheduled)):
                     note += " · tests techniques déclenchés"
             else:
-                decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now)
+                history = comments(api, pr)
+                decision, decided_at, due = review_state(history, reviewer, head, base, now)
                 note = decision or "revue attendue"
             gate = (pr["commits"]["nodes"][0]["commit"].get("status") or {}).get("context") if pr["commits"]["nodes"] else None
             if not route and not website:
                 from verdict_proof import PROOF_PREFIX, selected_verdict
-                prior = selected_verdict(comments(api, pr), reviewer)
+                prior = selected_verdict(history, reviewer)
+                if prior:
+                    row = prior[0]
+                    decision_version = [row["updated_at"], hashlib.sha256(row["body"].encode()).hexdigest()]
                 if prior and prior[3] != "accepter":
                     decision, due = "corriger", False
                     decided_at = timestamp(prior[0]["updated_at"])
@@ -380,6 +389,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     time.sleep(1)
                 if repair:
                     cause = [decision, decided_at.isoformat() if decided_at else None, list(admin_result) if admin_result else None]
+                    if decision_version is not None:
+                        cause.append(decision_version)
                     if not scheduled:
                         dispatch(api, "review.yml", branch, {"pr": str(number)}, legacy_repository=repository)
                         note += " · contrôle technique relancé"
@@ -389,7 +400,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 elif merge and dispatch_once(api, state, repository, "merge-approved.yml", branch, number, head, base,
                                              gate["targetUrl"], now.timestamp(), conclusion=gate["state"].lower(),
                                              wait_gate=targeted and not critical_only,
-                                             owner_title=current["title"] if route == "owner" else None):
+                                             owner_title=current["title"] if route == "owner" else None,
+                                             decision_key=[gate["state"], gate["description"], decision_version]):
                     note += " · vérification de fusion demandée"
                     merge_sent = True
             summary.append(f"- #{number} · {note}")
@@ -456,6 +468,17 @@ def run_event(api, repo, branch, account, checkpoint, entries, event_name, event
         return []
     # A dispatched inspection does not relay itself, so event bursts only
     # coalesce pending work in the existing serialized inspection group.
+    mode = (event.get("inputs") or {}).get("mode") if event_name == "workflow_dispatch" else None
+    if mode == "heartbeat":
+        if target is not None:
+            raise ValueError("Un réveil périodique ne peut pas cibler une PR.")
+        return reconcile(api, repo, branch, account, checkpoint, entries, heartbeat=True)
+    if mode == "recheck":
+        if target is None:
+            raise ValueError("Le recontrôle exige une PR et les deux SHA.")
+        return reconcile(api, repo, branch, account, checkpoint, entries, target=target, recheck=True)
+    if mode not in (None, "", "merge"):
+        raise ValueError("Mode de réveil inconnu.")
     return reconcile(api, repo, branch, account, checkpoint, entries, target=target)
 
 
@@ -513,14 +536,17 @@ def quota_kind(api, error):
     return "soft" if "retry-after" not in headers and headers.get("x-ratelimit-remaining") != "0" else "hard"
 
 
-def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None):
+def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, recheck=False, heartbeat=False):
     previous = checkpoint.read_text(encoding="utf8") if checkpoint.exists() else "{}"
     state = json.loads(previous)
     now = time.time()
+    if heartbeat and now - state.get("last_inspection_at", 0) < HEARTBEAT_MAX_AGE:
+        entries.append("Une inspection a déjà parcouru la file dans les trente dernières minutes.")
+        return []
     deferred = state.get("retry_at", 0) > now
     if deferred:
         entries.append(f"Reprise après {datetime.fromtimestamp(state['retry_at'], timezone.utc).isoformat()}.")
-        if target is None or state.get("retry_kind") != "soft":
+        if target is None or recheck or state.get("retry_kind") != "soft":
             return ["quota"]  # Background work must not consume the admission reserve.
         number, head, expected_base = target
         if not (type(number) is int and number > 0 and re.fullmatch(SHA, head or "")
@@ -564,10 +590,14 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None):
             # one sweep also shares the quota reserve and single merge dispatch.
             target_numbers = {number} if exact else set()
             fair = candidates(api, repo, branch, state, base, recent_limit=0, skip=target_numbers)
-            return sweep(api, repo, branch, account, chain(exact, fair), entries, state=state, base=base,
-                         merge_only_numbers=target_numbers)
-        rows = candidates(api, repo, branch, state, base)
-        return sweep(api, repo, branch, account, rows, entries, state=state, base=base)
+            errors = sweep(api, repo, branch, account, chain(exact, fair), entries, state=state, base=base,
+                           merge_only_numbers=() if recheck else target_numbers)
+        else:
+            rows = candidates(api, repo, branch, state, base)
+            errors = sweep(api, repo, branch, account, rows, entries, state=state, base=base)
+        if not errors:
+            state["last_inspection_at"] = now
+        return errors
     except GitHubRateLimit as error:
         # A shorter soft delay cannot erase an active provider/unknown delay.
         previous_kind = state.get("retry_kind", "unknown")
