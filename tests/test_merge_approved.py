@@ -877,7 +877,7 @@ class SyncedContributionTests(unittest.TestCase):
 
     def refresh_with_recheck(self, output, *, after_update=None, after_proof=None, update_error=None,
                              retry_state=None, capability="", initial_comments=None, before_refresh=None, notice_error=None,
-                             observe_request=None):
+                             observe_request=None, through_worker=False):
         original_transport = self.transport
         original_proof = merge_approved.verified_refresh
 
@@ -932,6 +932,9 @@ class SyncedContributionTests(unittest.TestCase):
             if before_refresh:
                 before_refresh()
             with patch("merge_approved.review_pages", return_value=[row]):
+                if through_worker:
+                    return run_target(self.api, REPO, "main", "Owner", self.base_tree, 113, self.old, BASE,
+                                      publication_output=output, retry_state=retry_state, capability=capability)
                 return merge_approved.refresh_candidate(self.api, REPO, "main", "Owner", self.base_tree,
                                                         113, self.old, BASE, recheck_output=output,
                                                         retry_state=retry_state, capability=capability)
@@ -988,6 +991,100 @@ class SyncedContributionTests(unittest.TestCase):
         self.assertEqual(len(self.update_attempts), 1)
         self.assertEqual(self.notice_writes, [])
         self.assertEqual(output.read_text(), f"synced_pr=113\nsynced_head={HEAD}\nsynced_base={BASE}\n")
+
+    def test_worker_resumes_expired_notice_without_changing_verdict(self):
+        now = 1800000000
+        comments = [self.decision(self.old), self.legacy_notice(now - 3600)]
+        output = self.base_tree / "recheck-output"
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertIsNone(self.refresh_with_recheck(output, initial_comments=deepcopy(comments),
+                                                       retry_state={}, through_worker=True))
+        self.assertEqual(self.writes, [("pulls/113/update-branch", {"expected_head_sha": self.old})])
+        self.assertEqual(self.comments, comments)
+        self.assertEqual(self.notice_writes, [])
+        self.assertEqual(output.read_text(), f"synced_pr=113\nsynced_head={HEAD}\nsynced_base={BASE}\n")
+
+    def test_worker_restores_future_notice_then_skips_repeated_legal_and_api_work(self):
+        now = 1800000000
+        state = {}
+        comments = [self.decision(self.old), self.legacy_notice(now - 60)]
+        output = self.base_tree / "recheck-output"
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertIsNone(self.refresh_with_recheck(output, initial_comments=deepcopy(comments),
+                                                       retry_state=state, through_worker=True))
+        self.assertEqual(state["sync"]["113"]["retry_at"], now - 60 + merge_approved.SYNC_DELAY)
+        self.assertEqual(self.update_attempts, [])
+        self.assertEqual(self.notice_writes, [])
+        self.assertEqual(self.comments, comments)
+        self.assertFalse(output.exists())
+        with patch("merge_approved.time.time", return_value=now + 1), \
+             patch.object(self.api, "request") as request, \
+             patch("merge_approved.merge_candidate") as candidate, redirect_stdout(StringIO()):
+            for base in (BASE, "9" * 40):
+                self.assertIsNone(run_target(self.api, REPO, "main", "Owner", self.base_tree, 113,
+                                             self.old, base, retry_state=state))
+            request.assert_not_called()
+            candidate.assert_not_called()
+
+    def test_worker_capability_repair_can_resume_an_unexpired_permission_notice(self):
+        now = 1800000000
+        prior = dict(head=self.old, attempts=1, attempted_at=now - 60,
+                     retry_at=now - 60 + merge_approved.SYNC_DELAY, reason="permission",
+                     consent=True, capability="old-capability")
+        notice = self.legacy_notice(now - 60)
+        notice["body"] = ("Actualisation de la contribution. Refus de permission.\n\n"
+                          "<!-- actualisation-reprise:" + json.dumps(prior) + " -->\n\n"
+                          f"<!-- actualisation-fork:{self.old} -->")
+        comments = [self.decision(self.old), notice]
+        state = {"sync": {"113": deepcopy(prior)}}
+        output = self.base_tree / "recheck-output"
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertIsNone(self.refresh_with_recheck(output, initial_comments=deepcopy(comments),
+                                                       retry_state=state, capability="repaired-capability",
+                                                       through_worker=True))
+        self.assertEqual(self.writes, [("pulls/113/update-branch", {"expected_head_sha": self.old})])
+        self.assertEqual(state["sync"]["113"]["capability"], "repaired-capability")
+        self.assertEqual(self.comments, comments)
+        self.assertEqual(self.notice_writes, [])
+        self.assertEqual(output.read_text(), f"synced_pr=113\nsynced_head={HEAD}\nsynced_base={BASE}\n")
+
+    def test_worker_expired_notice_does_not_override_missing_consent(self):
+        now = 1800000000
+        state = {}
+        comments = [self.decision(self.old), self.legacy_notice(now - 3600)]
+        self.pr["maintainer_can_modify"] = False
+        output = self.base_tree / "recheck-output"
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertIsNone(self.refresh_with_recheck(output, initial_comments=deepcopy(comments),
+                                                       retry_state=state, capability="repaired-capability",
+                                                       through_worker=True))
+        self.assertEqual(self.update_attempts, [])
+        self.assertEqual(self.comments[0], comments[0])
+        self.assertEqual(self.notice_writes, [("PATCH", "issues/comments/501")])
+        self.assertEqual(state["sync"]["113"]["reason"], "consent")
+        self.assertFalse(output.exists())
+
+    def test_worker_requires_current_pair_and_acceptance_before_resuming_notice(self):
+        now = 1800000000
+        for changed in ("head", "base", "verdict"):
+            with self.subTest(changed=changed), redirect_stdout(StringIO()):
+                self.setUp()
+                def change():
+                    if changed == "head":
+                        self.pr["head"]["sha"] = HEAD
+                    elif changed == "base":
+                        self.routes["git/ref/heads/main"]["object"]["sha"] = "9" * 40
+                    else:
+                        self.comments.append(self.decision(self.old, "corriger"))
+                comments = [self.decision(self.old), self.legacy_notice(now - 3600)]
+                output = self.base_tree / "recheck-output"
+                with patch("merge_approved.time.time", return_value=now):
+                    self.assertIsNone(self.refresh_with_recheck(output, initial_comments=comments,
+                                                               retry_state={}, through_worker=True,
+                                                               before_refresh=change))
+                self.assertEqual(self.update_attempts, [])
+                self.assertEqual(self.notice_writes, [])
+                self.assertFalse(output.exists())
 
     def test_recent_legacy_notice_has_utc_cooldown_even_without_cache(self):
         now = 1800000000
@@ -1594,15 +1691,49 @@ class CarriedProtectedMergeTests(unittest.TestCase):
         self.assertIn("actions/runs/77/artifacts?per_page=100&page=1", self.calls)
         self.assertIn((self.source_base, BASE), self.history_base_reads)
 
-    def test_carried_verdict_revocation_or_dependency_push_during_protection_prevents_merge_write(self):
-        for change in ("revoke", "dependency"):
+    def update_assignment(self, **changes):
+        endpoint = "contents/queue/assignments.json?ref=agent-ledger"
+        ledger = json.loads(base64.b64decode(self.routes[endpoint]["content"]))
+        ledger["assignments"]["111"].update(changes)
+        self.routes[endpoint] = self.encoded(json.dumps(ledger).encode())
+
+    def test_assignment_cache_refresh_during_protection_preserves_carried_authorization(self):
+        # Dispatch can finish inspecting the synced head between the worker's
+        # proof reads and its final protected write. Neither cache is authority.
+        for key, value in (("checked_head", HEAD), ("next_status_check", "2020-01-02T18:00:00Z")):
+            with self.subTest(cache=key):
+                self.setUp()
+                self.update_assignment(checked_head=self.old, next_status_check="2020-01-02T12:00:00Z",
+                                       file_matches=True)
+                with self.bound_transport(), redirect_stdout(StringIO()):
+                    original_comments = self.seal_then_sync()
+                    self.writes.clear()
+                    self.during_protection = lambda: self.update_assignment(**{key: value})
+                    self.assertEqual(merge_candidate(self.api, REPO, "main", "Owner", self.base_tree, 113), MERGED)
+                self.assertEqual(self.writes, [("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"})])
+                self.assertEqual(self.comments, original_comments)
+                self.assertIn("branches/main/protection", self.calls)
+
+    def test_carried_authority_or_dependency_change_during_protection_prevents_merge_write(self):
+        changes = {"owner": "other", "unit": "lot-other", "basis": "changed", "status": "released",
+                   "expires_at": "2020-01-04T00:00:00Z", "file_matches": False,
+                   "unknown_future_authority": "changed", "checked_head": "not-a-sha",
+                   "next_status_check": "not-a-date"}
+        for change in (*changes, "issue", "withdraw", "revoke", "dependency"):
             with self.subTest(change=change):
                 self.setUp()
+                self.update_assignment(checked_head=self.old, file_matches=True)
                 with self.bound_transport(), redirect_stdout(StringIO()):
                     self.seal_then_sync()
                     self.writes.clear()
                     def interrupt():
-                        if change == "revoke":
+                        if change in changes:
+                            self.update_assignment(**{change: changes[change]})
+                        elif change == "issue":
+                            self.routes["issues/111"]["state"] = "closed"
+                        elif change == "withdraw":
+                            self.comments.clear()
+                        elif change == "revoke":
                             self.comments.append(self.rich_decision(HEAD, BASE, identifier=1002, action="corriger"))
                         else:
                             newer = "9" * 40
