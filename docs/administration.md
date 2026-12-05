@@ -20,6 +20,16 @@ Sur une paire à jour et admissible, le contrôleur publie le succès `orchestra
 
 Le même workflow sérialisé que pour les fiches acceptées traite la fusion. Juste avant de fusionner, il relit la PR, l’identité, le titre, le périmètre et les deux SHA, et exige le statut de confiance et les protections de fraîcheur de `main`. Si `main` avance ou que la tête change, le nouveau couple doit être vérifié. Les chemins d’outillage encore inconnus attendent leur classement. Les forks, le corpus, les contributions et les diffs mixtes suivent les contrôles habituels. L’identité d’Alex seule ne soustrait aucune fiche à sa revue juridique.
 
+## Vérifier la reprise automatique
+
+Une exécution verte ne prouve pas une fusion. Lire le résultat du statut `orchestrateur/revue` sur la tête courante, le résultat de la PR et les parents du commit intégré. Une simple actualisation de branche déclenche une nouvelle vérification de la paire exacte ; elle ne vaut ni nouveau verdict ni autorisation de fusion. Le contrôleur relit la pointe réelle de `main`, car GitHub peut conserver dans les métadonnées de la PR le SHA de base de son ouverture.
+
+La preuve juridique conserve l'attribution et ses conditions. Seuls `checked_head`, cache de vérification du fichier, et `next_status_check`, date du prochain contrôle d'inactivité, sont exclus de son empreinte. Les identités, le lot, la mission, la base de travail, les dates de réservation, l'état, le numéro de PR et le résultat de présence du fichier restent liés à la preuve. Une modification du protocole ou du code de validation appelle une revue normale sur la nouvelle version ; aucun ancien sceau n'est converti en approbation.
+
+Le lancement planifié toutes les cinq minutes est une reprise de secours, sans garantie de ponctualité de GitHub. Les signaux de contribution réveillent aussi la même file sérialisée. Un événement `workflow_run` issu d'une PR ne dispose que d'un accès en lecture au cache : il transmet uniquement un réveil sans paramètres à `workflow_dispatch` sur `main`. Cette inspection enregistre le curseur de parcours et ses délais de relance. Un échec de persistance doit apparaître dans les contrôles ; il ne faut pas déduire la santé de la file de la seule couleur du job de signal.
+
+Le job « tests-projet » du signal de contribution vérifie séparément la base et la tête proposée, sans jeton d'écriture ni identifiants Git conservés. Il ne publie aucun verdict juridique. La fusion continue d'utiliser exclusivement le worker protégé existant.
+
 ## Plafond de pagination dans la procédure historique
 
 La procédure historique reconnaît l’ajustement exact du plafond du manuscrit dans sept fichiers ordinaires déjà présents sur la base : `AGENT.md`, `AGENTS.md`, `README.md`, `docs/evaluation.md`, `docs/review.md`, `scripts/measure.py` et `tests/test_measure.py`. Le contrôleur reconstruit chaque contenu attendu depuis la base. La règle introduite pour la PR nº 74 dispense d’approbation personnelle la modification exacte du plafond après les tests de cette paire. Un écart supplémentaire exclut la PR de cette exception.
