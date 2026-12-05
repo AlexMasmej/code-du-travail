@@ -169,7 +169,10 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertNotIn("pull-requests:", relay)
         self.assertIn("github.event_name != 'workflow_run'", inspect)
         self.assertNotIn("cache-mode: write", workflow)
-        self.assertIn("'file-des-revues-reveils' || 'file-des-revues'", workflow)
+        self.assertNotIn("\nconcurrency:\n", workflow)
+        self.assertIn("concurrency:\n      group: file-des-revues-reveils\n      queue: single\n      cancel-in-progress: false", relay)
+        self.assertIn("concurrency:\n      group: file-des-revues\n      queue: max\n      cancel-in-progress: false", inspect)
+        self.assertNotIn("queue: max", relay)
         self.assertIn("--verify-checkpoint", inspect)
         self.assertLess(inspect.index("actions/cache/save@"), inspect.index("--verify-checkpoint"))
 
