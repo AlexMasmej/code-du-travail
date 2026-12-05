@@ -28,6 +28,10 @@ La preuve juridique conserve l'attribution et ses conditions. Seuls `checked_hea
 
 Le lancement planifié toutes les cinq minutes est une reprise de secours, sans garantie de ponctualité de GitHub. Les signaux de contribution réveillent aussi la même file sérialisée. Un événement `workflow_run` issu d'une PR ne dispose que d'un accès en lecture au cache : il transmet uniquement un réveil sans paramètres à `workflow_dispatch` sur `main`. Cette inspection enregistre le curseur de parcours et ses délais de relance. Un échec de persistance doit apparaître dans les contrôles ; il ne faut pas déduire la santé de la file de la seule couleur du job de signal.
 
+Le relais regroupe ses signaux dans une seule attente. Les inspections et les fusions utilisent chacune leur groupe sérialisé avec `queue: max` : jusqu'à cent demandes peuvent attendre sans remplacer la précédente, toujours avec un seul traitement actif par groupe. Les révisions et autorisations d'une demande ancienne sont relues à son exécution.
+
+Le parcours de fond s'arrête lorsque le budget restant atteint 150 requêtes REST ou 150 points GraphQL et conserve la date de reprise. Si cette pause provient uniquement de la réserve applicative, une cible exacte dotée d'un contrôle de confiance terminé peut être examinée pour la fusion, avec un seuil distinct de 100 ; aucun parcours général ni relance de revue ne consomme ce budget. Un délai imposé par GitHub ou dont la cause est inconnue reste intégralement respecté. La date de reprise du fond est conservée. Ces seuils ne réservent pas les requêtes de façon atomique : une autre exécution peut les consommer et la fusion peut encore être différée. Le worker vérifie toujours la décision actuelle, les deux révisions et les protections avant toute écriture.
+
 Le job « tests-projet » du signal de contribution vérifie séparément la base et la tête proposée, sans jeton d'écriture ni identifiants Git conservés. Il ne publie aucun verdict juridique. La fusion continue d'utiliser exclusivement le worker protégé existant.
 
 ## Plafond de pagination dans la procédure historique
