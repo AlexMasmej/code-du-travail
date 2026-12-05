@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from admin_ci import eligible_head
 from dispatch import digest
 from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS,
-                               GitHub, GitHubRateLimit,
+                               GitHub, GitHubRateLimit, StaleBranch,
                                ADMIN_WORKFLOW, WEBSITE_STATUS, admin_status, check_assignment, check_basis,
                                direct_review_event, evaluate, explicit_tooling_route, main, owner_admin_change, owner_website_change,
                                resolve_pr, revision, signal_pr, verdict)
@@ -822,6 +822,10 @@ class ReviewTests(unittest.TestCase):
                  patch("orchestrator_gate.get_ledger", return_value=ledger):
                 run()
                 self.assertEqual(output.read_text(), f"pr=42\nhead={head}\nbase={base}\n")
+                # A dispatch inspection may refresh these caches after the
+                # gate captured the grant; the final fresh comparison must
+                # still agree while the authority fields stay unchanged.
+                ledger["assignments"]["1"].update(checked_head=head, next_status_check="2026-12-01T20:00:00Z")
                 run()
                 self.assertEqual(output.read_text(), "")
                 self.assertEqual(writes, [(head, base, "success")])
@@ -987,12 +991,17 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual("success", evaluate(API(), root, pr, "owner")[0])
             routes[f"compare/{base}...{head}?per_page=1"]["merge_base_commit"]["sha"] = "d" * 40
             self.assertEqual("success", evaluate(API(), root, pr, "owner", for_merge=False)[0])
-            with self.assertRaisesRegex(Invalid, "Actualiser la branche"):
+            with self.assertRaisesRegex(StaleBranch, "Actualiser la branche"):
                 evaluate(API(), root, pr, "owner")
             comments = routes["issues/42/comments?per_page=100&page=1"]
             comments.append({"user": {"login": "github-actions[bot]"},
                              "body": f"Actualisation demandée.\n<!-- actualisation-fork:{head} -->"})
-            self.assertEqual("pending", evaluate(API(), root, pr, "owner")[0])
+            with self.assertRaisesRegex(StaleBranch, "Actualiser la branche"):
+                evaluate(API(), root, pr, "owner")
+            self.assertEqual("success", evaluate(API(), root, pr, "owner", for_merge=False)[0])
+            routes[f"compare/{base}...{head}?per_page=1"]["merge_base_commit"]["sha"] = base
+            self.assertEqual("success", evaluate(API(), root, pr, "owner")[0])
+            routes[f"compare/{base}...{head}?per_page=1"]["merge_base_commit"]["sha"] = "d" * 40
             comments.pop()
             comments.append({"user": {"login": "owner"},
                              "body": f"/orchestrateur corriger {head} {base}\nCorriger le fait qui conditionne le délai applicable dans ce cas."})
