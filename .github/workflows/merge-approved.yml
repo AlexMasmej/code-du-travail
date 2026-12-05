@@ -18,6 +18,7 @@ on:
 permissions: {}
 concurrency:
   group: fusion-des-contributions
+  queue: max
   cancel-in-progress: false
 jobs:
   merge:
