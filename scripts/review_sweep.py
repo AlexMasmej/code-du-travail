@@ -108,10 +108,55 @@ def single_filing(pr):
     # grants an owner route, supplies a verdict or authorizes a write.
     conn = pr.get("files") or {}
     nodes = conn.get("nodes") or []
-    return (pr.get("changedFiles") == 1 and conn.get("pageInfo", {}).get("hasNextPage") is False
+    return (type(pr.get("changedFiles")) is int and pr["changedFiles"] == 1 and conn.get("pageInfo", {}).get("hasNextPage") is False
             and len(nodes) == 1 and isinstance(nodes[0], dict)
             and nodes[0].get("changeType") in ("ADDED", "MODIFIED")
             and bool(CONTRIBUTION_PATH.fullmatch(nodes[0].get("path") or "")))
+
+
+FILING = """query($owner:String!, $name:String!, $branch:String!, $number:Int!) {
+  repository(owner:$owner, name:$name) {
+    databaseId ref(qualifiedName:$branch) {target {oid}}
+    pullRequest(number:$number) {number state isDraft baseRefName headRefOid
+      headRepository {databaseId}
+      changedFiles files(first:1) {nodes {path changeType} pageInfo {hasNextPage}}
+    }
+  }
+}"""
+
+
+def filing_signal(api, repo, branch, event):
+    # The event supplies identity hints only. Resolve scope, head and live base
+    # in one read. Fork PRs may retain the base SHA from when they were opened.
+    target = event.get("repository") or {}
+    pr = event.get("pull_request") or {}
+    head = pr.get("head") or {}
+    base = pr.get("base") or {}
+    number = event.get("number")
+    source_id = (head.get("repo") or {}).get("id")
+    if (event.get("action") not in {"opened", "reopened", "synchronize", "ready_for_review", "edited"}
+            or type(number) is not int or number <= 0 or number != pr.get("number")
+            or type(source_id) is not int or source_id <= 0 or not re.fullmatch(SHA, head.get("sha") or "")
+            or target.get("id") != 1483092486 or target.get("full_name") != repo
+            or target.get("default_branch") != branch or base.get("ref") != branch
+            or (base.get("repo") or {}).get("id") != target["id"] or pr.get("draft") is not False
+            or (event.get("sender") or {}).get("id") == 41898282):
+        return None
+    owner, name = repo.split("/")
+    response = api.graphql(FILING, {"owner": owner, "name": name, "number": number,
+                                    "branch": "refs/heads/" + branch})
+    if response.get("errors"):
+        return None
+    live = (response.get("data") or {}).get("repository") or {}
+    row = live.get("pullRequest") or {}
+    tip = ((live.get("ref") or {}).get("target") or {}).get("oid")
+    if (live.get("databaseId") != target["id"] or not re.fullmatch(SHA, tip or "")
+            or row.get("number") != number or row.get("headRefOid") != head["sha"]
+            or (row.get("headRepository") or {}).get("databaseId") != source_id
+            or row.get("state") != "OPEN" or row.get("isDraft") is not False
+            or row.get("baseRefName") != branch or not single_filing(row)):
+        return None
+    return number, head["sha"], tip
 
 
 def observation(pr, base):
@@ -712,10 +757,10 @@ def run_event(api, repo, branch, account, checkpoint, entries, event_name, event
         if target is not None:
             raise ValueError("Un réveil périodique ne peut pas cibler une PR.")
         return reconcile(api, repo, branch, account, checkpoint, entries, heartbeat=True)
-    if mode == "recheck":
+    if mode in ("recheck", "filing"):
         if target is None:
             raise ValueError("Le recontrôle exige une PR et les deux SHA.")
-        return reconcile(api, repo, branch, account, checkpoint, entries, target=target, recheck=True)
+        return reconcile(api, repo, branch, account, checkpoint, entries, target=target, recheck=True, filing_only=mode == "filing")
     if mode not in (None, "", "merge"):
         raise ValueError("Mode de réveil inconnu.")
     return reconcile(api, repo, branch, account, checkpoint, entries, target=target,
@@ -787,7 +832,7 @@ def quota_kind(api, error):
     return "soft" if "retry-after" not in headers and headers.get("x-ratelimit-remaining") != "0" else "hard"
 
 
-def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, recheck=False, heartbeat=False, broad_wake=False):
+def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, recheck=False, heartbeat=False, broad_wake=False, filing_only=False):
     previous = checkpoint.read_text(encoding="utf8") if checkpoint.exists() else "{}"
     state = json.loads(previous)
     now = time.time()
@@ -832,6 +877,9 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                     entries.append("La PR a changé depuis le contrôle.")
                 else:
                     exact.append(pr)
+            if filing_only and (not exact or exact[0].get("isDraft") is not False or not single_filing(exact[0])):
+                entries.append("Signal de fiche périmé ou périmètre non confirmé.")
+                return []
             if deferred:
                 if (not exact or pr.get("isDraft") or
                         not critical_target_gate(api, repo, branch, pr, head, base)):
@@ -886,6 +934,15 @@ if __name__ == "__main__":
     default = os.environ["DEFAULT_BRANCH"]
     api = GitHub(repo, os.environ["GH_TOKEN"])
     api.usage.report_at_exit()
+    if "--filing-signal" in sys.argv:
+        if os.environ["GITHUB_EVENT_NAME"] != "pull_request_target":
+            raise ValueError("Déclencheur de fiche inattendu.")
+        signal = filing_signal(api, repo, default, json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()))
+        if signal:
+            number, head, base = signal
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                print(f"pr={number}\nhead={head}\nbase={base}", file=output)
+        raise SystemExit(0)
     if "--verify-checkpoint" in sys.argv:
         verify_checkpoint(api, default,
                           os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"],

@@ -1,6 +1,11 @@
 name: Signal de contribution
 on:
   pull_request:
+    # Ordinary legal data has a base-owned signal. Project/candidate CI stays on pull_request.
+    paths-ignore:
+      - 'contributions/simplify/*.json'
+      - 'contributions/red-team/*.json'
+      - 'contributions/cross-check/*.json'
     types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft, closed]
 permissions: {}
 jobs:
