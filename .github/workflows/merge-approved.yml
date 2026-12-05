@@ -53,6 +53,9 @@ jobs:
         name: Vérifier la décision, le lot et le dernier état GitHub
         env:
           GH_TOKEN: ${{ github.token }}
+          # Optional identity with actual write access to the contributor's fork.
+          # Trusted code restricts it to one verified update-branch PUT.
+          FORK_SYNC_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
           MERGE_CHECKPOINT: ${{ runner.temp }}/fusion-reprises/state.json

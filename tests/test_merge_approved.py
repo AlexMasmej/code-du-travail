@@ -393,6 +393,100 @@ class OwnerMergeTests(unittest.TestCase):
         self.assertFalse(self.writes)
 
 
+class ForkSyncCredentialTests(unittest.TestCase):
+    @staticmethod
+    def response(body=None):
+        stream = BytesIO(json.dumps({} if body is None else body).encode())
+        stream.headers = {"X-RateLimit-Remaining": "4000"}
+        return stream
+
+    def test_optional_client_accepts_only_its_bound_repository_pr_head_put(self):
+        client = merge_approved.ForkSyncAPI(REPO, "fork-test-token", 113, HEAD)
+        with patch("orchestrator_gate.urlopen", return_value=self.response({"message": "Updating pull request branch."})) as send:
+            result = client.request("pulls/113/update-branch", {"expected_head_sha": HEAD}, method="PUT")
+        request = send.call_args.args[0]
+        self.assertEqual(request.full_url, f"https://api.github.com/repos/{REPO}/pulls/113/update-branch")
+        self.assertEqual(request.get_method(), "PUT")
+        self.assertEqual(json.loads(request.data), {"expected_head_sha": HEAD})
+        self.assertEqual(request.get_header("Authorization"), "Bearer fork-test-token")
+        self.assertIn("Updating", result["message"])
+
+    def test_optional_transport_rejects_other_routes_heads_repositories_and_helpers(self):
+        client = merge_approved.ForkSyncAPI(REPO, "fork-test-token", 113, HEAD)
+        attempts = [
+            lambda: client.request("pulls/113/update-branch"),
+            lambda: client.request("pulls/114/update-branch", {"expected_head_sha": HEAD}, method="PUT"),
+            lambda: client.request("pulls/113/update-branch", {"expected_head_sha": "9" * 40}, method="PUT"),
+            lambda: client.request("pulls/113/update-branch", {"expected_head_sha": HEAD, "base": BASE}, method="PUT"),
+            lambda: client.request("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"}, method="PUT"),
+            lambda: client.request("issues/113/comments", {"body": "notice"}, method="POST"),
+            lambda: client.request("statuses/" + HEAD, {"state": "success"}, method="POST"),
+            lambda: client.graphql("query { viewer { login } }", {}),
+            lambda: client.quota_preflight(),
+            lambda: client._send("https://api.github.com/repos/Another/repo/pulls/113/update-branch",
+                                 {"expected_head_sha": HEAD}, "PUT", "pulls/113/update-branch"),
+        ]
+        with patch("orchestrator_gate.urlopen") as send:
+            for attempt in attempts:
+                with self.subTest(attempt=attempt), self.assertRaises(Invalid):
+                    attempt()
+        send.assert_not_called()
+
+    def test_primary_reads_notice_graphql_same_repo_update_and_merge_keep_primary_identity(self):
+        api = ProtectedMergeAPI(REPO, "base-test-token", "main", fork_sync_token="fork-test-token")
+        calls = []
+        def transport(request, **kwargs):
+            calls.append((request.full_url, request.get_method(), request.get_header("Authorization")))
+            return self.response({"data": {}} if request.full_url.endswith("/graphql") else {})
+        def confirm():
+            api.request("pulls/113")
+            return True
+        with patch("orchestrator_gate.urlopen", side_effect=transport), patch("merge_approved.require_strict_gate"):
+            api.request("pulls/113/update-branch", {"expected_head_sha": HEAD}, method="PUT")
+            api.request("pulls/113/update-branch", {"expected_head_sha": HEAD}, method="PUT",
+                        fork_sync=True, before_sync=confirm)
+            api.request("issues/113/comments", {"body": "Actualisation de la contribution. Avis.\n\n"
+                        f"<!-- actualisation-fork:{HEAD} -->"})
+            api.graphql("query { viewer { login } }", {})
+            api.request("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"}, method="PUT")
+        alternate = [row for row in calls if row[2] == "Bearer fork-test-token"]
+        self.assertEqual(alternate, [(f"https://api.github.com/repos/{REPO}/pulls/113/update-branch", "PUT", "Bearer fork-test-token")])
+        self.assertEqual(len(calls), 6)
+        self.assertEqual(api.headers["Authorization"], "Bearer base-test-token")
+
+    def test_missing_optional_secret_preserves_default_identity(self):
+        api = ProtectedMergeAPI(REPO, "base-test-token", "main")
+        with patch("orchestrator_gate.urlopen", return_value=self.response()) as send:
+            api.request("pulls/113/update-branch", {"expected_head_sha": HEAD}, method="PUT",
+                        fork_sync=True, before_sync=lambda: True)
+        self.assertEqual(send.call_args.args[0].get_header("Authorization"), "Bearer base-test-token")
+
+    def test_stale_authorization_or_misrouted_optional_identity_never_sends_request(self):
+        api = ProtectedMergeAPI(REPO, "base-test-token", "main", fork_sync_token="fork-test-token")
+        with patch("orchestrator_gate.urlopen") as send:
+            with self.assertRaisesRegex(Invalid, "décision a changé"):
+                api.request("pulls/113/update-branch", {"expected_head_sha": HEAD}, method="PUT",
+                            fork_sync=True, before_sync=lambda: False)
+            with self.assertRaises(Invalid):
+                api.request("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"}, method="PUT",
+                            fork_sync=True, before_sync=lambda: True)
+        send.assert_not_called()
+
+    def test_configured_identity_failure_never_falls_back_or_exposes_credential(self):
+        api = ProtectedMergeAPI(REPO, "base-test-token", "main", fork_sync_token="fork-test-token")
+        error = HTTPError("https://api.github.com/repos/Owner/code-du-travail/pulls/113/update-branch",
+                          403, "Forbidden", {}, BytesIO(b'{"message":"Resource not accessible by integration"}'))
+        with patch("orchestrator_gate.urlopen", side_effect=error) as send:
+            with self.assertRaises(HTTPError) as caught:
+                api.request("pulls/113/update-branch", {"expected_head_sha": HEAD}, method="PUT",
+                            fork_sync=True, before_sync=lambda: True)
+        self.assertEqual(send.call_count, 1)
+        self.assertEqual(send.call_args.args[0].get_header("Authorization"), "Bearer fork-test-token")
+        self.assertEqual(caught.exception.code, 403)
+        self.assertNotIn("fork-test-token", str(caught.exception))
+        self.assertNotIn("base-test-token", str(caught.exception))
+
+
 class SyncCheckpointTests(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
@@ -782,11 +876,14 @@ class SyncedContributionTests(unittest.TestCase):
         self.assertEqual(self.writes, [])
 
     def refresh_with_recheck(self, output, *, after_update=None, after_proof=None, update_error=None,
-                             retry_state=None, capability="", initial_comments=None, before_refresh=None, notice_error=None):
+                             retry_state=None, capability="", initial_comments=None, before_refresh=None, notice_error=None,
+                             observe_request=None):
         original_transport = self.transport
         original_proof = merge_approved.verified_refresh
 
         def transport(client, path, payload=None, *, method=None):
+            if observe_request:
+                observe_request(client, path, method)
             if path == "pulls/113/update-branch":
                 self.update_attempts.append((path, payload))
                 if update_error:
@@ -845,6 +942,36 @@ class SyncedContributionTests(unittest.TestCase):
                 "issue_url": f"https://api.github.com/repos/{REPO}/issues/113",
                 "body": "Actualisation de la contribution. Le robot ne peut pas actualiser ce fork.\n\n"
                         f"<!-- actualisation-fork:{self.old} -->"}
+
+    def test_optional_fork_identity_keeps_all_verification_on_primary_client(self):
+        for same_repo in (False, True):
+            with self.subTest(same_repo=same_repo), redirect_stdout(StringIO()):
+                self.setUp()
+                self.api = ProtectedMergeAPI(REPO, "base-test-token", "main", fork_sync_token="fork-test-token")
+                if same_repo:
+                    self.pr["head"]["repo"]["full_name"] = REPO
+                    self.pr["maintainer_can_modify"] = False
+                observed = []
+                def observe(client, path, method):
+                    observed.append((path, method, client.headers["Authorization"]))
+                output = self.base_tree / "recheck-output"
+                self.assertTrue(self.refresh_with_recheck(output, observe_request=observe))
+                updates = [row for row in observed if row[0] == "pulls/113/update-branch"]
+                expected = "Bearer base-test-token" if same_repo else "Bearer fork-test-token"
+                self.assertEqual(updates, [("pulls/113/update-branch", "PUT", expected)])
+                self.assertTrue(all(token == "Bearer base-test-token" for path, _, token in observed
+                                    if path != "pulls/113/update-branch"))
+                self.assertEqual(output.read_text(), f"synced_pr=113\nsynced_head={HEAD}\nsynced_base={BASE}\n")
+
+    def test_optional_credential_never_overrides_missing_contributor_consent(self):
+        self.api = ProtectedMergeAPI(REPO, "base-test-token", "main", fork_sync_token="fork-test-token")
+        self.pr["maintainer_can_modify"] = False
+        observed = []
+        with redirect_stdout(StringIO()):
+            self.assertFalse(self.refresh_with_recheck(None, observe_request=lambda api, path, method:
+                             observed.append((path, api.headers["Authorization"])) ))
+        self.assertEqual(self.update_attempts, [])
+        self.assertTrue(all(token == "Bearer base-test-token" for _, token in observed))
 
     @staticmethod
     def permission_error():

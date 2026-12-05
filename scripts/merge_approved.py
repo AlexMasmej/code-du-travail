@@ -248,14 +248,39 @@ def require_strict_gate(api, branch):
                        f"strict {CHECK} de GitHub Actions sans contournement pour ce jeton{details}.")
 
 
+class ForkSyncAPI(GitHub):
+    """One optional credential, bound to one repository, PR and expected head."""
+
+    def __init__(self, repository, token, number, head):
+        super().__init__(repository, token)
+        self.endpoint = f"pulls/{pr_number(number)}/update-branch"
+        require(re.fullmatch(SHA, head or ""), "Tête d’actualisation invalide.")
+        self.expected_head = head
+
+    def _send(self, url, payload, method, endpoint):
+        # Guard the final transport too: inherited GraphQL, status and quota
+        # helpers must never turn this credential into a general-purpose client.
+        require(endpoint == self.endpoint and url == self.url + self.endpoint and method == "PUT"
+                and isinstance(payload, dict) and set(payload) == {"expected_head_sha"}
+                and payload["expected_head_sha"] == self.expected_head,
+                "Le jeton d’actualisation ne peut servir qu’à la requête exacte update-branch autorisée.")
+        return super()._send(url, payload, method, endpoint)
+
+
 class ProtectedMergeAPI(GitHub):
     """Limit writes to protected merges, branch updates with an expected SHA, and sync notices."""
 
-    def __init__(self, repository, token, branch):
+    def __init__(self, repository, token, branch, *, fork_sync_token=""):
         super().__init__(repository, token)
         self.branch = branch
+        self.repository = repository
+        self._fork_sync_token = fork_sync_token
 
-    def request(self, endpoint, payload=None, *, method=None, before_merge=None, notice_pr=None, before_notice=None):
+    def request(self, endpoint, payload=None, *, method=None, before_merge=None, notice_pr=None, before_notice=None,
+                fork_sync=False, before_sync=None):
+        require(type(fork_sync) is bool and (not fork_sync or
+                (method == "PUT" and re.fullmatch(r"pulls/[1-9][0-9]*/update-branch", endpoint)
+                 and callable(before_sync))), "Sélection du jeton d’actualisation invalide.")
         if payload is not None or method not in (None, "GET"):
             if method == "PUT" and re.fullmatch(r"pulls/[1-9][0-9]*/merge", endpoint):
                 require(isinstance(payload, dict) and set(payload) == {"sha", "merge_method"}
@@ -267,6 +292,18 @@ class ProtectedMergeAPI(GitHub):
             elif method == "PUT" and re.fullmatch(r"pulls/[1-9][0-9]*/update-branch", endpoint):
                 require(isinstance(payload, dict) and set(payload) == {"expected_head_sha"}
                         and re.fullmatch(SHA, payload["expected_head_sha"]), "Tête attendue manquante.")
+                if fork_sync and self._fork_sync_token:
+                    # All fresh reads and legal checks still use this primary
+                    # client. The alternate identity gets only the exact PUT.
+                    require(before_sync(), "La PR, son consentement ou sa décision a changé avant l’actualisation.")
+                    updater = ForkSyncAPI(self.repository, self._fork_sync_token,
+                                          int(endpoint.split("/")[1]), payload["expected_head_sha"])
+                    try:
+                        return updater.request(endpoint, payload, method=method)
+                    finally:
+                        # Count the write without confusing two identities'
+                        # remaining quota. Never retry with another credential.
+                        self.usage.calls.update(updater.usage.calls)
             elif method == "PATCH" and re.fullmatch(r"issues/comments/[1-9][0-9]*", endpoint):
                 require(type(notice_pr) is int and notice_pr > 0 and callable(before_notice)
                         and isinstance(payload, dict) and set(payload) == {"body"}
@@ -710,7 +747,8 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
                  consent=not fork or pr.get("maintainer_can_modify") is True, capability=capability)
     state["sync"][str(number)] = retry
     try:
-        api.request(f"pulls/{number}/update-branch", {"expected_head_sha": expected_head}, method="PUT")
+        api.request(f"pulls/{number}/update-branch", {"expected_head_sha": expected_head}, method="PUT",
+                    fork_sync=fork, before_sync=still_accepted)
     except HTTPError as error:
         if not fork or error.code != 403:
             raise
@@ -720,7 +758,7 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
                 or not any(reason in detail for reason in ("write access", "resource not accessible", "permission"))):
             raise
         retry["reason"] = "permission"
-        notice = ("GitHub refuse l’actualisation du fork à l’identité de ce workflow (HTTP 403). "
+        notice = ("GitHub refuse l’actualisation du fork à l’identité d’actualisation (HTTP 403). "
                   f"Prochaine tentative au plus tôt le {retry_time(retry['retry_at'])}. " + instruction)
         # One existing notice stores the latest bounded delay, including after
         # cache eviction. A failed write raises; it is never reported as durable.
@@ -860,7 +898,10 @@ if __name__ == "__main__":
     repo = os.environ["GITHUB_REPOSITORY"]
     default = os.environ["DEFAULT_BRANCH"]
     account = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
-    api = ProtectedMergeAPI(repo, os.environ["GH_TOKEN"], default)
+    # Keep the optional secret out of child-process environments. Its isolated
+    # client never replaces GH_TOKEN or the primary client's authorization.
+    api = ProtectedMergeAPI(repo, os.environ["GH_TOKEN"], default,
+                            fork_sync_token=os.environ.pop("FORK_SYNC_TOKEN", ""))
     api.usage.report_at_exit()
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     require(os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
