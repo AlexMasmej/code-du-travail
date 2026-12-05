@@ -829,6 +829,14 @@ def live_pr(api, number, branch):
     return pr
 
 
+CORRECTED_REVIEW = "Dossier conforme. Nouvelle tête après correction, revue sémantique attendue."
+
+
+def corrected_head(latest, head):
+    return bool(latest and latest[1] and latest[1] != head and latest[3] == "corriger"
+                and latest[0]["body"].strip().startswith("/orchestrateur corriger "))
+
+
 class StaleBranch(Invalid):
     """A valid, accepted contribution needs an ordinary branch synchronization."""
 
@@ -880,6 +888,8 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assign
             raise StaleBranch("Actualiser la branche de la PR depuis main.")
         return "success", (authorization.message if authorization else
                            "Dossier conforme. Équivalence ou constat vérifié par l’orchestrateur.")
+    if corrected_head(latest, head):
+        return "pending", CORRECTED_REVIEW
     if decision in ("corriger", "hors-mandat"):
         return "failure", f"Décision de l’orchestrateur : {decision}. Voir sa revue sur la PR."
     return "pending", "Dossier conforme. Revue sémantique de Codex attendue pour ces deux commits."
@@ -1167,10 +1177,14 @@ def main():
     print(f"Contrôle {state} : {message}")
     if not duplicate:
         api.status(head, base, state, message)
-        if state == "success" and (route == "owner" or legal and direct_review_event(os.getenv("GITHUB_EVENT_NAME"), event)):
+        corrected = legal and state == "pending" and message == CORRECTED_REVIEW
+        if (route == "owner" and state == "success" or
+                legal and (state == "success" or corrected) and direct_review_event(os.getenv("GITHUB_EVENT_NAME"), event)):
             require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions de notification invalides.")
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                 print(f"pr={number}\nhead={head}\nbase={base}", file=output)
+                if corrected:
+                    print("mode=recheck", file=output)
     if legal and state == "success" and authorization.get("proof"):
         from verdict_proof import artifact_name, digest
         fingerprint = digest(authorization["proof"])

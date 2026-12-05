@@ -664,18 +664,41 @@ class ReviewSweepTests(unittest.TestCase):
     def test_no_repeated_comments_for_same_revision_or_completed_decision(self):
         old_mark = MARKER.format(head=HEAD, base=BASE)
         mark = NATIVE_REQUEST + "\n\nConsigne.\n\n" + old_mark
-        evaluate = lambda history, base=BASE: review_state(history, "owner", HEAD, base, NOW)
+        evaluate = lambda history, base=BASE: review_state(history, "owner", HEAD, base)
         self.assertTrue(evaluate([comment(BOT, old_mark)])[2])
         self.assertTrue(evaluate([comment("other", mark)])[2])
         self.assertFalse(evaluate([comment(BOT, mark, 29)])[2])
-        self.assertTrue(evaluate([comment(BOT, mark, 30)])[2])
+        self.assertFalse(evaluate([comment(BOT, mark, 30)])[2])
         self.assertFalse(evaluate([comment(BOT, mark, 500), comment(BOT, mark, 400)])[2])
-        self.assertTrue(evaluate([comment(BOT, mark, 2000), comment(BOT, mark, 1440)])[2])
+        self.assertFalse(evaluate([comment(BOT, mark, 2000), comment(BOT, mark, 1440)])[2])
         self.assertTrue(evaluate([comment(BOT, mark)], base="3"*40)[2])
         decision = f"/orchestrateur corriger {HEAD} {BASE}\nLe texte omet la condition applicable aux demandes encore pendantes."
         self.assertTrue(evaluate([comment("untrusted", decision)])[2])
         self.assertFalse(evaluate([comment("OWNER", decision)])[2])
         self.assertEqual(evaluate([comment("OWNER", decision)])[0], "corriger")
+
+    def test_corrected_head_gets_one_request_after_validation_across_inspections(self):
+        from orchestrator_gate import CORRECTED_REVIEW
+        row, status, history, writes, inspect, update = self.carry_scenario()
+        history[:] = [comment("owner", f"/orchestrateur corriger {'c'*40} {BASE}\n"
+                             "La condition prévue à l’article a été omise dans le premier exemple.")]
+        update()
+        status.update(state="PENDING", description=CORRECTED_REVIEW)
+        self.assertEqual(inspect(), [])
+        self.assertEqual(inspect(targeted=True), [])
+        self.assertEqual(inspect(), [])
+        self.assertEqual([path for path, _ in writes], ["issues/9/comments"])
+        self.assertTrue(writes[0][1]["body"].endswith(MARKER.format(head=HEAD, base=BASE)))
+
+    def test_unchanged_corriger_waits_for_author_across_main_advances(self):
+        row, status, history, writes, inspect, update = self.carry_scenario()
+        history[:] = [comment("owner", f"/orchestrateur corriger {HEAD} {'a'*40}\n"
+                             "La condition prévue à l’article a été omise dans le premier exemple.")]
+        update()
+        status.update(state="FAILURE", description="Décision de l’orchestrateur : corriger. Voir sa revue sur la PR.",
+                      targetUrl=f"https://github.com/o/r/actions/runs/1#base-{'a'*40}")
+        self.assertEqual(inspect(), [])
+        self.assertEqual(writes, [])
 
     def test_status_recovery_and_old_base_or_withdrawn_verdict(self):
         self.assertFalse(stale_gate(item(), BASE, None, None, NOW))
@@ -1032,7 +1055,7 @@ class ReviewSweepTests(unittest.TestCase):
             self.assertFalse(single_filing(pr))
 
     @patch("review_sweep.datetime", wraps=datetime)
-    def test_idle_filing_avoids_rest_and_reappears_on_edit_gate_base_or_reminder(self, clock):
+    def test_idle_filing_avoids_rest_and_reappears_on_edit_gate_base_or_expiry(self, clock):
         clock.now.return_value = NOW
         pr = dict(item(), title="Simplifier", changedFiles=1, updatedAt=NOW.isoformat(),
                   files={"nodes":[{"path":"contributions/simplify/u.json","changeType":"MODIFIED"}],
@@ -1050,7 +1073,8 @@ class ReviewSweepTests(unittest.TestCase):
             with patch("review_sweep.time.time", return_value=NOW.timestamp()+after_seconds):
                 return list(candidates(api, "o/r", "main", state, base, recent_limit=0))
         self.assertEqual(scan(BASE, 15), [])
-        self.assertEqual(scan(BASE, 61), [pr])
+        self.assertEqual(scan(BASE, 61), [])
+        self.assertEqual(scan(BASE, 301), [pr])
         self.assertEqual(scan("a"*40, 15), [pr])
         pr["comments"]["nodes"][0]["body"] += " edit"
         self.assertEqual(scan(BASE, 15), [pr])
