@@ -4,15 +4,128 @@ import os
 import re
 import subprocess
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
 
-from orchestrator_gate import (CHECK, OWNER_APPROVED, GitHub, SHA, StaleBranch, admin_title, all_comments,
+from orchestrator_gate import (CHECK, OWNER_APPROVED, GitHub, GitHubRateLimit, SHA, StaleBranch, admin_title, all_comments,
                                authorization_current, base_tip, bound_gate_run, evaluate, lease_number, live_pr, pr_number, project_admin_route,
                                revision, verdict)
 from review_sweep import BOT, login
 from validate_contribution import Invalid, PATH, require
+
+
+SYNC_DELAY = 30 * 60
+SYNC_MAX_ATTEMPTS = 5  # 30 minutes, then 1, 2, 4 and at most 8 hours.
+SYNC_RETENTION = 14 * 24 * 60 * 60
+SYNC_RECORD_LIMIT = 512
+SYNC_METADATA = re.compile(r"<!-- actualisation-reprise:(\{[^\n]{1,1024}\}) -->")
+ACTIONS_BOT_ID = 41898282
+
+
+def valid_sync_record(record, head=None):
+    fields = {"head", "attempts", "attempted_at", "retry_at", "reason", "consent", "capability"}
+    require(isinstance(record, dict) and set(record) == fields
+            and re.fullmatch(SHA, record.get("head") or "")
+            and (head is None or record["head"] == head)
+            and type(record.get("attempts")) is int and 0 <= record["attempts"] <= SYNC_MAX_ATTEMPTS
+            and type(record.get("attempted_at")) is int and type(record.get("retry_at")) is int
+            and 0 <= record["attempted_at"] <= record["retry_at"] <= 9999999999
+            and record.get("reason") in {"legacy", "consent", "attempt", "permission"}
+            and (record.get("consent") is None or type(record["consent"]) is bool)
+            and isinstance(record.get("capability"), str)
+            and re.fullmatch(r"[A-Za-z0-9_.-]{0,64}", record["capability"]),
+            "État de reprise du fork invalide ; aucune nouvelle actualisation autorisée.")
+    delay = record["retry_at"] - record["attempted_at"]
+    if record["reason"] in {"attempt", "permission"}:
+        require(record["attempts"] >= 1 and record["consent"] is True
+                and delay == SYNC_DELAY * 2 ** (record["attempts"] - 1),
+                "Délai de reprise du fork incohérent.")
+    elif record["reason"] == "consent":
+        require(record["attempts"] == 0 and record["consent"] is False and delay == 0,
+                "État d’autorisation du fork incohérent.")
+    else:
+        require(record["attempts"] == 0 and record["consent"] is None and delay == SYNC_DELAY
+                and record["capability"] == "", "Ancienne consigne de reprise incohérente.")
+    return record
+
+
+def sync_notice_record(item, head):
+    body = item.get("body") or ""
+    matches = SYNC_METADATA.findall(body)
+    if "<!-- actualisation-reprise:" in body:
+        require(len(matches) == 1 and body.count("<!-- actualisation-reprise:") == 1,
+                "Métadonnées de reprise du fork illisibles.")
+        try:
+            return valid_sync_record(json.loads(matches[0]), head)
+        except (ValueError, TypeError) as error:
+            raise Invalid("Métadonnées de reprise du fork illisibles.") from error
+    # Old notices are a cooldown hint, never a permanent refusal. Missing or
+    # timezone-free dates cannot safely bootstrap a retry after cache loss.
+    created = item.get("created_at")
+    require(isinstance(created, str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z", created),
+            "Date UTC de l’ancienne consigne indisponible ; reprise différée.")
+    try:
+        attempted = int(datetime.fromisoformat(created.replace("Z", "+00:00")).timestamp())
+    except (ValueError, OverflowError) as error:
+        raise Invalid("Date de l’ancienne consigne invalide.") from error
+    return valid_sync_record(dict(head=head, attempts=0, attempted_at=attempted,
+                                  retry_at=attempted + SYNC_DELAY, reason="legacy", consent=None, capability=""))
+
+
+def sync_retry_record(state, number, head, comments):
+    marker = f"<!-- actualisation-fork:{head} -->"
+    records = []
+    prior = state.setdefault("sync", {}).get(str(number))
+    if prior is not None:
+        valid_sync_record(prior)
+        if prior["head"] == head:
+            records.append(prior)
+    for item in comments:
+        if has_notice([item], marker):
+            records.append(sync_notice_record(item, head))
+    if not records:
+        return None
+    # The durable bot notice recovers the latest permission failure if the
+    # cache is evicted. Main advancing never resets this per-head deadline.
+    record = max(records, key=lambda row: (row["attempted_at"], row["retry_at"]))
+    state["sync"][str(number)] = dict(record)
+    return record
+
+
+def retry_time(epoch):
+    return datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def sync_deferred(api, repository, branch, state, number, head, capability):
+    prior = (state or {}).get("sync", {}).get(str(number))
+    if prior is None:
+        return False
+    valid_sync_record(prior)
+    if prior["head"] != head:
+        return False
+    if prior["consent"] is False:
+        # Consent can change without a new commit. One live metadata read is
+        # enough to keep waiting; granting consent still enters every legal check.
+        current = api.request(f"pulls/{number}")
+        source = (current.get("head") or {}).get("repo") or {}
+        target = (current.get("base") or {}).get("repo") or {}
+        if (current.get("state") == "open" and current.get("draft") is False
+                and (current.get("head") or {}).get("sha") == head
+                and (current.get("base") or {}).get("ref") == branch
+                and target.get("full_name", "").casefold() == repository.casefold()
+                and source.get("full_name") and source["full_name"].casefold() != repository.casefold()
+                and current.get("maintainer_can_modify") is False):
+            print(f"PR #{number} · actualisation attendue : autorisation du contributeur toujours absente.")
+            return True
+        return False
+    if ((prior["reason"] != "legacy" and capability and prior["capability"] != capability)
+            or prior["retry_at"] <= int(time.time())):
+        return False
+    print(f"PR #{number} · actualisation différée jusqu’au {retry_time(prior['retry_at'])} "
+          f"({prior['reason']}).")
+    return True
 
 
 # Re-read GitHub's merge calculation and full check rollup immediately before merging.
@@ -142,7 +255,7 @@ class ProtectedMergeAPI(GitHub):
         super().__init__(repository, token)
         self.branch = branch
 
-    def request(self, endpoint, payload=None, *, method=None, before_merge=None):
+    def request(self, endpoint, payload=None, *, method=None, before_merge=None, notice_pr=None, before_notice=None):
         if payload is not None or method not in (None, "GET"):
             if method == "PUT" and re.fullmatch(r"pulls/[1-9][0-9]*/merge", endpoint):
                 require(isinstance(payload, dict) and set(payload) == {"sha", "merge_method"}
@@ -154,6 +267,24 @@ class ProtectedMergeAPI(GitHub):
             elif method == "PUT" and re.fullmatch(r"pulls/[1-9][0-9]*/update-branch", endpoint):
                 require(isinstance(payload, dict) and set(payload) == {"expected_head_sha"}
                         and re.fullmatch(SHA, payload["expected_head_sha"]), "Tête attendue manquante.")
+            elif method == "PATCH" and re.fullmatch(r"issues/comments/[1-9][0-9]*", endpoint):
+                require(type(notice_pr) is int and notice_pr > 0 and callable(before_notice)
+                        and isinstance(payload, dict) and set(payload) == {"body"}
+                        and isinstance(payload["body"], str) and len(payload["body"]) <= 2048
+                        and payload["body"].startswith("Actualisation de la contribution."),
+                        "Modification étrangère à une consigne de reprise.")
+                marker = re.search(rf"<!-- actualisation-fork:({SHA}) -->\Z", payload["body"])
+                require(marker is not None and len(SYNC_METADATA.findall(payload["body"])) == 1,
+                        "Identité de la consigne de reprise absente.")
+                sync_notice_record(payload, marker[1])
+                current = super().request(endpoint)
+                actor = current.get("user") or {}
+                require(current.get("id") == int(endpoint.rsplit("/", 1)[1])
+                        and current.get("issue_url") == self.url + f"issues/{notice_pr}"
+                        and actor.get("login") == BOT and actor.get("id") == ACTIONS_BOT_ID
+                        and actor.get("type") == "Bot" and has_notice([current], marker[0]),
+                        "La consigne n’appartient pas au robot de cette PR et de cette tête.")
+                require(before_notice(), "La PR ou sa décision a changé avant la mise à jour de la consigne.")
             else:
                 require(method in (None, "POST") and re.fullmatch(r"issues/[1-9][0-9]*/comments", endpoint)
                         and isinstance(payload, dict) and set(payload) == {"body"}
@@ -379,7 +510,8 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
     commit = api.request("git/commits/" + result["sha"])
     if [parent["sha"] for parent in commit["parents"]] != [base, head]:
         raise RuntimeError(f"Fusion #{number} enregistrée mais parents différents des commits examinés.")
-    # Only legal contributions require the downstream manuscript and assignment refresh.
+    # Only legal contributions refresh assignments. The workflow publishes the
+    # edition after every confirmed merge, including changes to its generator.
     if not owner and publication_output is not None:
         with open(publication_output, "a", encoding="utf-8") as output:
             print(f"pr={number}", file=output)
@@ -452,12 +584,31 @@ def verified_refresh(api, number, branch, old_head, base, before):
 
 
 def has_notice(items, marker):
-    return any(item["user"]["login"] == BOT and item["body"].splitlines()[-1:] == [marker] for item in items)
+    return any((item.get("user") or {}).get("login") == BOT
+               and (item.get("body") or "").startswith("Actualisation de la contribution.")
+               and item["body"].splitlines()[-1:] == [marker] for item in items)
 
 
-def sync_notice(api, number, marker, message):
-    if not has_notice(all_comments(api, number), marker):
-        api.request(f"issues/{number}/comments", {"body": f"Actualisation de la contribution. {message}\n\n{marker}"})
+def sync_notice(api, number, marker, message, *, retry=None, before_update=None):
+    notices = [item for item in all_comments(api, number) if has_notice([item], marker)]
+    metadata = "" if retry is None else "\n\n<!-- actualisation-reprise:" + json.dumps(
+        valid_sync_record(retry), sort_keys=True, separators=(",", ":")) + " -->"
+    body = f"Actualisation de la contribution. {message}{metadata}\n\n{marker}"
+    if notices:
+        if retry is None:
+            return
+        # Reuse the already-read bot comment from this PR; never accept a
+        # caller-supplied comment ID. The API guard verifies it again before PATCH.
+        item = notices[-1]
+        if item["body"] != body:
+            identifier = item.get("id")
+            require(type(identifier) is int and identifier > 0, "Consigne de reprise sans identifiant vérifiable.")
+            api.request(f"issues/comments/{identifier}", {"body": body}, method="PATCH",
+                        notice_pr=number, before_notice=before_update)
+    else:
+        if before_update is not None:
+            require(before_update(), "La PR ou sa décision a changé avant la consigne de reprise.")
+        api.request(f"issues/{number}/comments", {"body": body})
 
 
 def write_sync_recheck(api, repository, branch, number, head, base, output):
@@ -478,7 +629,8 @@ def write_sync_recheck(api, repository, branch, number, head, base, output):
     return True
 
 
-def refresh_candidate(api, repository, branch, reviewer, root, number, expected_head, base, *, recheck_output=None):
+def refresh_candidate(api, repository, branch, reviewer, root, number, expected_head, base, *, recheck_output=None,
+                      retry_state=None, capability=""):
     marker = f"<!-- actualisation-fork:{expected_head} -->"
     pr = live_pr(api, number, branch)
     source = pr["head"].get("repo") or {}
@@ -501,34 +653,62 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
                 or any(r["state"] == "CHANGES_REQUESTED" for r in fresh["latestOpinionatedReviews"]["nodes"])):
             return False
 
+    comments = []
+
     def still_accepted():
         latest = live_pr(api, number, branch)
         if revision(latest) != revision(pr):
             return False
         refs = []
         authorization = {}
-        if evaluate(api, root, latest, reviewer, for_merge=False, cross_refs=refs,
-                    authorization_snapshot=authorization)[0] != "success":
+        status, reason = evaluate(api, root, latest, reviewer, for_merge=False, cross_refs=refs,
+                                  authorization_snapshot=authorization)
+        if status != "success":
+            print(f"PR #{number} · actualisation suspendue · {reason}")
             return False
         latest = live_pr(api, number, branch)
         items = list(all_comments(api, number))
+        comments[:] = items
         return (revision(latest) == revision(pr) and latest.get("mergeable") is True
                 and latest["head"]["ref"] == pr["head"]["ref"]
                 and latest.get("maintainer_can_modify") == pr.get("maintainer_can_modify")
                 and (authorization_current(api, root, latest, reviewer, authorization, refs) if authorization else
                      verdict(items, reviewer, expected_head, base, refs) == "accepter")
-                and not has_notice(items, marker)
                 and api.request(f"issues/{lease_number(pr.get('body'))}")["state"] == "open"
                 and base_tip(api, branch) == base)
 
     if not still_accepted():
         return False
-    notice = (f"Le robot ne peut pas actualiser ce fork. Merci de fusionner `{branch}` "
-              f"dans la branche de cette PR et de pousser le résultat. La nouvelle tête sera revue.")
+    require(isinstance(capability, str) and re.fullmatch(r"[A-Za-z0-9_.-]{0,64}", capability),
+            "Version de capacité d’actualisation invalide.")
+    state = {} if retry_state is None else retry_state
+    now = int(time.time())
+    prior = sync_retry_record(state, number, expected_head, comments)
+    instruction = (f"Le contributeur peut aussi fusionner `{branch}` dans la même branche et pousser "
+                   "sans forcer. La nouvelle tête sera revue.")
     if fork and pr.get("maintainer_can_modify") is not True:
-        sync_notice(api, number, marker, notice)
-        print(f"PR #{number} · actualisation attendue du contributeur (fork en lecture seule).")
+        if prior is None or prior["reason"] != "consent" or prior["capability"] != capability:
+            prior = dict(head=expected_head, attempts=0, attempted_at=now, retry_at=now,
+                         reason="consent", consent=False, capability=capability)
+        state["sync"][str(number)] = prior
+        sync_notice(api, number, marker,
+                    "Le fork n’autorise pas les modifications par les mainteneurs. " + instruction,
+                    retry=prior, before_update=still_accepted)
+        print(f"PR #{number} · actualisation attendue : autorisation du contributeur absente.")
         return False
+    # A newly granted consent or an explicit maintainer capability generation
+    # permits one new attempt. An unrelated main commit does not.
+    recovered = prior is not None and (prior["consent"] is False or
+                (prior["reason"] != "legacy" and capability and prior["capability"] != capability))
+    if prior is not None and not recovered and prior["retry_at"] > now:
+        print(f"PR #{number} · actualisation différée jusqu’au {retry_time(prior['retry_at'])} "
+              f"({prior['reason']}).")
+        return False
+    attempts = min((0 if prior is None or recovered else prior["attempts"]) + 1, SYNC_MAX_ATTEMPTS)
+    retry = dict(head=expected_head, attempts=attempts, attempted_at=now,
+                 retry_at=now + SYNC_DELAY * 2 ** (attempts - 1), reason="attempt",
+                 consent=not fork or pr.get("maintainer_can_modify") is True, capability=capability)
+    state["sync"][str(number)] = retry
     try:
         api.request(f"pulls/{number}/update-branch", {"expected_head_sha": expected_head}, method="PUT")
     except HTTPError as error:
@@ -539,8 +719,14 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
         if ("rate limit" in detail or "retry-after" in headers or headers.get("x-ratelimit-remaining") == "0"
                 or not any(reason in detail for reason in ("write access", "resource not accessible", "permission"))):
             raise
-        if still_accepted():
-            sync_notice(api, number, marker, notice)
+        retry["reason"] = "permission"
+        notice = ("GitHub refuse l’actualisation du fork à l’identité de ce workflow (HTTP 403). "
+                  f"Prochaine tentative au plus tôt le {retry_time(retry['retry_at'])}. " + instruction)
+        # One existing notice stores the latest bounded delay, including after
+        # cache eviction. A failed write raises; it is never reported as durable.
+        sync_notice(api, number, marker, notice, retry=retry, before_update=still_accepted)
+        print(f"PR #{number} · accès au fork refusé (HTTP 403) ; reprise au plus tôt "
+              f"le {retry_time(retry['retry_at'])}.")
         return False
 
     try:
@@ -561,10 +747,16 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
     return True
 
 
-def run_target(api, repository, branch, reviewer, root, number, head, base, *, publication_output=None):
+def run_target(api, repository, branch, reviewer, root, number, head, base, *, publication_output=None,
+               retry_state=None, capability=""):
     """Treat a dispatch as a routing hint. Only the current live pair can act."""
     number = pr_number(number)
     require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions de fusion invalides.")
+    # A known blocked head cannot become up to date without changing that head.
+    # Deferring it is not an authorization decision and avoids repeating the
+    # full legal/API work during the retry interval, even when main advances.
+    if sync_deferred(api, repository, branch, retry_state, number, head, capability):
+        return None
     try:
         try:
             sha = merge_candidate(api, repository, branch, reviewer, root, number, expected=(head, base),
@@ -573,7 +765,7 @@ def run_target(api, repository, branch, reviewer, root, number, head, base, *, p
             print(f"PR #{number} · {error}")
             # evaluate confirms a current acceptance before reporting stale ancestry.
             if refresh_candidate(api, repository, branch, reviewer, root, number, head, base,
-                                 recheck_output=publication_output):
+                                 recheck_output=publication_output, retry_state=retry_state, capability=capability):
                 print(f"PR #{number} · actualisation demandée, preuve du verdict à revalider.")
             return None
     except Invalid as error:
@@ -600,6 +792,70 @@ def run(api, repository, branch, reviewer, root, queue):
     return None
 
 
+def checkpointed_target(api, repository, branch, reviewer, root, target, checkpoint, *, publication_output=None,
+                        capability=""):
+    """Persist scheduling hints; none of them authorize a branch update or merge."""
+    checkpoint = Path(checkpoint)
+    previous = checkpoint.read_text(encoding="utf-8") if checkpoint.exists() else "{}"
+    try:
+        state = json.loads(previous)
+    except (ValueError, TypeError) as error:
+        raise Invalid("Checkpoint de reprise illisible ; aucun appel GitHub effectué.") from error
+    if state == {}:
+        state = {"version": 1, "retry_at": 0, "sync": {}}
+    require(isinstance(state, dict) and set(state) == {"version", "retry_at", "sync"}
+            and type(state["version"]) is int and state["version"] == 1
+            and type(state["retry_at"]) is int and 0 <= state["retry_at"] <= 9999999999
+            and isinstance(state["sync"], dict) and len(state["sync"]) <= SYNC_RECORD_LIMIT,
+            "Checkpoint de reprise invalide ; aucun appel GitHub effectué.")
+    for number, record in state["sync"].items():
+        require(re.fullmatch(r"[1-9][0-9]*", number), "Numéro de PR invalide dans le checkpoint de reprise.")
+        valid_sync_record(record)
+    now = int(time.time())
+    if state["retry_at"] > now:
+        print(f"Fusion différée jusqu’au {retry_time(state['retry_at'])} ; aucun appel GitHub effectué.")
+        return None
+    try:
+        # Admit the one-target operation above the documented critical floor.
+        # Do not latch that soft floor after an acknowledged merge: its parent
+        # confirmation and publication output must still complete. Actual
+        # provider throttles remain enforced by GitHub._send throughout.
+        prior_reserve = api.reserve
+        api.reserve = 100
+        try:
+            api.quota_preflight()
+            if api._reserve_stop:
+                raise api._reserve_stop
+        finally:
+            api.reserve = prior_reserve
+        merged = run_target(api, repository, branch, reviewer, root, target["pr"], target["head"], target["base"],
+                            publication_output=publication_output, retry_state=state, capability=capability)
+        if merged is not None:
+            state["sync"].pop(str(merged), None)
+            # An already confirmed merge must still reach publication if only
+            # checkpoint persistence subsequently fails.
+            if publication_output is not None:
+                with open(publication_output, "a", encoding="utf-8") as output:
+                    print(f"merged_pr={merged}", file=output)
+        return merged
+    except GitHubRateLimit as error:
+        state["retry_at"] = max(state["retry_at"], error.retry_at)
+        raise
+    finally:
+        recent = [(number, row) for number, row in state["sync"].items()
+                  if row["retry_at"] > now or row["attempted_at"] >= now - SYNC_RETENTION]
+        state["sync"] = dict(sorted(recent, key=lambda item: item[1]["attempted_at"], reverse=True)[:SYNC_RECORD_LIMIT])
+        updated = json.dumps(state, sort_keys=True, separators=(",", ":"))
+        if updated != previous:
+            checkpoint.parent.mkdir(parents=True, exist_ok=True)
+            temporary = checkpoint.with_suffix(".tmp")
+            temporary.write_text(updated, encoding="utf-8")
+            temporary.replace(checkpoint)
+            if publication_output is not None:
+                with open(publication_output, "a", encoding="utf-8") as output:
+                    print("checkpoint=changed", file=output)
+
+
 if __name__ == "__main__":
     repo = os.environ["GITHUB_REPOSITORY"]
     default = os.environ["DEFAULT_BRANCH"]
@@ -610,8 +866,6 @@ if __name__ == "__main__":
     require(os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
             and os.environ["GITHUB_REF"] == f"refs/heads/{default}", "Déclencheur de fusion invalide.")
     target = event["inputs"]
-    merged = run_target(api, repo, default, account, Path.cwd(), target["pr"], target["head"], target["base"],
-                        publication_output=os.environ["GITHUB_OUTPUT"])
-    if merged is not None:
-        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-            print(f"merged_pr={merged}", file=output)
+    checkpointed_target(api, repo, default, account, Path.cwd(), target, os.environ["MERGE_CHECKPOINT"],
+                         publication_output=os.environ["GITHUB_OUTPUT"],
+                         capability=os.environ.get("FORK_SYNC_CAPABILITY_VERSION", ""))
