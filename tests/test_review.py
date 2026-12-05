@@ -885,7 +885,8 @@ class ReviewTests(unittest.TestCase):
               "user": {"id": 8, "login": "author"}, "changed_files": 1,
               "head": {"sha": head, "repo": {"id": 10, "full_name": "author/repo"}},
               "base": {"sha": base, "ref": "main", "repo": repository}}
-        for variant in ("current", "stale-head", "revoked"):
+        from orchestrator_gate import CORRECTED_REVIEW
+        for variant in ("current", "stale-head", "revoked", "corrected"):
             with self.subTest(variant=variant), TemporaryDirectory() as folder:
                 path = Path(folder)
                 event = {"repository": repository, "inputs": {"pr": "42", "head": head, "base": base}}
@@ -904,7 +905,8 @@ class ReviewTests(unittest.TestCase):
                         patch("orchestrator_gate.owner_website_change", return_value=False), \
                         patch("orchestrator_gate.project_admin_route", return_value=None), \
                         patch("orchestrator_gate.record_withdrawal", return_value=False), \
-                        patch("orchestrator_gate.evaluate", return_value=("success", "Dossier vérifié.")), \
+                        patch("orchestrator_gate.evaluate", return_value=(("pending", CORRECTED_REVIEW) if variant == "corrected"
+                                                                         else ("success", "Dossier vérifié."))), \
                         patch("orchestrator_gate.authorization_current", return_value=variant != "revoked"), \
                         patch("orchestrator_gate.get_ledger", return_value={"assignments": {"12": {}}}), \
                         patch("orchestrator_gate.already_published", return_value=False):
@@ -914,11 +916,13 @@ class ReviewTests(unittest.TestCase):
                     else:
                         main()
                 output = (path / "output").read_text()
-                self.assertEqual(output, f"pr=42\nhead={head}\nbase={base}\n" if variant == "current" else "")
+                expected = f"pr=42\nhead={head}\nbase={base}\n" if variant in ("current", "corrected") else ""
+                self.assertEqual(output, expected + ("mode=recheck\n" if variant == "corrected" else ""))
                 if variant == "stale-head":
                     api.status.assert_not_called()
                 else:
-                    self.assertEqual(api.status.call_args.args[2], "success" if variant == "current" else "failure")
+                    self.assertEqual(api.status.call_args.args[2], {"current": "success", "corrected": "pending",
+                                                                    "revoked": "failure"}[variant])
 
     def test_only_real_contribution_signals_and_verdict_events_notify(self):
         run = {"name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",

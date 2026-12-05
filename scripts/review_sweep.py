@@ -17,8 +17,8 @@ from validate_contribution import PATH as CONTRIBUTION_PATH
 
 from orchestrator_gate import (
     ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, GitHubRateLimit, SHA, WEBSITE_STATUS,
-    ADMIN_WORKFLOW, OWNER_APPROVED, admin_runs, admin_status, admin_title, all_comments, base_tip, bound_gate_run, live_pr,
-    owner_website_change, pr_number, project_admin_route, verdict, verified_owner_pr,
+    ADMIN_WORKFLOW, CORRECTED_REVIEW, OWNER_APPROVED, admin_runs, admin_status, admin_title, all_comments, base_tip, bound_gate_run, corrected_head, live_pr,
+    owner_website_change, pr_number, project_admin_route, verified_owner_pr,
 )
 
 
@@ -108,10 +108,55 @@ def single_filing(pr):
     # grants an owner route, supplies a verdict or authorizes a write.
     conn = pr.get("files") or {}
     nodes = conn.get("nodes") or []
-    return (pr.get("changedFiles") == 1 and conn.get("pageInfo", {}).get("hasNextPage") is False
+    return (type(pr.get("changedFiles")) is int and pr["changedFiles"] == 1 and conn.get("pageInfo", {}).get("hasNextPage") is False
             and len(nodes) == 1 and isinstance(nodes[0], dict)
             and nodes[0].get("changeType") in ("ADDED", "MODIFIED")
             and bool(CONTRIBUTION_PATH.fullmatch(nodes[0].get("path") or "")))
+
+
+FILING = """query($owner:String!, $name:String!, $branch:String!, $number:Int!) {
+  repository(owner:$owner, name:$name) {
+    databaseId ref(qualifiedName:$branch) {target {oid}}
+    pullRequest(number:$number) {number state isDraft baseRefName headRefOid
+      headRepository {databaseId}
+      changedFiles files(first:1) {nodes {path changeType} pageInfo {hasNextPage}}
+    }
+  }
+}"""
+
+
+def filing_signal(api, repo, branch, event):
+    # The event supplies identity hints only. Resolve scope, head and live base
+    # in one read. Fork PRs may retain the base SHA from when they were opened.
+    target = event.get("repository") or {}
+    pr = event.get("pull_request") or {}
+    head = pr.get("head") or {}
+    base = pr.get("base") or {}
+    number = event.get("number")
+    source_id = (head.get("repo") or {}).get("id")
+    if (event.get("action") not in {"opened", "reopened", "synchronize", "ready_for_review", "edited"}
+            or type(number) is not int or number <= 0 or number != pr.get("number")
+            or type(source_id) is not int or source_id <= 0 or not re.fullmatch(SHA, head.get("sha") or "")
+            or target.get("id") != 1483092486 or target.get("full_name") != repo
+            or target.get("default_branch") != branch or base.get("ref") != branch
+            or (base.get("repo") or {}).get("id") != target["id"] or pr.get("draft") is not False
+            or (event.get("sender") or {}).get("id") == 41898282):
+        return None
+    owner, name = repo.split("/")
+    response = api.graphql(FILING, {"owner": owner, "name": name, "number": number,
+                                    "branch": "refs/heads/" + branch})
+    if response.get("errors"):
+        return None
+    live = (response.get("data") or {}).get("repository") or {}
+    row = live.get("pullRequest") or {}
+    tip = ((live.get("ref") or {}).get("target") or {}).get("oid")
+    if (live.get("databaseId") != target["id"] or not re.fullmatch(SHA, tip or "")
+            or row.get("number") != number or row.get("headRefOid") != head["sha"]
+            or (row.get("headRepository") or {}).get("databaseId") != source_id
+            or row.get("state") != "OPEN" or row.get("isDraft") is not False
+            or row.get("baseRefName") != branch or not single_filing(row)):
+        return None
+    return number, head["sha"], tip
 
 
 def observation(pr, base):
@@ -338,19 +383,18 @@ def comments(api, pr):
             for item in connection["nodes"]]
 
 
-def review_state(items, reviewer, head, base, now):
-    marker = MARKER.format(head=head, base=base)
-    beats = []
+def review_state(items, reviewer, head, base):
+    from verdict_proof import selected_verdict
+    latest = selected_verdict(items, reviewer)
     decision, decided_at = None, None
+    if latest and (latest[1:3] == (head, base) or latest[3] != "accepter" and not corrected_head(latest, head)):
+        decision, decided_at = latest[3], timestamp(latest[0]["updated_at"])
+    marker = MARKER.format(head=head, base=base)
     for item in items:
-        result = verdict([item], reviewer, head, base)
-        if result:
-            decision, decided_at = result, timestamp(item["updated_at"])
         lines = (item["body"] or "").splitlines()
         if lines and lines[0] == NATIVE_REQUEST and lines[-1] == marker and item["user"]["login"] == BOT:
-            beats.append(timestamp(item["created_at"]))
-    retry = timedelta(minutes=30) if len(beats) == 1 else timedelta(days=1)
-    return decision, decided_at, not decision and (not beats or now - max(beats) >= retry)
+            return decision, decided_at, False
+    return decision, decided_at, not decision
 
 
 def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_result=None):
@@ -472,7 +516,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     note += " · tests techniques déclenchés"
             else:
                 history = comments(api, pr)
-                decision, decided_at, due = review_state(history, reviewer, head, base, now)
+                decision, decided_at, due = review_state(history, reviewer, head, base)
                 note = decision or "revue attendue"
             gate = (pr["commits"]["nodes"][0]["commit"].get("status") or {}).get("context") if pr["commits"]["nodes"] else None
             if not route and not website:
@@ -481,7 +525,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 if prior:
                     row = prior[0]
                     decision_version = [row["updated_at"], hashlib.sha256(row["body"].encode()).hexdigest()]
-                if prior and prior[3] != "accepter":
+                if prior and prior[3] != "accepter" and not corrected_head(prior, head):
                     decision, due = "corriger", False
                     decided_at = timestamp(prior[0]["updated_at"])
                     note = "dernier verdict défavorable ou ambigu"
@@ -498,6 +542,17 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             if decision_version is not None:
                 cause.append(decision_version)
             repair = stale_gate(pr, base, decision, decided_at, now, website=website, admin_result=admin_result)
+            if not route and not website and prior and prior[3] == "corriger":
+                rejection = gate and gate.get("description") == "Décision de l’orchestrateur : corriger. Voir sa revue sur la PR."
+                if corrected_head(prior, head):
+                    # Refresh a historical rejection carried onto a new head. Only a
+                    # current validated dossier can request another substantive review.
+                    repair = repair or rejection
+                    due = bool(due and not repair and gate and gate["state"] == "PENDING"
+                               and gate.get("description") == CORRECTED_REVIEW)
+                elif prior[1] == head and rejection and gate["state"] == "FAILURE" and login(gate.get("creator")) == BOT:
+                    summary.append(f"- #{number} · correction de cette tête attendue")
+                    continue
             transient = (not gate or gate.get("state") == "ERROR" or
                          (gate.get("state") == "PENDING" and
                           not (gate.get("description") or "").startswith("Dossier conforme.") and
@@ -542,15 +597,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     and not pr["comments"]["pageInfo"]["hasPreviousPage"]
                     and gate and gate["state"] == "PENDING"
                     and (gate.get("description") or "").startswith("Dossier conforme.")):
-                # Only cache idle scheduling work. Honor the earliest reminder,
-                # and rescan after five minutes even if external inputs changed silently.
-                marker = MARKER.format(head=head, base=base)
-                beats = [timestamp(c["created_at"]).timestamp() for c in history
-                         if c["user"]["login"] == BOT and (c["body"] or "").splitlines()[:1] == [NATIVE_REQUEST]
-                         and c["body"].splitlines()[-1:] == [marker]]
-                if beats:
-                    until = min(now.timestamp() + 300, max(beats) + (1800 if len(beats) == 1 else 86400))
-                    state.setdefault("quiet", {})[str(number)] = {"revision": observation(pr, base), "until": until}
+                state.setdefault("quiet", {})[str(number)] = {
+                    "revision": observation(pr, base), "until": now.timestamp() + 300}
             if repair or merge or (due and reminders < MAX_REMINDERS):
                 want_review = due and reminders < MAX_REMINDERS
                 merge_key = ([gate["state"], gate["description"], decision_version] if merge else None)
@@ -579,7 +627,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                             continue
                 if want_review:
                     items = [item for item in all_comments(api, number) if item.get("user")]
-                    want_review = review_state(items, reviewer, head, base, now)[2]
+                    want_review = review_state(items, reviewer, head, base)[2]
                 current = live_pr(api, number, branch)
                 if (current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch
                         or current["head"]["sha"] != head or current["base"]["sha"] != base
@@ -709,10 +757,10 @@ def run_event(api, repo, branch, account, checkpoint, entries, event_name, event
         if target is not None:
             raise ValueError("Un réveil périodique ne peut pas cibler une PR.")
         return reconcile(api, repo, branch, account, checkpoint, entries, heartbeat=True)
-    if mode == "recheck":
+    if mode in ("recheck", "filing"):
         if target is None:
             raise ValueError("Le recontrôle exige une PR et les deux SHA.")
-        return reconcile(api, repo, branch, account, checkpoint, entries, target=target, recheck=True)
+        return reconcile(api, repo, branch, account, checkpoint, entries, target=target, recheck=True, filing_only=mode == "filing")
     if mode not in (None, "", "merge"):
         raise ValueError("Mode de réveil inconnu.")
     return reconcile(api, repo, branch, account, checkpoint, entries, target=target,
@@ -784,7 +832,7 @@ def quota_kind(api, error):
     return "soft" if "retry-after" not in headers and headers.get("x-ratelimit-remaining") != "0" else "hard"
 
 
-def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, recheck=False, heartbeat=False, broad_wake=False):
+def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, recheck=False, heartbeat=False, broad_wake=False, filing_only=False):
     previous = checkpoint.read_text(encoding="utf8") if checkpoint.exists() else "{}"
     state = json.loads(previous)
     now = time.time()
@@ -829,6 +877,9 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                     entries.append("La PR a changé depuis le contrôle.")
                 else:
                     exact.append(pr)
+            if filing_only and (not exact or exact[0].get("isDraft") is not False or not single_filing(exact[0])):
+                entries.append("Signal de fiche périmé ou périmètre non confirmé.")
+                return []
             if deferred:
                 if (not exact or pr.get("isDraft") or
                         not critical_target_gate(api, repo, branch, pr, head, base)):
@@ -883,6 +934,15 @@ if __name__ == "__main__":
     default = os.environ["DEFAULT_BRANCH"]
     api = GitHub(repo, os.environ["GH_TOKEN"])
     api.usage.report_at_exit()
+    if "--filing-signal" in sys.argv:
+        if os.environ["GITHUB_EVENT_NAME"] != "pull_request_target":
+            raise ValueError("Déclencheur de fiche inattendu.")
+        signal = filing_signal(api, repo, default, json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()))
+        if signal:
+            number, head, base = signal
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                print(f"pr={number}\nhead={head}\nbase={base}", file=output)
+        raise SystemExit(0)
     if "--verify-checkpoint" in sys.argv:
         verify_checkpoint(api, default,
                           os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"],
