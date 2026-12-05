@@ -146,6 +146,14 @@ Lorsqu’une fiche acceptée est en retard, le robot peut demander à GitHub d�
 - Contrôle local, depuis une copie propre du commit de base : `python3 scripts/validate_contribution.py contributions/simplify/<lot>.json /chemin/vers/candidat.json`.
 
 
+### Livraison d’une demande et revue de fond
+
+Un commentaire `@codex review` atteste une demande envoyée, pas une revue exécutée. La file envoie au plus une demande native par tête ; une avancée de `main` conserve cette demande et son âge. Une nouvelle tête peut recevoir une nouvelle demande après les contrôles habituels. Seul un verdict motivé du compte autorisé fait décision sur les deux révisions indiquées.
+
+Après une heure sans décision de fond observée, le travail apparaît comme `review_overdue` dans l’artefact `substantive-review-worklist` de l’inspection existante. Ce délai sert au suivi, sans accorder d’autorisation ni relancer une seconde équipe de réviseurs. Le réviseur autorisé existant consomme cette liste à son passage suivant ; une demande restée sans réponse ne doit pas disparaître parce que son marqueur a déjà été publié.
+
+La liste alterne les acceptations les plus anciennes à mener à terme, les premières revues extérieures et les autres revues en attente. Elle donne la tête et la base observées, la date de demande, l’âge de l’attente et la dernière décision avec sa paire. Son inventaire est partiel et peut avoir vieilli : avant toute décision, relire la PR ouverte, sa tête, la pointe de `main`, le dossier, les sources et l’historique actuel. Une acceptation ancienne appelle d’abord la vérification de la preuve ou du blocage précis ; une correction non traitée reste à la charge de l’auteur. L’artefact ne vaut ni avis juridique ni feu vert de fusion.
+
 ### Suivi d’une PR acceptée
 
 Un verdict `accepter` clôt la revue de fond de la paire examinée, pas le suivi de la contribution. Tant que la PR n’est ni fusionnée ni fermée, la file conserve son suivi et reprend depuis la dernière étape vérifiée :
