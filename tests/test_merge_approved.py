@@ -6,6 +6,7 @@ import sys
 import unittest
 from contextlib import redirect_stdout
 from copy import deepcopy
+from datetime import datetime, timezone
 from io import BytesIO, StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -392,6 +393,212 @@ class OwnerMergeTests(unittest.TestCase):
         self.assertFalse(self.writes)
 
 
+class SyncCheckpointTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.checkpoint = self.root / "state.json"
+        self.output = self.root / "output"
+        self.api = Mock()
+        self.api.reserve = 0
+        self.api._reserve_stop = None
+        self.target = {"pr": "113", "head": HEAD, "base": BASE}
+
+    def run_target(self):
+        with redirect_stdout(StringIO()):
+            return merge_approved.checkpointed_target(self.api, REPO, "main", "Owner", self.root,
+                self.target, self.checkpoint, publication_output=self.output)
+
+    def test_provider_delay_is_saved_and_blocks_even_the_next_quota_probe(self):
+        now = 1800000000
+        with patch("merge_approved.time.time", return_value=now):
+            error = merge_approved.GitHubRateLimit("Quota", {"Retry-After": "7200"})
+        with patch("merge_approved.time.time", return_value=now), \
+             patch("merge_approved.run_target", side_effect=error) as target:
+            with self.assertRaises(merge_approved.GitHubRateLimit):
+                self.run_target()
+            target.assert_called_once()
+        self.assertEqual(json.loads(self.checkpoint.read_text())["retry_at"], now + 7200)
+        self.assertEqual(self.output.read_text(), "checkpoint=changed\n")
+        self.api.reset_mock()
+        with patch("merge_approved.time.time", return_value=now + 7199), patch("merge_approved.run_target") as target:
+            self.assertIsNone(self.run_target())
+            target.assert_not_called()
+        self.assertEqual(self.api.mock_calls, [])
+        with patch("merge_approved.time.time", return_value=now + 7200), patch("merge_approved.run_target", return_value=None):
+            self.assertIsNone(self.run_target())
+        self.api.quota_preflight.assert_called_once()
+        self.assertEqual(self.api.reserve, 0)
+
+    def test_acknowledged_merge_can_confirm_parents_when_soft_floor_is_crossed(self):
+        self.api = ProtectedMergeAPI(REPO, "unused", "main")
+        def probe():
+            self.assertEqual(self.api.reserve, 100)
+        def response(body, remaining):
+            stream = BytesIO(json.dumps(body).encode())
+            stream.headers = {"X-RateLimit-Remaining": str(remaining)}
+            return stream
+        responses = [response({"merged": True, "sha": MERGED}, 100),
+                     response({"parents": [{"sha": BASE}, {"sha": HEAD}]}, 99)]
+        def merge(api, *args, **kwargs):
+            self.assertEqual(api.reserve, 0)
+            result = api.request("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"}, method="PUT")
+            parents = api.request("git/commits/" + result["sha"])["parents"]
+            self.assertEqual([p["sha"] for p in parents], [BASE, HEAD])
+            return 113
+        with patch.object(self.api, "quota_preflight", side_effect=probe), \
+             patch("merge_approved.require_strict_gate"), \
+             patch("orchestrator_gate.urlopen", side_effect=responses) as transport, \
+             patch("merge_approved.run_target", side_effect=merge):
+            self.assertEqual(self.run_target(), 113)
+        self.assertEqual(transport.call_count, 2)
+        self.assertIsNone(self.api._reserve_stop)
+
+    def test_corrupt_checkpoint_fails_closed_without_github(self):
+        cases = ("broken", "[]", '{"version":1}', '{"version":1,"retry_at":true,"sync":{}}',
+                 '{"version":1,"retry_at":0,"sync":{"113":{"head":"bad"}}}')
+        for contents in cases:
+            with self.subTest(contents=contents):
+                self.checkpoint.write_text(contents)
+                with self.assertRaises(Invalid):
+                    self.run_target()
+        self.assertEqual(self.api.mock_calls, [])
+        self.assertFalse(self.output.exists())
+
+    def test_checkpoint_save_failure_never_emits_persistence_output(self):
+        with patch("merge_approved.run_target", return_value=None), \
+             patch("merge_approved.Path.replace", side_effect=OSError("checkpoint unavailable")):
+            with self.assertRaisesRegex(OSError, "checkpoint unavailable"):
+                self.run_target()
+        self.assertFalse(self.output.exists())
+        self.assertFalse(self.checkpoint.exists())
+
+    def test_confirmed_merge_output_survives_later_checkpoint_failure(self):
+        with patch("merge_approved.run_target", return_value=113), \
+             patch("merge_approved.Path.replace", side_effect=OSError("checkpoint unavailable")):
+            with self.assertRaisesRegex(OSError, "checkpoint unavailable"):
+                self.run_target()
+        self.assertEqual(self.output.read_text(), "merged_pr=113\n")
+        self.assertFalse(self.checkpoint.exists())
+
+    def test_unchanged_missing_consent_costs_one_read_and_new_consent_resumes_full_checks(self):
+        now = 1800000000
+        state = {"sync": {"113": dict(head=HEAD, attempts=0, attempted_at=now,
+                 retry_at=now, reason="consent", consent=False, capability="")}}
+        current = {"state": "open", "draft": False, "maintainer_can_modify": False,
+                   "head": {"sha": HEAD, "repo": {"full_name": "contributor/fork"}},
+                   "base": {"ref": "main", "repo": {"full_name": REPO}}}
+        self.api.request.return_value = current
+        with patch("merge_approved.merge_candidate", return_value=MERGED) as candidate, redirect_stdout(StringIO()):
+            self.assertIsNone(merge_approved.run_target(self.api, REPO, "main", "Owner", self.root,
+                              113, HEAD, BASE, retry_state=state))
+            self.api.request.assert_called_once_with("pulls/113")
+            candidate.assert_not_called()
+            current["maintainer_can_modify"] = True
+            self.assertEqual(merge_approved.run_target(self.api, REPO, "main", "Owner", self.root,
+                             113, HEAD, BASE, retry_state=state), 113)
+            candidate.assert_called_once()
+
+    def test_same_head_cooldown_survives_main_advance_without_repeating_api_work(self):
+        now = 1800000000
+        state = {"sync": {"113": dict(head=HEAD, attempts=1, attempted_at=now,
+                 retry_at=now + 1800, reason="permission", consent=True, capability="")}}
+        with patch("merge_approved.time.time", return_value=now + 1), redirect_stdout(StringIO()):
+            for base in (BASE, "9" * 40):
+                self.assertIsNone(merge_approved.run_target(self.api, REPO, "main", "Owner", self.root,
+                                  113, HEAD, base, retry_state=state))
+        self.assertEqual(self.api.mock_calls, [])
+
+    def test_completed_and_old_records_are_removed_and_checkpoint_stays_bounded(self):
+        now = 1800000000
+        def run(*args, retry_state, **kwargs):
+            for number in range(1, 530):
+                attempted = now - number
+                retry_state["sync"][str(number)] = dict(head=HEAD, attempts=1, attempted_at=attempted,
+                    retry_at=attempted + 1800, reason="permission", consent=True, capability="")
+            old = now - merge_approved.SYNC_RETENTION - 1801
+            retry_state["sync"]["900"] = dict(head=HEAD, attempts=1, attempted_at=old,
+                retry_at=old + 1800, reason="permission", consent=True, capability="")
+            return 113
+        with patch("merge_approved.time.time", return_value=now), patch("merge_approved.run_target", side_effect=run):
+            self.assertEqual(self.run_target(), 113)
+        records = json.loads(self.checkpoint.read_text())["sync"]
+        self.assertEqual(len(records), merge_approved.SYNC_RECORD_LIMIT)
+        self.assertNotIn("113", records)
+        self.assertNotIn("900", records)
+
+
+class SyncNoticeWriteGuardTests(unittest.TestCase):
+    def setUp(self):
+        self.api = ProtectedMergeAPI(REPO, "unused", "main")
+        self.record = dict(head=HEAD, attempts=1, attempted_at=1800000000,
+                           retry_at=1800001800, reason="permission", consent=True, capability="")
+        self.body = ("Actualisation de la contribution. Réessai borné.\n\n<!-- actualisation-reprise:"
+                     + json.dumps(self.record) + f" -->\n\n<!-- actualisation-fork:{HEAD} -->")
+        self.current = {"id": 501, "issue_url": f"https://api.github.com/repos/{REPO}/issues/113",
+                        "user": {"login": "github-actions[bot]", "id": merge_approved.ACTIONS_BOT_ID, "type": "Bot"},
+                        "body": f"Actualisation de la contribution. Ancienne consigne.\n\n<!-- actualisation-fork:{HEAD} -->"}
+        self.writes = []
+
+    def transport(self, client, path, payload=None, *, method=None):
+        if method == "PATCH":
+            self.writes.append((path, payload))
+            return dict(self.current, **payload)
+        return deepcopy(self.current)
+
+    def edit(self, guard=lambda: True):
+        with patch("merge_approved.GitHub.request", autospec=True, side_effect=self.transport):
+            return self.api.request("issues/comments/501", {"body": self.body}, method="PATCH",
+                                    notice_pr=113, before_notice=guard)
+
+    def test_only_verified_same_pr_bot_notice_is_editable(self):
+        guard = Mock(return_value=True)
+        self.edit(guard)
+        guard.assert_called_once()
+        self.assertEqual(len(self.writes), 1)
+
+    def test_notice_metadata_edit_does_not_change_legal_decision_or_history(self):
+        from verdict_proof import history_snapshot, selected_verdict
+        decision = {"id": 400, "user": {"login": "Owner", "type": "User"},
+                    "created_at": "2026-12-05T00:00:00Z", "updated_at": "2026-12-05T00:00:00Z",
+                    "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}
+        before = [decision, deepcopy(self.current)]
+        after = [decision, self.edit()]
+        self.assertEqual(history_snapshot(before, "Owner"), history_snapshot(after, "Owner"))
+        self.assertEqual(selected_verdict(before, "Owner"), selected_verdict(after, "Owner"))
+
+    def test_foreign_comment_identity_marker_and_stale_authorization_block_patch(self):
+        for change in ("login", "id", "actor_id", "type", "issue", "marker", "withdrawn"):
+            with self.subTest(change=change):
+                self.setUp()
+                if change == "login":
+                    self.current["user"]["login"] = "contributeur"
+                elif change == "id":
+                    self.current["id"] = 502
+                elif change == "actor_id":
+                    self.current["user"]["id"] = 1
+                elif change == "type":
+                    self.current["user"]["type"] = "User"
+                elif change == "issue":
+                    self.current["issue_url"] = f"https://api.github.com/repos/{REPO}/issues/114"
+                elif change == "marker":
+                    self.current["body"] = self.current["body"].replace(HEAD, "9" * 40)
+                with self.assertRaises(Invalid):
+                    self.edit(lambda: change != "withdrawn")
+                self.assertEqual(self.writes, [])
+
+    def test_bad_retry_metadata_never_reaches_patch(self):
+        for record in (dict(self.record, head="9" * 40), dict(self.record, retry_at=1800000001),
+                       dict(self.record, consent=False), dict(self.record, token="forbidden")):
+            with self.subTest(record=record):
+                self.body = ("Actualisation de la contribution.\n\n<!-- actualisation-reprise:"
+                             + json.dumps(record) + f" -->\n\n<!-- actualisation-fork:{HEAD} -->")
+                with self.assertRaises(Invalid):
+                    self.edit()
+        self.assertEqual(self.writes, [])
+
+
 class SyncedContributionTests(unittest.TestCase):
     """Replay a fork update with the accepted #113 fiche and the real validator."""
 
@@ -409,6 +616,8 @@ class SyncedContributionTests(unittest.TestCase):
         self.old = "4776cff8645c47835ae23bb0e1d4f52689607939"
         self.api = ProtectedMergeAPI(REPO, "unused", "main")
         self.writes = []
+        self.update_attempts = []
+        self.notice_writes = []
 
         self.author = {"login": "contributeur", "type": "User"}
         self.pr = {"number": 113, "state": "open", "draft": False, "user": self.author,
@@ -572,12 +781,14 @@ class SyncedContributionTests(unittest.TestCase):
         self.assertIn(f"<!-- actualisation-fork:{self.old} -->", notices[0])
         self.assertEqual(self.writes, [])
 
-    def refresh_with_recheck(self, output, *, after_update=None, after_proof=None, update_error=None):
+    def refresh_with_recheck(self, output, *, after_update=None, after_proof=None, update_error=None,
+                             retry_state=None, capability="", initial_comments=None, before_refresh=None, notice_error=None):
         original_transport = self.transport
         original_proof = merge_approved.verified_refresh
 
         def transport(client, path, payload=None, *, method=None):
             if path == "pulls/113/update-branch":
+                self.update_attempts.append((path, payload))
                 if update_error:
                     raise update_error
                 self.assertEqual((method, payload), ("PUT", {"expected_head_sha": self.old}))
@@ -587,8 +798,23 @@ class SyncedContributionTests(unittest.TestCase):
                     after_update()
                 return {"message": "Updating pull request branch."}
             if path == "issues/113/comments" and payload:
-                self.comments.append({"id": 501, "user": {"login": "github-actions[bot]"}, **payload})
+                if notice_error:
+                    raise notice_error
+                self.notice_writes.append((method or "POST", path))
+                self.comments.append({"id": 501, "user": {"login": "github-actions[bot]", "type": "Bot",
+                                                          "id": merge_approved.ACTIONS_BOT_ID},
+                                      "issue_url": f"https://api.github.com/repos/{REPO}/issues/113",
+                                      "created_at": datetime.fromtimestamp(merge_approved.time.time(), timezone.utc).isoformat().replace("+00:00", "Z"),
+                                      **payload})
                 return self.comments[-1]
+            if path.startswith("issues/comments/"):
+                item = next(c for c in self.comments if c.get("id") == int(path.rsplit("/", 1)[1]))
+                if method == "PATCH":
+                    if notice_error:
+                        raise notice_error
+                    self.notice_writes.append((method, path))
+                    item.update(payload)
+                return deepcopy(item)
             return original_transport(client, path, payload, method=method)
 
         def proof(*args):
@@ -604,11 +830,153 @@ class SyncedContributionTests(unittest.TestCase):
              patch("merge_approved.time.sleep"):
             self.refresh_fixture()
             self.pr["head"]["sha"] = self.old
-            self.comments[:] = [self.decision(self.old)]
+            self.comments[:] = [self.decision(self.old)] if initial_comments is None else initial_comments
             row = dict(self.ready, headRefOid=self.old)
+            if before_refresh:
+                before_refresh()
             with patch("merge_approved.review_pages", return_value=[row]):
                 return merge_approved.refresh_candidate(self.api, REPO, "main", "Owner", self.base_tree,
-                                                        113, self.old, BASE, recheck_output=output)
+                                                        113, self.old, BASE, recheck_output=output,
+                                                        retry_state=retry_state, capability=capability)
+
+    def legacy_notice(self, created):
+        return {"id": 501, "created_at": datetime.fromtimestamp(created, timezone.utc).isoformat().replace("+00:00", "Z"),
+                "user": {"login": "github-actions[bot]", "type": "Bot", "id": merge_approved.ACTIONS_BOT_ID},
+                "issue_url": f"https://api.github.com/repos/{REPO}/issues/113",
+                "body": "Actualisation de la contribution. Le robot ne peut pas actualiser ce fork.\n\n"
+                        f"<!-- actualisation-fork:{self.old} -->"}
+
+    @staticmethod
+    def permission_error():
+        return HTTPError("update-branch", 403, "Forbidden", {},
+                         BytesIO(b'{"message":"Resource not accessible by integration"}'))
+
+    def test_same_head_legacy_notice_recovers_without_replacing_pr_or_verdict(self):
+        now = 1800000000
+        comments = [self.decision(self.old), self.legacy_notice(now - 3600)]
+        output = self.base_tree / "recheck-output"
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertTrue(self.refresh_with_recheck(output, initial_comments=deepcopy(comments), retry_state={}))
+        self.assertEqual(self.comments, comments)
+        self.assertEqual(len(self.update_attempts), 1)
+        self.assertEqual(self.notice_writes, [])
+        self.assertEqual(output.read_text(), f"synced_pr=113\nsynced_head={HEAD}\nsynced_base={BASE}\n")
+
+    def test_recent_legacy_notice_has_utc_cooldown_even_without_cache(self):
+        now = 1800000000
+        notice = self.legacy_notice(now - 60)
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertFalse(self.refresh_with_recheck(None, initial_comments=[self.decision(self.old), notice], retry_state={}))
+        self.assertEqual(self.update_attempts, [])
+        for created in (None, "2026-12-05T00:00:00", "2026-12-05T00:00:00+02:00", "2026-99-05T00:00:00Z"):
+            with self.subTest(created=created), redirect_stdout(StringIO()):
+                notice["created_at"] = created
+                with self.assertRaises(Invalid):
+                    self.refresh_with_recheck(None, initial_comments=[self.decision(self.old), notice], retry_state={})
+        self.assertEqual(self.update_attempts, [])
+
+    def test_permission_failures_back_off_durably_and_edit_only_one_notice(self):
+        now = 1800000000
+        state = {}
+        comments = [self.decision(self.old)]
+        for index, delay in enumerate((1800, 3600, 7200, 14400, 28800, 28800), 1):
+            with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+                self.assertFalse(self.refresh_with_recheck(None, update_error=self.permission_error(),
+                                 retry_state=state, initial_comments=deepcopy(comments)))
+            self.assertEqual(len(self.update_attempts), index)
+            self.assertEqual(state["sync"]["113"]["retry_at"], now + delay)
+            comments = deepcopy(self.comments)
+            # Cache eviction must not remove the most recent failure deadline.
+            state = {}
+            with patch("merge_approved.time.time", return_value=now + 1), redirect_stdout(StringIO()):
+                self.assertFalse(self.refresh_with_recheck(None, update_error=self.permission_error(),
+                                 retry_state=state, initial_comments=deepcopy(comments)))
+            self.assertEqual(len(self.update_attempts), index)
+            now += delay
+        self.assertEqual([kind for kind, _ in self.notice_writes], ["POST"] + ["PATCH"] * 5)
+        self.assertEqual(len([c for c in self.comments if c["user"]["login"] == "github-actions[bot]"]), 1)
+        self.assertTrue(self.comments[-1]["body"].endswith(f"<!-- actualisation-fork:{self.old} -->"))
+        self.assertEqual(self.writes, [])
+
+    def test_new_consent_allows_one_retry_without_waiting_for_old_cooldown(self):
+        now = 1800000000
+        state = {}
+        self.pr["maintainer_can_modify"] = False
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertFalse(self.refresh_with_recheck(None, retry_state=state))
+        self.assertEqual(self.update_attempts, [])
+        self.pr["maintainer_can_modify"] = True
+        with patch("merge_approved.time.time", return_value=now + 1), redirect_stdout(StringIO()):
+            self.assertTrue(self.refresh_with_recheck(None, retry_state=state, initial_comments=deepcopy(self.comments)))
+        self.assertEqual(len(self.update_attempts), 1)
+        self.assertEqual([kind for kind, _ in self.notice_writes], ["POST"])
+
+    def test_capability_generation_changes_retry_once_but_default_does_not_reset(self):
+        now = 1800000000
+        state = {}
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertFalse(self.refresh_with_recheck(None, retry_state=state, update_error=self.permission_error(),
+                                                      capability="original-capability"))
+        comments = deepcopy(self.comments)
+        with patch("merge_approved.time.time", return_value=now + 1), redirect_stdout(StringIO()):
+            self.assertFalse(self.refresh_with_recheck(None, retry_state=state, initial_comments=deepcopy(comments)))
+            self.assertFalse(self.refresh_with_recheck(None, retry_state=state, initial_comments=deepcopy(comments),
+                                                      capability="original-capability"))
+            self.assertTrue(self.refresh_with_recheck(None, retry_state=state, initial_comments=deepcopy(comments),
+                                                     capability="credential-repaired-1"))
+        self.assertEqual(len(self.update_attempts), 2)
+
+    def test_forged_or_corrupt_notice_never_authorizes_an_update(self):
+        now = 1800000000
+        notice = self.legacy_notice(now - 3600)
+        notice["body"] = notice["body"].replace("\n\n", "\n\n<!-- actualisation-reprise:{bad} -->\n\n")
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            with self.assertRaises(Invalid):
+                self.refresh_with_recheck(None, retry_state={}, initial_comments=[self.decision(self.old), notice])
+        self.assertEqual(self.update_attempts, [])
+        # A participant cannot add a fake bot cooldown or substitute a decision.
+        notice["user"] = {"login": "contributeur", "type": "User"}
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertTrue(self.refresh_with_recheck(None, retry_state={}, initial_comments=[self.decision(self.old), notice]))
+        self.assertEqual(len(self.update_attempts), 1)
+
+    def test_retry_recovery_cannot_bypass_current_verdict_head_or_base(self):
+        now = 1800000000
+        for changed in ("verdict", "head", "base", "lease"):
+            with self.subTest(changed=changed), redirect_stdout(StringIO()):
+                self.setUp()
+                comments = [self.decision(self.old), self.legacy_notice(now - 3600)]
+                def interrupt():
+                    if changed == "verdict":
+                        self.comments.append(self.decision(self.old, "corriger"))
+                    elif changed == "head":
+                        self.pr["head"]["sha"] = "9" * 40
+                    elif changed == "base":
+                        self.routes["git/ref/heads/main"]["object"]["sha"] = "9" * 40
+                    else:
+                        self.routes["issues/111"]["state"] = "closed"
+                with patch("merge_approved.time.time", return_value=now):
+                    if changed == "lease":
+                        with self.assertRaisesRegex(Invalid, "attribution est fermée"):
+                            self.refresh_with_recheck(None, initial_comments=comments,
+                                retry_state={}, capability="fixed", before_refresh=interrupt)
+                    else:
+                        self.assertFalse(self.refresh_with_recheck(None, initial_comments=comments,
+                                         retry_state={}, capability="fixed", before_refresh=interrupt))
+                self.assertEqual(self.update_attempts, [])
+                self.assertEqual(self.notice_writes, [])
+
+    def test_failed_notice_persistence_is_not_reported_as_durable(self):
+        now = 1800000000
+        failure = HTTPError("issues/comments/501", 503, "Unavailable", {}, None)
+        output = StringIO()
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(output):
+            with self.assertRaises(HTTPError) as caught:
+                self.refresh_with_recheck(None, retry_state={}, update_error=self.permission_error(),
+                    notice_error=failure, initial_comments=[self.decision(self.old), self.legacy_notice(now - 3600)])
+        self.assertIs(caught.exception, failure)
+        self.assertNotIn("accès au fork refusé", output.getvalue())
+        self.assertEqual(self.notice_writes, [])
 
     def test_verified_fork_and_same_repo_sync_export_only_exact_gate_target(self):
         for same_repo in (False, True):
