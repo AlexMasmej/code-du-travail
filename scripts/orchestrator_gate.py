@@ -16,7 +16,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
 
-from dispatch import digest
+from dispatch import ApiUsage, digest
 from validate_contribution import Invalid, PATH, load_json, read, require, validate
 
 
@@ -75,6 +75,7 @@ class GitHubRateLimit(RuntimeError):
 class GitHub:
     def __init__(self, repo, token):
         self.url = f"https://api.github.com/repos/{repo}/"
+        self.usage = ApiUsage()
         self.reserve = 0
         self._reserve_stop = None
         self.headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
@@ -119,9 +120,12 @@ class GitHub:
             raise self._reserve_stop
         body = json.dumps(payload).encode() if payload is not None else None
         req = Request(url, headers=self.headers, data=body, method=method)
+        pool = endpoint if endpoint in ("graphql", "rate_limit") else "core"
+        self.usage.calls[pool] += 1
         try:
             with urlopen(req, timeout=30) as response:
                 self._last_headers = getattr(response, "headers", {}) or {}
+                self.usage.observe(pool, self._last_headers)
                 remaining = self._last_headers.get("X-RateLimit-Remaining", "")
                 if self.reserve and remaining.isdecimal() and int(remaining) <= self.reserve:
                     # Return the acknowledged response (it may be a dispatch)
@@ -130,6 +134,7 @@ class GitHub:
                 data = response.read()
                 return json.loads(data) if data else None
         except HTTPError as error:
+            self.usage.observe(pool, error.headers)
             if error.code not in (403, 429):
                 raise
             # An ordinary denial on a fork is local to the PR. A rate limit is shared
@@ -1049,6 +1054,7 @@ def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     reviewer = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
     api = GitHub(repo, os.environ["GH_TOKEN"])
+    api.usage.report_at_exit()
     if "--resolve" in sys.argv:
         number = resolve_pr(api, os.environ["GITHUB_EVENT_NAME"], event, reviewer)
         if number is not None:
