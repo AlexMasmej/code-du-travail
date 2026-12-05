@@ -22,16 +22,36 @@ on:
         type: string
 permissions: {}
 concurrency:
-  group: file-des-revues
+  # Signals only relay a wake. They cannot displace a pending write-capable inspection.
+  group: ${{ github.event_name == 'workflow_run' && 'file-des-revues-reveils' || 'file-des-revues' }}
   cancel-in-progress: false
 jobs:
-  inspect:
+  relay:
     if: >-
       github.ref_name == github.event.repository.default_branch &&
-      (github.event_name != 'workflow_run' ||
-       (github.event.workflow_run.path == '.github/workflows/pr-signal.yml' &&
-        github.event.workflow_run.event == 'pull_request' &&
-        github.event.workflow_run.conclusion == 'success'))
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.path == '.github/workflows/pr-signal.yml' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Réveiller l’inspection persistante depuis le signal vérifié
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('review_sweep',run_name='__main__')"
+  inspect:
+    # workflow_run has read-only cache tokens. Keep reconciliation and its checkpoint
+    # on the existing write-capable dispatch/push/schedule path instead of overriding it.
+    if: github.ref_name == github.event.repository.default_branch && github.event_name != 'workflow_run'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -65,3 +85,9 @@ jobs:
         with:
           path: ${{ runner.temp }}/file-des-revues/state.json
           key: revue-curseur-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Confirmer la persistance du curseur de cette exécution
+        if: ${{ !cancelled() && steps.inspect.outputs.checkpoint == 'changed' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('review_sweep',run_name='__main__')" --verify-checkpoint
