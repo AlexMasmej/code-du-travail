@@ -352,6 +352,30 @@ def durable_history(api, pr, comments, reviewer, favorable):
     return evidence
 
 
+ASSIGNMENT_BOOKKEEPING = frozenset({"checked_head", "next_status_check"})
+
+
+def assignment_authority(assignment):
+    """Seal the assignment grant, excluding two independently checked caches.
+
+    checked_head is dispatch's memoized file_matches input, not a reservation or
+    legal decision. Full candidate trees, blob identity and ancestry establish
+    the proposed revision independently. next_status_check only throttles a
+    future inactivity inspection. Everything else, including unknown fields,
+    remains bound so releases, reassignment, expiry and scope edits fail closed.
+    """
+    from copy import deepcopy
+    from orchestrator_gate import github_time
+    from validate_contribution import require
+    require(isinstance(assignment, dict), "Attribution non vérifiable.")
+    if "checked_head" in assignment:
+        require(isinstance(assignment["checked_head"], str) and SHA.fullmatch(assignment["checked_head"]),
+                "Révision du cache d’attribution invalide.")
+    if "next_status_check" in assignment:
+        require(github_time(assignment["next_status_check"]) is not None, "Date de contrôle d’attribution invalide.")
+    return deepcopy({key: value for key, value in assignment.items() if key not in ASSIGNMENT_BOOKKEEPING})
+
+
 def proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer, durable):
     from validate_contribution import require
     base, head = pr["base"]["sha"], pr["head"]["sha"]
@@ -369,11 +393,11 @@ def proof_context(api, root, pr, path, data, assignment, issue, comments, review
             "Identité de PR non vérifiable.")
     require(issue.get("state") == "open" and type(issue.get("id")) is int and issue.get("updated_at"),
             "Ticket d’attribution non vérifiable.")
-    return {"schema": 1, "candidate": candidate, "inputs": inputs,
+    return {"schema": 2, "candidate": candidate, "inputs": inputs,
             "pr": {"number": pr["number"], "body": pr.get("body"), "created_at": pr["created_at"],
                    "actor": (actor["id"], actor["login"]), "source": (source["id"], source.get("full_name")),
                    "target": (target["id"], target.get("full_name")), "branch": pr["base"]["ref"]},
-            "assignment": assignment, "issue": issue,
+            "assignment": assignment_authority(assignment), "issue": issue,
             "history": history_snapshot(comments, reviewer), "durable_history": durable}
 
 
