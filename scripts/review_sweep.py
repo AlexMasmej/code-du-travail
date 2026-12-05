@@ -167,6 +167,57 @@ def admitted(state, workflow, number, pair, now):
     return bool(prior and prior["pair"] == pair and prior["expires"] > now)
 
 
+def failed_gate_dispatch(runs, repository, branch, number, head, base, prior, now):
+    """Release only a terminal failed dispatch of this exact leased pair."""
+    requested = prior.get("requested_at", prior["expires"] - DISPATCH_TTL)
+    if type(requested) not in (int, float) or not 0 <= requested <= now.timestamp():
+        return None
+    consumed = prior.get("failed_run", [0, 0])
+    if (not isinstance(consumed, list) or len(consumed) != 2
+            or any(type(value) is not int or value < 0 for value in consumed)):
+        return None
+    matches = {}
+    for run in runs:
+        if (not isinstance(run, dict) or run.get("path") != ".github/workflows/review.yml"
+                or run.get("event") != "workflow_dispatch"
+                or run.get("display_title") != f"revue #{number} {head} {base}"):
+            continue
+        try:
+            repo, source = run["repository"], run["head_repository"]
+            created = timestamp(run["created_at"])
+            if (run["head_branch"] != branch or run["head_sha"] != base
+                    or type(repo["id"]) is not int or repo["id"] <= 0
+                    or repo["full_name"].casefold() != repository.casefold()
+                    or type(source["id"]) is not int or source["id"] != repo["id"]
+                    or source["full_name"].casefold() != repository.casefold()
+                    or type(run["workflow_id"]) is not int or run["workflow_id"] <= 0
+                    or type(run["id"]) is not int or run["id"] <= 0
+                    or type(run["run_attempt"]) is not int or run["run_attempt"] <= 0
+                    or not 0 <= created.timestamp() <= now.timestamp()):
+                return None
+            previous = matches.get(run["id"])
+            if previous is None or run["run_attempt"] > previous[1]["run_attempt"]:
+                matches[run["id"]] = created, run
+            elif run["run_attempt"] == previous[1]["run_attempt"] and run != previous[1]:
+                return None
+        except (KeyError, TypeError, ValueError, AttributeError):
+            # A malformed record claiming this pair cannot reveal an older
+            # failed attempt as safe to retry.
+            return None
+    if not matches:
+        return None
+    # A consumed failure may have been rerun. Its latest active attempt still
+    # prevents duplicates, even though its failure cannot release a new lease.
+    if any(row[1].get("status") != "completed" for row in matches.values()):
+        return None
+    created, run = max(matches.values(), key=lambda row: (row[0], row[1]["id"]))
+    if (created.timestamp() < requested or run["id"] <= consumed[0]
+            or run.get("conclusion") not in (
+            "failure", "cancelled", "timed_out", "startup_failure")):
+        return None
+    return [run["id"], run["run_attempt"]]
+
+
 def recent(stamp, now, window=SIGNAL_LIFETIME):
     try:
         return timedelta(0) <= now - timestamp(stamp) < window
@@ -228,7 +279,9 @@ def direct_gate_pending(runs, repository, branch, pr, base, decided_at, now):
 
 
 def recent_runs(api, now):
-    query = urlencode({"created": ">=" + (now - SIGNAL_LIFETIME).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    # One bounded page serves both short direct-gate overlap and dispatch recovery.
+    # A missing older run cannot release its lease; the ordinary TTL still applies.
+    query = urlencode({"created": ">=" + (now - timedelta(seconds=DISPATCH_TTL)).strftime("%Y-%m-%dT%H:%M:%SZ"),
                        "per_page": 50})
     try:
         rows = api.request(f"actions/runs?{query}")["workflow_runs"]
@@ -267,7 +320,12 @@ def dispatch_once(api, state, repository, workflow, branch, number, head, base, 
                     or (owner_title is not None and current.get("title") != owner_title)):
                 return False
     dispatch(api, workflow, branch, {"pr": str(number), "head": head, "base": base})
-    dispatches[key] = {"pair": pair, "expires": now + DISPATCH_TTL}
+    previous = dispatches.get(key, {})
+    dispatches[key] = {"pair": pair, "expires": now + DISPATCH_TTL, "requested_at": now}
+    if previous.get("pair") == pair and "failed_run" in previous:
+        # A replacement dispatch has a new run ID. No later attempt of the
+        # consumed failed run can release this replacement lease.
+        dispatches[key]["failed_run"] = previous["failed_run"]
     return True
 
 
@@ -436,7 +494,31 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 if sealed:
                     decision, due = "accepter", False
                     note = "preuve du verdict à revérifier par la fusion"
+            cause = [decision, decided_at.isoformat() if decided_at else None, list(admin_result) if admin_result else None]
+            if decision_version is not None:
+                cause.append(decision_version)
             repair = stale_gate(pr, base, decision, decided_at, now, website=website, admin_result=admin_result)
+            transient = (not gate or gate.get("state") == "ERROR" or
+                         (gate.get("state") == "PENDING" and
+                          not (gate.get("description") or "").startswith("Dossier conforme.") and
+                          gate.get("description") not in (ADMIN_CLASSIFICATION, ADMIN_WAITING_TESTS,
+                                                          ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE)))
+            lease = (state or {}).get("dispatches", {}).get(f"review.yml:{number}") or {}
+            requested = lease.get("requested_at", lease.get("expires", 0) - DISPATCH_TTL)
+            if (scheduled and not targeted and not critical_only and (repair or transient)
+                    and (not gate or gate.get("state") != "FAILURE")
+                    and type(requested) in (int, float)
+                    and now.timestamp() - requested >= SIGNAL_DELIVERY.total_seconds()
+                    and admitted(state, "review.yml", number, [head, base, cause], now.timestamp())):
+                if runs is None:
+                    runs = recent_runs(api, now)
+                failed_run = failed_gate_dispatch(runs, repository, branch, number, head, base, lease, now)
+                if failed_run:
+                    # Consume the exact failed attempt before admitting its replacement.
+                    # A legal FAILURE is a decision, not a transport retry condition.
+                    lease.update(expires=0, failed_run=failed_run)
+                    repair = True
+                    note += " · contrôle interrompu terminé"
             if not route and not website and repair and prior and prior[3] == "accepter":
                 # Let the trusted gate try equivalence before requesting another
                 # legal review. A current pending result can request that review.
@@ -471,9 +553,6 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     state.setdefault("quiet", {})[str(number)] = {"revision": observation(pr, base), "until": until}
             if repair or merge or (due and reminders < MAX_REMINDERS):
                 want_review = due and reminders < MAX_REMINDERS
-                cause = [decision, decided_at.isoformat() if decided_at else None, list(admin_result) if admin_result else None]
-                if decision_version is not None:
-                    cause.append(decision_version)
                 merge_key = ([gate["state"], gate["description"], decision_version] if merge else None)
                 if scheduled and not want_review:
                     workflow = "review.yml" if repair else "merge-approved.yml"
@@ -538,7 +617,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                         dispatch(api, "review.yml", branch, {"pr": str(number)}, legacy_repository=repository)
                         note += " · contrôle technique relancé"
                     elif dispatch_once(api, state, repository, "review.yml", branch, number, head, base,
-                                       cause, now.timestamp()):
+                                       cause, datetime.now(timezone.utc).timestamp()):
                         note += " · contrôle technique relancé"
                 elif merge and dispatch_once(api, state, repository, "merge-approved.yml", branch, number, head, base,
                                              gate["targetUrl"], now.timestamp(), conclusion=gate["state"].lower(),
