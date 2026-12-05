@@ -1477,6 +1477,152 @@ class SweepAdmissionTests(unittest.TestCase):
         return sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
                      state=self.state, base=BASE, **kwargs)
 
+    def add_failed_dispatch(self, number=9, *, age=60, conclusion="failure"):
+        pr, _, run = admission_fixture(number)
+        pr["updatedAt"] = stamp(-1200)
+        pr["commits"]["nodes"][0]["commit"]["status"] = {"context": {
+            "state": "ERROR", "updatedAt": stamp(-2), "description": "Incident GitHub.",
+            "targetUrl": f"https://github.com/{REPO['full_name']}/actions/runs/{run['id']}#base-{BASE}",
+            "creator": {"login": "github-actions", "__typename": "Bot"}}}
+        run.update(event="workflow_dispatch", display_title=f"revue #{number} {HEAD} {BASE}",
+                   workflow_id=42, status="completed", conclusion=conclusion,
+                   created_at=stamp(-age), updated_at=stamp(-2))
+        self.rows.append(pr)
+        self.runs.append(run)
+        self.state.setdefault("dispatches", {})[f"review.yml:{number}"] = {
+            "pair": [HEAD, BASE, [None, None, None]], "requested_at": NOW.timestamp() - age - 5,
+            "expires": NOW.timestamp() - age - 5 + 1800}
+        return pr, run
+
+    def test_terminal_failed_gate_releases_lease_promptly_and_old_failure_cannot_retry_twice(self):
+        for conclusion in ("failure", "cancelled", "timed_out", "startup_failure"):
+            for age in (60, 660):
+                with self.subTest(conclusion=conclusion, age=age):
+                    self.rows.clear()
+                    self.runs.clear()
+                    self.writes.clear()
+                    self.state.clear()
+                    self.clock.now.return_value = NOW
+                    pr, run = self.add_failed_dispatch(age=age, conclusion=conclusion)
+                    self.assertEqual(self.inspect(), [])
+                    self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+                    lease = self.state["dispatches"]["review.yml:9"]
+                    self.assertEqual(lease["failed_run"], [run["id"], 1])
+                    self.assertEqual(lease["requested_at"], NOW.timestamp())
+                    self.assertEqual(lease["expires"], NOW.timestamp() + 1800)
+                    # A later inspection restores the replacement lease while
+                    # GitHub still exposes the original failed run and status.
+                    self.state = json.loads(json.dumps(self.state))
+                    self.clock.now.return_value = NOW + timedelta(seconds=60)
+                    run.update(run_attempt=2, created_at=stamp(1))
+                    self.assertEqual(self.inspect(), [])
+                    self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+
+    def test_cancelled_gate_before_publishing_status_recovers_a_legacy_lease(self):
+        pr, _ = self.add_failed_dispatch(conclusion="cancelled")
+        pr["commits"]["nodes"][0]["commit"]["status"] = None
+        del self.state["dispatches"]["review.yml:9"]["requested_at"]
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+
+    def test_newer_active_run_or_attempt_keeps_the_lease(self):
+        _, failed = self.add_failed_dispatch()
+        original = deepcopy(self.state)
+        for field in ("id", "run_attempt"):
+            with self.subTest(field=field):
+                active = dict(failed, status="in_progress", conclusion=None,
+                              **{field: failed[field] + 1})
+                self.runs[:] = [failed, active]
+                self.assertEqual(self.inspect(), [])
+                self.assertEqual(self.state, original)
+                self.assertEqual(self.writes, [])
+
+    def test_active_rerun_of_consumed_failure_prevents_another_replacement(self):
+        _, failed = self.add_failed_dispatch()
+        self.assertEqual(self.inspect(), [])
+        replacement = dict(failed, id=failed["id"] + 1, created_at=stamp(1), updated_at=stamp(50))
+        rerun = dict(failed, run_attempt=2, status="in_progress", conclusion=None, updated_at=stamp(55))
+        self.runs[:] = [replacement, failed, rerun]
+        self.clock.now.return_value = NOW + timedelta(seconds=60)
+        original = deepcopy(self.state)
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.state, original)
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+        rerun.update(status="completed", conclusion="failure")
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH, DISPATCH])
+        self.assertEqual(self.state["dispatches"]["review.yml:9"]["failed_run"], [replacement["id"], 1])
+
+    def test_malformed_newer_exact_pair_run_cannot_expose_an_old_failure(self):
+        _, failed = self.add_failed_dispatch()
+        original = deepcopy(self.state)
+        for change in (dict(run_attempt=None), dict(head_repository=None), dict(created_at=None),
+                       dict(status=None), dict(workflow_id=None)):
+            with self.subTest(change=change):
+                self.runs[:] = [failed, dict(failed, id=failed["id"] + 1, **change)]
+                self.assertEqual(self.inspect(), [])
+                self.assertEqual(self.state, original)
+                self.assertEqual(self.writes, [])
+
+    def test_semantic_failure_does_not_release_a_failed_workflow_lease(self):
+        pr, _ = self.add_failed_dispatch()
+        pr["commits"]["nodes"][0]["commit"]["status"]["context"].update(
+            state="FAILURE", description="Correction demandée par la revue.")
+        original = deepcopy(self.state)
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.state, original)
+        self.assertEqual(self.writes, [])
+        self.assertEqual(self.reads, [])
+
+    def test_unknown_foreign_or_unbound_run_cannot_release_a_lease(self):
+        _, run = self.add_failed_dispatch()
+        original = deepcopy(self.state)
+        variants = (dict(path=".github/workflows/other.yml"), dict(event="workflow_run"),
+                    dict(display_title="revue #9"), dict(display_title=f"revue #10 {HEAD} {BASE}"),
+                    dict(head_sha=HEAD), dict(head_branch="other"), dict(repository=FORK),
+                    dict(head_repository=FORK), dict(repository=dict(REPO, id=None)),
+                    dict(workflow_id=None), dict(id="209"), dict(run_attempt=None),
+                    dict(created_at=stamp(-66)), dict(created_at=stamp(1)), dict(created_at=None),
+                    dict(status="in_progress"), dict(conclusion="success"), dict(conclusion="skipped"))
+        for change in variants:
+            with self.subTest(change=change):
+                self.runs[:] = [dict(run, **change)]
+                self.assertEqual(self.inspect(), [])
+                self.assertEqual(self.state, original)
+                self.assertEqual(self.writes, [])
+
+    def test_ambiguous_same_second_or_newly_delivered_run_retains_lease(self):
+        _, run = self.add_failed_dispatch()
+        lease = self.state["dispatches"]["review.yml:9"]
+        lease["requested_at"] = datetime.fromisoformat(run["created_at"]).timestamp() + .2
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [])
+        self.reads.clear()
+        lease["requested_at"] = NOW.timestamp() - 1
+        run["created_at"] = stamp(0)
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [])
+        self.assertEqual(self.reads, [])  # Allow the new dispatch delivery gap.
+
+    def test_failed_lease_and_direct_gate_overlap_share_one_bounded_probe(self):
+        self.add_failed_dispatch()
+        self.add(10)
+        self.assertEqual(self.inspect(), [])
+        probes = [path for path in self.reads if path.startswith("actions/runs?")]
+        self.assertEqual(len(probes), 1)
+        self.assertEqual(parse_qs(urlsplit(probes[0]).query)["per_page"], ["50"])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+        self.assertNotIn("review.yml:10", self.state["dispatches"])
+
+    def test_quota_while_resolving_failed_lease_never_releases_or_dispatches(self):
+        self.add_failed_dispatch()
+        original = deepcopy(self.state)
+        self.api.request.side_effect = GitHubRateLimit("quota")
+        with self.assertRaises(GitHubRateLimit):
+            self.inspect()
+        self.assertEqual(self.state, original)
+        self.assertEqual(self.writes, [])
+
     def test_single_probe_replaces_multiple_repairs_and_sets_no_dispatch_lease(self):
         self.add(9)
         self.add(10)
