@@ -1,6 +1,7 @@
 """Reconcile open PRs from trusted GitHub metadata. Only the reviewer can issue a verdict."""
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -48,7 +49,9 @@ ONE = """query($owner:String!, $name:String!, $number:Int!) {
 RECENT_LIMIT = 2
 CURSOR_LIMIT = 2
 DISPATCH_TTL = 30 * 60
-HEARTBEAT_MAX_AGE = 30 * 60
+SIGNAL_LIFETIME = timedelta(seconds=120)
+SIGNAL_DELIVERY = timedelta(seconds=15)
+HEARTBEAT_MAX_AGE = 5 * 60
 QUOTA_RESERVE = 150
 # Background reconciliation leaves this smaller band for admitting one already
 # accepted exact pair. The existing worker still verifies proof and protection.
@@ -162,6 +165,80 @@ def dispatch(api, workflow, branch, inputs, *, legacy_repository=None):
 def admitted(state, workflow, number, pair, now):
     prior = state.get("dispatches", {}).get(f"{workflow}:{number}")
     return bool(prior and prior["pair"] == pair and prior["expires"] > now)
+
+
+def recent(stamp, now, window=SIGNAL_LIFETIME):
+    try:
+        return timedelta(0) <= now - timestamp(stamp) < window
+    except (TypeError, ValueError, AttributeError):
+        return False
+
+
+def direct_gate_pending(runs, repository, branch, pr, base, decided_at, now):
+    """Detect a short overlap with the direct gate. This only delays a repair."""
+    number, head = pr["number"], pr["headRefOid"]
+    source = (pr.get("headRepository") or {}).get("nameWithOwner")
+    signals, gates = [], []
+    active = ("queued", "in_progress")
+    for run in runs:
+        try:
+            repo = run["repository"]
+            if (type(run["id"]) is not int or run["id"] <= 0 or
+                    type(repo["id"]) is not int or repo["id"] <= 0 or
+                    repo["full_name"].casefold() != repository.casefold() or
+                    not recent(run["created_at"], now)):
+                continue
+            created = timestamp(run["created_at"])
+            path = run["path"]
+            if (path == ".github/workflows/review.yml" and run["event"] == "workflow_run"
+                    and run["head_branch"] == branch and run["head_sha"] == base
+                    and run["head_repository"]["id"] == repo["id"]
+                    and run["head_repository"]["full_name"].casefold() == repository.casefold()
+                    and run["display_title"] == f"revue #{number}"):
+                gates.append((created, repo["id"], run))
+            if (path != ".github/workflows/pr-signal.yml" or run["event"] != "pull_request"
+                    or run["name"] != "Signal de contribution" or run["head_sha"] != head
+                    or not source or run["head_repository"]["full_name"].casefold() != source.casefold()
+                    or (decided_at is not None and decided_at >= created)):
+                continue
+            link, = run["pull_requests"]
+            source_id = run["head_repository"]["id"]
+            if (type(link["number"]) is int and link["number"] == number
+                    and link["head"]["ref"] == run["head_branch"] and run["head_branch"]
+                    and link["base"]["sha"] == base and link["base"]["ref"] == branch
+                    and link["base"]["repo"]["id"] == repo["id"] and link["head"]["sha"] == head
+                    and type(source_id) is int and source_id > 0 and link["head"]["repo"]["id"] == source_id):
+                signals.append((created, repo["id"], run))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+    if not signals:
+        return False
+    created, repo_id, signal = max(signals, key=lambda s: (s[0], s[2]["id"]))
+    if signal.get("status") in active and signal.get("conclusion") is None:
+        return True
+    if (signal.get("status"), signal.get("conclusion")) != ("completed", "success"):
+        return False
+    # The direct gate runs on the default branch. Its title alone lacks the
+    # PR head, so only consider it alongside the exact linked source signal.
+    peers = [g for g in gates if g[1] == repo_id and g[0] >= created and g[2]["id"] > signal["id"]]
+    if peers:
+        peer = max(peers, key=lambda g: (g[0], g[2]["id"]))[2]
+        return peer.get("status") in active and peer.get("conclusion") is None
+    return recent(signal.get("updated_at"), now, SIGNAL_DELIVERY)
+
+
+def recent_runs(api, now):
+    query = urlencode({"created": ">=" + (now - SIGNAL_LIFETIME).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                       "per_page": 50})
+    try:
+        rows = api.request(f"actions/runs?{query}")["workflow_runs"]
+        if isinstance(rows, list):
+            return rows
+    except (KeyError, TypeError, ValueError, OSError):
+        # Missing scheduling information cannot prevent a repair. The trusted
+        # client's GitHubRateLimit still propagates to the shared backoff.
+        pass
+    return []
 
 
 def dispatch_once(api, state, repository, workflow, branch, number, head, base, cause, now, *, conclusion="success", wait_gate=False, owner_title=None, decision_key=None):
@@ -282,11 +359,13 @@ def start_missing_admin_tests(api, repository, branch, number, head, base, *, ex
 
 
 def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=None, merge_only=False,
-          merge_only_numbers=(), critical_only=False):
+          merge_only_numbers=(), critical_only=False, recheck_numbers=()):
     scheduled = state is not None
     reminders = 0
     scanned = 0
     merge_sent = False
+    runs = None
+    overlaps = set()
     failed = []
     base = base or base_tip(api, branch)
     for pr in prs:
@@ -404,6 +483,21 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                         # again just to discover the same active dispatch below.
                         summary.append(f"- #{number} · contrôle déjà en file pour ces versions")
                         continue
+                if (scheduled and repair and filing and not targeted and number not in recheck_numbers
+                        and recent(pr.get("updatedAt"), now)):
+                    if runs is None:
+                        runs = recent_runs(api, now)
+                    # A newer reviewer comment or edit, including a verdict
+                    # referring to an older pair, always bypasses this hint.
+                    reviewed_at = max((timestamp(row["updated_at"]) for row in history
+                                       if row["user"]["login"].casefold() == reviewer.casefold()), default=None)
+                    if direct_gate_pending(runs, repository, branch, pr, base, reviewed_at, now):
+                        overlaps.add(str(number))
+                        note += " · contrôle direct attendu pour ces versions"
+                        repair = False
+                        if not want_review:
+                            summary.append(f"- #{number} · {note}")
+                            continue
                 if want_review:
                     items = [item for item in all_comments(api, number) if item.get("user")]
                     want_review = review_state(items, reviewer, head, base, now)[2]
@@ -467,6 +561,10 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 print(f"PR #{number} · HTTP {error.code} · {error.geturl()} · {detail[:200]}")
             summary.append(f"- #{number} · incident GitHub ({reason})")
             failed.append(number)
+    # The candidate generator records its recent observations at exhaustion.
+    # A lost direct gate must remain eligible at the next inspection.
+    for number in overlaps:
+        state.get("recent", {}).pop(number, None)
     summary.insert(0, f"{scanned} PR ouvertes examinées · {reminders} demandes envoyées.\n")
     return failed
 
@@ -482,14 +580,20 @@ def exact_target(event):
 
 
 def wake_target(event_name, event):
-    """A completed contribution signal is only a wake; never trust its inputs or artifacts."""
+    """Only explicit dispatches can specify a target."""
     if event_name == "workflow_run":
+        workflow = event.get("workflow") or {}
         run = event.get("workflow_run") or {}
-        if (run.get("name") != "Signal de contribution" or
-                run.get("path") != ".github/workflows/pr-signal.yml" or
-                run.get("event") != "pull_request" or run.get("status") != "completed" or
-                run.get("conclusion") != "success"):
-            raise ValueError("Signal de reprise inattendu.")
+        # On completion, run.name can contain the dynamic run-name (revue #…).
+        # Identify the definition and allow recovery regardless of the outcome.
+        if (event.get("action") != "completed" or run.get("status") != "completed"
+                or run.get("event") != "workflow_run"
+                or workflow.get("name") != "Orchestrateur des contributions"
+                or workflow.get("path") != ".github/workflows/review.yml"
+                or run.get("path") != workflow["path"]
+                or type(workflow.get("id")) is not int or workflow["id"] <= 0
+                or type(run.get("workflow_id")) is not int or run["workflow_id"] != workflow["id"]):
+            raise ValueError("Événement de fin de contrôle inattendu.")
         return None
     if event_name == "workflow_dispatch":
         return exact_target(event)
@@ -503,17 +607,21 @@ def run_event(api, repo, branch, account, checkpoint, entries, event_name, event
     if event_name == "workflow_run":
         # GitHub gives this event a read-only cache token. Relay only a wake to
         # the same workflow on main; never inspect, restore/save a cursor, accept
-        # inputs or consume artifacts from the low-trust signal here.
+        # inputs or consume artifacts from the triggering workflow here.
         repository = event.get("repository") or {}
-        source = (event.get("workflow_run") or {}).get("repository") or {}
+        run = event["workflow_run"]
         if (repository.get("full_name", "").casefold() != repo.casefold()
                 or repository.get("default_branch") != branch
                 or type(repository.get("id")) is not int or repository["id"] <= 0
-                or type(source.get("id")) is not int or source.get("id") != repository["id"]
-                or source.get("full_name", "").casefold() != repo.casefold()):
-            raise ValueError("Dépôt du signal de reprise non vérifiable.")
+                or run.get("head_branch") != branch):
+            raise ValueError("Branche ou dépôt du contrôle non vérifiable.")
+        for field in ("repository", "head_repository"):
+            source = run.get(field) or {}
+            if (type(source.get("id")) is not int or source["id"] != repository["id"]
+                    or source.get("full_name", "").casefold() != repo.casefold()):
+                raise ValueError("Dépôt du contrôle non vérifiable.")
         dispatch(api, "review-sweep.yml", branch, {})
-        entries.append("Signal vérifié · inspection persistante demandée sur la branche de confiance.")
+        entries.append("Contrôle direct terminé · inspection persistante demandée sur la branche de confiance.")
         return []
     # A dispatched inspection does not relay itself, so event bursts only
     # coalesce pending work in the existing serialized inspection group.
@@ -532,10 +640,21 @@ def run_event(api, repo, branch, account, checkpoint, entries, event_name, event
                      broad_wake=(event_name == "workflow_dispatch" and target is None))
 
 
-def verify_checkpoint(api, branch, run_id, attempt):
+def checkpoint_suffix(state):
+    # Expose only scheduling metadata, never the cursor or PR data.
+    fields = []
+    for name in ("last_inspection_at", "retry_at"):
+        value = state.get(name, 0)
+        if type(value) not in (float, int) or not 0 <= value <= 9999999999:
+            raise ValueError("Horodatage du curseur invalide")
+        fields.append(str(math.ceil(value)))
+    return "-clock1-" + "-".join(fields)
+
+
+def verify_checkpoint(api, branch, run_id, attempt, suffix=""):
     # cache/save can report a warning while the job remains green. Verify one
     # exact run/attempt key in the trusted branch scope, without restoring data.
-    key = f"revue-curseur-v1-{pr_number(run_id)}-{pr_number(attempt)}"
+    key = f"revue-curseur-v1-{pr_number(run_id)}-{pr_number(attempt)}{suffix}"
     ref = "refs/heads/" + branch
     result = api.request("actions/caches?" + urlencode({"key": key, "ref": ref, "per_page": 2}))
     rows = result.get("actions_caches") if isinstance(result, dict) else None
@@ -593,8 +712,8 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
     if broad_wake and 0 <= now - state.get("last_broad_at", 0) < 60:
         entries.append("Réveil général regroupé avec une inspection réussie depuis moins d’une minute.")
         return []
-    if heartbeat and now - state.get("last_inspection_at", 0) < HEARTBEAT_MAX_AGE:
-        entries.append("Une inspection a déjà parcouru la file dans les trente dernières minutes.")
+    if heartbeat and 0 <= now - state.get("last_inspection_at", 0) < HEARTBEAT_MAX_AGE:
+        entries.append("Une inspection a déjà parcouru la file dans les cinq dernières minutes.")
         return []
     deferred = state.get("retry_at", 0) > now
     if deferred:
@@ -646,12 +765,13 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             target_numbers = {number} if exact else set()
             fair = candidates(api, repo, branch, state, base, recent_limit=0, skip=target_numbers)
             errors = sweep(api, repo, branch, account, chain(exact, fair), entries, state=state, base=base,
-                           merge_only_numbers=() if recheck else target_numbers)
+                           merge_only_numbers=() if recheck else target_numbers,
+                           recheck_numbers=target_numbers if recheck else ())
         else:
             rows = candidates(api, repo, branch, state, base)
             errors = sweep(api, repo, branch, account, rows, entries, state=state, base=base)
         if not errors:
-            state["last_inspection_at"] = now
+            state["last_inspection_at"] = time.time()
             if target is None:
                 state["last_broad_at"] = now
         return errors
@@ -675,6 +795,7 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             if os.environ.get("GITHUB_OUTPUT"):
                 with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf8") as output:
                     output.write("checkpoint=changed\n")
+                    output.write(f"clock={checkpoint_suffix(state)}\n")
 
 
 
@@ -685,7 +806,8 @@ if __name__ == "__main__":
     api.usage.report_at_exit()
     if "--verify-checkpoint" in sys.argv:
         verify_checkpoint(api, default,
-                          os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"])
+                          os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"],
+                          os.environ.get("CHECKPOINT_CLOCK", ""))
         raise SystemExit(0)
     account = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
     entries = []
