@@ -374,6 +374,83 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(api.reserve, 150)
         self.assertEqual(api.quota_preflight.call_count, 2)
 
+    def test_post_sync_and_background_share_gate_admission_in_both_orders(self):
+        for modes in (("recheck", None), (None, "recheck")):
+            with self.subTest(modes=modes), tempfile.TemporaryDirectory() as folder:
+                row, status, history, writes, _, update = self.carry_scenario()
+                status["targetUrl"] = ""
+                row.update(state="OPEN", baseRefName="main", updatedAt=NOW.isoformat())
+                page = {"edges": [{"node": row, "cursor": "9"}], "pageInfo": {"hasNextPage": False}}
+                api = Mock()
+                def query(_, variables):
+                    data = {"pullRequest": row} if "number" in variables else {"pullRequests": page}
+                    return {"data": {"repository": data}}
+                def request(endpoint, payload=None):
+                    if payload:
+                        writes.append(endpoint)
+                        return
+                    if endpoint == "git/ref/heads/main":
+                        return {"object": {"sha": BASE}}
+                    self.assertEqual(endpoint, "pulls/9")
+                    return {"state": "open", "draft": False, "title": row["title"], "head": {"sha": HEAD},
+                            "base": {"ref": "main", "sha": BASE}}
+                api.request.side_effect = request
+                api.graphql.side_effect = query
+                checkpoint = Path(folder) / "state.json"
+                def inspect(mode):
+                    inputs = {"mode": mode, "pr": "9", "head": HEAD, "base": BASE} if mode else {}
+                    with patch("review_sweep.owner_website_change", return_value=False), patch(
+                            "review_sweep.project_admin_route", return_value=None):
+                        return run_event(api, "o/r", "main", "owner", checkpoint, [], "workflow_dispatch",
+                                         {"inputs": inputs})
+                for mode in modes:
+                    self.assertEqual(inspect(mode), [])
+                self.assertEqual(writes, ["actions/workflows/review.yml/dispatches"])
+                history[-1]["body"] += " Le motif de la décision a changé."
+                update()
+                self.assertEqual(inspect("recheck"), [])
+                self.assertEqual(writes, ["actions/workflows/review.yml/dispatches"] * 2)
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    def test_heartbeat_only_runs_overdue_work_and_honors_quota(self, tick):
+        with tempfile.TemporaryDirectory() as folder:
+            checkpoint = Path(folder) / "state.json"
+            api = Mock()
+            api.request.return_value = {"object": {"sha": BASE}}
+            api.graphql.return_value = {"data": {"repository": {"pullRequests": {
+                "edges": [], "pageInfo": {"hasNextPage": False}}}}}
+            def beat():
+                return run_event(api, "o/r", "main", "owner", checkpoint, [], "workflow_dispatch",
+                                 {"inputs": {"mode": "heartbeat"}})
+            self.assertEqual(beat(), [])
+            self.assertEqual(api.graphql.call_count, 2)
+            api.reset_mock()
+            self.assertEqual(beat(), [])
+            api.quota_preflight.assert_not_called()
+            tick.return_value += 1801
+            state = json.loads(checkpoint.read_text())
+            state.update(retry_at=tick.return_value + 30, retry_kind="soft")
+            checkpoint.write_text(json.dumps(state))
+            self.assertEqual(beat(), ["quota"])
+            api.quota_preflight.assert_not_called()
+            tick.return_value += 31
+            self.assertEqual(beat(), [])
+            self.assertEqual(api.graphql.call_count, 2)
+            self.assertEqual(json.loads(checkpoint.read_text())["last_inspection_at"], tick.return_value)
+
+    def test_periodic_signal_and_sync_use_one_existing_inspector(self):
+        workflows = Path(__file__).resolve().parents[1] / ".github/workflows"
+        post_sync = (workflows / "merge-approved.yml").read_text().split("  recheck:")[1].split("  publish:")[0]
+        self.assertIn("workflows/review-sweep.yml/dispatches", post_sync)
+        self.assertIn("inputs[mode]=recheck", post_sync)
+        self.assertNotIn("workflows/review.yml/dispatches", post_sync)
+        clock = (workflows / "dispatch.yml").read_text().split("  heartbeat:")[1].split("  reconcile:")[0]
+        for guard in ("github.event.action == 'edited'", "github.event.issue.id == 6804947235",
+                      "github.event.repository.id == 1483092486", "github.event.sender.id == 26338480"):
+            self.assertIn(guard, clock)
+        self.assertIn("-f mode=heartbeat", clock)
+        self.assertNotIn("checkout@", clock)
+
     def test_checkpoint_save_requires_exact_current_run_attempt_and_trusted_ref(self):
         expected = {"id": 50, "key": "revue-curseur-v1-123-2", "ref": "refs/heads/main", "size_in_bytes": 100}
         api = Mock()
