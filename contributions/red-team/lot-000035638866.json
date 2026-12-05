@@ -1,0 +1,32 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000035638866",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006901279",
+        "LEGIARTI000006901280"
+      ],
+      "facts": "En 2026, une entreprise utilisatrice résilie le contrat de mise à disposition pour réduire ses coûts. L’agence met alors fin au contrat de mission avant son terme, alors qu’il reste exactement quatre semaines. Le salarié n’a commis aucune faute et aucun événement distinct de la résiliation n’est allégué. L’agence propose deux missions successives de deux semaines, la première commençant dans les trois jours ouvrables, aux mêmes conditions essentielles.",
+      "expected": "La résiliation de la mise à disposition n’écarte pas l’obligation de l’agence. Avec exactement quatre semaines restantes, celle-ci ne peut pas satisfaire cette obligation en cumulant les deux missions proposées. Elle doit assurer la rémunération équivalente jusqu’au terme initial, avec l’indemnité de fin de mission.",
+      "reasoning": "L. 1251-27 exclut la résiliation de la mise à disposition comme cas de force majeure. Le premier contrat proposé ne couvre que deux des quatre semaines restantes. La possibilité, à L. 1251-26, de satisfaire aux obligations par trois contrats successifs au plus est réservée à une durée restant à courir strictement supérieure à quatre semaines."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901279"
+      ],
+      "facts": "En 2026, l’agence rompt une mission alors qu’il reste cinq semaines, sans faute grave du salarié ni force majeure. Elle lui propose deux contrats successifs sans interruption, couvrant ensemble cinq semaines, à qualification, rémunération, horaires et temps de transport identiques. Dans un premier cas, la première nouvelle mission débute le troisième jour ouvrable suivant la rupture. Dans un second cas, elle débute le quatrième jour ouvrable.",
+      "expected": "Dans le premier cas, l’agence peut satisfaire à son obligation par les deux contrats. Dans le second, le délai maximal est dépassé et elle doit assurer la rémunération équivalente jusqu’au terme initial, indemnité de fin de mission comprise.",
+      "reasoning": "Les cinq semaines restantes ouvrent la faculté de fractionner la durée entre trois contrats successifs au plus. Cette faculté ne dispense ni du délai maximal de trois jours ouvrables pour le début du remplacement, ni des conditions portant sur ses éléments essentiels. Le troisième jour respecte la borne, le quatrième la dépasse."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901268"
+      ],
+      "facts": "En novembre 2026, l’agence recrute une salariée un lundi pour une mission qui commence par une mise à disposition le jeudi de la même semaine. Le samedi est ouvrable et aucun jour férié n’intervient. Le contrat écrit lui est transmis le samedi. Dans une variante, il est transmis le lundi suivant.",
+      "expected": "La transmission du samedi est dans le délai. Celle du lundi suivant est tardive.",
+      "reasoning": "L. 1251-17 prend pour point de départ la mise à disposition, non la date du recrutement par l’agence. Le vendredi et le samedi sont les deux jours ouvrables suivant la mise à disposition du jeudi."
+    }
+  ]
+}
