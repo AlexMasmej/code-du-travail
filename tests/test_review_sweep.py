@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 import unittest
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -11,7 +12,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from review_sweep import BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing
+from review_sweep import direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing
 from orchestrator_gate import (GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, OWNER_APPROVED, WEBSITE_STATUS)
 
@@ -271,15 +272,16 @@ class ReviewSweepTests(unittest.TestCase):
     @staticmethod
     def recovery_event():
         repository = {"id": 9, "full_name": "o/r", "default_branch": "main"}
-        return {"repository": repository, "workflow_run": {
-                    "name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",
-                    "event": "pull_request", "status": "completed", "conclusion": "success",
-                    "repository": dict(repository)},
+        workflow = {"name": "Orchestrateur des contributions", "path": ".github/workflows/review.yml", "id": 12}
+        return {"action": "completed", "repository": repository, "workflow": workflow, "workflow_run": {
+                    "name": "revue #signal", "path": workflow["path"], "workflow_id": workflow["id"],
+                    "event": "workflow_run", "status": "completed", "conclusion": "success",
+                    "head_branch": "main", "head_repository": dict(repository), "repository": dict(repository)},
                 "inputs": {"pr": "999", "head": HEAD, "base": BASE},
                 "artifacts": [{"name": "untrusted-checkpoint", "cursor": "skip-the-queue"}]}
 
     @patch("review_sweep.reconcile")
-    def test_low_trust_signal_relays_only_empty_inputs_on_trusted_main_and_never_touches_checkpoint(self, inspect):
+    def test_direct_gate_completion_relays_empty_inputs_on_trusted_main_and_never_touches_checkpoint(self, inspect):
         api, entries = Mock(), []
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "state.json"
@@ -297,7 +299,8 @@ class ReviewSweepTests(unittest.TestCase):
 
     @patch("review_sweep.reconcile")
     def test_relay_rejects_foreign_or_unverifiable_repository_before_dispatch(self, inspect):
-        for change in ("event-repo", "source-repo", "source-id", "default-branch", "missing-source", "wrong-workflow"):
+        for change in ("event-repo", "source-repo", "source-id", "default-branch", "missing-source", "wrong-workflow",
+                       "head-branch", "fork-id", "fork-repo", "missing-head-repo"):
             with self.subTest(change=change):
                 event, api = self.recovery_event(), Mock()
                 if change == "event-repo":
@@ -310,12 +313,29 @@ class ReviewSweepTests(unittest.TestCase):
                     event["repository"]["default_branch"] = "candidate"
                 elif change == "missing-source":
                     del event["workflow_run"]["repository"]
+                elif change == "head-branch":
+                    event["workflow_run"]["head_branch"] = "candidate"
+                elif change == "fork-id":
+                    event["workflow_run"]["head_repository"]["id"] = 42
+                elif change == "fork-repo":
+                    event["workflow_run"]["head_repository"]["full_name"] = "foreign/repo"
+                elif change == "missing-head-repo":
+                    del event["workflow_run"]["head_repository"]
                 else:
                     event["workflow_run"]["path"] = ".github/workflows/review-sweep.yml"
                 with self.assertRaises(ValueError):
                     run_event(api, "o/r", "main", "owner", None, [], "workflow_run", event)
                 api.request.assert_not_called()
         inspect.assert_not_called()
+
+    def test_relay_still_advances_recovery_after_unsuccessful_or_skipped_direct_gate(self):
+        for conclusion in ("failure", "skipped", "cancelled", "timed_out", "action_required"):
+            with self.subTest(conclusion=conclusion):
+                api, event = Mock(), self.recovery_event()
+                event["workflow_run"]["conclusion"] = conclusion
+                self.assertEqual(run_event(api, "o/r", "main", "owner", None, [], "workflow_run", event), [])
+                api.request.assert_called_once_with("actions/workflows/review-sweep.yml/dispatches",
+                                                    {"ref": "main", "inputs": {}})
 
     @patch("review_sweep.reconcile", return_value=[])
     def test_write_capable_inspection_never_relays_itself_or_its_exact_pair(self, inspect):
@@ -472,9 +492,14 @@ class ReviewSweepTests(unittest.TestCase):
                 api.request.return_value = result
                 verify_checkpoint(api, "main", "123", "2")
 
-    def test_workflow_keeps_low_trust_relay_separate_from_checkpoint_writer(self):
+    def test_workflow_waits_for_direct_gate_and_keeps_relay_separate_from_checkpoint_writer(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/review-sweep.yml").read_text()
+        self.assertIn('workflows: ["Orchestrateur des contributions"]\n    types: [completed]', workflow)
+        self.assertNotIn("Signal de contribution", workflow)
         relay, inspect = workflow.split("\n  relay:\n", 1)[1].split("\n  inspect:\n", 1)
+        self.assertIn("github.event.workflow_run.event == 'workflow_run'", relay)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/review.yml'", relay)
+        self.assertNotIn("github.event.workflow_run.conclusion", relay)
         self.assertNotIn("actions/cache", relay)
         self.assertNotIn("pull-requests:", relay)
         self.assertIn("github.event_name != 'workflow_run'", inspect)
@@ -595,20 +620,24 @@ class ReviewSweepTests(unittest.TestCase):
                 self.assertEqual([path for path, _ in writes], ["actions/workflows/review.yml/dispatches"])
         trusted.assert_not_called()
 
-    def test_event_recovery_never_promotes_signal_inputs_or_artifacts_to_an_exact_target(self):
-        run = {"name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",
-               "event": "pull_request", "status": "completed", "conclusion": "success"}
-        event = {"workflow_run": run, "inputs": {"pr": "9", "head": HEAD, "base": BASE},
-                 "artifacts": [{"name": "approval", "target": [9, HEAD, BASE]}]}
+    def test_event_recovery_never_promotes_gate_inputs_or_artifacts_to_an_exact_target(self):
+        event = self.recovery_event()
         self.assertIsNone(wake_target("workflow_run", event))
-        for field, value in (("name", "Other"), ("path", ".github/workflows/other.yml"),
-                             ("event", "workflow_dispatch"), ("status", "in_progress"),
-                             ("conclusion", "failure")):
-            with self.subTest(field=field), self.assertRaises(ValueError):
-                wake_target("workflow_run", {**event, "workflow_run": {**run, field: value}})
+        for section, field, value in (
+                ("workflow", "name", "Other"), ("workflow", "path", ".github/workflows/other.yml"),
+                ("workflow", "id", 0), ("workflow_run", "workflow_id", 13),
+                ("workflow_run", "path", ".github/workflows/pr-signal.yml"),
+                ("workflow_run", "event", "workflow_dispatch"), ("workflow_run", "event", "issue_comment"),
+                ("workflow_run", "event", "pull_request"), ("workflow_run", "event", "issues"),
+                ("workflow_run", "status", "in_progress")):
+            with self.subTest(section=section, field=field, value=value), self.assertRaises(ValueError):
+                wake_target("workflow_run", {**event, section: {**event[section], field: value}})
+        for change in ({"workflow": None}, {"action": "requested"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                wake_target("workflow_run", dict(event, **change))
         for source in ("schedule", "push"):
             self.assertIsNone(wake_target(source, event))
-        self.assertEqual(wake_target("workflow_dispatch", event), (9, HEAD, BASE))
+        self.assertEqual(wake_target("workflow_dispatch", event), (999, HEAD, BASE))
         for source in ("pull_request_target", "issue_comment", "repository_dispatch"):
             with self.subTest(source=source), self.assertRaises(ValueError):
                 wake_target(source, event)
@@ -1288,3 +1317,231 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(writes, [("actions/workflows/merge-approved.yml/dispatches",
                                   {"ref": "main", "inputs": {"pr": "1", "head": HEAD, "base": BASE}})])
         trusted.assert_called_once()
+
+
+REPO = {"id": 1, "full_name": "owner/project"}
+FORK = {"id": 2, "full_name": "contributor/project"}
+DISPATCH = "actions/workflows/review.yml/dispatches"
+
+
+def stamp(seconds):
+    return (NOW + timedelta(seconds=seconds)).isoformat()
+
+
+def admission_fixture(number=9, *, source=FORK):
+    pr = {"number": number, "isDraft": False, "state": "OPEN", "title": "Simplifier",
+          "baseRefName": "main", "headRefOid": HEAD, "baseRefOid": BASE, "updatedAt": stamp(-45),
+          "author": {"login": "contributor"}, "headRepository": {"nameWithOwner": source["full_name"]},
+          "changedFiles": 1, "files": {"pageInfo": {"hasNextPage": False},
+              "nodes": [{"path": "contributions/simplify/lot.json", "changeType": "ADDED"}]},
+          "commits": {"nodes": [{"commit": {"oid": HEAD, "status": None}}]},
+          "comments": {"pageInfo": {"hasPreviousPage": False}, "nodes": [
+              {"body": NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base=BASE),
+               "createdAt": stamp(-45), "updatedAt": stamp(-45),
+               "author": {"login": "github-actions", "__typename": "Bot"}}]}}
+    signal = {"id": 100 + number, "path": ".github/workflows/pr-signal.yml", "name": "Signal de contribution",
+              "event": "pull_request", "head_sha": HEAD, "head_branch": "lot",
+              "repository": REPO, "head_repository": source, "status": "in_progress", "conclusion": None,
+              "created_at": stamp(-40), "updated_at": stamp(-35), "run_attempt": 1,
+              "pull_requests": [{"number": number, "base": {"ref": "main", "sha": BASE, "repo": {"id": REPO["id"]}},
+                                 "head": {"ref": "lot", "sha": HEAD, "repo": {"id": source["id"]}}}]}
+    title = f"revue #{number}"
+    gate = {"id": 200 + number, "path": ".github/workflows/review.yml", "display_title": title,
+            "name": title, "event": "workflow_run", "head_sha": BASE, "head_branch": "main",
+            "repository": REPO, "head_repository": REPO, "status": "in_progress", "conclusion": None,
+            "created_at": stamp(-25), "updated_at": stamp(-10), "run_attempt": 1}
+    return pr, signal, gate
+
+
+class DirectGateAdmissionTests(unittest.TestCase):
+    def pending(self, runs, *, pr=None, decided_at=None, now=NOW):
+        return direct_gate_pending(runs, REPO["full_name"], "main", pr or admission_fixture()[0], BASE, decided_at, now)
+
+    def test_active_signal_delivery_gap_and_active_gate_each_defer_recovery(self):
+        for source in (REPO, FORK):
+            with self.subTest(source=source):
+                pr, signal, gate = admission_fixture(source=source)
+                for state in ("queued", "in_progress"):
+                    self.assertTrue(self.pending([dict(signal, status=state)], pr=pr))
+                completed = dict(signal, status="completed", conclusion="success", updated_at=stamp(-30))
+                self.assertTrue(self.pending([dict(completed, updated_at=stamp(-2))], pr=pr))
+                self.assertFalse(self.pending([completed], pr=pr))  # no gate delivered
+                for state in ("queued", "in_progress"):
+                    self.assertTrue(self.pending([dict(gate, status=state), completed], pr=pr))
+                self.assertFalse(self.pending([gate], pr=pr))  # generic run title has no PR head
+
+    def test_requires_trusted_signal_and_explicit_link_to_exact_pair(self):
+        _, signal, _ = admission_fixture()
+        for changes in (dict(path=".github/workflows/other.yml"), dict(event="push"), dict(repository=FORK),
+                        dict(head_repository=REPO), dict(repository=dict(REPO, id=None)),
+                        dict(head_repository=dict(FORK, id=None)), dict(head_sha="c" * 40),
+                        dict(pull_requests=[]), dict(pull_requests=None), dict(pull_requests=signal["pull_requests"] * 2),
+                        dict(created_at=None),
+                        dict(created_at="unexpected"), dict(created_at=stamp(1)),
+                        dict(status="waiting"), dict(status="completed", conclusion="cancelled")):
+            with self.subTest(changes=changes):
+                self.assertFalse(self.pending([dict(signal, **changes)]))
+        for side, field, value in (("head", "sha", "c" * 40), ("base", "sha", "c" * 40), ("head", "ref", "other"),
+                                   ("base", "ref", "other"), ("base", "repo", {"id": FORK["id"]}),
+                                   ("head", "repo", {"id": REPO["id"]})):
+            row = deepcopy(signal)
+            row["pull_requests"][0][side][field] = value
+            with self.subTest(side=side, field=field):
+                self.assertFalse(self.pending([row]))
+        self.assertFalse(self.pending([admission_fixture(10)[1]]))  # different PR, same commits
+        self.assertFalse(self.pending([signal], pr=dict(admission_fixture()[0], headRepository=None)))
+
+    def test_after_delivery_gap_only_current_active_direct_gate_can_defer(self):
+        _, signal, gate = admission_fixture()
+        completed = dict(signal, status="completed", conclusion="success", updated_at=stamp(-30))
+        for changes in (dict(path=signal["path"]), dict(event="workflow_dispatch"),
+                        dict(event="issue_comment"), dict(repository=FORK), dict(head_repository=FORK),
+                        dict(head_sha=HEAD), dict(head_branch="other"), dict(display_title="revue #99"),
+                        dict(display_title="revue #signal"), dict(created_at=stamp(-60)),
+                        dict(status="completed", conclusion="success"), dict(status="completed", conclusion="failure"),
+                        dict(status="completed", conclusion="cancelled")):
+            with self.subTest(changes=changes):
+                self.assertFalse(self.pending([dict(gate, **changes), completed]))
+
+    def test_decision_at_or_after_signal_and_overdue_runs_are_immediately_repairable(self):
+        _, signal, gate = admission_fixture()
+        completed = dict(signal, status="completed", conclusion="success", updated_at=stamp(-30))
+        for runs in ([signal], [gate, completed]):
+            with self.subTest(runs=len(runs)):
+                self.assertTrue(self.pending(runs, decided_at=NOW - timedelta(seconds=41)))
+                for seconds in (40, 1):
+                    self.assertFalse(self.pending(runs, decided_at=NOW - timedelta(seconds=seconds)))
+                self.assertFalse(self.pending(runs, now=NOW + timedelta(seconds=81)))
+
+    def test_newer_completed_or_failed_run_ends_deferral_even_with_old_active_peers(self):
+        _, signal, gate = admission_fixture()
+        failed = dict(signal, id=123, created_at=stamp(-2), updated_at=stamp(-1), status="completed", conclusion="failure")
+        self.assertFalse(self.pending([signal, failed]))
+        completed = dict(signal, status="completed", conclusion="success", updated_at=stamp(-30))
+        latest = dict(gate, id=321, created_at=stamp(-4), updated_at=stamp(-1), status="completed", conclusion="cancelled")
+        self.assertFalse(self.pending([completed, gate, latest]))
+
+
+class SweepAdmissionTests(unittest.TestCase):
+    def setUp(self):
+        self.rows, self.runs = [], []
+        self.reads, self.writes, self.state = [], [], {}
+        self.api = Mock()
+        self.api.request.side_effect = self.request
+        self.clock = self.enterContext(patch("review_sweep.datetime", wraps=datetime))
+        self.clock.now.return_value = NOW
+        self.enterContext(patch("review_sweep.time.sleep"))
+
+    def add(self, number):
+        pr, signal, _ = admission_fixture(number)
+        self.rows.append(pr)
+        self.runs.append(signal)
+        return pr
+
+    def request(self, endpoint, payload=None):
+        if payload is not None:
+            self.writes.append((endpoint, payload))
+            return
+        self.reads.append(endpoint)
+        if endpoint.startswith("actions/runs?"):
+            return {"total_count": len(self.runs), "workflow_runs": self.runs}
+        if endpoint.startswith("pulls/"):
+            return {"state": "open", "draft": False, "title": "Simplifier",
+                    "head": {"sha": HEAD}, "base": {"sha": BASE, "ref": "main"}}
+        if endpoint.startswith("issues/") and "/comments?" in endpoint:
+            return []
+        if endpoint == "git/ref/heads/main":
+            return {"object": {"sha": BASE}}
+        self.fail(endpoint)
+
+    def inspect(self, **kwargs):
+        return sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                     state=self.state, base=BASE, **kwargs)
+
+    def test_single_probe_replaces_multiple_repairs_and_sets_no_dispatch_lease(self):
+        self.add(9)
+        self.add(10)
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [])
+        self.assertFalse(self.state.get("dispatches"))
+        self.assertEqual(len(self.reads), 1)
+        self.assertTrue(self.reads[0].startswith("actions/runs?"))
+        # Lost/cancelled signal: next pass re-reads runs and dispatches an ordinary pinned gate.
+        self.runs[0].update(status="completed", conclusion="cancelled")
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {"pr": "9", "head": HEAD, "base": BASE}})])
+
+    def test_independent_reminder_runs_despite_signal_overlap(self):
+        self.add(9)["comments"]["nodes"].clear()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([p for p, _ in self.writes], ["issues/9/comments"])
+        self.assertTrue(self.writes[0][1]["body"].startswith(NATIVE_REQUEST + "\n"))
+        self.assertFalse(self.state.get("dispatches"))
+
+    def test_deferred_row_remains_a_priority_when_direct_gate_disappears(self):
+        row = self.add(9)
+        def query(_, variables):
+            # No help from the fair cursor. The next priority slice must recover the row.
+            priority = variables["order"]["field"] == "UPDATED_AT"
+            edges = [{"cursor": "9", "node": row}] if priority else []
+            return {"data": {"repository": {"pullRequests": {
+                "edges": edges, "pageInfo": {"hasNextPage": False}}}}}
+        self.api.graphql.side_effect = query
+        def inspect():
+            self.rows = candidates(self.api, REPO["full_name"], "main", self.state, BASE)
+            self.assertEqual(self.inspect(), [])
+        inspect()
+        self.assertFalse(self.writes)
+        self.assertNotIn("9", self.state["recent"])
+        self.runs.clear()
+        inspect()
+        self.assertEqual([p for p, _ in self.writes], [DISPATCH])
+
+    def test_old_row_does_not_probe_and_recovers_even_if_run_remains_active(self):
+        self.add(9)
+        self.clock.now.return_value = NOW + timedelta(seconds=180)
+        self.assertEqual(self.inspect(), [])
+        self.assertFalse(any(p.startswith("actions/runs?") for p in self.reads))
+        self.assertEqual([p for p, _ in self.writes], [DISPATCH])
+
+    def test_new_verdict_bypasses_active_signal_on_same_commits(self):
+        row = self.add(9)
+        self.assertEqual(self.inspect(), [])
+        row["comments"]["nodes"].append({"createdAt": stamp(-1), "updatedAt": stamp(-1),
+            "author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur corriger {HEAD} {BASE}\nL’exception décisive a été omise dans le nouveau texte."})
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([p for p, _ in self.writes], [DISPATCH])
+
+    def test_quota_from_admission_probe_stops_sweep_without_writes(self):
+        self.add(9)
+        self.api.request.side_effect = GitHubRateLimit("quota")
+        with self.assertRaises(GitHubRateLimit):
+            self.inspect()
+        self.assertFalse(self.state.get("dispatches"))
+        self.api.request.assert_called_once()
+        self.assertTrue(self.api.request.call_args.args[0].startswith("actions/runs?"))
+
+    def test_missing_probe_response_falls_back_to_normal_repair(self):
+        self.add(9)
+        def request(endpoint, payload=None):
+            if endpoint.startswith("actions/runs?"):
+                return {"workflow_runs": None}
+            return self.request(endpoint, payload)
+        self.api.request.side_effect = request
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([p for p, _ in self.writes], [DISPATCH])
+
+    def test_pinned_post_sync_recheck_proceeds_without_an_admission_probe(self):
+        row = self.add(9)
+        def query(_, variables):
+            data = {"pullRequest": row} if "number" in variables else {
+                "pullRequests": {"edges": [], "pageInfo": {"hasNextPage": False}}}
+            return {"data": {"repository": data}}
+        self.api.graphql.side_effect = query
+        event = {"inputs": {"mode": "recheck", "pr": "9", "head": HEAD, "base": BASE}}
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(run_event(self.api, REPO["full_name"], "main", "owner", Path(folder) / "checkpoint",
+                                       [], "workflow_dispatch", event), [])
+        self.assertFalse(any(p.startswith("actions/runs?") for p in self.reads))
+        self.assertEqual([p for p, _ in self.writes], [DISPATCH])
