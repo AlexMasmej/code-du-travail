@@ -1,10 +1,12 @@
 import copy
+import io
+import urllib.error
 import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from scripts import dispatch
 
 START = datetime(2026, 9, 1, 10, tzinfo=timezone.utc)
@@ -74,11 +76,70 @@ class DispatchTests(unittest.TestCase):
         api = dispatch.GitHub("test/test", "unused")
         old = pull(4, state="closed")
         record = {"status": "review", "pr": 4, "assigned_at": dispatch.utc_string(START)}
-        with patch.object(api, "pages", side_effect=[[], [old]]) as listing, patch.object(api, "call", return_value=old) as get:
+        with patch.object(api, "pull_pages", side_effect=[[], [old]]) as listing, patch.object(api, "pinned_pulls", return_value=[old]) as get:
             result = list(api.relevant_pulls({"1": record}, START + timedelta(days=30)))
         self.assertEqual(result, [old])
         self.assertEqual(listing.call_count, 2)
-        get.assert_called_once_with("pulls/4")
+        get.assert_called_once_with({4})
+
+    def test_graph_inventory_batches_file_evidence_and_pins_without_rest(self):
+        api = dispatch.GitHub("o/r", "unused")
+        record = {"mission": "simplify", "unit": "u"}
+        def row(n):
+            return {"number": n, "body": "Closes #1", "state": "MERGED", "createdAt": "a", "updatedAt": "b",
+                    "mergedAt": "b", "headRefOid": "1"*40, "baseRefName": "main",
+                    "author": {"login": "agent", "__typename": "Bot"}, "changedFiles": 1,
+                    "files": {"pageInfo": {"hasNextPage": False},
+                              "nodes": [{"path": "contributions/simplify/u.json", "changeType": "MODIFIED"}]}}
+        with patch.object(api, "call", side_effect=AssertionError("REST")), patch.object(api, "graph") as graph:
+            graph.side_effect = [{"pullRequests": {"nodes": [row(1)], "pageInfo": {"hasNextPage": True, "endCursor": "c"}}},
+                                 {"pullRequests": {"nodes": [row(2)], "pageInfo": {"hasNextPage": False}}}]
+            results = list(api.pull_pages(["CLOSED", "MERGED"]))
+            self.assertEqual([r["number"] for r in results], [1, 2])
+            self.assertEqual(graph.call_args.kwargs["after"], "c")
+            self.assertEqual(results[0]["user"]["login"], "agent[bot]")
+            self.assertTrue(api.file_matches(results[0], record))
+            graph.reset_mock()
+            graph.side_effect = [{f"p{n}":row(n) for n in range(1,31)}, {"p31":row(31)}]
+            self.assertEqual(len(list(api.pinned_pulls(range(1,32)))), 31)
+            self.assertEqual(graph.call_count, 2)
+        pr = results[0]
+        pr["files"]["nodes"][0]["changeType"] = "RENAMED"
+        self.assertFalse(api.file_matches(pr, record))
+        pr["changed_files"] = 2
+        self.assertFalse(api.file_matches(pr, record))
+        pr["changed_files"], pr["files"]["nodes"] = 1, []
+        with self.assertRaises(ValueError):
+            api.file_matches(pr, record)
+
+    def test_usage_counts_attempted_requests_including_failures_without_reporting_input(self):
+        api = dispatch.GitHub("o/r", "unused")
+        response = io.BytesIO(b"{}")
+        response.headers = {"X-RateLimit-Remaining": "350"}
+        failure = urllib.error.HTTPError("unused", 403, "denied", {"X-RateLimit-Remaining": "78"}, None)
+        with patch("urllib.request.urlopen", side_effect=[response, failure]):
+            api.call("pulls/91")
+            with self.assertRaises(urllib.error.HTTPError):
+                api.graph("private query")
+        self.assertEqual(api.usage.calls, {"core": 1, "graphql": 1})
+        self.assertEqual(api.usage.remaining, {"core": "350", "graphql": "78"})
+        with patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": ""}), patch("builtins.print") as output:
+            api.usage.report()
+            self.assertIn("REST 1 · GraphQL 1", output.call_args.args[0])
+            self.assertNotIn("private", output.call_args.args[0])
+
+    def test_assignment_reserve_prevents_work_even_with_spare_graphql(self):
+        api = dispatch.GitHub("o/r", "unused")
+        with patch.object(api, "send", return_value={"resources": {"core": {"remaining": 150, "reset": 42},
+                                                                  "graphql": {"remaining": 4900, "reset": 42}}}):
+            with self.assertRaises(dispatch.AssignmentBudgetLow):
+                api.check_budget()
+
+    def test_graphql_partial_error_never_becomes_an_empty_inventory(self):
+        api = dispatch.GitHub("o/r", "unused")
+        with patch.object(api, "send", return_value={"errors": [{"type": "RATE_LIMITED"}], "data": {"repository": {}}}):
+            with self.assertRaises(RuntimeError):
+                list(api.pull_pages(["OPEN"]))
 
     def test_unrelated_pr_cannot_hold_slot_in_review(self):
         apply(self.ledger, [issue(1)])
@@ -128,6 +189,9 @@ class DispatchTests(unittest.TestCase):
                 self.ledger = copy.deepcopy(ledger)
                 self.writes += 1
                 return str(self.writes)
+
+            def pull_pages(self, states):
+                return []
 
             def pages(self, path):
                 if path.startswith("issues?"):

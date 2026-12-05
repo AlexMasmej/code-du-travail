@@ -9,7 +9,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote
 
 from orchestrator_gate import (CHECK, OWNER_APPROVED, GitHub, SHA, StaleBranch, admin_title, all_comments,
-                               base_tip, bound_gate_run, evaluate, lease_number, live_pr, pr_number, project_admin_route,
+                               authorization_current, base_tip, bound_gate_run, evaluate, lease_number, live_pr, pr_number, project_admin_route,
                                revision, verdict)
 from review_sweep import BOT, login
 from validate_contribution import Invalid, PATH, require
@@ -17,8 +17,9 @@ from validate_contribution import Invalid, PATH, require
 
 # Re-read GitHub's merge calculation and full check rollup immediately before merging.
 # Page through formal change requests, including ones on a branch without required reviews.
-READY = """query($owner:String!,$name:String!,$number:Int!,$after:String,$checks:String) {
+READY = """query($owner:String!,$name:String!,$number:Int!,$base_ref:String!,$after:String,$checks:String) {
   repository(owner:$owner,name:$name) {
+    ref(qualifiedName:$base_ref) {target {oid}}
     pullRequest(number:$number) {
       state isDraft isCrossRepository baseRefName headRefOid baseRefOid mergeable mergeStateStatus reviewDecision
       latestOpinionatedReviews(first:100,after:$after) {
@@ -171,15 +172,23 @@ class ProtectedMergeAPI(GitHub):
         return super().request(endpoint, payload, method=method)
 
 
-def review_pages(repository, number, api=None):
+def review_pages(repository, number, api=None, branch="main"):
     owner, name = repository.split("/")
     if api is None:
         api = GitHub(repository, os.environ["GH_TOKEN"])
-    variables = {"owner": owner, "name": name, "number": number, "after": None, "checks": None}
+    variables = {"owner": owner, "name": name, "number": number, "base_ref": "refs/heads/" + branch,
+                 "after": None, "checks": None}
     while True:
         response = api.graphql(READY, variables)
         require(not response.get("errors"), "GitHub n’a pas pu vérifier les revues et les contrôles.")
-        pr = response["data"]["repository"]["pullRequest"]
+        repository_state = response["data"]["repository"]
+        pr = repository_state["pullRequest"]
+        # baseRefOid can retain the PR's opening snapshot after main advances.
+        # Every page must instead identify the live branch reference.
+        live_base = ((repository_state.get("ref") or {}).get("target") or {}).get("oid")
+        require(re.fullmatch(SHA, live_base or ""), "Pointe de fusion GitHub non vérifiable.")
+        require(pr is not None, "PR de fusion GitHub introuvable.")
+        pr["liveBaseRefOid"] = live_base
         yield pr
         reviews = pr["latestOpinionatedReviews"]["pageInfo"]
         rollup = pr["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
@@ -200,11 +209,11 @@ def merge_ready(api, repository, branch, pr, head, base, *, owner=False):
     owner_required_gate = False
     owner_optional_blocker = False
     needs_optional_blocker = False
-    for fresh in review_pages(repository, pr["number"], api):
+    for fresh in review_pages(repository, pr["number"], api, branch):
         gate = checked_gate(fresh, head)
         reviews = fresh["latestOpinionatedReviews"]["nodes"]
         if (fresh["state"] != "OPEN" or fresh["isDraft"] or fresh["baseRefName"] != branch
-            or (fresh["headRefOid"], fresh["baseRefOid"]) != (head, base)
+            or (fresh["headRefOid"], fresh.get("liveBaseRefOid")) != (head, base)
             or fresh["mergeable"] != "MERGEABLE" or fresh["mergeStateStatus"] not in {"CLEAN", "UNSTABLE"}
             or fresh["reviewDecision"] in ("CHANGES_REQUESTED", "REVIEW_REQUIRED")
             or any(review["state"] == "CHANGES_REQUESTED" for review in reviews) or not gate):
@@ -276,11 +285,13 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
     route = owner_route(api, repository, pr)
     require(route in (None, "owner"), "Périmètre du projet ou révisions à vérifier.")
     owner = route == "owner"
+    authorization = {}
     if owner:
         checkout = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
         require(checkout == base, "Le code de fusion ne correspond pas à la base examinée.")
     else:
-        require(evaluate(api, root, pr, reviewer)[0] == "success", "Décision ou dossier en attente.")
+        require(evaluate(api, root, pr, reviewer, authorization_snapshot=authorization)[0] == "success",
+                "Décision ou dossier en attente.")
     merge_state = merge_ready(api, repository, branch, pr, head, base, owner=owner)
     require(merge_state, "Contrôles GitHub ou revues en attente.")
 
@@ -289,7 +300,9 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
             and latest["mergeable_state"] == merge_state, "La PR a changé.")
     refs = []
     if not owner:
-        require(evaluate(api, root, latest, reviewer, cross_refs=refs)[0] == "success",
+        rechecked = {}
+        require(evaluate(api, root, latest, reviewer, cross_refs=refs,
+                         authorization_snapshot=rechecked)[0] == "success" and rechecked == authorization,
                 "Décision ou dossier en attente.")
     require(merge_ready(api, repository, branch, latest, head, base, owner=owner) == merge_state,
             "Les contrôles ont changé.")
@@ -304,14 +317,37 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
         require(revision(live_pr(api, number, branch)) == revision(current),
                 "La PR a changé pendant la vérification finale du périmètre.")
 
+    def confirm_legal():
+        # Protection discovery performs network reads. Bind the legal evidence
+        # again after those reads, at the protected write boundary.
+        current = live_pr(api, number, branch)
+        require(revision(current) == revision(pr) and current.get("mergeable") is True
+                and current.get("mergeable_state") == merge_state, "La PR a changé avant la fusion.")
+        if authorization:
+            require(authorization_current(api, root, current, reviewer, authorization, refs),
+                    "La preuve du verdict ou son attribution a changé.")
+        else:
+            require(verdict(all_comments(api, number), reviewer, head, base, refs) == "accepter",
+                    "Décision retirée.")
+            require(api.request(f"issues/{lease_number(current.get('body'))}")["state"] == "open",
+                    "Attribution fermée.")
+        require(merge_ready(api, repository, branch, current, head, base) == merge_state,
+                "Les contrôles ont changé avant la fusion.")
+        require(revision(live_pr(api, number, branch)) == revision(current),
+                "La PR a changé pendant la vérification finale de la preuve.")
+
     if not owner:
         require(api.request(f"issues/{lease_number(latest.get('body'))}")["state"] == "open", "Attribution fermée.")
-        require(verdict(all_comments(api, number), reviewer, head, base, refs) == "accepter", "Décision retirée.")
+        if authorization:
+            require(authorization_current(api, root, latest, reviewer, authorization, refs),
+                    "Décision ou contexte retiré.")
+        else:
+            require(verdict(all_comments(api, number), reviewer, head, base, refs) == "accepter", "Décision retirée.")
     require(base_tip(api, branch) == base, "La branche de base a avancé.")
     # GitHub's ordinary merge operation enforces the expected head and applicable rules.
     # A strict up-to-date branch rule also enforces freshness of the base on the server.
     result = api.request(f"pulls/{number}/merge", {"sha": head, "merge_method": "merge"}, method="PUT",
-                         **({"before_merge": confirm_owner} if owner else {}))
+                         before_merge=confirm_owner if owner else confirm_legal)
     if result.get("merged") is not True or not re.fullmatch(SHA, result.get("sha") or ""):
         raise RuntimeError("GitHub n’a pas confirmé la fusion demandée.")
     commit = api.request("git/commits/" + result["sha"])
@@ -398,7 +434,25 @@ def sync_notice(api, number, marker, message):
         api.request(f"issues/{number}/comments", {"body": f"Actualisation de la contribution. {message}\n\n{marker}"})
 
 
-def refresh_candidate(api, repository, branch, reviewer, root, number, expected_head, base):
+def write_sync_recheck(api, repository, branch, number, head, base, output):
+    """Export only a verified, still-current pair to the separate dispatch-only job."""
+    if output is None:
+        return False
+    require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions de reprise invalides.")
+    current = live_pr(api, number, branch)
+    if (current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch
+            or (current["head"]["sha"], current["base"]["sha"]) != (head, base)
+            or current["base"]["repo"]["full_name"].casefold() != repository.casefold()
+            or revision(live_pr(api, number, branch)) != revision(current)):
+        return False
+    # These are routing hints, never a favorable status. review.yml checks its
+    # trusted checkout and the live pair again before reading the legal proof.
+    with open(output, "a", encoding="utf-8") as destination:
+        print(f"synced_pr={pr_number(number)}\nsynced_head={head}\nsynced_base={base}", file=destination)
+    return True
+
+
+def refresh_candidate(api, repository, branch, reviewer, root, number, expected_head, base, *, recheck_output=None):
     marker = f"<!-- actualisation-fork:{expected_head} -->"
     pr = live_pr(api, number, branch)
     source = pr["head"].get("repo") or {}
@@ -413,9 +467,10 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
     ancestor, before = reviewed_diff(api, pr, base, behind_only=True)
     if ancestor == base:
         return False
-    for fresh in review_pages(repository, number, api):
+    for fresh in review_pages(repository, number, api, branch):
         if (fresh["state"] != "OPEN" or fresh["isDraft"] or fresh["baseRefName"] != branch
-                or fresh["headRefOid"] != expected_head or fresh["mergeable"] != "MERGEABLE"
+                or fresh["headRefOid"] != expected_head or fresh.get("liveBaseRefOid") != base
+                or fresh["mergeable"] != "MERGEABLE"
                 or fresh["reviewDecision"] == "CHANGES_REQUESTED"
                 or any(r["state"] == "CHANGES_REQUESTED" for r in fresh["latestOpinionatedReviews"]["nodes"])):
             return False
@@ -425,14 +480,17 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
         if revision(latest) != revision(pr):
             return False
         refs = []
-        if evaluate(api, root, latest, reviewer, for_merge=False, cross_refs=refs)[0] != "success":
+        authorization = {}
+        if evaluate(api, root, latest, reviewer, for_merge=False, cross_refs=refs,
+                    authorization_snapshot=authorization)[0] != "success":
             return False
         latest = live_pr(api, number, branch)
         items = list(all_comments(api, number))
         return (revision(latest) == revision(pr) and latest.get("mergeable") is True
                 and latest["head"]["ref"] == pr["head"]["ref"]
                 and latest.get("maintainer_can_modify") == pr.get("maintainer_can_modify")
-                and verdict(items, reviewer, expected_head, base, refs) == "accepter"
+                and (authorization_current(api, root, latest, reviewer, authorization, refs) if authorization else
+                     verdict(items, reviewer, expected_head, base, refs) == "accepter")
                 and not has_notice(items, marker)
                 and api.request(f"issues/{lease_number(pr.get('body'))}")["state"] == "open"
                 and base_tip(api, branch) == base)
@@ -462,14 +520,17 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
         head, verified = verified_refresh(api, number, branch, expected_head, base, before)
         if verified:
             print(f"PR #{number} · parents Git de {head} confirmés : {expected_head} et {base}. "
-                  f"Le différentiel complet et le blob {before[2]} sont identiques. Nouvelle décision requise.")
+                  f"Le différentiel complet et le blob {before[2]} sont identiques. Preuve du verdict à revalider.")
+            if write_sync_recheck(api, repository, branch, number, head, base, recheck_output):
+                print(f"PR #{number} · cible exacte {head} sur {base} exportée pour le job de contrôle.")
         elif head:
             print(f"PR #{number} · filiation, base ou différentiel non confirmés pour {head}. Revue complète requise.")
         else:
             print(f"PR #{number} · actualisation encore en cours. Nouvelle tête à revoir intégralement.")
     except Invalid as error:
         print(f"PR #{number} · preuve d’actualisation incomplète, revue intégrale nécessaire · {error}")
-    # The next signal or bounded reconciliation handles the newly verified head.
+    # The dispatch-only job explicitly wakes the gate: GITHUB_TOKEN branch
+    # updates need not emit a PR signal. Unverified updates export no target.
     return True
 
 
@@ -483,8 +544,9 @@ def run_target(api, repository, branch, reviewer, root, number, head, base, *, p
                                   publication_output=publication_output)
         except StaleBranch:
             # evaluate confirms a current acceptance before reporting stale ancestry.
-            if refresh_candidate(api, repository, branch, reviewer, root, number, head, base):
-                print(f"PR #{number} · actualisation demandée, nouvelle décision requise.")
+            if refresh_candidate(api, repository, branch, reviewer, root, number, head, base,
+                                 recheck_output=publication_output):
+                print(f"PR #{number} · actualisation demandée, preuve du verdict à revalider.")
             return None
     except Invalid as error:
         print(f"PR #{number} en attente · {error}")
@@ -502,7 +564,7 @@ def run(api, repository, branch, reviewer, root, queue):
     """The legacy queue entry point considers only its first row."""
     row = next(iter(queue), None)
     if row and not row["isDraft"] and checked_gate(row, row["headRefOid"]):
-        return run_target(api, repository, branch, reviewer, root, row["number"], row["headRefOid"], row["baseRefOid"])
+        return run_target(api, repository, branch, reviewer, root, row["number"], row["headRefOid"], base_tip(api, branch))
     return None
 
 
@@ -511,9 +573,13 @@ if __name__ == "__main__":
     default = os.environ["DEFAULT_BRANCH"]
     account = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
     api = ProtectedMergeAPI(repo, os.environ["GH_TOKEN"], default)
+    api.usage.report_at_exit()
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     require(os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
             and os.environ["GITHUB_REF"] == f"refs/heads/{default}", "Déclencheur de fusion invalide.")
     target = event["inputs"]
-    run_target(api, repo, default, account, Path.cwd(), target["pr"], target["head"], target["base"],
-               publication_output=os.environ["GITHUB_OUTPUT"])
+    merged = run_target(api, repo, default, account, Path.cwd(), target["pr"], target["head"], target["base"],
+                        publication_output=os.environ["GITHUB_OUTPUT"])
+    if merged is not None:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            print(f"merged_pr={merged}", file=output)

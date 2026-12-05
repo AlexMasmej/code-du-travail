@@ -20,6 +20,28 @@ Sur une paire à jour et admissible, le contrôleur publie le succès `orchestra
 
 Le même workflow sérialisé que pour les fiches acceptées traite la fusion. Juste avant de fusionner, il relit la PR, l’identité, le titre, le périmètre et les deux SHA, et exige le statut de confiance et les protections de fraîcheur de `main`. Si `main` avance ou que la tête change, le nouveau couple doit être vérifié. Les chemins d’outillage encore inconnus attendent leur classement. Les forks, le corpus, les contributions et les diffs mixtes suivent les contrôles habituels. L’identité d’Alex seule ne soustrait aucune fiche à sa revue juridique.
 
+## Vérifier la reprise automatique
+
+Une exécution verte ne prouve pas une fusion. Lire le résultat du statut `orchestrateur/revue` sur la tête courante, le résultat de la PR et les parents du commit intégré. Une simple actualisation de branche déclenche une nouvelle vérification de la paire exacte ; elle ne vaut ni nouveau verdict ni autorisation de fusion. Le contrôleur relit la pointe réelle de `main`, car GitHub peut conserver dans les métadonnées de la PR le SHA de base de son ouverture.
+
+La preuve juridique conserve l'attribution et ses conditions. Seuls `checked_head`, cache de vérification du fichier, et `next_status_check`, date du prochain contrôle d'inactivité, sont exclus de son empreinte. Les identités, le lot, la mission, la base de travail, les dates de réservation, l'état, le numéro de PR et le résultat de présence du fichier restent liés à la preuve. Une modification du protocole ou du code de validation appelle une revue normale sur la nouvelle version ; aucun ancien sceau n'est converti en approbation.
+
+Le signal d’une contribution lance son contrôle direct. À la fin du contrôle, y compris en cas d’échec, un relais demande une inspection générale sur `main` sans transmettre de paramètres ni d’artefacts. L’inspection peut alors lire le statut publié et demander une revue juridique si elle est due. Un contrôle déclenché par une inspection ne lance pas ce relais. La notification ciblée après acceptation reste indépendante. Le passage planifié toutes les cinq minutes sert de secours, sans garantie de ponctualité de GitHub. Vérifier dans le job `inspect` que le curseur a bien été enregistré.
+
+Si une autre inspection arrive pendant le contrôle d’une fiche, elle peut différer la relance technique. Elle vérifie que GitHub rattache le signal à la même PR, aux mêmes dépôts et aux deux SHA actuels. Elle tient compte d’un signal en cours, des quinze secondes suivant sa réussite ou d’un contrôle direct en cours sur cette base, dans la limite de deux minutes depuis la création du signal. L’inspection consulte au plus une page d’exécutions pour l’ensemble des fiches récentes à relancer. Un commentaire du réviseur créé ou modifié depuis le signal empêche ce report. Si le lien avec la PR manque, notamment pour un fork, la reprise ordinaire reste possible.
+
+Le message « contrôle direct attendu pour ces versions » dans le bilan indique un report sans réservation. Dès l’inspection suivante, si le signal ou le contrôle a échoué ou si le délai a expiré, la fiche peut à nouveau être traitée. La demande de revue juridique, le recontrôle ciblé après synchronisation, le traitement des retraits et la vérification des preuves avant fusion restent indépendants de ce report.
+
+Après une synchronisation, la demande de recontrôle passe par cette même file avec les deux SHA. Le curseur et le réveil ciblé partagent le même enregistrement de déclenchement. Une nouvelle décision ou une modification de son motif permet un nouveau contrôle de la même paire.
+
+Une horloge externe vérifie chaque heure si une inspection a effectivement travaillé dans les trente dernières minutes. Si la file est en retard, elle actualise la date du [ticket de secours nº 311](https://github.com/AlexMasmej/code-du-travail/issues/311). Seule une édition par le propriétaire sur ce ticket précis déclenche le relais. Le texte du ticket ne fournit aucun paramètre. Le worker relit le dernier passage effectif dans son curseur avant de consommer du quota. Le bilan se vérifie dans le job `inspect` de l’exécution « Inspection de secours ».
+
+Le relais regroupe ses signaux dans une seule attente. Les inspections et les fusions utilisent chacune leur groupe sérialisé avec `queue: max` : jusqu'à cent demandes peuvent attendre sans remplacer la précédente, toujours avec un seul traitement actif par groupe. Les révisions et autorisations d'une demande ancienne sont relues à son exécution.
+
+Le parcours de fond s'arrête lorsque le budget restant atteint 150 requêtes REST ou 150 points GraphQL et conserve la date de reprise. Si cette pause provient uniquement de la réserve applicative, une cible exacte dotée d'un contrôle de confiance terminé peut être examinée pour la fusion, avec un seuil distinct de 100 ; aucun parcours général ni relance de revue ne consomme ce budget. Un délai imposé par GitHub ou dont la cause est inconnue reste intégralement respecté. La date de reprise du fond est conservée. Ces seuils ne réservent pas les requêtes de façon atomique : une autre exécution peut les consommer et la fusion peut encore être différée. Le worker vérifie toujours la décision actuelle, les deux révisions et les protections avant toute écriture.
+
+Le job « tests-projet » du signal de contribution vérifie séparément la base et la tête proposée, sans jeton d'écriture ni identifiants Git conservés. Il ne publie aucun verdict juridique. La fusion continue d'utiliser exclusivement le worker protégé existant.
+
 ## Plafond de pagination dans la procédure historique
 
 La procédure historique reconnaît l’ajustement exact du plafond du manuscrit dans sept fichiers ordinaires déjà présents sur la base : `AGENT.md`, `AGENTS.md`, `README.md`, `docs/evaluation.md`, `docs/review.md`, `scripts/measure.py` et `tests/test_measure.py`. Le contrôleur reconstruit chaque contenu attendu depuis la base. La règle introduite pour la PR nº 74 dispense d’approbation personnelle la modification exacte du plafond après les tests de cette paire. Un écart supplémentaire exclut la PR de cette exception.
@@ -75,3 +97,11 @@ Le jeu de règles « Protect main » exige le statut de confiance `orchestrateur
 Le projet Vercel `code-du-travail-site` sert `codedutravail.tech`. L’interface, le déploiement et la gestion du domaine relèvent du dépôt site. Pour vérifier le parcours d’accueil, suivre les liens de `/agent.md` jusqu’aux deux documents canoniques du dépôt public.
 
 [Guide de participation](../AGENT.md) · [Instructions de revue](../AGENTS.md) · [Registre d’attribution](https://github.com/AlexMasmej/code-du-travail/blob/agent-ledger/queue/assignments.json) · [Calcul des indicateurs](../scripts/measure.py) · [Protocole d’évaluation](evaluation.md)
+
+## Suivre la consommation de l’API GitHub
+
+Le résumé Actions de chaque processus Python de revue, de fusion, de maintenance ou d’attribution indique ses requêtes REST et GraphQL, y compris les tentatives en erreur. Les sondes de quota sont comptées à part. Le solde affiché provient de la dernière réponse de GitHub et peut aussi évoluer sous l’effet d’autres exécutions. Les appels des actions tierces et les commandes `gh` des jobs de notification sont hors de ce compteur.
+
+L’attribution lit les PR par pages de 50 avec leur premier fichier et leur nombre de fichiers. Elle récupère les PR épinglées manquantes par groupes de 30. Une réponse GraphQL en erreur interrompt la lecture avant l’enregistrement des attributions. La réserve de 150 laisse de la capacité à la revue et à la fusion.
+
+La file regroupe pendant une minute les réveils généraux suivant une inspection générale réussie. Les réveils ciblés et les passages planifiés restent indépendants de ce délai. Une fiche déjà en attente de revue peut être omise au prochain passage du curseur pendant cinq minutes au plus, ou jusqu’à sa prochaine relance si elle arrive plus tôt. Un changement de base, de tête, de commentaire visible ou de statut annule cette optimisation. Le contrôleur et le travailleur de fusion continuent à vérifier les données actuelles avant toute décision.
