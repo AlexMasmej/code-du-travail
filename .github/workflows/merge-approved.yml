@@ -116,13 +116,14 @@ jobs:
           BRANCH: ${{ github.event.repository.default_branch }}
         run: gh workflow run review-sweep.yml --repo "$REPO" --ref "$BRANCH"
       - name: Actualiser les attributions après une contribution juridique
-        if: needs.merge.outputs.pr != ''
+        if: ${{ !cancelled() && needs.merge.outputs.pr != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.repository.default_branch }}
         run: gh workflow run dispatch.yml --repo "$REPO" --ref "$BRANCH"
       - name: Publier l’édition après toute fusion protégée
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
