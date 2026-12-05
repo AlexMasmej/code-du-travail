@@ -17,20 +17,61 @@ on:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
-# A full reconciliation processes every outstanding request even if GitHub coalesces pending jobs.
-concurrency:
-  group: ${{ github.event.issue.id == 6804947235 && 'horloge-des-revues' || 'public-agent-dispatch' }}
-  cancel-in-progress: false
-
 permissions: {}
 
 jobs:
+  relay:
+    # Issue and PR-completion events can read, but cannot write, the default-branch cache.
+    # Relay only a wake; the trusted worker reconstructs every request from GitHub.
+    if: >-
+      github.event.repository.id == 1483092486 &&
+      github.event.repository.owner.id == 26338480 &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'issues' && github.event.issue.id != 6804947235) ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.path == '.github/workflows/pr-signal.yml' &&
+        github.event.workflow_run.repository.id == github.event.repository.id))
+    concurrency:
+      group: public-agent-dispatch-reveils
+      queue: single
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Lire la date de reprise des attributions
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/attributions-api/state.json
+          key: attributions-api-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: attributions-api-v1-
+      - name: Respecter une pause déjà enregistrée
+        id: readiness
+        env:
+          DISPATCH_STATE: ${{ runner.temp }}/attributions-api/state.json
+        run: python3 scripts/dispatch.py --check-backoff
+      - name: Réveiller le répartiteur persistant
+        if: steps.readiness.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/dispatch.yml/dispatches" -f "ref=$BRANCH"
   heartbeat:
     # Only the owner's edit to the permanent clock issue can wake the trusted queue.
     if: >-
       github.event_name == 'issues' && github.event.action == 'edited' &&
       github.event.issue.id == 6804947235 && github.event.repository.id == 1483092486 &&
       github.event.sender.id == 26338480 && github.event.repository.owner.id == 26338480
+    concurrency:
+      group: horloge-des-revues
+      cancel-in-progress: false
     permissions:
       actions: write
     runs-on: ubuntu-latest
@@ -42,7 +83,16 @@ jobs:
           BRANCH: ${{ github.event.repository.default_branch }}
         run: gh workflow run review-sweep.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" -f mode=heartbeat
   reconcile:
-    if: github.repository == 'alexmasmej/code-du-travail' && github.event.issue.id != 6804947235
+    if: >-
+      github.event.repository.id == 1483092486 &&
+      github.event.repository.owner.id == 26338480 &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name)
+    # A full scan handles every outstanding request even when pending wakes coalesce.
+    concurrency:
+      group: public-agent-dispatch
+      queue: single
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -56,8 +106,39 @@ jobs:
         with:
           ref: refs/heads/${{ github.event.repository.default_branch || 'main' }}
           persist-credentials: false
+      - name: Restaurer la date de reprise des attributions
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/attributions-api/state.json
+          key: attributions-api-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: attributions-api-v1-
       - name: Attribuer les lots et traiter les remises
+        id: dispatch
         env:
           GITHUB_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
+          DISPATCH_STATE: ${{ runner.temp }}/attributions-api/state.json
         run: python3 scripts/dispatch.py
+      - name: Conserver la pause ou sa levée
+        if: ${{ !cancelled() && steps.dispatch.outputs.checkpoint == 'changed' }}
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/attributions-api/state.json
+          key: attributions-api-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Retrouver le checkpoint exact sans consommer l’API GitHub
+        if: ${{ !cancelled() && steps.dispatch.outputs.checkpoint == 'changed' }}
+        id: persisted
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/attributions-api/state.json
+          key: attributions-api-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          lookup-only: true
+          fail-on-cache-miss: true
+      - name: Exiger la confirmation du checkpoint de cette tentative
+        if: ${{ !cancelled() && steps.dispatch.outputs.checkpoint == 'changed' }}
+        env:
+          CACHE_HIT: ${{ steps.persisted.outputs.cache-hit }}
+          CACHE_MATCHED_KEY: ${{ steps.persisted.outputs.cache-matched-key }}
+          EXPECTED_KEY: attributions-api-v1-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          test "$CACHE_HIT" = true && test "$CACHE_MATCHED_KEY" = "$EXPECTED_KEY"
