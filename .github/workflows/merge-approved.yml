@@ -67,8 +67,8 @@ jobs:
           HEAD_SHA: ${{ needs.merge.outputs.synced_head }}
           BASE_SHA: ${{ needs.merge.outputs.synced_base }}
         run: |
-          gh api --method POST "repos/${REPO}/actions/workflows/review.yml/dispatches" \
-            -f "ref=${BRANCH}" -f "inputs[pr]=${PR_NUMBER}" \
+          gh api --method POST "repos/${REPO}/actions/workflows/review-sweep.yml/dispatches" \
+            -f "ref=${BRANCH}" -f "inputs[mode]=recheck" -f "inputs[pr]=${PR_NUMBER}" \
             -f "inputs[head]=${HEAD_SHA}" -f "inputs[base]=${BASE_SHA}"
   publish:
     needs: merge
