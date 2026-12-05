@@ -1030,6 +1030,14 @@ def bound_gate_run(api, repository, number, head, base, branch, url):
 def direct_review_event(event_name, event):
     if event_name == "issue_comment":
         return True
+    if event_name == "workflow_dispatch":
+        # A post-sync recheck must hand its independently verified green pair
+        # back to the existing queue. main() already checks the trusted checkout,
+        # current revisions, full authorization and duplicate status before use.
+        inputs = event.get("inputs") or {}
+        return (re.fullmatch(r"[1-9][0-9]*", str(inputs.get("pr", ""))) is not None
+                and all(isinstance(inputs.get(key), str) and re.fullmatch(SHA, inputs[key])
+                        for key in ("head", "base")))
     run = event.get("workflow_run") or {}
     return (event_name == "workflow_run" and run.get("event") == "pull_request"
             and run.get("name") == "Signal de contribution" and run.get("path") == ".github/workflows/pr-signal.yml"
