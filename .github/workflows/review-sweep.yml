@@ -15,7 +15,7 @@ on:
       mode:
         description: Recontrôler une paire synchronisée ou vérifier sa fusion
         type: choice
-        options: [merge, recheck, heartbeat]
+        options: [merge, recheck, filing, heartbeat]
         default: merge
       pr:
         description: Numéro de PR pour vérifier uniquement la fusion
@@ -65,7 +65,7 @@ jobs:
       cancel-in-progress: false
     # workflow_run has read-only cache tokens. Keep reconciliation and its checkpoint
     # on the existing write-capable dispatch/push/schedule path instead of overriding it.
-    if: github.ref_name == github.event.repository.default_branch && github.event_name != 'workflow_run'
+    if: github.ref_name == github.event.repository.default_branch && contains(fromJSON('["schedule","push","workflow_dispatch"]'), github.event_name)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -99,6 +99,15 @@ jobs:
         with:
           path: ${{ runner.temp }}/file-des-revues/state.json
           key: revue-curseur-v1-${{ github.run_id }}-${{ github.run_attempt }}${{ steps.inspect.outputs.clock }}
+      - name: Livrer le travail de fond au réviseur existant
+        if: ${{ !cancelled() && steps.inspect.outputs.worklist == 'written' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: substantive-review-worklist
+          path: ${{ runner.temp }}/file-des-revues/review-worklist.json
+          if-no-files-found: error
+          retention-days: 2
+          overwrite: true
       - name: Confirmer la persistance du curseur de cette exécution
         if: ${{ !cancelled() && steps.inspect.outputs.checkpoint == 'changed' }}
         env:
