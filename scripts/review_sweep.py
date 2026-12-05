@@ -1,4 +1,5 @@
 """Reconcile open PRs from trusted GitHub metadata. Only the reviewer can issue a verdict."""
+import hashlib
 import json
 import os
 import re
@@ -11,6 +12,8 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 
+from validate_contribution import PATH as CONTRIBUTION_PATH
+
 from orchestrator_gate import (
     ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, GitHubRateLimit, SHA, WEBSITE_STATUS,
     ADMIN_WORKFLOW, OWNER_APPROVED, admin_runs, admin_status, admin_title, all_comments, base_tip, bound_gate_run, live_pr,
@@ -21,6 +24,7 @@ from orchestrator_gate import (
 # Queue records and targeted merge candidates have the same shape. These fields are only
 # scheduling hints: the gate and the merge worker independently verify the live GitHub state.
 FIELDS = """number title state baseRefName updatedAt isDraft headRefOid baseRefOid mergeStateStatus changedFiles
+    files(first:1) { nodes { path changeType } pageInfo { hasNextPage } }
     author { login } headRepository { nameWithOwner }
     commits(last:1) { nodes { commit { oid status { context(name:"orchestrateur/revue") {
       state updatedAt description targetUrl creator { login __typename }
@@ -44,7 +48,11 @@ ONE = """query($owner:String!, $name:String!, $number:Int!) {
 RECENT_LIMIT = 2
 CURSOR_LIMIT = 2
 DISPATCH_TTL = 30 * 60
+HEARTBEAT_MAX_AGE = 30 * 60
 QUOTA_RESERVE = 150
+# Background reconciliation leaves this smaller band for admitting one already
+# accepted exact pair. The existing worker still verifies proof and protection.
+CRITICAL_RESERVE = 100
 MARKER = "<!-- file-revue:{head}:{base} -->"
 BOT = "github-actions[bot]"
 NATIVE_REQUEST = "@codex review"
@@ -92,6 +100,23 @@ def pull_requests(repository, branch):
 
 
 
+def single_filing(pr):
+    # Only rule OUT privileged classifications. GraphQL file metadata never
+    # grants an owner route, supplies a verdict or authorizes a write.
+    conn = pr.get("files") or {}
+    nodes = conn.get("nodes") or []
+    return (pr.get("changedFiles") == 1 and conn.get("pageInfo", {}).get("hasNextPage") is False
+            and len(nodes) == 1 and isinstance(nodes[0], dict)
+            and nodes[0].get("changeType") in ("ADDED", "MODIFIED")
+            and bool(CONTRIBUTION_PATH.fullmatch(nodes[0].get("path") or "")))
+
+
+def observation(pr, base):
+    # Include the actual gate and visible comment bodies/edits, even if a commit
+    # status changes without a corresponding PR updatedAt change.
+    return hashlib.sha256(json.dumps([base, pr], sort_keys=True).encode()).hexdigest()
+
+
 def candidates(api, repository, branch, state, base, *, recent_limit=RECENT_LIMIT, skip=()):
     """Prioritize recent changes and always advance an independent creation-order cursor."""
     seen = {str(number) for number in skip}
@@ -105,14 +130,16 @@ def candidates(api, repository, branch, state, base, *, recent_limit=RECENT_LIMI
         for edge in page["edges"]:
             pr = edge["node"]
             number = str(pr_number(pr["number"]))
+            revision = observation(pr, base)
+            quiet = state.get("quiet", {}).get(number, {})
+            unchanged = quiet.get("revision") == revision and quiet.get("until", 0) > time.time()
             if priority:
-                revision = [pr["updatedAt"], pr["headRefOid"], base, pr.get("title")]
-                if number not in seen and state.get("recent", {}).get(number) != revision:
+                if not unchanged and number not in seen and state.get("recent", {}).get(number) != revision:
                     yield pr
                     seen.add(number)
                 recent[number] = revision
             else:
-                if number not in seen:
+                if not unchanged and number not in seen:
                     yield pr
                 # Do not skip a row that raised a quota exception inside the caller.
                 state["cursor"] = edge["cursor"]
@@ -132,14 +159,20 @@ def dispatch(api, workflow, branch, inputs, *, legacy_repository=None):
     api.request(f"actions/workflows/{workflow}/dispatches", {"ref": branch, "inputs": inputs})
 
 
-def dispatch_once(api, state, repository, workflow, branch, number, head, base, cause, now, *, conclusion="success", wait_gate=False, owner_title=None):
+def admitted(state, workflow, number, pair, now):
+    prior = state.get("dispatches", {}).get(f"{workflow}:{number}")
+    return bool(prior and prior["pair"] == pair and prior["expires"] > now)
+
+
+def dispatch_once(api, state, repository, workflow, branch, number, head, base, cause, now, *, conclusion="success", wait_gate=False, owner_title=None, decision_key=None):
     # An unconsumed dispatch can be replaced after the lease (e.g. an Actions cancellation).
     # A new head, base or verdict bypasses the old lease. A checkpoint never authorizes a gate or merge.
     key = f"{workflow}:{number}"
     dispatches = state.setdefault("dispatches", {})
-    pair = [head, base, OWNER_APPROVED if owner_title is not None else cause]
-    prior = dispatches.get(key)
-    if prior and prior["pair"] == pair and prior["expires"] > now:
+    if owner_title is not None:
+        decision_key = OWNER_APPROVED
+    pair = [head, base, cause if decision_key is None else decision_key]
+    if admitted(state, workflow, number, pair, now):
         return False
     if workflow == "merge-approved.yml":
         # Verify the linked gate is finished before competing for the serialized merge slot.
@@ -249,7 +282,7 @@ def start_missing_admin_tests(api, repository, branch, number, head, base, *, ex
 
 
 def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=None, merge_only=False,
-          merge_only_numbers=()):
+          merge_only_numbers=(), critical_only=False):
     scheduled = state is not None
     reminders = 0
     scanned = 0
@@ -271,14 +304,16 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             source = pr.get("headRepository") or {}
             change = (api, repository, login(pr.get("author")), source.get("nameWithOwner", ""),
                       head, base, pr.get("changedFiles"))
-            website = owner_website_change(*change)
+            filing = single_filing(pr)
+            website = not filing and owner_website_change(*change)
             if website and admin_title(pr):
                 website = verified_owner_pr(live_pr(api, number, branch), repository, head, base, pr["changedFiles"])
-            route = None if website else project_admin_route(api, repository, number, *change[2:], title=pr.get("title"))
+            route = None if website or filing else project_admin_route(api, repository, number, *change[2:], title=pr.get("title"))
             if targeted and (website or (route and route != "owner")):
                 summary.append(f"- #{number} · aucune fusion automatique pour ce classement")
                 continue
             admin_result = None
+            decision_version = None
             if route in ("owner", "stale-owner"):
                 admin_result = ("success", OWNER_APPROVED) if route == "owner" else ("pending", ADMIN_WAITING_REBASE)
                 decision, decided_at, due = None, None, False
@@ -299,12 +334,16 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                                                       explicit=True, scheduled=scheduled)):
                     note += " · tests techniques déclenchés"
             else:
-                decision, decided_at, due = review_state(comments(api, pr), reviewer, head, base, now)
+                history = comments(api, pr)
+                decision, decided_at, due = review_state(history, reviewer, head, base, now)
                 note = decision or "revue attendue"
             gate = (pr["commits"]["nodes"][0]["commit"].get("status") or {}).get("context") if pr["commits"]["nodes"] else None
             if not route and not website:
                 from verdict_proof import PROOF_PREFIX, selected_verdict
-                prior = selected_verdict(comments(api, pr), reviewer)
+                prior = selected_verdict(history, reviewer)
+                if prior:
+                    row = prior[0]
+                    decision_version = [row["updated_at"], hashlib.sha256(row["body"].encode()).hexdigest()]
                 if prior and prior[3] != "accepter":
                     decision, due = "corriger", False
                     decided_at = timestamp(prior[0]["updated_at"])
@@ -328,6 +367,9 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             unbound_owner = (route == "owner" and not repair and
                              not bound_gate_run(api, repository, number, head, base, branch, gate["targetUrl"]))
             repair = repair or unbound_owner
+            if critical_only and repair:
+                summary.append(f"- #{number} · réserve de fusion : contrôle actuel non admissible")
+                continue  # Never spend the admission band on gate repairs or review requests.
             merge = (scheduled and not merge_sent and not repair and (route == "owner" or decision == "accepter") and gate
                      and (gate["state"] == "SUCCESS" or
                           (gate["state"] == "FAILURE" and
@@ -335,8 +377,33 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             if targeted and not merge and not unbound_owner:
                 summary.append(f"- #{number} · aucune fusion à vérifier pour ces versions")
                 continue
+            if (scheduled and filing and not targeted and not repair and not due and not decision
+                    and not pr["comments"]["pageInfo"]["hasPreviousPage"]
+                    and gate and gate["state"] == "PENDING"
+                    and (gate.get("description") or "").startswith("Dossier conforme.")):
+                # Only cache idle scheduling work. Honor the earliest reminder,
+                # and rescan after five minutes even if external inputs changed silently.
+                marker = MARKER.format(head=head, base=base)
+                beats = [timestamp(c["created_at"]).timestamp() for c in history
+                         if c["user"]["login"] == BOT and (c["body"] or "").splitlines()[:1] == [NATIVE_REQUEST]
+                         and c["body"].splitlines()[-1:] == [marker]]
+                if beats:
+                    until = min(now.timestamp() + 300, max(beats) + (1800 if len(beats) == 1 else 86400))
+                    state.setdefault("quiet", {})[str(number)] = {"revision": observation(pr, base), "until": until}
             if repair or merge or (due and reminders < MAX_REMINDERS):
                 want_review = due and reminders < MAX_REMINDERS
+                cause = [decision, decided_at.isoformat() if decided_at else None, list(admin_result) if admin_result else None]
+                if decision_version is not None:
+                    cause.append(decision_version)
+                merge_key = ([gate["state"], gate["description"], decision_version] if merge else None)
+                if scheduled and not want_review:
+                    workflow = "review.yml" if repair else "merge-approved.yml"
+                    key = cause if repair else OWNER_APPROVED if route == "owner" else merge_key
+                    if admitted(state, workflow, number, [head, base, key], now.timestamp()):
+                        # Nothing will be written. Do not fetch the fresh PR and branch
+                        # again just to discover the same active dispatch below.
+                        summary.append(f"- #{number} · contrôle déjà en file pour ces versions")
+                        continue
                 if want_review:
                     items = [item for item in all_comments(api, number) if item.get("user")]
                     want_review = review_state(items, reviewer, head, base, now)[2]
@@ -373,7 +440,6 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     note += " · demande envoyée"
                     time.sleep(1)
                 if repair:
-                    cause = [decision, decided_at.isoformat() if decided_at else None, list(admin_result) if admin_result else None]
                     if not scheduled:
                         dispatch(api, "review.yml", branch, {"pr": str(number)}, legacy_repository=repository)
                         note += " · contrôle technique relancé"
@@ -382,7 +448,9 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                         note += " · contrôle technique relancé"
                 elif merge and dispatch_once(api, state, repository, "merge-approved.yml", branch, number, head, base,
                                              gate["targetUrl"], now.timestamp(), conclusion=gate["state"].lower(),
-                                             wait_gate=targeted, owner_title=current["title"] if route == "owner" else None):
+                                             wait_gate=targeted and not critical_only,
+                                             owner_title=current["title"] if route == "owner" else None,
+                                             decision_key=merge_key):
                     note += " · vérification de fusion demandée"
                     merge_sent = True
             summary.append(f"- #{number} · {note}")
@@ -449,7 +517,19 @@ def run_event(api, repo, branch, account, checkpoint, entries, event_name, event
         return []
     # A dispatched inspection does not relay itself, so event bursts only
     # coalesce pending work in the existing serialized inspection group.
-    return reconcile(api, repo, branch, account, checkpoint, entries, target=target)
+    mode = (event.get("inputs") or {}).get("mode") if event_name == "workflow_dispatch" else None
+    if mode == "heartbeat":
+        if target is not None:
+            raise ValueError("Un réveil périodique ne peut pas cibler une PR.")
+        return reconcile(api, repo, branch, account, checkpoint, entries, heartbeat=True)
+    if mode == "recheck":
+        if target is None:
+            raise ValueError("Le recontrôle exige une PR et les deux SHA.")
+        return reconcile(api, repo, branch, account, checkpoint, entries, target=target, recheck=True)
+    if mode not in (None, "", "merge"):
+        raise ValueError("Mode de réveil inconnu.")
+    return reconcile(api, repo, branch, account, checkpoint, entries, target=target,
+                     broad_wake=(event_name == "workflow_dispatch" and target is None))
 
 
 def verify_checkpoint(api, branch, run_id, attempt):
@@ -469,16 +549,69 @@ def verify_checkpoint(api, branch, run_id, attempt):
     print(f"Curseur persisté confirmé · {key} · {ref}.")
 
 
-def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None):
+def critical_target_gate(api, repo, branch, pr, head, base):
+    nodes = pr.get("commits", {}).get("nodes") or []
+    if len(nodes) != 1 or nodes[0].get("commit", {}).get("oid") != head:
+        return False
+    gate = (nodes[0]["commit"].get("status") or {}).get("context") or {}
+    actor = gate.get("creator") or {}
+    if gate.get("state") != "SUCCESS" or actor.get("__typename") != "Bot" or login(actor) != BOT:
+        return False
+    run = bound_gate_run(api, repo, pr["number"], head, base, branch, gate.get("targetUrl"))
+    if run and run.get("status") in ("queued", "in_progress") and run.get("conclusion") is None:
+        # A gate can send its wake while its final notification job still runs.
+        # Wait once for this genuine bound run, never for a failed/unbound run.
+        time.sleep(8)
+        run = bound_gate_run(api, repo, pr["number"], head, base, branch, gate.get("targetUrl"))
+        if not run or run.get("status") != "completed" or run.get("conclusion") != "success":
+            return False
+        current = live_pr(api, pr["number"], branch)
+        if (current.get("state") != "open" or current.get("draft") or current["head"]["sha"] != head
+                or current["base"]["ref"] != branch or current["base"]["sha"] != base):
+            return False
+    return bool(run and run.get("status") == "completed" and run.get("conclusion") == "success")
+
+
+def quota_kind(api, error):
+    # Only these literal reasons come from the trusted client's application
+    # reserve guard. HTTP/GraphQL throttles and legacy causes remain hard/unknown.
+    soft = any(str(error).startswith(reason + " Reprise au plus tôt à ") for reason in (
+        "Réserve GitHub atteinte (core).", "Réserve GitHub atteinte (graphql).", "Réserve GitHub atteinte."))
+    if not soft:
+        return "hard"
+    try:
+        headers = {str(key).casefold(): str(value) for key, value in (getattr(api, "_last_headers", {}) or {}).items()}
+    except (AttributeError, TypeError, ValueError):
+        return "hard"
+    return "soft" if "retry-after" not in headers and headers.get("x-ratelimit-remaining") != "0" else "hard"
+
+
+def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, recheck=False, heartbeat=False, broad_wake=False):
     previous = checkpoint.read_text(encoding="utf8") if checkpoint.exists() else "{}"
     state = json.loads(previous)
     now = time.time()
-    if state.get("retry_at", 0) > now:
+    if broad_wake and 0 <= now - state.get("last_broad_at", 0) < 60:
+        entries.append("Réveil général regroupé avec une inspection réussie depuis moins d’une minute.")
+        return []
+    if heartbeat and now - state.get("last_inspection_at", 0) < HEARTBEAT_MAX_AGE:
+        entries.append("Une inspection a déjà parcouru la file dans les trente dernières minutes.")
+        return []
+    deferred = state.get("retry_at", 0) > now
+    if deferred:
         entries.append(f"Reprise après {datetime.fromtimestamp(state['retry_at'], timezone.utc).isoformat()}.")
-        return ["quota"]  # A deferred job did not complete an inspection.
-    state.pop("retry_at", None)
+        if target is None or recheck or state.get("retry_kind") != "soft":
+            return ["quota"]  # Background work must not consume the admission reserve.
+        number, head, expected_base = target
+        if not (type(number) is int and number > 0 and re.fullmatch(SHA, head or "")
+                and re.fullmatch(SHA, expected_base or "")):
+            return ["quota"]
+    else:
+        state.pop("retry_at", None)
+        state.pop("retry_kind", None)
+    if "quiet" in state:
+        state["quiet"] = {k: v for k, v in state["quiet"].items() if v["until"] > now}
     state["dispatches"] = {k: v for k, v in state.get("dispatches", {}).items() if v["expires"] > now}
-    api.reserve = QUOTA_RESERVE
+    api.reserve = CRITICAL_RESERVE if deferred else QUOTA_RESERVE
     try:
         api.quota_preflight()
         base = base_tip(api, branch)
@@ -498,18 +631,38 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None):
                     entries.append("La PR a changé depuis le contrôle.")
                 else:
                     exact.append(pr)
+            if deferred:
+                if (not exact or pr.get("isDraft") or
+                        not critical_target_gate(api, repo, branch, pr, head, base)):
+                    entries.append("Réserve de fusion : cible exacte ou contrôle de confiance indisponible.")
+                    return ["quota"]
+                entries.append("Réserve de fusion : une cible exacte seulement, réconciliation générale différée.")
+                return sweep(api, repo, branch, account, exact, entries, state=state, base=base,
+                             merge_only=True, critical_only=True)
             # Target bursts can coalesce a pending broad pass. Every such wake
             # therefore advances the SAME fair cursor, including stale targets.
             # One target + two creation-order rows stays below the four-row bound;
             # one sweep also shares the quota reserve and single merge dispatch.
             target_numbers = {number} if exact else set()
             fair = candidates(api, repo, branch, state, base, recent_limit=0, skip=target_numbers)
-            return sweep(api, repo, branch, account, chain(exact, fair), entries, state=state, base=base,
-                         merge_only_numbers=target_numbers)
-        rows = candidates(api, repo, branch, state, base)
-        return sweep(api, repo, branch, account, rows, entries, state=state, base=base)
+            errors = sweep(api, repo, branch, account, chain(exact, fair), entries, state=state, base=base,
+                           merge_only_numbers=() if recheck else target_numbers)
+        else:
+            rows = candidates(api, repo, branch, state, base)
+            errors = sweep(api, repo, branch, account, rows, entries, state=state, base=base)
+        if not errors:
+            state["last_inspection_at"] = now
+            if target is None:
+                state["last_broad_at"] = now
+        return errors
     except GitHubRateLimit as error:
-        state["retry_at"] = error.retry_at
+        # A shorter soft delay cannot erase an active provider/unknown delay.
+        previous_kind = state.get("retry_kind", "unknown")
+        kind = quota_kind(api, error)
+        if state.get("retry_at", 0) > now and previous_kind != "soft":
+            kind = previous_kind
+        state["retry_at"] = max(state.get("retry_at", 0), error.retry_at)
+        state["retry_kind"] = kind
         entries.append(str(error))
         raise
     finally:
@@ -528,15 +681,17 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None):
 if __name__ == "__main__":
     repo = os.environ["GITHUB_REPOSITORY"]
     default = os.environ["DEFAULT_BRANCH"]
+    api = GitHub(repo, os.environ["GH_TOKEN"])
+    api.usage.report_at_exit()
     if "--verify-checkpoint" in sys.argv:
-        verify_checkpoint(GitHub(repo, os.environ["GH_TOKEN"]), default,
+        verify_checkpoint(api, default,
                           os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"])
         raise SystemExit(0)
     account = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
     entries = []
     try:
         event_name = os.environ["GITHUB_EVENT_NAME"]
-        errors = run_event(GitHub(repo, os.environ["GH_TOKEN"]), repo, default, account,
+        errors = run_event(api, repo, default, account,
                            None if event_name == "workflow_run" else Path(os.environ["SWEEP_CHECKPOINT"]), entries,
                            event_name, json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()))
     finally:

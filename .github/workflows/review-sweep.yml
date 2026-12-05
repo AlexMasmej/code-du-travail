@@ -1,4 +1,5 @@
 name: File des revues
+run-name: ${{ inputs.mode == 'heartbeat' && 'Inspection de secours' || 'File des revues' }}
 on:
   # Contribution activity also advances the bounded recovery cursor when cron is delayed.
   # Do not subscribe to review completion: the gate already sends an exact-pair wake.
@@ -11,6 +12,11 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      mode:
+        description: Recontrôler une paire synchronisée ou vérifier sa fusion
+        type: choice
+        options: [merge, recheck, heartbeat]
+        default: merge
       pr:
         description: Numéro de PR pour vérifier uniquement la fusion
         type: string
@@ -21,12 +27,13 @@ on:
         description: Pointe exacte attendue de la branche par défaut
         type: string
 permissions: {}
-concurrency:
-  # Signals only relay a wake. They cannot displace a pending write-capable inspection.
-  group: ${{ github.event_name == 'workflow_run' && 'file-des-revues-reveils' || 'file-des-revues' }}
-  cancel-in-progress: false
 jobs:
   relay:
+    # Coalesce redundant signals without replacing queued inspections.
+    concurrency:
+      group: file-des-revues-reveils
+      queue: single
+      cancel-in-progress: false
     if: >-
       github.ref_name == github.event.repository.default_branch &&
       github.event_name == 'workflow_run' &&
@@ -49,6 +56,11 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('review_sweep',run_name='__main__')"
   inspect:
+    # Retain exact-pair and broad wakes, but run only one checkpoint writer at a time.
+    concurrency:
+      group: file-des-revues
+      queue: max
+      cancel-in-progress: false
     # workflow_run has read-only cache tokens. Keep reconciliation and its checkpoint
     # on the existing write-capable dispatch/push/schedule path instead of overriding it.
     if: github.ref_name == github.event.repository.default_branch && github.event_name != 'workflow_run'

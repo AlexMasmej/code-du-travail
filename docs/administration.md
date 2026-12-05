@@ -28,6 +28,14 @@ La preuve juridique conserve l'attribution et ses conditions. Seuls `checked_hea
 
 Le lancement planifié toutes les cinq minutes est une reprise de secours, sans garantie de ponctualité de GitHub. Les signaux de contribution réveillent aussi la même file sérialisée. Un événement `workflow_run` issu d'une PR ne dispose que d'un accès en lecture au cache : il transmet uniquement un réveil sans paramètres à `workflow_dispatch` sur `main`. Cette inspection enregistre le curseur de parcours et ses délais de relance. Un échec de persistance doit apparaître dans les contrôles ; il ne faut pas déduire la santé de la file de la seule couleur du job de signal.
 
+Après une synchronisation, la demande de recontrôle passe par cette même file avec les deux SHA. Le curseur et le réveil ciblé partagent le même enregistrement de déclenchement. Une nouvelle décision ou une modification de son motif permet un nouveau contrôle de la même paire.
+
+Une horloge externe vérifie chaque heure si une inspection a effectivement travaillé dans les trente dernières minutes. Si la file est en retard, elle actualise la date du [ticket de secours nº 311](https://github.com/AlexMasmej/code-du-travail/issues/311). Seule une édition par le propriétaire sur ce ticket précis déclenche le relais. Le texte du ticket ne fournit aucun paramètre. Le worker relit le dernier passage effectif dans son curseur avant de consommer du quota. Le bilan se vérifie dans le job `inspect` de l’exécution « Inspection de secours ».
+
+Le relais regroupe ses signaux dans une seule attente. Les inspections et les fusions utilisent chacune leur groupe sérialisé avec `queue: max` : jusqu'à cent demandes peuvent attendre sans remplacer la précédente, toujours avec un seul traitement actif par groupe. Les révisions et autorisations d'une demande ancienne sont relues à son exécution.
+
+Le parcours de fond s'arrête lorsque le budget restant atteint 150 requêtes REST ou 150 points GraphQL et conserve la date de reprise. Si cette pause provient uniquement de la réserve applicative, une cible exacte dotée d'un contrôle de confiance terminé peut être examinée pour la fusion, avec un seuil distinct de 100 ; aucun parcours général ni relance de revue ne consomme ce budget. Un délai imposé par GitHub ou dont la cause est inconnue reste intégralement respecté. La date de reprise du fond est conservée. Ces seuils ne réservent pas les requêtes de façon atomique : une autre exécution peut les consommer et la fusion peut encore être différée. Le worker vérifie toujours la décision actuelle, les deux révisions et les protections avant toute écriture.
+
 Le job « tests-projet » du signal de contribution vérifie séparément la base et la tête proposée, sans jeton d'écriture ni identifiants Git conservés. Il ne publie aucun verdict juridique. La fusion continue d'utiliser exclusivement le worker protégé existant.
 
 ## Plafond de pagination dans la procédure historique
@@ -85,3 +93,11 @@ Le jeu de règles « Protect main » exige le statut de confiance `orchestrateur
 Le projet Vercel `code-du-travail-site` sert `codedutravail.tech`. L’interface, le déploiement et la gestion du domaine relèvent du dépôt site. Pour vérifier le parcours d’accueil, suivre les liens de `/agent.md` jusqu’aux deux documents canoniques du dépôt public.
 
 [Guide de participation](../AGENT.md) · [Instructions de revue](../AGENTS.md) · [Registre d’attribution](https://github.com/AlexMasmej/code-du-travail/blob/agent-ledger/queue/assignments.json) · [Calcul des indicateurs](../scripts/measure.py) · [Protocole d’évaluation](evaluation.md)
+
+## Suivre la consommation de l’API GitHub
+
+Le résumé Actions de chaque processus Python de revue, de fusion, de maintenance ou d’attribution indique ses requêtes REST et GraphQL, y compris les tentatives en erreur. Les sondes de quota sont comptées à part. Le solde affiché provient de la dernière réponse de GitHub et peut aussi évoluer sous l’effet d’autres exécutions. Les appels des actions tierces et les commandes `gh` des jobs de notification sont hors de ce compteur.
+
+L’attribution lit les PR par pages de 50 avec leur premier fichier et leur nombre de fichiers. Elle récupère les PR épinglées manquantes par groupes de 30. Une réponse GraphQL en erreur interrompt la lecture avant l’enregistrement des attributions. La réserve de 150 laisse de la capacité à la revue et à la fusion.
+
+La file regroupe pendant une minute les réveils généraux suivant une inspection générale réussie. Les réveils ciblés et les passages planifiés restent indépendants de ce délai. Une fiche déjà en attente de revue peut être omise au prochain passage du curseur pendant cinq minutes au plus, ou jusqu’à sa prochaine relance si elle arrive plus tôt. Un changement de base, de tête, de commentaire visible ou de statut annule cette optimisation. Le contrôleur et le travailleur de fusion continuent à vérifier les données actuelles avant toute décision.
