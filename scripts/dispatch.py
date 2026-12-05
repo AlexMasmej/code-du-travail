@@ -1,6 +1,8 @@
 """Reconcile GitHub agent requests against a durable, compare-and-swap assignment ledger."""
 
+import atexit
 import base64
+from collections import Counter
 import copy
 import hashlib
 import json
@@ -219,17 +221,129 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             used_tickets.add(ticket)
 
 
+# Tally only calls actually issued by this process. Installation-wide deltas would
+# charge concurrent workflows to the wrong job. Never report URLs or user input.
+class AssignmentBudgetLow(RuntimeError):
+    """Another reconciliation will resume from the committed ledger."""
+
+
+class ApiUsage:
+    def __init__(self):
+        self.calls = Counter()
+        self.remaining = {}
+
+    def report_at_exit(self):
+        atexit.register(self.report)
+
+    def observe(self, pool, headers):
+        remaining = (headers or {}).get("X-RateLimit-Remaining", "")
+        if isinstance(remaining, str) and remaining.isdecimal():
+            self.remaining[pool] = remaining
+
+    def report(self):
+        line = ("API GitHub (processus) · REST {} · GraphQL {} · sondes de quota {}"
+                .format(self.calls["core"], self.calls["graphql"], self.calls["rate_limit"]))
+        for pool in ("core", "graphql"):
+            if pool in self.remaining:
+                line += f" · {pool} restant {self.remaining[pool]}"
+        print(line)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as out:
+                print("\n" + line, file=out)
+
+
+PULL_FIELDS = """number body state createdAt updatedAt mergedAt
+    baseRefName headRefOid author { login __typename }
+    changedFiles files(first:1) { nodes { path changeType } pageInfo { hasNextPage } }"""
+PULL_PAGE = """query($owner:String!, $name:String!, $states:[PullRequestState!]!, $after:String) {
+  repository(owner:$owner,name:$name) {
+    pullRequests(first:50,after:$after,states:$states,orderBy:{field:UPDATED_AT,direction:DESC}) {
+      nodes { """ + PULL_FIELDS + """ } pageInfo { hasNextPage endCursor }
+    }
+  }
+}"""
+
+
+def pull_record(row):
+    actor = row["author"] or {}
+    login = actor.get("login", "")
+    if actor.get("__typename") == "Bot" and login and not login.endswith("[bot]"):
+        login += "[bot]"
+    return {"number": row["number"], "body": row["body"], "state": row["state"].lower(),
+            "created_at": row["createdAt"], "updated_at": row["updatedAt"], "merged_at": row["mergedAt"],
+            "user": {"login": login}, "base": {"ref": row["baseRefName"]}, "head": {"sha": row["headRefOid"]},
+            "changed_files": row["changedFiles"], "files": row["files"]}
+
+
 class GitHub:
     def __init__(self, repository, token):
+        self.owner, self.name = repository.split("/")
+        self.usage = ApiUsage()
+        self.defer = False
         self.base = "https://api.github.com/repos/" + repository
         self.headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "code-du-travail-orchestrator"}
 
     def call(self, path, method="GET", data=None):
+        return self.send(self.base + "/" + path, method, data, "core")
+
+    def check_budget(self):
+        pools = self.send("https://api.github.com/rate_limit", "GET", None, "rate_limit")["resources"]
+        for pool in ("core", "graphql"):
+            if pools[pool]["remaining"] <= 150:
+                raise AssignmentBudgetLow(f"Attribution différée · réserve {pool} · reset {pools[pool]['reset']}.")
+
+    def send(self, url, method, data, pool):
+        if self.defer:
+            raise AssignmentBudgetLow("Attribution différée · réserve GitHub atteinte pendant la réconciliation.")
         payload = None if data is None else json.dumps(data).encode()
-        req = urllib.request.Request(self.base + "/" + path, data=payload, headers=self.headers, method=method)
-        with urllib.request.urlopen(req, timeout=45) as response:
-            return json.load(response)
+        req = urllib.request.Request(url, data=payload, headers=self.headers, method=method)
+        self.usage.calls[pool] += 1
+        try:
+            with urllib.request.urlopen(req, timeout=45) as response:
+                self.usage.observe(pool, response.headers)
+                remaining = response.headers.get("X-RateLimit-Remaining", "")
+                if pool != "rate_limit" and remaining.isdecimal() and int(remaining) <= 150:
+                    self.defer = True  # Consume the acknowledged response before suspending the next call.
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            self.usage.observe(pool, exc.headers)
+            raise
+
+    def graph(self, query, **variables):
+        result = self.send("https://api.github.com/graphql", "POST", {"query": query, "variables":
+                           dict(variables, owner=self.owner, name=self.name)}, "graphql")
+        if result.get("errors") or not isinstance((result.get("data") or {}).get("repository"), dict):
+            raise RuntimeError("Inventaire GraphQL incomplet. Registre conservé.")
+        return result["data"]["repository"]
+
+    def pull_pages(self, states):
+        after, seen = None, set()
+        while True:
+            page = self.graph(PULL_PAGE, states=states, after=after)["pullRequests"]
+            yield from map(pull_record, page["nodes"])
+            info = page["pageInfo"]
+            if info["hasNextPage"] is False:
+                return
+            after = info["endCursor"]
+            if info["hasNextPage"] is not True or not after or after in seen:
+                raise ValueError("Pagination des PR incomplète.")
+            seen.add(after)
+
+    def pinned_pulls(self, numbers):
+        numbers = sorted(numbers)
+        for start in range(0, len(numbers), 30):
+            batch = numbers[start:start + 30]
+            if any(type(n) is not int or n <= 0 for n in batch):
+                raise ValueError("Numéro épinglé invalide.")
+            fields = " ".join(f"p{n}:pullRequest(number:{n}) {{ {PULL_FIELDS} }}" for n in batch)
+            rows = self.graph("query($owner:String!, $name:String!) { repository(owner:$owner,name:$name) { "
+                              + fields + " } }")
+            for n in batch:
+                row = rows[f"p{n}"]
+                if not row or row["number"] != n:
+                    raise ValueError("PR épinglée indisponible. Registre conservé.")
+                yield pull_record(row)
 
     def pages(self, path):
         sep = "&" if "?" in path else "?"
@@ -278,24 +392,33 @@ class GitHub:
         if not pending:
             return
         pinned = {r["pr"] for r in pending if r["pr"] is not None}
-        for pr in self.pages("pulls?state=open"):
+        for pr in self.pull_pages(["OPEN"]):
             pinned.discard(pr["number"])
             yield pr
         # A closed PR can arrive between two sweeps before its number is pinned. Scan back to
         # the oldest unsubmitted assignment, without replaying the history of long-running reviews.
         cutoff = min([utc_string(now - timedelta(hours=1))] + [r["assigned_at"] for r in pending if not r["pr"]])
-        for pr in self.pages("pulls?state=closed&sort=updated&direction=desc"):
+        for pr in self.pull_pages(["CLOSED", "MERGED"]):
             if pr["updated_at"] < cutoff:
                 break
             pinned.discard(pr["number"])
             yield pr
-        for number in sorted(pinned):
-            yield self.call(f"pulls/{number}")
+        yield from self.pinned_pulls(pinned)
 
     def file_matches(self, pr, record):
         expected = f"contributions/{record['mission']}/{record['unit']}.json"
-        files = self.call(f"pulls/{pr['number']}/files?per_page=2")
-        return len(files) == 1 and files[0]["filename"] == expected and files[0]["status"] in ("added", "modified")
+        files = pr["files"]
+        if files is None:
+            raise ValueError("Liste des fichiers indisponible. Registre conservé.")
+        nodes = files["nodes"]
+        if type(pr["changed_files"]) is not int or pr["changed_files"] < 0:
+            raise ValueError("Nombre de fichiers indisponible.")
+        if pr["changed_files"] != 1:
+            return False
+        if len(nodes) != 1 or files["pageInfo"]["hasNextPage"] is not False:
+            raise ValueError("Diff GraphQL incohérent. Registre conservé.")
+        return (nodes[0]["path"] == expected
+                and nodes[0]["changeType"] in ("ADDED", "MODIFIED"))
 
     def failed_review_expired(self, pr, now):
         cutoff = utc_string(now - LEASE)
@@ -383,9 +506,14 @@ def run_once(api, default_branch, root):
 
 def run():
     api = GitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"])
+    api.usage.report_at_exit()
     for attempt in range(3):
         try:
+            api.check_budget()
             run_once(api, os.environ["DEFAULT_BRANCH"], REPOSITORY)
+            return
+        except AssignmentBudgetLow as exc:
+            print(exc)
             return
         except urllib.error.HTTPError as exc:
             transient = exc.code in (409, 429, 500, 502, 503, 504) or exc.headers.get("Retry-After")
