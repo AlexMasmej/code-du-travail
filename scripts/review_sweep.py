@@ -68,6 +68,152 @@ WORKLIST_LIMIT = 200
 REQUEST_MARKER = re.compile(r"<!-- file-revue:(" + SHA + r"):(" + SHA + r") -->")
 
 
+REVIEWER_LEASE_BRANCH = "review-control"
+REVIEWER_LEASE_PATH = "queue/reviewer-lease.json"
+REVIEWER_LEASE_REPOSITORY = "AlexMasmej/code-du-travail"
+REVIEWER_LEASE_MAX_TTL = 20 * 60
+REVIEWER_LEASE_MIN_TTL = 3 * 60
+REVIEWER_LEASE_CLOCK_SKEW = 30
+REVIEWER_LEASE_PUBLISH_MARGIN = 2 * 60
+REVIEWER_LEASE_CHECK_AGE = 30
+REVIEWER_LEASE_MAX_GENERATION = 2**53 - 1
+
+
+def reviewer_lease_time(value):
+    """Strict UTC timestamps make the connector's clock explicit; never read a local clock."""
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", value):
+        raise ValueError("Horodatage du bail invalide : UTC à la seconde requis.")
+    return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
+def reviewer_lease_identity(run_id, nonce):
+    if (not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,199}", run_id)
+            or not isinstance(nonce, str) or not re.fullmatch(r"[a-f0-9]{32}", nonce)):
+        raise ValueError("Identité du passage ou nonce du bail invalide.")
+
+
+def reviewer_lease_validate(state, now):
+    """Malformed/unknown state fails closed; a missing file is never an available lease."""
+    if (not isinstance(state, dict) or set(state) != {"schema", "generation", "holder", "updated_at"}
+            or type(state["schema"]) is not int or state["schema"] != 1
+            or type(state["generation"]) is not int
+            or not 0 <= state["generation"] <= REVIEWER_LEASE_MAX_GENERATION):
+        raise ValueError("Document de coordination invalide.")
+    updated = reviewer_lease_time(state["updated_at"])
+    if updated > now + timedelta(seconds=REVIEWER_LEASE_CLOCK_SKEW):
+        raise ValueError("Horloge du bail trop avancée.")
+    holder = state["holder"]
+    if holder is not None:
+        if (not isinstance(holder, dict) or set(holder) != {
+                "run_id", "nonce", "acquired_at", "renewed_at", "expires_at"} or state["generation"] == 0):
+            raise ValueError("Détenteur du bail invalide.")
+        reviewer_lease_identity(holder["run_id"], holder["nonce"])
+        acquired, renewed, expires = (reviewer_lease_time(holder[k]) for k in
+                                      ("acquired_at", "renewed_at", "expires_at"))
+        if (acquired > renewed or renewed != updated
+                or not REVIEWER_LEASE_MIN_TTL <= (expires - renewed).total_seconds() <= REVIEWER_LEASE_MAX_TTL):
+            raise ValueError("Chronologie ou durée du bail invalide.")
+
+
+def reviewer_lease_transition(request):
+    """Plan a CAS or check from data only. No I/O, verdict authority, or remote write.
+
+    The adapter must use a fresh Contents read and confirm every write. A successful
+    plan is not an acquired lease. GitHub comments have no server-side fencing.
+    """
+    if not isinstance(request, dict):
+        raise ValueError("Requête de coordination invalide.")
+    operation = request.get("operation")
+    if not isinstance(operation, str):
+        raise ValueError("Opération de coordination invalide.")
+    now = reviewer_lease_time(request.get("now"))
+    binding = {"repository": REVIEWER_LEASE_REPOSITORY,
+               "branch": REVIEWER_LEASE_BRANCH, "path": REVIEWER_LEASE_PATH}
+    stamp = lambda value: value.isoformat(timespec="seconds").replace("+00:00", "Z")
+    def document(state):
+        return json.dumps(state, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+    if operation == "seed":
+        if set(request) != {"operation", "now"}:
+            raise ValueError("Amorçage du bail invalide.")
+        state = {"schema": 1, "generation": 0, "holder": None, "updated_at": stamp(now)}
+        return {**binding, "action": "seed", "state": state, "content": document(state), "can_publish": False}
+    required = {"operation", "state", "sha", "run_id", "nonce", "now"}
+    optional = {"ttl_seconds"} if operation in {"acquire", "renew"} else (
+        {"expected_generation"} if operation == "check" else set())
+    if (operation not in {"acquire", "renew", "release", "check"}
+            or not required <= set(request) or set(request) - required - optional
+            or not isinstance(request["sha"], str) or not re.fullmatch(SHA, request["sha"])):
+        raise ValueError("Opération ou SHA de coordination invalide.")
+    state, run_id, nonce = request["state"], request["run_id"], request["nonce"]
+    reviewer_lease_identity(run_id, nonce)
+    reviewer_lease_validate(state, now)
+    generation, holder = state["generation"], state["holder"]
+    own = holder is not None and holder["run_id"] == run_id and holder["nonce"] == nonce
+    expires = reviewer_lease_time(holder["expires_at"]) if holder else None
+    updated = reviewer_lease_time(state["updated_at"])
+    def decline(reason, retry_at=None):
+        result = {**binding, "action": "stop", "reason": reason,
+                  "generation": generation, "can_publish": False}
+        if retry_at is not None:
+            result["retry_at"] = stamp(retry_at)
+        return result
+    ttl = request.get("ttl_seconds", REVIEWER_LEASE_MAX_TTL)
+    if type(ttl) is not int or not REVIEWER_LEASE_MIN_TTL <= ttl <= REVIEWER_LEASE_MAX_TTL:
+        raise ValueError("Durée du bail hors limites.")
+    if operation == "acquire":
+        if holder is not None:
+            if now < expires + timedelta(seconds=REVIEWER_LEASE_CLOCK_SKEW):
+                return decline("held", expires + timedelta(seconds=REVIEWER_LEASE_CLOCK_SKEW))
+            if holder["nonce"] == nonce:
+                return decline("fresh-nonce-required")
+    else:
+        if not own:
+            return decline("not-holder")
+        if now >= expires - timedelta(seconds=REVIEWER_LEASE_CLOCK_SKEW):
+            return decline("expired-or-uncertain")
+    if now < updated:
+        return decline("clock-regressed")
+    if operation == "check":
+        expected = request.get("expected_generation")
+        if type(expected) is not int or expected != generation:
+            return decline("generation-changed")
+        margin = REVIEWER_LEASE_PUBLISH_MARGIN + REVIEWER_LEASE_CLOCK_SKEW
+        if ((now - updated).total_seconds() >= REVIEWER_LEASE_CHECK_AGE
+                or (expires - now).total_seconds() <= margin):
+            return decline("renew-required")
+        return {**binding, "action": "checked", "can_publish": True, "generation": generation,
+                "checked_at": stamp(now), "recheck_by": stamp(min(
+                    updated + timedelta(seconds=REVIEWER_LEASE_CHECK_AGE),
+                    expires - timedelta(seconds=margin)))}
+    if generation == REVIEWER_LEASE_MAX_GENERATION:
+        raise ValueError("Génération du bail épuisée.")
+    next_holder = None if operation == "release" else {
+        "run_id": run_id, "nonce": nonce,
+        "acquired_at": holder["acquired_at"] if operation == "renew" else stamp(now),
+        "renewed_at": stamp(now), "expires_at": stamp(now + timedelta(seconds=ttl))}
+    next_state = {"schema": 1, "generation": generation + 1,
+                  "holder": next_holder, "updated_at": stamp(now)}
+    return {**binding, "action": "write", "expected_sha": request["sha"], "state": next_state,
+            "content": document(next_state), "can_publish": False}
+
+
+def reviewer_lease_json(raw):
+    """Strict stdin/stdout adapter for a trusted connector; still performs no I/O."""
+    if not isinstance(raw, str) or len(raw) > 16384:
+        raise ValueError("Requête de coordination trop volumineuse.")
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError("Clé JSON dupliquée dans le bail.")
+            result[key] = value
+        return result
+    def constant(value):
+        raise ValueError("Constante JSON non autorisée.")
+    request = json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
+    return json.dumps(reviewer_lease_transition(request), ensure_ascii=False, sort_keys=True)
+
+
 def timestamp(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
@@ -412,6 +558,28 @@ def review_state(items, reviewer, head, base):
     return decision, decided_at, not decision and not native_requests(items, head)
 
 
+def awaiting_first_review(pr, repository, history, prior):
+    """Defer repeated conformity checks while unchanged work awaits its first verdict.
+
+    This is only a routing hint. A pending status cannot authorize a merge, and
+    an actual verdict, new head, failed gate or explicit recheck leaves this path.
+    """
+    head = pr["headRefOid"]
+    if prior or not native_requests(history, head):
+        return False
+    nodes = pr["commits"]["nodes"]
+    if not nodes or nodes[0]["commit"]["oid"] != head:
+        return False
+    gate = (nodes[0]["commit"].get("status") or {}).get("context") or {}
+    actor = gate.get("creator") or {}
+    return bool(gate.get("state") == "PENDING" and actor.get("__typename") == "Bot"
+                and login(actor) == BOT
+                and (gate.get("description") or "").startswith("Dossier conforme.")
+                and re.fullmatch(r"https://github\.com/" + re.escape(repository)
+                                 + r"/actions/runs/[1-9][0-9]*#base-" + SHA,
+                                 gate.get("targetUrl") or ""))
+
+
 def observe_review(state, repository, pr, base, history, prior, decision, now, repair):
     """Persist bounded routing evidence from reads already paid for by the sweep."""
     number, head = str(pr["number"]), pr["headRefOid"]
@@ -443,8 +611,8 @@ def observe_review(state, repository, pr, base, history, prior, decision, now, r
 
 
 def review_worklist(state, now):
-    """Interleave old accepted work, first external reviews, and other work."""
-    buckets = [[], [], [], []]
+    """Give external acceptances, first reviews and returned corrections a fair turn."""
+    buckets = [[], [], [], [], [], []]
     for row in state.get("substantive_reviews", {}).values():
         if now - timestamp(row["observed_at"]) > WORKLIST_RETENTION:
             continue
@@ -453,18 +621,20 @@ def review_worklist(state, now):
         if (row["state"] in ("review_requested", "review_needed")
                 and now - timestamp(row["requested_at"] or row["waiting_since"]) >= REVIEW_OVERDUE):
             row["state"] = "review_overdue"
-        index = (3 if row["state"] == "awaiting_correction" else
-                 0 if row["state"].startswith("accepted_") else
-                 1 if row["external"] and not row["last_verdict"] else 2)
+        accepted = row["state"].startswith("accepted_")
+        index = (5 if row["state"] == "awaiting_correction" else
+                 0 if row["external"] and accepted else
+                 1 if row["external"] and not row["last_verdict"] else
+                 2 if row["external"] else 3 if accepted else 4)
         buckets[index].append(row)
     for bucket in buckets:
         bucket.sort(key=lambda row: (row["waiting_since"], row["pr"]))
     ordered = []
-    for index in range(max(map(len, buckets[:3]), default=0)):
-        for bucket in buckets[:3]:
+    for index in range(max(map(len, buckets[:5]), default=0)):
+        for bucket in buckets[:5]:
             if index < len(bucket):
                 ordered.append(bucket[index])
-    ordered.extend(buckets[3])
+    ordered.extend(buckets[5])
     return ordered[:WORKLIST_LIMIT], max(0, len(ordered) - WORKLIST_LIMIT)
 
 
@@ -642,6 +812,14 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     observe_review(state, repository, pr, base, history, prior, decision, now, repair)
                 else:
                     state.get("substantive_reviews", {}).pop(str(number), None)
+            if (scheduled and filing and repair and not targeted and not critical_only
+                    and number not in recheck_numbers and awaiting_first_review(pr, repository, history, prior)):
+                # A moving main is not a new legal decision. Keep the actual
+                # base, overdue age and need for an exact gate in the worklist,
+                # but reserve another gate run for new evidence or a verdict.
+                state["substantive_reviews"][str(number)]["gate_repair_deferred"] = "first_verdict_pending"
+                summary.append(f"- #{number} · première revue de fond attendue · contrôle différé jusqu’à une décision ou modification")
+                continue
             if not route and not website and prior and prior[3] == "corriger":
                 rejection = gate and gate.get("description") == "Décision de l’orchestrateur : corriger. Voir sa revue sur la PR."
                 if corrected_head(prior, head):
