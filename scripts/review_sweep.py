@@ -3,10 +3,13 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 from datetime import datetime, timedelta, timezone
+from itertools import chain
 from pathlib import Path
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
 
 from orchestrator_gate import (
     ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, GitHubRateLimit, SHA, WEBSITE_STATUS,
@@ -89,20 +92,22 @@ def pull_requests(repository, branch):
 
 
 
-def candidates(api, repository, branch, state, base):
+def candidates(api, repository, branch, state, base, *, recent_limit=RECENT_LIMIT, skip=()):
     """Prioritize recent changes and always advance an independent creation-order cursor."""
-    seen = set()
+    seen = {str(number) for number in skip}
     recent = {}
     for priority in (True, False):
+        if priority and not recent_limit:
+            continue
         order = {"field": "UPDATED_AT" if priority else "CREATED_AT", "direction": "DESC" if priority else "ASC"}
         page = queue_page(api, repository, branch, None if priority else state.get("cursor"), order,
-                          RECENT_LIMIT if priority else CURSOR_LIMIT)
+                          recent_limit if priority else CURSOR_LIMIT)
         for edge in page["edges"]:
             pr = edge["node"]
             number = str(pr_number(pr["number"]))
             if priority:
                 revision = [pr["updatedAt"], pr["headRefOid"], base, pr.get("title")]
-                if state.get("recent", {}).get(number) != revision:
+                if number not in seen and state.get("recent", {}).get(number) != revision:
                     yield pr
                     seen.add(number)
                 recent[number] = revision
@@ -243,7 +248,8 @@ def start_missing_admin_tests(api, repository, branch, number, head, base, *, ex
     return True
 
 
-def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=None, merge_only=False):
+def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=None, merge_only=False,
+          merge_only_numbers=()):
     scheduled = state is not None
     reminders = 0
     scanned = 0
@@ -252,6 +258,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
     base = base or base_tip(api, branch)
     for pr in prs:
         number = pr_number(pr["number"])
+        targeted = merge_only or number in merge_only_numbers
         scanned += 1
         if pr["isDraft"]:
             summary.append(f"- #{number} · brouillon")
@@ -268,7 +275,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             if website and admin_title(pr):
                 website = verified_owner_pr(live_pr(api, number, branch), repository, head, base, pr["changedFiles"])
             route = None if website else project_admin_route(api, repository, number, *change[2:], title=pr.get("title"))
-            if merge_only and (website or (route and route != "owner")):
+            if targeted and (website or (route and route != "owner")):
                 summary.append(f"- #{number} · aucune fusion automatique pour ce classement")
                 continue
             admin_result = None
@@ -325,7 +332,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                      and (gate["state"] == "SUCCESS" or
                           (gate["state"] == "FAILURE" and
                            gate["description"] == "Actualiser la branche de la PR depuis main.")))
-            if merge_only and not merge and not unbound_owner:
+            if targeted and not merge and not unbound_owner:
                 summary.append(f"- #{number} · aucune fusion à vérifier pour ces versions")
                 continue
             if repair or merge or (due and reminders < MAX_REMINDERS):
@@ -375,7 +382,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                         note += " · contrôle technique relancé"
                 elif merge and dispatch_once(api, state, repository, "merge-approved.yml", branch, number, head, base,
                                              gate["targetUrl"], now.timestamp(), conclusion=gate["state"].lower(),
-                                             wait_gate=merge_only, owner_title=current["title"] if route == "owner" else None):
+                                             wait_gate=targeted, owner_title=current["title"] if route == "owner" else None):
                     note += " · vérification de fusion demandée"
                     merge_sent = True
             summary.append(f"- #{number} · {note}")
@@ -423,6 +430,45 @@ def wake_target(event_name, event):
     return None
 
 
+def run_event(api, repo, branch, account, checkpoint, entries, event_name, event):
+    target = wake_target(event_name, event)
+    if event_name == "workflow_run":
+        # GitHub gives this event a read-only cache token. Relay only a wake to
+        # the same workflow on main; never inspect, restore/save a cursor, accept
+        # inputs or consume artifacts from the low-trust signal here.
+        repository = event.get("repository") or {}
+        source = (event.get("workflow_run") or {}).get("repository") or {}
+        if (repository.get("full_name", "").casefold() != repo.casefold()
+                or repository.get("default_branch") != branch
+                or type(repository.get("id")) is not int or repository["id"] <= 0
+                or type(source.get("id")) is not int or source.get("id") != repository["id"]
+                or source.get("full_name", "").casefold() != repo.casefold()):
+            raise ValueError("Dépôt du signal de reprise non vérifiable.")
+        dispatch(api, "review-sweep.yml", branch, {})
+        entries.append("Signal vérifié · inspection persistante demandée sur la branche de confiance.")
+        return []
+    # A dispatched inspection does not relay itself, so event bursts only
+    # coalesce pending work in the existing serialized inspection group.
+    return reconcile(api, repo, branch, account, checkpoint, entries, target=target)
+
+
+def verify_checkpoint(api, branch, run_id, attempt):
+    # cache/save can report a warning while the job remains green. Verify one
+    # exact run/attempt key in the trusted branch scope, without restoring data.
+    key = f"revue-curseur-v1-{pr_number(run_id)}-{pr_number(attempt)}"
+    ref = "refs/heads/" + branch
+    result = api.request("actions/caches?" + urlencode({"key": key, "ref": ref, "per_page": 2}))
+    rows = result.get("actions_caches") if isinstance(result, dict) else None
+    if (not isinstance(result, dict) or type(result.get("total_count")) is not int
+            or result["total_count"] != 1 or not isinstance(rows, list) or len(rows) != 1
+            or not isinstance(rows[0], dict)
+            or rows[0].get("key") != key or rows[0].get("ref") != ref
+            or type(rows[0].get("id")) is not int or rows[0]["id"] <= 0
+            or type(rows[0].get("size_in_bytes")) is not int or rows[0]["size_in_bytes"] <= 0):
+        raise RuntimeError("Curseur non persisté : cache exact de cette exécution absent ou ambigu.")
+    print(f"Curseur persisté confirmé · {key} · {ref}.")
+
+
 def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None):
     previous = checkpoint.read_text(encoding="utf8") if checkpoint.exists() else "{}"
     state = json.loads(previous)
@@ -438,19 +484,28 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None):
         base = base_tip(api, branch)
         if target is not None:
             number, head, expected_base = target
+            exact = []
             if expected_base != base:
                 entries.append("La base a avancé depuis le contrôle.")
-                return []
-            owner, name = repo.split("/")
-            data = api.graphql(ONE, {"owner": owner, "name": name, "number": number})
-            pr = data["data"]["repository"]["pullRequest"]
-            # baseRefOid can retain the opening base. The live branch tip above
-            # and the worker's independent live reads bind this routing hint.
-            if (not pr or pr["number"] != number or pr["state"] != "OPEN" or pr["headRefOid"] != head
-                    or pr["baseRefName"] != branch):
-                entries.append("La PR a changé depuis le contrôle.")
-                return []
-            return sweep(api, repo, branch, account, [pr], entries, state=state, base=base, merge_only=True)
+            else:
+                owner, name = repo.split("/")
+                data = api.graphql(ONE, {"owner": owner, "name": name, "number": number})
+                pr = data["data"]["repository"]["pullRequest"]
+                # baseRefOid can retain the opening base. The live branch tip above
+                # and the worker's independent live reads bind this routing hint.
+                if (not pr or pr["number"] != number or pr["state"] != "OPEN" or pr["headRefOid"] != head
+                        or pr["baseRefName"] != branch):
+                    entries.append("La PR a changé depuis le contrôle.")
+                else:
+                    exact.append(pr)
+            # Target bursts can coalesce a pending broad pass. Every such wake
+            # therefore advances the SAME fair cursor, including stale targets.
+            # One target + two creation-order rows stays below the four-row bound;
+            # one sweep also shares the quota reserve and single merge dispatch.
+            target_numbers = {number} if exact else set()
+            fair = candidates(api, repo, branch, state, base, recent_limit=0, skip=target_numbers)
+            return sweep(api, repo, branch, account, chain(exact, fair), entries, state=state, base=base,
+                         merge_only_numbers=target_numbers)
         rows = candidates(api, repo, branch, state, base)
         return sweep(api, repo, branch, account, rows, entries, state=state, base=base)
     except GitHubRateLimit as error:
@@ -473,13 +528,17 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None):
 if __name__ == "__main__":
     repo = os.environ["GITHUB_REPOSITORY"]
     default = os.environ["DEFAULT_BRANCH"]
+    if "--verify-checkpoint" in sys.argv:
+        verify_checkpoint(GitHub(repo, os.environ["GH_TOKEN"]), default,
+                          os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"])
+        raise SystemExit(0)
     account = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
     entries = []
     try:
-        errors = reconcile(GitHub(repo, os.environ["GH_TOKEN"]), repo, default, account,
-                           Path(os.environ["SWEEP_CHECKPOINT"]), entries,
-                           target=wake_target(os.environ["GITHUB_EVENT_NAME"],
-                                              json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())))
+        event_name = os.environ["GITHUB_EVENT_NAME"]
+        errors = run_event(GitHub(repo, os.environ["GH_TOKEN"]), repo, default, account,
+                           None if event_name == "workflow_run" else Path(os.environ["SWEEP_CHECKPOINT"]), entries,
+                           event_name, json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()))
     finally:
         report = "\n".join(entries) + "\n"
         print(report)

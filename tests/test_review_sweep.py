@@ -8,9 +8,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from review_sweep import BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target
+from review_sweep import BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint
 from orchestrator_gate import (GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, OWNER_APPROVED, WEBSITE_STATUS)
 
@@ -35,6 +36,143 @@ def comment(login, body, minutes=0):
 
 
 class ReviewSweepTests(unittest.TestCase):
+    @staticmethod
+    def recovery_event():
+        repository = {"id": 9, "full_name": "o/r", "default_branch": "main"}
+        return {"repository": repository, "workflow_run": {
+                    "name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",
+                    "event": "pull_request", "status": "completed", "conclusion": "success",
+                    "repository": dict(repository)},
+                "inputs": {"pr": "999", "head": HEAD, "base": BASE},
+                "artifacts": [{"name": "untrusted-checkpoint", "cursor": "skip-the-queue"}]}
+
+    @patch("review_sweep.reconcile")
+    def test_low_trust_signal_relays_only_empty_inputs_on_trusted_main_and_never_touches_checkpoint(self, inspect):
+        api, entries = Mock(), []
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            path.write_text('{"cursor":"previous","retry_at":123}')
+            before = path.read_bytes()
+            self.assertEqual(run_event(api, "o/r", "main", "owner", path, entries,
+                                       "workflow_run", self.recovery_event()), [])
+            self.assertEqual(path.read_bytes(), before)
+        api.request.assert_called_once_with("actions/workflows/review-sweep.yml/dispatches",
+                                            {"ref": "main", "inputs": {}})
+        api.graphql.assert_not_called()
+        api.quota_preflight.assert_not_called()
+        inspect.assert_not_called()
+        self.assertIn("inspection persistante demandée", entries[0])
+
+    @patch("review_sweep.reconcile")
+    def test_relay_rejects_foreign_or_unverifiable_repository_before_dispatch(self, inspect):
+        for change in ("event-repo", "source-repo", "source-id", "default-branch", "missing-source", "wrong-workflow"):
+            with self.subTest(change=change):
+                event, api = self.recovery_event(), Mock()
+                if change == "event-repo":
+                    event["repository"]["full_name"] = "foreign/repo"
+                elif change == "source-repo":
+                    event["workflow_run"]["repository"]["full_name"] = "foreign/repo"
+                elif change == "source-id":
+                    event["workflow_run"]["repository"]["id"] = 42
+                elif change == "default-branch":
+                    event["repository"]["default_branch"] = "candidate"
+                elif change == "missing-source":
+                    del event["workflow_run"]["repository"]
+                else:
+                    event["workflow_run"]["path"] = ".github/workflows/review-sweep.yml"
+                with self.assertRaises(ValueError):
+                    run_event(api, "o/r", "main", "owner", None, [], "workflow_run", event)
+                api.request.assert_not_called()
+        inspect.assert_not_called()
+
+    @patch("review_sweep.reconcile", return_value=[])
+    def test_write_capable_inspection_never_relays_itself_or_its_exact_pair(self, inspect):
+        api, path = Mock(), Path("unused-checkpoint")
+        for event_name, event, expected in (
+                ("workflow_dispatch", {"inputs": {}}, None),
+                ("workflow_dispatch", {"inputs": {"pr": "9", "head": HEAD, "base": BASE}}, (9, HEAD, BASE)),
+                ("push", {}, None), ("schedule", {}, None)):
+            with self.subTest(event_name=event_name, target=expected):
+                self.assertEqual(run_event(api, "o/r", "main", "owner", path, [], event_name, event), [])
+                self.assertEqual(inspect.call_args.kwargs, {"target": expected})
+        api.request.assert_not_called()
+
+    @patch("review_sweep.owner_website_change", return_value=False)
+    @patch("review_sweep.project_admin_route", return_value=None)
+    @patch("review_sweep.datetime", wraps=datetime)
+    def test_relayed_dispatches_persist_cursor_and_make_fair_bounded_progress(self, clock, classify, website):
+        clock.now.return_value = NOW
+        scans, writes = [], []
+        def page(numbers, more=False):
+            rows = []
+            for number in numbers:
+                row = dict(item(number), updatedAt=NOW.isoformat())
+                row["comments"]["nodes"] = [{"author": {"login": BOT, "__typename": "User"},
+                    "body": NATIVE_REQUEST + "\n\n" + MARKER.format(head=HEAD, base=BASE),
+                    "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()}]
+                rows.append({"cursor": str(number), "node": row})
+            return {"data": {"repository": {"pullRequests": {
+                "edges": rows, "pageInfo": {"hasNextPage": more}}}}}
+        def graphql(query, variables):
+            if variables["order"]["field"] == "UPDATED_AT":
+                return page([])
+            scans.append(variables["after"])
+            return page([1, 2], more=True) if variables["after"] is None else page([3, 4])
+        def request(endpoint, payload=None):
+            if payload:
+                writes.append((endpoint, payload))
+                return None
+            self.assertEqual(endpoint, "git/ref/heads/main")
+            return {"object": {"sha": BASE}}
+        api = Mock()
+        api.graphql.side_effect = graphql
+        api.request.side_effect = request
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            for expected_cursor in ("2", None):
+                run_event(api, "o/r", "main", "owner", None, [], "workflow_run", self.recovery_event())
+                entries = []
+                self.assertEqual(run_event(api, "o/r", "main", "owner", path, entries,
+                                           "workflow_dispatch", {"inputs": {}}), [])
+                self.assertEqual(json.loads(path.read_text())["cursor"], expected_cursor)
+                self.assertIn("2 PR ouvertes examinées", entries[0])
+        self.assertEqual(scans, [None, "2"])
+        self.assertEqual(writes, [("actions/workflows/review-sweep.yml/dispatches",
+                                  {"ref": "main", "inputs": {}})] * 2)
+        self.assertEqual(api.reserve, 150)
+        self.assertEqual(api.quota_preflight.call_count, 2)
+
+    def test_checkpoint_save_requires_exact_current_run_attempt_and_trusted_ref(self):
+        expected = {"id": 50, "key": "revue-curseur-v1-123-2", "ref": "refs/heads/main", "size_in_bytes": 100}
+        api = Mock()
+        api.request.return_value = {"total_count": 1, "actions_caches": [expected]}
+        verify_checkpoint(api, "main", "123", "2")
+        endpoint = api.request.call_args.args[0]
+        self.assertEqual(urlsplit(endpoint).path, "actions/caches")
+        self.assertEqual(parse_qs(urlsplit(endpoint).query), {
+            "key": [expected["key"]], "ref": ["refs/heads/main"], "per_page": ["2"]})
+        failures = [{"total_count": 0, "actions_caches": []},
+                    {"total_count": 2, "actions_caches": [expected, expected]},
+                    {"total_count": 1, "actions_caches": []}, None]
+        for field, value in (("key", "revue-curseur-v1-122-2"), ("ref", "refs/pull/42/merge"),
+                             ("size_in_bytes", 0), ("id", None)):
+            failures.append({"total_count": 1, "actions_caches": [dict(expected, **{field: value})]})
+        for result in failures:
+            with self.subTest(result=result), self.assertRaises(RuntimeError):
+                api.request.return_value = result
+                verify_checkpoint(api, "main", "123", "2")
+
+    def test_workflow_keeps_low_trust_relay_separate_from_checkpoint_writer(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/review-sweep.yml").read_text()
+        relay, inspect = workflow.split("\n  relay:\n", 1)[1].split("\n  inspect:\n", 1)
+        self.assertNotIn("actions/cache", relay)
+        self.assertNotIn("pull-requests:", relay)
+        self.assertIn("github.event_name != 'workflow_run'", inspect)
+        self.assertNotIn("cache-mode: write", workflow)
+        self.assertIn("'file-des-revues-reveils' || 'file-des-revues'", workflow)
+        self.assertIn("--verify-checkpoint", inspect)
+        self.assertLess(inspect.index("actions/cache/save@"), inspect.index("--verify-checkpoint"))
+
     def carry_scenario(self):
         from verdict_proof import PROOF_PREFIX
         old_base = "a" * 40
@@ -657,7 +795,7 @@ class ReviewSweepTests(unittest.TestCase):
 
     @patch("review_sweep.time.sleep")
     @patch("merge_approved.trusted_run", side_effect=[False, True])
-    def test_exact_wake_waits_for_gate_once_never_scans_queue_or_pings(self, trusted, pause):
+    def test_exact_wake_waits_for_gate_once_and_also_advances_only_the_fair_slice(self, trusted, pause):
         # GitHub can retain this snapshot even while main and the gate have
         # advanced. It is not the live branch reference used by the worker.
         pr = dict(item(9, state="SUCCESS"), state="OPEN", baseRefName="main", baseRefOid="c" * 40)
@@ -677,17 +815,111 @@ class ReviewSweepTests(unittest.TestCase):
                 return
             self.fail(path)
         api = Mock()
-        api.graphql.return_value = {"data": {"repository": {"pullRequest": pr}}}
+        def query(text, variables):
+            if "number" in variables:
+                return {"data": {"repository": {"pullRequest": pr}}}
+            return {"data": {"repository": {"pullRequests": {
+                "edges": [], "pageInfo": {"hasNextPage": False}}}}}
+        api.graphql.side_effect = query
         api.request.side_effect = request
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "state.json"
             for expected_base in (BASE, BASE, "c"*40):
                 self.assertEqual(reconcile(api, "o/r", "main", "owner", path, [],
                                            target=(9, HEAD, expected_base)), [])
-        self.assertEqual(api.graphql.call_count, 2)
-        for call in api.graphql.call_args_list:
-            self.assertNotIn("pullRequests(", call.args[0])
+        exact = [call for call in api.graphql.call_args_list if "number" in call.args[1]]
+        fair = [call for call in api.graphql.call_args_list if "order" in call.args[1]]
+        self.assertEqual(len(exact), 2)
+        self.assertEqual(len(fair), 3)  # Even the stale-base dispatch advances fairness.
+        self.assertTrue(all(call.args[1]["order"] == {"field": "CREATED_AT", "direction": "ASC"}
+                            and call.args[1]["limit"] == 2 for call in fair))
         self.assertEqual(sent, [("actions/workflows/merge-approved.yml/dispatches",
                                  {"ref": "main", "inputs": {"pr": "9", "head": HEAD, "base": BASE}})])
         pause.assert_called_once_with(8)
         self.assertEqual(trusted.call_count, 2)
+
+    @patch("review_sweep.owner_website_change", return_value=False)
+    @patch("review_sweep.project_admin_route", return_value=None)
+    @patch("review_sweep.datetime", wraps=datetime)
+    def test_valid_and_stale_target_bursts_advance_persisted_fair_cursor_within_budget(self, clock, classify, website):
+        clock.now.return_value = NOW
+        def waiting(number):
+            row = dict(item(number), state="OPEN", baseRefName="main")
+            row["comments"]["nodes"] = [{"author": {"login": BOT, "__typename": "User"},
+                "body": NATIVE_REQUEST + "\n\n" + MARKER.format(head=HEAD, base=BASE),
+                "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()}]
+            return row
+        for scenario in ("current", "changed-head", "changed-base", "missing-pr"):
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as folder:
+                scans, api = [], Mock()
+                def query(text, variables):
+                    if "number" in variables:
+                        target = None if scenario == "missing-pr" else waiting(99)
+                        if scenario == "changed-head":
+                            target["headRefOid"] = "f" * 40
+                        return {"data": {"repository": {"pullRequest": target}}}
+                    self.assertEqual(variables["order"], {"field": "CREATED_AT", "direction": "ASC"})
+                    self.assertEqual(variables["limit"], 2)
+                    after = int(variables["after"] or 0)
+                    numbers = [after + 1, after + 2]
+                    scans.extend(numbers)
+                    return {"data": {"repository": {"pullRequests": {
+                        "edges": [{"cursor": str(n), "node": waiting(n)} for n in numbers],
+                        "pageInfo": {"hasNextPage": after < 4}}}}}
+                def request(endpoint, payload=None):
+                    self.assertIsNone(payload)  # No stale target or fair waiting PR can mutate anything.
+                    self.assertEqual(endpoint, "git/ref/heads/main")
+                    return {"object": {"sha": BASE}}
+                api.graphql.side_effect = query
+                api.request.side_effect = request
+                path = Path(folder) / "state.json"
+                for expected_cursor in ("2", "4", None):
+                    summary = []
+                    expected_base = "c" * 40 if scenario == "changed-base" else BASE
+                    self.assertEqual(reconcile(api, "o/r", "main", "owner", path, summary,
+                                               target=(99, HEAD, expected_base)), [])
+                    self.assertEqual(json.loads(path.read_text())["cursor"], expected_cursor)
+                    count = int(summary[0].split()[0])
+                    self.assertEqual(count, 3 if scenario == "current" else 2)
+                    self.assertLessEqual(count, 4)
+                self.assertEqual(scans, [1, 2, 3, 4, 5, 6])
+                self.assertEqual(api.reserve, 150)
+                self.assertEqual(api.quota_preflight.call_count, 3)
+
+    @patch("review_sweep.owner_website_change", return_value=False)
+    @patch("review_sweep.project_admin_route", return_value=None)
+    @patch("merge_approved.trusted_run", return_value=True)
+    def test_target_and_fair_slice_share_one_merge_budget_and_deduplicate_cursor_target(self, trusted, classify, website):
+        def accepted(number):
+            row = dict(item(number, state="SUCCESS"), state="OPEN", baseRefName="main")
+            row["commits"]["nodes"][0]["commit"]["status"]["context"]["updatedAt"] = (NOW + timedelta(seconds=1)).isoformat()
+            row["comments"]["nodes"] = [{"author": {"login": "owner", "__typename": "User"},
+                "body": f"/orchestrateur accepter {HEAD} {BASE}\nLe seuil et toutes ses exceptions sont conservés dans le cas indépendant.",
+                "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()}]
+            return row
+        api, writes = Mock(), []
+        def query(text, variables):
+            if "number" in variables:
+                return {"data": {"repository": {"pullRequest": accepted(1)}}}
+            return {"data": {"repository": {"pullRequests": {
+                "edges": [{"cursor": str(n), "node": accepted(n)} for n in (1, 2)],
+                "pageInfo": {"hasNextPage": True}}}}}
+        def request(endpoint, payload=None):
+            if payload:
+                writes.append((endpoint, payload))
+                return
+            if endpoint == "git/ref/heads/main":
+                return {"object": {"sha": BASE}}
+            if endpoint.startswith("pulls/"):
+                return {"state": "open", "draft": False, "head": {"sha": HEAD}, "base": {"ref": "main"}}
+            self.fail(endpoint)
+        api.graphql.side_effect = query
+        api.request.side_effect = request
+        with tempfile.TemporaryDirectory() as folder:
+            path, summary = Path(folder) / "state.json", []
+            self.assertEqual(reconcile(api, "o/r", "main", "owner", path, summary, target=(1, HEAD, BASE)), [])
+            self.assertEqual(json.loads(path.read_text())["cursor"], "2")
+            self.assertTrue(summary[0].startswith("2 PR ouvertes examinées"))
+        self.assertEqual(writes, [("actions/workflows/merge-approved.yml/dispatches",
+                                  {"ref": "main", "inputs": {"pr": "1", "head": HEAD, "base": BASE}})])
+        trusted.assert_called_once()
