@@ -448,7 +448,17 @@ class ReviewSweepTests(unittest.TestCase):
             api.reset_mock()
             self.assertEqual(beat(), [])
             api.quota_preflight.assert_not_called()
-            tick.return_value += 1801
+            tick.return_value += 299
+            self.assertEqual(beat(), [])
+            api.quota_preflight.assert_not_called()
+            tick.return_value += 1
+            self.assertEqual(beat(), [])
+            self.assertEqual(api.graphql.call_count, 2)
+            api.reset_mock()
+            # A simultaneous signal admitted after this pass sees its checkpoint.
+            self.assertEqual(beat(), [])
+            api.quota_preflight.assert_not_called()
+            tick.return_value += 300
             state = json.loads(checkpoint.read_text())
             state.update(retry_at=tick.return_value + 30, retry_kind="soft")
             checkpoint.write_text(json.dumps(state))
@@ -458,6 +468,15 @@ class ReviewSweepTests(unittest.TestCase):
             self.assertEqual(beat(), [])
             self.assertEqual(api.graphql.call_count, 2)
             self.assertEqual(json.loads(checkpoint.read_text())["last_inspection_at"], tick.return_value)
+
+    def test_clock_metadata_preserves_quota_and_omits_private_fields(self):
+        from review_sweep import checkpoint_suffix
+        self.assertEqual(checkpoint_suffix({"last_inspection_at": 900.1, "retry_at": 1500.2,
+                                            "cursor": "private"}), "-clock1-901-1501")
+        self.assertEqual(checkpoint_suffix({}), "-clock1-0-0")
+        for value in (True, "100", -1, float("inf"), float("nan")):
+            with self.assertRaises(ValueError):
+                checkpoint_suffix({"retry_at": value})
 
     def test_periodic_signal_and_sync_use_one_existing_inspector(self):
         workflows = Path(__file__).resolve().parents[1] / ".github/workflows"
