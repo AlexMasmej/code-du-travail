@@ -33,7 +33,10 @@ async function claim(ticket, mission, lookup) {
   const key = createHash('sha256').update(ticket).digest('hex');
   let inputs;
   for (let attempt = 0; attempt < 9; attempt++) {
-    const blob = await get(registry, { ...options, useCache: false });
+    // A compressed response carries a weak ETag, which cannot guard a conditional write.
+    const blob = await get(registry, {
+      ...options, useCache: false, headers: { 'Accept-Encoding': 'identity' }
+    });
     const leases = blob ? await new Response(blob.stream).json() : {};
     const now = Date.now();
     if (leases[key]) {
@@ -42,6 +45,9 @@ async function claim(ticket, mission, lookup) {
       return leases[key];
     }
     if (lookup) throw fail(404, 'Réservation introuvable.');
+    if (blob && (!blob.blob.etag || blob.blob.etag.startsWith('W/'))) {
+      throw Error('Le registre ne fournit pas de validateur fort.');
+    }
     inputs ??= await Promise.all([download(site + '/data/web-missions.json'), download(ledgerUrl + '?v=' + Math.floor(now / 30000))]);
     const [candidates, ledger] = inputs;
     const chosen = selectTask(candidates, ledger.assignments, leases, mission, now);

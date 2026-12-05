@@ -1,0 +1,132 @@
+name: Contrôles techniques du mainteneur
+run-name: maintenance ${{ format('#{0} {1} {2}', inputs.pr, inputs.head, github.sha) }}
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Numéro de la PR de maintenance
+        type: string
+        required: true
+      head:
+        description: SHA complet de la tête à tester
+        type: string
+        required: true
+      base:
+        description: SHA complet de la pointe de la branche par défaut
+        type: string
+        required: true
+permissions: {}
+jobs:
+  perimetre:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      head: ${{ steps.scope.outputs.head }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: scope
+        name: Vérifier la PR depuis la version de confiance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('admin_ci',run_name='__main__')"
+  tests-techniques:
+    needs: perimetre
+    if: needs.perimetre.outputs.head != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.perimetre.outputs.head }}
+          path: candidat
+          persist-credentials: false
+      - name: Préparer les dépendances de test depuis la base
+        run: |
+          mkdir "$RUNNER_TEMP/image"
+          cp base/scripts/requirements-print.txt "$RUNNER_TEMP/image/"
+          cat > "$RUNNER_TEMP/image/Dockerfile" <<'DOCKERFILE'
+          FROM python:3.12-slim-bookworm
+          COPY requirements-print.txt /tmp/requirements-print.txt
+          RUN python -m pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: -r /tmp/requirements-print.txt
+          DOCKERFILE
+          docker build -t cdt-tests "$RUNNER_TEMP/image"
+      - name: Tester la base, le candidat et les règles de revue de la base
+        run: |
+          set -euo pipefail
+          # Exposer uniquement les fichiers versionnés, dans un conteneur neuf à chaque passage.
+          for tree in base candidat; do
+            mkdir "$RUNNER_TEMP/$tree"
+            git -C "$tree" archive HEAD | tar -x -C "$RUNNER_TEMP/$tree"
+          done
+          docker_args=(--rm --network none --read-only --user 65534:65534
+            --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --memory 3g --cpus 2
+            --tmpfs /tmp:rw,nosuid,nodev,size=512m
+            --workdir /source -e PYTHONDONTWRITEBYTECODE=1)
+          marker=$(cat /proc/sys/kernel/random/uuid)
+          echo "::stop-commands::$marker"
+          trap 'echo "::$marker::"' EXIT
+          run_tests=(python -I -c '
+          import sys
+          import unittest
+          sys.path.append("/source")
+          suite = unittest.TestSuite()
+          for pattern in sys.argv[1:] or ["test*.py"]:
+              found = unittest.defaultTestLoader.discover("/source/tests", pattern=pattern)
+              if not found.countTestCases():
+                  raise SystemExit("Aucun test découvert pour " + pattern)
+              suite.addTests(found)
+          sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())
+          ')
+          mount_base="type=bind,src=$RUNNER_TEMP/base,dst=/source,readonly"
+          mount_head="type=bind,src=$RUNNER_TEMP/candidat,dst=/source,readonly"
+          docker run "${docker_args[@]}" --mount "$mount_base" cdt-tests "${run_tests[@]}"
+          docker run "${docker_args[@]}" --mount "$mount_head" cdt-tests "${run_tests[@]}"
+          # Le périmètre, les décisions, les contrôles inter-lots et la fusion gardent leurs tests de main.
+          docker run "${docker_args[@]}" --mount "$mount_head" \
+            --mount "type=bind,src=$RUNNER_TEMP/base/tests,dst=/source/tests,readonly" \
+            cdt-tests "${run_tests[@]}" test_admin_ci.py test_review.py test_review_sweep.py \
+            test_cross_check.py test_merge_approved.py
+
+  notifier-revue:
+    # Delivery is best-effort; the sweep also reconciles the technical result.
+    continue-on-error: true
+    needs: [perimetre, tests-techniques]
+    if: >-
+      always() && needs.perimetre.result == 'success' && needs.perimetre.outputs.head != '' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Demander la relecture du résultat pour les versions testées
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ inputs.pr }}
+          TESTED_HEAD: ${{ needs.perimetre.outputs.head }}
+        run: |
+          gh workflow run review.yml --repo "$REPO" --ref "$BRANCH" \
+            -f pr="$PR_NUMBER" -f tested_head="$TESTED_HEAD" -f tested_base="$GITHUB_SHA" \
+            -f technical_run="$GITHUB_RUN_ID" -f technical_attempt="$GITHUB_RUN_ATTEMPT" || {
+              echo "::warning::Notification de fin non confirmée. La file réexaminera le statut."
+              exit 1
+            }

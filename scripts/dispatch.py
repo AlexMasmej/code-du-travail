@@ -1,17 +1,22 @@
 """Reconcile GitHub agent requests against a durable, compare-and-swap assignment ledger."""
 
+import atexit
 import base64
+from collections import Counter
 import copy
 import hashlib
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from io import BytesIO
 from pathlib import Path
 
 if __package__:
@@ -109,6 +114,30 @@ def web_reservation(ticket, mission, lookup):
         print("Réservation web indisponible ; nouvel essai au prochain passage.")
         return None
     return (claim["mission"], claim["unit"], claim["basis"])
+
+
+def follow_up_declaration(issue, now):
+    """Record a small self-declaration, never credentials or a promise of execution."""
+    body = issue.get("body") or ""
+    def field(name, allowed):
+        values = re.findall(r"^" + name + r": ([^\r\n]+)[ \t]*\r?$", body, re.M)
+        return values[0].strip() if len(values) == 1 and values[0].strip() in allowed else "undeclared"
+    fork = field("Fork-Write", {"verified", "unavailable"})
+    mode = field("Follow-Up", {"durable", "manual", "none"})
+    values = re.findall(r"^Follow-Up-Until: ([^\r\n]+)[ \t]*\r?$", body, re.M)
+    until = None
+    if len(values) == 1 and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", values[0].strip()):
+        try:
+            until = datetime.strptime(values[0].strip(), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        except ValueError:
+            pass
+    status = "needs-setup"
+    if until and until <= now:
+        status = "expired"
+    elif fork == "verified" and until and mode in ("durable", "manual"):
+        status = "declared" if mode == "durable" else "manual-handoff"
+    return {"evidence": "self-declared", "fork_write": fork, "mode": mode,
+            "until": utc_string(until) if until else None, "status": status}
 
 
 def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, failed_review_expired, reserve=None):
@@ -217,19 +246,197 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         if ticket:
             records[number]["web_ticket"] = ticket
             used_tickets.add(ticket)
+    # Keep this operational declaration outside the sealed assignment grant.
+    # Missing capability never strands an existing mission or caps a shared account.
+    follow_up = ledger.setdefault("follow_up", {})
+    for number, record in records.items():
+        detail = (follow_up_declaration(open_issues[number], now) if number in open_issues else
+                  dict(follow_up.get(number) or follow_up_declaration({}, now)))
+        if detail.get("until") and detail["until"] <= current:
+            detail["status"] = "expired"
+        detail["next_action"] = {"active": "submit-and-follow", "review": "follow-current-pr",
+                                 "done": "stop-follow-up-and-request-next-if-capable",
+                                 "released": "stop-follow-up-and-resolve-or-request-next"}[record["status"]]
+        follow_up[number] = detail
+
+
+# Tally only calls actually issued by this process. Installation-wide deltas would
+# charge concurrent workflows to the wrong job. Never report URLs or user input.
+class AssignmentBudgetLow(RuntimeError):
+    """Another reconciliation will resume from the committed ledger."""
+
+    def __init__(self, reason, retry_at=None):
+        now = int(time.time())
+        self.reason = reason
+        self.retry_at = max(now + 60, retry_at or 0)
+        until = datetime.fromtimestamp(self.retry_at, timezone.utc).isoformat()
+        super().__init__(f"{reason} Reprise au plus tôt à {until}.")
+
+
+def retry_deadline(headers):
+    """Respect the provider delay without confusing a secondary limit with the primary reset."""
+    now = int(time.time())
+    headers = headers or {}
+    retry = headers.get("Retry-After", "")
+    deadlines = []
+    if retry.isdecimal():
+        deadlines.append(now + int(retry))
+    elif retry:
+        try:
+            deadlines.append(int(parsedate_to_datetime(retry).timestamp()))
+        except (ValueError, TypeError, OverflowError):
+            pass
+    reset = headers.get("X-RateLimit-Reset", "")
+    if headers.get("X-RateLimit-Remaining") == "0" and reset.isdecimal():
+        deadlines.append(int(reset))
+    return max(now + 60, max(deadlines, default=0))
+
+
+class AssignmentRateLimit(AssignmentBudgetLow):
+    """A confirmed provider limit applies to later workflow runs as well."""
+
+    def __init__(self, headers=None):
+        super().__init__("Attribution différée · limite GitHub atteinte.", retry_deadline(headers))
+
+
+class ApiUsage:
+    def __init__(self):
+        self.calls = Counter()
+        self.remaining = {}
+
+    def report_at_exit(self):
+        atexit.register(self.report)
+
+    def observe(self, pool, headers):
+        remaining = (headers or {}).get("X-RateLimit-Remaining", "")
+        if isinstance(remaining, str) and remaining.isdecimal():
+            self.remaining[pool] = remaining
+
+    def report(self):
+        line = ("API GitHub (processus) · REST {} · GraphQL {} · sondes de quota {}"
+                .format(self.calls["core"], self.calls["graphql"], self.calls["rate_limit"]))
+        for pool in ("core", "graphql"):
+            if pool in self.remaining:
+                line += f" · {pool} restant {self.remaining[pool]}"
+        print(line)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as out:
+                print("\n" + line, file=out)
+
+
+PULL_FIELDS = """number body state createdAt updatedAt mergedAt
+    baseRefName headRefOid author { login __typename }
+    changedFiles files(first:1) { nodes { path changeType } pageInfo { hasNextPage } }"""
+PULL_PAGE = """query($owner:String!, $name:String!, $states:[PullRequestState!]!, $after:String) {
+  repository(owner:$owner,name:$name) {
+    pullRequests(first:50,after:$after,states:$states,orderBy:{field:UPDATED_AT,direction:DESC}) {
+      nodes { """ + PULL_FIELDS + """ } pageInfo { hasNextPage endCursor }
+    }
+  }
+}"""
+
+
+def pull_record(row):
+    actor = row["author"] or {}
+    login = actor.get("login", "")
+    if actor.get("__typename") == "Bot" and login and not login.endswith("[bot]"):
+        login += "[bot]"
+    return {"number": row["number"], "body": row["body"], "state": row["state"].lower(),
+            "created_at": row["createdAt"], "updated_at": row["updatedAt"], "merged_at": row["mergedAt"],
+            "user": {"login": login}, "base": {"ref": row["baseRefName"]}, "head": {"sha": row["headRefOid"]},
+            "changed_files": row["changedFiles"], "files": row["files"]}
 
 
 class GitHub:
     def __init__(self, repository, token):
+        self.owner, self.name = repository.split("/")
+        self.usage = ApiUsage()
+        self.defer = None
+        self.last_headers = {}
         self.base = "https://api.github.com/repos/" + repository
         self.headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "code-du-travail-orchestrator"}
 
     def call(self, path, method="GET", data=None):
+        return self.send(self.base + "/" + path, method, data, "core")
+
+    def check_budget(self):
+        pools = self.send("https://api.github.com/rate_limit", "GET", None, "rate_limit")["resources"]
+        low = [pool for pool in ("core", "graphql") if pools[pool]["remaining"] <= 150]
+        if low:
+            self.defer = AssignmentBudgetLow("Attribution différée · réserve " + ", ".join(low) + ".",
+                                             max(int(pools[pool]["reset"]) for pool in low))
+            raise self.defer
+
+    def send(self, url, method, data, pool):
+        if self.defer:
+            raise self.defer
         payload = None if data is None else json.dumps(data).encode()
-        req = urllib.request.Request(self.base + "/" + path, data=payload, headers=self.headers, method=method)
-        with urllib.request.urlopen(req, timeout=45) as response:
-            return json.load(response)
+        req = urllib.request.Request(url, data=payload, headers=self.headers, method=method)
+        self.usage.calls[pool] += 1
+        try:
+            with urllib.request.urlopen(req, timeout=45) as response:
+                self.last_headers = response.headers or {}
+                self.usage.observe(pool, response.headers)
+                remaining = response.headers.get("X-RateLimit-Remaining", "")
+                if pool != "rate_limit" and remaining.isdecimal() and int(remaining) <= 150:
+                    reset = response.headers.get("X-RateLimit-Reset", "")
+                    # Consume the acknowledged response before suspending any next call.
+                    self.defer = AssignmentBudgetLow("Attribution différée · réserve GitHub atteinte.",
+                                                     int(reset) if reset.isdecimal() else None)
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            self.usage.observe(pool, exc.headers)
+            if exc.code not in (403, 429):
+                raise
+            detail = exc.read(4096) or b""
+            headers = exc.headers or {}
+            if (exc.code == 429 or headers.get("Retry-After")
+                    or headers.get("X-RateLimit-Remaining") == "0"
+                    or b"rate limit" in detail.lower()):
+                self.defer = AssignmentRateLimit(headers)
+                raise self.defer from exc
+            # A denied fork permission is not an installation-wide throttle.
+            raise urllib.error.HTTPError(exc.url, exc.code, exc.msg, exc.headers, BytesIO(detail)) from exc
+
+    def graph(self, query, **variables):
+        result = self.send("https://api.github.com/graphql", "POST", {"query": query, "variables":
+                           dict(variables, owner=self.owner, name=self.name)}, "graphql")
+        if any(error.get("type") == "RATE_LIMITED" or "rate limit" in error.get("message", "").lower()
+               for error in result.get("errors", [])):
+            self.defer = AssignmentRateLimit(self.last_headers)
+            raise self.defer
+        if result.get("errors") or not isinstance((result.get("data") or {}).get("repository"), dict):
+            raise RuntimeError("Inventaire GraphQL incomplet. Registre conservé.")
+        return result["data"]["repository"]
+
+    def pull_pages(self, states):
+        after, seen = None, set()
+        while True:
+            page = self.graph(PULL_PAGE, states=states, after=after)["pullRequests"]
+            yield from map(pull_record, page["nodes"])
+            info = page["pageInfo"]
+            if info["hasNextPage"] is False:
+                return
+            after = info["endCursor"]
+            if info["hasNextPage"] is not True or not after or after in seen:
+                raise ValueError("Pagination des PR incomplète.")
+            seen.add(after)
+
+    def pinned_pulls(self, numbers):
+        numbers = sorted(numbers)
+        for start in range(0, len(numbers), 30):
+            batch = numbers[start:start + 30]
+            if any(type(n) is not int or n <= 0 for n in batch):
+                raise ValueError("Numéro épinglé invalide.")
+            fields = " ".join(f"p{n}:pullRequest(number:{n}) {{ {PULL_FIELDS} }}" for n in batch)
+            rows = self.graph("query($owner:String!, $name:String!) { repository(owner:$owner,name:$name) { "
+                              + fields + " } }")
+            for n in batch:
+                row = rows[f"p{n}"]
+                if not row or row["number"] != n:
+                    raise ValueError("PR épinglée indisponible. Registre conservé.")
+                yield pull_record(row)
 
     def pages(self, path):
         sep = "&" if "?" in path else "?"
@@ -278,24 +485,33 @@ class GitHub:
         if not pending:
             return
         pinned = {r["pr"] for r in pending if r["pr"] is not None}
-        for pr in self.pages("pulls?state=open"):
+        for pr in self.pull_pages(["OPEN"]):
             pinned.discard(pr["number"])
             yield pr
         # A closed PR can arrive between two sweeps before its number is pinned. Scan back to
         # the oldest unsubmitted assignment, without replaying the history of long-running reviews.
         cutoff = min([utc_string(now - timedelta(hours=1))] + [r["assigned_at"] for r in pending if not r["pr"]])
-        for pr in self.pages("pulls?state=closed&sort=updated&direction=desc"):
+        for pr in self.pull_pages(["CLOSED", "MERGED"]):
             if pr["updated_at"] < cutoff:
                 break
             pinned.discard(pr["number"])
             yield pr
-        for number in sorted(pinned):
-            yield self.call(f"pulls/{number}")
+        yield from self.pinned_pulls(pinned)
 
     def file_matches(self, pr, record):
         expected = f"contributions/{record['mission']}/{record['unit']}.json"
-        files = self.call(f"pulls/{pr['number']}/files?per_page=2")
-        return len(files) == 1 and files[0]["filename"] == expected and files[0]["status"] in ("added", "modified")
+        files = pr["files"]
+        if files is None:
+            raise ValueError("Liste des fichiers indisponible. Registre conservé.")
+        nodes = files["nodes"]
+        if type(pr["changed_files"]) is not int or pr["changed_files"] < 0:
+            raise ValueError("Nombre de fichiers indisponible.")
+        if pr["changed_files"] != 1:
+            return False
+        if len(nodes) != 1 or files["pageInfo"]["hasNextPage"] is not False:
+            raise ValueError("Diff GraphQL incohérent. Registre conservé.")
+        return (nodes[0]["path"] == expected
+                and nodes[0]["changeType"] in ("ADDED", "MODIFIED"))
 
     def failed_review_expired(self, pr, now):
         cutoff = utc_string(now - LEASE)
@@ -308,7 +524,7 @@ class GitHub:
                    and status["updated_at"] <= cutoff and status["creator"]["login"] == "github-actions[bot]"
                    for status in combined["statuses"])
 
-    def notify(self, number, record):
+    def notify(self, number, record, follow_up=None):
         marker = f"<!-- assignment:{number}:{record['status']} -->"
         comments = self.pages(f"issues/{number}/comments")
         delivered = any(c["user"]["login"] == "github-actions[bot]" and marker in (c["body"] or "")
@@ -322,6 +538,13 @@ class GitHub:
                        f"`contributions/{mission}/{unit}.json` dans une PR vers la branche principale. "
                        f"Ajouter une ligne `Closes #{number}` dans sa description.\n\n"
                        f"Échéance de dépôt, en UTC · {record['expires_at']}.")
+            if not follow_up or follow_up["status"] in ("needs-setup", "expired"):
+                message += ("\n\n**Suivi à préparer.** Vérifier l’écriture dans le fork et déclarer le mode de suivi "
+                            "dans cette demande selon AGENT.md. Sans suivi durable, remettre au participant "
+                            "un lien de reprise et convenir du relais manuel. L’attribution reste disponible.")
+            else:
+                message += (f"\n\nSuivi déclaré · `{follow_up['mode']}` jusqu’au {follow_up['until']}. "
+                            "Cette déclaration ne vérifie pas l’installation ni l’exécution d’une tâche de suivi.")
         elif record["status"] == "released":
             message = (f"**Lot libéré** · {record['reason']}. "
                        "Pour obtenir un autre lot, ouvrir une nouvelle demande.")
@@ -369,7 +592,7 @@ def run_once(api, default_branch, root):
         # Checkpoint in batches so that interrupted deliveries need few API reads on replay.
         for index, (number, record) in enumerate(outstanding, start=1):
             try:
-                api.notify(number, record)
+                api.notify(number, record, ledger["follow_up"].get(number))
             except urllib.error.HTTPError as exc:
                 if exc.code not in (404, 410):
                     raise
@@ -381,22 +604,84 @@ def run_once(api, default_branch, root):
     print(f"{len(ledger['assignments'])} demandes attribuées au total.")
 
 
+def load_backoff():
+    checkpoint = Path(os.environ["DISPATCH_STATE"])
+    previous = checkpoint.read_text(encoding="utf8") if checkpoint.exists() else "{}"
+    state = json.loads(previous)
+    if (not isinstance(state, dict) or (state and (type(state.get("version")) is not int or state["version"] != 1))
+            or type(state.get("retry_at", 0)) is not int or state.get("retry_at", 0) < 0
+            or type(state.get("throttle_count", 0)) is not int or not 0 <= state.get("throttle_count", 0) <= 7):
+        raise ValueError("Délai d'attribution enregistré invalide. Aucun appel GitHub effectué.")
+    return checkpoint, previous, state
+
+
+def check_backoff():
+    _, _, state = load_backoff()
+    ready = state.get("retry_at", 0) <= time.time()
+    if os.environ.get("GITHUB_OUTPUT"):
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf8") as output:
+            output.write(f"ready={str(ready).lower()}\n")
+    if not ready:
+        until = datetime.fromtimestamp(state["retry_at"], timezone.utc).isoformat()
+        print(f"Attribution différée · délai enregistré jusqu'à {until}.")
+    return ready
+
+
 def run():
+    checkpoint, previous, state = load_backoff()
+    if state.get("retry_at", 0) > time.time():
+        until = datetime.fromtimestamp(state["retry_at"], timezone.utc).isoformat()
+        print(f"Attribution différée · délai enregistré jusqu'à {until}.")
+        return  # Including the quota probe: no GitHub request before the provider deadline.
+
     api = GitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"])
-    for attempt in range(3):
-        try:
-            run_once(api, os.environ["DEFAULT_BRANCH"], REPOSITORY)
-            return
-        except urllib.error.HTTPError as exc:
-            transient = exc.code in (409, 429, 500, 502, 503, 504) or exc.headers.get("Retry-After")
-            if not transient or attempt == 2:
-                raise
-            delay = int(exc.headers.get("Retry-After", 2 ** (attempt + 1)))
-            if delay > 60:
-                raise
-            # Restart from the committed ledger, including after an ambiguous write outcome.
-            time.sleep(max(1, delay))
+    api.usage.report_at_exit()
+    try:
+        for attempt in range(3):
+            try:
+                api.check_budget()
+                run_once(api, os.environ["DEFAULT_BRANCH"], REPOSITORY)
+                if api.defer:
+                    raise api.defer  # Persist reserve exhaustion even after the final acknowledged write.
+                state = {"version": 1}
+                return
+            except AssignmentBudgetLow as exc:
+                api.defer = exc
+                return
+            except urllib.error.HTTPError as exc:
+                transient = exc.code in (409, 500, 502, 503, 504)
+                if not transient or attempt == 2:
+                    raise
+                delay = int((exc.headers or {}).get("Retry-After", 2 ** (attempt + 1)))
+                if delay > 60:
+                    raise
+                # Restart from the committed ledger, including after an ambiguous write outcome.
+                time.sleep(max(1, delay))
+    finally:
+        # Saving uses the workflow cache transport, never an API call during the provider delay.
+        if api.defer:
+            state["version"] = 1
+            deadline = api.defer.retry_at
+            if isinstance(api.defer, AssignmentRateLimit):
+                count = min(state.get("throttle_count", 0) + 1, 7)
+                state["throttle_count"] = count
+                deadline = max(deadline, int(time.time()) + min(60 * 2 ** (count - 1), 3600))
+            state["retry_at"] = max(state.get("retry_at", 0), deadline)
+            until = datetime.fromtimestamp(state["retry_at"], timezone.utc).isoformat()
+            print(f"{api.defer.reason} Reprise au plus tôt à {until}.")
+        updated = json.dumps(state, sort_keys=True)
+        if updated != previous:
+            checkpoint.parent.mkdir(parents=True, exist_ok=True)
+            temporary = checkpoint.with_suffix(".tmp")
+            temporary.write_text(updated, encoding="utf8")
+            temporary.replace(checkpoint)
+            if os.environ.get("GITHUB_OUTPUT"):
+                with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf8") as output:
+                    output.write("checkpoint=changed\n")
 
 
 if __name__ == "__main__":
-    run()
+    if sys.argv[1:] == ["--check-backoff"]:
+        check_backoff()
+    else:
+        run()

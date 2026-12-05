@@ -1,17 +1,155 @@
 # Administration du dépôt
 
-Les contributeurs travaillent dans leur fork. Une attribution est publiée par GitHub Actions et la revue de fond est effectuée par l’orchestrateur. La fusion des contributions est réservée au dépôt principal.
+## Choisir la voie de revue
 
-Le jeu de règles [protection-main.json](../.github/protection-main.json) impose une PR, le statut émis par GitHub Actions `orchestrateur/revue` et une branche à jour. Le fichier versionne la configuration souhaitée. Son activation se vérifie dans les paramètres du dépôt. Pour l’installer sur un dépôt vierge avec un compte administrateur :
+| Objet de la PR | Vérification | Décision |
+| --- | --- | --- |
+| Fiche de simplification, d’audit ou de vérification inter-lots | Le contrôleur lit la fiche comme une donnée, vérifie son attribution et utilise le corpus et les règles de la base. Le réviseur reproduit les cas et construit son propre contre-exemple. | Le compte habilité publie le verdict juridique motivé pour les SHA complets de la tête et de la base. La fusion d’une fiche acceptée exige une branche à jour et le contrôle `orchestrateur/revue` au vert sur ces versions. |
+| Code du projet sous le titre d’origine `[ADMIN] Sujet` | Le code de `main` vérifie le propriétaire, le dépôt des deux branches, le titre, tous les chemins et les deux révisions. | Le contrôleur publie le statut de la voie propriétaire. Le workflow de fusion sérialisé vérifie de nouveau la PR ainsi que les contrôles imposés par GitHub. |
+| Maintenance historique | Les règles de la base reconnaissent certains chemins de maintenance ou un classement personnel. Le job technique doit avoir réussi pour la paire exacte. | Le propriétaire applique la procédure d’approbation lorsqu’elle est requise. L’exception historique de pagination est décrite ci-dessous. |
 
-```sh
-gh api --method POST repos/AlexMasmej/code-du-travail/rulesets --input .github/protection-main.json
+Pour les critères faisant foi, consulter le [protocole de revue](review.md) et le [contrôleur du dépôt](../scripts/orchestrator_gate.py). Les changements d’interface, de guide public ou de déploiement se proposent dans le [dépôt du site](https://github.com/AlexMasmej/code-du-travail-site).
+
+## Ouvrir une PR de code du projet
+
+Alex ou ses agents ouvrent la PR sous le compte `AlexMasmej`, depuis une branche de ce dépôt vers `main`. Attribuer dès l’ouverture un titre tel que `[ADMIN] Vérifier le calcul de pagination`. Le préfixe est sensible à la casse et suivi d’une seule espace ordinaire, puis d’un sujet non vide. Une modification du titre rend cette PR inéligible à cette voie, même si le titre d’origine est rétabli.
+
+Le contrôleur s’exécute depuis la base de confiance. Il vérifie l’identifiant numérique GitHub du propriétaire, l’identité du dépôt des branches, le titre actuel et son historique, la tête et la pointe de `main`. Il confronte la liste des changements aux arbres Git, y compris les deux chemins d’un renommage. Chaque fichier doit appartenir au périmètre de code du projet reconnu par cette version de `main`. Une liste de fichiers tronquée ou une classification incertaine bloque l’autorisation. Un changement proposé aux règles de classement est lui-même évalué avec les règles de la base.
+
+Sur une paire à jour et admissible, le contrôleur publie le succès `orchestrateur/revue` avec le motif de la voie propriétaire. Il n’exécute aucun code candidat pour émettre ce statut. La file ne demande ni verdict juridique, ni job technique de maintenance, ni commande personnelle pour cette paire. Les contrôles que GitHub impose par ailleurs restent obligatoires.
+
+Le même workflow sérialisé que pour les fiches acceptées traite la fusion. Juste avant de fusionner, il relit la PR, l’identité, le titre, le périmètre et les deux SHA, et exige le statut de confiance et les protections de fraîcheur de `main`. Si `main` avance ou que la tête change, le nouveau couple doit être vérifié. Les chemins d’outillage encore inconnus attendent leur classement. Les forks, le corpus, les contributions et les diffs mixtes suivent les contrôles habituels. L’identité d’Alex seule ne soustrait aucune fiche à sa revue juridique.
+
+## Vérifier la reprise automatique
+
+Une exécution verte ne prouve pas une fusion. Lire le résultat du statut `orchestrateur/revue` sur la tête courante, le résultat de la PR et les parents du commit intégré. Une simple actualisation de branche déclenche une nouvelle vérification de la paire exacte ; elle ne vaut ni nouveau verdict ni autorisation de fusion. Le contrôleur relit la pointe réelle de `main`, car GitHub peut conserver dans les métadonnées de la PR le SHA de base de son ouverture.
+
+La preuve juridique conserve l'attribution et ses conditions. Seuls `checked_head`, cache de vérification du fichier, et `next_status_check`, date du prochain contrôle d'inactivité, sont exclus de son empreinte. Les identités, le lot, la mission, la base de travail, les dates de réservation, l'état, le numéro de PR et le résultat de présence du fichier restent liés à la preuve. Une modification du protocole ou du code de validation appelle une revue normale sur la nouvelle version ; aucun ancien sceau n'est converti en approbation.
+
+Le signal d’une contribution lance son contrôle direct. À la fin du contrôle, y compris en cas d’échec, un relais demande une inspection générale sur `main` sans transmettre de paramètres ni d’artefacts. L’inspection peut alors lire le statut publié et demander une revue juridique si elle est due. Un contrôle déclenché par une inspection ne lance pas ce relais. La notification ciblée après acceptation reste indépendante. Le passage planifié toutes les cinq minutes sert de secours, sans garantie de ponctualité de GitHub. Vérifier dans le job `inspect` que le curseur a bien été enregistré.
+
+Les fiches JSON passent aussi par le signal `pull_request`, soumis au régime d’approbation des forks. Son job `signal` ne charge aucun code candidat. Le contrôleur `workflow_run` utilise le code de confiance et retrouve la PR depuis les métadonnées GitHub, y compris lorsque la liste des PR du signal est absente pour un fork ; il vérifie le dépôt, la branche et la tête courante avant la revue. Aucun artefact du signal ne fournit de décision. Le déclencheur `pull_request_target`, bloqué par la politique Actions du dépôt public, n’est pas utilisé pour réveiller la file. Une approbation en attente ou un événement manqué reste couvert par le balayage périodique. Les tests de code proposé restent réservés aux titres `[ADMIN]` dans le workflow `pull_request`.
+
+Si une autre inspection arrive pendant le contrôle d’une fiche, elle peut différer la relance technique. Elle vérifie que GitHub rattache le signal à la même PR, aux mêmes dépôts et aux deux SHA actuels. Elle tient compte d’un signal en cours, des quinze secondes suivant sa réussite ou d’un contrôle direct en cours sur cette base, dans la limite de deux minutes depuis la création du signal. L’inspection consulte au plus une page d’exécutions pour l’ensemble des fiches récentes à relancer. Un commentaire du réviseur créé ou modifié depuis le signal empêche ce report. Si le lien avec la PR manque, notamment pour un fork, la reprise ordinaire reste possible.
+
+Le message « contrôle direct attendu pour ces versions » dans le bilan indique un report sans réservation. Dès l’inspection suivante, si le signal ou le contrôle a échoué ou si le délai a expiré, la fiche peut à nouveau être traitée. La demande de revue juridique, le recontrôle ciblé après synchronisation, le traitement des retraits et la vérification des preuves avant fusion restent indépendants de ce report.
+
+Après une synchronisation, la demande de recontrôle passe par cette même file avec les deux SHA. Le curseur et le réveil ciblé partagent le même enregistrement de déclenchement. Une nouvelle décision ou une modification de son motif permet un nouveau contrôle de la même paire.
+
+Une réservation de déclenchement dure au plus trente minutes. Si l’historique GitHub établit que le contrôle demandé pour cette PR et ces deux SHA s’est terminé par un échec technique, une annulation ou un dépassement de délai, l’inspection peut libérer cette réservation dès son prochain passage sur la PR. Elle vérifie le workflow de confiance, les dépôts, la base, la date du déclenchement et la dernière tentative visible. Elle conserve l’identifiant de l’échec consommé pour qu’il ne libère pas à nouveau le contrôle de remplacement. Un verdict juridique défavorable ne déclenche pas cette reprise. Si les éléments manquent dans la page bornée d’exécutions, la réservation expire normalement.
+
+Une horloge externe vérifie chaque heure si une inspection a effectivement travaillé dans les trente dernières minutes. Si la file est en retard, elle actualise la date du [ticket de secours nº 311](https://github.com/AlexMasmej/code-du-travail/issues/311). Seule une édition par le propriétaire sur ce ticket précis déclenche le relais. Le texte du ticket ne fournit aucun paramètre. Le worker relit le dernier passage effectif dans son curseur avant de consommer du quota. Le bilan se vérifie dans le job `inspect` de l’exécution « Inspection de secours ».
+
+Le relais regroupe ses signaux dans une seule attente. Les inspections et les fusions utilisent chacune leur groupe sérialisé avec `queue: max` : jusqu'à cent demandes peuvent attendre sans remplacer la précédente, toujours avec un seul traitement actif par groupe. Les révisions et autorisations d'une demande ancienne sont relues à son exécution.
+
+Le parcours de fond s'arrête lorsque le budget restant atteint 150 requêtes REST ou 150 points GraphQL et conserve la date de reprise. Si cette pause provient uniquement de la réserve applicative, une cible exacte dotée d'un contrôle de confiance terminé peut être examinée pour la fusion, avec un seuil distinct de 100 ; aucun parcours général ni relance de revue ne consomme ce budget. Un délai imposé par GitHub ou dont la cause est inconnue reste intégralement respecté. La date de reprise du fond est conservée. Ces seuils ne réservent pas les requêtes de façon atomique : une autre exécution peut les consommer et la fusion peut encore être différée. Le worker vérifie toujours la décision actuelle, les deux révisions et les protections avant toute écriture.
+
+Le job « tests-projet » du signal de contribution vérifie séparément la base et la tête proposée, sans jeton d'écriture ni identifiants Git conservés. Il ne publie aucun verdict juridique. La fusion continue d'utiliser exclusivement le worker protégé existant.
+
+### Reprendre une actualisation de fork refusée
+
+Un ancien avis d’actualisation n’annule pas une décision juridique et n’interdit pas toutes les tentatives futures sur la même tête. Le worker conserve un délai par PR et par tête : 30 minutes après le premier refus de permission, puis 1, 2, 4 et au plus 8 heures. Une avancée de `main` ne remet pas ce délai à zéro. L’autorisation du contributeur, les révisions, la preuve juridique et les protections sont toujours relues avant l’actualisation.
+
+Les délais sont conservés dans le checkpoint du worker sérialisé et, pour un refus de permission, dans les métadonnées du même avis du bot. Le worker vérifie l’identité numérique du bot, la PR et la tête avant de modifier cet avis ; il ne publie pas une série de rappels. Le rétablissement vérifié du consentement permet une tentative. Après une réparation effective des droits de l’identité du workflow, le mainteneur peut définir une nouvelle valeur non secrète `FORK_SYNC_CAPABILITY_VERSION` dans les variables du dépôt pour permettre une tentative immédiate. Cette variable ne confère aucun droit : changer sa valeur sans réparer les permissions ne résout pas un HTTP 403. La supprimer ou la laisser vide ne contourne pas le délai. Un délai imposé par GitHub reste prioritaire, sans requête REST ou GraphQL du worker avant son échéance.
+
+### Identité facultative pour actualiser les forks
+
+Le `GITHUB_TOKEN` du workflow est limité au dépôt qui l’exécute. Le consentement du contributeur ne lui donne pas automatiquement accès en écriture à un autre dépôt. Pour l’API `update-branch`, une identité GitHub App doit aussi pouvoir écrire le contenu du dépôt de tête. Un jeton d’installation ou un jeton finement limité au seul dépôt amont ne constitue donc pas une solution générale pour les forks externes. Les restrictions des jetons personnels à granularité fine doivent être vérifiées avant de les choisir pour ce rôle.
+
+Le secret Actions facultatif **`FORK_SYNC_TOKEN`** permet d’utiliser une identité déjà autorisée à actualiser les forks concernés. Il est transmis uniquement à l’étape de fusion exécutant le code de `main`, puis retiré de l’environnement avant les sous-processus. Le code ne l’utilise que pour un `PUT update-branch` lié au dépôt, au numéro de PR et au SHA de tête vérifiés, après une nouvelle vérification du consentement et de la décision. Les lectures, les preuves, les avis du bot, les protections, les contrôles et la fusion continuent d’utiliser `GITHUB_TOKEN`. Cette séparation est imposée par le code de confiance ; elle ne réduit pas les permissions que GitHub a accordées au jeton lui-même.
+
+Pour les forks personnels dont l’auteur a accordé ce consentement, une identité de mainteneur dédiée ayant l’accès en écriture au dépôt amont peut utiliser un jeton personnel classique avec le périmètre `public_repo`. Le périmètre `workflow` peut aussi être nécessaire lorsque l’actualisation inclut des fichiers de workflow. Ce jeton conserve l’accès public accordé à cette identité ; il n’est pas limité par GitHub à une seule PR. Une identité GitHub App doit disposer des permissions et installations nécessaires sur les dépôts de tête concernés. Chaque voie doit être vérifiée sur une actualisation réelle avant d’être présentée comme opérationnelle.
+
+Pour installer cette capacité :
+
+1. Choisir une identité qui dispose effectivement des droits requis pour les dépôts de tête visés et l’opération sur la PR amont. Pour un fork personnel, vérifier aussi que son auteur autorise les modifications par les mainteneurs. Les forks d’organisation et les autres dépôts auxquels cette identité n’a pas accès restent à actualiser par leur propriétaire. Une permission supplémentaire peut être nécessaire si l’actualisation modifie des workflows ; ne pas déduire cette capacité du seul nom d’un jeton.
+2. Dans les paramètres du dépôt amont, ouvrir **Secrets and variables → Actions → New repository secret**, nommer le secret `FORK_SYNC_TOKEN` et saisir sa valeur directement dans ce champ sécurisé. Ne pas transmettre la valeur dans une conversation, une issue, un journal ou un fichier du dépôt. Accorder seulement le périmètre nécessaire à l’identité choisie et prévoir son expiration ou sa rotation.
+3. Après cette réparation effective, donner une nouvelle valeur non secrète à la variable `FORK_SYNC_CAPABILITY_VERSION`, par exemple `fork-access-1`. La file existante pourra tenter l’actualisation d’une candidature toujours autorisée. Vérifier ensuite la nouvelle tête, ses parents, le recontrôle et la fusion protégée. La présence du secret et le changement de variable ne prouvent pas, à eux seuls, que GitHub a accepté l’opération.
+
+Sans ce secret, le comportement reste celui de `GITHUB_TOKEN`. Si l’identité facultative est configurée mais que GitHub refuse sa requête, le worker conserve le refus et le délai de reprise ; il ne retente pas l’opération avec un autre jeton. Le contributeur peut toujours actualiser sa propre branche selon `AGENT.md`. Aucun secret n’est nécessaire pour proposer une fiche et attendre sa revue.
+
+Références : [périmètre de GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token), [API update-branch](https://docs.github.com/en/rest/pulls/pulls#update-a-pull-request-branch), [limites des jetons personnels](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#fine-grained-personal-access-tokens-limitations), [consentement sur un fork personnel](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/allowing-changes-to-a-pull-request-branch-created-from-a-fork), [périmètres OAuth et workflows](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps).
+
+### Publication après une fusion
+
+Après chaque fusion réellement confirmée par le worker protégé, le job de publication relance `pages.yml`, y compris pour une PR ADMIN qui change le générateur, les guides ou les contrôles de publication. Les attributions sont réconciliées après une contribution juridique. Une tentative de fusion sans fusion effective ne déclenche pas de publication. Le site reste dans son dépôt distinct et consomme l’édition de GitHub Pages ; il n’est pas nécessaire de reconnecter le dépôt juridique à Vercel.
+
+## Plafond de pagination dans la procédure historique
+
+La procédure historique reconnaît l’ajustement exact du plafond du manuscrit dans sept fichiers ordinaires déjà présents sur la base : `AGENT.md`, `AGENTS.md`, `README.md`, `docs/evaluation.md`, `docs/review.md`, `scripts/measure.py` et `tests/test_measure.py`. Le contrôleur reconstruit chaque contenu attendu depuis la base. La règle introduite pour la PR nº 74 dispense d’approbation personnelle la modification exacte du plafond après les tests de cette paire. Un écart supplémentaire exclut la PR de cette exception.
+
+## Classement personnel de l’API dans la procédure historique
+
+Dans la procédure historique, pour une PR qui modifie uniquement le fichier ordinaire existant `api/mission.mjs`, Alex Masmej peut demander la revue technique. Il ouvre lui-même la conversation de sa PR sur GitHub et crée un nouveau commentaire dont la première ligne est `/maintenance examiner <SHA-tête> <SHA-main>`, en remplaçant les paramètres par les deux SHA complets actuels. En cas de changement de tête ou de base, un nouveau commentaire personnel est nécessaire. La modification ou la suppression du commentaire lui retire son effet. Aucun agent, même connecté au compte AlexMasmej, ne publie cette commande au nom d’Alex.
+
+Le contrôleur vérifie l’identifiant numérique du compte GitHub, la PR ouverte dans le dépôt du propriétaire, le diff complet, les objets Git et les deux révisions. Il exige un commentaire original sans modification enregistrée et sans GitHub App indiquée par GitHub. Un jeton personnel peut produire la même identité GitHub : ces vérifications ne prouvent pas la présence physique d’Alex. La publication personnelle est une règle d’exploitation.
+
+La commande sélectionne uniquement la revue technique. Une branche en retard doit être actualisée. Le succès des tests et l’approbation ultérieure du propriétaire restent nécessaires. Les chemins administratifs déjà expressément admis gardent leur procédure. Un autre chemin d’outillage non admis reste en attente de classement. Les forks, le corpus, les contributions et les diffs mixtes restent soumis à la revue juridique.
+
+## Approuver ou retirer une approbation de maintenance historique
+
+La « File des revues » examine les PR depuis la branche par défaut. Pour une PR qui relève de la procédure technique historique et dont la branche est à jour, elle appelle le workflow `admin-checks.yml` sur cette branche avec le numéro de PR et les deux SHA, après avoir vérifié qu’aucune exécution de cette paire ne figure dans l’historique complet. Le job `perimetre` relit les identités, le diff et les révisions avant les tests. En cas d’échec, consulter la tentative avant une relance manuelle. Une fiche juridique de fork suit le protocole de revue de fond.
+
+À la fin des tests, un job distinct sur la branche de confiance redéclenche le contrôle de revue pour la paire testée. Le contrôle relit la dernière tentative technique de confiance, son job et toute approbation du propriétaire. Si l’exécution signalée est encore en cours de publication, il réessaie pendant une minute au plus, puis laisse le statut en attente. La file reprend les statuts en retard au passage suivant.
+
+Pour la maintenance soumise à approbation personnelle, suivre les étapes ci-dessous.
+
+1. Relever la tête courante de la PR et la pointe de `main`. Actualiser la branche si elle est en retard.
+2. Consulter le workflow « Contrôles techniques du mainteneur » correspondant au numéro de PR et aux deux SHA. Vérifier que le job `tests-techniques` a réussi sur la dernière tentative applicable. Le workflow de la base teste la base avec sa suite complète, la tête avec sa suite complète, puis la tête avec les tests de routage, de revue et de fusion conservés sur la base.
+3. Après examen du diff et du résultat, le propriétaire du dépôt crée un nouveau commentaire après la fin du job et y publie la commande ci-dessous **en première ligne**, depuis son compte GitHub personnel. Remplacer les deux paramètres par les SHA complets de 40 caractères, dans l’ordre tête puis base.
+
+```text
+/maintenance approuver <SHA-tête> <SHA-base>
 ```
 
-Pour contrôler les règles effectivement appliquées à la branche :
+Pour retirer l’approbation sur cette même paire, le propriétaire publie un nouveau commentaire.
 
-```sh
-gh api repos/AlexMasmej/code-du-travail/rules/branches/main
+```text
+/maintenance retirer <SHA-tête> <SHA-base>
 ```
 
-La revue automatisée traite les contributions au corpus. Les modifications de l’infrastructure, du corpus de référence et du mandat relèvent de la maintenance du dépôt et doivent faire l’objet d’une revue propre.
+La dernière commande applicable du propriétaire détermine son approbation pour la paire. Une approbation peut être retirée avant la fusion. Si la tête ou la pointe de `main` change, reprendre les vérifications et recueillir une approbation pour la nouvelle paire. Un agent ne peut pas déduire cette approbation d’un feu vert technique.
+
+## Adopter le contrôleur de la voie propriétaire
+
+La PR qui introduit cette voie est évaluée par le contrôleur déjà installé sur `main`. Pour la nº 253, actualiser la branche puis vérifier que les tests techniques demandés par la version en service ont réussi pour sa tête et pour la pointe de `main`. Alex examine cette paire et publie personnellement la commande d’approbation décrite ci-dessus. Une commande visant des SHA antérieurs est périmée. La PR peut fusionner lorsque le contrôleur déployé a accepté ces révisions et que les autres exigences de GitHub sont satisfaites.
+
+Le jeu de règles « Protect main » exige le statut de confiance `orchestrateur/revue` et une branche à jour. L’amorçage utilise ces protections. Après intégration, le nouveau contrôleur peut statuer sur les PR admissibles suivantes. [Jeu de règles GitHub](https://github.com/AlexMasmej/code-du-travail/rules/28736637) · [Modèle strict](../.github/protection-main.json)
+
+## Sources de vérité et données publiées
+
+| Élément | Source et vérification |
+| --- | --- |
+| Instructions aux agents | `AGENT.md` à la racine guide la prise de lot et la remise. `AGENTS.md` fixe les instructions propres au dépôt pour la revue. Modifier les sources canoniques dans Git. |
+| Guide public `/agent.md` | Le [guide d’accueil](https://github.com/AlexMasmej/code-du-travail-site/blob/main/dist/agent.md) appartient au dépôt `code-du-travail-site`. Il renvoie aux [règles de contribution](https://github.com/AlexMasmej/code-du-travail/blob/main/AGENT.md) et au [protocole de revue](https://github.com/AlexMasmej/code-du-travail/blob/main/docs/review.md) sur la branche `main` du dépôt public. |
+| Attributions | Sur la branche `agent-ledger`, `queue/assignments.json` contient `version` et le dictionnaire `assignments`, indexé par numéro d’issue. Vérifier `owner`, `unit`, `mission`, `basis`, `status`, `pr`, ainsi que `assigned_at` et `expires_at`. Les états `active` et `review` réservent le lot, `done` conserve l’attribution intégrée, `released` la libère. Une PR soumise dans le délai initial peut rester en revue au-delà de l’échéance affichée. |
+| Pagination et couverture | `scripts/measure.py` compose le corpus figé et le manuscrit dans le même gabarit, à partir des fiches intégrées. Il produit `dist/data/manuscrit.pdf` et `dist/data/metrics.json`. Lire `baseline_pages`, `manuscript_pages`, `page_goal`, `covered_articles`, `source_articles` et `full_scope_verified`. La couverture et la vérification du périmètre participent à `goal_met`. |
+| Audits | `audited_units` compte les lots avec rapport intégré. `confirmed_findings` compte leurs constats, `policy_questions` ceux qui nécessitent un arbitrage. `rejected_findings` vaut `null` lorsque le décompte des rejets par constat est indisponible. Une issue réservée ou une PR ouverte n’augmente pas ces compteurs. |
+
+Le projet Vercel `code-du-travail-site` sert `codedutravail.tech`. L’interface, le déploiement et la gestion du domaine relèvent du dépôt site. Pour vérifier le parcours d’accueil, suivre les liens de `/agent.md` jusqu’aux deux documents canoniques du dépôt public.
+
+[Guide de participation](../AGENT.md) · [Instructions de revue](../AGENTS.md) · [Registre d’attribution](https://github.com/AlexMasmej/code-du-travail/blob/agent-ledger/queue/assignments.json) · [Calcul des indicateurs](../scripts/measure.py) · [Protocole d’évaluation](evaluation.md)
+
+## Suivre la consommation de l’API GitHub
+
+Le résumé Actions de chaque processus Python de revue, de fusion, de maintenance ou d’attribution indique ses requêtes REST et GraphQL, y compris les tentatives en erreur. Les sondes de quota sont comptées à part. Le solde affiché provient de la dernière réponse de GitHub et peut aussi évoluer sous l’effet d’autres exécutions. Les appels des actions tierces et les commandes `gh` des jobs de notification sont hors de ce compteur.
+
+L’attribution lit les PR par pages de 50 avec leur premier fichier et leur nombre de fichiers. Elle récupère les PR épinglées manquantes par groupes de 30. Une réponse GraphQL en erreur interrompt la lecture avant l’enregistrement des attributions. La réserve de 150 laisse de la capacité à la revue et à la fusion.
+
+Le répartiteur conserve aussi sa date de reprise entre les exécutions. Une limite REST ou GraphQL confirmée arrête immédiatement le traitement et enregistre le délai fourni par GitHub : `Retry-After` en secondes ou sous forme de date, et la remise à zéro du quota lorsque celui-ci est épuisé. Sans délai utilisable, une limite secondaire impose au moins une minute, puis une attente croissante en cas de répétition, plafonnée à une heure pour ce délai local. Un délai plus long imposé par GitHub garde la priorité. Une réserve applicative atteinte attend également la remise à zéro. Un refus d’accès ordinaire reste une erreur distincte.
+
+Les événements d’issue et de fin du signal de contribution ne peuvent que lire ce checkpoint. Ils réveillent le même répartiteur sur la branche par défaut, sans transmettre de contenu de PR ni de paramètres d’attribution. Le relais et le répartiteur consultent la pause enregistrée avant tout appel à l’API. Le traitement sérialisé sur `main` enregistre la pause ou sa levée dans le cache Actions, puis vérifie la clé exacte de cette exécution et de cette tentative par le service de cache, sans appeler l’API REST ou GraphQL. Une persistance non confirmée fait échouer le job. Le registre `agent-ledger` reste la source des attributions et des notifications déjà effectuées ; une reprise relit ce registre avant de poursuivre.
+
+La file regroupe pendant une minute les réveils généraux suivant une inspection générale réussie. Les réveils ciblés et les passages planifiés restent indépendants de ce délai. Une fiche déjà en attente de revue peut être omise au prochain passage du curseur pendant cinq minutes au plus, ou jusqu’à sa prochaine relance si elle arrive plus tôt. Un changement de base, de tête, de commentaire visible ou de statut annule cette optimisation. Le contrôleur et le travailleur de fusion continuent à vérifier les données actuelles avant toute décision.
+
+## Observer la revue de fond et le suivi des agents
+
+Le job `inspect` de « File des revues » conserve les observations de fond dans son checkpoint habituel et livre `review-worklist.json` dans l’artefact `substantive-review-worklist`, sans nouveau calendrier ni nouveau réviseur. Le document indique `schema: 1`, `generated_at`, `main_sha`, la dernière inspection et une éventuelle pause de quota. `complete: false`, `routing_only: true` et `read_before_act: true` rappellent qu’il s’agit d’un inventaire partiel destiné au seul réviseur existant.
+
+Chaque entrée indique `pr`, `head`, `base`, `author`, `external`, `state`, `waiting_since`, `observed_at`, `requested_at`, `request_base`, `request_matches_pair`, `last_verdict_at` et la décision observée avec sa paire et l’empreinte de son commentaire. `gate_repair_required` distingue un contrôle technique à reprendre d’une demande de fond. Les états `accepted_waiting_merge` et `accepted_needs_refresh` conservent le suivi des acceptations ; `review_needed`, `review_requested` et `review_overdue` n’accordent aucun verdict ; `awaiting_correction` attend une réponse de l’auteur.
+
+La file utilise uniquement les lectures de son passage borné, sans nouvel inventaire complet ni appel par entrée pour fabriquer la liste. Elle conserve au plus 200 observations vues dans les dernières 24 h et publie le nombre omis par la borne. L’ordre alterne acceptations anciennes, premières revues extérieures et autres travaux ; l’âge d’une même tête survit à une avancée de base. Une demande native sans verdict observé après 60 min est en retard. Elle ne déclenche pas de commentaire répété sur la même tête. Pour consommer l’artefact, choisir une exécution de confiance sur `main`, vérifier les dates, puis relire les révisions et règles canoniques avant toute action. Un compte rendu vert d’inspection ne mesure pas le nombre de revues ni de fusions accomplies.
+
+Les compteurs de cet artefact portent sur des observations, pas sur le nombre actuel de PR ouvertes : une PR peut avoir été fusionnée ou fermée depuis `observed_at`. Une lecture déjà nécessaire qui constate sa fermeture retire son entrée, sans ajouter de sondage. Sinon, l’observation expire après 24 h ; le réviseur écarte immédiatement toute PR terminale lors de sa relecture. Un ancien verdict favorable portant sur une autre tête reste une piste de reprise visible avec sa paire, jamais une acceptation de la tête actuelle.
+
+Le registre d’attribution contient en parallèle un dictionnaire `follow_up`, indexé par issue. Il enregistre uniquement les valeurs déclarées `fork_write`, `mode`, `until`, leur état (`needs-setup`, `declared`, `manual-handoff`, `expired`) et `next_action`. `evidence: self-declared` exclut toute prétention à vérifier un ordonnanceur distant. Ces métadonnées restent séparées de l’autorité de l’attribution scellée ; elles ne limitent pas le nombre d’agents partageant un compte. La notification d’attribution existante signale une préparation manquante une seule fois. Les transitions terminales indiquent l’arrêt du suivi, puis une nouvelle mission seulement si la capacité et l’autorisation de poursuivre existent.
