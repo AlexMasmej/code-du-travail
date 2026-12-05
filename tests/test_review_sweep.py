@@ -14,7 +14,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from review_sweep import filing_signal, direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing
+from review_sweep import filing_signal, direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing, observe_review, review_worklist, save_review_worklist
 from orchestrator_gate import (GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, OWNER_APPROVED, WEBSITE_STATUS)
 
@@ -770,11 +770,79 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertFalse(evaluate([comment(BOT, mark, 30)])[2])
         self.assertFalse(evaluate([comment(BOT, mark, 500), comment(BOT, mark, 400)])[2])
         self.assertFalse(evaluate([comment(BOT, mark, 2000), comment(BOT, mark, 1440)])[2])
-        self.assertTrue(evaluate([comment(BOT, mark)], base="3"*40)[2])
+        self.assertFalse(evaluate([comment(BOT, mark)], base="3"*40)[2])
+        self.assertTrue(review_state([comment(BOT, mark)], "owner", "3"*40, BASE)[2])
         decision = f"/orchestrateur corriger {HEAD} {BASE}\nLe texte omet la condition applicable aux demandes encore pendantes."
         self.assertTrue(evaluate([comment("untrusted", decision)])[2])
         self.assertFalse(evaluate([comment("OWNER", decision)])[2])
         self.assertEqual(evaluate([comment("OWNER", decision)])[0], "corriger")
+
+    def test_native_delivery_expires_into_visible_work_without_another_comment_or_verdict(self):
+        state = {}
+        row = dict(item(), createdAt=(NOW - timedelta(hours=3)).isoformat(),
+                   author={"login": "newcomer"}, headRepository={"nameWithOwner": "newcomer/r"})
+        history = [comment(BOT, NATIVE_REQUEST + "\n\n" + MARKER.format(head=HEAD, base=BASE), 90)]
+        self.assertEqual(review_state(history, "owner", HEAD, BASE), (None, None, False))
+        observe_review(state, "o/r", row, BASE, history, None, None, NOW, False)
+        first = state["substantive_reviews"]["1"]
+        self.assertEqual(first["state"], "review_overdue")
+        self.assertIsNone(first["last_verdict"])
+        self.assertTrue(first["request_matches_pair"])
+        observe_review(state, "o/r", row, "3"*40, history, None, None, NOW + timedelta(minutes=5), True)
+        moved = state["substantive_reviews"]["1"]
+        self.assertEqual(moved["waiting_since"], first["waiting_since"])
+        self.assertFalse(moved["request_matches_pair"])
+        self.assertEqual(moved["request_base"], BASE)
+        self.assertTrue(moved["gate_repair_required"])
+        row["headRefOid"] = "4"*40
+        observe_review(state, "o/r", row, "3"*40, history, None, None, NOW + timedelta(minutes=10), True)
+        self.assertIsNone(state["substantive_reviews"]["1"]["requested_at"])
+        self.assertEqual(state["substantive_reviews"]["1"]["waiting_since"], (NOW + timedelta(minutes=10)).isoformat())
+
+    @patch("review_sweep.datetime", wraps=datetime)
+    def test_partial_worklist_interleaves_old_acceptance_first_external_and_other_work(self, clock):
+        clock.now.return_value = NOW
+        state = {"worklist_main_sha": BASE, "last_inspection_at": NOW.timestamp(), "retry_at": NOW.timestamp()+600}
+        for number, external, verdict in ((1, False, "accepter"), (2, True, None), (3, False, None),
+                                          (4, False, "accepter"), (5, True, "corriger")):
+            row = dict(item(number), createdAt=(NOW - timedelta(hours=number)).isoformat(),
+                       author={"login": "external" if external else "owner"},
+                       headRepository={"nameWithOwner": "external/r" if external else "o/r"})
+            prior = None if not verdict else (comment("owner", f"/orchestrateur {verdict} {HEAD} {BASE}\nMotif juridique vérifié.", 60), HEAD, BASE, verdict)
+            observe_review(state, "o/r", row, BASE, [], prior, verdict, NOW, False)
+        rows, omitted = review_worklist(state, NOW)
+        self.assertEqual([row["pr"] for row in rows], [4, 2, 3, 1, 5])
+        self.assertEqual(omitted, 0)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/"state.json"
+            save_review_worklist(state, path, [])
+            report = json.loads(path.with_name("review-worklist.json").read_text())
+        self.assertEqual(report["main_sha"], BASE)
+        self.assertFalse(report["complete"])
+        self.assertTrue(report["routing_only"])
+        self.assertTrue(report["read_before_act"])
+        self.assertEqual(report["retry_at"], state["retry_at"])
+        self.assertEqual(report["items"][0]["last_verdict"]["head"], HEAD)
+
+    def test_worklist_bounds_and_stale_observations_never_claim_a_complete_queue(self):
+        state = {}
+        for number in range(1, 203):
+            row = dict(item(number), createdAt=(NOW - timedelta(hours=3)).isoformat())
+            observe_review(state, "o/r", row, BASE, [], None, None, NOW, False)
+        state["substantive_reviews"]["1"]["observed_at"] = (NOW - timedelta(hours=25)).isoformat()
+        rows, omitted = review_worklist(state, NOW)
+        self.assertEqual(len(rows), 200)
+        self.assertEqual(omitted, 1)
+        self.assertNotIn(1, [row["pr"] for row in rows])
+
+    def test_worklist_delivery_uses_the_existing_inspection_without_another_scheduler(self):
+        workflow = (Path(__file__).resolve().parents[1]/".github/workflows/review-sweep.yml").read_text()
+        relay, inspect = workflow.split("\n  relay:\n", 1)[1].split("\n  inspect:\n", 1)
+        self.assertNotIn("upload-artifact", relay)
+        self.assertIn("name: substantive-review-worklist", inspect)
+        self.assertIn("steps.inspect.outputs.worklist == 'written'", inspect)
+        self.assertIn("path: ${{ runner.temp }}/file-des-revues/review-worklist.json", inspect)
+        self.assertEqual(workflow.count("    - cron:"), 1)
 
     def test_corrected_head_gets_one_request_after_validation_across_inspections(self):
         from orchestrator_gate import CORRECTED_REVIEW
@@ -1600,6 +1668,34 @@ class SweepAdmissionTests(unittest.TestCase):
         return sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
                      state=self.state, base=BASE, **kwargs)
 
+    def test_overdue_native_request_is_recoverable_work_without_more_api_reads_or_comments(self):
+        pr = self.add(9)
+        pr["commits"]["nodes"][0]["commit"]["status"] = item()["commits"]["nodes"][0]["commit"]["status"]
+        request = pr["comments"]["nodes"][0]
+        request.update(createdAt=stamp(-5400), updatedAt=stamp(-5400),
+                       body=NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base="a"*40))
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.reads, [])
+        self.assertEqual(self.writes, [])
+        work = self.state["substantive_reviews"]["9"]
+        self.assertEqual(work["state"], "review_overdue")
+        self.assertEqual(work["base"], BASE)
+        self.assertFalse(work["request_matches_pair"])
+        self.assertIsNone(work["last_verdict"])
+
+    def test_existing_fresh_read_removes_closed_work_without_an_extra_lookup(self):
+        self.add_failed_dispatch()
+        def request(endpoint, payload=None):
+            result = self.request(endpoint, payload)
+            if endpoint == "pulls/9":
+                result["state"] = "closed"
+            return result
+        self.api.request.side_effect = request
+        self.assertEqual(self.inspect(), [])
+        self.assertNotIn("9", self.state["substantive_reviews"])
+        self.assertEqual(self.reads.count("pulls/9"), 1)
+        self.assertEqual(self.writes, [])
+
     def add_failed_dispatch(self, number=9, *, age=60, conclusion="failure"):
         pr, _, run = admission_fixture(number)
         pr["updatedAt"] = stamp(-1200)
@@ -1657,7 +1753,8 @@ class SweepAdmissionTests(unittest.TestCase):
                               **{field: failed[field] + 1})
                 self.runs[:] = [failed, active]
                 self.assertEqual(self.inspect(), [])
-                self.assertEqual(self.state, original)
+                self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
                 self.assertEqual(self.writes, [])
 
     def test_active_rerun_of_consumed_failure_prevents_another_replacement(self):
@@ -1669,7 +1766,8 @@ class SweepAdmissionTests(unittest.TestCase):
         self.clock.now.return_value = NOW + timedelta(seconds=60)
         original = deepcopy(self.state)
         self.assertEqual(self.inspect(), [])
-        self.assertEqual(self.state, original)
+        self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
         self.assertEqual([path for path, _ in self.writes], [DISPATCH])
         rerun.update(status="completed", conclusion="failure")
         self.assertEqual(self.inspect(), [])
@@ -1684,7 +1782,8 @@ class SweepAdmissionTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.runs[:] = [failed, dict(failed, id=failed["id"] + 1, **change)]
                 self.assertEqual(self.inspect(), [])
-                self.assertEqual(self.state, original)
+                self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
                 self.assertEqual(self.writes, [])
 
     def test_semantic_failure_does_not_release_a_failed_workflow_lease(self):
@@ -1693,7 +1792,8 @@ class SweepAdmissionTests(unittest.TestCase):
             state="FAILURE", description="Correction demandée par la revue.")
         original = deepcopy(self.state)
         self.assertEqual(self.inspect(), [])
-        self.assertEqual(self.state, original)
+        self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
         self.assertEqual(self.writes, [])
         self.assertEqual(self.reads, [])
 
@@ -1711,7 +1811,8 @@ class SweepAdmissionTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.runs[:] = [dict(run, **change)]
                 self.assertEqual(self.inspect(), [])
-                self.assertEqual(self.state, original)
+                self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
                 self.assertEqual(self.writes, [])
 
     def test_ambiguous_same_second_or_newly_delivered_run_retains_lease(self):
@@ -1743,7 +1844,8 @@ class SweepAdmissionTests(unittest.TestCase):
         self.api.request.side_effect = GitHubRateLimit("quota")
         with self.assertRaises(GitHubRateLimit):
             self.inspect()
-        self.assertEqual(self.state, original)
+        self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
         self.assertEqual(self.writes, [])
 
     def test_single_probe_replaces_multiple_repairs_and_sets_no_dispatch_lease(self):
