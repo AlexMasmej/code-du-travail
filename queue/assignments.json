@@ -3106,14 +3106,15 @@
       "unit": "inter-7a732556a4112af5c0aaade1ee5979945091abefa7635960c8e4de610a514e37",
       "mission": "cross-check",
       "basis": "cross-inter-7a732556a4112af5c0aaade1ee5979945091abefa7635960c8e4de610a514e37",
-      "status": "review",
+      "status": "done",
       "pr": 526,
       "assigned_at": "2026-12-05T19:42:21Z",
       "expires_at": "2026-12-07T19:42:21Z",
       "web_ticket": "054698bb9f5d4fb2b4318cc7c6cf6ff2",
       "notified": "active",
       "checked_head": "4bf2602dcd3775329222c3d6bc2957de6a8b0c62",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-05T22:58:15Z"
     },
     "529": {
       "owner": "yilas",
@@ -3474,14 +3475,16 @@
       "unit": "lot-000018535032",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 591,
       "assigned_at": "2026-12-05T22:51:09Z",
       "expires_at": "2026-12-07T22:51:09Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "62d3049582c03adb4e30438d8510027612a0d0f3",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-05T22:56:52Z",
+  "updated_at": "2026-12-05T22:58:24Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -5337,7 +5340,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "529": {
       "evidence": "self-declared",
@@ -5561,7 +5564,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     }
   }
 }
