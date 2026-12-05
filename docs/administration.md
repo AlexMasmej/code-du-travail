@@ -153,3 +153,70 @@ La file utilise uniquement les lectures de son passage borné, sans nouvel inven
 Les compteurs de cet artefact portent sur des observations, pas sur le nombre actuel de PR ouvertes : une PR peut avoir été fusionnée ou fermée depuis `observed_at`. Une lecture déjà nécessaire qui constate sa fermeture retire son entrée, sans ajouter de sondage. Sinon, l’observation expire après 24 h ; le réviseur écarte immédiatement toute PR terminale lors de sa relecture. Un ancien verdict favorable portant sur une autre tête reste une piste de reprise visible avec sa paire, jamais une acceptation de la tête actuelle.
 
 Le registre d’attribution contient en parallèle un dictionnaire `follow_up`, indexé par issue. Il enregistre uniquement les valeurs déclarées `fork_write`, `mode`, `until`, leur état (`needs-setup`, `declared`, `manual-handoff`, `expired`) et `next_action`. `evidence: self-declared` exclut toute prétention à vérifier un ordonnanceur distant. Ces métadonnées restent séparées de l’autorité de l’attribution scellée ; elles ne limitent pas le nombre d’agents partageant un compte. La notification d’attribution existante signale une préparation manquante une seule fois. Les transitions terminales indiquent l’arrêt du suivi, puis une nouvelle mission seulement si la capacité et l’autorisation de poursuivre existent.
+
+## Faire avancer la revue jusqu’à un résultat utile
+
+Ces repères d’exploitation appliquent les critères du [protocole de revue](review.md) et les mesures du [protocole d’évaluation](evaluation.md). Ils organisent le travail et son bilan, sans ajouter de champ obligatoire aux fiches ni de condition d’acceptation.
+
+### Concentrer l’analyse et rendre la correction exploitable
+
+Préparer les dossiers indépendants en parallèle, puis coordonner les décisions favorables avec la fusion sérialisée. À chaque reprise, relire la tête, `main`, l’attribution et la dernière décision. Une preuve déjà revalidée par le contrôleur dispense d’un nouveau verdict. Un blocage propre à une PR laisse avancer la suivante ; conserver l’âge réel des demandes, notamment extérieures, et reprendre les nouvelles corrections sur leur PR d’origine.
+
+Lire toutes les règles pertinentes, puis concentrer la contre-épreuve sur ce qui peut changer l’issue : bénéficiaire ou débiteur, condition cumulative, seuil, délai, exception, renvoi, sanction et effet transitoire. Choisir des faits qui distinguent les lectures, par exemple les deux côtés d’une borne ou deux dates de départ possibles. Une seule perte juridique établie suffit à demander une correction ; le nombre de cas réussis ne la compense pas.
+
+Dans un `corriger`, regrouper les défauts matériels effectivement vérifiés : passage, faits minimaux, règle applicable, résultat divergent et modification attendue. Distinguer les conseils de style des motifs qui empêchent l’acceptation. À la réponse de l’auteur, reprendre les points corrigés et vérifier le diff complet ; ne pas recommencer des demandes déjà satisfaites. Une source manquante appelle une référence précise, une version ou un fait à compléter. Une préférence de formulation seule ne doit pas créer une nouvelle boucle de correction.
+
+### Décrire le gain de simplicité observé
+
+Partir d’une question concrète de salarié ou d’employeur et indiquer ce que la rédaction permet de trouver plus facilement. Distinguer le raccourcissement mesuré, notes conservées comprises, d’une amélioration de recherche effectivement testée. Si aucun test de lecture n’a été réalisé, le dire. Une amélioration typographique ou de quelques mots peut satisfaire le protocole ; la présenter à sa juste échelle, sans en déduire un gain de compréhension ou une baisse des défauts. Orienter les prochaines propositions vers les répétitions, les renvois et les règles dispersées qui compliquent la réponse, dans le périmètre attribué.
+
+Le bilan peut être intégré aux motifs du verdict existant sous cette forme, après la commande et les lignes exigées par la mission :
+
+```text
+Question du lecteur : <question et personnes concernées>
+Simplicité : <changement concret ; mesure avant/après ou test non réalisé>
+Vérification : <cas indépendant, articles et versions, résultats motivés>
+Suite : <fusion protégée à suivre, ou correction/blocage précis et action attendue>
+```
+
+### Fermer la boucle des défauts grossiers
+
+Un défaut grossier se démontre par un cas concret aux issues incompatibles, ou impraticable en raison d’une lacune vérifiable, après examen des exceptions et des renvois. Distinguer un défaut introduit par la proposition d’un défaut déjà présent dans la source. Un constat dans la source ne devient pas « corrigé » par son acceptation ; une résolution qui exige un choix normatif reste `arbitrage-requis`.
+
+Pour une réécriture déjà fusionnée, un constat accepté `target: draft`, `disposition: constat` et encore ouvert alimente le tour `findings-…` existant. La correction cite son rang dans `addresses`, rejoue le cas défaillant et un cas voisin dont l’issue doit rester préservée, puis passe par la revue et la fusion habituelles. Conserver les autres constats ouverts. Pour une PR non fusionnée, demander d’abord la correction sur cette même PR. Un rapport sans défaut retenu reste une vérification documentée, sans correction fictive à comptabiliser.
+
+### Mesurer l’accélération sans masquer la qualité
+
+Comparer des fenêtres de même durée, en séparant les interventions de réparation des passages ordinaires. Relever les contributions entrantes et fusionnées, l’âge de la plus ancienne demande extérieure sans décision, les corrections revenues, le délai entre verdict favorable actuel et fusion, puis entre fusion et publication vérifiée. Les runs verts et les observations d’une worklist partielle ne remplacent pas ces résultats. Ne conclure à un facteur d’accélération qu’après mesure.
+
+Conserver à côté les gains de longueur et les défauts corrigés, introduits ou laissés à arbitrage. Une baisse du taux de défauts exige l’audit apparié indépendant décrit dans le protocole d’évaluation ; ni les fusions ni les signalements spontanés ne démontrent cette baisse.
+
+## Coordonner les passages du réviseur
+
+Le réveil événementiel et le secours horaire utilisent le même fichier `queue/reviewer-lease.json` sur la branche dédiée `review-control` de `AlexMasmej/code-du-travail`. Ils partagent l’identité de revue existante et le seul worker de fusion. Ce bail coordonne les passages ; il n’accorde aucune autorité juridique et ne dispense d’aucune vérification de la PR.
+
+Le helper pur `reviewer_lease_transition(request)` de `scripts/review_sweep.py` prépare les transitions, sans accès réseau ni écriture. Son adaptateur JSON strict peut être invoqué depuis une copie vérifiée de `main` :
+
+```sh
+python3 -I -c 'import sys; sys.path.insert(0, "/chemin/vers/main-verifie/scripts"); from review_sweep import reviewer_lease_json; print(reviewer_lease_json(sys.stdin.read()))' < demande.json
+```
+
+La requête contient `operation`, `now` au format UTC `YYYY-MM-DDTHH:MM:SSZ`, le `state` JSON et le `sha` du fichier obtenus dans la même lecture Contents, un `run_id` unique par passage et un `nonce` aléatoire de 32 caractères hexadécimaux. Utiliser l’heure actuelle du service d’horloge ; ne pas déduire l’heure du texte du prompt. Les identifiants sont publics et ne contiennent aucun secret. Le document contient seulement `schema: 1`, une `generation` entière, `updated_at` et `holder`, qui vaut `null` ou contient `run_id`, `nonce`, `acquired_at`, `renewed_at`, `expires_at`.
+
+| Opération | Condition et résultat |
+| --- | --- |
+| `seed` | Amorçage unique par l’opérateur, avec seulement `operation` et `now`. Créer un fichier absent avec la génération 0 ; ne jamais réinitialiser un fichier existant. |
+| `acquire` | Fichier libre ou bail expiré depuis au moins 30 secondes. Prépare un détenteur et augmente la génération. Un bail détenu produit `stop`, sans écriture. |
+| `renew` | Même `run_id` et même `nonce`, bail non expiré ni dans ses 30 dernières secondes. Conserve `acquired_at`, augmente la génération et prolonge le bail. |
+| `release` | Même détenteur et bail encore certain. Met `holder` à `null` et augmente aussi la génération, même si l’heure ne change pas. |
+| `check` | Lecture fraîche après renouvellement confirmé, avec `expected_generation`. Exige la même identité, la génération attendue, un renouvellement datant de moins de 30 secondes et plus de 120 secondes de marge, augmentées d’une réserve d’horloge de 30 secondes. |
+
+Le TTL par défaut et maximal est de 20 minutes ; `ttl_seconds` peut le réduire jusqu’à 3 minutes pour `acquire` ou `renew`. Renouveler au moins toutes les cinq minutes pendant le travail et juste avant chaque écriture de revue. Une horloge qui recule, un schéma inconnu, un document invalide ou un fichier inaccessible ne rendent jamais le bail disponible.
+
+Pour `action: write`, l’adaptateur appelle GitHub Contents sur cette branche et ce chemin précis, avec `content` et **`sha: expected_sha`**. Relire ensuite le fichier pour confirmer exactement le nouvel état et sa génération. Deux concurrents partis du même SHA peuvent préparer une acquisition, mais un seul CAS peut réussir. Le perdant, ou un passage dont l’écriture a un résultat ambigu, cesse ses écritures ; il ne répète pas un PUT ou un verdict à l’aveugle. Une réponse `stop` termine ce passage discrètement. Le prochain passage relira l’état. La génération monotone empêche qu’une libération recrée un ancien contenu et rende un vieux SHA réutilisable.
+
+Avant un verdict, relire aussi les révisions, l’attribution et la conversation pour vérifier la décision encore nécessaire ; renouveler le bail par CAS, confirmer le résultat, puis demander `check` avec la génération confirmée. Seul `can_publish: true` permet de poursuivre la coordination, jusqu’à `recheck_by`, et ne vaut jamais acceptation juridique. Publier immédiatement selon le protocole habituel. Un arrêt, une reprise après suspension ou un délai dépassant cette échéance impose une nouvelle lecture et un nouveau contrôle. En fin de passage, libérer seulement son propre bail encore valide. Un crash laisse expirer le bail.
+
+**Limite de ce mécanisme :** GitHub ne vérifie pas le bail lors du POST d’un commentaire. Le CAS protège le fichier de coordination ; les tâches doivent respecter le contrôle juste avant chaque écriture. Ce mécanisme coopératif ne fournit pas de verrou atomique entre le bail et le verdict. Il ne rend pas sûr un ancien processus qui reprendrait une écriture mémorisée après expiration sans relire l’état. La relecture de la discussion et les contrôles de révisions restent indispensables.
+
+[API GitHub Contents](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents)
