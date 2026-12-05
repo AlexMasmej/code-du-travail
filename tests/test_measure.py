@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import audit
@@ -53,6 +54,35 @@ class MeasuringTest(unittest.TestCase):
         manifest = measure.read_json(self.root / "corpus/manifest.json")
         self.write("corpus/manifest.json", dict(manifest, full_scope_verified=False))
         self.assertFalse(measure.build(self.root, self.root / "out")["goal_met"])
+
+    def test_publication_provenance_does_not_change_manuscript(self):
+        destination = self.root / "out"
+        plain = measure.build(self.root, destination)
+        pdf = (destination / "manuscrit.pdf").read_bytes()
+        stamped = measure.build(self.root, destination, source_commit="a" * 40,
+                                generated_at="2026-12-05T20:11:10Z")
+        self.assertEqual(pdf, (destination / "manuscrit.pdf").read_bytes())
+        self.assertEqual(stamped.pop("source_commit"), "a" * 40)
+        self.assertEqual(stamped.pop("generated_at"), "2026-12-05T20:11:10Z")
+        self.assertEqual(stamped, plain)
+        with self.assertRaisesRegex(ValueError, "Révision"):
+            measure.build(self.root, destination, source_commit="main")
+
+    def test_page_goal_includes_one_thousand_pages(self):
+        self.write("contributions/simplify/lot.json", {
+            "mission": "simplify", "unit": "lot",
+            "sections": [{"article_ids": ["1", "2"], "text": "Règle."}],
+        })
+        for pages, expected in [(0, False), (1_000, True), (1_001, False)]:
+            with self.subTest(pages=pages):
+                def render(path, *args):
+                    path.touch()
+                    return pages, 100
+
+                with patch.object(measure, "render_pdf", side_effect=render):
+                    metrics = measure.build(self.root, self.root / "out")
+                self.assertEqual(metrics["page_goal"], 1_000)
+                self.assertEqual(metrics["goal_met"], expected)
 
     def test_lines_and_verified_corrections(self):
         self.articles[0]["text"] = "Une phrase longue. " * 100
