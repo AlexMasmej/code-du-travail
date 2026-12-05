@@ -17,8 +17,8 @@ from validate_contribution import PATH as CONTRIBUTION_PATH
 
 from orchestrator_gate import (
     ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, GitHubRateLimit, SHA, WEBSITE_STATUS,
-    ADMIN_WORKFLOW, OWNER_APPROVED, admin_runs, admin_status, admin_title, all_comments, base_tip, bound_gate_run, live_pr,
-    owner_website_change, pr_number, project_admin_route, verdict, verified_owner_pr,
+    ADMIN_WORKFLOW, CORRECTED_REVIEW, OWNER_APPROVED, admin_runs, admin_status, admin_title, all_comments, base_tip, bound_gate_run, corrected_head, live_pr,
+    owner_website_change, pr_number, project_admin_route, verified_owner_pr,
 )
 
 
@@ -338,19 +338,18 @@ def comments(api, pr):
             for item in connection["nodes"]]
 
 
-def review_state(items, reviewer, head, base, now):
-    marker = MARKER.format(head=head, base=base)
-    beats = []
+def review_state(items, reviewer, head, base):
+    from verdict_proof import selected_verdict
+    latest = selected_verdict(items, reviewer)
     decision, decided_at = None, None
+    if latest and (latest[1:3] == (head, base) or latest[3] != "accepter" and not corrected_head(latest, head)):
+        decision, decided_at = latest[3], timestamp(latest[0]["updated_at"])
+    marker = MARKER.format(head=head, base=base)
     for item in items:
-        result = verdict([item], reviewer, head, base)
-        if result:
-            decision, decided_at = result, timestamp(item["updated_at"])
         lines = (item["body"] or "").splitlines()
         if lines and lines[0] == NATIVE_REQUEST and lines[-1] == marker and item["user"]["login"] == BOT:
-            beats.append(timestamp(item["created_at"]))
-    retry = timedelta(minutes=30) if len(beats) == 1 else timedelta(days=1)
-    return decision, decided_at, not decision and (not beats or now - max(beats) >= retry)
+            return decision, decided_at, False
+    return decision, decided_at, not decision
 
 
 def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_result=None):
@@ -472,7 +471,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     note += " · tests techniques déclenchés"
             else:
                 history = comments(api, pr)
-                decision, decided_at, due = review_state(history, reviewer, head, base, now)
+                decision, decided_at, due = review_state(history, reviewer, head, base)
                 note = decision or "revue attendue"
             gate = (pr["commits"]["nodes"][0]["commit"].get("status") or {}).get("context") if pr["commits"]["nodes"] else None
             if not route and not website:
@@ -481,7 +480,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 if prior:
                     row = prior[0]
                     decision_version = [row["updated_at"], hashlib.sha256(row["body"].encode()).hexdigest()]
-                if prior and prior[3] != "accepter":
+                if prior and prior[3] != "accepter" and not corrected_head(prior, head):
                     decision, due = "corriger", False
                     decided_at = timestamp(prior[0]["updated_at"])
                     note = "dernier verdict défavorable ou ambigu"
@@ -498,6 +497,17 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             if decision_version is not None:
                 cause.append(decision_version)
             repair = stale_gate(pr, base, decision, decided_at, now, website=website, admin_result=admin_result)
+            if not route and not website and prior and prior[3] == "corriger":
+                rejection = gate and gate.get("description") == "Décision de l’orchestrateur : corriger. Voir sa revue sur la PR."
+                if corrected_head(prior, head):
+                    # Refresh a historical rejection carried onto a new head. Only a
+                    # current validated dossier can request another substantive review.
+                    repair = repair or rejection
+                    due = bool(due and not repair and gate and gate["state"] == "PENDING"
+                               and gate.get("description") == CORRECTED_REVIEW)
+                elif prior[1] == head and rejection and gate["state"] == "FAILURE" and login(gate.get("creator")) == BOT:
+                    summary.append(f"- #{number} · correction de cette tête attendue")
+                    continue
             transient = (not gate or gate.get("state") == "ERROR" or
                          (gate.get("state") == "PENDING" and
                           not (gate.get("description") or "").startswith("Dossier conforme.") and
@@ -542,15 +552,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     and not pr["comments"]["pageInfo"]["hasPreviousPage"]
                     and gate and gate["state"] == "PENDING"
                     and (gate.get("description") or "").startswith("Dossier conforme.")):
-                # Only cache idle scheduling work. Honor the earliest reminder,
-                # and rescan after five minutes even if external inputs changed silently.
-                marker = MARKER.format(head=head, base=base)
-                beats = [timestamp(c["created_at"]).timestamp() for c in history
-                         if c["user"]["login"] == BOT and (c["body"] or "").splitlines()[:1] == [NATIVE_REQUEST]
-                         and c["body"].splitlines()[-1:] == [marker]]
-                if beats:
-                    until = min(now.timestamp() + 300, max(beats) + (1800 if len(beats) == 1 else 86400))
-                    state.setdefault("quiet", {})[str(number)] = {"revision": observation(pr, base), "until": until}
+                state.setdefault("quiet", {})[str(number)] = {
+                    "revision": observation(pr, base), "until": now.timestamp() + 300}
             if repair or merge or (due and reminders < MAX_REMINDERS):
                 want_review = due and reminders < MAX_REMINDERS
                 merge_key = ([gate["state"], gate["description"], decision_version] if merge else None)
@@ -579,7 +582,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                             continue
                 if want_review:
                     items = [item for item in all_comments(api, number) if item.get("user")]
-                    want_review = review_state(items, reviewer, head, base, now)[2]
+                    want_review = review_state(items, reviewer, head, base)[2]
                 current = live_pr(api, number, branch)
                 if (current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch
                         or current["head"]["sha"] != head or current["base"]["sha"] != base

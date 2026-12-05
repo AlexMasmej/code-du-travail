@@ -23,17 +23,23 @@ URL = f"https://github.com/{REPO}/actions/runs/99#base-{BASE}"
 REASON = "Les exceptions et les conséquences sont conservées, y compris à l’échéance."
 
 
+GATE_CONTEXT = {"__typename": "StatusContext", "context": "orchestrateur/revue", "isRequired": True, "state": "SUCCESS"}
+
+
 class API:
     def __init__(self):
         self.pr = {"number": 8, "body": "Closes #7", "state": "open", "draft": False,
                    "head": {"sha": HEAD}, "base": {"ref": "main", "sha": BASE, "repo": {"full_name": REPO}},
                    "mergeable": True, "mergeable_state": "clean"}
         self.comments = [{"user": {"login": "Owner"}, "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
-        self.ready = {"state": "OPEN", "isDraft": False, "baseRefName": "main", "headRefOid": HEAD,
+        self.rules = [{"type": "required_status_checks", "parameters": {
+            "required_status_checks": [{"context": "orchestrateur/revue"}]}}]
+        self.ready = {"classicProtection": None, "state": "OPEN", "isDraft": False, "baseRefName": "main", "headRefOid": HEAD,
                       "baseRefOid": BASE, "liveBaseRefOid": BASE,
                       "mergeable": "MERGEABLE", "mergeStateStatus": "CLEAN", "reviewDecision": None,
                       "latestOpinionatedReviews": {"nodes": []}, "commits": {"nodes": [{"commit": {
-                        "oid": HEAD, "statusCheckRollup": {"state": "SUCCESS"}, "status": {"context": {
+                        "oid": HEAD, "statusCheckRollup": {"state": "SUCCESS", "contexts": {
+                            "nodes": [dict(GATE_CONTEXT)], "pageInfo": {"hasNextPage": False}}}, "status": {"context": {
                             "state": "SUCCESS", "targetUrl": URL, "creator": {"login": "github-actions", "__typename": "Bot"}}}}}]}}
         self.run = {"repository": {"full_name": REPO}, "head_sha": BASE, "head_branch": "main",
                     "path": ".github/workflows/review.yml", "status": "completed", "conclusion": "success"}
@@ -48,7 +54,7 @@ class API:
                 before_merge()
             self.writes.append((path, payload, method))
             return {"merged": True, "sha": MERGED}
-        return {"pulls/8": self.pr, "actions/runs/99": self.run,
+        return {"rules/branches/main?per_page=100&page=1": self.rules, "pulls/8": self.pr, "actions/runs/99": self.run,
                 f"compare/{BASE}...{HEAD}?per_page=1": {"merge_base_commit": {"sha": BASE}},
                 "issues/8/comments?per_page=100&page=1": self.comments,
                 "issues/7": {"state": self.issue}, "git/ref/heads/main": {"object": {"sha": self.tip}},
@@ -87,7 +93,7 @@ class MergeTests(unittest.TestCase):
     def test_blocking_checks_and_reviews_and_fake_gate_provenance(self):
         api = API()
         bad = []
-        for key, value in [("mergeStateStatus", "UNSTABLE"), ("reviewDecision", "REVIEW_REQUIRED"),
+        for key, value in [("mergeStateStatus", "BLOCKED"), ("reviewDecision", "REVIEW_REQUIRED"),
                            ("mergeable", "CONFLICTING"), ("liveBaseRefOid", HEAD), ("isDraft", True)]:
             row = deepcopy(api.ready)
             row[key] = value
@@ -103,14 +109,17 @@ class MergeTests(unittest.TestCase):
         bad.append(row)
         for row in bad:
             with self.subTest(row=row), patch("merge_approved.review_pages", return_value=[row]):
-                self.assertFalse(merge_ready(api, REPO, "main", api.pr, HEAD, BASE))
+                with self.assertRaises(Invalid):
+                    merge_ready(api, REPO, "main", api.pr, HEAD, BASE)
         api.run["path"] = ".github/workflows/pages.yml"
         with patch("merge_approved.review_pages", return_value=[api.ready]):
-            self.assertFalse(merge_ready(api, REPO, "main", api.pr, HEAD, BASE))
+            with self.assertRaises(Invalid):
+                merge_ready(api, REPO, "main", api.pr, HEAD, BASE)
         api.run["path"] = ".github/workflows/review.yml"
         api.run["head_sha"] = HEAD
         with patch("merge_approved.review_pages", return_value=[api.ready]):
-            self.assertFalse(merge_ready(api, REPO, "main", api.pr, HEAD, BASE))
+            with self.assertRaises(Invalid):
+                merge_ready(api, REPO, "main", api.pr, HEAD, BASE)
 
     def preview(self, api):
         api.pr["mergeable_state"] = "unstable"
@@ -120,7 +129,7 @@ class MergeTests(unittest.TestCase):
                    "targetUrl": "https://vercel.com/git/authorize?job=123",
                    "creator": {"__typename": "Bot", "login": "vercel"}}
         rollup = api.ready["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
-        rollup.update(state="FAILURE", contexts={"nodes": [preview], "pageInfo": {"hasNextPage": False}})
+        rollup.update(state="FAILURE", contexts={"nodes": [dict(GATE_CONTEXT), preview], "pageInfo": {"hasNextPage": False}})
         return preview, rollup["contexts"]["nodes"]
 
     def test_optional_authorization_on_validated_fork(self):
@@ -128,32 +137,43 @@ class MergeTests(unittest.TestCase):
         self.preview(api)
         self.assertEqual(self.candidate(api), MERGED)
 
-    def test_other_vercel_failures_and_required_checks_still_block(self):
-        for change in ({"context": "Vercel CI"}, {"isRequired": True}, {"state": "PENDING"},
-                       {"description": "Build failed"}, {"targetUrl": "https://example.org/git/authorize?x"},
-                       {"creator": {"__typename": "User", "login": "vercel"}},
-                       {"creator": {"__typename": "Bot", "login": "another-app"}}):
-            with self.subTest(change=change):
-                api = API()
-                preview, _ = self.preview(api)
-                preview.update(change)
-                with self.assertRaises(Invalid):
-                    self.candidate(api)
-                self.assertFalse(api.writes)
+    def test_legal_merge_uses_github_requirements_on_forks_and_same_repo(self):
+        for fork in (True, False):
+            api = API()
+            check, _ = self.preview(api)
+            api.ready["isCrossRepository"] = fork
+            check.update(context="diagnostic", description="Échec", targetUrl=None)
+            self.assertEqual(self.candidate(api), MERGED)
 
-    def test_second_page_failure_and_same_repo_block(self):
+    def test_unstable_green_rollup_requires_all_effective_checks(self):
         api = API()
-        self.preview(api)
-        api.ready["isCrossRepository"] = False
-        with self.assertRaises(Invalid):
+        api.pr["mergeable_state"] = "unstable"
+        api.ready["mergeStateStatus"] = "UNSTABLE"
+        self.assertEqual(self.candidate(api), MERGED)
+        api.writes.clear()
+        api.rules[0]["parameters"]["required_status_checks"].append({"context": "build"})
+        with self.assertRaisesRegex(Invalid, "absents : build"):
             self.candidate(api)
-        api.ready["isCrossRepository"] = True
-        second = deepcopy(api.ready)
-        rollup = second["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
-        rollup["contexts"]["nodes"] = [{"__typename": "CheckRun", "status": "COMPLETED", "conclusion": "FAILURE"}]
-        with patch("merge_approved.review_pages", return_value=[api.ready, second]):
-            self.assertFalse(merge_ready(api, REPO, "main", api.pr, HEAD, BASE))
         self.assertFalse(api.writes)
+        api.rules.clear()
+        with self.assertRaisesRegex(Invalid, "non confirmée"):
+            self.candidate(api)
+        self.assertFalse(api.writes)
+
+    def test_job_reports_required_pending_or_ambiguous_check_on_later_page(self):
+        for required, message in ((True, "obligatoire build : IN_PROGRESS"), (None, "build inconnu")):
+            api = API()
+            self.preview(api)
+            second = deepcopy(api.ready)
+            rollup = second["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
+            rollup["contexts"]["nodes"] = [{"__typename": "CheckRun", "name": "build",
+                                            "status": "IN_PROGRESS", "isRequired": required}]
+            output = StringIO()
+            with (patch("merge_approved.review_pages", return_value=[api.ready, second]),
+                  redirect_stdout(output), patch("merge_approved.evaluate", return_value=("success", "ok"))):
+                self.assertIsNone(run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE))
+            self.assertIn(message, output.getvalue())
+            self.assertFalse(api.writes)
 
     def test_graphql_readiness_uses_live_ref_even_with_stale_opening_base(self):
         api = API()
@@ -162,7 +182,7 @@ class MergeTests(unittest.TestCase):
         row["baseRefOid"] = "4" * 40
         row["latestOpinionatedReviews"]["pageInfo"] = {"hasNextPage": False, "endCursor": None}
         row["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["contexts"] = {
-            "nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}
+            "nodes": [dict(GATE_CONTEXT)], "pageInfo": {"hasNextPage": False, "endCursor": None}}
         api.graphql = Mock(return_value={"data": {"repository": {
             "ref": {"target": {"oid": BASE}}, "pullRequest": row}}})
         self.assertEqual(merge_ready(api, REPO, "main", api.pr, HEAD, BASE), "clean")
@@ -178,10 +198,11 @@ class MergeTests(unittest.TestCase):
             row["baseRefOid"] = "4" * 40
             row["latestOpinionatedReviews"]["pageInfo"] = {"hasNextPage": more, "endCursor": "next"}
             row["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["contexts"] = {
-                "nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}
+                "nodes": [dict(GATE_CONTEXT)], "pageInfo": {"hasNextPage": False, "endCursor": None}}
             pages.append({"data": {"repository": {"ref": {"target": {"oid": live_base}}, "pullRequest": row}}})
         api.graphql = Mock(side_effect=pages)
-        self.assertFalse(merge_ready(api, REPO, "main", api.pr, HEAD, BASE))
+        with self.assertRaises(Invalid):
+            merge_ready(api, REPO, "main", api.pr, HEAD, BASE)
         self.assertEqual(api.graphql.call_count, 2)
         self.assertEqual(api.writes, [])
 
@@ -721,6 +742,16 @@ class SyncedContributionTests(unittest.TestCase):
                     with self.assertRaises(Invalid):
                         merge_candidate(self.api, REPO, "main", "Owner", self.base_tree, 113)
                 self.assertEqual(self.writes, [])
+    def test_corrected_dossier_waits_for_new_verdict_and_never_merges(self):
+        from orchestrator_gate import CORRECTED_REVIEW
+        self.comments[:] = [self.decision(self.old, "corriger")]
+        with self.assertRaisesRegex(Invalid, CORRECTED_REVIEW):
+            self.merge()
+        self.comments[:] = [self.decision(HEAD, "corriger")]
+        with self.assertRaisesRegex(Invalid, "Décision de l’orchestrateur : corriger"):
+            self.merge()
+        self.assertEqual(self.writes, [])
+
     def test_old_decision_cannot_authorize_synced_head_and_negative_verdict_wins(self):
         self.comments.pop()
         with self.assertRaises(Invalid):
@@ -872,7 +903,7 @@ class CarriedProtectedMergeTests(unittest.TestCase):
         self.ready["latestOpinionatedReviews"]["pageInfo"] = {"hasNextPage": False, "endCursor": None}
         self.ready["commits"]["nodes"][0]["commit"].update(oid=self.old)
         rollup = self.ready["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
-        rollup["contexts"] = {"nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}
+        rollup["contexts"] = {"nodes": [dict(GATE_CONTEXT)], "pageInfo": {"hasNextPage": False, "endCursor": None}}
         self.dependency_path = "contributions/simplify/lot-000035652491.json"
         repository = Path(__file__).resolve().parents[1]
         dependency = self.base_tree / self.dependency_path
