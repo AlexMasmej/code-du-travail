@@ -271,15 +271,16 @@ class ReviewSweepTests(unittest.TestCase):
     @staticmethod
     def recovery_event():
         repository = {"id": 9, "full_name": "o/r", "default_branch": "main"}
-        return {"repository": repository, "workflow_run": {
-                    "name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",
-                    "event": "pull_request", "status": "completed", "conclusion": "success",
-                    "repository": dict(repository)},
+        workflow = {"name": "Orchestrateur des contributions", "path": ".github/workflows/review.yml", "id": 12}
+        return {"action": "completed", "repository": repository, "workflow": workflow, "workflow_run": {
+                    "name": "revue #signal", "path": workflow["path"], "workflow_id": workflow["id"],
+                    "event": "workflow_run", "status": "completed", "conclusion": "success",
+                    "head_branch": "main", "head_repository": dict(repository), "repository": dict(repository)},
                 "inputs": {"pr": "999", "head": HEAD, "base": BASE},
                 "artifacts": [{"name": "untrusted-checkpoint", "cursor": "skip-the-queue"}]}
 
     @patch("review_sweep.reconcile")
-    def test_low_trust_signal_relays_only_empty_inputs_on_trusted_main_and_never_touches_checkpoint(self, inspect):
+    def test_direct_gate_completion_relays_empty_inputs_on_trusted_main_and_never_touches_checkpoint(self, inspect):
         api, entries = Mock(), []
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "state.json"
@@ -297,7 +298,8 @@ class ReviewSweepTests(unittest.TestCase):
 
     @patch("review_sweep.reconcile")
     def test_relay_rejects_foreign_or_unverifiable_repository_before_dispatch(self, inspect):
-        for change in ("event-repo", "source-repo", "source-id", "default-branch", "missing-source", "wrong-workflow"):
+        for change in ("event-repo", "source-repo", "source-id", "default-branch", "missing-source", "wrong-workflow",
+                       "head-branch", "fork-id", "fork-repo", "missing-head-repo"):
             with self.subTest(change=change):
                 event, api = self.recovery_event(), Mock()
                 if change == "event-repo":
@@ -310,12 +312,29 @@ class ReviewSweepTests(unittest.TestCase):
                     event["repository"]["default_branch"] = "candidate"
                 elif change == "missing-source":
                     del event["workflow_run"]["repository"]
+                elif change == "head-branch":
+                    event["workflow_run"]["head_branch"] = "candidate"
+                elif change == "fork-id":
+                    event["workflow_run"]["head_repository"]["id"] = 42
+                elif change == "fork-repo":
+                    event["workflow_run"]["head_repository"]["full_name"] = "foreign/repo"
+                elif change == "missing-head-repo":
+                    del event["workflow_run"]["head_repository"]
                 else:
                     event["workflow_run"]["path"] = ".github/workflows/review-sweep.yml"
                 with self.assertRaises(ValueError):
                     run_event(api, "o/r", "main", "owner", None, [], "workflow_run", event)
                 api.request.assert_not_called()
         inspect.assert_not_called()
+
+    def test_relay_still_advances_recovery_after_unsuccessful_or_skipped_direct_gate(self):
+        for conclusion in ("failure", "skipped", "cancelled", "timed_out", "action_required"):
+            with self.subTest(conclusion=conclusion):
+                api, event = Mock(), self.recovery_event()
+                event["workflow_run"]["conclusion"] = conclusion
+                self.assertEqual(run_event(api, "o/r", "main", "owner", None, [], "workflow_run", event), [])
+                api.request.assert_called_once_with("actions/workflows/review-sweep.yml/dispatches",
+                                                    {"ref": "main", "inputs": {}})
 
     @patch("review_sweep.reconcile", return_value=[])
     def test_write_capable_inspection_never_relays_itself_or_its_exact_pair(self, inspect):
@@ -472,9 +491,14 @@ class ReviewSweepTests(unittest.TestCase):
                 api.request.return_value = result
                 verify_checkpoint(api, "main", "123", "2")
 
-    def test_workflow_keeps_low_trust_relay_separate_from_checkpoint_writer(self):
+    def test_workflow_waits_for_direct_gate_and_keeps_relay_separate_from_checkpoint_writer(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/review-sweep.yml").read_text()
+        self.assertIn('workflows: ["Orchestrateur des contributions"]\n    types: [completed]', workflow)
+        self.assertNotIn("Signal de contribution", workflow)
         relay, inspect = workflow.split("\n  relay:\n", 1)[1].split("\n  inspect:\n", 1)
+        self.assertIn("github.event.workflow_run.event == 'workflow_run'", relay)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/review.yml'", relay)
+        self.assertNotIn("github.event.workflow_run.conclusion", relay)
         self.assertNotIn("actions/cache", relay)
         self.assertNotIn("pull-requests:", relay)
         self.assertIn("github.event_name != 'workflow_run'", inspect)
@@ -595,20 +619,24 @@ class ReviewSweepTests(unittest.TestCase):
                 self.assertEqual([path for path, _ in writes], ["actions/workflows/review.yml/dispatches"])
         trusted.assert_not_called()
 
-    def test_event_recovery_never_promotes_signal_inputs_or_artifacts_to_an_exact_target(self):
-        run = {"name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",
-               "event": "pull_request", "status": "completed", "conclusion": "success"}
-        event = {"workflow_run": run, "inputs": {"pr": "9", "head": HEAD, "base": BASE},
-                 "artifacts": [{"name": "approval", "target": [9, HEAD, BASE]}]}
+    def test_event_recovery_never_promotes_gate_inputs_or_artifacts_to_an_exact_target(self):
+        event = self.recovery_event()
         self.assertIsNone(wake_target("workflow_run", event))
-        for field, value in (("name", "Other"), ("path", ".github/workflows/other.yml"),
-                             ("event", "workflow_dispatch"), ("status", "in_progress"),
-                             ("conclusion", "failure")):
-            with self.subTest(field=field), self.assertRaises(ValueError):
-                wake_target("workflow_run", {**event, "workflow_run": {**run, field: value}})
+        for section, field, value in (
+                ("workflow", "name", "Other"), ("workflow", "path", ".github/workflows/other.yml"),
+                ("workflow", "id", 0), ("workflow_run", "workflow_id", 13),
+                ("workflow_run", "path", ".github/workflows/pr-signal.yml"),
+                ("workflow_run", "event", "workflow_dispatch"), ("workflow_run", "event", "issue_comment"),
+                ("workflow_run", "event", "pull_request"), ("workflow_run", "event", "issues"),
+                ("workflow_run", "status", "in_progress")):
+            with self.subTest(section=section, field=field, value=value), self.assertRaises(ValueError):
+                wake_target("workflow_run", {**event, section: {**event[section], field: value}})
+        for change in ({"workflow": None}, {"action": "requested"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                wake_target("workflow_run", dict(event, **change))
         for source in ("schedule", "push"):
             self.assertIsNone(wake_target(source, event))
-        self.assertEqual(wake_target("workflow_dispatch", event), (9, HEAD, BASE))
+        self.assertEqual(wake_target("workflow_dispatch", event), (999, HEAD, BASE))
         for source in ("pull_request_target", "issue_comment", "repository_dispatch"):
             with self.subTest(source=source), self.assertRaises(ValueError):
                 wake_target(source, event)
