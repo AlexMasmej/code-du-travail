@@ -167,6 +167,11 @@ def reviewer_external_sources(comment):
         records = json.loads(blocks[0], object_pairs_hook=unique_object)
     except (ValueError, TypeError):
         require(False, "JSON d’attestation externe invalide.")
+    return checked_source_records(records)
+
+
+def checked_source_records(records):
+    from validate_contribution import require
     require(isinstance(records, list) and 0 < len(records) <= 32,
             "Liste d’attestations externes invalide.")
     fields = {"article_id", "document_id", "url", "version_start", "evidence"}
@@ -177,6 +182,78 @@ def reviewer_external_sources(comment):
     require(len({row["article_id"] for row in records}) == len(records),
             "Source externe attestée plusieurs fois.")
     return sorted(records, key=lambda row: row["article_id"])
+
+
+HISTORICAL_MARKER = "<!-- sources-historiques:"
+
+
+def reviewer_historical_sources(root, favorable_comment, tree, expected):
+    """Read a fresh scoped reattestation by B's authorized reviewer, or decline.
+
+    Caller supplies the selected verdict *after* withdrawal and durable history
+    checks. Old artifacts attest a global digest, never a standalone scope.
+    Reuse their source records only when explicitly reattested here, binding
+    every opaque document to its unchanged Git blob, dated sources and scope.
+    The declaration's legal relevance to the planned pair is checked separately.
+    This optional optimization never blocks a normal exact review.
+    """
+    from validate_contribution import PATH, load_json, read
+    body = (favorable_comment or {}).get("body")
+    if not isinstance(body, str):
+        return None
+    body = body.replace("\r\n", "\n")
+    if not expected and HISTORICAL_MARKER not in body:
+        return {}
+    if (not expected or body.count(HISTORICAL_MARKER) != 1
+            or not re.match(r"^/orchestrateur accepter [0-9a-f]{40} [0-9a-f]{40}\n", body)):
+        return None
+    m = re.search(r"(?m)^<!-- sources-historiques:v1\n([^\n]+)\n-->$", body)
+    if (not m or len(m[1]) > 32768 or any(t in m[1] for t in ("<!--", "-->"))
+            or any(t in body[:m.start()] for t in ("\x60\x60\x60", "~~~"))
+            or body[:m.start()].rfind("<!--") > body[:m.start()].rfind("-->")):
+        return None
+    try:
+        records = load_json(m[1])
+        if not isinstance(records, list) or not 1 <= len(records) == len(expected) <= 16:
+            return None
+        owners = {ref: u["id"] for u in read(root / "corpus/units.json") for ref in u["article_ids"]}
+        units = set(owners.values())
+        result, versions = {}, {}
+        for record in records:
+            if not isinstance(record, dict) or set(record) != {"path", "blob", "scope", "sources", "reason"}:
+                return None
+            path, blob, scope, reason = (record[k] for k in ("path", "blob", "scope", "reason"))
+            if (not isinstance(path, str) or path not in expected or not PATH.fullmatch(path)
+                    or path in result or not ordinary(tree.get(path)) or tree[path]["sha"] != blob
+                    or not isinstance(scope, list) or not 1 <= len(scope) <= 256
+                    or len(scope) != len(set(scope)) or not set(scope) <= units
+                    or not isinstance(reason, str) or not 40 <= len(reason.strip()) <= 4096):
+                return None
+            raw = (root / path).read_bytes()
+            git_blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+            if git_blob != blob:
+                return None
+            payload = load_json(raw)
+            unknown = set(ARTICLE.findall(prose(payload))) - owners.keys()
+            if not unknown or unknown != set(expected[path]):
+                return None
+            required = {owners[ref] for ref in internal_references(payload)}
+            if payload["mission"] != "cross-check":
+                required.add(payload["unit"])
+            if not required <= set(scope):
+                return None
+            sources = attested_external_sources(root, payload, unknown, checked_source_records(record["sources"]))
+            for row in sources:
+                article = row["article_id"]
+                identity = row["url"], row["document_id"], row["version_start"]
+                if versions.setdefault(article, identity) != identity:
+                    return None
+            result[path] = {"path": path, "blob": blob, "scope": sorted(scope), "sources": sources, "reason": reason}
+        # Reject non-UTF8 escapes inside JSON strings before digest() is called.
+        digest(result)
+        return result
+    except (KeyError, TypeError, ValueError, OSError, RecursionError):
+        return None
 
 
 def internal_references(value):
@@ -489,7 +566,129 @@ def assignment_authority(assignment):
     return deepcopy({key: value for key, value in assignment.items() if key not in ASSIGNMENT_BOOKKEEPING})
 
 
-def proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer, durable, external_sources=()):
+def _scope_index(root):
+    from validate_contribution import read, require
+    owners, source, numbers, scopes = {}, {}, {}, set()
+    for unit in read(root / "corpus/units.json"):
+        scope = unit["id"]
+        require(scope not in scopes, "Lot de portée ambigu.")
+        scopes.add(scope)
+        refs = set(unit["article_ids"])
+        require(refs and len(refs) == len(unit["article_ids"]) and refs.isdisjoint(owners),
+                "Articles de portée ambigus.")
+        rows = read(root / "corpus/articles" / (scope + ".json"))
+        require({s["id"] for s in rows} == refs and len(rows) == len(refs), "Corpus de portée incomplet.")
+        for s in rows:
+            owners[s["id"]] = scope
+            source[s["id"]] = s
+            numbers.setdefault(s["number"], set()).add(s["id"])
+    return owners, source, numbers, scopes
+
+
+def _explicit_units(data, index, *, allowed_external=()):
+    """Lower bound, never evidence of independence. Include direct citations
+    in every section, source, example, lead and the cited source texts/notes."""
+    from validate_contribution import require
+    owners, source, numbers, scopes = index
+    allowed = set(allowed_external)
+
+    def explicit(payload):
+        refs = references(payload, numbers)
+        for prefix, n in re.findall(r"\b([LRD])\s*\.?\s*(\d+)\b(?!\s*-)", prose(payload)):
+            refs.update(numbers.get(prefix + n, ()))
+        return refs
+
+    refs = explicit(data)
+    require(internal_references(data) <= owners.keys(), "Référence interne absente.")
+    require(refs - owners.keys() == allowed, "Source externe hors portée.")
+    refs &= owners.keys()
+    declared_units = set(re.findall(r"\blot-\d+\b", prose(data)))
+    if data["mission"] != "cross-check":
+        declared_units.add(data["unit"])
+    require(declared_units <= scopes, "Lot mentionné inconnu.")
+    refs.update(ref for ref, unit in owners.items() if unit in declared_units)
+    require(refs, "Portée vide.")
+    for ref in list(refs):
+        links = explicit({key: source[ref].get(key, "") for key in ("text", "note")})
+        require(not (links - owners.keys() - allowed), "Renvoi de source hors corpus sans preuve.")
+        refs.update(links & owners.keys())
+    return {owners[r] for r in refs}
+
+
+def minimum_pair_scope(root, data, historical_external=()):
+    """Preparation aid for a reviewer. Extend it with legally relevant implicit
+    and indirect dependencies after reading the actual rules and every case."""
+    return sorted(_explicit_units(data, _scope_index(root), allowed_external=historical_external))
+
+
+def _pair_json(raw):
+    from validate_contribution import require
+    def unique(pairs):
+        obj = dict(pairs)
+        require(len(obj) == len(pairs), "Clé dupliquée.")
+        return obj
+
+    def reject(_):
+        raise ValueError("Constante JSON non valide.")
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=reject)
+
+
+def prospective_context(api, root, pr, selected, candidate_path, candidate_blob, data, tree, dependencies):
+    """Opt-in pre-pinning of ONE exact future addition in a durable accepter.
+
+    A valid authorized verdict attests that the result for B holds with A
+    absent AND with A present as the named regular blob. Normalize only that
+    single transition. Keep every other contribution, both legal scopes,
+    historical attestations, all corpus and all protocol inputs bound. No
+    optimization or extra API work on ordinary reviews.
+    """
+    from validate_contribution import require
+    if (not selected or selected[3] != "accepter" or
+            "<!-- integration-prevue:" not in selected[0]["body"] or dependencies["external_sources"]):
+        return None
+    try:
+        pair = reviewer_independence_pair(api, pr, selected, candidate_path, candidate_blob)
+        if not pair:
+            return None
+        path, blob, raw = pair["path"], pair["blob"], pair["raw"]
+        require(path != candidate_path and candidate_path not in tree and
+                hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == blob,
+                "Ajout indépendant non vérifiable.")
+        if path in tree:
+            require(ordinary(tree[path]) and tree[path]["sha"] == blob and (root / path).read_bytes() == raw,
+                    "L’ajout intégré diffère de la pièce examinée.")
+        accepted = {name for name, item in tree.items() if name.startswith("contributions/") and item["type"] != "tree"}
+        local = {x.relative_to(root).as_posix() for x in (root / "contributions").rglob("*") if x.is_file()}
+        require(accepted == local and all(ordinary(tree[n]) for n in accepted), "Contributions incomplètes.")
+        unknown = dependencies["accepted_opaque_refs"]
+        historical = reviewer_historical_sources(root, selected[0], tree, unknown)
+        require(historical is not None and set(historical) == set(unknown), "Portées historiques manquantes.")
+        index = _scope_index(root)
+        def checked_scope(document, claim, external=()):
+            require(isinstance(claim, list) and len(set(claim)) == len(claim), "Portée mal formée.")
+            scope = set(claim)
+            require(_explicit_units(document, index, allowed_external=external) <= scope <= index[-1],
+                    "Portée revendiquée incomplète.")
+            return scope
+        proposed = _pair_json(raw)
+        for doc, name in ((proposed, path), (data, candidate_path)):
+            require(doc["mission"] in ("simplify", "red-team", "cross-check") and
+                    name == f"contributions/{doc['mission']}/{doc['unit']}.json", "Identité de fiche différente.")
+        a = checked_scope(proposed, pair["scope_a"])
+        b = checked_scope(data, pair["scope_b"])
+        require(a.isdisjoint(b), "Portées qui se recoupent.")
+        for name, item in historical.items():
+            scope = checked_scope(_pair_json((root / name).read_bytes()), item["scope"], unknown[name])
+            require(scope.isdisjoint(a) or scope.isdisjoint(b), "Portée historique commune.")
+        return {"pair": {k: v for k, v in pair.items() if k != "raw"}, "historical": historical}
+    except (ValueError, KeyError, TypeError, OSError, RecursionError):
+        # Optional evidence is never required for an otherwise valid exact
+        # verdict. A lost projection changes the fingerprint, invalidating
+        # transfer of a previously projected seal.
+        return None
+
+
+def proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer, durable, external_sources=(), *, selected=None):
     from validate_contribution import require
     base, head = pr["base"]["sha"], pr["head"]["sha"]
     tree = trusted_tree(api, base)
@@ -502,12 +701,19 @@ def proof_context(api, root, pr, path, data, assignment, issue, comments, review
     for name in dependencies["paths"]:
         require(ordinary(tree.get(name)), "Contribution acceptée non ordinaire.")
         inputs[name] = entry(tree[name])
+    prospective = prospective_context(api, root, pr, selected, path, candidate[2][2], data, tree, dependencies)
+    if prospective:
+        inputs.update({name: entry(item) for name, item in tree.items()
+                       if name.startswith("contributions/") and item["type"] != "tree"})
+        added = prospective["pair"]
+        inputs[added["path"]] = ("blob", "100644", added["blob"])
     source, target, actor = pr["head"].get("repo") or {}, pr["base"].get("repo") or {}, pr.get("user") or {}
     require(all(type(value) is int and value > 0 for value in (source.get("id"), target.get("id"), actor.get("id"))),
             "Identité de PR non vérifiable.")
     require(issue.get("state") == "open" and type(issue.get("id")) is int and issue.get("updated_at"),
             "Ticket d’attribution non vérifiable.")
-    return {"schema": 3, "candidate": candidate, "inputs": inputs,
+    return {"schema": 4 if prospective else 3, "candidate": candidate, "inputs": inputs,
+            **({"prospective": prospective} if prospective else {}),
             "external_sources": dependencies["external_sources"],
             "accepted_opaque_refs": dependencies["accepted_opaque_refs"],
             "pr": {"number": pr["number"], "body": pr.get("body"), "created_at": pr["created_at"],
@@ -629,7 +835,7 @@ def resolve_authorization(api, root, pr, reviewer, path, data, assignment, issue
         return None
     durable = durable_history(api, pr, comments, reviewer, row)
     context = proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer, durable,
-                            reviewer_external_sources(row))
+                            reviewer_external_sources(row), selected=selected)
     authorization = Authorization(old_head, old_base, row["id"], digest(context), context)
     if (old_head, old_base) == (pr["head"]["sha"], pr["base"]["sha"]):
         return authorization
@@ -856,3 +1062,278 @@ def review_notes(stage, requested_ids, replays, observations, *, second_read_com
                 "satisfied": [k for k in requested_ids if replays[k] == "satisfied"]}
     except (KeyError, TypeError, ValueError) as exc:
         return {"route": "complete_review_notes", "reason": str(exc)}
+
+# An optional attestation in the reviewer's own verdict. This is a planned
+# *addition*, not a way to ignore a changed existing dependency.
+PAIR_MARKER = "<!-- integration-prevue:"
+PAIR_FIELDS = frozenset({"pr", "head", "path", "blob", "candidate_blob", "scope_a", "scope_b",
+                         "analysis_a", "analysis_b", "independence"})
+
+
+def pair_declaration(body):
+    """Read the single versioned stanza, never a declaration from the PR body."""
+    from validate_contribution import PATH, load_json
+    if not isinstance(body, str):
+        return None
+    body = body.replace("\r\n", "\n")
+    if body.count(PAIR_MARKER) != 1:
+        return None
+    # Put the marker at the end of the verdict. A quotation, a fenced
+    # example or a nested HTML comment is not an attestation.
+    m = re.search(r"(?m)^<!-- integration-prevue:v1\n([^\n]+)\n-->(?:\n(?:<!-- (?:debut-revue:[0-9TZ:-]+|rectification-modele:[0-9]+) -->)?)*\s*\Z", body)
+    if not m or len(m[1]) > 16384 or any(mark in m[1] for mark in ("<!--", "-->")):
+        return None
+    prefix = body[:m.start()]
+    if ("\x60\x60\x60" in prefix or "~~~" in prefix or prefix.rfind("<!--") > prefix.rfind("-->")):
+        return None
+    try:
+        item = load_json(m[1])
+    except (ValueError, RecursionError):
+        return None
+    if (not isinstance(item, dict) or item.keys() != PAIR_FIELDS or type(item["pr"]) is not int
+            or not 0 < item["pr"] < 2**53 or not isinstance(item["path"], str)
+            or not PATH.fullmatch(item["path"])):
+        return None
+    if any(not isinstance(item[k], str) or not SHA.fullmatch(item[k])
+           for k in ("head", "blob", "candidate_blob")):
+        return None
+    for name in ("scope_a", "scope_b"):
+        units = item[name]
+        if (not isinstance(units, list) or not 1 <= len(units) <= 200 or
+                not all(isinstance(u, str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,150}", u) for u in units)
+                or len(set(units)) != len(units)):
+            return None
+        item[name] = sorted(units)
+    if not set(item["scope_a"]).isdisjoint(item["scope_b"]):
+        return None
+    for k in ("analysis_a", "analysis_b", "independence"):
+        # Text bounds catch empty or truncated records. Only the authorized
+        # reviewer can judge the legal reasons and the implicit scopes.
+        if not isinstance(item[k], str) or not 40 <= len(item[k].strip()) <= 4000:
+            return None
+    return item
+
+
+def pair_blob(api, expected):
+    """Obtain and rehash immutable UTF-8 contribution bytes."""
+    from orchestrator_gate import MAX_BYTES
+    from validate_contribution import require
+    raw = api.blob(expected).encode("utf-8")
+    require(0 < len(raw) <= MAX_BYTES and
+            hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == expected,
+            "Fiche prospective non vérifiable.")
+    return raw
+
+
+def reviewer_independence_pair(api, pr, selected, candidate_path, candidate_blob):
+    """Verify the Git facts of a reviewer's planned independent addition.
+
+    The caller must pass the selected, unwithdrawn, authorized verdict and
+    check durable history. This function alone grants nothing. Legal scope is
+    checked by prospective_context. Only one intervening protected merge can
+    match. On absent or unusable evidence use the ordinary proof algorithm.
+    """
+    if not selected or selected[3] != "accepter":
+        return None
+    item = pair_declaration(selected[0]["body"])
+    if not item or item["candidate_blob"] != candidate_blob or item["pr"] == pr["number"] or item["path"] == candidate_path:
+        return None
+    old_base = selected[2]
+    base, number, proposed = pr["base"]["sha"], item["pr"], item["head"]
+    path, blob = item["path"], item["blob"]
+    expected = (path, None, ("blob", "100644", blob))
+    try:
+        other = api.request(f"pulls/{number}")
+        # PR endpoint bound to the target repository. A submitted or later
+        # synchronized SHA must still represent precisely the original addition.
+        if (other.get("number") != number or other.get("draft") is not False or
+                other["base"]["repo"]["id"] != pr["base"]["repo"]["id"] or
+                other["base"]["ref"] != pr["base"]["ref"] or pr["base"]["ref"] != "main"):
+            return None
+        if full_diff(api, old_base, proposed, path) != expected:
+            return None
+        current = other["head"]["sha"]
+        if current != proposed:
+            require_ancestor(api, proposed, current)
+            if full_diff(api, old_base, current, path) != expected:
+                return None
+        if base == old_base:
+            if other.get("state") != "open" or other.get("merged") is not False:
+                return None
+        else:
+            # Never invent a synthetic revision in the ancestry chain. Only
+            # the expected old base -> protected A merge is eligible.
+            bot = other.get("merged_by") or {}
+            if (other.get("state") != "closed" or other.get("merged") is not True
+                    or other.get("merge_commit_sha") != base
+                    or bot.get("type") != "Bot" or bot.get("login") != "github-actions[bot]"):
+                return None
+            commit = api.request(f"git/commits/{base}")
+            if (commit["sha"] != base or [p["sha"] for p in commit["parents"]] != [old_base, current]
+                    or full_diff(api, old_base, base, path) != expected):
+                return None
+        return {**item, "raw": pair_blob(api, blob)}
+    except (ValueError, KeyError, TypeError, AttributeError, OSError):
+        # GitHubRateLimit (RuntimeError) deliberately propagates.
+        return None
+
+
+def pair_preflight(api, root, proposals, pending, *, inventory_complete):
+    """Read-only planning on verified data. 'pair' never licenses a publication.
+
+    proposals are two draft comments (PR number and body) or, on the second
+    check, the first authenticated verdict and the second draft. pending is
+    the live list of legal acceptances currently on their way to a merge.
+    """
+    from orchestrator_gate import DECISION, base_tip, lease_number
+    from validate_contribution import load_json
+    if (inventory_complete is not True or not isinstance(pending, list) or len(pending) > 1
+            or not isinstance(proposals, list) or len(proposals) != 2):
+        return None
+    try:
+        links = [pair_declaration(p["body"]) for p in proposals]
+        if not all(links) or links[0]["scope_a"] != links[1]["scope_b"] or links[1]["scope_a"] != links[0]["scope_b"]:
+            return None
+        base = base_tip(api, "main")
+        tree = trusted_tree(api, base)
+        plans, tickets = [], set()
+        for pos, proposal in enumerate(proposals):
+            number, body = proposal["pr"], proposal["body"]
+            peer = links[1-pos]
+            if (type(number) is not int or peer["pr"] != number or
+                    links[pos]["candidate_blob"] != peer["blob"]):
+                return None
+            head, path, blob = peer["head"], peer["path"], peer["blob"]
+            pr = api.request(f"pulls/{number}")
+            if (pr["number"] != number or pr["state"] != "open" or pr["draft"] is not False
+                    or pr["base"]["ref"] != "main" or pr["head"]["sha"] != head):
+                return None
+            pr = dict(pr, base=dict(pr["base"], sha=base))
+            ticket = lease_number(pr["body"])
+            if not ticket or ticket in tickets:
+                return None
+            tickets.add(ticket)
+            command = DECISION.fullmatch(body.splitlines()[0])
+            if not command or command.groups() != ("accepter", head, base):
+                return None
+            # Never represent the draft as a published or authenticated comment.
+            plan = ({"body": body}, head, base, "accepter")
+            data = load_json(pair_blob(api, blob))
+            deps = legal_dependency_context(root, data, reviewer_external_sources(plan[0]))
+            if not prospective_context(api, root, pr, plan, path, blob, data, tree, deps):
+                return None
+            plans.append(dict(pr=number, head=head, base=base))
+        if pending and pending != plans[:1]:
+            return None
+        return {"pair": plans, "next": plans[len(pending)], "routing_only": True}
+    except (ValueError, TypeError, AttributeError, KeyError, OSError, IndexError):
+        return None
+
+
+def pair_offline_preflight(root, packet):
+    """Use read-only responses supplied by the authorized GitHub connector.
+
+    This adapter makes no network requests. It cannot authenticate its packet.
+    The reviewer supplies only independently read API responses and verified
+    code from main, never input assembled by a contributor.
+    """
+    from orchestrator_gate import decode
+    from validate_contribution import require
+
+    class Missing(Exception):
+        pass
+
+    class Offline:
+        def request(self, endpoint):
+            if endpoint not in packet["responses"]:
+                raise Missing(endpoint)
+            return packet["responses"][endpoint]
+
+        def blob(self, sha):
+            return decode(self.request(f"git/blobs/{sha}"))
+
+    try:
+        api = Offline()
+        base = api.request("git/ref/heads/main")["object"]["sha"]
+        tree = trusted_tree(api, base)
+        tracked = {p for p, row in tree.items()
+                   if p.startswith(("contributions/", "corpus/")) and row["type"] != "tree"}
+        found = {p.relative_to(root).as_posix() for directory in ("contributions", "corpus")
+                 for p in (root / directory).rglob("*") if p.is_symlink() or p.is_file()}
+        require(found == tracked, "Fichiers du corpus ou des contributions non réconciliés.")
+        for path in tracked | REVIEW_INPUTS:
+            f = root / path
+            require(ordinary(tree.get(path)) and f.is_file() and not f.is_symlink(),
+                    "Entrée de comparaison non ordinaire.")
+            raw = f.read_bytes()
+            hashed = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+            require(hashed == tree[path]["sha"], "Version locale incompatible avec la base.")
+        return pair_preflight(api, root, packet["proposals"], packet["pending"],
+                              inventory_complete=packet["inventory_complete"]) or {"pair": None}
+    except Missing as exc:
+        return {"pair": None, "missing_read": exc.args[0]}
+    except (ValueError, KeyError, TypeError, OSError):
+        return {"pair": None}
+
+
+PAIR_ARCHIVE_COMMIT = "51a07b566685ec5503eb98d702c7475544d3c4b8"
+PAIR_ARCHIVE_BLOB = "c47cdcd17d08d0c55954eb4a9c3ba0f1e57a7325"
+
+
+def prepare_pair_tree(out, live_tree, archive, overlay=None):
+    """Materialize only data verified against the independently read main tree.
+
+    The optional immutable bundle saves hundreds of reads in the hosted
+    preparation environment. Never extract archive paths or executable files.
+    Return missing paths without writing anything if the bundle is stale.
+    The gate and worker always use their own trusted checkouts.
+    """
+    import io
+    import tarfile
+
+    def oid(raw):
+        return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+
+    if live_tree.get("truncated") is not False or not isinstance(live_tree.get("tree"), list):
+        raise ValueError("tree incomplete")
+    required = {}
+    for row in live_tree["tree"]:
+        path = row["path"]
+        if not path.startswith(("corpus/", "contributions/")) or row["type"] == "tree":
+            continue
+        if (not ordinary(row) or path in required or not re.fullmatch(r"[a-zA-Z0-9_.\-/]+\.(json|md)", path)
+                or any(x in ("", ".", "..") for x in path.split("/"))):
+            raise ValueError("unexpected data entry")
+        required[path] = row["sha"]
+    if not {"corpus/units.json", "corpus/manifest.json"} <= required.keys():
+        raise ValueError("missing corpus")
+    data = {}
+    if archive is not None:
+        if oid(archive) != PAIR_ARCHIVE_BLOB:
+            raise ValueError("unrecognized archive")
+        with tarfile.open(fileobj=io.BytesIO(archive), mode="r|xz") as src:
+            for file in src:
+                if file.name in required and file.isfile() and file.size <= 2**20:
+                    raw = src.extractfile(file).read()
+                    if oid(raw) == required[file.name]:
+                        data[file.name] = raw
+    for path, sha in required.items():
+        if path not in data and sha in (overlay or {}):
+            raw = overlay[sha]
+            if oid(raw) != sha:
+                raise ValueError("unexpected data blob")
+            data[path] = raw
+    missing = sorted(required.keys()-data.keys())
+    if missing:
+        return missing
+    # Caller provides a private temp directory. Existing files and symlinks
+    # cannot contribute stale data or redirect writes.
+    out = Path(out)
+    if out.is_symlink() or not out.is_dir() or any(out.iterdir()):
+        raise ValueError("expected empty temporary directory")
+    for path, raw in data.items():
+        target = out / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as f:
+            f.write(raw)
+    return []
