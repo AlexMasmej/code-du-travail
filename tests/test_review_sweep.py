@@ -1,9 +1,13 @@
 """Regression tests for periodic, revision-bound reviewer recovery."""
 import io
+import hashlib
 import json
+import os
+import runpy
 import sys
 import tempfile
 import unittest
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -11,13 +15,173 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from review_sweep import BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint
+from review_sweep import filing_signal, direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing, observe_review, review_worklist, save_review_worklist
+from review_sweep import reviewer_lease_transition, reviewer_lease_json, REVIEWER_LEASE_MAX_GENERATION
 from orchestrator_gate import (GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, OWNER_APPROVED, WEBSITE_STATUS)
 
 
 HEAD, BASE = "1" * 40, "2" * 40
 NOW = datetime(2026, 12, 4, tzinfo=timezone.utc)
+
+
+class ReviewerLeaseTests(unittest.TestCase):
+    def stamp(self, seconds=0):
+        return (NOW + timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def setUp(self):
+        self.state = reviewer_lease_transition({"operation": "seed", "now": self.stamp()})["state"]
+        self.sha = self.blob(self.state)
+
+    def blob(self, state):
+        data = (json.dumps(state, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+        return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+    def plan(self, operation, seconds=0, actor="hourly", nonce="1" * 32, **extra):
+        return reviewer_lease_transition({"operation": operation, "state": self.state, "sha": self.sha,
+            "run_id": actor, "nonce": nonce, "now": self.stamp(seconds), **extra})
+
+    def cas(self, plan):
+        self.assertEqual(plan["action"], "write")
+        if plan["expected_sha"] != self.sha:
+            return False
+        self.assertEqual(json.loads(plan["content"]), plan["state"])
+        self.state = deepcopy(plan["state"])
+        self.sha = self.blob(self.state)
+        return True
+
+    def test_competing_acquisitions_have_one_cas_winner_and_no_plan_authorizes_publication(self):
+        original = deepcopy(self.state)
+        hourly = self.plan("acquire")
+        event = self.plan("acquire", actor="event", nonce="2" * 32)
+        self.assertEqual(self.state, original)
+        self.assertFalse(hourly["can_publish"])
+        self.assertFalse(event["can_publish"])
+        self.assertTrue(self.cas(event))
+        self.assertFalse(self.cas(hourly))
+        self.assertEqual(self.plan("check", expected_generation=1)["reason"], "not-holder")
+        self.assertTrue(self.plan("check", actor="event", nonce="2" * 32,
+                                 expected_generation=1)["can_publish"])
+
+    def test_foreign_holder_cannot_renew_release_or_check_even_with_matching_run_id(self):
+        self.cas(self.plan("acquire"))
+        for actor, nonce in (("event", "1" * 32), ("hourly", "2" * 32)):
+            for operation in ("renew", "release", "check"):
+                with self.subTest(actor=actor, operation=operation):
+                    extra = {"expected_generation": 1} if operation == "check" else {}
+                    outcome = self.plan(operation, actor=actor, nonce=nonce, **extra)
+                    self.assertEqual(outcome["reason"], "not-holder")
+                    self.assertFalse(outcome["can_publish"])
+
+    def test_expiry_requires_clock_skew_grace_and_a_fresh_nonce(self):
+        self.cas(self.plan("acquire"))
+        self.assertEqual(self.plan("acquire", 1229, "event", "2" * 32)["reason"], "held")
+        self.assertEqual(self.plan("acquire", 1230)["reason"], "fresh-nonce-required")
+        next_owner = self.plan("acquire", 1230, "event", "2" * 32)
+        self.assertTrue(self.cas(next_owner))
+        self.assertEqual(self.state["generation"], 2)
+        self.assertEqual(self.plan("renew", 1231)["reason"], "not-holder")
+
+    def test_expired_owner_cannot_extend_release_or_publish(self):
+        self.cas(self.plan("acquire"))
+        for operation in ("renew", "release", "check"):
+            extra = {"expected_generation": 1} if operation == "check" else {}
+            self.assertEqual(self.plan(operation, 1170, **extra)["reason"], "expired-or-uncertain")
+
+    def test_renewal_and_release_increment_generation_and_prevent_aba(self):
+        initial_sha = self.sha
+        stale_acquire = self.plan("acquire", actor="event", nonce="2" * 32)
+        self.cas(self.plan("acquire"))
+        self.cas(self.plan("renew"))
+        self.assertEqual(self.state["generation"], 2)
+        self.assertEqual(self.state["holder"]["acquired_at"], self.stamp())
+        self.cas(self.plan("release"))  # Even equal timestamps cannot recreate the initial blob.
+        self.assertIsNone(self.state["holder"])
+        self.assertEqual(self.state["generation"], 3)
+        self.assertNotEqual(self.sha, initial_sha)
+        self.assertFalse(self.cas(stale_acquire))
+        self.cas(self.plan("acquire", actor="event", nonce="2" * 32))
+        self.assertEqual(self.state["generation"], 4)
+
+    def test_check_requires_confirmed_generation_and_recent_renewal(self):
+        self.cas(self.plan("acquire"))
+        self.assertFalse(self.plan("check")["can_publish"])
+        self.assertEqual(self.plan("check", expected_generation=0)["reason"], "generation-changed")
+        self.assertTrue(self.plan("check", 29, expected_generation=1)["can_publish"])
+        self.assertEqual(self.plan("check", 30, expected_generation=1)["reason"], "renew-required")
+        self.cas(self.plan("renew", 31))
+        self.assertFalse(self.plan("check", 31, expected_generation=1)["can_publish"])
+        self.assertTrue(self.plan("check", 31, expected_generation=2)["can_publish"])
+
+    def test_publication_margin_includes_two_minutes_plus_clock_skew(self):
+        self.cas(self.plan("acquire", ttl_seconds=180))
+        check = self.plan("check", 29, expected_generation=1)
+        self.assertTrue(check["can_publish"])
+        self.assertEqual(check["recheck_by"], self.stamp(30))
+        self.assertFalse(self.plan("check", 30, expected_generation=1)["can_publish"])
+
+    def test_bad_ttl_is_rejected_without_changing_state(self):
+        for ttl in (179, 1201, True, 1200.0, "1200", None, -1):
+            with self.subTest(ttl=ttl), self.assertRaises(ValueError):
+                self.plan("acquire", ttl_seconds=ttl)
+        self.assertEqual(self.state["generation"], 0)
+
+    def test_future_and_regressed_clocks_fail_closed(self):
+        self.cas(self.plan("acquire", 20))
+        self.assertEqual(self.plan("renew", 0)["reason"], "clock-regressed")
+        self.assertEqual(self.plan("check", 0, expected_generation=1)["reason"], "clock-regressed")
+        with self.assertRaises(ValueError):
+            self.plan("acquire", -11, "event", "2" * 32)
+
+    def test_unknown_or_malformed_state_is_never_treated_as_an_unlocked_file(self):
+        good = deepcopy(self.state)
+        invalid = [None, {}, [], {**good, "schema": 2}, {**good, "schema": True},
+                   {**good, "generation": True}, {**good, "generation": -1},
+                   {**good, "generation": REVIEWER_LEASE_MAX_GENERATION + 1},
+                   {**good, "updated_at": "2026-12-04T00:00:00+00:00"},
+                   {**good, "updated_at": "2026-99-04T00:00:00Z"},
+                   {**good, "unknown": "value"}, {**good, "holder": {}}]
+        for state in invalid:
+            with self.subTest(state=state), self.assertRaises(ValueError):
+                self.state = state
+                self.plan("acquire")
+
+    def test_malformed_holder_chronology_and_unbounded_ttl_are_rejected(self):
+        self.cas(self.plan("acquire"))
+        original = deepcopy(self.state)
+        for changes in ({"expires_at": self.stamp(1201)}, {"expires_at": self.stamp(0)},
+                        {"renewed_at": self.stamp(1)}, {"acquired_at": self.stamp(1)},
+                        {"nonce": "not-random"}, {"run_id": ""}, {"unknown": True}):
+            self.state = deepcopy(original)
+            self.state["holder"].update(changes)
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.plan("renew")
+
+    def test_generation_cannot_wrap(self):
+        self.state["generation"] = REVIEWER_LEASE_MAX_GENERATION
+        with self.assertRaises(ValueError):
+            self.plan("acquire")
+
+    def test_invalid_request_or_sha_cannot_produce_write(self):
+        for changes in ({"sha": None}, {"sha": "a" * 39}, {"nonce": "secret"},
+                        {"run_id": "contains spaces"}, {"operation": []}, {"unexpected": True}):
+            request = {"operation": "acquire", "state": self.state, "sha": self.sha,
+                       "run_id": "hourly", "nonce": "1" * 32, "now": self.stamp()}
+            request.update(changes)
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                reviewer_lease_transition(request)
+
+    def test_stdin_adapter_rejects_ambiguous_json_and_performs_no_remote_call(self):
+        for raw in ('{"operation":"seed","operation":"check","now":"' + self.stamp() + '"}',
+                    '{"operation":"seed","now":NaN}', "[]", " " * 16385):
+            with self.subTest(raw=raw[:80]), self.assertRaises(ValueError):
+                reviewer_lease_json(raw)
+        with patch("review_sweep.GitHub", side_effect=AssertionError("network access")), \
+             patch("review_sweep.subprocess.check_output", side_effect=AssertionError("CLI access")):
+            result = json.loads(reviewer_lease_json(json.dumps({"operation": "seed", "now": self.stamp()})))
+        self.assertEqual(result["branch"], "review-control")
+        self.assertEqual(result["path"], "queue/reviewer-lease.json")
+        self.assertFalse(result["can_publish"])
 
 
 def item(number=1, state="PENDING", age=15):
@@ -36,18 +200,251 @@ def comment(login, body, minutes=0):
 
 
 class ReviewSweepTests(unittest.TestCase):
+    def critical_fixture(self, *, owner=False, remaining=125):
+        row = dict(item(9, state="SUCCESS"), state="OPEN", baseRefName="main",
+                   title="[ADMIN] Entretien" if owner else "Fiche juridique", changedFiles=1)
+        gate = row["commits"]["nodes"][0]["commit"]["status"]["context"]
+        gate.update(updatedAt=(NOW + timedelta(seconds=1)).isoformat())
+        if owner:
+            gate["description"] = OWNER_APPROVED
+        else:
+            row["comments"]["nodes"] = [{"author": {"login": "owner", "__typename": "User"},
+                "body": f"/orchestrateur accepter {HEAD} {BASE}\nLe seuil et toutes ses exceptions sont conservés dans le cas indépendant.",
+                "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()}]
+        run = {"id": 1, "repository": {"full_name": "o/r"}, "head_sha": BASE, "head_branch": "main",
+               "path": ".github/workflows/review.yml", "display_title": f"revue #9 {HEAD} {BASE}",
+               "status": "completed", "conclusion": "success"}
+        api, writes = Mock(), []
+        api._last_headers = {"X-RateLimit-Remaining": str(remaining)}
+        def preflight():
+            if remaining <= api.reserve:
+                raise GitHubRateLimit("Réserve GitHub atteinte (core).",
+                                      {"X-RateLimit-Reset": str(int(NOW.timestamp()) + 3600)})
+        def query(text, variables):
+            self.assertEqual(variables["number"], 9)  # No recent/fair queue query in the admission band.
+            return {"data": {"repository": {"pullRequest": row}}}
+        def request(endpoint, payload=None):
+            if payload is not None:
+                self.assertEqual(endpoint, "actions/workflows/merge-approved.yml/dispatches")
+                writes.append((endpoint, payload))
+                return
+            if endpoint == "git/ref/heads/main":
+                return {"object": {"sha": BASE}}
+            if endpoint == "actions/runs/1":
+                return dict(run)
+            if endpoint == "pulls/9":
+                return {"state": "open", "draft": False, "head": {"sha": HEAD, "repo": {"full_name": "o/r"}},
+                        "base": {"ref": "main", "sha": BASE}, "title": row["title"],
+                        "user": {"login": "owner"}, "changed_files": 1}
+            self.fail(endpoint)
+        api.quota_preflight.side_effect = preflight
+        api.graphql.side_effect = query
+        api.request.side_effect = request
+        return api, row, run, writes
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    def test_future_background_or_hard_unknown_backoff_never_spends_admission_budget(self, tick):
+        for kind, target in (("soft", None), ("hard", (9, HEAD, BASE)), (None, (9, HEAD, BASE))):
+            with self.subTest(kind=kind, target=target), tempfile.TemporaryDirectory() as folder:
+                api, row, run, writes = self.critical_fixture()
+                state = {"retry_at": NOW.timestamp() + 7200, "cursor": "17", "dispatches": {}}
+                if kind is not None:
+                    state["retry_kind"] = kind
+                path = Path(folder) / "state.json"
+                path.write_text(json.dumps(state))
+                self.assertEqual(reconcile(api, "o/r", "main", "owner", path, [], target=target), ["quota"])
+                self.assertEqual(json.loads(path.read_text()), state)
+                api.quota_preflight.assert_not_called()
+                api.request.assert_not_called()
+                api.graphql.assert_not_called()
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    @patch("review_sweep.datetime", wraps=datetime)
+    @patch("review_sweep.owner_website_change", return_value=False)
+    @patch("review_sweep.project_admin_route")
+    @patch("review_sweep.candidates", side_effect=AssertionError("background scan during backoff"))
+    def test_soft_backoff_admits_only_current_trusted_accepted_pair_and_deduplicates_worker(self, rows, route, website, clock, tick):
+        clock.now.return_value = NOW
+        for owner in (False, True):
+            with self.subTest(owner=owner), tempfile.TemporaryDirectory() as folder:
+                api, row, run, writes = self.critical_fixture(owner=owner)
+                route.return_value = "owner" if owner else None
+                path = Path(folder) / "state.json"
+                state = {"retry_at": NOW.timestamp() + 7200, "retry_kind": "soft", "cursor": "17",
+                         "recent": {"13": ["unchanged"]}, "dispatches": {}}
+                path.write_text(json.dumps(state))
+                for _ in range(2):
+                    self.assertEqual(reconcile(api, "o/r", "main", "owner", path, [], target=(9, HEAD, BASE)), [])
+                updated = json.loads(path.read_text())
+                self.assertEqual(updated["retry_at"], state["retry_at"])
+                self.assertEqual(updated["retry_kind"], "soft")
+                self.assertEqual(updated["cursor"], "17")
+                self.assertEqual(updated["recent"], state["recent"])
+                self.assertIn("merge-approved.yml:9", updated["dispatches"])
+                self.assertEqual(api.reserve, 100)
+                self.assertEqual(api.quota_preflight.call_count, 2)
+                self.assertEqual(writes, [("actions/workflows/merge-approved.yml/dispatches",
+                                          {"ref": "main", "inputs": {"pr": "9", "head": HEAD, "base": BASE}})])
+                rows.assert_not_called()
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    @patch("review_sweep.datetime", wraps=datetime)
+    @patch("review_sweep.owner_website_change", return_value=False)
+    @patch("review_sweep.project_admin_route", return_value=None)
+    def test_soft_admission_rejects_stale_untrusted_unbound_or_revoked_target(self, route, website, clock, tick):
+        clock.now.return_value = NOW
+        for change in ("head", "base", "creator", "actor-type", "gate-base", "run", "revoked"):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as folder:
+                api, row, run, writes = self.critical_fixture()
+                expected_base = BASE
+                gate = row["commits"]["nodes"][0]["commit"]["status"]["context"]
+                if change == "head":
+                    row["headRefOid"] = "f" * 40
+                elif change == "base":
+                    expected_base = "f" * 40
+                elif change == "creator":
+                    gate["creator"]["login"] = "other"
+                elif change == "actor-type":
+                    gate["creator"] = {"login": BOT, "__typename": "User"}
+                elif change == "gate-base":
+                    gate["targetUrl"] = f"https://github.com/o/r/actions/runs/1#base-{'f' * 40}"
+                elif change == "run":
+                    run["display_title"] = "revue #99"
+                else:
+                    row["comments"]["nodes"].append({"author": {"login": "OWNER", "__typename": "User"},
+                        "body": f"/orchestrateur corriger {HEAD} {BASE}\nL’exception décisive omise retire le verdict favorable précédent.",
+                        "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()})
+                path = Path(folder) / "state.json"
+                path.write_text(json.dumps({"retry_at": NOW.timestamp() + 7200, "retry_kind": "soft", "cursor": "17"}))
+                reconcile(api, "o/r", "main", "owner", path, [], target=(9, HEAD, expected_base))
+                self.assertEqual(writes, [])
+                self.assertEqual(json.loads(path.read_text())["cursor"], "17")
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    def test_critical_budget_floor_never_erases_later_retry_or_dispatches(self, tick):
+        for remaining in (0, 100):
+            with self.subTest(remaining=remaining), tempfile.TemporaryDirectory() as folder:
+                api, row, run, writes = self.critical_fixture(remaining=remaining)
+                path = Path(folder) / "state.json"
+                deadline = NOW.timestamp() + 7200
+                path.write_text(json.dumps({"retry_at": deadline, "retry_kind": "soft", "cursor": "17"}))
+                with self.assertRaises(GitHubRateLimit):
+                    reconcile(api, "o/r", "main", "owner", path, [], target=(9, HEAD, BASE))
+                updated = json.loads(path.read_text())
+                self.assertEqual(updated["retry_at"], deadline)
+                self.assertEqual(updated["retry_kind"], "hard" if remaining == 0 else "soft")
+                self.assertEqual(updated["cursor"], "17")
+                api.request.assert_not_called()
+                api.graphql.assert_not_called()
+                self.assertEqual(writes, [])
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    def test_provider_delay_wins_over_soft_marker_and_remains_closed_with_high_primary_budget(self, tick):
+        api, row, run, writes = self.critical_fixture(remaining=1000)
+        api._last_headers = {"rEtRy-AfTeR": "30"}
+        error = GitHubRateLimit("Réserve GitHub atteinte (core).", {"Retry-After": "30"})
+        api.quota_preflight.side_effect = error
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            deadline = NOW.timestamp() + 7200
+            path.write_text(json.dumps({"retry_at": deadline, "retry_kind": "soft", "cursor": "17"}))
+            with self.assertRaises(GitHubRateLimit):
+                reconcile(api, "o/r", "main", "owner", path, [], target=(9, HEAD, BASE))
+            self.assertEqual(json.loads(path.read_text())["retry_at"], deadline)
+            self.assertEqual(json.loads(path.read_text())["retry_kind"], "hard")
+            api.reset_mock()
+            api.quota_preflight.side_effect = None  # Even a now-healthy primary pool cannot ignore Retry-After.
+            self.assertEqual(reconcile(api, "o/r", "main", "owner", path, [], target=(9, HEAD, BASE)), ["quota"])
+            api.quota_preflight.assert_not_called()
+            api.request.assert_not_called()
+        self.assertEqual(writes, [])
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    def test_only_local_reserve_literals_are_soft_and_zero_or_retry_after_are_hard(self, tick):
+        api = Mock()
+        api._last_headers = {}
+        for reason in ("Réserve GitHub atteinte (core).", "Réserve GitHub atteinte (graphql).", "Réserve GitHub atteinte."):
+            self.assertEqual(quota_kind(api, GitHubRateLimit(reason, {})), "soft")
+        for reason in ("Quota GitHub atteint (GraphQL).", "Quota GitHub atteint sur API (HTTP 429).", "quota"):
+            self.assertEqual(quota_kind(api, GitHubRateLimit(reason, {})), "hard")
+        for headers in ({"Retry-After": "60"}, {"X-RateLimit-Remaining": "0"}):
+            api._last_headers = headers
+            self.assertEqual(quota_kind(api, GitHubRateLimit("Réserve GitHub atteinte.", {})), "hard")
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    @patch("review_sweep.datetime", wraps=datetime)
+    @patch("review_sweep.owner_website_change", return_value=False)
+    @patch("review_sweep.project_admin_route", return_value=None)
+    @patch("review_sweep.time.sleep")
+    def test_critical_gate_waits_once_only_for_genuine_finishing_run_and_rechecks_pair(self, pause, route, website, clock, tick):
+        clock.now.return_value = NOW
+        for scenario in ("finishes", "still-running", "fails", "stale-head", "unbound", "already-failed"):
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as folder:
+                pause.reset_mock()
+                api, row, run, writes = self.critical_fixture()
+                run.update(status="in_progress", conclusion=None)
+                changed_head = False
+                original = api.request.side_effect
+                def request(endpoint, payload=None):
+                    result = original(endpoint, payload)
+                    if endpoint == "pulls/9" and changed_head:
+                        result["head"]["sha"] = "f" * 40
+                    return result
+                api.request.side_effect = request
+                def finish(delay):
+                    nonlocal changed_head
+                    if scenario != "still-running":
+                        run.update(status="completed", conclusion="failure" if scenario == "fails" else "success")
+                    changed_head = scenario == "stale-head"
+                pause.side_effect = finish
+                if scenario == "unbound":
+                    run["display_title"] = "revue #99"
+                elif scenario == "already-failed":
+                    run.update(status="completed", conclusion="failure")
+                path = Path(folder) / "state.json"
+                path.write_text(json.dumps({"retry_at": NOW.timestamp() + 7200, "retry_kind": "soft"}))
+                reconcile(api, "o/r", "main", "owner", path, [], target=(9, HEAD, BASE))
+                if scenario in ("unbound", "already-failed"):
+                    pause.assert_not_called()
+                else:
+                    pause.assert_called_once_with(8)
+                self.assertEqual(len(writes), 1 if scenario == "finishes" else 0)
+                self.assertTrue(all(endpoint == "actions/workflows/merge-approved.yml/dispatches" for endpoint, _ in writes))
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    @patch("review_sweep.owner_website_change", return_value=False)
+    @patch("review_sweep.project_admin_route", return_value="owner")
+    def test_critical_owner_gate_losing_binding_never_spends_reserve_on_repair(self, route, website, tick):
+        api, row, run, writes = self.critical_fixture(owner=True)
+        original, reads = api.request.side_effect, 0
+        def request(endpoint, payload=None):
+            nonlocal reads
+            if endpoint == "actions/runs/1":
+                reads += 1
+                if reads == 2:
+                    run["display_title"] = "revue #99"
+            return original(endpoint, payload)
+        api.request.side_effect = request
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps({"retry_at": NOW.timestamp() + 7200, "retry_kind": "soft"}))
+            reconcile(api, "o/r", "main", "owner", path, [], target=(9, HEAD, BASE))
+        self.assertEqual(reads, 2)
+        self.assertEqual(writes, [])
+
     @staticmethod
     def recovery_event():
         repository = {"id": 9, "full_name": "o/r", "default_branch": "main"}
-        return {"repository": repository, "workflow_run": {
-                    "name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",
-                    "event": "pull_request", "status": "completed", "conclusion": "success",
-                    "repository": dict(repository)},
+        workflow = {"name": "Orchestrateur des contributions", "path": ".github/workflows/review.yml", "id": 12}
+        return {"action": "completed", "repository": repository, "workflow": workflow, "workflow_run": {
+                    "name": "revue #signal", "path": workflow["path"], "workflow_id": workflow["id"],
+                    "event": "workflow_run", "status": "completed", "conclusion": "success",
+                    "head_branch": "main", "head_repository": dict(repository), "repository": dict(repository)},
                 "inputs": {"pr": "999", "head": HEAD, "base": BASE},
                 "artifacts": [{"name": "untrusted-checkpoint", "cursor": "skip-the-queue"}]}
 
     @patch("review_sweep.reconcile")
-    def test_low_trust_signal_relays_only_empty_inputs_on_trusted_main_and_never_touches_checkpoint(self, inspect):
+    def test_direct_gate_completion_relays_empty_inputs_on_trusted_main_and_never_touches_checkpoint(self, inspect):
         api, entries = Mock(), []
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "state.json"
@@ -65,7 +462,8 @@ class ReviewSweepTests(unittest.TestCase):
 
     @patch("review_sweep.reconcile")
     def test_relay_rejects_foreign_or_unverifiable_repository_before_dispatch(self, inspect):
-        for change in ("event-repo", "source-repo", "source-id", "default-branch", "missing-source", "wrong-workflow"):
+        for change in ("event-repo", "source-repo", "source-id", "default-branch", "missing-source", "wrong-workflow",
+                       "head-branch", "fork-id", "fork-repo", "missing-head-repo"):
             with self.subTest(change=change):
                 event, api = self.recovery_event(), Mock()
                 if change == "event-repo":
@@ -78,12 +476,29 @@ class ReviewSweepTests(unittest.TestCase):
                     event["repository"]["default_branch"] = "candidate"
                 elif change == "missing-source":
                     del event["workflow_run"]["repository"]
+                elif change == "head-branch":
+                    event["workflow_run"]["head_branch"] = "candidate"
+                elif change == "fork-id":
+                    event["workflow_run"]["head_repository"]["id"] = 42
+                elif change == "fork-repo":
+                    event["workflow_run"]["head_repository"]["full_name"] = "foreign/repo"
+                elif change == "missing-head-repo":
+                    del event["workflow_run"]["head_repository"]
                 else:
                     event["workflow_run"]["path"] = ".github/workflows/review-sweep.yml"
                 with self.assertRaises(ValueError):
                     run_event(api, "o/r", "main", "owner", None, [], "workflow_run", event)
                 api.request.assert_not_called()
         inspect.assert_not_called()
+
+    def test_relay_still_advances_recovery_after_unsuccessful_or_skipped_direct_gate(self):
+        for conclusion in ("failure", "skipped", "cancelled", "timed_out", "action_required"):
+            with self.subTest(conclusion=conclusion):
+                api, event = Mock(), self.recovery_event()
+                event["workflow_run"]["conclusion"] = conclusion
+                self.assertEqual(run_event(api, "o/r", "main", "owner", None, [], "workflow_run", event), [])
+                api.request.assert_called_once_with("actions/workflows/review-sweep.yml/dispatches",
+                                                    {"ref": "main", "inputs": {}})
 
     @patch("review_sweep.reconcile", return_value=[])
     def test_write_capable_inspection_never_relays_itself_or_its_exact_pair(self, inspect):
@@ -94,7 +509,7 @@ class ReviewSweepTests(unittest.TestCase):
                 ("push", {}, None), ("schedule", {}, None)):
             with self.subTest(event_name=event_name, target=expected):
                 self.assertEqual(run_event(api, "o/r", "main", "owner", path, [], event_name, event), [])
-                self.assertEqual(inspect.call_args.kwargs, {"target": expected})
+                self.assertEqual(inspect.call_args.kwargs, {"target": expected, "broad_wake": event_name == "workflow_dispatch" and expected is None})
         api.request.assert_not_called()
 
     @patch("review_sweep.owner_website_change", return_value=False)
@@ -129,11 +544,12 @@ class ReviewSweepTests(unittest.TestCase):
         api.request.side_effect = request
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "state.json"
-            for expected_cursor in ("2", None):
+            for tick, expected_cursor in enumerate(("2", None)):
                 run_event(api, "o/r", "main", "owner", None, [], "workflow_run", self.recovery_event())
                 entries = []
-                self.assertEqual(run_event(api, "o/r", "main", "owner", path, entries,
-                                           "workflow_dispatch", {"inputs": {}}), [])
+                with patch("review_sweep.time.time", return_value=NOW.timestamp() + 61*tick):
+                    self.assertEqual(run_event(api, "o/r", "main", "owner", path, entries,
+                                               "workflow_dispatch", {"inputs": {}}), [])
                 self.assertEqual(json.loads(path.read_text())["cursor"], expected_cursor)
                 self.assertIn("2 PR ouvertes examinées", entries[0])
         self.assertEqual(scans, [None, "2"])
@@ -141,6 +557,199 @@ class ReviewSweepTests(unittest.TestCase):
                                   {"ref": "main", "inputs": {}})] * 2)
         self.assertEqual(api.reserve, 150)
         self.assertEqual(api.quota_preflight.call_count, 2)
+
+    def filing_event(self):
+        repo = {"id": 1483092486, "full_name": "AlexMasmej/code-du-travail", "default_branch": "main"}
+        return {"number": 9, "action": "synchronize", "repository": repo, "sender": {"id": 19},
+                "pull_request": {"number": 9, "draft": False, "head": {"sha": HEAD, "repo": FORK},
+                                 "base": {"sha": "c"*40, "ref": "main", "repo": repo}}}
+
+    def test_filing_signal_checks_complete_live_metadata_before_exporting_any_target(self):
+        event = self.filing_event()
+        repo = event["repository"]
+        row = admission_fixture(source=FORK)[0]
+        row["headRepository"]["databaseId"] = FORK["id"]
+        api = Mock()
+        live = {"databaseId": repo["id"], "ref": {"target": {"oid": BASE}}, "pullRequest": row}
+        api.graphql.return_value = {"data": {"repository": live}}
+        def signal(e=event):
+            return filing_signal(api, repo["full_name"], "main", e)
+        self.assertEqual(signal(), (9, HEAD, BASE))  # The opening base is stale.
+        for change in ({"changedFiles": 2}, {"changedFiles": None}, {"changedFiles": True},
+                       {"headRefOid": "b"*40}, {"headRepository": None}, {"isDraft": True},
+                       {"files": {"nodes": row["files"]["nodes"], "pageInfo": {"hasNextPage": True}}},
+                       {"files": {"nodes": [], "pageInfo": {"hasNextPage": False}}}):
+            with self.subTest(change=change):
+                live["pullRequest"] = dict(row, **change)
+                self.assertIsNone(signal())
+        for path, status in ((".github/workflows/review.yml", "MODIFIED"), ("scripts/x.py", "ADDED"),
+                             ("contributions/cross-check/x.json", "RENAMED"),
+                             ("contributions/cross-check/x.json", "DELETED")):
+            live["pullRequest"] = dict(row, files={"pageInfo": {"hasNextPage": False},
+                                      "nodes": [{"path": path, "changeType": status}]})
+            self.assertIsNone(signal())
+        api.reset_mock()
+        self.assertIsNone(signal(dict(event, sender={"id": 41898282})))
+        api.graphql.assert_not_called()
+        api.request.assert_not_called()
+
+    def test_read_only_signal_entry_point_exports_only_the_validated_pair(self):
+        event = self.filing_event()
+        row = admission_fixture(source=FORK)[0]
+        row["headRepository"]["databaseId"] = FORK["id"]
+        api = Mock()
+        api.graphql.return_value = {"data": {"repository": {"databaseId": event["repository"]["id"],
+            "ref": {"target": {"oid": BASE}}, "pullRequest": row}}}
+        with tempfile.TemporaryDirectory() as folder:
+            event_path, outputs = Path(folder)/"event", Path(folder)/"outputs"
+            event_path.write_text(json.dumps(event))
+            with (patch.dict(os.environ, GH_TOKEN="unused", GITHUB_REPOSITORY=event["repository"]["full_name"],
+                             GITHUB_EVENT_NAME="pull_request_target", DEFAULT_BRANCH="main",
+                             GITHUB_EVENT_PATH=str(event_path), GITHUB_OUTPUT=str(outputs)),
+                  patch("orchestrator_gate.GitHub", return_value=api),
+                  patch.object(sys, "argv", ["review_sweep", "--filing-signal"]), self.assertRaises(SystemExit) as exit):
+                runpy.run_module("review_sweep", run_name="__main__")
+            self.assertEqual(exit.exception.code, 0)
+            self.assertEqual(outputs.read_text(), f"pr=9\nhead={HEAD}\nbase={BASE}\n")
+        api.request.assert_not_called()
+
+    def test_deferred_filing_rechecks_its_scope_before_sweeping_or_dispatching(self):
+        api = Mock()
+        row = admission_fixture(source=FORK)[0]
+        api.request.return_value = {"object": {"sha": BASE}}
+        api.graphql.return_value = {"data": {"repository": {"pullRequest": dict(row, changedFiles=2)}}}
+        inputs = {"mode": "filing", "pr": "9", "head": HEAD, "base": BASE}
+        with tempfile.TemporaryDirectory() as folder, patch("review_sweep.sweep") as inspect:
+            self.assertEqual(run_event(api, "o/r", "main", "owner", Path(folder)/"checkpoint", [],
+                                       "workflow_dispatch", {"inputs": inputs}), [])
+        inspect.assert_not_called()
+        api.request.assert_called_once_with("git/ref/heads/main")
+
+    def test_legal_files_reach_the_existing_trusted_workflow_run_gate(self):
+        workflows = Path(__file__).resolve().parents[1]/".github/workflows"
+        worker = (workflows/"review-sweep.yml").read_text()
+        candidate = (workflows/"pr-signal.yml").read_text()
+        gate = (workflows/"review.yml").read_text()
+        trigger = candidate.split("\npermissions:")[0]
+        signal = candidate.split("\n  signal:\n")[1].split("\n  tests-projet:\n")[0]
+        self.assertIn("\n  pull_request:\n", trigger)
+        self.assertNotIn("paths:", trigger)
+        self.assertNotIn("paths-ignore:", trigger)
+        self.assertIn("synchronize", trigger)
+        self.assertIn("permissions: {}", candidate)
+        self.assertNotIn("uses:", signal)
+        self.assertNotIn("GH_TOKEN", signal)
+        self.assertNotIn("pull_request_target:", worker)
+        self.assertNotIn("filing-wake:", worker)
+        self.assertNotIn("pull_request_target:", candidate)
+        self.assertIn("if: startsWith(github.event.pull_request.title, '[ADMIN] ')", candidate)
+        self.assertIn("ref: ${{ github.event.pull_request.head.sha }}", candidate)
+        self.assertIn('workflows: ["Signal de contribution", "Contrôles techniques du mainteneur"]', gate)
+        self.assertIn("github.event.workflow_run.event == 'pull_request'", gate)
+        self.assertIn("ref: ${{ github.sha }}", gate)
+        self.assertNotIn("github.event.pull_request.head.sha", gate)
+        self.assertNotIn("actions/download-artifact", gate)
+        self.assertIn('workflows: ["Orchestrateur des contributions"]', worker)
+        self.assertIn('["schedule","push","workflow_dispatch"]', worker.split("\n  inspect:\n")[1])
+
+    def test_post_sync_and_background_share_gate_admission_in_both_orders(self):
+        for modes in (("recheck", None), (None, "recheck"), ("filing", "recheck", None),
+                      (None, "recheck", "filing"), ("filing", "filing")):
+            with self.subTest(modes=modes), tempfile.TemporaryDirectory() as folder:
+                row, status, history, writes, _, update = self.carry_scenario()
+                status["targetUrl"] = ""
+                row.update(state="OPEN", baseRefName="main", updatedAt=NOW.isoformat())
+                row["files"] = admission_fixture(source=FORK)[0]["files"]
+                row["headRepository"] = {"nameWithOwner": FORK["full_name"]}
+                page = {"edges": [{"node": row, "cursor": "9"}], "pageInfo": {"hasNextPage": False}}
+                api = Mock()
+                def query(_, variables):
+                    data = {"pullRequest": row} if "number" in variables else {"pullRequests": page}
+                    return {"data": {"repository": data}}
+                def request(endpoint, payload=None):
+                    if payload:
+                        writes.append(endpoint)
+                        return
+                    if endpoint == "git/ref/heads/main":
+                        return {"object": {"sha": BASE}}
+                    self.assertEqual(endpoint, "pulls/9")
+                    return {"state": "open", "draft": False, "title": row["title"], "head": {"sha": HEAD},
+                            "base": {"ref": "main", "sha": BASE}}
+                api.request.side_effect = request
+                api.graphql.side_effect = query
+                checkpoint = Path(folder) / "state.json"
+                def inspect(mode):
+                    inputs = {"mode": mode, "pr": "9", "head": HEAD, "base": BASE} if mode else {}
+                    with patch("review_sweep.owner_website_change", return_value=False), patch(
+                            "review_sweep.project_admin_route", return_value=None):
+                        return run_event(api, "o/r", "main", "owner", checkpoint, [], "workflow_dispatch",
+                                         {"inputs": inputs})
+                for mode in modes:
+                    self.assertEqual(inspect(mode), [])
+                self.assertEqual(writes, ["actions/workflows/review.yml/dispatches"])
+                history[-1]["body"] += " Le motif de la décision a changé."
+                update()
+                self.assertEqual(inspect("recheck"), [])
+                self.assertEqual(writes, ["actions/workflows/review.yml/dispatches"] * 2)
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    def test_heartbeat_only_runs_overdue_work_and_honors_quota(self, tick):
+        with tempfile.TemporaryDirectory() as folder:
+            checkpoint = Path(folder) / "state.json"
+            api = Mock()
+            api.request.return_value = {"object": {"sha": BASE}}
+            api.graphql.return_value = {"data": {"repository": {"pullRequests": {
+                "edges": [], "pageInfo": {"hasNextPage": False}}}}}
+            def beat():
+                return run_event(api, "o/r", "main", "owner", checkpoint, [], "workflow_dispatch",
+                                 {"inputs": {"mode": "heartbeat"}})
+            self.assertEqual(beat(), [])
+            self.assertEqual(api.graphql.call_count, 2)
+            api.reset_mock()
+            self.assertEqual(beat(), [])
+            api.quota_preflight.assert_not_called()
+            tick.return_value += 299
+            self.assertEqual(beat(), [])
+            api.quota_preflight.assert_not_called()
+            tick.return_value += 1
+            self.assertEqual(beat(), [])
+            self.assertEqual(api.graphql.call_count, 2)
+            api.reset_mock()
+            # A simultaneous signal admitted after this pass sees its checkpoint.
+            self.assertEqual(beat(), [])
+            api.quota_preflight.assert_not_called()
+            tick.return_value += 300
+            state = json.loads(checkpoint.read_text())
+            state.update(retry_at=tick.return_value + 30, retry_kind="soft")
+            checkpoint.write_text(json.dumps(state))
+            self.assertEqual(beat(), ["quota"])
+            api.quota_preflight.assert_not_called()
+            tick.return_value += 31
+            self.assertEqual(beat(), [])
+            self.assertEqual(api.graphql.call_count, 2)
+            self.assertEqual(json.loads(checkpoint.read_text())["last_inspection_at"], tick.return_value)
+
+    def test_clock_metadata_preserves_quota_and_omits_private_fields(self):
+        from review_sweep import checkpoint_suffix
+        self.assertEqual(checkpoint_suffix({"last_inspection_at": 900.1, "retry_at": 1500.2,
+                                            "cursor": "private"}), "-clock1-901-1501")
+        self.assertEqual(checkpoint_suffix({}), "-clock1-0-0")
+        for value in (True, "100", -1, float("inf"), float("nan")):
+            with self.assertRaises(ValueError):
+                checkpoint_suffix({"retry_at": value})
+
+    def test_periodic_signal_and_sync_use_one_existing_inspector(self):
+        workflows = Path(__file__).resolve().parents[1] / ".github/workflows"
+        post_sync = (workflows / "merge-approved.yml").read_text().split("  recheck:")[1].split("  publish:")[0]
+        self.assertIn("workflows/review-sweep.yml/dispatches", post_sync)
+        self.assertIn("inputs[mode]=recheck", post_sync)
+        self.assertNotIn("workflows/review.yml/dispatches", post_sync)
+        clock = (workflows / "dispatch.yml").read_text().split("  heartbeat:")[1].split("  reconcile:")[0]
+        for guard in ("github.event.action == 'edited'", "github.event.issue.id == 6804947235",
+                      "github.event.repository.id == 1483092486", "github.event.sender.id == 26338480"):
+            self.assertIn(guard, clock)
+        self.assertIn("-f mode=heartbeat", clock)
+        self.assertNotIn("checkout@", clock)
 
     def test_checkpoint_save_requires_exact_current_run_attempt_and_trusted_ref(self):
         expected = {"id": 50, "key": "revue-curseur-v1-123-2", "ref": "refs/heads/main", "size_in_bytes": 100}
@@ -162,14 +771,22 @@ class ReviewSweepTests(unittest.TestCase):
                 api.request.return_value = result
                 verify_checkpoint(api, "main", "123", "2")
 
-    def test_workflow_keeps_low_trust_relay_separate_from_checkpoint_writer(self):
+    def test_workflow_waits_for_direct_gate_and_keeps_relay_separate_from_checkpoint_writer(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/review-sweep.yml").read_text()
+        self.assertIn('workflows: ["Orchestrateur des contributions"]\n    types: [completed]', workflow)
+        self.assertNotIn("Signal de contribution", workflow)
         relay, inspect = workflow.split("\n  relay:\n", 1)[1].split("\n  inspect:\n", 1)
+        self.assertIn("github.event.workflow_run.event == 'workflow_run'", relay)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/review.yml'", relay)
+        self.assertNotIn("github.event.workflow_run.conclusion", relay)
         self.assertNotIn("actions/cache", relay)
         self.assertNotIn("pull-requests:", relay)
-        self.assertIn("github.event_name != 'workflow_run'", inspect)
+        self.assertIn('["schedule","push","workflow_dispatch"]', inspect)
         self.assertNotIn("cache-mode: write", workflow)
-        self.assertIn("'file-des-revues-reveils' || 'file-des-revues'", workflow)
+        self.assertNotIn("\nconcurrency:\n", workflow)
+        self.assertIn("concurrency:\n      group: file-des-revues-reveils\n      queue: single\n      cancel-in-progress: false", relay)
+        self.assertIn("concurrency:\n      group: file-des-revues\n      queue: max\n      cancel-in-progress: false", inspect)
+        self.assertNotIn("queue: max", relay)
         self.assertIn("--verify-checkpoint", inspect)
         self.assertLess(inspect.index("actions/cache/save@"), inspect.index("--verify-checkpoint"))
 
@@ -282,20 +899,24 @@ class ReviewSweepTests(unittest.TestCase):
                 self.assertEqual([path for path, _ in writes], ["actions/workflows/review.yml/dispatches"])
         trusted.assert_not_called()
 
-    def test_event_recovery_never_promotes_signal_inputs_or_artifacts_to_an_exact_target(self):
-        run = {"name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",
-               "event": "pull_request", "status": "completed", "conclusion": "success"}
-        event = {"workflow_run": run, "inputs": {"pr": "9", "head": HEAD, "base": BASE},
-                 "artifacts": [{"name": "approval", "target": [9, HEAD, BASE]}]}
+    def test_event_recovery_never_promotes_gate_inputs_or_artifacts_to_an_exact_target(self):
+        event = self.recovery_event()
         self.assertIsNone(wake_target("workflow_run", event))
-        for field, value in (("name", "Other"), ("path", ".github/workflows/other.yml"),
-                             ("event", "workflow_dispatch"), ("status", "in_progress"),
-                             ("conclusion", "failure")):
-            with self.subTest(field=field), self.assertRaises(ValueError):
-                wake_target("workflow_run", {**event, "workflow_run": {**run, field: value}})
+        for section, field, value in (
+                ("workflow", "name", "Other"), ("workflow", "path", ".github/workflows/other.yml"),
+                ("workflow", "id", 0), ("workflow_run", "workflow_id", 13),
+                ("workflow_run", "path", ".github/workflows/pr-signal.yml"),
+                ("workflow_run", "event", "workflow_dispatch"), ("workflow_run", "event", "issue_comment"),
+                ("workflow_run", "event", "pull_request"), ("workflow_run", "event", "issues"),
+                ("workflow_run", "status", "in_progress")):
+            with self.subTest(section=section, field=field, value=value), self.assertRaises(ValueError):
+                wake_target("workflow_run", {**event, section: {**event[section], field: value}})
+        for change in ({"workflow": None}, {"action": "requested"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                wake_target("workflow_run", dict(event, **change))
         for source in ("schedule", "push"):
             self.assertIsNone(wake_target(source, event))
-        self.assertEqual(wake_target("workflow_dispatch", event), (9, HEAD, BASE))
+        self.assertEqual(wake_target("workflow_dispatch", event), (999, HEAD, BASE))
         for source in ("pull_request_target", "issue_comment", "repository_dispatch"):
             with self.subTest(source=source), self.assertRaises(ValueError):
                 wake_target(source, event)
@@ -303,18 +924,139 @@ class ReviewSweepTests(unittest.TestCase):
     def test_no_repeated_comments_for_same_revision_or_completed_decision(self):
         old_mark = MARKER.format(head=HEAD, base=BASE)
         mark = NATIVE_REQUEST + "\n\nConsigne.\n\n" + old_mark
-        evaluate = lambda history, base=BASE: review_state(history, "owner", HEAD, base, NOW)
+        evaluate = lambda history, base=BASE: review_state(history, "owner", HEAD, base)
         self.assertTrue(evaluate([comment(BOT, old_mark)])[2])
         self.assertTrue(evaluate([comment("other", mark)])[2])
         self.assertFalse(evaluate([comment(BOT, mark, 29)])[2])
-        self.assertTrue(evaluate([comment(BOT, mark, 30)])[2])
+        self.assertFalse(evaluate([comment(BOT, mark, 30)])[2])
         self.assertFalse(evaluate([comment(BOT, mark, 500), comment(BOT, mark, 400)])[2])
-        self.assertTrue(evaluate([comment(BOT, mark, 2000), comment(BOT, mark, 1440)])[2])
-        self.assertTrue(evaluate([comment(BOT, mark)], base="3"*40)[2])
+        self.assertFalse(evaluate([comment(BOT, mark, 2000), comment(BOT, mark, 1440)])[2])
+        self.assertFalse(evaluate([comment(BOT, mark)], base="3"*40)[2])
+        self.assertTrue(review_state([comment(BOT, mark)], "owner", "3"*40, BASE)[2])
         decision = f"/orchestrateur corriger {HEAD} {BASE}\nLe texte omet la condition applicable aux demandes encore pendantes."
         self.assertTrue(evaluate([comment("untrusted", decision)])[2])
         self.assertFalse(evaluate([comment("OWNER", decision)])[2])
         self.assertEqual(evaluate([comment("OWNER", decision)])[0], "corriger")
+
+    def test_native_delivery_expires_into_visible_work_without_another_comment_or_verdict(self):
+        state = {}
+        row = dict(item(), createdAt=(NOW - timedelta(hours=3)).isoformat(),
+                   author={"login": "newcomer"}, headRepository={"nameWithOwner": "newcomer/r"})
+        history = [comment(BOT, NATIVE_REQUEST + "\n\n" + MARKER.format(head=HEAD, base=BASE), 90)]
+        self.assertEqual(review_state(history, "owner", HEAD, BASE), (None, None, False))
+        observe_review(state, "o/r", row, BASE, history, None, None, NOW, False)
+        first = state["substantive_reviews"]["1"]
+        self.assertEqual(first["state"], "review_overdue")
+        self.assertIsNone(first["last_verdict"])
+        self.assertTrue(first["request_matches_pair"])
+        observe_review(state, "o/r", row, "3"*40, history, None, None, NOW + timedelta(minutes=5), True)
+        moved = state["substantive_reviews"]["1"]
+        self.assertEqual(moved["waiting_since"], first["waiting_since"])
+        self.assertFalse(moved["request_matches_pair"])
+        self.assertEqual(moved["request_base"], BASE)
+        self.assertTrue(moved["gate_repair_required"])
+        row["headRefOid"] = "4"*40
+        observe_review(state, "o/r", row, "3"*40, history, None, None, NOW + timedelta(minutes=10), True)
+        self.assertIsNone(state["substantive_reviews"]["1"]["requested_at"])
+        self.assertEqual(state["substantive_reviews"]["1"]["waiting_since"], (NOW + timedelta(minutes=10)).isoformat())
+
+    @patch("review_sweep.datetime", wraps=datetime)
+    def test_partial_worklist_interleaves_first_external_old_acceptance_and_other_work(self, clock):
+        clock.now.return_value = NOW
+        state = {"worklist_main_sha": BASE, "last_inspection_at": NOW.timestamp(), "retry_at": NOW.timestamp()+600}
+        for number, external, verdict in ((1, False, "accepter"), (2, True, None), (3, False, None),
+                                          (4, False, "accepter"), (5, True, "corriger")):
+            row = dict(item(number), createdAt=(NOW - timedelta(hours=number)).isoformat(),
+                       author={"login": "external" if external else "owner"},
+                       headRepository={"nameWithOwner": "external/r" if external else "o/r"})
+            prior = None if not verdict else (comment("owner", f"/orchestrateur {verdict} {HEAD} {BASE}\nMotif juridique vérifié.", 60), HEAD, BASE, verdict)
+            observe_review(state, "o/r", row, BASE, [], prior, verdict, NOW, False)
+        rows, omitted = review_worklist(state, NOW)
+        self.assertEqual([row["pr"] for row in rows], [2, 4, 3, 1, 5])
+        self.assertEqual(omitted, 0)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/"state.json"
+            save_review_worklist(state, path, [])
+            report = json.loads(path.with_name("review-worklist.json").read_text())
+        self.assertEqual(report["main_sha"], BASE)
+        self.assertFalse(report["complete"])
+        self.assertTrue(report["routing_only"])
+        self.assertTrue(report["read_before_act"])
+        self.assertEqual(report["retry_at"], state["retry_at"])
+        accepted = next(row for row in report["items"] if row["pr"] == 4)
+        self.assertEqual(accepted["last_verdict"]["head"], HEAD)
+
+    def test_external_acceptance_first_review_and_returned_correction_survive_large_internal_backlog(self):
+        state = {}
+        def add(number, external, verdict=None, *, corrected=False, hours=10):
+            row = dict(item(number), createdAt=(NOW - timedelta(hours=hours)).isoformat(),
+                       author={"login": "external" if external else "owner"},
+                       headRepository={"nameWithOwner": "external/r" if external else "o/r"})
+            prior_head = "c" * 40 if corrected else HEAD
+            prior = None if not verdict else (comment("owner", f"/orchestrateur {verdict} {prior_head} {BASE}\n"
+                "Le cas indépendant révèle une condition décisive à conserver.", 60), prior_head, BASE, verdict)
+            observe_review(state, "o/r", row, BASE, [], prior, None if corrected else verdict, NOW, False)
+        for number in range(1, 241):
+            add(number, False, "accepter" if number % 2 else None)
+        add(1001, True, "accepter", hours=0.1)
+        add(1002, True, hours=0.1)
+        add(1003, True, "corriger", corrected=True, hours=0.1)
+        add(1004, True, "corriger", hours=20)
+        rows, omitted = review_worklist(state, NOW)
+        # None of the three actionable external classes can be buried behind
+        # the older internal backlog or dropped by the 200-observation bound.
+        self.assertEqual({row["pr"] for row in rows[:3]}, {1001, 1002, 1003})
+        self.assertEqual({row["state"].startswith("accepted_") for row in rows[3:5]}, {True, False})
+        self.assertTrue(all(not row["external"] for row in rows[3:5]))
+        self.assertNotIn(1004, [row["pr"] for row in rows])  # Still awaiting its author's correction.
+        self.assertEqual(len(rows), 200)
+        self.assertEqual(omitted, 44)
+        returned = next(row for row in rows if row["pr"] == 1003)
+        self.assertEqual(returned["last_verdict"]["decision"], "corriger")
+        self.assertFalse(returned["state"].startswith("accepted_"))
+
+    def test_worklist_bounds_and_stale_observations_never_claim_a_complete_queue(self):
+        state = {}
+        for number in range(1, 203):
+            row = dict(item(number), createdAt=(NOW - timedelta(hours=3)).isoformat())
+            observe_review(state, "o/r", row, BASE, [], None, None, NOW, False)
+        state["substantive_reviews"]["1"]["observed_at"] = (NOW - timedelta(hours=25)).isoformat()
+        rows, omitted = review_worklist(state, NOW)
+        self.assertEqual(len(rows), 200)
+        self.assertEqual(omitted, 1)
+        self.assertNotIn(1, [row["pr"] for row in rows])
+
+    def test_worklist_delivery_uses_the_existing_inspection_without_another_scheduler(self):
+        workflow = (Path(__file__).resolve().parents[1]/".github/workflows/review-sweep.yml").read_text()
+        relay, inspect = workflow.split("\n  relay:\n", 1)[1].split("\n  inspect:\n", 1)
+        self.assertNotIn("upload-artifact", relay)
+        self.assertIn("name: substantive-review-worklist", inspect)
+        self.assertIn("steps.inspect.outputs.worklist == 'written'", inspect)
+        self.assertIn("path: ${{ runner.temp }}/file-des-revues/review-worklist.json", inspect)
+        self.assertEqual(workflow.count("    - cron:"), 1)
+
+    def test_corrected_head_gets_one_request_after_validation_across_inspections(self):
+        from orchestrator_gate import CORRECTED_REVIEW
+        row, status, history, writes, inspect, update = self.carry_scenario()
+        history[:] = [comment("owner", f"/orchestrateur corriger {'c'*40} {BASE}\n"
+                             "La condition prévue à l’article a été omise dans le premier exemple.")]
+        update()
+        status.update(state="PENDING", description=CORRECTED_REVIEW)
+        self.assertEqual(inspect(), [])
+        self.assertEqual(inspect(targeted=True), [])
+        self.assertEqual(inspect(), [])
+        self.assertEqual([path for path, _ in writes], ["issues/9/comments"])
+        self.assertTrue(writes[0][1]["body"].endswith(MARKER.format(head=HEAD, base=BASE)))
+
+    def test_unchanged_corriger_waits_for_author_across_main_advances(self):
+        row, status, history, writes, inspect, update = self.carry_scenario()
+        history[:] = [comment("owner", f"/orchestrateur corriger {HEAD} {'a'*40}\n"
+                             "La condition prévue à l’article a été omise dans le premier exemple.")]
+        update()
+        status.update(state="FAILURE", description="Décision de l’orchestrateur : corriger. Voir sa revue sur la PR.",
+                      targetUrl=f"https://github.com/o/r/actions/runs/1#base-{'a'*40}")
+        self.assertEqual(inspect(), [])
+        self.assertEqual(writes, [])
 
     def test_status_recovery_and_old_base_or_withdrawn_verdict(self):
         self.assertFalse(stale_gate(item(), BASE, None, None, NOW))
@@ -657,6 +1399,59 @@ class ReviewSweepTests(unittest.TestCase):
                                    merge_only=targeted), [])
         self.assertEqual(writes, ["actions/workflows/review.yml/dispatches"])
 
+    def test_single_filing_only_rules_out_privileged_routes_with_complete_evidence(self):
+        pr = {"changedFiles": 1, "files": {"nodes": [{"path": "contributions/simplify/u.json", "changeType": "ADDED"}],
+                                           "pageInfo": {"hasNextPage": False}}}
+        self.assertTrue(single_filing(pr))
+        for path, change, more, count in [("scripts/dispatch.py", "MODIFIED", False, 1),
+                ("contributions/simplify/u.json", "RENAMED", False, 1),
+                ("contributions/simplify/u.json", "ADDED", True, 1),
+                ("contributions/simplify/u.json", "ADDED", False, 2)]:
+            pr["changedFiles"] = count
+            pr["files"]["nodes"] = [{"path": path, "changeType": change}]
+            pr["files"]["pageInfo"]["hasNextPage"] = more
+            self.assertFalse(single_filing(pr))
+
+    @patch("review_sweep.datetime", wraps=datetime)
+    def test_idle_filing_avoids_rest_and_reappears_on_edit_gate_base_or_expiry(self, clock):
+        clock.now.return_value = NOW
+        pr = dict(item(), title="Simplifier", changedFiles=1, updatedAt=NOW.isoformat(),
+                  files={"nodes":[{"path":"contributions/simplify/u.json","changeType":"MODIFIED"}],
+                         "pageInfo":{"hasNextPage":False}})
+        stamp = (NOW-timedelta(minutes=29)).isoformat()
+        pr["comments"]["nodes"] = [{"author":{"login":"github-actions","__typename":"Bot"},
+                                    "body":NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD,base=BASE),
+                                    "updatedAt":stamp,"createdAt":stamp}]
+        api, state = Mock(), {}
+        self.assertEqual(sweep(api, "o/r", "main", "owner", [pr], [], state=state, base=BASE), [])
+        api.request.assert_not_called()
+        def scan(base, after_seconds):
+            api.graphql.return_value = {"data":{"repository":{"pullRequests":{
+                "edges":[{"node":pr,"cursor":"x"}],"pageInfo":{"hasNextPage":False}}}}}
+            with patch("review_sweep.time.time", return_value=NOW.timestamp()+after_seconds):
+                return list(candidates(api, "o/r", "main", state, base, recent_limit=0))
+        self.assertEqual(scan(BASE, 15), [])
+        self.assertEqual(scan(BASE, 61), [])
+        self.assertEqual(scan(BASE, 301), [pr])
+        self.assertEqual(scan("a"*40, 15), [pr])
+        pr["comments"]["nodes"][0]["body"] += " edit"
+        self.assertEqual(scan(BASE, 15), [pr])
+        pr["comments"]["nodes"][0]["body"] = pr["comments"]["nodes"][0]["body"][:-5]
+        pr["commits"]["nodes"][0]["commit"]["status"]["context"]["state"] = "SUCCESS"
+        self.assertEqual(scan(BASE, 15), [pr])
+
+    def test_duplicate_broad_wake_is_free_but_exact_wake_still_checks_quota(self):
+        with tempfile.TemporaryDirectory() as folder, patch("review_sweep.time.time", return_value=NOW.timestamp()):
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps({"last_broad_at": NOW.timestamp()-1}))
+            api = Mock()
+            self.assertEqual(reconcile(api, "o/r", "main", "r", path, [], broad_wake=True), [])
+            self.assertEqual(api.mock_calls, [])
+            api.quota_preflight.side_effect = GitHubRateLimit("quota")
+            with self.assertRaises(GitHubRateLimit):
+                reconcile(api, "o/r", "main", "r", path, [], target=(1, HEAD, BASE))
+            api.quota_preflight.assert_called_once()
+
     def test_changed_first_then_bounded_cursor_wraps_without_revisiting_unchanged_priority(self):
         def page(numbers, more):
             return {"data": {"repository": {"pullRequests": {"pageInfo": {"hasNextPage": more},
@@ -923,3 +1718,482 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(writes, [("actions/workflows/merge-approved.yml/dispatches",
                                   {"ref": "main", "inputs": {"pr": "1", "head": HEAD, "base": BASE}})])
         trusted.assert_called_once()
+
+
+REPO = {"id": 1, "full_name": "owner/project"}
+FORK = {"id": 2, "full_name": "contributor/project"}
+DISPATCH = "actions/workflows/review.yml/dispatches"
+
+
+def stamp(seconds):
+    return (NOW + timedelta(seconds=seconds)).isoformat()
+
+
+def admission_fixture(number=9, *, source=FORK):
+    pr = {"number": number, "isDraft": False, "state": "OPEN", "title": "Simplifier",
+          "baseRefName": "main", "headRefOid": HEAD, "baseRefOid": BASE, "updatedAt": stamp(-45),
+          "author": {"login": "contributor"}, "headRepository": {"nameWithOwner": source["full_name"]},
+          "changedFiles": 1, "files": {"pageInfo": {"hasNextPage": False},
+              "nodes": [{"path": "contributions/simplify/lot.json", "changeType": "ADDED"}]},
+          "commits": {"nodes": [{"commit": {"oid": HEAD, "status": None}}]},
+          "comments": {"pageInfo": {"hasPreviousPage": False}, "nodes": [
+              {"body": NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base=BASE),
+               "createdAt": stamp(-45), "updatedAt": stamp(-45),
+               "author": {"login": "github-actions", "__typename": "Bot"}}]}}
+    signal = {"id": 100 + number, "path": ".github/workflows/pr-signal.yml", "name": "Signal de contribution",
+              "event": "pull_request", "head_sha": HEAD, "head_branch": "lot",
+              "repository": REPO, "head_repository": source, "status": "in_progress", "conclusion": None,
+              "created_at": stamp(-40), "updated_at": stamp(-35), "run_attempt": 1,
+              "pull_requests": [{"number": number, "base": {"ref": "main", "sha": BASE, "repo": {"id": REPO["id"]}},
+                                 "head": {"ref": "lot", "sha": HEAD, "repo": {"id": source["id"]}}}]}
+    title = f"revue #{number}"
+    gate = {"id": 200 + number, "path": ".github/workflows/review.yml", "display_title": title,
+            "name": title, "event": "workflow_run", "head_sha": BASE, "head_branch": "main",
+            "repository": REPO, "head_repository": REPO, "status": "in_progress", "conclusion": None,
+            "created_at": stamp(-25), "updated_at": stamp(-10), "run_attempt": 1}
+    return pr, signal, gate
+
+
+class DirectGateAdmissionTests(unittest.TestCase):
+    def pending(self, runs, *, pr=None, decided_at=None, now=NOW):
+        return direct_gate_pending(runs, REPO["full_name"], "main", pr or admission_fixture()[0], BASE, decided_at, now)
+
+    def test_active_signal_delivery_gap_and_active_gate_each_defer_recovery(self):
+        for source in (REPO, FORK):
+            with self.subTest(source=source):
+                pr, signal, gate = admission_fixture(source=source)
+                for state in ("queued", "in_progress"):
+                    self.assertTrue(self.pending([dict(signal, status=state)], pr=pr))
+                completed = dict(signal, status="completed", conclusion="success", updated_at=stamp(-30))
+                self.assertTrue(self.pending([dict(completed, updated_at=stamp(-2))], pr=pr))
+                self.assertFalse(self.pending([completed], pr=pr))  # no gate delivered
+                for state in ("queued", "in_progress"):
+                    self.assertTrue(self.pending([dict(gate, status=state), completed], pr=pr))
+                self.assertFalse(self.pending([gate], pr=pr))  # generic run title has no PR head
+
+    def test_requires_trusted_signal_and_explicit_link_to_exact_pair(self):
+        _, signal, _ = admission_fixture()
+        for changes in (dict(path=".github/workflows/other.yml"), dict(event="push"), dict(repository=FORK),
+                        dict(head_repository=REPO), dict(repository=dict(REPO, id=None)),
+                        dict(head_repository=dict(FORK, id=None)), dict(head_sha="c" * 40),
+                        dict(pull_requests=[]), dict(pull_requests=None), dict(pull_requests=signal["pull_requests"] * 2),
+                        dict(created_at=None),
+                        dict(created_at="unexpected"), dict(created_at=stamp(1)),
+                        dict(status="waiting"), dict(status="completed", conclusion="cancelled")):
+            with self.subTest(changes=changes):
+                self.assertFalse(self.pending([dict(signal, **changes)]))
+        for side, field, value in (("head", "sha", "c" * 40), ("base", "sha", "c" * 40), ("head", "ref", "other"),
+                                   ("base", "ref", "other"), ("base", "repo", {"id": FORK["id"]}),
+                                   ("head", "repo", {"id": REPO["id"]})):
+            row = deepcopy(signal)
+            row["pull_requests"][0][side][field] = value
+            with self.subTest(side=side, field=field):
+                self.assertFalse(self.pending([row]))
+        self.assertFalse(self.pending([admission_fixture(10)[1]]))  # different PR, same commits
+        self.assertFalse(self.pending([signal], pr=dict(admission_fixture()[0], headRepository=None)))
+
+    def test_after_delivery_gap_only_current_active_direct_gate_can_defer(self):
+        _, signal, gate = admission_fixture()
+        completed = dict(signal, status="completed", conclusion="success", updated_at=stamp(-30))
+        for changes in (dict(path=signal["path"]), dict(event="workflow_dispatch"),
+                        dict(event="issue_comment"), dict(repository=FORK), dict(head_repository=FORK),
+                        dict(head_sha=HEAD), dict(head_branch="other"), dict(display_title="revue #99"),
+                        dict(display_title="revue #signal"), dict(created_at=stamp(-60)),
+                        dict(status="completed", conclusion="success"), dict(status="completed", conclusion="failure"),
+                        dict(status="completed", conclusion="cancelled")):
+            with self.subTest(changes=changes):
+                self.assertFalse(self.pending([dict(gate, **changes), completed]))
+
+    def test_decision_at_or_after_signal_and_overdue_runs_are_immediately_repairable(self):
+        _, signal, gate = admission_fixture()
+        completed = dict(signal, status="completed", conclusion="success", updated_at=stamp(-30))
+        for runs in ([signal], [gate, completed]):
+            with self.subTest(runs=len(runs)):
+                self.assertTrue(self.pending(runs, decided_at=NOW - timedelta(seconds=41)))
+                for seconds in (40, 1):
+                    self.assertFalse(self.pending(runs, decided_at=NOW - timedelta(seconds=seconds)))
+                self.assertFalse(self.pending(runs, now=NOW + timedelta(seconds=81)))
+
+    def test_newer_completed_or_failed_run_ends_deferral_even_with_old_active_peers(self):
+        _, signal, gate = admission_fixture()
+        failed = dict(signal, id=123, created_at=stamp(-2), updated_at=stamp(-1), status="completed", conclusion="failure")
+        self.assertFalse(self.pending([signal, failed]))
+        completed = dict(signal, status="completed", conclusion="success", updated_at=stamp(-30))
+        latest = dict(gate, id=321, created_at=stamp(-4), updated_at=stamp(-1), status="completed", conclusion="cancelled")
+        self.assertFalse(self.pending([completed, gate, latest]))
+
+
+class SweepAdmissionTests(unittest.TestCase):
+    def setUp(self):
+        self.rows, self.runs = [], []
+        self.reads, self.writes, self.state = [], [], {}
+        self.api = Mock()
+        self.api.request.side_effect = self.request
+        self.clock = self.enterContext(patch("review_sweep.datetime", wraps=datetime))
+        self.clock.now.return_value = NOW
+        self.enterContext(patch("review_sweep.time.sleep"))
+
+    def add(self, number):
+        pr, signal, _ = admission_fixture(number)
+        self.rows.append(pr)
+        self.runs.append(signal)
+        return pr
+
+    def request(self, endpoint, payload=None):
+        if payload is not None:
+            self.writes.append((endpoint, payload))
+            return
+        self.reads.append(endpoint)
+        if endpoint.startswith("actions/runs?"):
+            return {"total_count": len(self.runs), "workflow_runs": self.runs}
+        if endpoint.startswith("pulls/"):
+            return {"state": "open", "draft": False, "title": "Simplifier",
+                    "head": {"sha": HEAD}, "base": {"sha": BASE, "ref": "main"}}
+        if endpoint.startswith("issues/") and "/comments?" in endpoint:
+            return []
+        if endpoint == "git/ref/heads/main":
+            return {"object": {"sha": BASE}}
+        self.fail(endpoint)
+
+    def inspect(self, **kwargs):
+        return sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                     state=self.state, base=BASE, **kwargs)
+
+    def test_overdue_native_request_is_recoverable_work_without_more_api_reads_or_comments(self):
+        pr = self.add(9)
+        pr["commits"]["nodes"][0]["commit"]["status"] = item()["commits"]["nodes"][0]["commit"]["status"]
+        request = pr["comments"]["nodes"][0]
+        request.update(createdAt=stamp(-5400), updatedAt=stamp(-5400),
+                       body=NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base="a"*40))
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.reads, [])
+        self.assertEqual(self.writes, [])
+        work = self.state["substantive_reviews"]["9"]
+        self.assertEqual(work["state"], "review_overdue")
+        self.assertEqual(work["base"], BASE)
+        self.assertFalse(work["request_matches_pair"])
+        self.assertIsNone(work["last_verdict"])
+
+    def pending_first_review(self):
+        pr = self.add(9)
+        pr["updatedAt"] = stamp(-1200)
+        pr["commits"]["nodes"][0]["commit"]["status"] = deepcopy(item()["commits"]["nodes"][0]["commit"]["status"])
+        gate = pr["commits"]["nodes"][0]["commit"]["status"]["context"]
+        gate["targetUrl"] = f"https://github.com/{REPO['full_name']}/actions/runs/1#base-{'a'*40}"
+        pr["comments"]["nodes"][0].update(createdAt=stamp(-5400), updatedAt=stamp(-5400),
+            body=NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base="a"*40))
+        return pr, gate
+
+    def test_ten_main_advances_do_not_repeat_gate_for_unchanged_first_review_but_actual_verdict_does(self):
+        pr, gate = self.pending_first_review()
+        for number in range(2, 12):
+            base = f"{number:040x}"
+            self.clock.now.return_value = NOW + timedelta(minutes=number)
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                   state=self.state, base=base), [])
+            work = self.state["substantive_reviews"]["9"]
+            self.assertEqual(work["base"], base)
+            self.assertEqual(work["state"], "review_overdue")
+            self.assertEqual(work["waiting_since"], stamp(-5400))
+            self.assertTrue(work["gate_repair_required"])
+            self.assertEqual(work["gate_repair_deferred"], "first_verdict_pending")
+        self.assertEqual(self.reads, [])
+        self.assertEqual(self.writes, [])
+        # A real decision cannot inherit the old pending status. Its exact
+        # current pair must go through the trusted gate before any merge.
+        pr["comments"]["nodes"].append({"author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur accepter {HEAD} {BASE}\nLa règle et ses exceptions donnent la même issue dans le cas indépendant.",
+            "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()})
+        self.clock.now.return_value = NOW
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+        self.assertNotIn("gate_repair_deferred", self.state["substantive_reviews"]["9"])
+
+    def test_first_review_deferral_never_hides_changed_head_error_untrusted_status_or_correction(self):
+        for change in ("new-head", "missing-request", "error", "transient", "untrusted", "actor-type", "foreign-run",
+                       "wrong-commit", "corriger", "ambiguous", "explicit-recheck"):
+            with self.subTest(change=change):
+                self.rows.clear()
+                self.runs.clear()
+                self.reads.clear()
+                self.writes.clear()
+                self.state.clear()
+                pr, gate = self.pending_first_review()
+                if change == "new-head":
+                    pr["comments"]["nodes"][0]["body"] = NATIVE_REQUEST + "\n" + MARKER.format(head="c"*40, base=BASE)
+                elif change == "missing-request":
+                    pr["comments"]["nodes"] = []
+                elif change == "error":
+                    gate.update(state="ERROR", description="Incident GitHub.")
+                elif change == "transient":
+                    gate["description"] = "Contrôle en cours."
+                elif change == "untrusted":
+                    gate["creator"]["login"] = "other"
+                elif change == "actor-type":
+                    gate["creator"] = {"login": BOT, "__typename": "User"}
+                elif change == "foreign-run":
+                    gate["targetUrl"] = f"https://github.com/other/repo/actions/runs/1#base-{'a'*40}"
+                elif change == "wrong-commit":
+                    pr["commits"]["nodes"][0]["commit"]["oid"] = "c"*40
+                elif change in ("corriger", "ambiguous"):
+                    action = "corriger" if change == "corriger" else "invalide"
+                    pr["comments"]["nodes"].append({"author": {"login": "owner", "__typename": "User"},
+                        "body": f"/orchestrateur {action} {HEAD} {BASE}\nLa condition décisive ne figure pas dans le cas de contrôle.",
+                        "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()})
+                self.assertEqual(self.inspect(recheck_numbers=(9,) if change == "explicit-recheck" else ()), [])
+                self.assertTrue(any(path == DISPATCH for path, _ in self.writes))
+                self.assertFalse(any("merge-approved" in path for path, _ in self.writes))
+                self.assertNotIn("gate_repair_deferred", self.state["substantive_reviews"]["9"])
+
+    def test_existing_fresh_read_removes_closed_work_without_an_extra_lookup(self):
+        self.add_failed_dispatch()
+        def request(endpoint, payload=None):
+            result = self.request(endpoint, payload)
+            if endpoint == "pulls/9":
+                result["state"] = "closed"
+            return result
+        self.api.request.side_effect = request
+        self.assertEqual(self.inspect(), [])
+        self.assertNotIn("9", self.state["substantive_reviews"])
+        self.assertEqual(self.reads.count("pulls/9"), 1)
+        self.assertEqual(self.writes, [])
+
+    def add_failed_dispatch(self, number=9, *, age=60, conclusion="failure"):
+        pr, _, run = admission_fixture(number)
+        pr["updatedAt"] = stamp(-1200)
+        pr["commits"]["nodes"][0]["commit"]["status"] = {"context": {
+            "state": "ERROR", "updatedAt": stamp(-2), "description": "Incident GitHub.",
+            "targetUrl": f"https://github.com/{REPO['full_name']}/actions/runs/{run['id']}#base-{BASE}",
+            "creator": {"login": "github-actions", "__typename": "Bot"}}}
+        run.update(event="workflow_dispatch", display_title=f"revue #{number} {HEAD} {BASE}",
+                   workflow_id=42, status="completed", conclusion=conclusion,
+                   created_at=stamp(-age), updated_at=stamp(-2))
+        self.rows.append(pr)
+        self.runs.append(run)
+        self.state.setdefault("dispatches", {})[f"review.yml:{number}"] = {
+            "pair": [HEAD, BASE, [None, None, None]], "requested_at": NOW.timestamp() - age - 5,
+            "expires": NOW.timestamp() - age - 5 + 1800}
+        return pr, run
+
+    def test_terminal_failed_gate_releases_lease_promptly_and_old_failure_cannot_retry_twice(self):
+        for conclusion in ("failure", "cancelled", "timed_out", "startup_failure"):
+            for age in (60, 660):
+                with self.subTest(conclusion=conclusion, age=age):
+                    self.rows.clear()
+                    self.runs.clear()
+                    self.writes.clear()
+                    self.state.clear()
+                    self.clock.now.return_value = NOW
+                    pr, run = self.add_failed_dispatch(age=age, conclusion=conclusion)
+                    self.assertEqual(self.inspect(), [])
+                    self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+                    lease = self.state["dispatches"]["review.yml:9"]
+                    self.assertEqual(lease["failed_run"], [run["id"], 1])
+                    self.assertEqual(lease["requested_at"], NOW.timestamp())
+                    self.assertEqual(lease["expires"], NOW.timestamp() + 1800)
+                    # A later inspection restores the replacement lease while
+                    # GitHub still exposes the original failed run and status.
+                    self.state = json.loads(json.dumps(self.state))
+                    self.clock.now.return_value = NOW + timedelta(seconds=60)
+                    run.update(run_attempt=2, created_at=stamp(1))
+                    self.assertEqual(self.inspect(), [])
+                    self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+
+    def test_cancelled_gate_before_publishing_status_recovers_a_legacy_lease(self):
+        pr, _ = self.add_failed_dispatch(conclusion="cancelled")
+        pr["commits"]["nodes"][0]["commit"]["status"] = None
+        del self.state["dispatches"]["review.yml:9"]["requested_at"]
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+
+    def test_newer_active_run_or_attempt_keeps_the_lease(self):
+        _, failed = self.add_failed_dispatch()
+        original = deepcopy(self.state)
+        for field in ("id", "run_attempt"):
+            with self.subTest(field=field):
+                active = dict(failed, status="in_progress", conclusion=None,
+                              **{field: failed[field] + 1})
+                self.runs[:] = [failed, active]
+                self.assertEqual(self.inspect(), [])
+                self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
+                self.assertEqual(self.writes, [])
+
+    def test_active_rerun_of_consumed_failure_prevents_another_replacement(self):
+        _, failed = self.add_failed_dispatch()
+        self.assertEqual(self.inspect(), [])
+        replacement = dict(failed, id=failed["id"] + 1, created_at=stamp(1), updated_at=stamp(50))
+        rerun = dict(failed, run_attempt=2, status="in_progress", conclusion=None, updated_at=stamp(55))
+        self.runs[:] = [replacement, failed, rerun]
+        self.clock.now.return_value = NOW + timedelta(seconds=60)
+        original = deepcopy(self.state)
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+        rerun.update(status="completed", conclusion="failure")
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH, DISPATCH])
+        self.assertEqual(self.state["dispatches"]["review.yml:9"]["failed_run"], [replacement["id"], 1])
+
+    def test_malformed_newer_exact_pair_run_cannot_expose_an_old_failure(self):
+        _, failed = self.add_failed_dispatch()
+        original = deepcopy(self.state)
+        for change in (dict(run_attempt=None), dict(head_repository=None), dict(created_at=None),
+                       dict(status=None), dict(workflow_id=None)):
+            with self.subTest(change=change):
+                self.runs[:] = [failed, dict(failed, id=failed["id"] + 1, **change)]
+                self.assertEqual(self.inspect(), [])
+                self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
+                self.assertEqual(self.writes, [])
+
+    def test_semantic_failure_does_not_release_a_failed_workflow_lease(self):
+        pr, _ = self.add_failed_dispatch()
+        pr["commits"]["nodes"][0]["commit"]["status"]["context"].update(
+            state="FAILURE", description="Correction demandée par la revue.")
+        original = deepcopy(self.state)
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
+        self.assertEqual(self.writes, [])
+        self.assertEqual(self.reads, [])
+
+    def test_unknown_foreign_or_unbound_run_cannot_release_a_lease(self):
+        _, run = self.add_failed_dispatch()
+        original = deepcopy(self.state)
+        variants = (dict(path=".github/workflows/other.yml"), dict(event="workflow_run"),
+                    dict(display_title="revue #9"), dict(display_title=f"revue #10 {HEAD} {BASE}"),
+                    dict(head_sha=HEAD), dict(head_branch="other"), dict(repository=FORK),
+                    dict(head_repository=FORK), dict(repository=dict(REPO, id=None)),
+                    dict(workflow_id=None), dict(id="209"), dict(run_attempt=None),
+                    dict(created_at=stamp(-66)), dict(created_at=stamp(1)), dict(created_at=None),
+                    dict(status="in_progress"), dict(conclusion="success"), dict(conclusion="skipped"))
+        for change in variants:
+            with self.subTest(change=change):
+                self.runs[:] = [dict(run, **change)]
+                self.assertEqual(self.inspect(), [])
+                self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
+                self.assertEqual(self.writes, [])
+
+    def test_ambiguous_same_second_or_newly_delivered_run_retains_lease(self):
+        _, run = self.add_failed_dispatch()
+        lease = self.state["dispatches"]["review.yml:9"]
+        lease["requested_at"] = datetime.fromisoformat(run["created_at"]).timestamp() + .2
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [])
+        self.reads.clear()
+        lease["requested_at"] = NOW.timestamp() - 1
+        run["created_at"] = stamp(0)
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [])
+        self.assertEqual(self.reads, [])  # Allow the new dispatch delivery gap.
+
+    def test_failed_lease_and_direct_gate_overlap_share_one_bounded_probe(self):
+        self.add_failed_dispatch()
+        self.add(10)
+        self.assertEqual(self.inspect(), [])
+        probes = [path for path in self.reads if path.startswith("actions/runs?")]
+        self.assertEqual(len(probes), 1)
+        self.assertEqual(parse_qs(urlsplit(probes[0]).query)["per_page"], ["50"])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+        self.assertNotIn("review.yml:10", self.state["dispatches"])
+
+    def test_quota_while_resolving_failed_lease_never_releases_or_dispatches(self):
+        self.add_failed_dispatch()
+        original = deepcopy(self.state)
+        self.api.request.side_effect = GitHubRateLimit("quota")
+        with self.assertRaises(GitHubRateLimit):
+            self.inspect()
+        self.assertEqual({k: v for k, v in self.state.items() if k != "substantive_reviews"},
+                                 {k: v for k, v in original.items() if k != "substantive_reviews"})
+        self.assertEqual(self.writes, [])
+
+    def test_single_probe_replaces_multiple_repairs_and_sets_no_dispatch_lease(self):
+        self.add(9)
+        self.add(10)
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [])
+        self.assertFalse(self.state.get("dispatches"))
+        self.assertEqual(len(self.reads), 1)
+        self.assertTrue(self.reads[0].startswith("actions/runs?"))
+        # Lost/cancelled signal: next pass re-reads runs and dispatches an ordinary pinned gate.
+        self.runs[0].update(status="completed", conclusion="cancelled")
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {"pr": "9", "head": HEAD, "base": BASE}})])
+
+    def test_independent_reminder_runs_despite_signal_overlap(self):
+        self.add(9)["comments"]["nodes"].clear()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([p for p, _ in self.writes], ["issues/9/comments"])
+        self.assertTrue(self.writes[0][1]["body"].startswith(NATIVE_REQUEST + "\n"))
+        self.assertFalse(self.state.get("dispatches"))
+
+    def test_deferred_row_remains_a_priority_when_direct_gate_disappears(self):
+        row = self.add(9)
+        def query(_, variables):
+            # No help from the fair cursor. The next priority slice must recover the row.
+            priority = variables["order"]["field"] == "UPDATED_AT"
+            edges = [{"cursor": "9", "node": row}] if priority else []
+            return {"data": {"repository": {"pullRequests": {
+                "edges": edges, "pageInfo": {"hasNextPage": False}}}}}
+        self.api.graphql.side_effect = query
+        def inspect():
+            self.rows = candidates(self.api, REPO["full_name"], "main", self.state, BASE)
+            self.assertEqual(self.inspect(), [])
+        inspect()
+        self.assertFalse(self.writes)
+        self.assertNotIn("9", self.state["recent"])
+        self.runs.clear()
+        inspect()
+        self.assertEqual([p for p, _ in self.writes], [DISPATCH])
+
+    def test_old_row_does_not_probe_and_recovers_even_if_run_remains_active(self):
+        self.add(9)
+        self.clock.now.return_value = NOW + timedelta(seconds=180)
+        self.assertEqual(self.inspect(), [])
+        self.assertFalse(any(p.startswith("actions/runs?") for p in self.reads))
+        self.assertEqual([p for p, _ in self.writes], [DISPATCH])
+
+    def test_new_verdict_bypasses_active_signal_on_same_commits(self):
+        row = self.add(9)
+        self.assertEqual(self.inspect(), [])
+        row["comments"]["nodes"].append({"createdAt": stamp(-1), "updatedAt": stamp(-1),
+            "author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur corriger {HEAD} {BASE}\nL’exception décisive a été omise dans le nouveau texte."})
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([p for p, _ in self.writes], [DISPATCH])
+
+    def test_quota_from_admission_probe_stops_sweep_without_writes(self):
+        self.add(9)
+        self.api.request.side_effect = GitHubRateLimit("quota")
+        with self.assertRaises(GitHubRateLimit):
+            self.inspect()
+        self.assertFalse(self.state.get("dispatches"))
+        self.api.request.assert_called_once()
+        self.assertTrue(self.api.request.call_args.args[0].startswith("actions/runs?"))
+
+    def test_missing_probe_response_falls_back_to_normal_repair(self):
+        self.add(9)
+        def request(endpoint, payload=None):
+            if endpoint.startswith("actions/runs?"):
+                return {"workflow_runs": None}
+            return self.request(endpoint, payload)
+        self.api.request.side_effect = request
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([p for p, _ in self.writes], [DISPATCH])
+
+    def test_pinned_post_sync_recheck_proceeds_without_an_admission_probe(self):
+        row = self.add(9)
+        def query(_, variables):
+            data = {"pullRequest": row} if "number" in variables else {
+                "pullRequests": {"edges": [], "pageInfo": {"hasNextPage": False}}}
+            return {"data": {"repository": data}}
+        self.api.graphql.side_effect = query
+        event = {"inputs": {"mode": "recheck", "pr": "9", "head": HEAD, "base": BASE}}
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(run_event(self.api, REPO["full_name"], "main", "owner", Path(folder) / "checkpoint",
+                                       [], "workflow_dispatch", event), [])
+        self.assertFalse(any(p.startswith("actions/runs?") for p in self.reads))
+        self.assertEqual([p for p, _ in self.writes], [DISPATCH])
