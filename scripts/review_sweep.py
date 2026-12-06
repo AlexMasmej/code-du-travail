@@ -558,20 +558,30 @@ def review_state(items, reviewer, head, base):
     return decision, decided_at, not decision and not native_requests(items, head)
 
 
-def awaiting_first_review(pr, repository, history, prior):
-    """Defer repeated conformity checks while unchanged work awaits its first verdict.
+def awaiting_substantive_review(pr, repository, history, prior):
+    """Defer repeated gates for a first review or an already admitted correction.
 
     This is only a routing hint. A pending status cannot authorize a merge, and
     an actual verdict, new head, failed gate or explicit recheck leaves this path.
     """
     head = pr["headRefOid"]
-    if prior or not native_requests(history, head):
+    if (prior and not corrected_head(prior, head)) or not native_requests(history, head):
         return False
     nodes = pr["commits"]["nodes"]
     if not nodes or nodes[0]["commit"]["oid"] != head:
         return False
     gate = (nodes[0]["commit"].get("status") or {}).get("context") or {}
     actor = gate.get("creator") or {}
+    if prior:
+        # A returned correction needs the exact admission message. A later
+        # verdict edit is new evidence even when it names the rejected head.
+        if gate.get("description") != CORRECTED_REVIEW:
+            return False
+        try:
+            if timestamp(prior[0]["updated_at"]) >= timestamp(gate.get("updatedAt")):
+                return False
+        except (AttributeError, TypeError, ValueError):
+            return False
     return bool(gate.get("state") == "PENDING" and actor.get("__typename") == "Bot"
                 and login(actor) == BOT
                 and (gate.get("description") or "").startswith("Dossier conforme.")
@@ -813,12 +823,13 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 else:
                     state.get("substantive_reviews", {}).pop(str(number), None)
             if (scheduled and filing and repair and not targeted and not critical_only
-                    and number not in recheck_numbers and awaiting_first_review(pr, repository, history, prior)):
+                    and number not in recheck_numbers and awaiting_substantive_review(pr, repository, history, prior)):
                 # A moving main is not a new legal decision. Keep the actual
                 # base, overdue age and need for an exact gate in the worklist,
                 # but reserve another gate run for new evidence or a verdict.
-                state["substantive_reviews"][str(number)]["gate_repair_deferred"] = "first_verdict_pending"
-                summary.append(f"- #{number} · première revue de fond attendue · contrôle différé jusqu’à une décision ou modification")
+                reason = "corrected_verdict_pending" if prior else "first_verdict_pending"
+                state["substantive_reviews"][str(number)]["gate_repair_deferred"] = reason
+                summary.append(f"- #{number} · revue de fond attendue · contrôle différé jusqu’à une décision ou modification")
                 continue
             if not route and not website and prior and prior[3] == "corriger":
                 rejection = gate and gate.get("description") == "Décision de l’orchestrateur : corriger. Voir sa revue sur la PR."
@@ -1031,6 +1042,10 @@ def run_event(api, repo, branch, account, checkpoint, entries, event_name, event
             if (type(source.get("id")) is not int or source["id"] != repository["id"]
                     or source.get("full_name", "").casefold() != repo.casefold()):
                 raise ValueError("Dépôt du contrôle non vérifiable.")
+        # A relay is background work too. It has no trusted checkpoint, so
+        # consult the free quota endpoint before spending a dispatch request.
+        api.reserve = QUOTA_RESERVE
+        api.quota_preflight()
         dispatch(api, "review-sweep.yml", branch, {})
         entries.append("Contrôle direct terminé · inspection persistante demandée sur la branche de confiance.")
         return []
@@ -1149,9 +1164,10 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
         if target is not None:
             number, head, expected_base = target
             exact = []
-            if expected_base != base:
+            moved = expected_base != base
+            if moved:
                 entries.append("La base a avancé depuis le contrôle.")
-            else:
+            if not moved or (recheck and not deferred):
                 owner, name = repo.split("/")
                 data = api.graphql(ONE, {"owner": owner, "name": name, "number": number})
                 pr = data["data"]["repository"]["pullRequest"]
@@ -1161,7 +1177,12 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                         or pr["baseRefName"] != branch):
                     state.get("substantive_reviews", {}).pop(str(number), None)
                     entries.append("La PR a changé depuis le contrôle.")
+                elif moved and (pr.get("isDraft") is not False or not single_filing(pr)):
+                    entries.append("Priorité du retour non conservée : contribution non confirmée.")
                 else:
+                    # A stale recheck is a priority hint, never admission for
+                    # its former base. The sweep repairs the current pair and
+                    # retains its ordinary fair slice and quota guard.
                     exact.append(pr)
             if filing_only and (not exact or exact[0].get("isDraft") is not False or not single_filing(exact[0])):
                 entries.append("Signal de fiche périmé ou périmètre non confirmé.")
