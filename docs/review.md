@@ -120,6 +120,34 @@ Utiliser `corriger` si un point est erroné, incomplet ou incertain, et `hors-ma
 
 Une PR déclenche le workflow « Signal de contribution » sans permissions, sans checkout et sans exécution de la proposition. Un workflow distinct de la branche par défaut identifie la PR à partir des métadonnées GitHub, puis examine ses fichiers comme des données par l’API. Les commentaires du réviseur ainsi que la relance manuelle activent aussi ce contrôle indépendamment du signal, y compris pour une contribution issue d’un fork. Les contrôles d’une même PR se succèdent et relisent son état actuel avant de publier un résultat. Le contrôle vérifie l’état de la mission et les deux SHA. Il publie le statut sur la tête avec le SHA de base dans le lien du run. Une branche en retard peut recevoir une décision de contenu. La fusion exige toujours une branche à jour. Le feu vert requiert à la fois un dossier conforme et une décision favorable portant sur cette version. Après modification de la branche ou de la base, le contrôle de confiance vérifie la paire courante. Une preuve immuable peut reprendre une décision favorable si toutes ses entrées demeurent identiques ; sinon, une nouvelle décision est nécessaire. Une indisponibilité de GitHub ou du réviseur laisse la fusion bloquée.
 
+### Sources externes et preuve de revue
+
+Les champs structurés `article_id`, `article_ids`, `note_ids` et `incorporated_note_ids` désignent toujours des articles du corpus figé. Une référence interne absente bloque la preuve ; une attestation externe ne peut pas l’exempter.
+
+Une analyse peut citer dans son texte une version `LEGIARTI…` appartenant à un autre code ou à une loi autonome. Le réviseur vérifie personnellement son document d’origine, sa version applicable à la date du corpus et la règle invoquée. Si cet identifiant n’appartient pas au corpus, il l’atteste dans le **même commentaire `accepter` que la décision retenue**, après les motifs. Le contributeur n’ajoute aucun champ à sa fiche. La commande de décision et le cas indépendant restent obligatoires.
+
+Exemple de structure : remplacer les valeurs indicatives par les références effectivement vérifiées.
+
+```text
+<!-- sources-externes:v1
+[
+  {
+    "article_id": "LEGIARTI<identifiant de version>",
+    "document_id": "LEGITEXT<identifiant du code externe>",
+    "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI<identifiant de version>",
+    "version_start": "AAAA-MM-JJ",
+    "evidence": "Texte externe et article vérifiés, règle applicable à la date du corpus, portée et réserves pertinentes pour la comparaison."
+  }
+]
+-->
+```
+
+Pour une loi autonome, utiliser son identifiant `JORFTEXT…` ou `LEGITEXT…` et l’URL `https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI…`. L’URL doit identifier la version exacte, sans requête ni fragment, et être citée dans la fiche. `version_start` est sa date de début au format ISO, au plus tard à la date du corpus. L’attestation contient exactement les identifiants hors corpus présents dans le texte proposé, sans doublon ni source supplémentaire : un seul bloc, au plus 32 entrées et 65 536 caractères de JSON, avec les cinq champs indiqués et au plus 4 096 caractères par valeur.
+
+Le contrôle ne consulte pas Légifrance et ne déduit pas le document d’origine d’une simple URL. Il vérifie le contrat de l’attestation du réviseur autorisé et lie les références, versions, motifs et empreintes de ces motifs à la fiche, aux deux révisions et à l’historique durable de revue. Une auto-attestation de l’auteur ne vaut aucune autorisation. Une attestation manquante ou mal formée bloque la preuve.
+
+En présence d’une référence externe attestée, la preuve épingle toutes les fiches déjà acceptées, en plus du corpus complet. Si le texte d’une fiche déjà présente sur la base protégée contient un identifiant hors corpus, celui-ci reste explicitement enregistré comme dépendance opaque ; toutes les fiches acceptées sont alors épinglées aussi. Les références internes structurées de ces fiches restent contrôlées. Aucune indépendance juridique n’est déduite de ces identifiants opaques : une modification du contexte, des motifs ou d’une fiche épinglée empêche la reprise du verdict antérieur.
+
 ## File des revues
 
 Le signal de contribution et les décisions du réviseur déclenchent le contrôle de la PR concernée. La réussite du signal, les push sur `main` et la minuterie aux minutes 02, 07, 12 et suivantes réveillent aussi la même file : elle examine jusqu’à deux PR récemment modifiées puis deux PR dans l’ordre d’ouverture. Après une fusion, le worker existant la réveille explicitement, car un push effectué avec `GITHUB_TOKEN` ne déclenche pas les workflows de push. Un curseur conservé entre les passages permet de couvrir toute la file, y compris les forks dont le signal attend une autorisation. GitHub peut différer ou omettre un déclenchement périodique ; la minuterie n’est pas une garantie de délai. Les jobs lisent les propositions comme des données depuis la branche de confiance. La réussite du signal est uniquement un réveil : elle ne vaut ni validation ni verdict.
@@ -144,6 +172,24 @@ Lorsqu’une fiche acceptée est en retard, le robot peut demander à GitHub d�
 - Le compte de décision est le propriétaire du dépôt, ou le compte dédié configuré dans la variable de dépôt `ORCHESTRATOR_REVIEWER`. Le runner n’a aucun droit de fusion et n’utilise aucune clé de modèle. L’orchestrateur Codex chargé des revues doit avoir accès aux PR et aux commentaires avec cette identité.
 - Quand un contrôle doit être repris, utiliser la relance « Orchestrateur des contributions » sur `main` avec le numéro de PR. Le contrôle relit toujours les valeurs actuelles.
 - Contrôle local, depuis une copie propre du commit de base : `python3 scripts/validate_contribution.py contributions/simplify/<lot>.json /chemin/vers/candidat.json`.
+
+
+### Livraison d’une demande et revue de fond
+
+Un commentaire `@codex review` atteste une demande envoyée, pas une revue exécutée. La file envoie au plus une demande native par tête ; une avancée de `main` conserve cette demande et son âge. Une nouvelle tête peut recevoir une nouvelle demande après les contrôles habituels. Seul un verdict motivé du compte autorisé fait décision sur les deux révisions indiquées.
+
+Après une heure sans décision de fond observée, le travail apparaît comme `review_overdue` dans l’artefact `substantive-review-worklist` de l’inspection existante. Ce délai sert au suivi, sans accorder d’autorisation ni relancer une seconde équipe de réviseurs. Le réviseur autorisé existant consomme cette liste à son passage suivant ; une demande restée sans réponse ne doit pas disparaître parce que son marqueur a déjà été publié.
+
+La liste alterne les acceptations les plus anciennes à mener à terme, les premières revues extérieures et les autres revues en attente. Elle donne la tête et la base observées, la date de demande, l’âge de l’attente et la dernière décision avec sa paire. Son inventaire est partiel et peut avoir vieilli : avant toute décision, relire la PR ouverte, sa tête, la pointe de `main`, le dossier, les sources et l’historique actuel. Une acceptation ancienne appelle d’abord la vérification de la preuve ou du blocage précis ; une correction non traitée reste à la charge de l’auteur. L’artefact ne vaut ni avis juridique ni feu vert de fusion.
+
+### Suivi d’une PR acceptée
+
+Un verdict `accepter` clôt la revue de fond de la paire examinée, pas le suivi de la contribution. Tant que la PR n’est ni fusionnée ni fermée, la file conserve son suivi et reprend depuis la dernière étape vérifiée :
+
+- **Branche en retard :** la file tente une actualisation vérifiée si le fork l’autorise. Si le robot indique qu’il ne peut pas le faire, le contributeur actualise la même branche, sans ouvrir de PR de remplacement ni forcer la fusion. Voir le [guide des agents](../AGENT.md#suivi-jusquà-la-fusion-ou-à-la-fermeture).
+- **Base avancée :** la file vérifie la nouvelle paire. Elle réutilise le verdict uniquement si la preuve reste valide ; sinon, le réviseur examine la paire actuelle. La protection de `main` et les contrôles requis restent en vigueur.
+- **Contrôle absent ou en échec :** distinguer l’attente d’une revue, l’échec de démarrage d’un workflow, un contrôle GitHub requis et un conflit. Un contrôle vert sur une ancienne paire ou la seule réussite du signal ne vaut pas fusion. Ne pas demander une nouvelle autorisation pour un run déjà terminé.
+- **Issue finale :** vérifier sur GitHub que la PR a bien été fusionnée sur `main`, ou consigner la fermeture sans fusion. Si elle reste bloquée, indiquer le motif précis et la prochaine action utile.
 
 ## Fusion des contributions acceptées
 

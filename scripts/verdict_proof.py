@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 
@@ -21,6 +22,8 @@ REVIEW_INPUTS = frozenset({
 SHA = re.compile(r"[a-f0-9]{40}")
 ARTICLE = re.compile(r"\bLEGIARTI[0-9]+\b")
 NUMBER = re.compile(r"\b([LRD])\s*\.?\s*([0-9]+(?:\s*-\s*[0-9]+)+)\b")
+EXTERNAL_MARKER = "<!-- sources-externes:"
+INTERNAL_REFERENCE_FIELDS = frozenset({"article_id", "article_ids", "note_ids", "incorporated_note_ids"})
 
 
 def digest(value):
@@ -142,12 +145,104 @@ def implicit_references(value, contexts, source):
     return result
 
 
-def legal_dependencies(root, data):
+def reviewer_external_sources(comment):
+    """Parse only the selected authorized accepter comment, never candidate prose.
+
+    This records the reviewer's factual verification; the gate does not fetch or
+    infer the ownership or content of an external legal source from its URL.
+    """
+    from validate_contribution import require
+    body = comment["body"].replace("\r\n", "\n")
+    if EXTERNAL_MARKER not in body:
+        return []
+    blocks = re.findall(r"(?m)^<!-- sources-externes:v1\n([\s\S]*?)\n-->$", body)
+    require(body.count(EXTERNAL_MARKER) == 1 and len(blocks) == 1 and len(blocks[0]) <= 65536,
+            "Attestation de sources externes absente, dupliquée ou mal formée.")
+
+    def unique_object(pairs):
+        require(len(pairs) == len({key for key, value in pairs}), "Champ d’attestation externe dupliqué.")
+        return dict(pairs)
+
+    try:
+        records = json.loads(blocks[0], object_pairs_hook=unique_object)
+    except (ValueError, TypeError):
+        require(False, "JSON d’attestation externe invalide.")
+    require(isinstance(records, list) and 0 < len(records) <= 32,
+            "Liste d’attestations externes invalide.")
+    fields = {"article_id", "document_id", "url", "version_start", "evidence"}
+    for record in records:
+        require(isinstance(record, dict) and set(record) == fields
+                and all(isinstance(value, str) and 0 < len(value) <= 4096 for value in record.values()),
+                "Champs d’attestation externe invalides.")
+    require(len({row["article_id"] for row in records}) == len(records),
+            "Source externe attestée plusieurs fois.")
+    return sorted(records, key=lambda row: row["article_id"])
+
+
+def internal_references(value):
+    """Structured contribution source fields always refer to the frozen corpus."""
+    from validate_contribution import require
+    refs = set()
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key in INTERNAL_REFERENCE_FIELDS:
+                values = [item] if key == "article_id" else item
+                require(isinstance(values, list) and all(isinstance(ref, str) and ARTICLE.fullmatch(ref)
+                                                        for ref in values), "Référence interne structurée invalide.")
+                refs.update(values)
+            else:
+                refs.update(internal_references(item))
+    elif isinstance(value, list):
+        for item in value:
+            refs.update(internal_references(item))
+    return refs
+
+
+def attested_external_sources(root, data, unknown, records):
+    from validate_contribution import read, require
+    require({row["article_id"] for row in records} == unknown,
+            "Référence hors corpus sans attestation explicite du réviseur, ou attestation superflue.")
+    if not records:
+        return []
+    manifest = read(root / "corpus/manifest.json")
+    try:
+        frozen_date = date.fromisoformat(manifest["as_of"])
+        corpus_code = manifest["code_id"]
+        require(isinstance(corpus_code, str) and re.fullmatch(r"LEGITEXT[0-9]+", corpus_code),
+                "Identité du corpus non vérifiable.")
+    except (KeyError, TypeError, ValueError):
+        require(False, "Date ou identité du corpus non vérifiable.")
+    urls = {url.rstrip(".,;") for url in re.findall(r"https://[^\s<>\"'()]+", prose(data))}
+    result = []
+    for row in records:
+        url = re.fullmatch(r"https://www\.legifrance\.gouv\.fr/(codes|loda)/article_lc/(LEGIARTI[0-9]+)",
+                           row["url"])
+        require(url is not None and url[2] == row["article_id"] and row["url"] in urls,
+                "La source externe attestée doit avoir une URL officielle de version citée dans la fiche.")
+        require(re.fullmatch(r"(?:LEGITEXT|JORFTEXT)[0-9]+", row["document_id"])
+                and row["document_id"] != corpus_code
+                and (url[1] != "codes" or row["document_id"].startswith("LEGITEXT")),
+                "Le document attesté doit être distinct du corpus interne.")
+        try:
+            version = date.fromisoformat(row["version_start"])
+            require(version.isoformat() == row["version_start"] and version <= frozen_date,
+                    "Date de version externe incompatible avec le corpus figé.")
+        except (TypeError, ValueError):
+            require(False, "Date de version externe invalide.")
+        require(row["evidence"].strip(), "Motif de vérification externe absent.")
+        result.append(dict(row, evidence_sha256=hashlib.sha256(row["evidence"].encode()).hexdigest()))
+    return result
+
+
+def legal_dependency_context(root, data, external_sources=()):
     """Conservative transitive closure over source references and accepted leads.
 
     All corpus bytes remain pinned. Every accepted contribution sharing a source,
     cited article, numbered reference or cross-lot lead is pinned too. Unknown
-    source IDs and unknown contribution paths fail closed.
+    structured source IDs and unknown contribution paths fail closed. Unknown
+    candidate prose IDs require the authorized reviewer's explicit evidence.
+    Already accepted prose is trusted base data: opaque IDs conservatively pin
+    every accepted file, and remain explicit in the proof's context.
     """
     from validate_contribution import read, require
     units = read(root / "corpus/units.json")
@@ -159,13 +254,16 @@ def legal_dependencies(root, data):
         for row in rows:
             source[row["id"]] = row
             number_ids.setdefault(row["number"], set()).add(row["id"])
+    require(internal_references(data) <= owners.keys(), "Référence interne absente du corpus figé.")
     refs = references(data, number_ids)
+    external = attested_external_sources(root, data, refs - owners.keys(), external_sources)
+    refs.intersection_update(owners)
     if data["mission"] != "cross-check":
         require(data["unit"] in {u["id"] for u in units}, "Lot de preuve inconnu.")
         refs.update(ref for ref, owner in owners.items() if owner == data["unit"])
     require(refs and refs <= owners.keys(), "Dépendances juridiques ambiguës.")
     refs.update(implicit_references(data, [source[ref] for ref in refs], source))
-    accepted = {}
+    accepted, opaque = {}, {}
     for path in sorted((root / "contributions").rglob("*")):
         if not path.is_file():
             continue
@@ -173,10 +271,16 @@ def legal_dependencies(root, data):
         require(re.fullmatch(r"contributions/(simplify|red-team|cross-check)/[^/]+\.json", relative),
                 "Fichier de contribution non classé.")
         payload = read(path)
+        require(internal_references(payload) <= owners.keys(), "Référence interne acceptée absente du corpus figé.")
         dependencies = references(payload, number_ids)
         if payload["mission"] != "cross-check":
             dependencies.update(ref for ref, owner in owners.items() if owner == payload["unit"])
-        require(dependencies <= owners.keys(), "Référence acceptée inconnue.")
+        unknown = dependencies - owners.keys()
+        if unknown:
+            opaque[relative] = sorted(unknown)
+            # The protected base already contains this reviewed text. Without
+            # its historical external attestation, infer no independence at all.
+            dependencies = set(source)
         dependencies.update(implicit_references(payload, [source[ref] for ref in dependencies], source))
         if len(dependencies) < len(source):
             for ref in tuple(dependencies):
@@ -185,10 +289,15 @@ def legal_dependencies(root, data):
                 if len(dependencies) == len(source):
                     break
         accepted[relative] = dependencies
+    def context(paths):
+        return {"paths": sorted(paths), "external_sources": external, "accepted_opaque_refs": opaque}
+
+    if external or opaque:
+        return context(accepted)
     selected, expanded = set(), set()
     while True:
         if len(refs) == len(source):
-            return sorted(accepted)
+            return context(accepted)
         previous = len(refs), len(selected)
         # Whole source units are a conservative boundary for implicit local references.
         lots = {owners[ref] for ref in refs}
@@ -199,13 +308,17 @@ def legal_dependencies(root, data):
                                            [source[ref]], source))
             expanded.add(ref)
             if len(refs) == len(source):
-                return sorted(accepted)
+                return context(accepted)
         for path, dependencies in accepted.items():
             if refs & dependencies:
                 selected.add(path)
                 refs.update(dependencies)
         if previous == (len(refs), len(selected)):
-            return sorted(selected)
+            return context(selected)
+
+
+def legal_dependencies(root, data, external_sources=()):
+    return legal_dependency_context(root, data, external_sources)["paths"]
 
 
 def history_snapshot(comments, reviewer):
@@ -376,7 +489,7 @@ def assignment_authority(assignment):
     return deepcopy({key: value for key, value in assignment.items() if key not in ASSIGNMENT_BOOKKEEPING})
 
 
-def proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer, durable):
+def proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer, durable, external_sources=()):
     from validate_contribution import require
     base, head = pr["base"]["sha"], pr["head"]["sha"]
     tree = trusted_tree(api, base)
@@ -385,7 +498,8 @@ def proof_context(api, root, pr, path, data, assignment, issue, comments, review
     for name in REVIEW_INPUTS:
         require(ordinary(tree.get(name)), "Entrée de protocole absente ou non ordinaire.")
         inputs[name] = entry(tree[name])
-    for name in legal_dependencies(root, data):
+    dependencies = legal_dependency_context(root, data, external_sources)
+    for name in dependencies["paths"]:
         require(ordinary(tree.get(name)), "Contribution acceptée non ordinaire.")
         inputs[name] = entry(tree[name])
     source, target, actor = pr["head"].get("repo") or {}, pr["base"].get("repo") or {}, pr.get("user") or {}
@@ -393,7 +507,9 @@ def proof_context(api, root, pr, path, data, assignment, issue, comments, review
             "Identité de PR non vérifiable.")
     require(issue.get("state") == "open" and type(issue.get("id")) is int and issue.get("updated_at"),
             "Ticket d’attribution non vérifiable.")
-    return {"schema": 2, "candidate": candidate, "inputs": inputs,
+    return {"schema": 3, "candidate": candidate, "inputs": inputs,
+            "external_sources": dependencies["external_sources"],
+            "accepted_opaque_refs": dependencies["accepted_opaque_refs"],
             "pr": {"number": pr["number"], "body": pr.get("body"), "created_at": pr["created_at"],
                    "actor": (actor["id"], actor["login"]), "source": (source["id"], source.get("full_name")),
                    "target": (target["id"], target.get("full_name")), "branch": pr["base"]["ref"]},
@@ -512,7 +628,8 @@ def resolve_authorization(api, root, pr, reviewer, path, data, assignment, issue
     if withdrawn(api, pr, old_head, row["id"]):
         return None
     durable = durable_history(api, pr, comments, reviewer, row)
-    context = proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer, durable)
+    context = proof_context(api, root, pr, path, data, assignment, issue, comments, reviewer, durable,
+                            reviewer_external_sources(row))
     authorization = Authorization(old_head, old_base, row["id"], digest(context), context)
     if (old_head, old_base) == (pr["head"]["sha"], pr["base"]["sha"]):
         return authorization

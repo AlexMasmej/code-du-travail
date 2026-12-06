@@ -1,13 +1,6 @@
 name: File des revues
 run-name: ${{ inputs.mode == 'heartbeat' && 'Inspection de secours' || 'File des revues' }}
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review, edited]
-    paths:
-      - 'contributions/simplify/*.json'
-      - 'contributions/red-team/*.json'
-      - 'contributions/cross-check/*.json'
   # Wait for the direct gate to finish before looking for missing statuses.
   # The relay job filters out gates dispatched by inspections.
   workflow_run:
@@ -35,54 +28,6 @@ on:
         type: string
 permissions: {}
 jobs:
-  filing-scope:
-    # The merge worker sends its own exact recheck after a verified bot sync.
-    if: >-
-      github.event_name == 'pull_request_target' &&
-      github.event.repository.id == 1483092486 &&
-      github.event.pull_request.base.repo.id == github.event.repository.id &&
-      github.event.pull_request.base.ref == github.event.repository.default_branch &&
-      github.event.pull_request.draft == false &&
-      github.event.sender.id != 41898282
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      pr: ${{ steps.scope.outputs.pr }}
-      head: ${{ steps.scope.outputs.head }}
-      base: ${{ steps.scope.outputs.base }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          repository: ${{ github.repository }}
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - id: scope
-        name: Vérifier les métadonnées de la fiche depuis la branche de confiance
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('review_sweep',run_name='__main__')" --filing-signal
-  filing-wake:
-    needs: filing-scope
-    if: needs.filing-scope.outputs.pr != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    permissions:
-      actions: write
-    steps:
-      - name: Réveiller la file sur les révisions vérifiées
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.event.repository.default_branch }}
-          PR: ${{ needs.filing-scope.outputs.pr }}
-          HEAD_SHA: ${{ needs.filing-scope.outputs.head }}
-          BASE_SHA: ${{ needs.filing-scope.outputs.base }}
-        run: |
-          gh workflow run review-sweep.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" \
-            -f mode=filing -f "pr=$PR" -f "head=$HEAD_SHA" -f "base=$BASE_SHA"
   relay:
     # Keep recovery after failed and skipped gates, including missed notifications.
     concurrency:
@@ -154,6 +99,15 @@ jobs:
         with:
           path: ${{ runner.temp }}/file-des-revues/state.json
           key: revue-curseur-v1-${{ github.run_id }}-${{ github.run_attempt }}${{ steps.inspect.outputs.clock }}
+      - name: Livrer le travail de fond au réviseur existant
+        if: ${{ !cancelled() && steps.inspect.outputs.worklist == 'written' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: substantive-review-worklist
+          path: ${{ runner.temp }}/file-des-revues/review-worklist.json
+          if-no-files-found: error
+          retention-days: 2
+          overwrite: true
       - name: Confirmer la persistance du curseur de cette exécution
         if: ${{ !cancelled() && steps.inspect.outputs.checkpoint == 'changed' }}
         env:
