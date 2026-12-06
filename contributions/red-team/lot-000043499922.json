@@ -1,0 +1,34 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000043499922",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000030442340",
+        "LEGIARTI000030442334"
+      ],
+      "facts": "Une entreprise industrielle recourt à un salarié porté pour une modernisation ponctuelle de son outil de production qui exige une expertise dont elle ne dispose pas. Aucun travail réglementairement dangereux ni remplacement de gréviste n’est en cause. Le client envisage une prestation unique de 36 mois, puis compare avec une durée de 36 mois et un jour.",
+      "expected": "Au regard des deux articles examinés, la première durée est à la limite autorisée. La seconde la dépasse.",
+      "reasoning": "L. 1254-3 permet une prestation ponctuelle nécessitant une expertise indisponible chez le client, même si elle concerne son outil de production habituel. Cette condition de recours ne dispense pas de la limite inclusive de 36 mois de L. 1254-4, II."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030442340",
+        "LEGIARTI000030442334"
+      ],
+      "facts": "Le client envisage trois jours de portage pour remplacer un salarié dont le contrat est suspendu. Dans le premier cas, ce salarié participe à une grève et son contrat est suspendu du fait de sa participation. Dans le second, son contrat est déjà suspendu pour maladie avant la grève de ses collègues, à laquelle il ne participe pas.",
+      "expected": "Le 1° du I de L. 1254-4 interdit le remplacement dans le premier cas. Dans le second, il ne l’interdit pas à ce titre. Les conditions générales de recours au portage restent à vérifier.",
+      "reasoning": "Le 1° exige un lien de causalité entre le conflit collectif et la suspension du contrat. La participation à la grève satisfait cette condition dans le premier cas. Dans le second, la maladie explique la suspension et le conflit coïncide seulement avec celle-ci. La vérification de L. 1254-3 est distincte du contrôle de cette interdiction."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030442317",
+        "LEGIARTI000030442311"
+      ],
+      "facts": "Une salariée portée a un CDI avec l’entreprise de portage. Après deux semaines de prestation effectivement réalisées, le client résilie le contrat commercial. Aucun acte distinct de rupture du CDI n’intervient. L’entreprise de portage estime le CDI terminé et refuse de verser la rémunération correspondant aux deux semaines travaillées.",
+      "expected": "Le CDI ne prend pas fin du seul fait de la résiliation commerciale. L’entreprise de portage reste redevable de la rémunération due pour les deux semaines de prestation réalisées selon les conditions applicables.",
+      "reasoning": "L. 1254-7 identifie l’entreprise de portage comme cocontractante de la salariée. L. 1254-8 distingue la rupture commerciale de celle du contrat de travail et attribue à l’entreprise de portage la dette de rémunération correspondant à la prestation réalisée. Le cas ne suppose aucune rémunération pour une prestation future non exécutée."
+    }
+  ]
+}
