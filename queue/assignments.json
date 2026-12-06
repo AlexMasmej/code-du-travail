@@ -3817,7 +3817,7 @@
       "assigned_at": "2026-12-06T00:51:54Z",
       "expires_at": "2026-12-08T00:51:54Z",
       "notified": "active",
-      "checked_head": "8f98c0be906ca3a54052b540570dbbd364749c0f",
+      "checked_head": "bf829fc0d389db860f1404e41e5ca6c32b660fde",
       "file_matches": true
     },
     "628": {
@@ -6421,12 +6421,14 @@
       "unit": "lot-000043325644",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1043,
       "assigned_at": "2026-12-06T13:23:12Z",
       "expires_at": "2026-12-08T13:23:12Z",
       "web_ticket": "e505f44e0ec3567b875b1e58c81c2b86",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "d0f2b40c69785f9a4c76c733b30a2efa643be211",
+      "file_matches": true
     },
     "1005": {
       "owner": "AlexMasmej",
@@ -6687,9 +6689,20 @@
       "expires_at": "2026-12-08T13:53:42Z",
       "web_ticket": "42a23cc7533a5a4bb48448702a17395e",
       "notified": "active"
+    },
+    "1044": {
+      "owner": "AlexMasmej",
+      "unit": "lot-000047962458",
+      "mission": "simplify",
+      "basis": "initial",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-06T13:55:02Z",
+      "expires_at": "2026-12-08T13:55:02Z",
+      "web_ticket": "ccc2cf240efb50a7bfa14c488eec8eda"
     }
   },
-  "updated_at": "2026-12-06T13:53:52Z",
+  "updated_at": "2026-12-06T13:55:14Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -10521,7 +10534,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "1005": {
       "evidence": "self-declared",
@@ -10684,6 +10697,14 @@
       "next_action": "submit-and-follow"
     },
     "1042": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "1044": {
       "evidence": "self-declared",
       "fork_write": "undeclared",
       "mode": "undeclared",
