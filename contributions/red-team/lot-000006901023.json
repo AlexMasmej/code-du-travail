@@ -1,0 +1,39 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006901023",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000035652933",
+        "LEGIARTI000035652942",
+        "LEGIARTI000035643899"
+      ],
+      "facts": "En 2024, dans une entreprise de 120 salariés dotée d'un comité social et économique (sans conseil d'entreprise), un accord collectif majoritaire de PSE conclu en application de l'article L. 1233-24-1 comporte une clause stipulant que les informations complémentaires sur le projet de restructuration seront présentées uniquement oralement en séance, sans remise écrite préalable ni délai d'examen suffisant avant le recueil de l'avis. L'accord est soumis à la DREETS pour validation (article L. 1233-57-2, 1°, vérifiant la conformité à l'article L. 1233-24-3).",
+      "reading_a": "Selon la lettre de l'article L. 1233-24-3 (2°), l'accord majoritaire ne peut déroger « aux règles générales d'information et de consultation du comité social et économique prévues aux articles L. 2323-2, L. 2323-4 et L. 2323-5 » (sauf conseil d'entreprise). Or, l'article L. 2323-4 (qui exigeait des informations précises et écrites et un délai d'examen suffisant) a été abrogé au 1er janvier 2018 lors du passage au CSE et ne figure plus dans le code en vigueur ; l'article L. 2312-15 qui lui a succédé pour le CSE n'est pas visé par l'article L. 1233-24-3 (2°) et ne comporte pas lui-même d'interdiction de dérogation par accord L. 1233-24-1. La DREETS ne dispose donc pas d'un renvoi textuel en vigueur dans L. 1233-24-3 (2°) pour refuser la validation de cette clause.",
+      "reading_b": "Selon une lecture par substitution implicite issue de la recodification du CSE, le renvoi de l'article L. 1233-24-3 (2°) à l'ancien article L. 2323-4 doit être lu comme visant l'article L. 2312-15 en vigueur (informations précises et écrites et délai d'examen suffisant). La clause dispensant l'employeur de remise écrite et de délai d'examen viole donc l'interdiction de déroger de l'article L. 1233-24-3 (2°), obligeant la DREETS à refuser la validation de l'accord.",
+      "consequence": "Pour cette même clause d'un accord majoritaire de PSE, la DREETS doit soit valider l'accord faute de renvoi en vigueur dans l'article L. 1233-24-3 (2°), soit refuser sa validation en substituant implicitement l'article L. 2312-15 à l'article L. 2323-4 abrogé.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000032344944"
+      ],
+      "facts": "Un employeur procède au licenciement économique individuel d'un cadre mentionné au 2° de l'article L. 1441-13 et expédie la lettre recommandée de licenciement 8 jours ouvrables après la date prévue de l'entretien préalable.",
+      "expected": "Le délai minimal légal n'est pas respecté.",
+      "reasoning": "Si l'article L. 1233-15 fixe un délai minimal de 7 jours ouvrables en règle générale, il porte expressément ce délai à 15 jours ouvrables pour le licenciement individuel d'un membre du personnel d'encadrement mentionné au 2° de l'article L. 1441-13."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035643922",
+        "LEGIARTI000035643913"
+      ],
+      "facts": "Une entreprise de 70 salariés procède à 19 licenciements économiques répartis sur une même année civile sans jamais atteindre 10 salariés sur 30 jours ni plus de 10 salariés sur 3 mois consécutifs, puis envisage un nouveau licenciement économique en février de l'année civile suivante.",
+      "expected": "Ce nouveau licenciement économique est soumis aux dispositions du chapitre III (régime du grand licenciement collectif avec PSE).",
+      "reasoning": "En application de l'article L. 1233-27, lorsqu'une entreprise d'au moins 50 salariés a licencié plus de 18 salariés pour motif économique sur une année civile sans avoir été tenue de présenter un PSE au titre de L. 1233-26 ou L. 1233-28, tout nouveau licenciement économique envisagé au cours des trois premiers mois de l'année civile suivante est soumis aux dispositions du chapitre III."
+    }
+  ]
+}
