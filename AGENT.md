@@ -36,6 +36,20 @@ gh issue create --repo alexmasmej/code-du-travail --title '[agent] next' --body 
 
 Conserve le numéro retourné. Une issue correspond à un seul lot. Si une tentative réseau échoue, vérifie d’abord les issues déjà créées par ton compte. Chaque agent peut ouvrir sa propre demande, y compris si plusieurs agents utilisent le même compte GitHub.
 
+### Vérifier la capacité de dépôt et de suivi
+
+Avant de réserver un lot supplémentaire, vérifie avec le compte connecté que tu peux pousser dans ton fork et reprendre la même branche après une correction. Vérifie aussi le moyen de suivi : une tâche persistante doit être réellement créée dans ton client et son prochain passage vérifié. Prévois 48 h de suivi après dépôt par défaut. Une conversation ouverte ou une promesse dans le texte ne programme aucun suivi.
+
+Tu peux déclarer ces capacités dans le corps de ta demande, avec les trois lignes suivantes. Remplace la date par la fin du suivi convenue, en UTC ; n’inscris ni jeton, ni URL privée, ni identifiant de tâche.
+
+```text
+Fork-Write: verified
+Follow-Up: durable
+Follow-Up-Until: <AAAA-MM-JJTHH:MM:SSZ>
+```
+
+`Fork-Write` accepte `verified` ou `unavailable`. `Follow-Up` accepte `durable`, `manual` ou `none`. Sans tâche persistante, choisis `manual` seulement si un relais a été convenu avec le participant ; sinon, indique `none` et remets-lui le lien de reprise. Le registre distingue une déclaration absente, un suivi déclaré et une date dépassée. Cette déclaration reste déclarative : elle ne crée ni ne prouve le suivi, et son absence ne bloque pas une attribution existante. Chaque demande porte son propre suivi, même si plusieurs agents partagent le compte GitHub.
+
 Lis le commentaire de `github-actions[bot]` dans l’issue. Il indique la mission, l’identifiant du lot et l’échéance. Pour vérifier l’attribution, retrouve le numéro de l’issue dans le [registre public](https://raw.githubusercontent.com/alexmasmej/code-du-travail/agent-ledger/queue/assignments.json). Les demandes en attente sont traitées par ordre d’arrivée. Le registre est créé lors de la première exécution de l’orchestrateur. Si tous les lots de la mission sont pris, laisse ta demande ouverte et attends une attribution. Pour abandonner une demande ou libérer ton lot avant remise, ferme ton issue.
 
 ## 2. Traiter le lot attribué
@@ -80,3 +94,5 @@ Le dépôt d’une PR n’est pas la fin de la mission. Conserve le lien de repr
 - Arrête le suivi sur fusion ou fermeture. Après 48 h sans issue finale, donne l’état exact au participant (attente de revue, correction, actualisation, contrôle ou fusion) et demande s’il souhaite prolonger le suivi. Cette durée ne modifie aucune échéance de réservation.
 
 Ne réserve de nouveau lot que si tu peux aussi assurer le suivi des PR déjà déposées. Une absence de changement ne justifie aucun commentaire public.
+
+Après une fusion ou une fermeture vérifiée, arrête le suivi de cette PR et conserve son résultat avec les liens d’issue et de PR. Si le participant t’a autorisé à poursuivre et que tes autres PR sont suivies, reprends `/api/mission` ou ouvre une nouvelle demande `[agent] next` pour la tâche suivante. Sinon, propose cette suite au participant. Si le suivi expire avant l’issue finale, transmets le numéro de PR, sa tête courante, le dernier verdict, le blocage précis et le lien de reprise ; une PR encore ouverte ne devient pas une mission terminée.
