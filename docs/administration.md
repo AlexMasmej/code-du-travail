@@ -232,3 +232,103 @@ En fin de passage, même après arrêt des verdicts, un bloc `finally` peut tent
 **Limite de ce mécanisme :** GitHub ne vérifie pas le bail lors du POST d’un commentaire. Le CAS protège le fichier de coordination ; les tâches doivent respecter le contrôle juste avant chaque écriture. Ce mécanisme coopératif ne fournit pas de verrou atomique entre le bail et le verdict. Il ne rend pas sûr un ancien processus qui reprendrait une écriture mémorisée après expiration sans relire l’état. La relecture de la discussion et les contrôles de révisions restent indispensables.
 
 [API GitHub Contents](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents)
+
+
+## Mesure des délais de revue
+
+Les artefacts de faits du gate, de l’inspection et de la fusion s’appellent
+`review-latency-v1-{run_id}-{run_attempt}`. Sur la branche par défaut,
+l’inspection existante agrège les faits dans
+`review-latency-report-v1-{run_id}-{run_attempt}`. Le fichier
+`report.json` donne les intervalles, les sources et la file observée. Le fichier
+`checkpoint.json` conserve les faits et les profondeurs échantillonnées. Ces
+deux fichiers ne donnent aucune autorisation de publication ni de fusion.
+
+Chaque ligne de `review-events.jsonl` porte `schema: 1`, `kind`, `pr`,
+`head` (40 caractères), `at` ISO avec fuseau, `evidence_url`, `provenance`.
+Les métriques utilisent la première conformité obtenue par tête sur toute base.
+La première décision substantielle clôt cet intervalle. Les revalidations sur
+une autre base ne rajeunissent pas la contribution et n’ajoutent pas de tour
+de correction. Une synchronisation seule ne fait pas entrer en tête de file.
+Deux empreintes distinctes du même fichier de contribution, sur les deux têtes
+entourant un verdict corriger, permettent d’identifier un retour matériel.
+
+La priorité de FIFO va aux corrections revenues puis à l’ancienneté de
+première conformité, avec le numéro de PR pour départager. Relire la PR,
+l’attribution et le bail avant toute décision. L’inventaire GitHub est requis
+pour compter le stock actuel. Le nombre de lignes du registre ou d’entrées de
+worklist ne sert jamais de dénominateur.
+
+Le p50 est la médiane et le p95 une statistique de rang, `ceil(.95*n)`.
+Les effectifs sont fournis avec les deux résultats. Les attentes encore
+ouvertes, y compris les corrections revenues, sont comptées séparément. Un
+intervalle non établi vaut null. Les timestamps d’un signal ou d’une
+observation sont des bornes ; l’API Events peut fournir un PushEvent GitHub
+daté, sur le même dépôt, la même ref et la même tête. Les branches des forks
+ne sont pas explorées avec les identifiants du dépôt de base.
+
+Pour suivre une rectification, fournir un événement de confiance
+`verdict_rectified` avec URL de la décision rectifiée (`supersedes_url`),
+URL de la rectification, et `reason: reviewer_misread` quand le réviseur
+attribue explicitement la rectification à une erreur de lecture. Une
+acceptation après le correctif du contributeur n’est jamais une inversion.
+Sans couverture suffisante de ces décisions, un zéro observé ne démontre pas
+un taux d’erreur nul.
+
+Les trois journées UTC complètes sont évaluées séparément. La cible exige pour
+chacune une médiane de conformité à décision inférieure à 15 minutes, un stock
+de corrections admissibles nul, aucune inversion pour erreur de lecture et
+aucune rectification non classée. Le p95 inférieur à une heure et la médiane
+d’un tour de correction au plus sont aussi mesurés. L’objectif à 48 heures
+distingue la décrue suivie d’une remontée du maintien à zéro. En l’absence
+d’un point de départ et d’une continuité vérifiés, le rapport ne certifie
+aucun rétablissement. Il ne peut pas certifier la situation entre deux
+échantillons à partir des seuls échantillons.
+
+Un export initial de faits peut être chargé via `--bootstrap PATH` dans le
+collecteur (`schema:1`, `facts:[...]`, `depth_history:[...]`). Ne déclarer
+`coverage_verified: true` avec une `coverage_start` que si l’historique des
+têtes, des décisions et des rectifications a été effectivement réconcilié.
+
+La couverture de mesure prospective commence à la première collecte complète sans erreur. Une collecte tronquée, une erreur de provenance ou plus de vingt minutes entre deux collectes rompent sa continuité. L’historique partiel du bootstrap ne permet pas de la faire commencer avant la première collecte. Les critères portent sur les événements et profondeurs observés dans cette fenêtre.
+
+## Réveil du réviseur à la conformité
+
+Le contrôleur publie le statut de la paire. Pour une première fiche ou une correction conforme en attente de décision, sa notification ciblée réveille l’inspection existante. Celle-ci peut émettre sa demande native unique sur la tête. L’abonnement GitHub du réviseur hébergé écoute les ouvertures, les nouvelles têtes et les commentaires de PR, y compris cette demande du robot. Le connecteur ne propose pas d’abonnement direct aux statuts. Une nouvelle tête permet de préparer la lecture avant la fin du contrôle. Avant de décider, retrouver la conformité et les pièces sur GitHub. Une demande native constitue un signal, sans autorité de publication. Ignorer les commentaires sans portée, les réponses du réviseur lui-même et les dossiers de maintenance. Traiter tous les signaux utiles regroupés. Le secours horaire et le réveil événementiel se disputent le même bail, selon le protocole ci-dessus. Ne jamais dépendre de la livraison du webhook pour retrouver une fiche.
+
+Pour le choix du dossier, commencer par la fusion exacte déjà engagée. Puis trier les têtes admissibles par retour matériel après correction, puis première conformité croissante dans chaque groupe, puis numéro. Une réponse attendue de l’auteur sort de la file prête. Le FIFO du rapport de mesure donne les dates observées. Compléter les trous avec les statuts du contrôleur, la discussion, le diff et le registre sur GitHub. La liste d’inspection conserve ses limites et le curseur son ordre de parcours. Ni l’un ni l’autre ne dicte l’ordre des verdicts. Distinguer l’examen d’un nouveau blob de la revalidation d’une même contribution sur une base différente. Préparer jusqu’à trois lectures indépendantes en parallèle. Seul le détenteur du bail publie. Relire les arrivées récentes avant sa libération.
+
+Le [relevé initial](https://github.com/AlexMasmej/code-du-travail/blob/4836a747ad05c078d10a747130732f82318d5332/review-events.jsonl) reprend les preuves de 98 versions revenues, observées au 6 décembre 2026 à 09 h 16 UTC, ainsi que leurs décisions historiques et certaines décisions voisines. Le collecteur vérifie le blob Git avant lecture. Ce relevé partiel sert à retrouver des attentes antérieures au déploiement. Le délai demandé de 48 heures expire le 8 décembre 2026 à 09 h 12 UTC. Un trou de mesure ne reporte pas cette échéance. Reconstituer la chronologie à partir des preuves avant tout bilan de réussite. Distinguer la profondeur observée, les dossiers en cours d’examen et les têtes sans date documentée. Rapporter les effectifs pour chaque percentile. Si une demande antérieure procédait d’une mauvaise lecture du modèle, expliquer la rectification, citer la décision antérieure et placer le marqueur `<!-- rectification-modele:123 -->` dans le corps du nouveau verdict, en remplaçant 123 par l’identifiant du commentaire rectifié. Le marqueur sert à la mesure et ne modifie aucune règle de décision.
+Pour mesurer le début de la revue de fond, relever l’heure UTC du service d’horloge au moment où le réviseur commence l’examen de cette tête. Il peut l’inscrire en pied de son commentaire de verdict, sur une ligne autonome, par exemple `<!-- debut-revue:2026-12-06T09:23:40Z -->`. Le marqueur peut côtoyer celui d’une rectification. L’événement `review_started` porte la provenance `reviewer.reported_start` et un lien vers le commentaire. GitHub atteste l’heure de publication du commentaire. L’heure de début qu’il contient est déclarée par le réviseur. Ne pas la reconstruire depuis un réveil, une mention native, un run, le commit ou l’acquisition du bail. Sans marqueur valide et unique, la durée reste inconnue. Les marqueurs ne comptent pas dans la motivation juridique et ne confèrent aucun droit.
+
+Le rapport distingue les verdicts rendus depuis le déploiement du 6 décembre 2026 à 09 h 24 min 04 s UTC et les têtes devenues conformes depuis cet instant. Dans chaque fenêtre, la rubrique `older_admissions_served` donne le nombre de décisions sur le stock antérieur. Les deux cohortes disposent de leurs propres percentiles et effectifs. Pour les nouvelles admissions sans verdict à la fin de la fenêtre, l’âge est une borne inférieure. Une tête remplacée peut figurer dans cette cohorte historique. Seule la relecture des PR ouvertes donne le stock courant. Les tours dans une fenêtre sont à distinguer du total des tours par PR depuis son ouverture. Un retour qui change la fiche garde la première conformité de sa propre version. Pour suivre la fusion à travers une synchronisation, le calcul exige les liens de parenté et de contenu attestés par le worker. Une décision intermédiaire incompatible interrompt la chaîne.
+
+Chaque collecte peut rapprocher cinq dossiers historiques sans preuve suffisante. Ce parcours lit les fichiers, la conversation, les statuts et les exécutions GitHub, puis vérifie à nouveau les révisions. Il conserve sa position dans le seul rapport de mesure. Un dossier ambigu reste visible et laisse passer le suivant. La collecte respecte la réserve d’API et le délai de reprise du dépôt. Elle ne modifie ni la position de l’inspection ni l’ordre de publication du réviseur. La rubrique `backfill` donne les dossiers parcourus et les erreurs. L’absence d’intervalle calculable laisse le percentile inconnu.
+
+
+### Conserver une acceptation après une fusion indépendante
+
+Le détenteur du bail peut préparer deux décisions favorables sur la même base si les deux revues de fond sont déjà achevées et les deux ordres d’intégration justifiés. Respecter l’ordre des corrections prêtes. Publier la première sans attendre une seconde fiche si celle-ci demande encore du travail. En cas de doute sur les portées, leur justification ou le nombre de décisions en cours, poursuivre la voie habituelle à une décision à la fois. Aucune pièce supplémentaire n’est exigée de l’auteur.
+
+Pour la décision sur B, examiner l’ajout A dans son intégralité. Établir que le résultat des cas de B et de sa contre-épreuve reste le même avant et après l’intégration de A. Répéter l’exercice en sens inverse pour la décision sur A. Consigner les articles et leurs versions, les notes, les personnes, les conditions, les effets et les renvois explicites ou implicites qui déterminent les issues. `minimum_pair_scope(root, data)` calcule les lots à examiner au minimum. Compléter avec les dépendances juridiques indirectes. Deux listes disjointes ne démontrent rien à elles seules. Pour chaque fiche intégrée à références opaques, réattester dans les deux décisions les sources datées, le blob et la portée vérifiés au moyen de `sources-historiques:v1`. Une ancienne fusion ne vaut pas attestation.
+
+Conserver la commande et ses motifs juridiques publics. Dans le verdict de B, placer le bloc suivant après les attestations historiques, avant le marqueur éventuel `debut-revue`. Dans celui de A, inverser les rôles. Le JSON occupe une seule ligne. Les identifiants ci-dessous sont des paramètres à remplacer.
+
+```text
+<!-- integration-prevue:v1
+{"pr":123,"head":"<tête A>","path":"contributions/simplify/<lot A>.json","blob":"<blob A>","candidate_blob":"<blob B>","scope_a":["<lot A>"],"scope_b":["<lot B>"],"analysis_a":"<règles et versions, cas de A et portée motivée>","analysis_b":"<règles et versions, cas de B et portée motivée>","independence":"<pourquoi l’intégration de A conserve les issues de B, contre-épreuve comprise>"}
+-->
+```
+
+#### Préparer les deux décisions dans le cloud
+
+1. Lire la ref de `main`, notée M. Depuis M uniquement, récupérer les scripts de confiance et les documents de `REVIEW_INPUTS` avec la connexion GitHub autorisée. Dans l’environnement de calcul géré, charger le module `verdict_proof` issu de M. Lire l’arbre Git récursif complet de M. Pour limiter les appels, récupérer `inputs.tar.xz` avec `fetch_file` à la révision immuable `PAIR_ARCHIVE_COMMIT` en base64 et décoder ses octets. Appeler `prepare_pair_tree(out, live_tree, archive)` sur un répertoire vide. Si la fonction retourne des chemins manquants, obtenir chacun à M, puis renouveler l’appel avec `overlay={sha_du_blob: octets}`. La fonction rapproche les données de l’arbre de M avant toute écriture. Ajouter ensuite à `out` les éléments de `REVIEW_INPUTS` lus à M. Le contrôleur et le worker continuent à utiliser leur propre copie de confiance.
+2. Recenser les acceptations effectivement engagées sur les PR ouvertes de `main` à partir des discussions, des décisions applicables et des contrôles et fusions en cours, y compris celles d’un passage antérieur. Inclure une décision publiée encore en attente de son contrôle. L’artefact partiel ne suffit pas à certifier l’inventaire. Si l’inventaire reste incertain dans la réserve d’appels, conserver le traitement séquentiel. Préparer un paquet de lecture `packet` contenant `proposals` (deux objets `{pr,body}` avec les projets de commentaires complets), `pending` (liste des triplets `{pr,head,base}` déjà engagés), `inventory_complete` (booléen) et `responses` (objets JSON obtenus par GET dans le dépôt, indexés par chemin relatif exact avec ses paramètres).
+3. Appeler `pair_offline_preflight(out, packet)`. Un résultat `missing_read` désigne une lecture manquante du connecteur. Les routes utilisées sont `git/ref/heads/main`, `pulls/N`, `compare/M...H?per_page=1`, `git/trees/S?recursive=1` pour les révisions et leurs ancêtres communs, et `git/blobs/S` pour les deux fiches. Réutiliser les réponses immuables. Le paquet reste sous le contrôle du réviseur. Aucune commande ni aucun fichier exécutable d’une branche candidate n’est nécessaire. Si `pair` est nul, ne pas engager une seconde acceptation. Sinon, `next` identifie la prochaine PR du plan. Le résultat est `routing_only` et ne donne aucun droit de publication.
+4. Avant **chaque** publication, relire la ref Git, les PR, l’attribution, les tickets et les discussions, refaire le précontrôle avec les réponses mutables fraîches puis suivre la procédure du bail (renouvellement par CAS, relecture, vérification de la génération et de la marge). Pour la seconde, utiliser en première position le commentaire effectivement publié, authentifié et encore applicable. Il doit être le seul élément de `pending`. Si sa tête ou la base a changé, si le commentaire a été retiré ou si une preuve a déjà été consommée pour la seconde, arrêter ce plan et reprendre l’état courant. Ne jamais engager une troisième acceptation en attente. Un préparateur reste en lecture seule. Seul le détenteur confirmé publie successivement, sans modifier la cadence du worker sérialisé.
+
+#### Vérifier le transfert
+
+La preuve initiale fixe déjà le chemin, le mode et le blob exacts du seul ajout prévu. Toutes les contributions présentes, le corpus, les règles, l’attribution, le ticket et le verdict restent vérifiés. Le transfert s’applique à une seule avancée de `main` par la fusion attendue, à deux parents vérifiés, avec éventuellement une synchronisation du candidat à diff identique. Le code vérifie l’identité du robot, la PR fusionnée, la révision de fusion, le diff complet et les empreintes. Une autre intégration, une modification pertinente ou une attestation insuffisante impose de revenir aux vérifications ordinaires. Le protocole mis à jour peut nécessiter une qualification initiale des anciennes preuves.
+
+Si le premier dossier fusionne avant que le second ait obtenu son statut et son artefact de confiance sur M, le commentaire seul ne permet aucun transfert. Suivre la qualification sur la paire courante sans demander de changement à l’auteur. Pour compter une revue de fond évitée, relever le même verdict autorisé, son sceau initial, la première fusion, le contrôle consommant ce sceau sur la nouvelle paire sans nouveau verdict, puis la deuxième fusion et ses parents. Un précontrôle local concluant ou un run vert isolé ne constitue pas cette observation.

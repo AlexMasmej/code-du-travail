@@ -1645,7 +1645,7 @@ class ReviewSweepTests(unittest.TestCase):
                                            target=(9, HEAD, expected_base)), [])
         exact = [call for call in api.graphql.call_args_list if "number" in call.args[1]]
         fair = [call for call in api.graphql.call_args_list if "order" in call.args[1]]
-        self.assertEqual(len(exact), 2)
+        self.assertEqual(len(exact), 3)  # Stale merge intent is re-read before scope classification.
         self.assertEqual(len(fair), 3)  # Even the stale-base dispatch advances fairness.
         self.assertTrue(all(call.args[1]["order"] == {"field": "CREATED_AT", "direction": "ASC"}
                             and call.args[1]["limit"] == 2 for call in fair))
@@ -2127,6 +2127,111 @@ class SweepAdmissionTests(unittest.TestCase):
                 else:
                     self.assertEqual(json.loads(checkpoint.read_text())["cursor"], "2")
 
+    def stale_merge_wake(self):
+        pr, gate = self.pending_first_review()
+        # The accepted head has a sealed status on the base that just changed.
+        from verdict_proof import PROOF_PREFIX
+        gate.update(state="SUCCESS", description=PROOF_PREFIX + "f"*64)
+        pr["comments"]["nodes"] = [{"author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur accepter {HEAD} {'a'*40}\nLa règle et ses exceptions donnent la même issue dans le cas indépendant.",
+            "createdAt": stamp(-2000), "updatedAt": stamp(-2000)}]
+        self.recheck_queue(pr)
+        event = {"inputs": {"mode": "merge", "pr": "9", "head": HEAD, "base": "a"*40}}
+        return pr, gate, event
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    def test_stale_merge_wake_repairs_current_pair_then_consumes_fresh_gate_once(self, tick):
+        pr, gate, event = self.stale_merge_wake()
+        def request(endpoint, payload=None):
+            if endpoint == "actions/runs/2":
+                self.reads.append(endpoint)
+                return {"id": 2, "repository": REPO, "path": ".github/workflows/review.yml",
+                        "head_sha": BASE, "head_branch": "main", "status": "completed", "conclusion": "success"}
+            return self.request(endpoint, payload)
+        self.api.request.side_effect = request
+        target = {"ref": "main", "inputs": {"pr": "9", "head": HEAD, "base": BASE}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            # PR 9 is outside the first four cursor slices. Both repeated
+            # notifications still describe the previous base.
+            for cursor in ("2", "4", "6", "8"):
+                if cursor == "6":
+                    gate["targetUrl"] = f"https://github.com/{REPO['full_name']}/actions/runs/2#base-{BASE}"
+                reads_before = len(self.reads)
+                self.assertEqual(run_event(self.api, REPO["full_name"], "main", "owner",
+                                           path, [], "workflow_dispatch", event), [])
+                self.assertEqual(json.loads(path.read_text())["cursor"], cursor)
+                if cursor in ("2", "4"):
+                    self.assertEqual(self.writes, [(DISPATCH, target)])
+                    self.assertNotIn("actions/runs/2", self.reads)
+                else:
+                    self.assertEqual(self.writes, [(DISPATCH, target),
+                        ("actions/workflows/merge-approved.yml/dispatches", target)])
+                if cursor in ("4", "8"):
+                    self.assertEqual(self.reads[reads_before:], ["git/ref/heads/main"])
+        self.assertEqual(self.reads.count("actions/runs/2"), 1)
+        self.assertEqual(len(self.reads), 9)
+        self.assertEqual(self.api.graphql.call_count, 8)
+        self.assertEqual(self.api.reserve, 150)
+        self.assertEqual(self.api.quota_preflight.call_count, 4)
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    def test_stale_merge_wake_rejects_lost_scope_and_changed_authorization(self, tick):
+        for change in ("changed-head", "closed", "draft", "branch", "scope", "partial-files", "live-head",
+                       "live-base", "live-draft", "withdrawn", "superseded", "ambiguous", "foreign",
+                       "soft-backoff", "hard-backoff"):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as folder:
+                self.rows.clear()
+                self.runs.clear()
+                self.reads.clear()
+                self.writes.clear()
+                self.api.reset_mock()
+                pr, _, event = self.stale_merge_wake()
+                if change == "changed-head":
+                    pr["headRefOid"] = "f"*40
+                elif change == "closed":
+                    pr["state"] = "CLOSED"
+                elif change == "draft":
+                    pr["isDraft"] = True
+                elif change == "branch":
+                    pr["baseRefName"] = "other"
+                elif change == "scope":
+                    pr["files"]["nodes"][0]["path"] = "scripts/review_sweep.py"
+                elif change == "partial-files":
+                    pr["files"]["pageInfo"]["hasNextPage"] = True
+                elif change == "withdrawn":
+                    pr["comments"]["nodes"].clear()
+                elif change in ("superseded", "ambiguous"):
+                    later = deepcopy(pr["comments"]["nodes"][0])
+                    action = "corriger" if change == "superseded" else "ambigu"
+                    later.update(body=later["body"].replace("accepter", action),
+                                 createdAt=stamp(-10), updatedAt=stamp(-10))
+                    pr["comments"]["nodes"].append(later)
+                elif change == "foreign":
+                    pr["comments"]["nodes"][0]["author"]["login"] = "contributor"
+                def request(endpoint, payload=None):
+                    result = self.request(endpoint, payload)
+                    if endpoint == "pulls/9" and change == "live-head":
+                        result["head"]["sha"] = "f"*40
+                    if endpoint == "pulls/9" and change == "live-draft":
+                        result["draft"] = True
+                    if endpoint == "git/ref/heads/main" and change == "live-base" and self.reads.count(endpoint) > 1:
+                        result["object"]["sha"] = "f"*40
+                    return result
+                self.api.request.side_effect = request
+                path = Path(folder) / "state.json"
+                backoff = change.endswith("-backoff")
+                if backoff:
+                    path.write_text(json.dumps({"retry_at": NOW.timestamp() + 3600,
+                                                "retry_kind": change.split("-")[0], "cursor": "17"}))
+                result = run_event(self.api, REPO["full_name"], "main", "owner",
+                                   path, [], "workflow_dispatch", event)
+                self.assertEqual(result, ["quota"] if backoff else [])
+                self.assertEqual(self.writes, [])
+                self.assertEqual(json.loads(path.read_text())["cursor"], "17" if backoff else "2")
+                if backoff:
+                    self.api.graphql.assert_not_called()
+
     def test_existing_fresh_read_removes_closed_work_without_an_extra_lookup(self):
         self.add_failed_dispatch()
         def request(endpoint, payload=None):
@@ -2379,3 +2484,301 @@ class SweepAdmissionTests(unittest.TestCase):
                                        [], "workflow_dispatch", event), [])
         self.assertFalse(any(p.startswith("actions/runs?") for p in self.reads))
         self.assertEqual([p for p, _ in self.writes], [DISPATCH])
+
+
+import io
+import unittest
+import zipfile
+from datetime import datetime, timezone, timedelta
+from review_sweep import (latency_event, latency_report, latency_summary, latency_stamp, LATENCY_REPO, latency_collect, latency_member)
+
+LATENCY_TEST_A, LATENCY_TEST_B, LATENCY_TEST_BASE, LATENCY_TEST_B2 = (x*40 for x in "abcd")
+LATENCY_TEST_T = datetime(2026, 12, 1, tzinfo=timezone.utc)
+LATENCY_TEST_URL = "https://github.com/" + LATENCY_REPO + "/actions/runs/"
+def latency_test_ts(s): return latency_stamp(LATENCY_TEST_T+timedelta(seconds=s))
+def LATENCY_TEST_E(pr, head, k, s, **kw):
+    return dict(schema=1, pr=pr, head=head, kind=k, at=latency_test_ts(s),
+                evidence_url=LATENCY_TEST_URL+f"{s}-{pr}-{k}", provenance="verified.run", **kw)
+def latency_test_verdict(pr, head, s, d, base=LATENCY_TEST_BASE):
+    return LATENCY_TEST_E(pr, head, "verdict", s, base=base, decision=d)
+
+
+class ReviewLatencyMetrics(unittest.TestCase):
+    def test_pending_delays_and_fifo(self):
+        f=[LATENCY_TEST_E(1,LATENCY_TEST_A,"head_observed",0), LATENCY_TEST_E(1,LATENCY_TEST_A,"structurally_ready",4),latency_test_verdict(1,LATENCY_TEST_A,14,"corriger"),
+           LATENCY_TEST_E(1,LATENCY_TEST_B,"head_observed",32),LATENCY_TEST_E(1,LATENCY_TEST_B,"material_return",33,previous_head=LATENCY_TEST_A,material_change=True,compare_url=LATENCY_TEST_URL+"77"),
+           LATENCY_TEST_E(1,LATENCY_TEST_B,"structurally_ready",50),LATENCY_TEST_E(1,LATENCY_TEST_B,"structurally_ready",80,base=LATENCY_TEST_B2),
+           LATENCY_TEST_E(2,LATENCY_TEST_A,"head_observed",1),LATENCY_TEST_E(2,LATENCY_TEST_A,"structurally_ready",2)]
+        r=latency_report(f+[f[-1]],latency_test_ts(100),current_heads={1:LATENCY_TEST_B,2:LATENCY_TEST_A})
+        self.assertEqual([x["pr"] for x in r["fifo"]],[1,2])
+        self.assertEqual(r["latencies"]["ready_to_verdict"],{"n":1,"p50_s":10,"p95_s":10})
+        self.assertEqual(r["returned_corrections"]["previous_corriger_to_observation"]["p50_s"],18)
+        self.assertEqual(r["latencies"]["push_to_ready"]["n"],0)
+        self.assertEqual(r["corrected_heads_still_waiting"],1)
+        self.assertEqual(r["pending_ready_age"]["p95_s"],98)
+        self.assertFalse(r["objectives"]["done_3d"])
+    def test_digest_and_return_evidence(self):
+        f=[LATENCY_TEST_E(1,LATENCY_TEST_A,"structurally_ready",0,contribution_digest="1"*64,contribution_path="abc"),
+           latency_test_verdict(1,LATENCY_TEST_A,1,"corriger"),LATENCY_TEST_E(1,LATENCY_TEST_B,"head_observed",2),
+           LATENCY_TEST_E(1,LATENCY_TEST_B,"structurally_ready",3,contribution_digest="2"*64,contribution_path="abc")]
+        self.assertEqual(latency_report(f,latency_test_ts(5),current_heads={1:LATENCY_TEST_B})["corrected_heads_still_waiting"],1)
+        f[-1]["contribution_digest"]="1"*64
+        self.assertEqual(latency_report(f,latency_test_ts(5),current_heads={1:LATENCY_TEST_B})["corrected_heads_still_waiting"],0)
+    def test_push_bounds_and_late_readiness(self):
+        self.assertRaises(ValueError,latency_event,LATENCY_TEST_E(4,LATENCY_TEST_A,"push_received",6))
+        f=[dict(LATENCY_TEST_E(4,LATENCY_TEST_A,"push_received",6),provenance="github.push.received"),
+           latency_test_verdict(4,LATENCY_TEST_A,35,"accepter"),LATENCY_TEST_E(4,LATENCY_TEST_A,"structurally_ready",36)]
+        r=latency_report(f,latency_test_ts(40))
+        self.assertEqual(r["latencies"]["push_to_verdict"]["p50_s"],29)
+        self.assertEqual(r["latencies"]["ready_to_verdict"]["n"],0)
+        self.assertIsNone(r["depth_observed"])
+        self.assertRaises(ValueError,latency_event,dict(f[0],evidence_url="https://github.com.evil.test/a"))
+    def test_rounds_reversal_and_exact_merge(self):
+        f=[latency_test_verdict(1,LATENCY_TEST_A,1,"corriger"),latency_test_verdict(1,LATENCY_TEST_A,3,"corriger",LATENCY_TEST_B2),
+           latency_test_verdict(1,LATENCY_TEST_B,10,"accepter"),LATENCY_TEST_E(1,LATENCY_TEST_B,"merged",30,base=LATENCY_TEST_B2)]
+        r=latency_report(f,latency_test_ts(40),current_heads={})
+        self.assertEqual(r["corriger_rounds_per_pr"],{"1":1})
+        self.assertEqual(r["latencies"]["accept_to_exact_merge"]["n"],0)
+        self.assertEqual(r["rectifications"],[])
+        f[-1].update(base=LATENCY_TEST_BASE,provenance="github.pull_request.merged_at")
+        self.assertEqual(latency_report(f,latency_test_ts(40))["latencies"]["accept_to_exact_merge"]["p50_s"],20)
+        f.insert(3,latency_test_verdict(1,LATENCY_TEST_B,20,"corriger"))
+        self.assertEqual(latency_report(f,latency_test_ts(40))["latencies"]["accept_to_exact_merge"]["n"],0)
+        f.append(LATENCY_TEST_E(1,LATENCY_TEST_B,"verdict_rectified",31,supersedes_url=f[2]["evidence_url"],reason="reviewer_misread"))
+        self.assertEqual(len(latency_report(f,latency_test_ts(40))["objectives"]["misread_reversals"]),1)
+    def test_goals_and_percentiles(self):
+        f=[]; snaps=[]
+        for i in range(3):
+            s=i*86400
+            f.extend([LATENCY_TEST_E(i+1,LATENCY_TEST_A,"structurally_ready",s+100),latency_test_verdict(i+1,LATENCY_TEST_A,s+101,"accepter")])
+            snaps.append({"at":latency_test_ts(s),"complete":True,"corrections_waiting":0})
+        snaps.extend({"at": latency_test_ts(k), "complete": True, "corrections_waiting": 0}
+                     for k in range(600, 3*86400, 600))
+        kw=dict(current_heads={},depth_history=snaps,coverage_start=latency_test_ts(0),coverage_verified=True)
+        out=latency_report(f,latency_test_ts(3*86400),**kw)["objectives"]
+        self.assertTrue(out["done_3d"]); self.assertIsNone(out["backlog_zero_by_48h_and_still_zero"])
+        self.assertEqual(latency_summary(range(1,101))["p95_s"],95)
+        snaps.append({"at":latency_test_ts(100000),"complete":True,"corrections_waiting":1})
+        self.assertFalse(latency_report(f,latency_test_ts(3*86400),**kw)["objectives"]["done_3d"])
+    def test_artifacts_and_empty_pipeline(self):
+        b=io.BytesIO()
+        with zipfile.ZipFile(b,"w") as z:z.writestr("review-events.jsonl","")
+        self.assertEqual(latency_member(b.getvalue(),"review-events.jsonl"),"")
+        self.assertRaises(ValueError,latency_member,b.getvalue(),"other")
+        data={"events?per_page=100":[], "actions/artifacts?per_page=100&page=1":{"artifacts":[],},
+              "pulls?base=main&state=open&sort=created&direction=asc&per_page=100&page=1":[]}
+        result,state=latency_collect(data.__getitem__,latency_test_ts(10))
+        self.assertTrue(result["inventory_complete"])
+        self.assertFalse(result["objectives"]["done_3d"]); self.assertEqual(state["facts"],[])
+    def test_no_certification_for_unknown_current_heads(self):
+        r=latency_report([],latency_test_ts(60),current_heads={1:LATENCY_TEST_A},
+                         coverage_verified=True,coverage_start=latency_test_ts(0))
+        self.assertEqual(r["unreconciled_current_prs"], [1])
+        self.assertFalse(r["coverage_verified"])
+        data=[latency_test_verdict(2,LATENCY_TEST_A,0,"corriger"),
+              LATENCY_TEST_E(2,LATENCY_TEST_B,"head_observed",20),
+              LATENCY_TEST_E(2,LATENCY_TEST_B,"structurally_ready",25)]
+        r=latency_report(data,latency_test_ts(60),current_heads={2:LATENCY_TEST_B},
+                         coverage_verified=True,coverage_start=latency_test_ts(0))
+        self.assertEqual(r["unreconciled_current_prs"], [2]); self.assertFalse(r["coverage_verified"])
+    def test_48h_deadline_does_not_shift_to_a_new_window(self):
+        history=[{"at":"2026-12-08T09:13:00Z","complete":True,"corrections_waiting":1}]
+        r=latency_report([],"2026-12-09T10:00:00Z",current_heads={},coverage_verified=True,
+                         coverage_start="2026-12-09T09:50:00Z",depth_history=history)
+        self.assertEqual(r["objectives"]["backlog_48h_deadline"],"2026-12-08T09:12:00Z")
+        self.assertFalse(r["objectives"]["backlog_zero_by_48h_and_still_zero"])
+        self.assertFalse(r["objectives"]["done_3d"])
+    def test_reversal_without_attribution_blocks_success(self):
+        f=[latency_test_verdict(9,LATENCY_TEST_A,1,"accepter"), latency_test_verdict(9,LATENCY_TEST_A,2,"corriger")]
+        out=latency_report(f,latency_test_ts(10))
+        self.assertEqual(len(out["rectifications"]),1)
+        self.assertIsNone(out["rectifications"][0]["reason"])
+        self.assertEqual(out["objectives"]["misread_reversals"],[])
+    def test_push_matches_repo_ref_and_head(self):
+        pr=lambda n,repo,ref: {"number":n,"head":{"repo":{"full_name":repo},"sha":LATENCY_TEST_A,"ref":ref}}
+        pulls=[pr(1,LATENCY_REPO,"a"),pr(2,"other/fork","a"),pr(3,LATENCY_REPO,"b")]
+        push={"id":"12345","type":"PushEvent","repo":{"name":LATENCY_REPO},"created_at":latency_test_ts(5),
+              "payload":{"ref":"refs/heads/a","head":LATENCY_TEST_A}}
+        def get(path,binary=False):
+            if path.startswith("actions/artifacts?"):return {"artifacts":[]}
+            if path.startswith("pulls?"):return pulls
+            if path.startswith("events?"):return [push]
+            raise AssertionError(path)
+        result,state=latency_collect(get,latency_test_ts(10))
+        self.assertEqual([r["pr"] for r in result["rows"] if r["first_push"]],[1])
+        self.assertEqual(state["facts"][0]["at"],latency_test_ts(5))
+    def test_reject_candidate_artifact_without_downloading(self):
+        raw={"name":"review-latency-v1-32-1","id":12,"created_at":latency_test_ts(5),
+             "workflow_run":{"id":32}}
+        def get(path,binary=False):
+            if path.startswith("actions/artifacts?"):return {"artifacts":[raw]}
+            if path.startswith("actions/runs"):return {"id":32,"run_attempt":1,
+                "head_branch":"candidate","path":".github/workflows/review.yml",
+                "repository":{"full_name":LATENCY_REPO},"head_repository":{"full_name":LATENCY_REPO}}
+            if path.startswith(("pulls?","events?")):return []
+            raise AssertionError("unexpected data download")
+        result,state=latency_collect(get,latency_test_ts(10))
+        self.assertTrue(result["gaps"]); self.assertEqual(state["facts"],[])
+
+    def test_reject_conflicting_evidence(self):
+        e=latency_test_verdict(4,LATENCY_TEST_A,35,"accepter")
+        self.assertRaises(ValueError,latency_report,[e,dict(e,decision="corriger")],latency_test_ts(40))
+
+    def test_protected_merge_dates_across_a_worker_verified_chain(self):
+        a, b, c, d, original_base = (x*40 for x in "abcde")
+        blob, commit = "e"*40, "f"*40
+        e = lambda head, k, t, **kw: LATENCY_TEST_E(19, head, k, t, **kw)
+        v = lambda head, base, t, decision: latency_test_verdict(19, head, t, decision, base)
+        def worker(head, k, t, run, provenance, **kw):
+            return dict(e(head, k, t, **kw), evidence_url=LATENCY_TEST_URL+str(run)+"/attempts/1", provenance=provenance)
+        req = worker(a, "sync_requested", 4, 100, "worker.update_branch.acknowledged", base=c)
+        sync = worker(b, "synchronized", 8, 100, "worker.parents_and_diff_verified", base=c, previous_head=a, contribution_blob=blob)
+        start = worker(b, "merge_started", 22, 200, "worker.protected_merge.started", base=c)
+        finish = worker(b, "merged", 24, 200, "worker.parents_verified", base=c, merge_sha=commit, parents=[c,b])
+        source = v(a, original_base, 1, "accepter")
+        def journey(events):
+            r = latency_report(events, latency_test_ts(100))
+            return next(row for row in r["rows"] if row["head"] == b)["protected_merge_journey"]
+        j = journey([source, req, sync, start, finish])
+        self.assertEqual(j["initial_accept_to_observation_s"], 23)
+        self.assertEqual(j["initial_accept_to_merge_start_s"], 21)
+        self.assertEqual(j["sync_stages"][0]["request_to_sync_s"], 4)
+        self.assertIsNone(j["sync_stages"][0]["sync_to_reaccept_s"])
+        self.assertIsNone(j["initial_accept_to_exact_merge_s"])
+        j = journey([source, req, sync, v(b, c, 15, "accepter"), start, finish])
+        self.assertEqual((j["initial_accept"]["at"], j["sync_stages"][0]["sync_to_reaccept_s"]), (source["at"], 7))
+        actual = dict(e(b,"merged",23,base=c,merge_sha=commit), provenance="github.pull_request.merged_at")
+        self.assertEqual(journey([source, req, sync, actual, finish])["initial_accept_to_exact_merge_s"], 22)
+        self.assertIsNone(journey([source, req, sync, dict(actual, merge_sha=a), finish])["exact_merge"])
+        for bad in (dict(sync,provenance="unbound"),dict(sync,previous_head=d),dict(sync,contribution_blob="")):
+            self.assertIsNone(journey([source, req, bad, finish]))
+        self.assertIsNone(journey([source, req, sync, dict(finish,parents=[b,c])]))
+        for interrupt in (v(a,c,6,"corriger"),v(d,c,6,"corriger"),
+                          e(a,"verdict_invalidated",6,base=original_base),
+                          e(a,"closed",6),v(d,c,6,"accepter")):
+            self.assertIsNone(journey([source, req, interrupt, sync, finish]))
+            # A genuinely fresh authorization can still start another episode.
+            self.assertEqual(journey([source, req, interrupt, sync, v(b,c,15,"accepter"),finish])["initial_accept"]["at"],
+                             latency_test_ts(15))
+        self.assertIsNone(journey([source, req, dict(sync, evidence_url=LATENCY_TEST_URL+"101/attempts/1"),
+                                   finish])["sync_stages"][0]["requested"])
+        # Two hops with different verified fiche blobs cannot join.
+        first = dict(sync, head=d, previous_head=a, at=latency_test_ts(5))
+        self.assertEqual(len(journey([source, first, dict(sync,previous_head=d), finish])["sync_stages"]), 2)
+        self.assertIsNone(journey([source, first, dict(sync,previous_head=d,contribution_blob=a),finish]))
+
+class ReviewLatencyBackfill(unittest.TestCase):
+    def fixture(self, status=True):
+        from review_sweep import LATENCY_REPO as repo
+        n=7; h,b,old="a"*40,"b"*40,"c"*40
+        path="contributions/simplify/lot-example.json"
+        rec={"number":n,"state":"open","base":{"ref":"main","sha":b},"changed_files":1,"updated_at":latency_test_ts(40),
+             "head":{"sha":h,"ref":"pr-fix","repo":{"full_name":repo}}}
+        target=f"https://github.com/{repo}/actions/runs/123#base-{b}"
+        def contents(val):
+            import base64
+            raw=json.dumps(val).encode()
+            return {"path":path,"sha":hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest(),
+                    "encoding":"base64","content":base64.b64encode(raw).decode()}
+        data={
+            "pulls/7":rec, "pulls/7/files?per_page=100":[{"filename":path,"status":"modified"}],
+            "issues/7/comments?per_page=100&page=1":[{"id":100,"user":{"login":"AlexMasmej"},
+              "created_at":latency_test_ts(1),"updated_at":latency_test_ts(1),
+              "body":f"/orchestrateur corriger {old} {b}\n\n"+"texte motivé "*5}],
+            f"commits/{h}/statuses?per_page=100&page=1":[{"context":"orchestrateur/revue",
+             "creator":{"login":"github-actions[bot]"},"target_url":target,"created_at":latency_test_ts(10),
+             "id":1234,"state":"pending","description":"Dossier conforme. Test."}] if status else [],
+            "actions/runs/123":{"path":".github/workflows/review.yml","head_sha":b,"head_branch":"main",
+                                "repository":{"full_name":repo},"display_title":"revue #7"},
+            f"contents/{path}?ref={old}":contents({"x":1}),f"contents/{path}?ref={h}":contents({"x":2})}
+        return repo,rec,data
+    def test_proven_changed_file_and_first_gate(self):
+        from review_sweep import latency_backfill, latency_report
+        repo,p,data=self.fixture()
+        out=latency_backfill(data.__getitem__,repo,p,"AlexMasmej",latency_test_ts(80),[])
+        result=latency_report(out,latency_test_ts(80),current_heads={7:p["head"]["sha"]})
+        self.assertEqual(result["corrected_structurally_ready_waiting"],1)
+        self.assertEqual(result["fifo"][0]["first_ready"],latency_test_ts(10))
+        self.assertEqual(result["latencies"]["push_to_ready"]["n"],0)
+    def test_wrong_workflow_and_edited_decision(self):
+        from review_sweep import latency_backfill
+        repo,p,data=self.fixture()
+        data["actions/runs/123"]["path"]=".github/workflows/candidate.yml"
+        with self.assertRaises(ValueError): latency_backfill(data.__getitem__,repo,p,"AlexMasmej",latency_test_ts(80),[])
+        data["issues/7/comments?per_page=100&page=1"][0]["updated_at"]=latency_test_ts(30)
+        with self.assertRaises(ValueError): latency_backfill(data.__getitem__,repo,p,"AlexMasmej",latency_test_ts(80),[])
+    def test_exclusion_requires_complete_files(self):
+        from review_sweep import latency_backfill
+        repo,p,data=self.fixture(False)
+        p["title"]="[ADMIN] maintenance"
+        data["pulls/7/files?per_page=100"]=[{"filename":"docs/only.md","status":"modified"}]
+        self.assertEqual(latency_backfill(data.__getitem__,repo,p,"AlexMasmej",latency_test_ts(80),[])[0]["kind"],"outside_filing")
+        p["changed_files"]=2
+        with self.assertRaises(ValueError):latency_backfill(data.__getitem__,repo,p,"AlexMasmej",latency_test_ts(80),[])
+    def test_rotation_bypasses_error_and_bounds_reads(self):
+        from review_sweep import latency_collect
+        repo,p,data=self.fixture(False)
+        others=[dict(p,number=i) for i in range(1,7)]
+        calls=[]
+        def fetch(path,binary=False):
+            calls.append(path)
+            if path.startswith("actions/artifacts?"):return {"artifacts":[]}
+            if path.startswith("pulls?"): return others
+            if path=="events?per_page=100":return []
+            raise ValueError("temporarily unavailable")
+        result,state=latency_collect(fetch,latency_test_ts(100),backfill_limit=5)
+        self.assertEqual(result["backfill"]["visited"],[1,2,3,4,5])
+        self.assertEqual(state["backfill_after"],5)
+        self.assertFalse(result["coverage_verified"])
+        self.assertNotIn("pulls/6",calls)
+
+
+class RolloutCohortTests(unittest.TestCase):
+    def test_new_arrivals_and_legacy_service_are_separate(self):
+        cut = int((datetime(2026, 12, 6, 9, 24, 4, tzinfo=timezone.utc)-LATENCY_TEST_T).total_seconds())
+        facts = [LATENCY_TEST_E(1, LATENCY_TEST_A, "structurally_ready", cut-7200),
+                 latency_test_verdict(1, LATENCY_TEST_A, cut+60, "corriger"),
+                 LATENCY_TEST_E(2, LATENCY_TEST_B, "structurally_ready", cut+40),
+                 latency_test_verdict(2, LATENCY_TEST_B, cut+80, "accepter"),
+                 LATENCY_TEST_E(3, LATENCY_TEST_A, "structurally_ready", cut+30)]
+        r = latency_report(facts, latency_test_ts(cut+80))["objectives"]["since_rollout"]
+        self.assertEqual(r["verdicts"], 2)
+        self.assertEqual(r["older_admissions_served"], 1)
+        self.assertEqual(r["admissions"], 2)
+        self.assertEqual(r["admitted_without_observed_verdict_at_cut"], 1)
+        self.assertEqual(r["completed_stage_seconds"]["ready_to_verdict"]["p95_s"], 7260)
+        self.assertEqual(r["newly_admitted_decided_stage_seconds"]["ready_to_verdict"]["p50_s"], 40)
+        self.assertEqual(r["corriger_rounds_in_window_by_pr"], {"1": 1, "2": 0})
+        self.assertIsNone(latency_report([], latency_test_ts(0))["objectives"]["since_rollout"])
+
+
+class LegacyLatencyReceiptTests(unittest.TestCase):
+    def test_archived_log_requires_matching_pr_in_trusted_preamble_and_exact_status(self):
+        from review_sweep import latency_archived_gate
+        base, repo = LATENCY_TEST_BASE, LATENCY_REPO
+        run = dict(id=10, run_attempt=1, path=".github/workflows/review.yml", head_branch="main",
+                   head_sha=base, repository={"full_name":repo}, head_repository={"full_name":repo},
+                   display_title="Orchestrateur des contributions")
+        job = dict(id=11, run_id=10, head_sha=base, status="completed", name="gate",
+                   started_at=latency_test_ts(0), completed_at=latency_test_ts(40))
+        status = dict(state="pending", description="Dossier conforme.", created_at=latency_test_ts(7),
+                      target_url=LATENCY_TEST_URL+"10#base-"+base)
+        lines = ["##[group]Run python3 -I run_module('orchestrator_gate')",
+                 "  PR_NUMBER: 82", "##[endgroup]", "Contrôle pending : Dossier conforme."]
+        def get(path, binary=False):
+            if path=="actions/runs/10": return run
+            if path=="actions/runs/10/attempts/1/jobs?per_page=100": return {"total_count":1,"jobs":[job]}
+            self.assertEqual(path,"actions/jobs/11/logs")
+            self.assertTrue(binary)
+            return "\n".join(latency_test_ts(5)+" "+line for line in lines).encode()
+        check=lambda n: latency_archived_gate(get,repo,n,status,base)
+        self.assertTrue(check(82))
+        self.assertFalse(check(83))
+        status["created_at"]=latency_test_ts(31)
+        self.assertFalse(check(82))
+        status["created_at"]=latency_test_ts(7)
+        run["head_branch"]="candidate"
+        self.assertFalse(check(82))
+        run["head_branch"]="main"
+        lines[1],lines[2]=lines[2],lines[1]
+        self.assertFalse(check(82))
