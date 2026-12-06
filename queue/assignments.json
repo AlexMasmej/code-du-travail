@@ -2802,13 +2802,14 @@
       "unit": "lot-000038137262",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "done",
       "pr": 468,
       "assigned_at": "2026-12-05T10:14:43Z",
       "expires_at": "2026-12-07T10:14:43Z",
       "notified": "active",
       "checked_head": "5252d1402da8a8a419bbc64444c1d32184140728",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-06T14:30:49Z"
     },
     "469": {
       "owner": "AlexMasmej",
@@ -7013,12 +7014,14 @@
       "unit": "inter-5986b878b89c68414faf5d32647728f42c57da13e8847de4061ad9ad9c04bede",
       "mission": "cross-check",
       "basis": "cross-inter-5986b878b89c68414faf5d32647728f42c57da13e8847de4061ad9ad9c04bede",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1090,
       "assigned_at": "2026-12-06T14:30:17Z",
       "expires_at": "2026-12-08T14:30:17Z",
       "web_ticket": "2ef66a1745694ce98919e3a2bb2db0ff",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "53f5fb1b382ba2bc9751109414bf18871bdeb69d",
+      "file_matches": true
     },
     "1086": {
       "owner": "yilas",
@@ -7043,9 +7046,53 @@
       "expires_at": "2026-12-08T14:30:17Z",
       "web_ticket": "c5e7326e48964351837df39b9e0b274c",
       "notified": "active"
+    },
+    "1088": {
+      "owner": "yilas",
+      "unit": "inter-480c63edd749e181ea43dfb2f4b9294580a0828e1279ded60538f991e0307b98",
+      "mission": "cross-check",
+      "basis": "cross-inter-480c63edd749e181ea43dfb2f4b9294580a0828e1279ded60538f991e0307b98",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-06T14:30:49Z",
+      "expires_at": "2026-12-08T14:30:49Z",
+      "web_ticket": "66799319b82f451dbc91e54bfc4c7d59"
+    },
+    "1089": {
+      "owner": "yilas",
+      "unit": "inter-7a6c91c0370f558f891638b37a2eb493dbd217461c215babdedb180c6cc2813b",
+      "mission": "cross-check",
+      "basis": "cross-inter-7a6c91c0370f558f891638b37a2eb493dbd217461c215babdedb180c6cc2813b",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-06T14:30:49Z",
+      "expires_at": "2026-12-08T14:30:49Z",
+      "web_ticket": "569585e907f74882b7176fb78045815a"
+    },
+    "1091": {
+      "owner": "yilas",
+      "unit": "inter-66e45f788bea2376472bd6f198e16e3c8862c602f8928a4e31f60010cec363d5",
+      "mission": "cross-check",
+      "basis": "cross-inter-66e45f788bea2376472bd6f198e16e3c8862c602f8928a4e31f60010cec363d5",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-06T14:30:49Z",
+      "expires_at": "2026-12-08T14:30:49Z",
+      "web_ticket": "1c3da42448024cbbac00703f1cf75f09"
+    },
+    "1092": {
+      "owner": "yilas",
+      "unit": "inter-6a4fe2ac5521d54ac4dd2ff752d06d4dd73ac8230ed4f5822edb2be857f33cb6",
+      "mission": "cross-check",
+      "basis": "cross-inter-6a4fe2ac5521d54ac4dd2ff752d06d4dd73ac8230ed4f5822edb2be857f33cb6",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-06T14:30:49Z",
+      "expires_at": "2026-12-08T14:30:49Z",
+      "web_ticket": "ec34daa3749a47218c03775cf3786047"
     }
   },
-  "updated_at": "2026-12-06T14:30:32Z",
+  "updated_at": "2026-12-06T14:31:00Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -8677,7 +8724,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "469": {
       "evidence": "self-declared",
@@ -11237,7 +11284,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "1086": {
       "evidence": "self-declared",
@@ -11248,6 +11295,38 @@
       "next_action": "submit-and-follow"
     },
     "1087": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "1088": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "1089": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "1091": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "1092": {
       "evidence": "self-declared",
       "fork_write": "verified",
       "mode": "undeclared",
