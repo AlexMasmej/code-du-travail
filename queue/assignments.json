@@ -2634,13 +2634,14 @@
       "unit": "lot-000045524495",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "done",
       "pr": 439,
       "assigned_at": "2026-12-05T08:37:07Z",
       "expires_at": "2026-12-07T08:37:07Z",
       "notified": "active",
       "checked_head": "82664fbfafc3312304a3f10a1c190e1aa1b986bb",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-06T17:20:39Z"
     },
     "438": {
       "owner": "Robidrall",
@@ -8492,9 +8493,20 @@
       "expires_at": "2026-12-08T17:18:44Z",
       "web_ticket": "caeb5a4e52215d73ac82aefd6f146983",
       "notified": "active"
+    },
+    "1279": {
+      "owner": "AlexMasmej",
+      "unit": "lot-000018520908",
+      "mission": "simplify",
+      "basis": "initial",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-06T17:20:39Z",
+      "expires_at": "2026-12-08T17:20:39Z",
+      "web_ticket": "bb5dfe47592a5fe883d4a74c794a801d"
     }
   },
-  "updated_at": "2026-12-06T17:19:34Z",
+  "updated_at": "2026-12-06T17:20:54Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -10022,7 +10034,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "438": {
       "evidence": "self-declared",
@@ -13529,6 +13541,14 @@
       "next_action": "submit-and-follow"
     },
     "1277": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "1279": {
       "evidence": "self-declared",
       "fork_write": "undeclared",
       "mode": "undeclared",
