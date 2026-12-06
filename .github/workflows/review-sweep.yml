@@ -134,6 +134,7 @@ jobs:
         timeout-minutes: 2
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
           SWEEP_STATE: ${{ runner.temp }}/file-des-revues/state.json
         run: |
           if ! python3 -I -c 'import json, os, time; from pathlib import Path; p=Path(os.environ["SWEEP_STATE"]); assert p.is_file() and json.loads(p.read_text()).get("retry_at", 0) <= time.time()'; then
