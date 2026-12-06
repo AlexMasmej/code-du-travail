@@ -315,6 +315,8 @@ class ApiUsage:
     def report(self):
         line = ("API GitHub (processus) · REST {} · GraphQL {} · sondes de quota {}"
                 .format(self.calls["core"], self.calls["graphql"], self.calls["rate_limit"]))
+        if self.calls["not_modified"]:
+            line += f" · réponses 304 revalidées {self.calls['not_modified']}"
         for pool in ("core", "graphql"):
             if pool in self.remaining:
                 line += f" · {pool} restant {self.remaining[pool]}"
