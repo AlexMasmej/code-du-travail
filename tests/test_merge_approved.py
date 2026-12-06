@@ -68,6 +68,69 @@ class MergeTests(unittest.TestCase):
              patch("merge_approved.evaluate", return_value=("success", "ok")):
             return merge_candidate(api, REPO, "main", "Owner", Path.cwd(), 8, **kwargs)
 
+    def test_worker_queued_before_another_merge_relays_only_the_original_intent(self):
+        api = API()
+        api.tip = MERGED
+        api.pr["changed_files"] = 1
+        filing = {"filename": "contributions/simplify/B.json", "status": "added"}
+        paths = []
+        original = api.request
+
+        def read(path):
+            paths.append(path)
+            return [filing] if path == "pulls/8/files?per_page=2" else original(path)
+
+        with TemporaryDirectory() as temp, patch.object(api, "request", side_effect=read), \
+                patch("merge_approved.evaluate") as evaluate:
+            output = Path(temp) / "outputs"
+            self.assertIsNone(run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE,
+                                         publication_output=output))
+            self.assertTrue(output.exists())
+            self.assertEqual(output.read_text(), "stale_merge=true\n")
+            self.assertEqual(paths, ["pulls/8", "git/ref/heads/main", "pulls/8/files?per_page=2"])
+            evaluate.assert_not_called()
+            self.assertFalse(api.writes)
+
+    def test_worker_relay_requires_open_legal_target_unchanged_head_and_moved_ref(self):
+        filing = {"filename": "contributions/simplify/B.json", "status": "added"}
+        for tip, fields, files in [
+            (BASE, {}, [filing]), (MERGED, {"head": {"sha": BASE}}, [filing]),
+            (MERGED, {"state": "closed"}, [filing]), (MERGED, {"draft": True}, [filing]),
+            (MERGED, {"draft": None}, [filing]), (MERGED, {"base": {"ref": "other", "sha": BASE}}, [filing]),
+            (MERGED, {"base": {"ref": "main", "repo": {"full_name": "other/repo"}}}, [filing]),
+            (MERGED, {"number": 9}, [filing]), (MERGED, {"changed_files": 2}, [filing]),
+            (MERGED, {"changed_files": None}, [filing]), (MERGED, {}, []), (MERGED, {}, [filing, filing]),
+            (MERGED, {}, [dict(filing, filename="scripts/merge_approved.py")]),
+            (MERGED, {}, [dict(filing, status="removed")]),
+        ]:
+            with self.subTest(tip=tip, fields=fields, files=files), TemporaryDirectory() as temp:
+                api = API()
+                api.tip = tip
+                api.pr.update({"changed_files": 1, **fields})
+                output = Path(temp) / "outputs"
+                original = api.request
+                def read(path):
+                    return files if path == "pulls/8/files?per_page=2" else original(path)
+
+                with patch.object(api, "request", side_effect=read), \
+                        patch("merge_approved.evaluate", return_value=("pending", "pending")):
+                    self.assertIsNone(run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE,
+                                                 publication_output=output))
+                self.assertFalse(output.exists())
+                self.assertFalse(api.writes)
+
+    def test_stale_worker_only_redispatches_original_pair_to_existing_inspector(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/merge-approved.yml").read_text()
+        self.assertIn("stale_merge: ${{ steps.merge.outputs.stale_merge }}", workflow)
+        job = workflow.split("  recheck:")[1].split("  publish:")[0]
+        self.assertIn("needs.merge.result == 'success' && needs.merge.outputs.stale_merge == 'true'", job)
+        relay = job.split("- name: Relayer")[1]
+        for value in ("inputs.pr", "inputs.head", "inputs.base", "inputs[mode]=merge",
+                      "actions/workflows/review-sweep.yml/dispatches"):
+            self.assertIn(value, relay)
+        self.assertEqual(relay.count("gh api"), 1)
+        self.assertNotIn("merge-approved.yml", relay)
+
     def test_normal_merge_binds_head_and_verifies_parentage(self):
         api = API()
         with TemporaryDirectory() as temp:
@@ -1141,7 +1204,12 @@ class SyncedContributionTests(unittest.TestCase):
                                                                before_refresh=change))
                 self.assertEqual(self.update_attempts, [])
                 self.assertEqual(self.notice_writes, [])
-                self.assertFalse(output.exists())
+                if changed == "base":
+                    # Only return the routing hint. No sync pair, merge or
+                    # notice can proceed before the fresh acceptance check.
+                    self.assertEqual(output.read_text(), "stale_merge=true\n")
+                else:
+                    self.assertFalse(output.exists())
 
     def test_recent_legacy_notice_has_utc_cooldown_even_without_cache(self):
         now = 1800000000

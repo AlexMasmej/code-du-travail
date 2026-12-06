@@ -794,6 +794,7 @@ RECTIFICATION_LINE = re.compile(r"<!-- rectification-modele:[1-9][0-9]{0,18} -->
 def review_reason_lines(lines):
     """Optional metadata, including malformed measurements, cannot supply legal reasons."""
     body = START_BLOCK.sub("", "\n".join(lines))
+    body = re.sub(r"<!--[\s\S]*?(?:-->|\Z)", "", body)
     return [line for line in body.splitlines() if not RECTIFICATION_LINE.fullmatch(line)]
 
 
@@ -999,10 +1000,11 @@ def verdict(comments, reviewer, head, base, cross_refs=()):
         match = DECISION.fullmatch(lines[0])
         if match and match.groups()[1:] == (head, base):
             # A malformed new decision cannot fall back to a previous pass.
-            valid = len(" ".join(review_reason_lines(lines[1:])).strip()) >= 40
+            reasons = review_reason_lines(lines[1:])
+            valid = len(" ".join(reasons).strip()) >= 40
             if cross_refs and match[1] == "accepter":
-                body = "\n".join(lines[1:])
-                source_lines = [line for line in lines[1:] if line.startswith("Issue selon les sources : ")]
+                body = "\n".join(reasons)
+                source_lines = [line for line in reasons if line.startswith("Issue selon les sources : ")]
                 cited = set(re.findall(r"\bLEGIARTI[0-9]+\b", " ".join(source_lines)))
                 valid = valid and set(cross_refs) <= cited and all(
                     re.search(r"^" + label + r" : (?=.{16,}$)\S", body, re.M)
