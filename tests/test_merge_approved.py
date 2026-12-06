@@ -257,6 +257,63 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(api.writes, [])
 
 
+class GateCompletionRoutingTests(unittest.TestCase):
+    def active_api(self):
+        api = API()
+        api.run.update(id=99, event="workflow_dispatch", display_title=f"revue #8 {HEAD} {BASE}",
+                       repository={"id": 123, "full_name": REPO},
+                       head_repository={"id": 123, "full_name": REPO},
+                       status="in_progress", conclusion=None)
+        return api
+
+    def worker(self, api):
+        with patch("merge_approved.review_pages", side_effect=lambda *args: [deepcopy(api.ready)]), \
+             patch("merge_approved.evaluate", return_value=("success", "ok")), redirect_stdout(StringIO()):
+            return run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE)
+
+    def test_unbound_failed_or_unknown_gate_never_waits_or_retries(self):
+        changes = [
+            {"id": 100}, {"id": None}, {"event": "issue_comment"}, {"event": None},
+            {"display_title": f"revue #9 {HEAD} {BASE}"},
+            {"display_title": f"revue #8 {'4' * 40} {BASE}"}, {"display_title": "revue #8"},
+            {"display_title": "revue #signal"}, {"head_sha": HEAD}, {"head_branch": "other"},
+            {"path": ".github/workflows/pages.yml"},
+            {"repository": {"id": 124, "full_name": REPO}},
+            {"repository": {"full_name": REPO}},
+            {"head_repository": {"id": 124, "full_name": REPO}},
+            {"head_repository": {"id": 123, "full_name": "someone/fork"}},
+            {"head_repository": None}, {"status": "waiting"},
+            {"status": "completed", "conclusion": "failure"},
+            {"status": "completed", "conclusion": "cancelled"},
+            {"status": "completed", "conclusion": None}, {"conclusion": "success"},
+        ]
+        for change in changes:
+            with self.subTest(change=change):
+                api = self.active_api()
+                api.run.update(change)
+                with patch("merge_approved.time.sleep") as sleep, \
+                     patch("merge_approved.merge_candidate", wraps=merge_candidate) as candidate:
+                    self.assertIsNone(self.worker(api))
+                sleep.assert_not_called()
+                self.assertEqual(candidate.call_count, 1)
+                self.assertEqual(api.writes, [])
+
+    def test_gate_still_running_or_failed_after_wait_has_no_second_retry(self):
+        for state, conclusion in (("in_progress", None), ("queued", None), ("completed", "failure")):
+            with self.subTest(state=state, conclusion=conclusion):
+                api = self.active_api()
+                def finish(seconds):
+                    self.assertEqual(seconds, 8)
+                    api.run.update(status=state, conclusion=conclusion)
+                with patch("merge_approved.time.sleep", side_effect=finish) as sleep, \
+                     patch("merge_approved.merge_candidate", wraps=merge_candidate) as candidate:
+                    self.assertIsNone(self.worker(api))
+                sleep.assert_called_once_with(8)
+                self.assertEqual(candidate.call_count, 2)
+                self.assertTrue(all(call.args[0] is api for call in candidate.call_args_list))
+                self.assertEqual(api.writes, [])
+
+
 class OwnerMergeTests(unittest.TestCase):
     def setUp(self):
         self.repo = "AlexMasmej/code-du-travail"
@@ -1334,6 +1391,49 @@ class SyncedContributionTests(unittest.TestCase):
                     with self.assertRaises(Invalid):
                         merge_candidate(self.api, REPO, "main", "Owner", self.base_tree, 113)
                 self.assertEqual(self.writes, [])
+
+    def test_transient_protection_read_rechecks_legal_inputs_before_any_write(self):
+        # Reproduce #495's final rules GET failure, including a concurrent
+        # change during the wait. Retrying the read grants no authorization.
+        for change in (None, "head", "base", "verdict", "gate", "protection"):
+            with self.subTest(change=change):
+                self.setUp()
+                original = self.transport
+                reads = 0
+
+                def transport(client, path, payload=None, *, method=None):
+                    nonlocal reads
+                    if path == "rules/branches/main?per_page=100&page=1":
+                        reads += 1
+                        if reads == 1:
+                            raise HTTPError(path, 502, "Bad Gateway", {}, None)
+                    return original(client, path, payload, method=method)
+
+                def during_wait(seconds):
+                    self.assertEqual(seconds, 1)
+                    if change == "head":
+                        self.pr["head"]["sha"] = "9" * 40
+                    elif change == "base":
+                        self.routes["git/ref/heads/main"]["object"]["sha"] = "9" * 40
+                    elif change == "verdict":
+                        self.comments.append(self.decision(HEAD, "corriger"))
+                    elif change == "gate":
+                        self.ready["commits"]["nodes"][0]["commit"]["status"]["context"]["state"] = "FAILURE"
+                    elif change == "protection":
+                        self.routes["branches/main/protection"]["required_status_checks"]["strict"] = False
+
+                with patch.object(self, "transport", side_effect=transport), \
+                     patch("merge_approved.time.sleep", side_effect=during_wait) as sleep:
+                    if change is None:
+                        self.assertEqual(self.merge(), MERGED)
+                        self.assertEqual(self.writes, [("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"})])
+                    else:
+                        with self.assertRaises(RuntimeError if change == "protection" else Invalid):
+                            self.merge()
+                        self.assertEqual(self.writes, [])
+                    sleep.assert_called_once_with(1)
+                self.assertEqual(reads, 2)
+
     def test_corrected_dossier_waits_for_new_verdict_and_never_merges(self):
         from orchestrator_gate import CORRECTED_REVIEW
         self.comments[:] = [self.decision(self.old, "corriger")]
@@ -1468,6 +1568,76 @@ class ProtectionTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "403" if label == "403" else "Fusion suspendue"):
                     self.attempt()
                 self.assertEqual(self.transmitted, [])
+
+
+class TransientReadTests(unittest.TestCase):
+    def test_one_retry_is_shared_by_all_reads_in_the_worker(self):
+        api = ProtectedMergeAPI(REPO, "unused", "main")
+        first = HTTPError("pulls/113", 502, "Bad Gateway", {}, None)
+        second = HTTPError("git/ref/heads/main", 503, "Unavailable", {}, None)
+        with patch("merge_approved.GitHub.request", side_effect=[first, {"number": 113}, second]) as request, \
+             patch("merge_approved.time.sleep") as sleep:
+            self.assertEqual(api.request("pulls/113"), {"number": 113})
+            with self.assertRaises(HTTPError) as caught:
+                api.request("git/ref/heads/main")
+            self.assertIs(caught.exception, second)
+            self.assertEqual(request.call_count, 3)
+            sleep.assert_called_once_with(1)
+
+    def test_denials_provider_waits_and_exhausted_reserve_are_never_retried(self):
+        failures = [(code, {}) for code in (401, 403, 404, 409, 422, 429)]
+        failures += [(503, {"Retry-After": "30"}), (502, {"X-RateLimit-Remaining": "0"}),
+                     (502, {"X-RateLimit-Remaining": "99"})]
+        for code, headers in failures:
+            with self.subTest(code=code, headers=headers):
+                api = ProtectedMergeAPI(REPO, "unused", "main")
+                api.reserve = 100
+                error = HTTPError("pulls/113", code, "Unavailable", headers, None)
+                with patch("merge_approved.GitHub.request", side_effect=error) as request, \
+                     patch("merge_approved.time.sleep") as sleep:
+                    with self.assertRaises(HTTPError) as caught:
+                        api.request("pulls/113")
+                    self.assertIs(caught.exception, error)
+                    request.assert_called_once()
+                    sleep.assert_not_called()
+
+    def test_failed_read_retries_once_then_propagates_second_failure(self):
+        api = ProtectedMergeAPI(REPO, "unused", "main")
+        failure = HTTPError("pulls/113", 504, "Gateway Timeout", {}, None)
+        with patch("merge_approved.GitHub.request", side_effect=failure) as request, \
+             patch("merge_approved.time.sleep") as sleep:
+            with self.assertRaises(HTTPError):
+                api.request("pulls/113")
+            self.assertEqual(request.call_count, 2)
+            sleep.assert_called_once_with(1)
+
+    def test_ambiguous_merge_or_branch_update_is_never_repeated(self):
+        for endpoint, payload in (("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"}),
+                                  ("pulls/113/update-branch", {"expected_head_sha": HEAD})):
+            with self.subTest(endpoint=endpoint):
+                api = ProtectedMergeAPI(REPO, "unused", "main")
+                failure = HTTPError(endpoint, 502, "Bad Gateway", {}, None)
+                with patch("merge_approved.GitHub.request", side_effect=failure) as request, \
+                     patch("merge_approved.require_strict_gate"), patch("merge_approved.time.sleep") as sleep:
+                    with self.assertRaises(HTTPError) as caught:
+                        api.request(endpoint, payload, method="PUT")
+                    self.assertIs(caught.exception, failure)
+                    request.assert_called_once()
+                    sleep.assert_not_called()
+
+    def test_retry_keeps_failed_attempt_in_actual_rest_usage(self):
+        api = ProtectedMergeAPI(REPO, "unused", "main")
+        response = Mock()
+        response.headers = {"X-RateLimit-Remaining": "3000"}
+        response.read.return_value = b'{"number":113}'
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+        error = HTTPError("pulls/113", 502, "Bad Gateway", {"X-RateLimit-Remaining": "3001"}, None)
+        with patch("orchestrator_gate.urlopen", side_effect=[error, response]) as transport, \
+             patch("merge_approved.time.sleep"):
+            self.assertEqual(api.request("pulls/113"), {"number": 113})
+        self.assertEqual(transport.call_count, 2)
+        self.assertEqual(api.usage.calls["core"], 2)
 
 
 class CarriedProtectedMergeTests(unittest.TestCase):
@@ -1690,6 +1860,118 @@ class CarriedProtectedMergeTests(unittest.TestCase):
         self.assertIn("branches/main/protection", self.calls)
         self.assertIn("actions/runs/77/artifacts?per_page=100&page=1", self.calls)
         self.assertIn((self.source_base, BASE), self.history_base_reads)
+
+    def finishing_duplicate_gate(self):
+        # Reproduce #576: a completed signal gate is replaced by the exact
+        # post-sync dispatch while that duplicate run's final job still runs.
+        self.runs[100] = dict(deepcopy(self.runs[99]), id=100, event="workflow_dispatch",
+                              head_repository=deepcopy(self.pr["base"]["repo"]),
+                              status="in_progress", conclusion=None)
+        self.artifacts[100] = deepcopy(self.artifacts[99])
+        self.artifacts[100][0].update(id=200)
+        self.artifacts[100][0]["workflow_run"]["id"] = 100
+        status = dict(self.statuses[HEAD][0],
+                      target_url=f"https://github.com/{REPO}/actions/runs/100#base-{BASE}")
+        self.statuses[HEAD].insert(0, status)
+        self.ready["commits"]["nodes"][0]["commit"]["status"]["context"]["targetUrl"] = status["target_url"]
+
+    def test_finishing_duplicate_gate_restarts_all_admission_before_one_merge(self):
+        for stage in ("admission", "protected_write_boundary"):
+            with self.subTest(stage=stage):
+                self.setUp()
+                with self.bound_transport(), redirect_stdout(StringIO()):
+                    original_comments = self.seal_then_sync()
+                    self.writes.clear()
+                    self.calls.clear()
+                    if stage == "admission":
+                        self.finishing_duplicate_gate()
+                    else:
+                        self.during_protection = self.finishing_duplicate_gate
+                    # The semantic retry must not reset either transport retry or quota accounting.
+                    self.api._read_retry_used = True
+                    usage = self.api.usage
+                    def finish(seconds):
+                        self.assertEqual(seconds, 8)
+                        self.assertEqual(self.writes, [])
+                        self.runs[100].update(status="completed", conclusion="success")
+                    with patch("merge_approved.time.sleep", side_effect=finish) as sleep, \
+                         patch("merge_approved.merge_candidate", wraps=merge_candidate) as candidate:
+                        self.assertEqual(run_target(self.api, REPO, "main", "Owner", self.base_tree,
+                                                    113, HEAD, BASE), 113)
+                    sleep.assert_called_once_with(8)
+                    self.assertEqual(candidate.call_count, 2)
+                    self.assertTrue(all(call.args[0] is self.api and call.kwargs["expected"] == (HEAD, BASE)
+                                        for call in candidate.call_args_list))
+                    self.assertIs(self.api.usage, usage)
+                    self.assertTrue(self.api._read_retry_used)
+                self.assertEqual(self.writes, [("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"})])
+                self.assertEqual(self.comments, original_comments)
+                self.assertGreaterEqual(self.calls.count("actions/runs/77/artifacts?per_page=100&page=1"), 2)
+                self.assertIn("branches/main/protection", self.calls)
+
+    def test_finishing_gate_wait_cannot_hide_changes_to_live_authority_or_protection(self):
+        for change in ("head", "base", "verdict", "assignment", "issue", "gate", "run", "protection"):
+            with self.subTest(change=change):
+                self.setUp()
+                with self.bound_transport(), redirect_stdout(StringIO()):
+                    self.seal_then_sync()
+                    self.writes.clear()
+                    self.finishing_duplicate_gate()
+                    def interrupt(seconds):
+                        self.assertEqual(seconds, 8)
+                        self.runs[100].update(status="completed", conclusion="success")
+                        if change == "head":
+                            self.pr["head"]["sha"] = "9" * 40
+                        elif change == "base":
+                            self.routes["git/ref/heads/main"]["object"]["sha"] = "9" * 40
+                        elif change == "verdict":
+                            self.comments.append(self.rich_decision(HEAD, BASE, identifier=1002, action="corriger"))
+                        elif change == "assignment":
+                            self.update_assignment(status="released")
+                        elif change == "issue":
+                            self.routes["issues/111"]["state"] = "closed"
+                        elif change == "gate":
+                            self.ready["commits"]["nodes"][0]["commit"]["status"]["context"]["state"] = "PENDING"
+                        elif change == "run":
+                            self.runs[100]["path"] = ".github/workflows/pages.yml"
+                        else:
+                            self.routes["branches/main/protection"]["required_status_checks"]["strict"] = False
+                    with patch("merge_approved.time.sleep", side_effect=interrupt) as sleep:
+                        if change == "protection":
+                            with self.assertRaisesRegex(RuntimeError, "contrôle obligatoire strict"):
+                                run_target(self.api, REPO, "main", "Owner", self.base_tree, 113, HEAD, BASE)
+                        else:
+                            self.assertIsNone(run_target(self.api, REPO, "main", "Owner", self.base_tree,
+                                                         113, HEAD, BASE))
+                    sleep.assert_called_once_with(8)
+                self.assertEqual(self.writes, [])
+
+    def test_gate_completion_retry_never_repeats_an_ambiguous_merge_write(self):
+        with self.bound_transport(), redirect_stdout(StringIO()):
+            self.seal_then_sync()
+            self.writes.clear()
+            self.finishing_duplicate_gate()
+            original_transport = self.rich_transport
+            attempted = []
+            error = HTTPError("pulls/113/merge", 502, "Bad Gateway", {}, BytesIO(b"upstream failed"))
+            def transport(client, endpoint, payload=None, *, method=None):
+                if endpoint == "pulls/113/merge" and method == "PUT":
+                    attempted.append((endpoint, payload))
+                    raise error
+                return original_transport(client, endpoint, payload, method=method)
+            def finish(seconds):
+                self.assertEqual(seconds, 8)
+                self.runs[100].update(status="completed", conclusion="success")
+            with patch("merge_approved.GitHub.request", new=transport), \
+                 patch("merge_approved.time.sleep", side_effect=finish) as sleep, \
+                 patch("merge_approved.merge_candidate", wraps=merge_candidate) as candidate:
+                with self.assertRaises(HTTPError) as caught:
+                    run_target(self.api, REPO, "main", "Owner", self.base_tree, 113, HEAD, BASE)
+                self.assertIs(caught.exception, error)
+            sleep.assert_called_once_with(8)
+            self.assertEqual(candidate.call_count, 2)
+        self.assertEqual(attempted, [("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"})])
+        self.assertEqual(self.writes, [])
 
     def update_assignment(self, **changes):
         endpoint = "contents/queue/assignments.json?ref=agent-ledger"
