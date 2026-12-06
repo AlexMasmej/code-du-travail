@@ -90,6 +90,7 @@ jobs:
       - id: verdict
         name: Vérifier la version et les décisions actuelles
         env:
+          REVIEW_EVENTS_FILE: ${{ runner.temp }}/review-events.jsonl
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ needs.resolve.outputs.number }}
           ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
@@ -102,6 +103,16 @@ jobs:
           path: ${{ steps.verdict.outputs.proof_path }}
           if-no-files-found: error
           retention-days: 90
+      - name: Conserver les faits de délai de cette tentative
+        if: ${{ !cancelled() && steps.verdict.outputs.latency_events == 'true' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: review-latency-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/review-events.jsonl
+          retention-days: 30
+          if-no-files-found: error
+
   notify:
     needs: gate
     if: needs.gate.outputs.pr != ''
