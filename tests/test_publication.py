@@ -4,9 +4,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from verify_publication import PATHS, create_proof, validate_artifacts, verify_url
+from verify_publication import PATHS, create_proof, validate_artifacts, verify_edition_url, verify_url
 
 
 class PublicationTest(unittest.TestCase):
@@ -27,7 +28,8 @@ class PublicationTest(unittest.TestCase):
                         "fixed_findings": 0, "audited_units": 1, "confirmed_findings": 2,
                         "source_findings": 1, "draft_findings": 1, "policy_questions": 0,
                         "full_scope_verified": False, "goal_met": False,
-                        "manuscript_url": "data/manuscrit.pdf"}
+                        "manuscript_url": "data/manuscrit.pdf", "source_commit": "a" * 40,
+                        "generated_at": "2026-12-05T20:11:10Z"}
         self.set_json("metrics", self.metrics)
 
     def set_json(self, name, value):
@@ -46,7 +48,8 @@ class PublicationTest(unittest.TestCase):
         urls = []
         def read(url):
             urls.append(url)
-            return self.assets[url.removeprefix("https://example.test/project/")]
+            self.assertEqual(parse_qs(urlsplit(url).query), {"revision": [self.metrics["source_commit"]]})
+            return self.assets[urlsplit(url).path.removeprefix("/project/")]
         self.assertEqual(verify_url("https://example.test/project", proof, read), self.metrics)
         self.assertEqual(len(urls), len(PATHS))
         self.assertTrue(all(url.startswith("https://example.test/project/") for url in urls))
@@ -95,13 +98,51 @@ class PublicationTest(unittest.TestCase):
         for changed in ("data/metrics.json", "data/manuscrit.pdf", "index.html", "app.js"):
             with self.subTest(changed=changed):
                 def read(url):
-                    path = url.removeprefix("https://example.test/")
+                    path = urlsplit(url).path.lstrip("/")
                     return self.assets[path] + (b" " if path == changed else b"")
                 with self.assertRaisesRegex(ValueError, "différente du build"):
                     verify_url("https://example.test/", proof, read)
         proof["files"].pop("data/manuscrit.pdf")
         with self.assertRaisesRegex(ValueError, "incomplète"):
             verify_url("https://example.test/", proof, lambda _: b"")
+
+    def test_public_frontend_checks_semantic_metrics_and_exact_pdf_only(self):
+        proof = self.proof()
+        urls = []
+        def read(url):
+            urls.append(url)
+            parsed = urlsplit(url)
+            self.assertEqual(parse_qs(parsed.query), {"revision": [self.metrics["source_commit"]]})
+            if parsed.path == "/data/metrics.json":
+                # A JSON proxy is allowed to change whitespace and key order.
+                return json.dumps(self.metrics, indent=4, sort_keys=True).encode()
+            return self.assets[parsed.path.lstrip("/")]
+        self.assertEqual(verify_edition_url("https://public.test/", proof, read), self.metrics)
+        self.assertEqual(len(urls), 2)
+
+    def test_public_frontend_rejects_stale_origin_even_when_pages_build_is_valid(self):
+        proof = self.proof()
+        for field, value in [("covered_articles", 0), ("covered_articles", True), ("source_commit", "b" * 40),
+                             ("generated_at", "2026-12-05T19:15:24Z")]:
+            with self.subTest(field=field):
+                def read(url):
+                    return json.dumps(dict(self.metrics, **{field: value})).encode()
+                with self.assertRaisesRegex(ValueError, "Mesures du domaine public"):
+                    verify_edition_url("https://public.test/", proof, read)
+        def changed_pdf(url):
+            path = urlsplit(url).path.lstrip("/")
+            return self.assets[path] + (b"changed" if path.endswith(".pdf") else b"")
+        with self.assertRaisesRegex(ValueError, "Manuscrit du domaine public"):
+            verify_edition_url("https://public.test/", proof, changed_pdf)
+
+    def test_publication_requires_traceable_commit_and_generation_time(self):
+        for field, value in [("source_commit", None), ("source_commit", "main"),
+                             ("generated_at", None), ("generated_at", "2026-02-30T00:00:00Z"),
+                             ("generated_at", "2026-12-05T20:11:10")]:
+            with self.subTest(field=field):
+                self.set_json("metrics", dict(self.metrics, **{field: value}))
+                with self.assertRaises(ValueError):
+                    validate_artifacts(self.assets)
 
 
 if __name__ == "__main__":
