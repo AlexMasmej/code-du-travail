@@ -116,6 +116,30 @@ def web_reservation(ticket, mission, lookup):
     return (claim["mission"], claim["unit"], claim["basis"])
 
 
+def follow_up_declaration(issue, now):
+    """Record a small self-declaration, never credentials or a promise of execution."""
+    body = issue.get("body") or ""
+    def field(name, allowed):
+        values = re.findall(r"^" + name + r": ([^\r\n]+)[ \t]*\r?$", body, re.M)
+        return values[0].strip() if len(values) == 1 and values[0].strip() in allowed else "undeclared"
+    fork = field("Fork-Write", {"verified", "unavailable"})
+    mode = field("Follow-Up", {"durable", "manual", "none"})
+    values = re.findall(r"^Follow-Up-Until: ([^\r\n]+)[ \t]*\r?$", body, re.M)
+    until = None
+    if len(values) == 1 and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", values[0].strip()):
+        try:
+            until = datetime.strptime(values[0].strip(), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        except ValueError:
+            pass
+    status = "needs-setup"
+    if until and until <= now:
+        status = "expired"
+    elif fork == "verified" and until and mode in ("durable", "manual"):
+        status = "declared" if mode == "durable" else "manual-handoff"
+    return {"evidence": "self-declared", "fork_write": fork, "mode": mode,
+            "until": utc_string(until) if until else None, "status": status}
+
+
 def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, failed_review_expired, reserve=None):
     """A complete scan of outstanding requests also recovers coalesced workflow events."""
     records = ledger["assignments"]
@@ -222,6 +246,18 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         if ticket:
             records[number]["web_ticket"] = ticket
             used_tickets.add(ticket)
+    # Keep this operational declaration outside the sealed assignment grant.
+    # Missing capability never strands an existing mission or caps a shared account.
+    follow_up = ledger.setdefault("follow_up", {})
+    for number, record in records.items():
+        detail = (follow_up_declaration(open_issues[number], now) if number in open_issues else
+                  dict(follow_up.get(number) or follow_up_declaration({}, now)))
+        if detail.get("until") and detail["until"] <= current:
+            detail["status"] = "expired"
+        detail["next_action"] = {"active": "submit-and-follow", "review": "follow-current-pr",
+                                 "done": "stop-follow-up-and-request-next-if-capable",
+                                 "released": "stop-follow-up-and-resolve-or-request-next"}[record["status"]]
+        follow_up[number] = detail
 
 
 # Tally only calls actually issued by this process. Installation-wide deltas would
@@ -279,6 +315,8 @@ class ApiUsage:
     def report(self):
         line = ("API GitHub (processus) · REST {} · GraphQL {} · sondes de quota {}"
                 .format(self.calls["core"], self.calls["graphql"], self.calls["rate_limit"]))
+        if self.calls["not_modified"]:
+            line += f" · réponses 304 revalidées {self.calls['not_modified']}"
         for pool in ("core", "graphql"):
             if pool in self.remaining:
                 line += f" · {pool} restant {self.remaining[pool]}"
@@ -488,7 +526,7 @@ class GitHub:
                    and status["updated_at"] <= cutoff and status["creator"]["login"] == "github-actions[bot]"
                    for status in combined["statuses"])
 
-    def notify(self, number, record):
+    def notify(self, number, record, follow_up=None):
         marker = f"<!-- assignment:{number}:{record['status']} -->"
         comments = self.pages(f"issues/{number}/comments")
         delivered = any(c["user"]["login"] == "github-actions[bot]" and marker in (c["body"] or "")
@@ -502,6 +540,13 @@ class GitHub:
                        f"`contributions/{mission}/{unit}.json` dans une PR vers la branche principale. "
                        f"Ajouter une ligne `Closes #{number}` dans sa description.\n\n"
                        f"Échéance de dépôt, en UTC · {record['expires_at']}.")
+            if not follow_up or follow_up["status"] in ("needs-setup", "expired"):
+                message += ("\n\n**Suivi à préparer.** Vérifier l’écriture dans le fork et déclarer le mode de suivi "
+                            "dans cette demande selon AGENT.md. Sans suivi durable, remettre au participant "
+                            "un lien de reprise et convenir du relais manuel. L’attribution reste disponible.")
+            else:
+                message += (f"\n\nSuivi déclaré · `{follow_up['mode']}` jusqu’au {follow_up['until']}. "
+                            "Cette déclaration ne vérifie pas l’installation ni l’exécution d’une tâche de suivi.")
         elif record["status"] == "released":
             message = (f"**Lot libéré** · {record['reason']}. "
                        "Pour obtenir un autre lot, ouvrir une nouvelle demande.")
@@ -549,7 +594,7 @@ def run_once(api, default_branch, root):
         # Checkpoint in batches so that interrupted deliveries need few API reads on replay.
         for index, (number, record) in enumerate(outstanding, start=1):
             try:
-                api.notify(number, record)
+                api.notify(number, record, ledger["follow_up"].get(number))
             except urllib.error.HTTPError as exc:
                 if exc.code not in (404, 410):
                     raise
