@@ -68,6 +68,69 @@ class MergeTests(unittest.TestCase):
              patch("merge_approved.evaluate", return_value=("success", "ok")):
             return merge_candidate(api, REPO, "main", "Owner", Path.cwd(), 8, **kwargs)
 
+    def test_worker_queued_before_another_merge_relays_only_the_original_intent(self):
+        api = API()
+        api.tip = MERGED
+        api.pr["changed_files"] = 1
+        filing = {"filename": "contributions/simplify/B.json", "status": "added"}
+        paths = []
+        original = api.request
+
+        def read(path):
+            paths.append(path)
+            return [filing] if path == "pulls/8/files?per_page=2" else original(path)
+
+        with TemporaryDirectory() as temp, patch.object(api, "request", side_effect=read), \
+                patch("merge_approved.evaluate") as evaluate:
+            output = Path(temp) / "outputs"
+            self.assertIsNone(run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE,
+                                         publication_output=output))
+            self.assertTrue(output.exists())
+            self.assertEqual(output.read_text(), "stale_merge=true\n")
+            self.assertEqual(paths, ["pulls/8", "git/ref/heads/main", "pulls/8/files?per_page=2"])
+            evaluate.assert_not_called()
+            self.assertFalse(api.writes)
+
+    def test_worker_relay_requires_open_legal_target_unchanged_head_and_moved_ref(self):
+        filing = {"filename": "contributions/simplify/B.json", "status": "added"}
+        for tip, fields, files in [
+            (BASE, {}, [filing]), (MERGED, {"head": {"sha": BASE}}, [filing]),
+            (MERGED, {"state": "closed"}, [filing]), (MERGED, {"draft": True}, [filing]),
+            (MERGED, {"draft": None}, [filing]), (MERGED, {"base": {"ref": "other", "sha": BASE}}, [filing]),
+            (MERGED, {"base": {"ref": "main", "repo": {"full_name": "other/repo"}}}, [filing]),
+            (MERGED, {"number": 9}, [filing]), (MERGED, {"changed_files": 2}, [filing]),
+            (MERGED, {"changed_files": None}, [filing]), (MERGED, {}, []), (MERGED, {}, [filing, filing]),
+            (MERGED, {}, [dict(filing, filename="scripts/merge_approved.py")]),
+            (MERGED, {}, [dict(filing, status="removed")]),
+        ]:
+            with self.subTest(tip=tip, fields=fields, files=files), TemporaryDirectory() as temp:
+                api = API()
+                api.tip = tip
+                api.pr.update({"changed_files": 1, **fields})
+                output = Path(temp) / "outputs"
+                original = api.request
+                def read(path):
+                    return files if path == "pulls/8/files?per_page=2" else original(path)
+
+                with patch.object(api, "request", side_effect=read), \
+                        patch("merge_approved.evaluate", return_value=("pending", "pending")):
+                    self.assertIsNone(run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE,
+                                                 publication_output=output))
+                self.assertFalse(output.exists())
+                self.assertFalse(api.writes)
+
+    def test_stale_worker_only_redispatches_original_pair_to_existing_inspector(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/merge-approved.yml").read_text()
+        self.assertIn("stale_merge: ${{ steps.merge.outputs.stale_merge }}", workflow)
+        job = workflow.split("  recheck:")[1].split("  publish:")[0]
+        self.assertIn("needs.merge.result == 'success' && needs.merge.outputs.stale_merge == 'true'", job)
+        relay = job.split("- name: Relayer")[1]
+        for value in ("inputs.pr", "inputs.head", "inputs.base", "inputs[mode]=merge",
+                      "actions/workflows/review-sweep.yml/dispatches"):
+            self.assertIn(value, relay)
+        self.assertEqual(relay.count("gh api"), 1)
+        self.assertNotIn("merge-approved.yml", relay)
+
     def test_normal_merge_binds_head_and_verifies_parentage(self):
         api = API()
         with TemporaryDirectory() as temp:
@@ -257,6 +320,63 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(api.writes, [])
 
 
+class GateCompletionRoutingTests(unittest.TestCase):
+    def active_api(self):
+        api = API()
+        api.run.update(id=99, event="workflow_dispatch", display_title=f"revue #8 {HEAD} {BASE}",
+                       repository={"id": 123, "full_name": REPO},
+                       head_repository={"id": 123, "full_name": REPO},
+                       status="in_progress", conclusion=None)
+        return api
+
+    def worker(self, api):
+        with patch("merge_approved.review_pages", side_effect=lambda *args: [deepcopy(api.ready)]), \
+             patch("merge_approved.evaluate", return_value=("success", "ok")), redirect_stdout(StringIO()):
+            return run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE)
+
+    def test_unbound_failed_or_unknown_gate_never_waits_or_retries(self):
+        changes = [
+            {"id": 100}, {"id": None}, {"event": "issue_comment"}, {"event": None},
+            {"display_title": f"revue #9 {HEAD} {BASE}"},
+            {"display_title": f"revue #8 {'4' * 40} {BASE}"}, {"display_title": "revue #8"},
+            {"display_title": "revue #signal"}, {"head_sha": HEAD}, {"head_branch": "other"},
+            {"path": ".github/workflows/pages.yml"},
+            {"repository": {"id": 124, "full_name": REPO}},
+            {"repository": {"full_name": REPO}},
+            {"head_repository": {"id": 124, "full_name": REPO}},
+            {"head_repository": {"id": 123, "full_name": "someone/fork"}},
+            {"head_repository": None}, {"status": "waiting"},
+            {"status": "completed", "conclusion": "failure"},
+            {"status": "completed", "conclusion": "cancelled"},
+            {"status": "completed", "conclusion": None}, {"conclusion": "success"},
+        ]
+        for change in changes:
+            with self.subTest(change=change):
+                api = self.active_api()
+                api.run.update(change)
+                with patch("merge_approved.time.sleep") as sleep, \
+                     patch("merge_approved.merge_candidate", wraps=merge_candidate) as candidate:
+                    self.assertIsNone(self.worker(api))
+                sleep.assert_not_called()
+                self.assertEqual(candidate.call_count, 1)
+                self.assertEqual(api.writes, [])
+
+    def test_gate_still_running_or_failed_after_wait_has_no_second_retry(self):
+        for state, conclusion in (("in_progress", None), ("queued", None), ("completed", "failure")):
+            with self.subTest(state=state, conclusion=conclusion):
+                api = self.active_api()
+                def finish(seconds):
+                    self.assertEqual(seconds, 8)
+                    api.run.update(status=state, conclusion=conclusion)
+                with patch("merge_approved.time.sleep", side_effect=finish) as sleep, \
+                     patch("merge_approved.merge_candidate", wraps=merge_candidate) as candidate:
+                    self.assertIsNone(self.worker(api))
+                sleep.assert_called_once_with(8)
+                self.assertEqual(candidate.call_count, 2)
+                self.assertTrue(all(call.args[0] is api for call in candidate.call_args_list))
+                self.assertEqual(api.writes, [])
+
+
 class OwnerMergeTests(unittest.TestCase):
     def setUp(self):
         self.repo = "AlexMasmej/code-du-travail"
@@ -391,6 +511,100 @@ class OwnerMergeTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "strict"):
             self.merge()
         self.assertFalse(self.writes)
+
+
+class ForkSyncCredentialTests(unittest.TestCase):
+    @staticmethod
+    def response(body=None):
+        stream = BytesIO(json.dumps({} if body is None else body).encode())
+        stream.headers = {"X-RateLimit-Remaining": "4000"}
+        return stream
+
+    def test_optional_client_accepts_only_its_bound_repository_pr_head_put(self):
+        client = merge_approved.ForkSyncAPI(REPO, "fork-test-token", 113, HEAD)
+        with patch("orchestrator_gate.urlopen", return_value=self.response({"message": "Updating pull request branch."})) as send:
+            result = client.request("pulls/113/update-branch", {"expected_head_sha": HEAD}, method="PUT")
+        request = send.call_args.args[0]
+        self.assertEqual(request.full_url, f"https://api.github.com/repos/{REPO}/pulls/113/update-branch")
+        self.assertEqual(request.get_method(), "PUT")
+        self.assertEqual(json.loads(request.data), {"expected_head_sha": HEAD})
+        self.assertEqual(request.get_header("Authorization"), "Bearer fork-test-token")
+        self.assertIn("Updating", result["message"])
+
+    def test_optional_transport_rejects_other_routes_heads_repositories_and_helpers(self):
+        client = merge_approved.ForkSyncAPI(REPO, "fork-test-token", 113, HEAD)
+        attempts = [
+            lambda: client.request("pulls/113/update-branch"),
+            lambda: client.request("pulls/114/update-branch", {"expected_head_sha": HEAD}, method="PUT"),
+            lambda: client.request("pulls/113/update-branch", {"expected_head_sha": "9" * 40}, method="PUT"),
+            lambda: client.request("pulls/113/update-branch", {"expected_head_sha": HEAD, "base": BASE}, method="PUT"),
+            lambda: client.request("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"}, method="PUT"),
+            lambda: client.request("issues/113/comments", {"body": "notice"}, method="POST"),
+            lambda: client.request("statuses/" + HEAD, {"state": "success"}, method="POST"),
+            lambda: client.graphql("query { viewer { login } }", {}),
+            lambda: client.quota_preflight(),
+            lambda: client._send("https://api.github.com/repos/Another/repo/pulls/113/update-branch",
+                                 {"expected_head_sha": HEAD}, "PUT", "pulls/113/update-branch"),
+        ]
+        with patch("orchestrator_gate.urlopen") as send:
+            for attempt in attempts:
+                with self.subTest(attempt=attempt), self.assertRaises(Invalid):
+                    attempt()
+        send.assert_not_called()
+
+    def test_primary_reads_notice_graphql_same_repo_update_and_merge_keep_primary_identity(self):
+        api = ProtectedMergeAPI(REPO, "base-test-token", "main", fork_sync_token="fork-test-token")
+        calls = []
+        def transport(request, **kwargs):
+            calls.append((request.full_url, request.get_method(), request.get_header("Authorization")))
+            return self.response({"data": {}} if request.full_url.endswith("/graphql") else {})
+        def confirm():
+            api.request("pulls/113")
+            return True
+        with patch("orchestrator_gate.urlopen", side_effect=transport), patch("merge_approved.require_strict_gate"):
+            api.request("pulls/113/update-branch", {"expected_head_sha": HEAD}, method="PUT")
+            api.request("pulls/113/update-branch", {"expected_head_sha": HEAD}, method="PUT",
+                        fork_sync=True, before_sync=confirm)
+            api.request("issues/113/comments", {"body": "Actualisation de la contribution. Avis.\n\n"
+                        f"<!-- actualisation-fork:{HEAD} -->"})
+            api.graphql("query { viewer { login } }", {})
+            api.request("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"}, method="PUT")
+        alternate = [row for row in calls if row[2] == "Bearer fork-test-token"]
+        self.assertEqual(alternate, [(f"https://api.github.com/repos/{REPO}/pulls/113/update-branch", "PUT", "Bearer fork-test-token")])
+        self.assertEqual(len(calls), 6)
+        self.assertEqual(api.headers["Authorization"], "Bearer base-test-token")
+
+    def test_missing_optional_secret_preserves_default_identity(self):
+        api = ProtectedMergeAPI(REPO, "base-test-token", "main")
+        with patch("orchestrator_gate.urlopen", return_value=self.response()) as send:
+            api.request("pulls/113/update-branch", {"expected_head_sha": HEAD}, method="PUT",
+                        fork_sync=True, before_sync=lambda: True)
+        self.assertEqual(send.call_args.args[0].get_header("Authorization"), "Bearer base-test-token")
+
+    def test_stale_authorization_or_misrouted_optional_identity_never_sends_request(self):
+        api = ProtectedMergeAPI(REPO, "base-test-token", "main", fork_sync_token="fork-test-token")
+        with patch("orchestrator_gate.urlopen") as send:
+            with self.assertRaisesRegex(Invalid, "décision a changé"):
+                api.request("pulls/113/update-branch", {"expected_head_sha": HEAD}, method="PUT",
+                            fork_sync=True, before_sync=lambda: False)
+            with self.assertRaises(Invalid):
+                api.request("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"}, method="PUT",
+                            fork_sync=True, before_sync=lambda: True)
+        send.assert_not_called()
+
+    def test_configured_identity_failure_never_falls_back_or_exposes_credential(self):
+        api = ProtectedMergeAPI(REPO, "base-test-token", "main", fork_sync_token="fork-test-token")
+        error = HTTPError("https://api.github.com/repos/Owner/code-du-travail/pulls/113/update-branch",
+                          403, "Forbidden", {}, BytesIO(b'{"message":"Resource not accessible by integration"}'))
+        with patch("orchestrator_gate.urlopen", side_effect=error) as send:
+            with self.assertRaises(HTTPError) as caught:
+                api.request("pulls/113/update-branch", {"expected_head_sha": HEAD}, method="PUT",
+                            fork_sync=True, before_sync=lambda: True)
+        self.assertEqual(send.call_count, 1)
+        self.assertEqual(send.call_args.args[0].get_header("Authorization"), "Bearer fork-test-token")
+        self.assertEqual(caught.exception.code, 403)
+        self.assertNotIn("fork-test-token", str(caught.exception))
+        self.assertNotIn("base-test-token", str(caught.exception))
 
 
 class SyncCheckpointTests(unittest.TestCase):
@@ -782,11 +996,14 @@ class SyncedContributionTests(unittest.TestCase):
         self.assertEqual(self.writes, [])
 
     def refresh_with_recheck(self, output, *, after_update=None, after_proof=None, update_error=None,
-                             retry_state=None, capability="", initial_comments=None, before_refresh=None, notice_error=None):
+                             retry_state=None, capability="", initial_comments=None, before_refresh=None, notice_error=None,
+                             observe_request=None, through_worker=False):
         original_transport = self.transport
         original_proof = merge_approved.verified_refresh
 
         def transport(client, path, payload=None, *, method=None):
+            if observe_request:
+                observe_request(client, path, method)
             if path == "pulls/113/update-branch":
                 self.update_attempts.append((path, payload))
                 if update_error:
@@ -835,6 +1052,9 @@ class SyncedContributionTests(unittest.TestCase):
             if before_refresh:
                 before_refresh()
             with patch("merge_approved.review_pages", return_value=[row]):
+                if through_worker:
+                    return run_target(self.api, REPO, "main", "Owner", self.base_tree, 113, self.old, BASE,
+                                      publication_output=output, retry_state=retry_state, capability=capability)
                 return merge_approved.refresh_candidate(self.api, REPO, "main", "Owner", self.base_tree,
                                                         113, self.old, BASE, recheck_output=output,
                                                         retry_state=retry_state, capability=capability)
@@ -845,6 +1065,36 @@ class SyncedContributionTests(unittest.TestCase):
                 "issue_url": f"https://api.github.com/repos/{REPO}/issues/113",
                 "body": "Actualisation de la contribution. Le robot ne peut pas actualiser ce fork.\n\n"
                         f"<!-- actualisation-fork:{self.old} -->"}
+
+    def test_optional_fork_identity_keeps_all_verification_on_primary_client(self):
+        for same_repo in (False, True):
+            with self.subTest(same_repo=same_repo), redirect_stdout(StringIO()):
+                self.setUp()
+                self.api = ProtectedMergeAPI(REPO, "base-test-token", "main", fork_sync_token="fork-test-token")
+                if same_repo:
+                    self.pr["head"]["repo"]["full_name"] = REPO
+                    self.pr["maintainer_can_modify"] = False
+                observed = []
+                def observe(client, path, method):
+                    observed.append((path, method, client.headers["Authorization"]))
+                output = self.base_tree / "recheck-output"
+                self.assertTrue(self.refresh_with_recheck(output, observe_request=observe))
+                updates = [row for row in observed if row[0] == "pulls/113/update-branch"]
+                expected = "Bearer base-test-token" if same_repo else "Bearer fork-test-token"
+                self.assertEqual(updates, [("pulls/113/update-branch", "PUT", expected)])
+                self.assertTrue(all(token == "Bearer base-test-token" for path, _, token in observed
+                                    if path != "pulls/113/update-branch"))
+                self.assertEqual(output.read_text(), f"synced_pr=113\nsynced_head={HEAD}\nsynced_base={BASE}\n")
+
+    def test_optional_credential_never_overrides_missing_contributor_consent(self):
+        self.api = ProtectedMergeAPI(REPO, "base-test-token", "main", fork_sync_token="fork-test-token")
+        self.pr["maintainer_can_modify"] = False
+        observed = []
+        with redirect_stdout(StringIO()):
+            self.assertFalse(self.refresh_with_recheck(None, observe_request=lambda api, path, method:
+                             observed.append((path, api.headers["Authorization"])) ))
+        self.assertEqual(self.update_attempts, [])
+        self.assertTrue(all(token == "Bearer base-test-token" for _, token in observed))
 
     @staticmethod
     def permission_error():
@@ -861,6 +1111,105 @@ class SyncedContributionTests(unittest.TestCase):
         self.assertEqual(len(self.update_attempts), 1)
         self.assertEqual(self.notice_writes, [])
         self.assertEqual(output.read_text(), f"synced_pr=113\nsynced_head={HEAD}\nsynced_base={BASE}\n")
+
+    def test_worker_resumes_expired_notice_without_changing_verdict(self):
+        now = 1800000000
+        comments = [self.decision(self.old), self.legacy_notice(now - 3600)]
+        output = self.base_tree / "recheck-output"
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertIsNone(self.refresh_with_recheck(output, initial_comments=deepcopy(comments),
+                                                       retry_state={}, through_worker=True))
+        self.assertEqual(self.writes, [("pulls/113/update-branch", {"expected_head_sha": self.old})])
+        self.assertEqual(self.comments, comments)
+        self.assertEqual(self.notice_writes, [])
+        self.assertEqual(output.read_text(), f"synced_pr=113\nsynced_head={HEAD}\nsynced_base={BASE}\n")
+
+    def test_worker_restores_future_notice_then_skips_repeated_legal_and_api_work(self):
+        now = 1800000000
+        state = {}
+        comments = [self.decision(self.old), self.legacy_notice(now - 60)]
+        output = self.base_tree / "recheck-output"
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertIsNone(self.refresh_with_recheck(output, initial_comments=deepcopy(comments),
+                                                       retry_state=state, through_worker=True))
+        self.assertEqual(state["sync"]["113"]["retry_at"], now - 60 + merge_approved.SYNC_DELAY)
+        self.assertEqual(self.update_attempts, [])
+        self.assertEqual(self.notice_writes, [])
+        self.assertEqual(self.comments, comments)
+        self.assertFalse(output.exists())
+        with patch("merge_approved.time.time", return_value=now + 1), \
+             patch.object(self.api, "request") as request, \
+             patch("merge_approved.merge_candidate") as candidate, redirect_stdout(StringIO()):
+            for base in (BASE, "9" * 40):
+                self.assertIsNone(run_target(self.api, REPO, "main", "Owner", self.base_tree, 113,
+                                             self.old, base, retry_state=state))
+            request.assert_not_called()
+            candidate.assert_not_called()
+
+    def test_worker_capability_repair_can_resume_an_unexpired_permission_notice(self):
+        now = 1800000000
+        prior = dict(head=self.old, attempts=1, attempted_at=now - 60,
+                     retry_at=now - 60 + merge_approved.SYNC_DELAY, reason="permission",
+                     consent=True, capability="old-capability")
+        notice = self.legacy_notice(now - 60)
+        notice["body"] = ("Actualisation de la contribution. Refus de permission.\n\n"
+                          "<!-- actualisation-reprise:" + json.dumps(prior) + " -->\n\n"
+                          f"<!-- actualisation-fork:{self.old} -->")
+        comments = [self.decision(self.old), notice]
+        state = {"sync": {"113": deepcopy(prior)}}
+        output = self.base_tree / "recheck-output"
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertIsNone(self.refresh_with_recheck(output, initial_comments=deepcopy(comments),
+                                                       retry_state=state, capability="repaired-capability",
+                                                       through_worker=True))
+        self.assertEqual(self.writes, [("pulls/113/update-branch", {"expected_head_sha": self.old})])
+        self.assertEqual(state["sync"]["113"]["capability"], "repaired-capability")
+        self.assertEqual(self.comments, comments)
+        self.assertEqual(self.notice_writes, [])
+        self.assertEqual(output.read_text(), f"synced_pr=113\nsynced_head={HEAD}\nsynced_base={BASE}\n")
+
+    def test_worker_expired_notice_does_not_override_missing_consent(self):
+        now = 1800000000
+        state = {}
+        comments = [self.decision(self.old), self.legacy_notice(now - 3600)]
+        self.pr["maintainer_can_modify"] = False
+        output = self.base_tree / "recheck-output"
+        with patch("merge_approved.time.time", return_value=now), redirect_stdout(StringIO()):
+            self.assertIsNone(self.refresh_with_recheck(output, initial_comments=deepcopy(comments),
+                                                       retry_state=state, capability="repaired-capability",
+                                                       through_worker=True))
+        self.assertEqual(self.update_attempts, [])
+        self.assertEqual(self.comments[0], comments[0])
+        self.assertEqual(self.notice_writes, [("PATCH", "issues/comments/501")])
+        self.assertEqual(state["sync"]["113"]["reason"], "consent")
+        self.assertFalse(output.exists())
+
+    def test_worker_requires_current_pair_and_acceptance_before_resuming_notice(self):
+        now = 1800000000
+        for changed in ("head", "base", "verdict"):
+            with self.subTest(changed=changed), redirect_stdout(StringIO()):
+                self.setUp()
+                def change():
+                    if changed == "head":
+                        self.pr["head"]["sha"] = HEAD
+                    elif changed == "base":
+                        self.routes["git/ref/heads/main"]["object"]["sha"] = "9" * 40
+                    else:
+                        self.comments.append(self.decision(self.old, "corriger"))
+                comments = [self.decision(self.old), self.legacy_notice(now - 3600)]
+                output = self.base_tree / "recheck-output"
+                with patch("merge_approved.time.time", return_value=now):
+                    self.assertIsNone(self.refresh_with_recheck(output, initial_comments=comments,
+                                                               retry_state={}, through_worker=True,
+                                                               before_refresh=change))
+                self.assertEqual(self.update_attempts, [])
+                self.assertEqual(self.notice_writes, [])
+                if changed == "base":
+                    # Only return the routing hint. No sync pair, merge or
+                    # notice can proceed before the fresh acceptance check.
+                    self.assertEqual(output.read_text(), "stale_merge=true\n")
+                else:
+                    self.assertFalse(output.exists())
 
     def test_recent_legacy_notice_has_utc_cooldown_even_without_cache(self):
         now = 1800000000
@@ -1110,6 +1459,49 @@ class SyncedContributionTests(unittest.TestCase):
                     with self.assertRaises(Invalid):
                         merge_candidate(self.api, REPO, "main", "Owner", self.base_tree, 113)
                 self.assertEqual(self.writes, [])
+
+    def test_transient_protection_read_rechecks_legal_inputs_before_any_write(self):
+        # Reproduce #495's final rules GET failure, including a concurrent
+        # change during the wait. Retrying the read grants no authorization.
+        for change in (None, "head", "base", "verdict", "gate", "protection"):
+            with self.subTest(change=change):
+                self.setUp()
+                original = self.transport
+                reads = 0
+
+                def transport(client, path, payload=None, *, method=None):
+                    nonlocal reads
+                    if path == "rules/branches/main?per_page=100&page=1":
+                        reads += 1
+                        if reads == 1:
+                            raise HTTPError(path, 502, "Bad Gateway", {}, None)
+                    return original(client, path, payload, method=method)
+
+                def during_wait(seconds):
+                    self.assertEqual(seconds, 1)
+                    if change == "head":
+                        self.pr["head"]["sha"] = "9" * 40
+                    elif change == "base":
+                        self.routes["git/ref/heads/main"]["object"]["sha"] = "9" * 40
+                    elif change == "verdict":
+                        self.comments.append(self.decision(HEAD, "corriger"))
+                    elif change == "gate":
+                        self.ready["commits"]["nodes"][0]["commit"]["status"]["context"]["state"] = "FAILURE"
+                    elif change == "protection":
+                        self.routes["branches/main/protection"]["required_status_checks"]["strict"] = False
+
+                with patch.object(self, "transport", side_effect=transport), \
+                     patch("merge_approved.time.sleep", side_effect=during_wait) as sleep:
+                    if change is None:
+                        self.assertEqual(self.merge(), MERGED)
+                        self.assertEqual(self.writes, [("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"})])
+                    else:
+                        with self.assertRaises(RuntimeError if change == "protection" else Invalid):
+                            self.merge()
+                        self.assertEqual(self.writes, [])
+                    sleep.assert_called_once_with(1)
+                self.assertEqual(reads, 2)
+
     def test_corrected_dossier_waits_for_new_verdict_and_never_merges(self):
         from orchestrator_gate import CORRECTED_REVIEW
         self.comments[:] = [self.decision(self.old, "corriger")]
@@ -1244,6 +1636,76 @@ class ProtectionTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "403" if label == "403" else "Fusion suspendue"):
                     self.attempt()
                 self.assertEqual(self.transmitted, [])
+
+
+class TransientReadTests(unittest.TestCase):
+    def test_one_retry_is_shared_by_all_reads_in_the_worker(self):
+        api = ProtectedMergeAPI(REPO, "unused", "main")
+        first = HTTPError("pulls/113", 502, "Bad Gateway", {}, None)
+        second = HTTPError("git/ref/heads/main", 503, "Unavailable", {}, None)
+        with patch("merge_approved.GitHub.request", side_effect=[first, {"number": 113}, second]) as request, \
+             patch("merge_approved.time.sleep") as sleep:
+            self.assertEqual(api.request("pulls/113"), {"number": 113})
+            with self.assertRaises(HTTPError) as caught:
+                api.request("git/ref/heads/main")
+            self.assertIs(caught.exception, second)
+            self.assertEqual(request.call_count, 3)
+            sleep.assert_called_once_with(1)
+
+    def test_denials_provider_waits_and_exhausted_reserve_are_never_retried(self):
+        failures = [(code, {}) for code in (401, 403, 404, 409, 422, 429)]
+        failures += [(503, {"Retry-After": "30"}), (502, {"X-RateLimit-Remaining": "0"}),
+                     (502, {"X-RateLimit-Remaining": "99"})]
+        for code, headers in failures:
+            with self.subTest(code=code, headers=headers):
+                api = ProtectedMergeAPI(REPO, "unused", "main")
+                api.reserve = 100
+                error = HTTPError("pulls/113", code, "Unavailable", headers, None)
+                with patch("merge_approved.GitHub.request", side_effect=error) as request, \
+                     patch("merge_approved.time.sleep") as sleep:
+                    with self.assertRaises(HTTPError) as caught:
+                        api.request("pulls/113")
+                    self.assertIs(caught.exception, error)
+                    request.assert_called_once()
+                    sleep.assert_not_called()
+
+    def test_failed_read_retries_once_then_propagates_second_failure(self):
+        api = ProtectedMergeAPI(REPO, "unused", "main")
+        failure = HTTPError("pulls/113", 504, "Gateway Timeout", {}, None)
+        with patch("merge_approved.GitHub.request", side_effect=failure) as request, \
+             patch("merge_approved.time.sleep") as sleep:
+            with self.assertRaises(HTTPError):
+                api.request("pulls/113")
+            self.assertEqual(request.call_count, 2)
+            sleep.assert_called_once_with(1)
+
+    def test_ambiguous_merge_or_branch_update_is_never_repeated(self):
+        for endpoint, payload in (("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"}),
+                                  ("pulls/113/update-branch", {"expected_head_sha": HEAD})):
+            with self.subTest(endpoint=endpoint):
+                api = ProtectedMergeAPI(REPO, "unused", "main")
+                failure = HTTPError(endpoint, 502, "Bad Gateway", {}, None)
+                with patch("merge_approved.GitHub.request", side_effect=failure) as request, \
+                     patch("merge_approved.require_strict_gate"), patch("merge_approved.time.sleep") as sleep:
+                    with self.assertRaises(HTTPError) as caught:
+                        api.request(endpoint, payload, method="PUT")
+                    self.assertIs(caught.exception, failure)
+                    request.assert_called_once()
+                    sleep.assert_not_called()
+
+    def test_retry_keeps_failed_attempt_in_actual_rest_usage(self):
+        api = ProtectedMergeAPI(REPO, "unused", "main")
+        response = Mock()
+        response.headers = {"X-RateLimit-Remaining": "3000"}
+        response.read.return_value = b'{"number":113}'
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+        error = HTTPError("pulls/113", 502, "Bad Gateway", {"X-RateLimit-Remaining": "3001"}, None)
+        with patch("orchestrator_gate.urlopen", side_effect=[error, response]) as transport, \
+             patch("merge_approved.time.sleep"):
+            self.assertEqual(api.request("pulls/113"), {"number": 113})
+        self.assertEqual(transport.call_count, 2)
+        self.assertEqual(api.usage.calls["core"], 2)
 
 
 class CarriedProtectedMergeTests(unittest.TestCase):
@@ -1467,15 +1929,249 @@ class CarriedProtectedMergeTests(unittest.TestCase):
         self.assertIn("actions/runs/77/artifacts?per_page=100&page=1", self.calls)
         self.assertIn((self.source_base, BASE), self.history_base_reads)
 
-    def test_carried_verdict_revocation_or_dependency_push_during_protection_prevents_merge_write(self):
-        for change in ("revoke", "dependency"):
+    def test_conditional_transport_saves_sync_budget_without_hiding_live_revocation(self):
+        from urllib.parse import urlparse
+        from orchestrator_gate import evaluate
+        reports = {}
+        for conditional, mutation in ((False, None), (True, None), (True, "artifact"), (True, "verdict")):
+            with self.subTest(conditional=conditional, mutation=mutation):
+                self.setUp()
+                events = []
+                charged = 0
+
+                def transport(request, timeout):
+                    nonlocal charged
+                    url, method = urlparse(request.full_url), request.get_method()
+                    self.assertEqual(url.netloc, "api.github.com")
+                    payload = json.loads(request.data) if request.data else None
+                    if url.path == "/graphql":
+                        data = self.rich_graphql(None, payload["query"], payload["variables"])
+                        endpoint, rest = "graphql", False
+                    else:
+                        prefix = f"/repos/{REPO}/"
+                        self.assertTrue(url.path.startswith(prefix))
+                        endpoint = url.path[len(prefix):] + ("?" + url.query if url.query else "")
+                        data = self.rich_transport(None, endpoint, payload, method=method)
+                        rest = True
+                    body = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+                    tag = '"' + hashlib.sha256(body).hexdigest() + '"'
+                    headers = {"X-RateLimit-Remaining": str(5000 - charged)}
+                    if conditional and rest and method == "GET":
+                        headers["ETag"] = tag
+                        if request.get_header("If-none-match") == tag:
+                            events.append((endpoint, 304))
+                            raise HTTPError(request.full_url, 304, "Not Modified", headers, BytesIO())
+                    charged += rest
+                    headers["X-RateLimit-Remaining"] = str(5000 - charged)
+                    events.append((endpoint, 200))
+                    response = BytesIO(body)
+                    response.headers = headers
+                    return response
+
+                with patch("orchestrator_gate.urlopen", side_effect=transport), patch(
+                    "orchestrator_gate.subprocess.check_output", side_effect=lambda *a, **k: self.checkout
+                ), redirect_stdout(StringIO()):
+                    source = {}
+                    state, message = evaluate(self.api, self.base_tree, self.pr, "Owner", for_merge=False,
+                                              authorization_snapshot=source)
+                    self.assertEqual(state, "success")
+                    self.hosted_gate(77, source, message)
+                    self.checkout = BASE
+                    self.routes["git/ref/heads/main"]["object"]["sha"] = BASE
+                    # REST metadata deliberately retains the opening base. Normalizing
+                    # live_pr's returned copy must never corrupt an ETag representation.
+                    self.api = ProtectedMergeAPI(REPO, "fixture-base", "main", fork_sync_token="fixture-fork")
+                    events.clear()
+                    charged = 0
+                    run_target(self.api, REPO, "main", "Owner", self.base_tree, 113, self.old, BASE,
+                               publication_output=self.base_tree / "recheck-output")
+                    self.assertEqual(self.writes, [("pulls/113/update-branch", {"expected_head_sha": self.old})])
+                    if mutation is None:
+                        reports[conditional] = (self.api.usage.calls["core"], charged,
+                                                self.api.usage.calls["not_modified"])
+                        continue
+                    carried = {}
+                    # evaluate expects the current normalized PR, as every real caller does.
+                    current = merge_approved.live_pr(self.api, 113, "main")
+                    state, message = evaluate(self.api, self.base_tree, current, "Owner", for_merge=False,
+                                              authorization_snapshot=carried)
+                    self.assertEqual(state, "success")
+                    self.pr["base"]["sha"] = BASE
+                    self.hosted_gate(99, carried, message)
+                    self.api = ProtectedMergeAPI(REPO, "fixture-base", "main")
+                    self.writes.clear()
+                    if mutation == "artifact":
+                        self.during_protection = lambda: self.artifacts[77].clear()
+                    else:
+                        def withdraw():
+                            self.comments[0]["body"] = self.comments[0]["body"].replace(
+                                "/orchestrateur accepter", "/orchestrateur corriger")
+                            self.comments[0]["updated_at"] = "2020-01-02T13:00:00Z"
+                        self.during_protection = withdraw
+                    with self.assertRaises(Invalid):
+                        merge_candidate(self.api, REPO, "main", "Owner", self.base_tree, 113)
+                    self.assertEqual(self.writes, [])
+                    self.assertGreater(self.api.usage.calls["not_modified"], 0)
+        self.assertEqual(reports[False][0], reports[True][0])  # Every live check still reaches the server.
+        self.assertEqual(reports[False][1], reports[False][0])
+        self.assertEqual(reports[True][1] + reports[True][2], reports[True][0])
+        self.assertLess(reports[True][1], reports[False][1] // 2)
+
+    def finishing_duplicate_gate(self):
+        # Reproduce #576: a completed signal gate is replaced by the exact
+        # post-sync dispatch while that duplicate run's final job still runs.
+        self.runs[100] = dict(deepcopy(self.runs[99]), id=100, event="workflow_dispatch",
+                              head_repository=deepcopy(self.pr["base"]["repo"]),
+                              status="in_progress", conclusion=None)
+        self.artifacts[100] = deepcopy(self.artifacts[99])
+        self.artifacts[100][0].update(id=200)
+        self.artifacts[100][0]["workflow_run"]["id"] = 100
+        status = dict(self.statuses[HEAD][0],
+                      target_url=f"https://github.com/{REPO}/actions/runs/100#base-{BASE}")
+        self.statuses[HEAD].insert(0, status)
+        self.ready["commits"]["nodes"][0]["commit"]["status"]["context"]["targetUrl"] = status["target_url"]
+
+    def test_finishing_duplicate_gate_restarts_all_admission_before_one_merge(self):
+        for stage in ("admission", "protected_write_boundary"):
+            with self.subTest(stage=stage):
+                self.setUp()
+                with self.bound_transport(), redirect_stdout(StringIO()):
+                    original_comments = self.seal_then_sync()
+                    self.writes.clear()
+                    self.calls.clear()
+                    if stage == "admission":
+                        self.finishing_duplicate_gate()
+                    else:
+                        self.during_protection = self.finishing_duplicate_gate
+                    # The semantic retry must not reset either transport retry or quota accounting.
+                    self.api._read_retry_used = True
+                    usage = self.api.usage
+                    def finish(seconds):
+                        self.assertEqual(seconds, 8)
+                        self.assertEqual(self.writes, [])
+                        self.runs[100].update(status="completed", conclusion="success")
+                    with patch("merge_approved.time.sleep", side_effect=finish) as sleep, \
+                         patch("merge_approved.merge_candidate", wraps=merge_candidate) as candidate:
+                        self.assertEqual(run_target(self.api, REPO, "main", "Owner", self.base_tree,
+                                                    113, HEAD, BASE), 113)
+                    sleep.assert_called_once_with(8)
+                    self.assertEqual(candidate.call_count, 2)
+                    self.assertTrue(all(call.args[0] is self.api and call.kwargs["expected"] == (HEAD, BASE)
+                                        for call in candidate.call_args_list))
+                    self.assertIs(self.api.usage, usage)
+                    self.assertTrue(self.api._read_retry_used)
+                self.assertEqual(self.writes, [("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"})])
+                self.assertEqual(self.comments, original_comments)
+                self.assertGreaterEqual(self.calls.count("actions/runs/77/artifacts?per_page=100&page=1"), 2)
+                self.assertIn("branches/main/protection", self.calls)
+
+    def test_finishing_gate_wait_cannot_hide_changes_to_live_authority_or_protection(self):
+        for change in ("head", "base", "verdict", "assignment", "issue", "gate", "run", "protection"):
             with self.subTest(change=change):
                 self.setUp()
                 with self.bound_transport(), redirect_stdout(StringIO()):
                     self.seal_then_sync()
                     self.writes.clear()
+                    self.finishing_duplicate_gate()
+                    def interrupt(seconds):
+                        self.assertEqual(seconds, 8)
+                        self.runs[100].update(status="completed", conclusion="success")
+                        if change == "head":
+                            self.pr["head"]["sha"] = "9" * 40
+                        elif change == "base":
+                            self.routes["git/ref/heads/main"]["object"]["sha"] = "9" * 40
+                        elif change == "verdict":
+                            self.comments.append(self.rich_decision(HEAD, BASE, identifier=1002, action="corriger"))
+                        elif change == "assignment":
+                            self.update_assignment(status="released")
+                        elif change == "issue":
+                            self.routes["issues/111"]["state"] = "closed"
+                        elif change == "gate":
+                            self.ready["commits"]["nodes"][0]["commit"]["status"]["context"]["state"] = "PENDING"
+                        elif change == "run":
+                            self.runs[100]["path"] = ".github/workflows/pages.yml"
+                        else:
+                            self.routes["branches/main/protection"]["required_status_checks"]["strict"] = False
+                    with patch("merge_approved.time.sleep", side_effect=interrupt) as sleep:
+                        if change == "protection":
+                            with self.assertRaisesRegex(RuntimeError, "contrôle obligatoire strict"):
+                                run_target(self.api, REPO, "main", "Owner", self.base_tree, 113, HEAD, BASE)
+                        else:
+                            self.assertIsNone(run_target(self.api, REPO, "main", "Owner", self.base_tree,
+                                                         113, HEAD, BASE))
+                    sleep.assert_called_once_with(8)
+                self.assertEqual(self.writes, [])
+
+    def test_gate_completion_retry_never_repeats_an_ambiguous_merge_write(self):
+        with self.bound_transport(), redirect_stdout(StringIO()):
+            self.seal_then_sync()
+            self.writes.clear()
+            self.finishing_duplicate_gate()
+            original_transport = self.rich_transport
+            attempted = []
+            error = HTTPError("pulls/113/merge", 502, "Bad Gateway", {}, BytesIO(b"upstream failed"))
+            def transport(client, endpoint, payload=None, *, method=None):
+                if endpoint == "pulls/113/merge" and method == "PUT":
+                    attempted.append((endpoint, payload))
+                    raise error
+                return original_transport(client, endpoint, payload, method=method)
+            def finish(seconds):
+                self.assertEqual(seconds, 8)
+                self.runs[100].update(status="completed", conclusion="success")
+            with patch("merge_approved.GitHub.request", new=transport), \
+                 patch("merge_approved.time.sleep", side_effect=finish) as sleep, \
+                 patch("merge_approved.merge_candidate", wraps=merge_candidate) as candidate:
+                with self.assertRaises(HTTPError) as caught:
+                    run_target(self.api, REPO, "main", "Owner", self.base_tree, 113, HEAD, BASE)
+                self.assertIs(caught.exception, error)
+            sleep.assert_called_once_with(8)
+            self.assertEqual(candidate.call_count, 2)
+        self.assertEqual(attempted, [("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"})])
+        self.assertEqual(self.writes, [])
+
+    def update_assignment(self, **changes):
+        endpoint = "contents/queue/assignments.json?ref=agent-ledger"
+        ledger = json.loads(base64.b64decode(self.routes[endpoint]["content"]))
+        ledger["assignments"]["111"].update(changes)
+        self.routes[endpoint] = self.encoded(json.dumps(ledger).encode())
+
+    def test_assignment_cache_refresh_during_protection_preserves_carried_authorization(self):
+        # Dispatch can finish inspecting the synced head between the worker's
+        # proof reads and its final protected write. Neither cache is authority.
+        for key, value in (("checked_head", HEAD), ("next_status_check", "2020-01-02T18:00:00Z")):
+            with self.subTest(cache=key):
+                self.setUp()
+                self.update_assignment(checked_head=self.old, next_status_check="2020-01-02T12:00:00Z",
+                                       file_matches=True)
+                with self.bound_transport(), redirect_stdout(StringIO()):
+                    original_comments = self.seal_then_sync()
+                    self.writes.clear()
+                    self.during_protection = lambda: self.update_assignment(**{key: value})
+                    self.assertEqual(merge_candidate(self.api, REPO, "main", "Owner", self.base_tree, 113), MERGED)
+                self.assertEqual(self.writes, [("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"})])
+                self.assertEqual(self.comments, original_comments)
+                self.assertIn("branches/main/protection", self.calls)
+
+    def test_carried_authority_or_dependency_change_during_protection_prevents_merge_write(self):
+        changes = {"owner": "other", "unit": "lot-other", "basis": "changed", "status": "released",
+                   "expires_at": "2020-01-04T00:00:00Z", "file_matches": False,
+                   "unknown_future_authority": "changed", "checked_head": "not-a-sha",
+                   "next_status_check": "not-a-date"}
+        for change in (*changes, "issue", "withdraw", "revoke", "dependency"):
+            with self.subTest(change=change):
+                self.setUp()
+                self.update_assignment(checked_head=self.old, file_matches=True)
+                with self.bound_transport(), redirect_stdout(StringIO()):
+                    self.seal_then_sync()
+                    self.writes.clear()
                     def interrupt():
-                        if change == "revoke":
+                        if change in changes:
+                            self.update_assignment(**{change: changes[change]})
+                        elif change == "issue":
+                            self.routes["issues/111"]["state"] = "closed"
+                        elif change == "withdraw":
+                            self.comments.clear()
+                        elif change == "revoke":
                             self.comments.append(self.rich_decision(HEAD, BASE, identifier=1002, action="corriger"))
                         else:
                             newer = "9" * 40

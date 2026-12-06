@@ -171,15 +171,40 @@ def passed_check(context):
             and context.get("conclusion") in {"SUCCESS", "NEUTRAL", "SKIPPED"})
 
 
-def trusted_run(api, repository, branch, base, url, *, conclusion="success"):
+def trusted_review_run(api, repository, branch, base, url):
     prefix = re.escape(f"https://github.com/{repository}/actions/runs/")
     match = re.fullmatch(prefix + rf"([1-9][0-9]*)#base-{base}", url or "", re.IGNORECASE)
     if not match:
-        return False
+        return None
     run = api.request(f"actions/runs/{match[1]}")
-    return (run["repository"]["full_name"].casefold() == repository.casefold()
-            and run["path"] == ".github/workflows/review.yml" and run["head_branch"] == branch
-            and run["head_sha"] == base and run["status"] == "completed" and run["conclusion"] == conclusion)
+    if ((run.get("repository") or {}).get("full_name", "").casefold() == repository.casefold()
+            and run.get("path") == ".github/workflows/review.yml" and run.get("head_branch") == branch
+            and run.get("head_sha") == base):
+        return run
+    return None
+
+
+def trusted_run(api, repository, branch, base, url, *, conclusion="success"):
+    run = trusted_review_run(api, repository, branch, base, url)
+    return bool(run and run.get("status") == "completed" and run.get("conclusion") == conclusion)
+
+
+class CompletingGate(Invalid):
+    """A bound check is finishing; no merge write has been attempted."""
+
+
+def exact_gate_completing(run, repository, number, head, base, url):
+    if not run or run.get("status") not in {"queued", "in_progress"} or run.get("conclusion") is not None:
+        return False
+    origin, source = run.get("repository") or {}, run.get("head_repository") or {}
+    identifier = run.get("id")
+    return (type(identifier) is int and identifier > 0
+            and url.casefold() == f"https://github.com/{repository}/actions/runs/{identifier}#base-{base}".casefold()
+            and run.get("event") == "workflow_dispatch"
+            and run.get("display_title") == f"revue #{number} {head} {base}"
+            and type(origin.get("id")) is int and origin["id"] > 0
+            and type(source.get("id")) is int and source["id"] == origin["id"]
+            and source.get("full_name", "").casefold() == repository.casefold())
 
 
 ACTIONS_APP_ID = 15368
@@ -248,14 +273,40 @@ def require_strict_gate(api, branch):
                        f"strict {CHECK} de GitHub Actions sans contournement pour ce jeton{details}.")
 
 
+class ForkSyncAPI(GitHub):
+    """One optional credential, bound to one repository, PR and expected head."""
+
+    def __init__(self, repository, token, number, head):
+        super().__init__(repository, token)
+        self.endpoint = f"pulls/{pr_number(number)}/update-branch"
+        require(re.fullmatch(SHA, head or ""), "Tête d’actualisation invalide.")
+        self.expected_head = head
+
+    def _send(self, url, payload, method, endpoint):
+        # Guard the final transport too: inherited GraphQL, status and quota
+        # helpers must never turn this credential into a general-purpose client.
+        require(endpoint == self.endpoint and url == self.url + self.endpoint and method == "PUT"
+                and isinstance(payload, dict) and set(payload) == {"expected_head_sha"}
+                and payload["expected_head_sha"] == self.expected_head,
+                "Le jeton d’actualisation ne peut servir qu’à la requête exacte update-branch autorisée.")
+        return super()._send(url, payload, method, endpoint)
+
+
 class ProtectedMergeAPI(GitHub):
     """Limit writes to protected merges, branch updates with an expected SHA, and sync notices."""
 
-    def __init__(self, repository, token, branch):
+    def __init__(self, repository, token, branch, *, fork_sync_token=""):
         super().__init__(repository, token)
         self.branch = branch
+        self.repository = repository
+        self._fork_sync_token = fork_sync_token
+        self._read_retry_used = False
 
-    def request(self, endpoint, payload=None, *, method=None, before_merge=None, notice_pr=None, before_notice=None):
+    def request(self, endpoint, payload=None, *, method=None, before_merge=None, notice_pr=None, before_notice=None,
+                fork_sync=False, before_sync=None):
+        require(type(fork_sync) is bool and (not fork_sync or
+                (method == "PUT" and re.fullmatch(r"pulls/[1-9][0-9]*/update-branch", endpoint)
+                 and callable(before_sync))), "Sélection du jeton d’actualisation invalide.")
         if payload is not None or method not in (None, "GET"):
             if method == "PUT" and re.fullmatch(r"pulls/[1-9][0-9]*/merge", endpoint):
                 require(isinstance(payload, dict) and set(payload) == {"sha", "merge_method"}
@@ -267,6 +318,18 @@ class ProtectedMergeAPI(GitHub):
             elif method == "PUT" and re.fullmatch(r"pulls/[1-9][0-9]*/update-branch", endpoint):
                 require(isinstance(payload, dict) and set(payload) == {"expected_head_sha"}
                         and re.fullmatch(SHA, payload["expected_head_sha"]), "Tête attendue manquante.")
+                if fork_sync and self._fork_sync_token:
+                    # All fresh reads and legal checks still use this primary
+                    # client. The alternate identity gets only the exact PUT.
+                    require(before_sync(), "La PR, son consentement ou sa décision a changé avant l’actualisation.")
+                    updater = ForkSyncAPI(self.repository, self._fork_sync_token,
+                                          int(endpoint.split("/")[1]), payload["expected_head_sha"])
+                    try:
+                        return updater.request(endpoint, payload, method=method)
+                    finally:
+                        # Count the write without confusing two identities'
+                        # remaining quota. Never retry with another credential.
+                        self.usage.calls.update(updater.usage.calls)
             elif method == "PATCH" and re.fullmatch(r"issues/comments/[1-9][0-9]*", endpoint):
                 require(type(notice_pr) is int and notice_pr > 0 and callable(before_notice)
                         and isinstance(payload, dict) and set(payload) == {"body"}
@@ -291,7 +354,25 @@ class ProtectedMergeAPI(GitHub):
                         and payload["body"].startswith("Actualisation de la contribution.")
                         and re.search(rf"<!-- actualisation-fork:{SHA} -->\Z", payload["body"]),
                         "Écriture étrangère à la fusion ou à l’actualisation.")
-        return super().request(endpoint, payload, method=method)
+        try:
+            return super().request(endpoint, payload, method=method)
+        except HTTPError as error:
+            headers = {key.lower(): value for key, value in (error.headers or {}).items()}
+            remaining = headers.get("x-ratelimit-remaining", "")
+            if (payload is not None or method not in (None, "GET") or self._read_retry_used
+                    or error.code not in (500, 502, 503, 504) or "retry-after" in headers
+                    or (remaining.isdecimal() and int(remaining) <= self.reserve)):
+                raise
+            # A transient final protection read must not require an agent to
+            # rerun the whole job. One extra GET is the entire worker's budget;
+            # writes and their potentially ambiguous outcomes are never retried.
+            self._read_retry_used = True
+            print(f"Lecture GitHub {endpoint} interrompue (HTTP {error.code}) ; une seule reprise après 1 s.")
+            error.close()
+            time.sleep(1)
+            # Read again, without caching mutable state or bypassing any of the
+            # caller's subsequent head/base, decision and protection checks.
+            return super().request(endpoint, payload, method=method)
 
 
 def review_pages(repository, number, api=None, branch="main"):
@@ -419,7 +500,11 @@ def merge_ready(api, repository, branch, pr, head, base, *, owner=False):
         require(run and run.get("status") == "completed" and run.get("conclusion") == "success",
                 "Exécution du contrôle propriétaire non confirmée pour ces révisions.")
     else:
-        require(trusted_run(api, repository, branch, base, url), "Exécution du contrôle juridique non confirmée.")
+        run = trusted_review_run(api, repository, branch, base, url)
+        if exact_gate_completing(run, repository, pr["number"], head, base, url):
+            raise CompletingGate(f"Le contrôle exact {run['id']} termine encore son exécution.")
+        require(run and run.get("status") == "completed" and run.get("conclusion") == "success",
+                "Exécution du contrôle juridique non confirmée.")
     return state.lower()
 
 
@@ -439,6 +524,19 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
     require(pr["state"] == "open" and not pr["draft"] and pr["base"]["ref"] == branch
             and pr["base"]["repo"]["full_name"].casefold() == repository.casefold(), "PR indisponible.")
     require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions invalides.")
+    if (publication_output is not None and expected is not None and head == expected[0] and base != expected[1]
+            and pr["draft"] is False and pr.get("number") == number
+            and type(pr.get("changed_files")) is int and pr["changed_files"] == 1):
+        # A can merge while B waits in the serialized workflow queue. Relay
+        # B's original routing hint once to the inspector, which rereads B
+        # and deduplicates work on the current pair. Never export a synced
+        # pair, favorable gate or merge result on this path.
+        files = api.request(f"pulls/{number}/files?per_page=2")
+        if (isinstance(files, list) and len(files) == 1 and isinstance(files[0], dict)
+                and files[0].get("status") in ("added", "modified") and PATH.fullmatch(files[0].get("filename") or "")):
+            with open(publication_output, "a", encoding="utf-8") as destination:
+                print("stale_merge=true", file=destination)
+            print(f"PR #{number} · base passée de {expected[1]} à {base}, cible à réinspecter.")
     require(expected is None or (head, base) == expected, "La version demandée a changé.")
     route = owner_route(api, repository, pr)
     require(route in (None, "owner"), "Périmètre du projet ou révisions à vérifier.")
@@ -474,7 +572,10 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
         require(revision(live_pr(api, number, branch)) == revision(current),
                 "La PR a changé pendant la vérification finale du périmètre.")
 
+    merge_started_at = None
+
     def confirm_legal():
+        nonlocal merge_started_at
         # Protection discovery performs network reads. Bind the legal evidence
         # again after those reads, at the protected write boundary.
         current = live_pr(api, number, branch)
@@ -492,6 +593,8 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
                 "Les contrôles ont changé avant la fusion.")
         require(revision(live_pr(api, number, branch)) == revision(current),
                 "La PR a changé pendant la vérification finale de la preuve.")
+        if os.getenv("REVIEW_EVENTS_FILE"):
+            merge_started_at = datetime.now(timezone.utc).isoformat()
 
     if not owner:
         require(api.request(f"issues/{lease_number(latest.get('body'))}")["state"] == "open", "Attribution fermée.")
@@ -503,8 +606,14 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
     require(base_tip(api, branch) == base, "La branche de base a avancé.")
     # GitHub's ordinary merge operation enforces the expected head and applicable rules.
     # A strict up-to-date branch rule also enforces freshness of the base on the server.
-    result = api.request(f"pulls/{number}/merge", {"sha": head, "merge_method": "merge"}, method="PUT",
-                         before_merge=confirm_owner if owner else confirm_legal)
+    try:
+        result = api.request(f"pulls/{number}/merge", {"sha": head, "merge_method": "merge"}, method="PUT",
+                             before_merge=confirm_owner if owner else confirm_legal)
+    finally:
+        if merge_started_at is not None:
+            from orchestrator_gate import record_review_event
+            record_review_event("merge_started", number, head, base, at=merge_started_at,
+                   provenance="worker.protected_merge.started")
     if result.get("merged") is not True or not re.fullmatch(SHA, result.get("sha") or ""):
         raise RuntimeError("GitHub n’a pas confirmé la fusion demandée.")
     commit = api.request("git/commits/" + result["sha"])
@@ -512,6 +621,10 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
         raise RuntimeError(f"Fusion #{number} enregistrée mais parents différents des commits examinés.")
     # Only legal contributions refresh assignments. The workflow publishes the
     # edition after every confirmed merge, including changes to its generator.
+    if not owner and os.getenv("REVIEW_EVENTS_FILE"):
+        from orchestrator_gate import record_review_event
+        record_review_event("merged", number, head, base, provenance="worker.parents_verified",
+               merge_sha=result["sha"], parents=[base, head])
     if not owner and publication_output is not None:
         with open(publication_output, "a", encoding="utf-8") as output:
             print(f"pr={number}", file=output)
@@ -710,7 +823,8 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
                  consent=not fork or pr.get("maintainer_can_modify") is True, capability=capability)
     state["sync"][str(number)] = retry
     try:
-        api.request(f"pulls/{number}/update-branch", {"expected_head_sha": expected_head}, method="PUT")
+        api.request(f"pulls/{number}/update-branch", {"expected_head_sha": expected_head}, method="PUT",
+                    fork_sync=fork, before_sync=still_accepted)
     except HTTPError as error:
         if not fork or error.code != 403:
             raise
@@ -720,7 +834,7 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
                 or not any(reason in detail for reason in ("write access", "resource not accessible", "permission"))):
             raise
         retry["reason"] = "permission"
-        notice = ("GitHub refuse l’actualisation du fork à l’identité de ce workflow (HTTP 403). "
+        notice = ("GitHub refuse l’actualisation du fork à l’identité d’actualisation (HTTP 403). "
                   f"Prochaine tentative au plus tôt le {retry_time(retry['retry_at'])}. " + instruction)
         # One existing notice stores the latest bounded delay, including after
         # cache eviction. A failed write raises; it is never reported as durable.
@@ -729,9 +843,15 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
               f"le {retry_time(retry['retry_at'])}.")
         return False
 
+    if os.getenv("REVIEW_EVENTS_FILE"):
+        from orchestrator_gate import record_review_event
+        record_review_event("sync_requested", number, expected_head, base, provenance="worker.update_branch.acknowledged")
     try:
         head, verified = verified_refresh(api, number, branch, expected_head, base, before)
         if verified:
+            if os.getenv("REVIEW_EVENTS_FILE"):
+                record_review_event("synchronized", number, head, base, provenance="worker.parents_and_diff_verified",
+                       previous_head=expected_head, contribution_blob=before[2])
             print(f"PR #{number} · parents Git de {head} confirmés : {expected_head} et {base}. "
                   f"Le différentiel complet et le blob {before[2]} sont identiques. Preuve du verdict à revalider.")
             if write_sync_recheck(api, repository, branch, number, head, base, recheck_output):
@@ -759,8 +879,17 @@ def run_target(api, repository, branch, reviewer, root, number, head, base, *, p
         return None
     try:
         try:
-            sha = merge_candidate(api, repository, branch, reviewer, root, number, expected=(head, base),
-                                  publication_output=publication_output)
+            try:
+                sha = merge_candidate(api, repository, branch, reviewer, root, number, expected=(head, base),
+                                      publication_output=publication_output)
+            except CompletingGate as error:
+                # A duplicate exact gate can replace a completed status while its final job
+                # still runs. Wait once, then restart every live/proof/protection check with
+                # the same client and quota/retry budgets. This exception is pre-write only.
+                print(f"PR #{number} · {error} Une seule reprise complète après 8 s.")
+                time.sleep(8)
+                sha = merge_candidate(api, repository, branch, reviewer, root, number, expected=(head, base),
+                                      publication_output=publication_output)
         except StaleBranch as error:
             print(f"PR #{number} · {error}")
             # evaluate confirms a current acceptance before reporting stale ancestry.
@@ -860,7 +989,10 @@ if __name__ == "__main__":
     repo = os.environ["GITHUB_REPOSITORY"]
     default = os.environ["DEFAULT_BRANCH"]
     account = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
-    api = ProtectedMergeAPI(repo, os.environ["GH_TOKEN"], default)
+    # Keep the optional secret out of child-process environments. Its isolated
+    # client never replaces GH_TOKEN or the primary client's authorization.
+    api = ProtectedMergeAPI(repo, os.environ["GH_TOKEN"], default,
+                            fork_sync_token=os.environ.pop("FORK_SYNC_TOKEN", ""))
     api.usage.report_at_exit()
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     require(os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
