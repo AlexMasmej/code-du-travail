@@ -3231,13 +3231,14 @@
       "unit": "lot-000053720846",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "done",
       "pr": 543,
       "assigned_at": "2026-12-05T20:36:14Z",
       "expires_at": "2026-12-07T20:36:14Z",
       "notified": "active",
       "checked_head": "46086fe4450ba05493535d3d1374e0dddd6ad3e7",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-06T06:58:55Z"
     },
     "544": {
       "owner": "AlexMasmej",
@@ -4919,11 +4920,13 @@
       "unit": "lot-000031694903",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 812,
       "assigned_at": "2026-12-06T06:40:14Z",
       "expires_at": "2026-12-08T06:40:14Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "fc409570f87e4bbcc6e33670f5eef83f7d2906b9",
+      "file_matches": true
     },
     "806": {
       "owner": "AlexMasmej",
@@ -4952,12 +4955,14 @@
       "unit": "inter-9cbfccd0e445a1ffd5ce8ae044e5a81182caebe846cf2351c6b019de1df28fb0",
       "mission": "cross-check",
       "basis": "cross-inter-9cbfccd0e445a1ffd5ce8ae044e5a81182caebe846cf2351c6b019de1df28fb0",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 813,
       "assigned_at": "2026-12-06T06:56:25Z",
       "expires_at": "2026-12-08T06:56:25Z",
       "web_ticket": "9e5242a62bcd534487c33d4ddffa9fe0",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "454e7ca0213885012dd82cf05e7106836a61c7e8",
+      "file_matches": true
     },
     "811": {
       "owner": "AlexMasmej",
@@ -4971,7 +4976,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-06T06:57:13Z",
+  "updated_at": "2026-12-06T06:59:03Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -6875,7 +6880,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "544": {
       "evidence": "self-declared",
@@ -7907,7 +7912,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "806": {
       "evidence": "self-declared",
@@ -7931,7 +7936,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "811": {
       "evidence": "self-declared",
