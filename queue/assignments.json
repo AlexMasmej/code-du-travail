@@ -1916,13 +1916,14 @@
       "unit": "lot-000006901237",
       "mission": "red-team",
       "basis": "draft-1acb828c91fe5c17fe11eee788be4195d48791056a58b652fcc4e813d62bbb4e",
-      "status": "review",
+      "status": "done",
       "pr": 332,
       "assigned_at": "2026-12-05T02:57:36Z",
       "expires_at": "2026-12-07T02:57:36Z",
       "notified": "active",
       "checked_head": "640e6741365db2e348727346c47176ffc8d0e211",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-06T03:29:41Z"
     },
     "334": {
       "owner": "AlexMasmej",
@@ -2893,7 +2894,7 @@
       "assigned_at": "2026-12-05T11:28:31Z",
       "expires_at": "2026-12-07T11:28:31Z",
       "notified": "active",
-      "checked_head": "d16785ae88f7aae2aa3eacab7c283ef1c50d548b",
+      "checked_head": "8c3df0919bd2ba8e6f0f76b2ecf5332eec208675",
       "file_matches": true
     },
     "489": {
@@ -4277,9 +4278,19 @@
       "assigned_at": "2026-12-06T03:29:01Z",
       "expires_at": "2026-12-08T03:29:01Z",
       "notified": "active"
+    },
+    "711": {
+      "owner": "AlexMasmej",
+      "unit": "lot-000033769493",
+      "mission": "simplify",
+      "basis": "initial",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-06T03:29:41Z",
+      "expires_at": "2026-12-08T03:29:41Z"
     }
   },
-  "updated_at": "2026-12-06T03:29:29Z",
+  "updated_at": "2026-12-06T03:29:46Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -5399,7 +5410,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "334": {
       "evidence": "self-declared",
@@ -6834,6 +6845,14 @@
       "next_action": "submit-and-follow"
     },
     "710": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "711": {
       "evidence": "self-declared",
       "fork_write": "undeclared",
       "mode": "undeclared",
