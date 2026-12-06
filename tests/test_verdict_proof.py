@@ -14,7 +14,8 @@ from orchestrator_gate import CHECK, admin_tree, changed_tree_paths, record_with
 from dispatch import reconcile
 from validate_contribution import Invalid
 from verdict_proof import (PROOF_PREFIX, REVIEW_INPUTS, WITHDRAWAL_PREFIX, artifact_name,
-                           legal_dependencies, references, resolve_authorization, selected_verdict, withdrawn)
+                           legal_dependencies, references, resolve_authorization, reviewer_external_sources,
+                           selected_verdict, withdrawn)
 
 
 class ProofTests(unittest.TestCase):
@@ -28,6 +29,7 @@ class ProofTests(unittest.TestCase):
         self.units = [{"id": "lot-a", "article_ids": ["LEGIARTI1"]},
                       {"id": "lot-b", "article_ids": ["LEGIARTI2"]}]
         self.write("corpus/units.json", self.units)
+        self.write("corpus/manifest.json", {"code_id": "LEGITEXT1", "as_of": "2026-12-03"})
         for unit, ref, number in (("lot-a", "LEGIARTI1", "L1-1"), ("lot-b", "LEGIARTI2", "L2-1")):
             self.write(f"corpus/articles/{unit}.json", [{"id": ref, "number": number, "text": "Règle locale.",
                                                         "path": ["Partie législative", f"Titre {unit}", "Chapitre I"]}])
@@ -376,6 +378,156 @@ class ProofTests(unittest.TestCase):
         index = {"L1233-1": {"LEGIARTI1"}, "L1233-20": {"LEGIARTI2"}, "L1233-50": {"LEGIARTI3"}}
         self.assertEqual(references({"text": "Articles L. 1233-1\nà L. 1233-50"}, index),
                          {"LEGIARTI1", "LEGIARTI2", "LEGIARTI3"})
+
+    def external_record(self, ref="LEGIARTI9"):
+        return {"article_id": ref, "document_id": "LEGITEXT99",
+                "url": f"https://www.legifrance.gouv.fr/codes/article_lc/{ref}",
+                "version_start": "1994-03-01",
+                "evidence": "Autre code vérifié à la date du corpus ; portée du renvoi conservée."}
+
+    def external_verdict(self, records):
+        self.comment["body"] = self.comment["body"].split("\n<!-- sources-externes:")[0]
+        self.comment["body"] += "\n<!-- sources-externes:v1\n" + json.dumps(records, ensure_ascii=False) + "\n-->"
+
+    def external_candidate(self, records=None, attest=True):
+        records = records or [self.external_record()]
+        self.data["sections"][0]["text"] = "Renvois documentés : " + " ; ".join(
+            row["article_id"] + " " + row["url"] for row in records)
+        if attest:
+            self.external_verdict(records)
+        return records
+
+    def add_accepted(self, ref="LEGIARTI9"):
+        path = "contributions/simplify/lot-b.json"
+        self.write(path, {"mission": "simplify", "unit": "lot-b", "sections": [
+            {"article_ids": ["LEGIARTI2"], "text": f"Renvoi historique {ref}."}]})
+        item = self.tree()[path]
+        for tree in self.trees.values():
+            tree[path] = deepcopy(item)
+        return path
+
+    def test_external_evidence_from_selected_reviewer_seals_and_carries_identical_sync(self):
+        records = self.external_candidate()
+        original = self.seal()
+        evidence = original.snapshot["external_sources"][0]
+        self.assertEqual(evidence, dict(records[0], evidence_sha256=
+                                      hashlib.sha256(records[0]["evidence"].encode()).hexdigest()))
+        self.assertEqual(original.snapshot["schema"], 3)
+        self.advance()
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+
+    def test_unknown_prose_needs_authorized_attestation_not_candidate_or_other_author(self):
+        records = self.external_candidate(attest=False)
+        marker = "\n<!-- sources-externes:v1\n" + json.dumps(records) + "\n-->"
+        self.data["sections"][0]["text"] += marker
+        self.comments.append(dict(self.comment, id=8, user={"login": "author"}, body=self.comment["body"] + marker))
+        with self.assertRaisesRegex(Invalid, "sans attestation"):
+            self.resolve()
+
+    def test_structured_internal_source_cannot_be_exempted_by_external_attestation(self):
+        self.external_candidate()
+        for field in ("article_ids", "note_ids", "incorporated_note_ids"):
+            with self.subTest(field=field):
+                original = deepcopy(self.data)
+                self.data["sections"][0][field] = ["LEGIARTI9"]
+                with self.assertRaisesRegex(Invalid, "interne absente"):
+                    self.resolve()
+                self.data = original
+        self.data["sources"] = [{"article_id": "LEGIARTI9", "analysis": "Source manquante."}]
+        with self.assertRaisesRegex(Invalid, "interne absente"):
+            self.resolve()
+
+    def test_missing_unattested_prose_id_still_fails_in_mixed_candidate(self):
+        self.external_candidate()
+        self.data["sections"][0]["text"] += " Voir aussi LEGIARTI404."
+        with self.assertRaisesRegex(Invalid, "sans attestation"):
+            self.resolve()
+
+    def test_malformed_duplicate_or_extra_external_attestations_fail_closed(self):
+        record = self.external_record()
+        valid = json.dumps([record])
+        invalid_blocks = [
+            "not JSON", "{}", "[]", json.dumps([record] * 2), json.dumps([record] * 33),
+            json.dumps([dict(record, unrecognized="ignored")]),
+            valid.replace('"document_id": "LEGITEXT99"', '"document_id":"LEGITEXT99","document_id":"LEGITEXT1"'),
+        ]
+        for payload in invalid_blocks:
+            with self.subTest(payload=payload[:80]):
+                with self.assertRaises(Invalid):
+                    reviewer_external_sources({"body": "<!-- sources-externes:v1\n" + payload + "\n-->"})
+        for body in ("<!-- sources-externes:v2\n" + valid + "\n-->",
+                     "<!-- sources-externes:v1\n" + valid,
+                     ("<!-- sources-externes:v1\n" + valid + "\n-->\n") * 2,
+                     "<!-- sources-externes:v1\n" + " " * 65537 + "\n-->"):
+            with self.subTest(body=body[:80]):
+                with self.assertRaises(Invalid):
+                    reviewer_external_sources({"body": body})
+
+    def test_external_attestation_requires_exact_source_version_and_evidence(self):
+        records = self.external_candidate()
+        for key, bad in (("url", records[0]["url"] + "?version=current"),
+                         ("url", records[0]["url"].replace("www.legifrance.gouv.fr", "www.legifrance.gouv.fr.example.org")),
+                         ("url", records[0]["url"].replace("LEGIARTI9", "LEGIARTI8")),
+                         ("document_id", "LEGITEXT1"), ("document_id", "JORFTEXT99"),
+                         ("version_start", "2027-01-01"), ("version_start", "19940301"),
+                         ("version_start", "not-a-date"), ("evidence", "  ")):
+            with self.subTest(key=key, bad=bad):
+                self.external_verdict([dict(records[0], **{key: bad})])
+                with self.assertRaises(Invalid):
+                    self.resolve()
+        self.external_verdict(records + [self.external_record("LEGIARTI8")])
+        with self.assertRaisesRegex(Invalid, "superflue"):
+            self.resolve()
+
+    def test_mixed_code_and_statute_evidence_is_bound_to_review_history(self):
+        code = self.external_record()
+        statute = dict(self.external_record("LEGIARTI8"), document_id="JORFTEXT88", version_start="2000-02-01",
+                       url="https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI8")
+        self.external_candidate([code, statute])
+        original = self.seal()
+        self.assertEqual([x["article_id"] for x in original.snapshot["external_sources"]], ["LEGIARTI8", "LEGIARTI9"])
+        self.advance()
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+        for key, changed in (("document_id", "LEGITEXT98"), ("version_start", "1995-01-01"),
+                             ("evidence", "Une autre analyse des effets du même texte.")):
+            with self.subTest(key=key):
+                self.external_verdict([dict(code, **{key: changed}), statute])
+                self.assertIsNone(self.resolve())
+        # Parsing is canonical, but an edited review body must still invalidate a seal.
+        self.external_verdict([statute, code])
+        self.assertIsNone(self.resolve())
+
+    def test_candidate_external_sources_pin_new_accepted_files(self):
+        self.external_candidate()
+        self.seal()
+        path = "contributions/simplify/lot-b.json"
+        self.write(path, {"mission": "simplify", "unit": "lot-b", "sections": [
+            {"article_ids": ["LEGIARTI2"], "text": "Règle locale sans renvoi."}]})
+        for sha in (self.base, self.head):
+            self.trees[sha][path] = self.tree()[path]
+        self.advance()
+        self.assertIsNone(self.resolve())
+
+    def test_accepted_opaque_prose_is_explicit_pins_all_and_changed_ids_block_reuse(self):
+        path = self.add_accepted()
+        original = self.seal()
+        self.assertEqual(original.snapshot["accepted_opaque_refs"], {path: ["LEGIARTI9"]})
+        self.assertIn(path, original.snapshot["inputs"])
+        self.advance()
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+        self.write(path, {"mission": "simplify", "unit": "lot-b", "sections": [
+            {"article_ids": ["LEGIARTI2"], "text": "Renvoi historique LEGIARTI8."}]})
+        for sha in (self.base, self.head):
+            self.trees[sha][path] = self.tree()[path]
+        self.assertIsNone(self.resolve())
+
+    def test_accepted_structured_internal_reference_still_fails_even_if_attested(self):
+        self.external_candidate()
+        path = self.add_accepted()
+        self.write(path, {"mission": "simplify", "unit": "lot-b", "sections": [
+            {"article_ids": ["LEGIARTI9"], "text": "Référence interne manquante."}]})
+        with self.assertRaisesRegex(Invalid, "interne acceptée absente"):
+            self.resolve()
 
     def test_related_and_reverse_implicit_scope_dependencies_are_pinned(self):
         self.write("contributions/simplify/lot-b.json", {"mission": "simplify", "unit": "lot-b", "sections": [
