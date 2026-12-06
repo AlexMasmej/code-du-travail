@@ -111,6 +111,48 @@ class Evidence(unittest.TestCase):
         self.assertEqual(event["reason"], "reviewer_misread")
         self.assertTrue(event["supersedes_url"].endswith("/pull/1#issuecomment-12"))
 
+    def test_review_start_is_reported_by_the_reviewer_and_bound_to_verdict_pair(self):
+        start = "2020-07-20T11:12:13Z"
+        c = {"id": 56, "created_at": AT, "updated_at": AT, "user": {"login":"reviewer"},
+             "body": f"/orchestrateur accepter {H} {B}\n" + "Motif juridique vérifié. " * 3
+                     + f"\r\n<!-- debut-revue:{start} -->\r\n<!-- rectification-modele:12 -->"}
+        from verdict_proof import selected_verdict
+        for author in ("other", "reviewer"):
+            comment = dict(c, user={"login":author})
+            selected = selected_verdict([comment], "reviewer")
+            ev.observe_review_gate(PR, {"selected":selected}, {})
+        reported, decision = self.rows()
+        self.assertEqual((reported["kind"], reported["at"], reported["provenance"]),
+                         ("review_started", start, "reviewer.reported_start"))
+        self.assertEqual((reported["head"], reported["base"], reported["evidence_url"]),
+                         (H, B, decision["evidence_url"]))
+        self.assertEqual((decision["kind"], decision["at"]), ("verdict", AT))
+
+    def test_future_duplicate_malformed_or_quoted_start_never_supplies_a_measurement(self):
+        good = "<!-- debut-revue:2020-07-20T11:12:13Z -->"
+        for footer in (good + "\n" + good, good + "\n<!-- DEBUT-REVUE:x -->",
+                       good.replace("2020", "2120"), good.replace("07-20", "02-31"),
+                       good.replace("T", " "), good.replace("Z", "+00:00"), "> " + good,
+                       good + "\nFin de la citation.", "```\n" + good + "\n```", good.replace("-->", ""), "```text\n" + good):
+            with self.subTest(footer=footer):
+                c = {"id": 56, "created_at": AT, "updated_at": AT, "user":{"login":"reviewer"},
+                     "body": f"/orchestrateur accepter {H} {B}\n" + "Motif juridique vérifié. " * 3 + "\n" + footer}
+                self.assertIsNone(ev.reviewer_reported_start(c))
+                self.assertEqual(verdict([c], "reviewer", H, B), "accepter")
+
+    def test_metadata_only_never_validates_a_verdict_or_a_previous_rectification(self):
+        tag = "<!-- debut-revue:2020-07-20T11:12:13Z -->"
+        c = {"id": 12, "created_at": AT, "updated_at": AT, "user":{"login":"reviewer"},
+             "body": f"/orchestrateur accepter {H} {B}\nBref.\n" + tag}
+        self.assertEqual(verdict([c], "reviewer", H, B), "corriger")
+        ev.observe_review_gate(PR, {"selected":(c,H,B,"corriger")}, {})
+        self.assertEqual(self.rows(), [])
+        newer = dict(c, id=56, body=f"/orchestrateur corriger {H} {B}\n" + "Motif juridique vérifié. " * 3
+                     + "\n<!-- rectification-modele:12 -->")
+        self.assertIsNone(ev.review_rectification([c,newer], "reviewer", (newer,H,B,"corriger"), ()))
+        c["body"]=c["body"].replace(tag, "<!-- debut-revue:invalide " + "X" * 90 + " -->")
+        self.assertEqual(verdict([c], "reviewer", H, B), "corriger")
+
     def test_invalid_and_missing_times_and_paths(self):
         ev.record_review_event("head_observed", 2, H, provenance="test", evidence="https://evil.net")
         ev.record_review_event("head_observed", 2, "invalid", provenance="test")
