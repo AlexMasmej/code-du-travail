@@ -24,7 +24,7 @@ from orchestrator_gate import (
 
 # Queue records and targeted merge candidates have the same shape. These fields are only
 # scheduling hints: the gate and the merge worker independently verify the live GitHub state.
-FIELDS = """number title state baseRefName updatedAt isDraft headRefOid baseRefOid mergeStateStatus changedFiles
+FIELDS = """number title state baseRefName createdAt updatedAt isDraft headRefOid baseRefOid mergeStateStatus changedFiles
     files(first:1) { nodes { path changeType } pageInfo { hasNextPage } }
     author { login } headRepository { nameWithOwner }
     commits(last:1) { nodes { commit { oid status { context(name:"orchestrateur/revue") {
@@ -62,6 +62,156 @@ NATIVE_REQUEST = "@codex review"
 # GitHub's secondary rate limits apply to generated content. Prior passes are persisted as
 # markers on the PR, so unattended work continues in arrival order on the following sweep.
 MAX_REMINDERS = 24
+REVIEW_OVERDUE = timedelta(hours=1)
+WORKLIST_RETENTION = timedelta(hours=24)
+WORKLIST_LIMIT = 200
+REQUEST_MARKER = re.compile(r"<!-- file-revue:(" + SHA + r"):(" + SHA + r") -->")
+
+
+REVIEWER_LEASE_BRANCH = "review-control"
+REVIEWER_LEASE_PATH = "queue/reviewer-lease.json"
+REVIEWER_LEASE_REPOSITORY = "AlexMasmej/code-du-travail"
+REVIEWER_LEASE_MAX_TTL = 20 * 60
+REVIEWER_LEASE_MIN_TTL = 3 * 60
+REVIEWER_LEASE_CLOCK_SKEW = 30
+REVIEWER_LEASE_PUBLISH_MARGIN = 2 * 60
+REVIEWER_LEASE_CHECK_AGE = 30
+REVIEWER_LEASE_MAX_GENERATION = 2**53 - 1
+
+
+def reviewer_lease_time(value):
+    """Strict UTC timestamps make the connector's clock explicit; never read a local clock."""
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", value):
+        raise ValueError("Horodatage du bail invalide : UTC à la seconde requis.")
+    return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
+def reviewer_lease_identity(run_id, nonce):
+    if (not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,199}", run_id)
+            or not isinstance(nonce, str) or not re.fullmatch(r"[a-f0-9]{32}", nonce)):
+        raise ValueError("Identité du passage ou nonce du bail invalide.")
+
+
+def reviewer_lease_validate(state, now):
+    """Malformed/unknown state fails closed; a missing file is never an available lease."""
+    if (not isinstance(state, dict) or set(state) != {"schema", "generation", "holder", "updated_at"}
+            or type(state["schema"]) is not int or state["schema"] != 1
+            or type(state["generation"]) is not int
+            or not 0 <= state["generation"] <= REVIEWER_LEASE_MAX_GENERATION):
+        raise ValueError("Document de coordination invalide.")
+    updated = reviewer_lease_time(state["updated_at"])
+    if updated > now + timedelta(seconds=REVIEWER_LEASE_CLOCK_SKEW):
+        raise ValueError("Horloge du bail trop avancée.")
+    holder = state["holder"]
+    if holder is not None:
+        if (not isinstance(holder, dict) or set(holder) != {
+                "run_id", "nonce", "acquired_at", "renewed_at", "expires_at"} or state["generation"] == 0):
+            raise ValueError("Détenteur du bail invalide.")
+        reviewer_lease_identity(holder["run_id"], holder["nonce"])
+        acquired, renewed, expires = (reviewer_lease_time(holder[k]) for k in
+                                      ("acquired_at", "renewed_at", "expires_at"))
+        if (acquired > renewed or renewed != updated
+                or not REVIEWER_LEASE_MIN_TTL <= (expires - renewed).total_seconds() <= REVIEWER_LEASE_MAX_TTL):
+            raise ValueError("Chronologie ou durée du bail invalide.")
+
+
+def reviewer_lease_transition(request):
+    """Plan a CAS or check from data only. No I/O, verdict authority, or remote write.
+
+    The adapter must use a fresh Contents read and confirm every write. A successful
+    plan is not an acquired lease. GitHub comments have no server-side fencing.
+    """
+    if not isinstance(request, dict):
+        raise ValueError("Requête de coordination invalide.")
+    operation = request.get("operation")
+    if not isinstance(operation, str):
+        raise ValueError("Opération de coordination invalide.")
+    now = reviewer_lease_time(request.get("now"))
+    binding = {"repository": REVIEWER_LEASE_REPOSITORY,
+               "branch": REVIEWER_LEASE_BRANCH, "path": REVIEWER_LEASE_PATH}
+    stamp = lambda value: value.isoformat(timespec="seconds").replace("+00:00", "Z")
+    def document(state):
+        return json.dumps(state, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+    if operation == "seed":
+        if set(request) != {"operation", "now"}:
+            raise ValueError("Amorçage du bail invalide.")
+        state = {"schema": 1, "generation": 0, "holder": None, "updated_at": stamp(now)}
+        return {**binding, "action": "seed", "state": state, "content": document(state), "can_publish": False}
+    required = {"operation", "state", "sha", "run_id", "nonce", "now"}
+    optional = {"ttl_seconds"} if operation in {"acquire", "renew"} else (
+        {"expected_generation"} if operation == "check" else set())
+    if (operation not in {"acquire", "renew", "release", "check"}
+            or not required <= set(request) or set(request) - required - optional
+            or not isinstance(request["sha"], str) or not re.fullmatch(SHA, request["sha"])):
+        raise ValueError("Opération ou SHA de coordination invalide.")
+    state, run_id, nonce = request["state"], request["run_id"], request["nonce"]
+    reviewer_lease_identity(run_id, nonce)
+    reviewer_lease_validate(state, now)
+    generation, holder = state["generation"], state["holder"]
+    own = holder is not None and holder["run_id"] == run_id and holder["nonce"] == nonce
+    expires = reviewer_lease_time(holder["expires_at"]) if holder else None
+    updated = reviewer_lease_time(state["updated_at"])
+    def decline(reason, retry_at=None):
+        result = {**binding, "action": "stop", "reason": reason,
+                  "generation": generation, "can_publish": False}
+        if retry_at is not None:
+            result["retry_at"] = stamp(retry_at)
+        return result
+    ttl = request.get("ttl_seconds", REVIEWER_LEASE_MAX_TTL)
+    if type(ttl) is not int or not REVIEWER_LEASE_MIN_TTL <= ttl <= REVIEWER_LEASE_MAX_TTL:
+        raise ValueError("Durée du bail hors limites.")
+    if operation == "acquire":
+        if holder is not None:
+            if now < expires + timedelta(seconds=REVIEWER_LEASE_CLOCK_SKEW):
+                return decline("held", expires + timedelta(seconds=REVIEWER_LEASE_CLOCK_SKEW))
+            if holder["nonce"] == nonce:
+                return decline("fresh-nonce-required")
+    else:
+        if not own:
+            return decline("not-holder")
+        if now >= expires - timedelta(seconds=REVIEWER_LEASE_CLOCK_SKEW):
+            return decline("expired-or-uncertain")
+    if now < updated:
+        return decline("clock-regressed")
+    if operation == "check":
+        expected = request.get("expected_generation")
+        if type(expected) is not int or expected != generation:
+            return decline("generation-changed")
+        margin = REVIEWER_LEASE_PUBLISH_MARGIN + REVIEWER_LEASE_CLOCK_SKEW
+        if ((now - updated).total_seconds() >= REVIEWER_LEASE_CHECK_AGE
+                or (expires - now).total_seconds() <= margin):
+            return decline("renew-required")
+        return {**binding, "action": "checked", "can_publish": True, "generation": generation,
+                "checked_at": stamp(now), "recheck_by": stamp(min(
+                    updated + timedelta(seconds=REVIEWER_LEASE_CHECK_AGE),
+                    expires - timedelta(seconds=margin)))}
+    if generation == REVIEWER_LEASE_MAX_GENERATION:
+        raise ValueError("Génération du bail épuisée.")
+    next_holder = None if operation == "release" else {
+        "run_id": run_id, "nonce": nonce,
+        "acquired_at": holder["acquired_at"] if operation == "renew" else stamp(now),
+        "renewed_at": stamp(now), "expires_at": stamp(now + timedelta(seconds=ttl))}
+    next_state = {"schema": 1, "generation": generation + 1,
+                  "holder": next_holder, "updated_at": stamp(now)}
+    return {**binding, "action": "write", "expected_sha": request["sha"], "state": next_state,
+            "content": document(next_state), "can_publish": False}
+
+
+def reviewer_lease_json(raw):
+    """Strict stdin/stdout adapter for a trusted connector; still performs no I/O."""
+    if not isinstance(raw, str) or len(raw) > 16384:
+        raise ValueError("Requête de coordination trop volumineuse.")
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError("Clé JSON dupliquée dans le bail.")
+            result[key] = value
+        return result
+    def constant(value):
+        raise ValueError("Constante JSON non autorisée.")
+    request = json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
+    return json.dumps(reviewer_lease_transition(request), ensure_ascii=False, sort_keys=True)
 
 
 def timestamp(value):
@@ -360,6 +510,8 @@ def dispatch_once(api, state, repository, workflow, branch, number, head, base, 
             if not trusted_run(api, repository, branch, base, cause, conclusion=conclusion):
                 return False
             current = api.request(f"pulls/{number}")
+            if current["state"] == "closed":
+                state.get("substantive_reviews", {}).pop(str(number), None)
             if (current["state"] != "open" or current["draft"] or current["head"]["sha"] != head or
                     current["base"]["ref"] != branch or base_tip(api, branch) != base
                     or (owner_title is not None and current.get("title") != owner_title)):
@@ -383,18 +535,139 @@ def comments(api, pr):
             for item in connection["nodes"]]
 
 
+def native_requests(items, head):
+    """A delivery receipt is not a substantive decision, even on its exact pair."""
+    requests = []
+    for item in items:
+        lines = (item.get("body") or "").splitlines()
+        marker = REQUEST_MARKER.fullmatch(lines[-1]) if lines else None
+        if (lines and lines[0] == NATIVE_REQUEST and marker and marker[1] == head
+                and item.get("user", {}).get("login") == BOT):
+            requests.append((item, marker[2]))
+    return requests
+
+
 def review_state(items, reviewer, head, base):
     from verdict_proof import selected_verdict
     latest = selected_verdict(items, reviewer)
     decision, decided_at = None, None
     if latest and (latest[1:3] == (head, base) or latest[3] != "accepter" and not corrected_head(latest, head)):
         decision, decided_at = latest[3], timestamp(latest[0]["updated_at"])
-    marker = MARKER.format(head=head, base=base)
-    for item in items:
-        lines = (item["body"] or "").splitlines()
-        if lines and lines[0] == NATIVE_REQUEST and lines[-1] == marker and item["user"]["login"] == BOT:
-            return decision, decided_at, False
-    return decision, decided_at, not decision
+    # A moving base must not produce another native comment for unchanged work.
+    # The durable worklist still exposes the missing current-pair decision.
+    return decision, decided_at, not decision and not native_requests(items, head)
+
+
+def awaiting_substantive_review(pr, repository, history, prior):
+    """Defer repeated gates for a first review or an already admitted correction.
+
+    This is only a routing hint. A pending status cannot authorize a merge, and
+    an actual verdict, new head, failed gate or explicit recheck leaves this path.
+    """
+    head = pr["headRefOid"]
+    if (prior and not corrected_head(prior, head)) or not native_requests(history, head):
+        return False
+    nodes = pr["commits"]["nodes"]
+    if not nodes or nodes[0]["commit"]["oid"] != head:
+        return False
+    gate = (nodes[0]["commit"].get("status") or {}).get("context") or {}
+    actor = gate.get("creator") or {}
+    if prior:
+        # A returned correction needs the exact admission message. A later
+        # verdict edit is new evidence even when it names the rejected head.
+        if gate.get("description") != CORRECTED_REVIEW:
+            return False
+        try:
+            if timestamp(prior[0]["updated_at"]) >= timestamp(gate.get("updatedAt")):
+                return False
+        except (AttributeError, TypeError, ValueError):
+            return False
+    return bool(gate.get("state") == "PENDING" and actor.get("__typename") == "Bot"
+                and login(actor) == BOT
+                and (gate.get("description") or "").startswith("Dossier conforme.")
+                and re.fullmatch(r"https://github\.com/" + re.escape(repository)
+                                 + r"/actions/runs/[1-9][0-9]*#base-" + SHA,
+                                 gate.get("targetUrl") or ""))
+
+
+def observe_review(state, repository, pr, base, history, prior, decision, now, repair):
+    """Persist bounded routing evidence from reads already paid for by the sweep."""
+    number, head = str(pr["number"]), pr["headRefOid"]
+    rows = state.setdefault("substantive_reviews", {})
+    previous = rows.get(number, {})
+    requests = sorted(native_requests(history, head), key=lambda row: row[0]["created_at"])
+    requested = requests[0][0]["created_at"] if requests else None
+    waiting = (previous.get("waiting_since") if previous.get("head") == head else None)
+    waiting = waiting or requested or (now.isoformat() if previous else pr.get("createdAt")) or now.isoformat()
+    verdict_at = prior[0]["updated_at"] if prior else None
+    if decision == "corriger":
+        status = "awaiting_correction"
+    elif prior and prior[3] == "accepter":
+        status = "accepted_waiting_merge" if decision == "accepter" else "accepted_needs_refresh"
+    elif now - timestamp(requested or waiting) >= REVIEW_OVERDUE:
+        status = "review_overdue"
+    else:
+        status = "review_requested" if requested else "review_needed"
+    source = (pr.get("headRepository") or {}).get("nameWithOwner")
+    rows[number] = {"pr": int(number), "head": head, "base": base,
+                    "author": login(pr.get("author")), "external": bool(source and source.casefold() != repository.casefold()),
+                    "state": status, "waiting_since": waiting, "observed_at": now.isoformat(),
+                    "requested_at": requested, "request_base": requests[0][1] if requests else None,
+                    "request_matches_pair": any(pair == base for _, pair in requests),
+                    "last_verdict_at": verdict_at, "last_verdict": None if not prior else {
+                        "decision": prior[3], "head": prior[1], "base": prior[2],
+                        "body_sha256": hashlib.sha256(prior[0]["body"].encode()).hexdigest()},
+                    "gate_repair_required": bool(repair)}
+
+
+def review_worklist(state, now):
+    """Give external acceptances, first reviews and returned corrections a fair turn."""
+    buckets = [[], [], [], [], [], []]
+    for row in state.get("substantive_reviews", {}).values():
+        if now - timestamp(row["observed_at"]) > WORKLIST_RETENTION:
+            continue
+        row = dict(row)
+        row["waiting_seconds"] = max(0, int((now - timestamp(row["waiting_since"])).total_seconds()))
+        if (row["state"] in ("review_requested", "review_needed")
+                and now - timestamp(row["requested_at"] or row["waiting_since"]) >= REVIEW_OVERDUE):
+            row["state"] = "review_overdue"
+        accepted = row["state"].startswith("accepted_")
+        index = (5 if row["state"] == "awaiting_correction" else
+                 0 if row["external"] and accepted else
+                 1 if row["external"] and not row["last_verdict"] else
+                 2 if row["external"] else 3 if accepted else 4)
+        buckets[index].append(row)
+    for bucket in buckets:
+        bucket.sort(key=lambda row: (row["waiting_since"], row["pr"]))
+    ordered = []
+    for index in range(max(map(len, buckets[:5]), default=0)):
+        for bucket in buckets[:5]:
+            if index < len(bucket):
+                ordered.append(bucket[index])
+    ordered.extend(buckets[5])
+    return ordered[:WORKLIST_LIMIT], max(0, len(ordered) - WORKLIST_LIMIT)
+
+
+def save_review_worklist(state, checkpoint, entries):
+    now = datetime.now(timezone.utc)
+    items, omitted = review_worklist(state, now)
+    state["substantive_reviews"] = {str(row["pr"]): row for row in items}
+    document = {"schema": 1, "generated_at": now.isoformat(), "main_sha": state.get("worklist_main_sha"),
+                "routing_only": True, "read_before_act": True, "complete": False,
+                "last_inspection_at": state.get("last_inspection_at"), "retry_at": state.get("retry_at"),
+                "overdue_after_seconds": int(REVIEW_OVERDUE.total_seconds()),
+                "observation_retention_seconds": int(WORKLIST_RETENTION.total_seconds()),
+                "limit": WORKLIST_LIMIT, "omitted": omitted, "items": items}
+    path = checkpoint.with_name("review-worklist.json")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    overdue = sum(row["state"] == "review_overdue" for row in items)
+    accepted = sum(row["state"].startswith("accepted_") for row in items)
+    entries.append(f"Travail de fond observé · {len(items)} observations de PR · {overdue} revues en retard · "
+                   f"{accepted} acceptations à mener à terme. Inventaire partiel ; relire la PR avant d’agir.")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf8") as output:
+            output.write("worklist=written\n")
 
 
 def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_result=None):
@@ -474,8 +747,10 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
         number = pr_number(pr["number"])
         targeted = merge_only or number in merge_only_numbers
         scanned += 1
-        if pr["isDraft"]:
-            summary.append(f"- #{number} · brouillon")
+        if pr["isDraft"] or pr.get("state") in ("CLOSED", "MERGED"):
+            if scheduled:
+                state.get("substantive_reviews", {}).pop(str(number), None)
+            summary.append(f"- #{number} · " + ("brouillon" if pr["isDraft"] else "PR fermée"))
             continue
         head = pr["headRefOid"]
         if not re.fullmatch(SHA, head) or not re.fullmatch(SHA, base):
@@ -542,6 +817,20 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             if decision_version is not None:
                 cause.append(decision_version)
             repair = stale_gate(pr, base, decision, decided_at, now, website=website, admin_result=admin_result)
+            if scheduled:
+                if filing:
+                    observe_review(state, repository, pr, base, history, prior, decision, now, repair)
+                else:
+                    state.get("substantive_reviews", {}).pop(str(number), None)
+            if (scheduled and filing and repair and not targeted and not critical_only
+                    and number not in recheck_numbers and awaiting_substantive_review(pr, repository, history, prior)):
+                # A moving main is not a new legal decision. Keep the actual
+                # base, overdue age and need for an exact gate in the worklist,
+                # but reserve another gate run for new evidence or a verdict.
+                reason = "corrected_verdict_pending" if prior else "first_verdict_pending"
+                state["substantive_reviews"][str(number)]["gate_repair_deferred"] = reason
+                summary.append(f"- #{number} · revue de fond attendue · contrôle différé jusqu’à une décision ou modification")
+                continue
             if not route and not website and prior and prior[3] == "corriger":
                 rejection = gate and gate.get("description") == "Décision de l’orchestrateur : corriger. Voir sa revue sur la PR."
                 if corrected_head(prior, head):
@@ -629,6 +918,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     items = [item for item in all_comments(api, number) if item.get("user")]
                     want_review = review_state(items, reviewer, head, base)[2]
                 current = live_pr(api, number, branch)
+                if scheduled and current["state"] == "closed":
+                    state.get("substantive_reviews", {}).pop(str(number), None)
                 if (current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch
                         or current["head"]["sha"] != head or current["base"]["sha"] != base
                         or current.get("title") != pr.get("title")):
@@ -656,9 +947,16 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                             "Publie un avis motivé en français avec article, faits et résultat, "
                             "même si tu ne trouves aucun défaut. Une réaction seule laisse la revue en attente.\n\n" +
                             MARKER.format(head=head, base=base))
-                    api.request(f"issues/{number}/comments", {"body": body})
+                    ack = api.request(f"issues/{number}/comments", {"body": body})
+                    if os.getenv("REVIEW_EVENTS_FILE"):
+                        from orchestrator_gate import review_comment_event
+                        review_comment_event("review_requested", number, head, base, ack)
                     reminders += 1
                     note += " · demande envoyée"
+                    if scheduled and filing:
+                        sent = {"body": body, "user": {"login": BOT},
+                                "created_at": now.isoformat(), "updated_at": now.isoformat()}
+                        observe_review(state, repository, pr, base, history + [sent], prior, decision, now, repair)
                     time.sleep(1)
                 if repair:
                     if not scheduled:
@@ -747,6 +1045,10 @@ def run_event(api, repo, branch, account, checkpoint, entries, event_name, event
             if (type(source.get("id")) is not int or source["id"] != repository["id"]
                     or source.get("full_name", "").casefold() != repo.casefold()):
                 raise ValueError("Dépôt du contrôle non vérifiable.")
+        # A relay is background work too. It has no trusted checkpoint, so
+        # consult the free quota endpoint before spending a dispatch request.
+        api.reserve = QUOTA_RESERVE
+        api.quota_preflight()
         dispatch(api, "review-sweep.yml", branch, {})
         entries.append("Contrôle direct terminé · inspection persistante demandée sur la branche de confiance.")
         return []
@@ -861,12 +1163,14 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
     try:
         api.quota_preflight()
         base = base_tip(api, branch)
+        state["worklist_main_sha"] = base
         if target is not None:
             number, head, expected_base = target
             exact = []
-            if expected_base != base:
+            moved = expected_base != base
+            if moved:
                 entries.append("La base a avancé depuis le contrôle.")
-            else:
+            if not moved or (recheck and not deferred):
                 owner, name = repo.split("/")
                 data = api.graphql(ONE, {"owner": owner, "name": name, "number": number})
                 pr = data["data"]["repository"]["pullRequest"]
@@ -874,8 +1178,14 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                 # and the worker's independent live reads bind this routing hint.
                 if (not pr or pr["number"] != number or pr["state"] != "OPEN" or pr["headRefOid"] != head
                         or pr["baseRefName"] != branch):
+                    state.get("substantive_reviews", {}).pop(str(number), None)
                     entries.append("La PR a changé depuis le contrôle.")
+                elif moved and (pr.get("isDraft") is not False or not single_filing(pr)):
+                    entries.append("Priorité du retour non conservée : contribution non confirmée.")
                 else:
+                    # A stale recheck is a priority hint, never admission for
+                    # its former base. The sweep repairs the current pair and
+                    # retains its ordinary fair slice and quota guard.
                     exact.append(pr)
             if filing_only and (not exact or exact[0].get("isDraft") is not False or not single_filing(exact[0])):
                 entries.append("Signal de fiche périmé ou périmètre non confirmé.")
@@ -916,6 +1226,7 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
         entries.append(str(error))
         raise
     finally:
+        save_review_worklist(state, checkpoint, entries)
         updated = json.dumps(state)
         if updated != previous:
             checkpoint.parent.mkdir(parents=True, exist_ok=True)
@@ -927,6 +1238,587 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                     output.write("checkpoint=changed\n")
                     output.write(f"clock={checkpoint_suffix(state)}\n")
 
+
+
+# Timing evidence for the existing review queue. Metrics never authorize publication.
+import argparse
+import base64
+import hashlib
+import io
+import json
+import math
+import os
+import re
+import urllib.request
+import zipfile
+from collections import Counter, defaultdict
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from statistics import median
+from urllib.parse import urlsplit
+
+LATENCY_SHA = re.compile(r"[0-9a-f]{40}\Z")
+LATENCY_KINDS = set("""head_observed push_received structurally_ready review_requested review_started
+verdict verdict_rectified verdict_invalidated synchronized sync_requested merge_started merged closed
+material_return""".split())
+LATENCY_HEAD_EVENTS = {"head_observed", "push_received", "synchronized", "material_return"}
+LATENCY_DECISIONS = {"accepter", "corriger", "refuser", "hors-mandat"}
+LATENCY_REPO = "AlexMasmej/code-du-travail"
+
+
+def latency_time(value):
+    if not isinstance(value, str):
+        raise ValueError("expected ISO timestamp with UTC offset")
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("timestamp needs an offset")
+    return parsed.astimezone(timezone.utc)
+
+
+def latency_stamp(t):
+    return t.isoformat().replace("+00:00", "Z")
+
+
+def latency_evidence(value, repo):
+    if not isinstance(value, str):
+        return False
+    u = urlsplit(value)
+    if u.scheme != "https" or u.username or u.password or u.port:
+        return False
+    base = ("/" if u.netloc == "github.com" else "/repos/" if
+            u.netloc == "api.github.com" else None)
+    if base is None or "%" in u.path or any(p in {".", ".."} for p in u.path.split("/")):
+        return False
+    return u.path.casefold().startswith((base + repo + "/").casefold())
+
+
+def latency_event(e, repo=LATENCY_REPO):
+    if not isinstance(e, dict) or type(e.get("schema")) is not int or e["schema"] != 1:
+        raise ValueError("unsupported event schema")
+    if e.get("kind") not in LATENCY_KINDS or type(e.get("pr")) is not int or e["pr"] < 1:
+        raise ValueError("invalid event kind or PR")
+    if not LATENCY_SHA.fullmatch(str(e.get("head", ""))):
+        raise ValueError("invalid head")
+    if "base" in e and not LATENCY_SHA.fullmatch(str(e["base"])):
+        raise ValueError("invalid base")
+    if not latency_evidence(e.get("evidence_url"), repo) or not e.get("provenance"):
+        raise ValueError("missing GitHub evidence or provenance")
+    latency_time(e["at"])
+    k = e["kind"]
+    if k == "push_received" and e["provenance"] not in {"github.push.received", "github.push_event.created_at"}:
+        raise ValueError("a commit date, workflow timestamp or observation cannot prove a push")
+    if k == "verdict" and (e.get("decision") not in LATENCY_DECISIONS or "base" not in e):
+        raise ValueError("verdict needs decision and exact base")
+    if k == "verdict_rectified" and not latency_evidence(e.get("supersedes_url"), repo):
+        raise ValueError("rectification needs a link to its previous decision")
+    if k == "material_return" and (
+            not LATENCY_SHA.fullmatch(str(e.get("previous_head", ""))) or e["previous_head"] == e["head"]
+            or e.get("material_change") is not True or not latency_evidence(e.get("compare_url"), repo)):
+        raise ValueError("returned correction needs an independently compared change")
+    if "external" in e and type(e["external"]) is not bool:
+        raise ValueError("external must be boolean")
+    return dict(e, at=latency_stamp(latency_time(e["at"])))
+
+
+def latency_summary(values):
+    vals = sorted(v for v in values if v is not None)
+    return {"n": len(vals), "p50_s": median(vals) if vals else None,
+            "p95_s": vals[math.ceil(.95 * len(vals)) - 1] if vals else None}
+
+
+def latency_difference(a, b):
+    if not a or not b:
+        return None
+    s = (latency_time(b["at"]) - latency_time(a["at"])).total_seconds()
+    return int(s) if s >= 0 else None
+
+
+def latency_facts_once(facts, until, repo):
+    # Same observation can appear in adjacent runs. Do not allow one immutable
+    # fact to receive different timestamps, bases, or outcomes on retransmission.
+    unique = {}
+    for raw in facts:
+        e = latency_event(raw, repo)
+        if latency_time(e["at"]) > until:
+            continue
+        identity = (e["kind"], e["pr"], e["head"], e["evidence_url"])
+        old = unique.get(identity)
+        if old:
+            # An observation sampled by polling must use an immutable source URL
+            # or an event_id identifying its trusted observation, see schema.
+            if any(old.get(k) != e.get(k) for k in
+                   ("at", "base", "decision", "previous_head", "supersedes_url", "compare_url")):
+                raise ValueError("conflicting immutable evidence " + str(identity))
+            continue
+        unique[identity] = e
+    rank = dict(push_received=0, head_observed=1, synchronized=2, material_return=3,
+                structurally_ready=4, review_requested=5, review_started=6, verdict=7,
+                verdict_invalidated=8, verdict_rectified=9, merge_started=10, merged=11, closed=12)
+    return sorted(unique.values(), key=lambda e: (latency_time(e["at"]), rank.get(e["kind"], 5), e["evidence_url"]))
+
+
+def latency_report(facts, as_of, *, current_heads=None, repo=LATENCY_REPO, coverage_start=None, coverage_verified=False, depth_history=()):
+    end = latency_time(as_of)
+    facts = latency_facts_once(facts, end, repo)
+    # Identify changed outcomes on the same immutable pair. The cause requires
+    # explicit trusted adjudication; never equate every edit with a misreading.
+    explicit = {(e["pr"], e["head"], e.get("supersedes_url")) for e in facts
+                if e["kind"] == "verdict_rectified"}
+    latest_pair, inferred = {}, []
+    for e in facts:
+        if e["kind"] != "verdict":
+            continue
+        key = (e["pr"], e["head"], e["base"])
+        old = latest_pair.get(key)
+        if old and old["decision"] != e["decision"] and (e["pr"], e["head"], old["evidence_url"]) not in explicit:
+            inferred.append(dict(e, kind="verdict_rectified", reason=None,
+                          provenance="same_exact_pair_changed_decision", supersedes_url=old["evidence_url"]))
+        latest_pair[key] = e
+    facts = latency_facts_once(facts + inferred, end, repo)
+    by_head = defaultdict(list)
+    by_pr = defaultdict(list)
+    for e in facts:
+        by_head[(e["pr"], e["head"])].append(e)
+        by_pr[e["pr"]].append(e)
+    exact_depth = current_heads is not None
+    if current_heads is not None:
+        # Must come from a fresh authoritative enumeration, never the routing worklist.
+        current_heads = {int(k): v for k, v in current_heads.items()}
+        if any(not LATENCY_SHA.fullmatch(v) for v in current_heads.values()):
+            raise ValueError("invalid current head")
+        keys = set(by_head) | set(current_heads.items())
+    else:
+        keys = set(by_head)
+        current_heads = {}
+    rows = []
+    for pr, head in sorted(keys):
+        history = by_head.get((pr, head), [])
+        first = lambda kinds: next((e for e in history if e["kind"] in kinds), None)
+        push = first({"push_received"})
+        seen = first({"head_observed", "synchronized", "push_received"})
+        ready = first({"structurally_ready"})
+        request = first({"review_requested"})
+        start = first({"review_started"})
+        decs = [e for e in history if e["kind"] == "verdict"]
+        dec = decs[0] if decs else None
+        ret = first({"material_return"})
+        return_unresolved = False
+        prev = next((e for e in reversed(by_pr[pr]) if ret and e["kind"] == "verdict"
+                     and e["head"] == ret["previous_head"] and latency_time(e["at"]) <= latency_time(ret["at"])), None)
+        if not ret and (seen or ready):
+            origin = seen or ready
+            prior = next((e for e in reversed(by_pr[pr]) if e["kind"] == "verdict" and
+                          e["head"] != head and latency_time(e["at"]) <= latency_time(origin["at"])), None)
+            if prior and prior["decision"] == "corriger":
+                older = next((e for e in by_head.get((pr, prior["head"]), []) if
+                    e["kind"] == "structurally_ready" and e.get("contribution_digest")), None)
+                same_content = bool(older and ready and older.get("contribution_path") and
+                                    older["contribution_path"] == ready.get("contribution_path") and
+                                    re.fullmatch("[a-f0-9]{64}", str(ready.get("contribution_digest", ""))) and
+                                    older.get("contribution_digest") == ready.get("contribution_digest"))
+                return_unresolved = not first({"synchronized"}) and not same_content
+                if (older and ready and older.get("contribution_path")
+                    and older["contribution_path"] == ready.get("contribution_path")
+                    and re.fullmatch("[a-f0-9]{64}", str(ready.get("contribution_digest", "")))
+                    and re.fullmatch("[a-f0-9]{64}", str(older.get("contribution_digest", "")))
+                    and older["contribution_digest"] != ready["contribution_digest"]):
+                    ret, prev = ready, prior
+                    return_unresolved = False
+        returned = bool(ret and prev and prev["decision"] == "corriger")
+        if ret and not returned:
+            return_unresolved = True
+        decisions_before = [e for e in by_pr[pr] if e["kind"] == "verdict" and
+                            (e["head"] != head and seen and latency_time(e["at"]) <= latency_time(seen["at"]))]
+        first_accept = next((e for e in decs if e["decision"] == "accepter"), None)
+        merged = first({"merged"})
+        applicable_merge = next((e for e in reversed(decs) if merged and latency_time(e["at"]) <= latency_time(merged["at"])), None)
+        accepted_merge = next((e for e in reversed(decs) if e == applicable_merge and merged and e["decision"] == "accepter"
+                               and merged.get("base") and e["base"] == merged["base"]
+                               and latency_time(e["at"]) <= latency_time(merged["at"])), None)
+        last_dec = decs[-1] if decs else None
+        stale = bool(last_dec and any(e["kind"] == "verdict_invalidated" and
+                          latency_time(e["at"]) >= latency_time(last_dec["at"]) and e.get("base") == last_dec["base"]
+                          for e in history))
+        # Readiness after a verdict is not evidence that it was ready beforehand.
+        stage = ("merged" if merged else "closed" if first({"closed"}) else
+                 "revalidation" if stale else {"corriger": "waiting_author",
+                 "accepter": "accepted_waiting_merge", "refuser": "refused", "hors-mandat": "outside_mandate"}.get(
+                     last_dec and last_dec["decision"]) or
+                 ("ready_waiting_verdict" if ready else "structural_state_unknown"))
+        category = next((("external" if e["external"] else "internal") for e in history if "external" in e), "unknown")
+        durations = {
+            "push_to_ready": latency_difference(push, ready), "observation_to_ready": latency_difference(seen, ready),
+            "push_to_verdict": latency_difference(push, dec), "observation_to_verdict": latency_difference(seen, dec),
+            "ready_to_review_request": latency_difference(ready, request),
+            "ready_to_review_start": latency_difference(ready, start),
+            "accept_to_sync_request": latency_difference(first_accept, first({"sync_requested"})),
+            "accept_to_merge_start": latency_difference(accepted_merge or first_accept, first({"merge_started"})),
+            "ready_to_verdict": latency_difference(ready, dec), "request_to_review_start": latency_difference(request, start),
+            "review_start_to_verdict": latency_difference(start, dec),
+            "previous_corriger_to_push": latency_difference(prev, push) if returned else None,
+            "previous_corriger_to_observation": latency_difference(prev, seen) if returned else None,
+            "accept_to_exact_merge": latency_difference(accepted_merge, merged) if merged and
+                            merged["provenance"] in {"github.pull_request.merged_at", "github.merged_at"} else None,
+            "accept_to_verified_merge_observation": latency_difference(accepted_merge, merged),
+            "merge_start_to_exact_merge": latency_difference(first({"merge_started"}), merged)
+                            if accepted_merge else None}
+        rows.append({"pr": pr, "head": head, "current": current_heads.get(pr) == head,
+                     "return_unclassified": return_unresolved and not dec,
+                     "category": category, "review_type": "returned_correction" if returned else
+                     "synchronization" if first({"synchronized"}) else
+                     "another_head" if decisions_before else "first_observed",
+                     "stage": stage, "durations_s": durations,
+                     "pending_ready_age_s": latency_difference(ready, {"at": latency_stamp(end)}) if
+                     stage == "ready_waiting_verdict" else None,
+                     "first_push": push, "first_observation": seen, "first_ready": ready,
+                     "previous_corriger": prev if returned else None, "return_evidence": ret if returned else None,
+                     "first_decision": dec, "last_decision": last_dec, "first_accept": first_accept,
+                     "merged": merged, "decision_count": len(decs),
+                     "rectifications": [e for e in history if e["kind"] == "verdict_rectified"]})
+    current = [r for r in rows if r["current"]]
+    unresolved = [r["pr"] for r in current if
+        r["stage"] == "structural_state_unknown" or r["return_unclassified"] or
+        r["stage"] in {"closed", "merged"}]  # canonical inventory contradicts a terminal fact
+    coverage_verified = bool(coverage_verified and exact_depth and not unresolved)
+    tkeys = set().union(*(r["durations_s"].keys() for r in rows)) if rows else set()
+    summaries = lambda rs: {k: latency_summary(r["durations_s"][k] for r in rs) for k in sorted(tkeys)}
+    coverage = (end-latency_time(coverage_start)).total_seconds() if coverage_start else None
+    depths = dict(Counter(r["stage"] for r in current))
+    corrections_pending = [r for r in current if r["review_type"] == "returned_correction"
+                           and r["stage"] == "ready_waiting_verdict"]
+    # A digest-verified material return to the last corrected contribution has
+    # priority, then earliest first conformity of that head across all bases.
+    queue = latency_fifo(rows)
+    rounds = {str(pr): len({e["head"] for e in events if e["kind"] == "verdict" and
+                 e["decision"] == "corriger"}) for pr, events in sorted(by_pr.items())
+                 if any(e["kind"] == "verdict" for e in events)}
+    history = list(depth_history)
+    current_snap = {"at": latency_stamp(end), "complete": bool(exact_depth and coverage_verified),
+                    "depth": depths, "corrections_waiting": len(corrections_pending)}
+    history.append(current_snap)
+    goals = latency_objectives(rows, facts, rounds, history, end, coverage_start, coverage_verified)
+    return {"schema": 1, "unreconciled_current_prs": unresolved, "inventory_present": exact_depth, "as_of": latency_stamp(end), "coverage_start": coverage_start,
+            "coverage_verified": coverage_verified, "coverage_seconds": coverage,
+            "coverage_48h": bool(coverage_verified and coverage is not None and coverage >= 48*3600),
+            "coverage_3d": bool(coverage_verified and coverage is not None and coverage >= 72*3600),
+            "latencies": summaries(rows), "returned_corrections": summaries([r for r in rows
+                                        if r["review_type"] == "returned_correction"]),
+            "depth_observed": depths if exact_depth else None,
+            "depth_history": history, "fifo": queue, "objectives": goals,
+            "pending_ready_age": latency_summary(r["pending_ready_age_s"] for r in current),
+            "corrected_structurally_ready_waiting": len(corrections_pending),
+            "corrected_heads_still_waiting": sum(r["review_type"] == "returned_correction"
+                 and r["stage"] in {"ready_waiting_verdict", "structural_state_unknown"} for r in current),
+            "rectifications": [e for e in facts if e["kind"] == "verdict_rectified"],
+            "corriger_rounds_per_pr": rounds,
+            "rows": rows, "notes": ["Observation timestamps bound receipt; they are never push timestamps.",
+              "Percentiles use the observed nonnegative intervals, median and nearest-rank p95.",
+              "Pending ages are right-censored; they are not added to completed latencies."]}
+
+
+def latency_fifo(rows):
+    ready = [r for r in rows if r["current"] and r["stage"] == "ready_waiting_verdict"]
+    ready.sort(key=lambda r: (r["review_type"] != "returned_correction",
+                              latency_time(r["first_ready"]["at"]), r["pr"], r["head"]))
+    return [{"pr": r["pr"], "head": r["head"], "first_ready": r["first_ready"]["at"],
+             "correction": r["review_type"] == "returned_correction"} for r in ready]
+
+
+def latency_objectives(rows, facts, rounds, snapshots, end, coverage_start, trusted_coverage):
+    # Every snapshot is a sample. Gaps may hide backlog. A polling-only
+    # collector cannot certify a continuous period and must leave verified=false.
+    snapshots = [s for s in snapshots if latency_time(s["at"]) <= end]
+    begin = latency_time(coverage_start) if coverage_start else None
+    known = bool(trusted_coverage and begin and begin <= end)
+    def since(a, b):
+        completed = [r for r in rows if r["first_decision"] and
+                     a <= latency_time(r["first_decision"]["at"]) < b]
+        eligible = latency_summary(r["durations_s"]["ready_to_verdict"] for r in completed)
+        samples = [s for s in snapshots if a <= latency_time(s["at"]) < b]
+        points = [a] + sorted(latency_time(s["at"]) for s in samples) + [b]
+        # A snapshot at midnight belongs only to the new day. The adjacent day
+        # still needs observations throughout, including both endpoints.
+        dense = all((y-x).total_seconds() <= 1200 for x, y in zip(points, points[1:]))
+        rect = [e for e in facts if e["kind"] == "verdict_rectified" and a <= latency_time(e["at"]) < b]
+        errors = [e for e in rect if e.get("reason") == "reviewer_misread"]
+        unclassified = [e for e in rect if e.get("reason") is None]
+        complete = (known and begin <= a and samples and dense and all(s.get("complete") for s in samples)
+                    and eligible["n"] == len(completed))
+        ok = bool(complete and eligible["n"] and eligible["p50_s"] < 900
+                  and all(s["corrections_waiting"] == 0 for s in samples) and not errors and not unclassified)
+        return {"from": latency_stamp(a), "until_exclusive": latency_stamp(b), "ready_to_verdict": eligible,
+                "verdicts_observed": len(completed), "queue_samples": len(samples),
+                "backlog_max_observed": max((s["corrections_waiting"] for s in samples), default=None),
+                "reviewer_misreads": len(errors), "unclassified_rectifications": len(unclassified),
+                "coverage_complete": bool(complete), "meets_daily_done": ok}
+    # The three adjacent full UTC calendar days are fixed and reproducible.
+    midnight = end.replace(hour=0, minute=0, second=0, microsecond=0)
+    days = [since(midnight - timedelta(days=i), midnight - timedelta(days=i-1)) for i in (3, 2, 1)]
+    window_rows = [r for r in rows if r["first_decision"] and
+                   (not begin or latency_time(r["first_decision"]["at"]) >= begin)]
+    target = latency_summary(r["durations_s"]["ready_to_verdict"] for r in window_rows)
+    all_samples = snapshots
+    snapshots = sorted([s for s in snapshots if not begin or latency_time(s["at"]) >= begin],
+                       key=lambda s: latency_time(s["at"]))
+    # Traverse the final contiguous clean suffix once. A later coverage reset
+    # can never move the owner's deadline or erase a recorded failure.
+    stable_zero = None
+    previous = None
+    for snap in reversed(snapshots):
+        at = latency_time(snap["at"])
+        if (not snap.get("complete") or snap["corrections_waiting"] != 0 or
+                (previous and (previous-at).total_seconds() > 1200)):
+            break
+        stable_zero = snap
+        previous = at
+    deadline = latency_time("2026-12-08T09:12:00Z")
+    deadline_outcome = None
+    if end >= deadline:
+        if any(s.get("complete") and s["corrections_waiting"] > 0 and
+               latency_time(s["at"]) >= deadline for s in all_samples):
+            deadline_outcome = False
+        elif known and stable_zero and latency_time(stable_zero["at"]) <= deadline:
+            deadline_outcome = True
+    return {"cohort": "first decisions on observed heads; censored and missing shown separately",
+            "p50_lt_15m": target["p50_s"] < 900 if target["n"] else None,
+            "p95_lt_1h": target["p95_s"] < 3600 if target["n"] else None,
+            "rounds_median": median(rounds.values()) if rounds else None,
+            "rounds_median_le_1": median(rounds.values()) <= 1 if rounds else None,
+            "backlog_zero_since_observed": stable_zero["at"] if stable_zero else None,
+            "backlog_48h_deadline": latency_stamp(deadline),
+            "backlog_zero_by_48h_and_still_zero": deadline_outcome,
+            "misread_reversals": [e for e in facts if e["kind"] == "verdict_rectified"
+                                  and e.get("reason") == "reviewer_misread"],
+            "days_utc": days, "done_3d": all(d["meets_daily_done"] for d in days)}
+
+
+LATENCY_WORKFLOWS = {".github/workflows/" + n + ".yml" for n in ("review", "review-sweep", "merge-approved")}
+LATENCY_NAME = re.compile(r"review-latency-v1-([0-9]+)-([0-9]+)\Z")
+LATENCY_REPORT = re.compile(r"review-latency-report-v1-([0-9]+)-([0-9]+)\Z")
+LATENCY_BYTES = 16 * 1024 * 1024
+
+
+class LatencyRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.startswith("https://"):
+            raise ValueError("non-TLS artifact redirect")
+        follow = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if follow is not None:
+            follow.remove_header("Authorization")
+        return follow
+
+
+def latency_member(data, filename):
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        found = [x for x in archive.infolist() if x.filename == filename]
+        if len(found) != 1 or found[0].file_size > LATENCY_BYTES:
+            raise ValueError("missing or oversized artifact member")
+        with archive.open(found[0]) as fp:
+            data = fp.read(LATENCY_BYTES+1)
+        if len(data) > LATENCY_BYTES:
+            raise ValueError("uncompressed artifact too large")
+    return data.decode("utf-8")
+
+
+def latency_collect(fetch, now, *, pages=2, take=20, repo=LATENCY_REPO, pull_pages=4, bootstrap=None):
+    if not (1 <= pages <= 10 and 1 <= take <= 100 and 1 <= pull_pages <= 20):
+        raise ValueError("invalid scan bound")
+    gaps, artifacts, history, prior, seenids = [], [], [], [], set()
+    catalog_complete = False
+    for page in range(1, pages+1):
+        batch = fetch(f"actions/artifacts?per_page=100&page={page}")["artifacts"]
+        artifacts += batch
+        if len(batch) < 100:
+            catalog_complete = True
+            break
+    # The on-main receiver must resolve runs by immutable attempt number.
+    def origin(a, match, wfpaths):
+        rid, attempt = map(int, match.groups())
+        if a.get("expired") or a.get("workflow_run", {}).get("id") != rid:
+            raise ValueError("invalid artifact run")
+        r = fetch(f"actions/runs/{rid}/attempts/{attempt}")
+        if not (r.get("id") == rid and r.get("run_attempt") == attempt and
+                r.get("head_branch") == "main" and r.get("path") in wfpaths and
+                r.get("repository", {}).get("full_name") == repo and
+                r.get("head_repository", {}).get("full_name") == repo):
+            raise ValueError("wrong repository, branch, workflow or attempt")
+        return r
+    continuity_since = None
+    last_cut = None
+    for a in artifacts:
+        match = LATENCY_REPORT.fullmatch(a.get("name", ""))
+        if not match or a.get("expired"):
+            continue
+        try:
+            origin(a, match, {".github/workflows/review-sweep.yml"})
+            state = json.loads(latency_member(fetch(f"actions/artifacts/{int(a['id'])}/zip", binary=True), "checkpoint.json"))
+            if state.get("schema") != 1:
+                raise ValueError("checkpoint schema")
+            prior = [latency_event(e, repo) for e in state["facts"]]
+            history = state["depth_history"]
+            seenids = set(state.get("artifact_ids", []))
+            last_cut = state.get("as_of")
+            continuity_since = state.get("continuity_since", continuity_since)
+            break
+        except (ValueError, KeyError, OSError, TypeError, zipfile.BadZipFile) as exc:
+            gaps.append("checkpoint unavailable: " + type(exc).__name__)
+            break
+    if last_cut is None and bootstrap:
+        baseline = bootstrap() if callable(bootstrap) else bootstrap
+        if baseline.get("schema") != 1:
+            raise ValueError("unrecognized trusted baseline schema")
+        prior = [latency_event(e, repo) for e in baseline.get("facts", [])]
+        history = baseline.get("depth_history", [])
+        continuity_since = baseline.get("coverage_start") if baseline.get("coverage_verified") else None
+    if not catalog_complete and (not last_cut or not artifacts or
+            latency_time(artifacts[-1]["created_at"]) >= latency_time(last_cut)):
+        gaps.append("artifact listing truncated")
+    fresh = [a for a in reversed(artifacts) if LATENCY_NAME.fullmatch(a.get("name", "")) and
+             a["id"] not in seenids and (not last_cut or not catalog_complete or
+             latency_time(a["created_at"]) >= latency_time(last_cut) or not a.get("expired"))]
+    if len(fresh) > take:
+        gaps.append("artifact budget reached")
+    for a in fresh[:take]:
+        try:
+            match = LATENCY_NAME.fullmatch(a["name"])
+            origin(a, match, LATENCY_WORKFLOWS)
+            lines = latency_member(fetch(f"actions/artifacts/{int(a['id'])}/zip", binary=True), "review-events.jsonl")
+            parsed = [latency_event(json.loads(line), repo) for line in lines.splitlines() if line.strip()]
+            prior.extend(parsed)
+            seenids.add(a["id"])
+        except (ValueError, KeyError, OSError, TypeError, zipfile.BadZipFile) as exc:
+            gaps.append(f"artifact {a['id']}: {type(exc).__name__}")
+    heads, candidates = {}, {}
+    complete_inventory = False
+    for page in range(1, pull_pages+1):
+        pulls = fetch(f"pulls?base=main&state=open&sort=created&direction=asc&per_page=100&page={page}")
+        for pr in pulls:
+            prhead = pr["head"]
+            heads[pr["number"]] = prhead["sha"]
+            if (prhead.get("repo") or {}).get("full_name") == repo and prhead.get("ref"):
+                candidates.setdefault((prhead["ref"], prhead["sha"]), []).append(pr["number"])
+        if len(pulls) < 100:
+            complete_inventory = True
+            break
+    if not complete_inventory:
+        gaps.append("PR inventory truncated")
+    # Only match a repository PushEvent to PRs on that very repository and
+    # branch with that exact tip. The Events API is sampled/retained for a
+    # bounded period; absence says nothing. A fork push cannot be inferred here.
+    try:
+        pushes = fetch("events?per_page=100")
+    except (OSError, ValueError) as exc:
+        pushes = []
+        gaps.append("push events unavailable: " + type(exc).__name__)
+    for pe in pushes:
+        payload = pe.get("payload") or {}
+        ref, h = payload.get("ref",""), payload.get("head") or payload.get("after","")
+        eid = str(pe.get("id",""))
+        if (pe.get("type") != "PushEvent" or pe.get("repo", {}).get("name") != repo
+                or not ref.startswith("refs/heads/") or not eid.isdigit()):
+            continue
+        for n in candidates.get((ref.removeprefix("refs/heads/"),h), []):
+            prior.append({"schema":1, "kind":"push_received", "pr":n, "head":h,
+                         "at":pe["created_at"], "provenance":"github.push_event.created_at",
+                         "evidence_url":f"https://api.github.com/repos/{repo}/events#event-{eid}"})
+    # Candidate/missing events are not evidence of completion. If the upstream
+    # ledger has not established a complete baseline, quantitative objectives
+    # remain provisional. Current depth and the FIFO still describe observed heads.
+    if gaps or not complete_inventory:
+        continuity_since = None
+    elif not last_cut or (latency_time(now)-latency_time(last_cut)).total_seconds() > 2*600:
+        # Start a new, prospective observation window after a missed collection.
+        # Never backdate coverage to old decision receipts in a partial baseline.
+        continuity_since = now
+    elif not continuity_since:
+        continuity_since = now
+    events_checked = bool(continuity_since and not gaps and complete_inventory)
+    facts = latency_facts_once(prior, latency_time(now), repo)
+    result = latency_report(facts, now, current_heads=heads, repo=repo, depth_history=history,
+                    coverage_start=continuity_since or (facts[0]["at"] if facts else None), coverage_verified=events_checked)
+    if result["unreconciled_current_prs"]:
+        continuity_since = None
+        gaps.append("one or more open heads lack reconciled eligibility or correction provenance")
+    result["gaps"] = sorted(set(gaps))
+    result["inventory_complete"] = complete_inventory
+    state = {"schema": 1, "facts": facts, "as_of": now, "depth_history": result["depth_history"],
+             "gaps": result["gaps"], "continuity_since":continuity_since, "artifact_ids": sorted(seenids)}
+    return result, state
+
+
+def latency_main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--bootstrap", type=Path)
+    p.add_argument("--bootstrap-blob")
+    p.add_argument("--output", required=True, type=Path)
+    p.add_argument("--min-interval", type=int, default=3600)
+    p.add_argument("--pages", type=int, default=2)
+    p.add_argument("--take", type=int, default=20)
+    args = p.parse_args()
+    repo = os.environ.get("GITHUB_REPOSITORY", LATENCY_REPO)
+    if repo != LATENCY_REPO:
+        raise ValueError("unexpected repository")
+    opener = urllib.request.build_opener(LatencyRedirect())
+    def fetch(path, binary=False):
+        req = urllib.request.Request(f"https://api.github.com/repos/{repo}/{path}",
+                  headers={"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"],
+                           "Accept": "application/vnd.github+json"})
+        try:
+            response = opener.open(req, timeout=15)
+        except urllib.error.HTTPError as exc:
+            if exc.code in {403, 429} or exc.headers.get("Retry-After"):
+                raise RuntimeError("GitHub throttled read; stop without retry") from exc
+            raise
+        with response as res:
+            data = res.read(LATENCY_BYTES+1)
+            if len(data) > LATENCY_BYTES:
+                raise ValueError("response too large")
+            # Stop before consuming the worker's reserve; never retry automatically.
+            if int(res.headers.get("X-RateLimit-Remaining", "1000")) <= 250:
+                raise RuntimeError("GitHub API reserve reached")
+        return data if binary else json.loads(data)
+    started = datetime.now(timezone.utc)
+    # Skip expensive aggregation when the prior report is recent. A single
+    # listing suffices in the normal five-minute sweep; never block the gate.
+    catalog = fetch("actions/artifacts?per_page=100&page=1")
+    # Do not let an artifact from a candidate workflow suppress aggregation.
+    # Validate the on-main origin before reusing a recent sampling timestamp.
+    def page(path, binary=False):
+        return catalog if path == "actions/artifacts?per_page=100&page=1" and not binary else fetch(path,binary)
+    if args.min_interval > 0:
+        for a in catalog["artifacts"]:
+            match = LATENCY_REPORT.fullmatch(a["name"])
+            if not match or a.get("expired") or not (0 <= (started-latency_time(a["created_at"])).total_seconds() < args.min_interval):
+                continue
+            runner, attempt = map(int, match.groups())
+            if (a.get("workflow_run") or {}).get("id") != runner:
+                continue
+            old = fetch(f"actions/runs/{runner}/attempts/{attempt}")
+            if (old.get("path") == ".github/workflows/review-sweep.yml" and old.get("head_branch") == "main"
+                and old.get("repository",{}).get("full_name") == repo and old.get("head_repository",{}).get("full_name") == repo
+                and old.get("id") == runner and old.get("run_attempt") == attempt):
+                return
+            break
+    bootstrap = json.loads(args.bootstrap.read_text()) if args.bootstrap else None
+    if args.bootstrap_blob:
+        def bootstrap():
+            digest = args.bootstrap_blob
+            if not re.fullmatch(r"[a-f0-9]{40}", digest):
+                raise ValueError("invalid bootstrap blob SHA")
+            blob = fetch("git/blobs/" + digest)
+            if blob.get("sha") != digest or blob.get("encoding") != "base64":
+                raise ValueError("unverified bootstrap blob")
+            data = base64.b64decode("".join(blob["content"].split()), validate=True)
+            if len(data) > LATENCY_BYTES or hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest() != digest:
+                raise ValueError("unexpected bootstrap digest")
+            return {"schema": 1, "facts": [json.loads(line) for line in data.splitlines() if line.strip()]}
+    result, state = latency_collect(page, latency_stamp(started), pages=args.pages, take=args.take, bootstrap=bootstrap)
+    args.output.mkdir(parents=True, exist_ok=True)
+    for name, obj in (("report.json", result), ("checkpoint.json", state)):
+        (args.output / name).write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":"))+"\n")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as fp:
+            fp.write("report_written=true\n")
 
 
 if __name__ == "__main__":
