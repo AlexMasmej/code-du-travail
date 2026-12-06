@@ -3127,13 +3127,14 @@
       "unit": "lot-000034113159",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "done",
       "pr": 528,
       "assigned_at": "2026-12-05T19:40:02Z",
       "expires_at": "2026-12-07T19:40:02Z",
       "notified": "active",
       "checked_head": "6d40c43eabd7a46ea0a0616c96a22ad3103f1b3e",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-06T05:18:15Z"
     },
     "524": {
       "owner": "yilas",
@@ -4670,9 +4671,20 @@
       "assigned_at": "2026-12-06T05:17:21Z",
       "expires_at": "2026-12-08T05:17:21Z",
       "notified": "active"
+    },
+    "770": {
+      "owner": "tguillemaud",
+      "unit": "inter-9fd4a36f86884aa0aed8624edd677773cb0393c952a78d3efaef9e56210d0ca2",
+      "mission": "cross-check",
+      "basis": "cross-inter-9fd4a36f86884aa0aed8624edd677773cb0393c952a78d3efaef9e56210d0ca2",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-06T05:18:15Z",
+      "expires_at": "2026-12-08T05:18:15Z",
+      "web_ticket": "dd08d521615d5693afd0b5365d09fec7"
     }
   },
-  "updated_at": "2026-12-06T05:17:57Z",
+  "updated_at": "2026-12-06T05:18:24Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -6520,7 +6532,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "524": {
       "evidence": "self-declared",
@@ -7459,6 +7471,14 @@
       "next_action": "submit-and-follow"
     },
     "769": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "770": {
       "evidence": "self-declared",
       "fork_write": "undeclared",
       "mode": "undeclared",
