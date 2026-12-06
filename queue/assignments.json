@@ -6286,11 +6286,13 @@
       "unit": "lot-000037064951",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1017,
       "assigned_at": "2026-12-06T13:08:26Z",
       "expires_at": "2026-12-08T13:08:26Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "992307a43f9d7724ea5958e8e05dfa1b9d604df6",
+      "file_matches": true
     },
     "992": {
       "owner": "AlexMasmej",
@@ -6345,11 +6347,13 @@
       "unit": "lot-000018519059",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1018,
       "assigned_at": "2026-12-06T13:16:03Z",
       "expires_at": "2026-12-08T13:16:03Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "20857d31c8073a4739dcd428e780de4daf07213c",
+      "file_matches": true
     },
     "1000": {
       "owner": "AlexMasmej",
@@ -6459,9 +6463,20 @@
       "expires_at": "2026-12-08T13:28:37Z",
       "web_ticket": "0f26e8dff49a5622b0b12ba83b784f8a",
       "notified": "active"
+    },
+    "1016": {
+      "owner": "AlexMasmej",
+      "unit": "lot-000033769104",
+      "mission": "simplify",
+      "basis": "initial",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-06T13:30:01Z",
+      "expires_at": "2026-12-08T13:30:01Z",
+      "web_ticket": "8250a78495fd5b0597ddd51b746fa934"
     }
   },
-  "updated_at": "2026-12-06T13:29:42Z",
+  "updated_at": "2026-12-06T13:30:09Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -10213,7 +10228,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "992": {
       "evidence": "self-declared",
@@ -10253,7 +10268,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "1000": {
       "evidence": "self-declared",
@@ -10320,6 +10335,14 @@
       "next_action": "submit-and-follow"
     },
     "1012": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "1016": {
       "evidence": "self-declared",
       "fork_write": "undeclared",
       "mode": "undeclared",
