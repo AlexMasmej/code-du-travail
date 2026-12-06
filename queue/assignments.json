@@ -6459,12 +6459,14 @@
       "unit": "lot-000029825324",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1039,
       "assigned_at": "2026-12-06T13:27:09Z",
       "expires_at": "2026-12-08T13:27:09Z",
       "web_ticket": "8484c65332a85400841056727ef03aaf",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "dbee162fd2f2881da1b15f346dd18b1bfa83236e",
+      "file_matches": true
     },
     "1012": {
       "owner": "AlexMasmej",
@@ -6649,9 +6651,20 @@
       "expires_at": "2026-12-08T13:49:23Z",
       "web_ticket": "b1006333a9a45c6e922d7f23a02256c8",
       "notified": "active"
+    },
+    "1040": {
+      "owner": "AlexMasmej",
+      "unit": "lot-000037024718",
+      "mission": "simplify",
+      "basis": "initial",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-06T13:50:47Z",
+      "expires_at": "2026-12-08T13:50:47Z",
+      "web_ticket": "a82bbbe8b92c5fa5a1bae547e4ff6f51"
     }
   },
-  "updated_at": "2026-12-06T13:50:32Z",
+  "updated_at": "2026-12-06T13:50:54Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -10507,7 +10520,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "1012": {
       "evidence": "self-declared",
@@ -10622,6 +10635,14 @@
       "next_action": "submit-and-follow"
     },
     "1037": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "1040": {
       "evidence": "self-declared",
       "fork_write": "undeclared",
       "mode": "undeclared",
