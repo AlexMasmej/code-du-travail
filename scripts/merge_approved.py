@@ -171,15 +171,40 @@ def passed_check(context):
             and context.get("conclusion") in {"SUCCESS", "NEUTRAL", "SKIPPED"})
 
 
-def trusted_run(api, repository, branch, base, url, *, conclusion="success"):
+def trusted_review_run(api, repository, branch, base, url):
     prefix = re.escape(f"https://github.com/{repository}/actions/runs/")
     match = re.fullmatch(prefix + rf"([1-9][0-9]*)#base-{base}", url or "", re.IGNORECASE)
     if not match:
-        return False
+        return None
     run = api.request(f"actions/runs/{match[1]}")
-    return (run["repository"]["full_name"].casefold() == repository.casefold()
-            and run["path"] == ".github/workflows/review.yml" and run["head_branch"] == branch
-            and run["head_sha"] == base and run["status"] == "completed" and run["conclusion"] == conclusion)
+    if ((run.get("repository") or {}).get("full_name", "").casefold() == repository.casefold()
+            and run.get("path") == ".github/workflows/review.yml" and run.get("head_branch") == branch
+            and run.get("head_sha") == base):
+        return run
+    return None
+
+
+def trusted_run(api, repository, branch, base, url, *, conclusion="success"):
+    run = trusted_review_run(api, repository, branch, base, url)
+    return bool(run and run.get("status") == "completed" and run.get("conclusion") == conclusion)
+
+
+class CompletingGate(Invalid):
+    """A bound check is finishing; no merge write has been attempted."""
+
+
+def exact_gate_completing(run, repository, number, head, base, url):
+    if not run or run.get("status") not in {"queued", "in_progress"} or run.get("conclusion") is not None:
+        return False
+    origin, source = run.get("repository") or {}, run.get("head_repository") or {}
+    identifier = run.get("id")
+    return (type(identifier) is int and identifier > 0
+            and url.casefold() == f"https://github.com/{repository}/actions/runs/{identifier}#base-{base}".casefold()
+            and run.get("event") == "workflow_dispatch"
+            and run.get("display_title") == f"revue #{number} {head} {base}"
+            and type(origin.get("id")) is int and origin["id"] > 0
+            and type(source.get("id")) is int and source["id"] == origin["id"]
+            and source.get("full_name", "").casefold() == repository.casefold())
 
 
 ACTIONS_APP_ID = 15368
@@ -275,6 +300,7 @@ class ProtectedMergeAPI(GitHub):
         self.branch = branch
         self.repository = repository
         self._fork_sync_token = fork_sync_token
+        self._read_retry_used = False
 
     def request(self, endpoint, payload=None, *, method=None, before_merge=None, notice_pr=None, before_notice=None,
                 fork_sync=False, before_sync=None):
@@ -328,7 +354,25 @@ class ProtectedMergeAPI(GitHub):
                         and payload["body"].startswith("Actualisation de la contribution.")
                         and re.search(rf"<!-- actualisation-fork:{SHA} -->\Z", payload["body"]),
                         "Écriture étrangère à la fusion ou à l’actualisation.")
-        return super().request(endpoint, payload, method=method)
+        try:
+            return super().request(endpoint, payload, method=method)
+        except HTTPError as error:
+            headers = {key.lower(): value for key, value in (error.headers or {}).items()}
+            remaining = headers.get("x-ratelimit-remaining", "")
+            if (payload is not None or method not in (None, "GET") or self._read_retry_used
+                    or error.code not in (500, 502, 503, 504) or "retry-after" in headers
+                    or (remaining.isdecimal() and int(remaining) <= self.reserve)):
+                raise
+            # A transient final protection read must not require an agent to
+            # rerun the whole job. One extra GET is the entire worker's budget;
+            # writes and their potentially ambiguous outcomes are never retried.
+            self._read_retry_used = True
+            print(f"Lecture GitHub {endpoint} interrompue (HTTP {error.code}) ; une seule reprise après 1 s.")
+            error.close()
+            time.sleep(1)
+            # Read again, without caching mutable state or bypassing any of the
+            # caller's subsequent head/base, decision and protection checks.
+            return super().request(endpoint, payload, method=method)
 
 
 def review_pages(repository, number, api=None, branch="main"):
@@ -456,7 +500,11 @@ def merge_ready(api, repository, branch, pr, head, base, *, owner=False):
         require(run and run.get("status") == "completed" and run.get("conclusion") == "success",
                 "Exécution du contrôle propriétaire non confirmée pour ces révisions.")
     else:
-        require(trusted_run(api, repository, branch, base, url), "Exécution du contrôle juridique non confirmée.")
+        run = trusted_review_run(api, repository, branch, base, url)
+        if exact_gate_completing(run, repository, pr["number"], head, base, url):
+            raise CompletingGate(f"Le contrôle exact {run['id']} termine encore son exécution.")
+        require(run and run.get("status") == "completed" and run.get("conclusion") == "success",
+                "Exécution du contrôle juridique non confirmée.")
     return state.lower()
 
 
@@ -797,8 +845,17 @@ def run_target(api, repository, branch, reviewer, root, number, head, base, *, p
         return None
     try:
         try:
-            sha = merge_candidate(api, repository, branch, reviewer, root, number, expected=(head, base),
-                                  publication_output=publication_output)
+            try:
+                sha = merge_candidate(api, repository, branch, reviewer, root, number, expected=(head, base),
+                                      publication_output=publication_output)
+            except CompletingGate as error:
+                # A duplicate exact gate can replace a completed status while its final job
+                # still runs. Wait once, then restart every live/proof/protection check with
+                # the same client and quota/retry budgets. This exception is pre-write only.
+                print(f"PR #{number} · {error} Une seule reprise complète après 8 s.")
+                time.sleep(8)
+                sha = merge_candidate(api, repository, branch, reviewer, root, number, expected=(head, base),
+                                      publication_output=publication_output)
         except StaleBranch as error:
             print(f"PR #{number} · {error}")
             # evaluate confirms a current acceptance before reporting stale ancestry.
