@@ -72,6 +72,113 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(api.request("pulls/1")["state"], "success")
         self.assertEqual(fetch.call_count, 3)
 
+    def test_mutable_reads_require_fresh_conditional_responses_and_isolate_mutations(self):
+        api = GitHub("owner/repo", "test")
+        def response(value, tag):
+            result = BytesIO(json.dumps(value).encode())
+            result.headers = {"ETag": tag, "X-RateLimit-Remaining": "4900"}
+            return result
+        def unchanged(tag):
+            return HTTPError(api.url, 304, "Not Modified", {"ETag": tag,
+                             "X-RateLimit-Remaining": "4900"}, BytesIO(b""))
+        original = {"state": "open", "base": {"sha": "a" * 40}}
+        changed = {"state": "closed", "base": {"sha": "b" * 40}}
+        replies = [response(original, 'W/"first"'), unchanged('W/"first"'),
+                   unchanged('W/"first"'), response(changed, '"second"'), unchanged('"second"')]
+        with patch("orchestrator_gate.urlopen", side_effect=replies) as fetch:
+            first = api.request("pulls/1")
+            first["base"]["sha"] = "f" * 40
+            second = api.request("pulls/1")
+            self.assertEqual(second, original)
+            second["state"] = "tampered"
+            self.assertEqual(api.request("pulls/1"), original)
+            self.assertEqual(api.request("pulls/1"), changed)
+            self.assertEqual(api.request("pulls/1"), changed)
+        self.assertEqual([call.args[0].get_header("If-none-match") for call in fetch.call_args_list],
+                         [None, 'W/"first"', 'W/"first"', 'W/"first"', '"second"'])
+        self.assertEqual(api.usage.calls["core"], 5)
+        self.assertEqual(api.usage.calls["not_modified"], 3)
+
+    def test_conditional_reads_never_hide_errors_or_accept_unbound_304(self):
+        for code, headers in ((304, {"ETag": '"different"'}), (403, {}), (404, {}),
+                              (429, {"Retry-After": "60"}), (500, {})):
+            with self.subTest(code=code):
+                api = GitHub("owner/repo", "test")
+                initial = BytesIO(b'{"state":"open"}')
+                initial.headers = {"ETag": '"first"'}
+                error = HTTPError(api.url, code, "unavailable", headers, BytesIO(b"{}"))
+                with patch("orchestrator_gate.urlopen", side_effect=[initial, error]):
+                    api.request("pulls/1")
+                    with self.assertRaises(GitHubRateLimit if code == 429 else HTTPError):
+                        api.request("pulls/1")
+                self.assertEqual(api.usage.calls["not_modified"], 0)
+        for payload, method in ((None, None), ({"body": "test"}, "POST")):
+            with self.subTest(method=method):
+                api = GitHub("owner/repo", "test")
+                with patch("orchestrator_gate.urlopen", side_effect=HTTPError(
+                    api.url, 304, "Not Modified", {}, BytesIO(b""))
+                ), self.assertRaises(HTTPError):
+                    api.request("pulls/1", payload, method=method)
+
+    def test_conditional_reads_bind_url_identity_and_method_and_bound_memory(self):
+        api = GitHub("owner/repo", "test")
+        requests = []
+        def respond(request, **kwargs):
+            requests.append(request)
+            result = BytesIO(b'{"state":"open"}')
+            result.headers = {"ETag": '"same"'}
+            return result
+        with patch("orchestrator_gate.CONDITIONAL_READ_LIMIT", 2), patch(
+            "orchestrator_gate.urlopen", side_effect=respond
+        ):
+            api.request("pulls/1")
+            api.request("pulls/1", {"body": "change"}, method="POST")
+            api.request("pulls/1?page=2")
+            api.headers["Authorization"] = "Bearer other"
+            api.request("pulls/1")
+            api.headers["Authorization"] = "Bearer test"
+            api.request("pulls/1")  # First identity's oldest representation was evicted.
+        self.assertTrue(all(request.get_header("If-none-match") is None for request in requests))
+        self.assertEqual(len(api._conditional_reads), 2)
+
+    def test_conditional_304_observes_quota_without_allowing_another_call(self):
+        api = GitHub("owner/repo", "test")
+        api.reserve = 150
+        initial = BytesIO(b'{"state":"open"}')
+        initial.headers = {"ETag": '"first"', "X-RateLimit-Remaining": "200"}
+        current = HTTPError(api.url, 304, "Not Modified", {"ETag": '"first"',
+                            "X-RateLimit-Remaining": "145", "X-RateLimit-Reset": "1250"}, BytesIO(b""))
+        with patch("orchestrator_gate.time.time", return_value=1000), patch(
+            "orchestrator_gate.urlopen", side_effect=[initial, current]
+        ) as fetch:
+            api.request("pulls/1")
+            self.assertEqual(api.request("pulls/1"), {"state": "open"})
+            with self.assertRaises(GitHubRateLimit) as caught:
+                api.request("pulls/1", {"body": "must not write"}, method="PATCH")
+        self.assertEqual(caught.exception.retry_at, 1250)
+        self.assertEqual(api.usage.remaining["core"], "145")
+        self.assertEqual(fetch.call_count, 2)
+
+    def test_resolver_and_direct_gate_admit_only_above_shared_reserve(self):
+        for resolve in (True, False):
+            for remaining in (0, 145, 150):
+                with self.subTest(resolve=resolve, remaining=remaining), TemporaryDirectory() as directory:
+                    event = Path(directory) / "event.json"
+                    event.write_text(json.dumps({"repository": {"default_branch": "main"}}))
+                    response = BytesIO(json.dumps({"resources": {
+                        "core": {"remaining": remaining, "reset": 1250},
+                        "graphql": {"remaining": 4000, "reset": 1250}}}).encode())
+                    response.headers = {}
+                    with patch.dict("os.environ", {"GITHUB_EVENT_PATH": str(event),
+                        "GITHUB_REPOSITORY": "owner/repo", "GH_TOKEN": "test"}), patch(
+                        "sys.argv", ["gate"] + (["--resolve"] if resolve else [])
+                    ), patch("orchestrator_gate.time.time", return_value=1000), patch(
+                        "orchestrator_gate.ApiUsage.report_at_exit"
+                    ), patch("orchestrator_gate.urlopen", return_value=response) as fetch, self.assertRaises(GitHubRateLimit):
+                        main()
+                    self.assertEqual(fetch.call_count, 1)
+                    self.assertEqual(fetch.call_args.args[0].full_url, "https://api.github.com/rate_limit")
+
     def test_rate_limit_stops_the_pass_and_preserves_fork_permission_errors(self):
         api = GitHub("owner/repo", "test")
         for code, headers, body in ((403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1796400000"}, b"{}"),
