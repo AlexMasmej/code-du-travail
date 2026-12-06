@@ -2645,3 +2645,35 @@ class RolloutCohortTests(unittest.TestCase):
         self.assertEqual(r["newly_admitted_decided_stage_seconds"]["ready_to_verdict"]["p50_s"], 40)
         self.assertEqual(r["corriger_rounds_in_window_by_pr"], {"1": 1, "2": 0})
         self.assertIsNone(latency_report([], latency_test_ts(0))["objectives"]["since_rollout"])
+
+
+class LegacyLatencyReceiptTests(unittest.TestCase):
+    def test_archived_log_requires_matching_pr_in_trusted_preamble_and_exact_status(self):
+        from review_sweep import latency_archived_gate
+        base, repo = LATENCY_TEST_BASE, LATENCY_REPO
+        run = dict(id=10, run_attempt=1, path=".github/workflows/review.yml", head_branch="main",
+                   head_sha=base, repository={"full_name":repo}, head_repository={"full_name":repo},
+                   display_title="Orchestrateur des contributions")
+        job = dict(id=11, run_id=10, head_sha=base, status="completed", name="gate",
+                   started_at=latency_test_ts(0), completed_at=latency_test_ts(40))
+        status = dict(state="pending", description="Dossier conforme.", created_at=latency_test_ts(7),
+                      target_url=LATENCY_TEST_URL+"10#base-"+base)
+        lines = ["##[group]Run python3 -I run_module('orchestrator_gate')",
+                 "  PR_NUMBER: 82", "##[endgroup]", "Contrôle pending : Dossier conforme."]
+        def get(path, binary=False):
+            if path=="actions/runs/10": return run
+            if path=="actions/runs/10/attempts/1/jobs?per_page=100": return {"total_count":1,"jobs":[job]}
+            self.assertEqual(path,"actions/jobs/11/logs")
+            self.assertTrue(binary)
+            return "\n".join(latency_test_ts(5)+" "+line for line in lines).encode()
+        check=lambda n: latency_archived_gate(get,repo,n,status,base)
+        self.assertTrue(check(82))
+        self.assertFalse(check(83))
+        status["created_at"]=latency_test_ts(31)
+        self.assertFalse(check(82))
+        status["created_at"]=latency_test_ts(7)
+        run["head_branch"]="candidate"
+        self.assertFalse(check(82))
+        run["head_branch"]="main"
+        lines[1],lines[2]=lines[2],lines[1]
+        self.assertFalse(check(82))
