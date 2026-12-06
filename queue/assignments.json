@@ -7152,12 +7152,14 @@
       "unit": "inter-9b9386f756bbb17e91a8cd540c38258983bdc6ed34d4a2f2969181afa054107c",
       "mission": "cross-check",
       "basis": "cross-inter-9b9386f756bbb17e91a8cd540c38258983bdc6ed34d4a2f2969181afa054107c",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1107,
       "assigned_at": "2026-12-06T14:31:27Z",
       "expires_at": "2026-12-08T14:31:27Z",
       "web_ticket": "9a49d5d489ba474881ec1c7b86a20200",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "52ff747ad4c4803817dd3fa2df2a8d975201de6c",
+      "file_matches": true
     },
     "1102": {
       "owner": "yilas",
@@ -7170,9 +7172,20 @@
       "expires_at": "2026-12-08T14:32:05Z",
       "web_ticket": "112330da94a34bd5bc7ecb5b56805bd5",
       "notified": "active"
+    },
+    "1108": {
+      "owner": "AlexMasmej",
+      "unit": "lot-000006903264",
+      "mission": "simplify",
+      "basis": "initial",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-06T14:32:42Z",
+      "expires_at": "2026-12-08T14:32:42Z",
+      "web_ticket": "5a0bab684902585ab22b9eb1f2694b82"
     }
   },
-  "updated_at": "2026-12-06T14:32:22Z",
+  "updated_at": "2026-12-06T14:32:53Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -11409,7 +11422,7 @@
     "1092": {
       "evidence": "self-declared",
       "fork_write": "verified",
-      "mode": "undeclared",
+      "mode": "none",
       "until": null,
       "status": "needs-setup",
       "next_action": "follow-current-pr"
@@ -11432,9 +11445,9 @@
     },
     "1095": {
       "evidence": "self-declared",
-      "fork_write": "undeclared",
-      "mode": "undeclared",
-      "until": null,
+      "fork_write": "verified",
+      "mode": "none",
+      "until": "2026-12-08T14:31:56Z",
       "status": "needs-setup",
       "next_action": "follow-current-pr"
     },
@@ -11444,11 +11457,19 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "1102": {
       "evidence": "self-declared",
       "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-08T14:32:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
+    },
+    "1108": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
