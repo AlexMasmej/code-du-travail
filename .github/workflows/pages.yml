@@ -21,7 +21,7 @@ jobs:
       - run: python -m pip install -r scripts/requirements-print.txt
       - run: python -m unittest discover -s tests
       - run: python scripts/prepare_site.py
-      - run: python scripts/measure.py
+      - run: python scripts/measure.py --source-commit "$GITHUB_SHA"
       - run: python scripts/verify_publication.py --directory dist --proof publication-proof.json
       - uses: actions/upload-artifact@v4
         with:
@@ -55,3 +55,5 @@ jobs:
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python3 scripts/verify_publication.py --site-url "$SITE_URL" --proof publication-proof/publication-proof.json
+      - name: Vérifier l’édition servie aux visiteurs du domaine public
+        run: python3 scripts/verify_publication.py --edition-url https://www.codedutravail.tech/ --proof publication-proof/publication-proof.json
