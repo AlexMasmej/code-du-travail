@@ -1821,13 +1821,14 @@
       "unit": "lot-000025560096",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "done",
       "pr": 321,
       "assigned_at": "2026-12-05T01:44:49Z",
       "expires_at": "2026-12-07T01:44:49Z",
       "notified": "active",
       "checked_head": "574915179ee9cc3914c4a4327b6982ee1223382f",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-06T09:06:40Z"
     },
     "319": {
       "owner": "tguillemaud",
@@ -5323,11 +5324,13 @@
       "unit": "lot-000038033013",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 871,
       "assigned_at": "2026-12-06T08:44:51Z",
       "expires_at": "2026-12-08T08:44:51Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "b14e022f42b273000f900c1766fa3bae3a4e319b",
+      "file_matches": true
     },
     "864": {
       "owner": "AlexMasmej",
@@ -5385,7 +5388,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-06T09:05:57Z",
+  "updated_at": "2026-12-06T09:06:52Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -6449,7 +6452,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "319": {
       "evidence": "self-declared",
@@ -8561,7 +8564,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "864": {
       "evidence": "self-declared",
