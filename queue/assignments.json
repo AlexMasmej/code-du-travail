@@ -119,11 +119,13 @@
       "unit": "lot-000006900801",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
+      "status": "released",
       "pr": null,
       "assigned_at": "2026-12-04T07:49:04Z",
       "expires_at": "2026-12-06T07:49:04Z",
-      "notified": "active"
+      "notified": "active",
+      "reason": "délai de remise écoulé",
+      "finished_at": "2026-12-06T07:50:09Z"
     },
     "31": {
       "owner": "floledniv",
@@ -5069,11 +5071,13 @@
       "unit": "lot-000049127259",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 833,
       "assigned_at": "2026-12-06T07:35:18Z",
       "expires_at": "2026-12-08T07:35:18Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "ae994d5cc577f5864d47c298aa3181f7e3f56e98",
+      "file_matches": true
     },
     "828": {
       "owner": "AlexMasmej",
@@ -5109,7 +5113,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-06T07:43:29Z",
+  "updated_at": "2026-12-06T07:50:19Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -5181,7 +5185,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "31": {
       "evidence": "self-declared",
@@ -8133,7 +8137,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "828": {
       "evidence": "self-declared",
