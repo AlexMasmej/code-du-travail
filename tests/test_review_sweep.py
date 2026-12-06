@@ -2379,3 +2379,142 @@ class SweepAdmissionTests(unittest.TestCase):
                                        [], "workflow_dispatch", event), [])
         self.assertFalse(any(p.startswith("actions/runs?") for p in self.reads))
         self.assertEqual([p for p, _ in self.writes], [DISPATCH])
+
+
+import io
+import unittest
+import zipfile
+from datetime import datetime, timezone, timedelta
+from review_sweep import (latency_event, latency_report, latency_summary, latency_stamp, LATENCY_REPO, latency_collect, latency_member)
+
+LATENCY_TEST_A, LATENCY_TEST_B, LATENCY_TEST_BASE, LATENCY_TEST_B2 = (x*40 for x in "abcd")
+LATENCY_TEST_T = datetime(2026, 12, 1, tzinfo=timezone.utc)
+LATENCY_TEST_URL = "https://github.com/" + LATENCY_REPO + "/actions/runs/"
+def latency_test_ts(s): return latency_stamp(LATENCY_TEST_T+timedelta(seconds=s))
+def LATENCY_TEST_E(pr, head, k, s, **kw):
+    return dict(schema=1, pr=pr, head=head, kind=k, at=latency_test_ts(s),
+                evidence_url=LATENCY_TEST_URL+f"{s}-{pr}-{k}", provenance="verified.run", **kw)
+def latency_test_verdict(pr, head, s, d, base=LATENCY_TEST_BASE):
+    return LATENCY_TEST_E(pr, head, "verdict", s, base=base, decision=d)
+
+
+class ReviewLatencyMetrics(unittest.TestCase):
+    def test_pending_delays_and_fifo(self):
+        f=[LATENCY_TEST_E(1,LATENCY_TEST_A,"head_observed",0), LATENCY_TEST_E(1,LATENCY_TEST_A,"structurally_ready",4),latency_test_verdict(1,LATENCY_TEST_A,14,"corriger"),
+           LATENCY_TEST_E(1,LATENCY_TEST_B,"head_observed",32),LATENCY_TEST_E(1,LATENCY_TEST_B,"material_return",33,previous_head=LATENCY_TEST_A,material_change=True,compare_url=LATENCY_TEST_URL+"77"),
+           LATENCY_TEST_E(1,LATENCY_TEST_B,"structurally_ready",50),LATENCY_TEST_E(1,LATENCY_TEST_B,"structurally_ready",80,base=LATENCY_TEST_B2),
+           LATENCY_TEST_E(2,LATENCY_TEST_A,"head_observed",1),LATENCY_TEST_E(2,LATENCY_TEST_A,"structurally_ready",2)]
+        r=latency_report(f+[f[-1]],latency_test_ts(100),current_heads={1:LATENCY_TEST_B,2:LATENCY_TEST_A})
+        self.assertEqual([x["pr"] for x in r["fifo"]],[1,2])
+        self.assertEqual(r["latencies"]["ready_to_verdict"],{"n":1,"p50_s":10,"p95_s":10})
+        self.assertEqual(r["returned_corrections"]["previous_corriger_to_observation"]["p50_s"],18)
+        self.assertEqual(r["latencies"]["push_to_ready"]["n"],0)
+        self.assertEqual(r["corrected_heads_still_waiting"],1)
+        self.assertEqual(r["pending_ready_age"]["p95_s"],98)
+        self.assertFalse(r["objectives"]["done_3d"])
+    def test_digest_and_return_evidence(self):
+        f=[LATENCY_TEST_E(1,LATENCY_TEST_A,"structurally_ready",0,contribution_digest="1"*64,contribution_path="abc"),
+           latency_test_verdict(1,LATENCY_TEST_A,1,"corriger"),LATENCY_TEST_E(1,LATENCY_TEST_B,"head_observed",2),
+           LATENCY_TEST_E(1,LATENCY_TEST_B,"structurally_ready",3,contribution_digest="2"*64,contribution_path="abc")]
+        self.assertEqual(latency_report(f,latency_test_ts(5),current_heads={1:LATENCY_TEST_B})["corrected_heads_still_waiting"],1)
+        f[-1]["contribution_digest"]="1"*64
+        self.assertEqual(latency_report(f,latency_test_ts(5),current_heads={1:LATENCY_TEST_B})["corrected_heads_still_waiting"],0)
+    def test_push_bounds_and_late_readiness(self):
+        self.assertRaises(ValueError,latency_event,LATENCY_TEST_E(4,LATENCY_TEST_A,"push_received",6))
+        f=[dict(LATENCY_TEST_E(4,LATENCY_TEST_A,"push_received",6),provenance="github.push.received"),
+           latency_test_verdict(4,LATENCY_TEST_A,35,"accepter"),LATENCY_TEST_E(4,LATENCY_TEST_A,"structurally_ready",36)]
+        r=latency_report(f,latency_test_ts(40))
+        self.assertEqual(r["latencies"]["push_to_verdict"]["p50_s"],29)
+        self.assertEqual(r["latencies"]["ready_to_verdict"]["n"],0)
+        self.assertIsNone(r["depth_observed"])
+        self.assertRaises(ValueError,latency_event,dict(f[0],evidence_url="https://github.com.evil.test/a"))
+    def test_rounds_reversal_and_exact_merge(self):
+        f=[latency_test_verdict(1,LATENCY_TEST_A,1,"corriger"),latency_test_verdict(1,LATENCY_TEST_A,3,"corriger",LATENCY_TEST_B2),
+           latency_test_verdict(1,LATENCY_TEST_B,10,"accepter"),LATENCY_TEST_E(1,LATENCY_TEST_B,"merged",30,base=LATENCY_TEST_B2)]
+        r=latency_report(f,latency_test_ts(40),current_heads={})
+        self.assertEqual(r["corriger_rounds_per_pr"],{"1":1})
+        self.assertEqual(r["latencies"]["accept_to_exact_merge"]["n"],0)
+        self.assertEqual(r["rectifications"],[])
+        f[-1].update(base=LATENCY_TEST_BASE,provenance="github.pull_request.merged_at")
+        self.assertEqual(latency_report(f,latency_test_ts(40))["latencies"]["accept_to_exact_merge"]["p50_s"],20)
+        f.insert(3,latency_test_verdict(1,LATENCY_TEST_B,20,"corriger"))
+        self.assertEqual(latency_report(f,latency_test_ts(40))["latencies"]["accept_to_exact_merge"]["n"],0)
+        f.append(LATENCY_TEST_E(1,LATENCY_TEST_B,"verdict_rectified",31,supersedes_url=f[2]["evidence_url"],reason="reviewer_misread"))
+        self.assertEqual(len(latency_report(f,latency_test_ts(40))["objectives"]["misread_reversals"]),1)
+    def test_goals_and_percentiles(self):
+        f=[]; snaps=[]
+        for i in range(3):
+            s=i*86400
+            f.extend([LATENCY_TEST_E(i+1,LATENCY_TEST_A,"structurally_ready",s+100),latency_test_verdict(i+1,LATENCY_TEST_A,s+101,"accepter")])
+            snaps.append({"at":latency_test_ts(s),"complete":True,"corrections_waiting":0})
+        snaps.extend({"at": latency_test_ts(k), "complete": True, "corrections_waiting": 0}
+                     for k in range(600, 3*86400, 600))
+        kw=dict(current_heads={},depth_history=snaps,coverage_start=latency_test_ts(0),coverage_verified=True)
+        out=latency_report(f,latency_test_ts(3*86400),**kw)["objectives"]
+        self.assertTrue(out["done_3d"]); self.assertIsNone(out["backlog_zero_by_48h_and_still_zero"])
+        self.assertEqual(latency_summary(range(1,101))["p95_s"],95)
+        snaps.append({"at":latency_test_ts(100000),"complete":True,"corrections_waiting":1})
+        self.assertFalse(latency_report(f,latency_test_ts(3*86400),**kw)["objectives"]["done_3d"])
+    def test_artifacts_and_empty_pipeline(self):
+        b=io.BytesIO()
+        with zipfile.ZipFile(b,"w") as z:z.writestr("review-events.jsonl","")
+        self.assertEqual(latency_member(b.getvalue(),"review-events.jsonl"),"")
+        self.assertRaises(ValueError,latency_member,b.getvalue(),"other")
+        data={"events?per_page=100":[], "actions/artifacts?per_page=100&page=1":{"artifacts":[],},
+              "pulls?base=main&state=open&sort=created&direction=asc&per_page=100&page=1":[]}
+        result,state=latency_collect(data.__getitem__,latency_test_ts(10))
+        self.assertTrue(result["inventory_complete"])
+        self.assertFalse(result["objectives"]["done_3d"]); self.assertEqual(state["facts"],[])
+    def test_no_certification_for_unknown_current_heads(self):
+        r=latency_report([],latency_test_ts(60),current_heads={1:LATENCY_TEST_A},
+                         coverage_verified=True,coverage_start=latency_test_ts(0))
+        self.assertEqual(r["unreconciled_current_prs"], [1])
+        self.assertFalse(r["coverage_verified"])
+        data=[latency_test_verdict(2,LATENCY_TEST_A,0,"corriger"),
+              LATENCY_TEST_E(2,LATENCY_TEST_B,"head_observed",20),
+              LATENCY_TEST_E(2,LATENCY_TEST_B,"structurally_ready",25)]
+        r=latency_report(data,latency_test_ts(60),current_heads={2:LATENCY_TEST_B},
+                         coverage_verified=True,coverage_start=latency_test_ts(0))
+        self.assertEqual(r["unreconciled_current_prs"], [2]); self.assertFalse(r["coverage_verified"])
+    def test_48h_deadline_does_not_shift_to_a_new_window(self):
+        history=[{"at":"2026-12-08T09:13:00Z","complete":True,"corrections_waiting":1}]
+        r=latency_report([],"2026-12-09T10:00:00Z",current_heads={},coverage_verified=True,
+                         coverage_start="2026-12-09T09:50:00Z",depth_history=history)
+        self.assertEqual(r["objectives"]["backlog_48h_deadline"],"2026-12-08T09:12:00Z")
+        self.assertFalse(r["objectives"]["backlog_zero_by_48h_and_still_zero"])
+        self.assertFalse(r["objectives"]["done_3d"])
+    def test_reversal_without_attribution_blocks_success(self):
+        f=[latency_test_verdict(9,LATENCY_TEST_A,1,"accepter"), latency_test_verdict(9,LATENCY_TEST_A,2,"corriger")]
+        out=latency_report(f,latency_test_ts(10))
+        self.assertEqual(len(out["rectifications"]),1)
+        self.assertIsNone(out["rectifications"][0]["reason"])
+        self.assertEqual(out["objectives"]["misread_reversals"],[])
+    def test_push_matches_repo_ref_and_head(self):
+        pr=lambda n,repo,ref: {"number":n,"head":{"repo":{"full_name":repo},"sha":LATENCY_TEST_A,"ref":ref}}
+        pulls=[pr(1,LATENCY_REPO,"a"),pr(2,"other/fork","a"),pr(3,LATENCY_REPO,"b")]
+        push={"id":"12345","type":"PushEvent","repo":{"name":LATENCY_REPO},"created_at":latency_test_ts(5),
+              "payload":{"ref":"refs/heads/a","head":LATENCY_TEST_A}}
+        def get(path,binary=False):
+            if path.startswith("actions/artifacts?"):return {"artifacts":[]}
+            if path.startswith("pulls?"):return pulls
+            if path.startswith("events?"):return [push]
+            raise AssertionError(path)
+        result,state=latency_collect(get,latency_test_ts(10))
+        self.assertEqual([r["pr"] for r in result["rows"] if r["first_push"]],[1])
+        self.assertEqual(state["facts"][0]["at"],latency_test_ts(5))
+    def test_reject_candidate_artifact_without_downloading(self):
+        raw={"name":"review-latency-v1-32-1","id":12,"created_at":latency_test_ts(5),
+             "workflow_run":{"id":32}}
+        def get(path,binary=False):
+            if path.startswith("actions/artifacts?"):return {"artifacts":[raw]}
+            if path.startswith("actions/runs"):return {"id":32,"run_attempt":1,
+                "head_branch":"candidate","path":".github/workflows/review.yml",
+                "repository":{"full_name":LATENCY_REPO},"head_repository":{"full_name":LATENCY_REPO}}
+            if path.startswith(("pulls?","events?")):return []
+            raise AssertionError("unexpected data download")
+        result,state=latency_collect(get,latency_test_ts(10))
+        self.assertTrue(result["gaps"]); self.assertEqual(state["facts"],[])
+
+    def test_reject_conflicting_evidence(self):
+        e=latency_test_verdict(4,LATENCY_TEST_A,35,"accepter")
+        self.assertRaises(ValueError,latency_report,[e,dict(e,decision="corriger")],latency_test_ts(40))

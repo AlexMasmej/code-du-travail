@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from orchestrator_gate import CHECK, admin_tree, changed_tree_paths, record_withdrawal
 from dispatch import reconcile
 from validate_contribution import Invalid
-from verdict_proof import (PROOF_PREFIX, REVIEW_INPUTS, WITHDRAWAL_PREFIX, artifact_name,
+from verdict_proof import (CORRECTION_CONTEXT, correction_scope, PROOF_PREFIX, REVIEW_INPUTS, WITHDRAWAL_PREFIX, artifact_name,
                            legal_dependencies, references, resolve_authorization, reviewer_external_sources,
                            selected_verdict, withdrawn)
 
@@ -557,6 +557,190 @@ class ProofTests(unittest.TestCase):
                                   "La nouvelle proposition change les droits et doit être écartée."))
         self.assertEqual(selected_verdict(self.comments, "reviewer")[3], "hors-mandat")
         self.assertIsNone(self.resolve())
+
+
+def correction_blob(b):
+    return hashlib.sha1(b"blob " + str(len(b)).encode() + b"\0" + b).hexdigest()
+
+
+class CorrectionTests(unittest.TestCase):
+    def setUp(self):
+        text = '{"mission":"simplify","cases":[{"facts":"Léa attend 5 jours.","result":"oui"},{"facts":"Léa attend 5 jours.","result":"non"}]}\n'
+        path = "contributions/simplify/lot.json"
+        data = text.encode()
+        self.prev = dict(head="a"*40, base="b"*40, path=path, blob=correction_blob(data), data=data,
+                         repository_id=15, pr=113, applicable_comment=17, full_diff_paths=[path],
+                         context={k: hashlib.sha256(k.encode()).hexdigest() for k in CORRECTION_CONTEXT})
+        self.curr = deepcopy(self.prev)
+        self.curr.update(head="c"*40, base="d"*40)
+        self.set_current(text.replace("5 jours", "six jours", 1))
+        self.comment = dict(verdict="corriger", comment=17, head=self.prev["head"],
+                            base=self.prev["base"], blob=self.prev["blob"])
+        self.zones = [dict(path=["cases", 0, "facts"], key="R1", offset=11, excerpt="5 jours"),
+                      dict(path=["cases", 1, "result"], key="R2", offset=0, excerpt="non")]
+        self.repls = {"R1": "six jours"}
+
+    def set_current(self, text):
+        data = text.encode()
+        self.curr.update(blob=correction_blob(data), data=data)
+
+    def plan(self, *, ancestry=True):
+        return correction_scope(self.prev, self.curr, self.comment, self.zones, self.repls,
+                                ancestry_verified=ancestry)
+
+    def ordinary(self, **opts):
+        self.assertEqual(self.plan(**opts)["route"], "ordinary_review")
+
+    def test_exact_requested_string_and_current_base(self):
+        # Active second point must still be replayed even though it did not change.
+        self.assertEqual(self.plan(), {"route":"replay_requested_points","requests":["R1","R2"]})
+
+    def test_another_case_with_identical_text_is_not_the_requested_case(self):
+        self.set_current(self.prev["data"].decode().replace("5 jours.", "six jours.").replace("six jours.", "5 jours.", 1))
+        self.ordinary()
+
+    def test_unrequested_edit_in_same_field_or_elsewhere(self):
+        for a, b in [("attend six", "exige six"), ("oui", "non"), ('"mission":', '"mission" :')]:
+            with self.subTest(a=a):
+                self.setUp()
+                self.set_current(self.curr["data"].decode().replace(a, b))
+                self.ordinary()
+
+    def test_new_field_and_injected_json(self):
+        self.repls["R1"] = '5 jours.","article_id":"un autre'
+        self.set_current(self.prev["data"].decode().replace("5 jours", self.repls["R1"], 1))
+        self.ordinary()
+
+    def test_missing_or_changed_trusted_inputs(self):
+        for k in sorted(CORRECTION_CONTEXT):
+            with self.subTest(k=k):
+                self.setUp()
+                self.curr["context"][k] = "e"*64
+                self.ordinary()
+                del self.curr["context"][k]
+                self.ordinary()
+
+    def test_replaced_or_inapplicable_request(self):
+        for k, v in [("comment",18),("verdict","accepter"),("head","e"*40),("base","f"*40),("blob","0"*40)]:
+            with self.subTest(k=k):
+                self.setUp()
+                self.comment[k]=v
+                self.ordinary()
+        self.setUp()
+        self.curr["applicable_comment"] = 18
+        self.ordinary()
+
+    def test_base_only_and_unproved_ancestry(self):
+        self.ordinary(ancestry=False)
+        self.set_current(self.prev["data"].decode())
+        self.assertEqual(self.plan(), {"route": "no_returned_correction"})
+
+    def test_incomplete_or_wider_file_diff_and_blob_mismatch(self):
+        for k, v in [("full_diff_paths", []), ("full_diff_paths", self.prev["full_diff_paths"]+["README"]),
+                     ("blob", "a"*40),("path","x.json"),("repository_id", False),("pr",112)]:
+            with self.subTest(k=k):
+                self.setUp()
+                self.curr[k] = v
+                self.ordinary()
+
+    def test_ambiguous_duplicated_or_overlapping_zone(self):
+        self.zones.append(dict(self.zones[0]))
+        self.ordinary()
+        self.zones[-1]["key"] = "R3"
+        self.ordinary()
+
+    def test_disallow_cut_in_escape_and_invalid_utf8(self):
+        old = r'{"facts":"\u00e9"}'
+        for doc, raw in [(self.prev,old), (self.curr,old.replace("e9","e8"))]:
+            doc.update(data=raw.encode(),blob=correction_blob(raw.encode()))
+        self.comment["blob"] = self.prev["blob"]
+        self.zones=[dict(path=["facts"],key="R1",offset=4,excerpt="e9")]
+        self.repls={"R1":"e8"}
+        self.ordinary()
+        self.zones[0].update(offset=0,excerpt=r"\u00e9")
+        self.repls={"R1": r"\u00e8"}
+        self.assertEqual(self.plan()["route"], "replay_requested_points")
+        self.curr.update(data=b"\xff",blob=correction_blob(b"\xff"))
+        self.ordinary()
+
+    def test_duplicate_keys_invalid_json_and_unmatched_excerpt(self):
+        for raw in ['{"facts":"a","facts":"b"}', '{"facts":NaN}', '{"facts":"a/"']:
+            self.prev.update(blob=correction_blob(raw.encode()),data=raw.encode())
+            self.comment["blob"]=self.prev["blob"]
+            self.ordinary()
+        self.setUp()
+        self.zones[0]["offset"]=10
+        self.ordinary()
+
+    def test_added_array_item_and_extra_status_never_imply_acceptance(self):
+        self.set_current(self.curr["data"].decode().replace("]}",',{"facts":"autre"}]}'))
+        self.ordinary()
+        self.setUp()
+        self.curr["can_publish"] = True
+        self.assertNotIn("verdict", self.plan())
+        self.assertNotIn("can_publish", self.plan())
+
+
+class ReviewNotesTests(unittest.TestCase):
+    def packet(self, replay, findings, *, stage="return", reread=True, requested=None):
+        from verdict_proof import review_notes
+        return review_notes(stage, list(replay) if requested is None else requested,
+                            replay, findings, second_read_complete=reread)
+
+    def finding(self, key, origin, **fields):
+        entry = dict(id=key, origin=origin, passage="Cas 1, faits", facts="S a reçu la lettre le 12.",
+                     rule_and_version="Article et version figée", source_outcome="Délai en cours",
+                     candidate_outcome="Échéance présentée comme expirée", expected_change="Préciser la date")
+        return dict(entry, **fields)
+
+    def test_first_round_groups_all_model_verified_blockers_without_style(self):
+        notes = self.packet({}, [self.finding("seuil","initial"), self.finding("délai","initial"),
+                                 dict(id="conseil", origin="style", advice="Réduire la répétition")], stage="first")
+        self.assertEqual(notes["blocking"], ["seuil","délai"])
+        self.assertEqual(notes["style"], ["conseil"])
+        self.assertEqual(notes["safety_holds"], [])
+
+    def test_satisfied_point_never_reappears_and_preexisting_material_holds(self):
+        notes = self.packet({"R1":"satisfied","R2":"uncertain"},
+                            [self.finding("délai","requested",request="R2"),
+                             self.finding("débit","preexisting"),
+                             self.finding("seuil","introduced",change_and_cause="Le seuil modifié s’étend au cas 4.")])
+        self.assertEqual(notes["satisfied"], ["R1"])
+        self.assertEqual(notes["blocking"], ["délai","seuil"])
+        self.assertEqual(notes["safety_holds"], ["débit"])
+        self.assertNotIn("verdict", notes)
+        self.assertNotIn("can_publish", notes)
+
+    def test_missing_model_reread_previous_replay_or_evidence_gets_no_packet(self):
+        for packet in [self.packet({},[],stage="first",reread=False),
+                       self.packet({"R1":"satisfied"},[],requested=["R1","R2"]),
+                       self.packet({"R1":"unresolved"},[]),
+                       self.packet({"R1":"satisfied"},[self.finding("m","requested",request="R1")]),
+                       self.packet({"R1":"satisfied"},[self.finding("m","introduced")]),
+                       self.packet({"R1":"satisfied"},[self.finding("m","preexisting",rule_and_version="")])]:
+            self.assertEqual(packet["route"], "complete_review_notes")
+
+
+    def test_392_fulfilled_request_and_conflicting_annex_need_a_separate_review(self):
+        from verdict_proof import review_notes
+        model = {"act_and_version": "Arrêté du 27 juin 2025, modèle applicable",
+                 "citation": "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000051806498/2026-05-23",
+                 "annex_and_article": "Première annexe, articles 6 et 8",
+                 "exact_clause": "durée minimale fixée à huit ans",
+                 "effect_and_rank": "La durée que l’on peut convenir ne suffit pas à résoudre le renvoi de la loi."}
+        omitted = self.finding("instruction-antérieure", "preexisting",
+                               facts="Convention de dix ans ; dénonciation la neuvième année.")
+        def prepare(record):
+            return review_notes("return", ["R1"], {"R1": "satisfied"}, [omitted],
+                                second_read_complete=True, model_clauses=[record])
+        for k in model:
+            with self.subTest(k=k):
+                self.assertEqual(prepare(dict(model, **{k: ""}))["route"], "complete_review_notes")
+        packet = prepare(model)
+        self.assertEqual(packet["satisfied"], ["R1"])
+        self.assertEqual(packet["safety_holds"], ["instruction-antérieure"])
+        self.assertEqual(packet["blocking"], [])
+        self.assertNotIn("verdict", packet)
 
 
 if __name__ == "__main__":

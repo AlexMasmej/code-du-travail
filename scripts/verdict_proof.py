@@ -643,3 +643,216 @@ def resolve_authorization(api, root, pr, reviewer, path, data, assignment, issue
     if not row or row.get("state") != "success" or row.get("description") != authorization.message:
         return None
     return authorization
+
+
+# Reviewer-side preparation only. Never called by the authorization or merge gate.
+CORRECTION_DIGEST = re.compile(r"[0-9a-f]{64}")
+CORRECTION_FILING = re.compile(r"contributions/(?:simplify|red-team|cross-check)/[^/]+\.json")
+CORRECTION_CONTEXT = frozenset(("rules", "validator", "corpus_notes_and_references", "external_sources",
+                     "accepted_dependencies", "assignment", "ticket", "review_history", "original_entry"))
+CORRECTION_MAX_BYTES = 2 * 1024 * 1024  # larger documents still get ordinary substantive review
+
+
+def _correction_require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def _correction_object(pairs):
+    result = {}
+    for key, value in pairs:
+        _correction_require(key not in result, "duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def _correction_constant(value):
+    raise ValueError("non-JSON number")
+
+
+def _correction_blob(payload):
+    return hashlib.sha1(b"blob " + str(len(payload)).encode("ascii") + b"\0" + payload).hexdigest()
+
+
+def _correction_literal_spans(text, wanted):
+    """Locate requested JSON string values; offsets are in the original UTF-8-decoded text."""
+    decoder = json.JSONDecoder(object_pairs_hook=_correction_object, parse_constant=_correction_constant)
+    # Reject duplicates, invalid numbers, trailing data, and malformed JSON everywhere.
+    obj = decoder.decode(text)
+    _correction_require(isinstance(obj, dict), "not a filing object")
+    result = {}
+    ws = re.compile(r"[ \n\r\t]*")
+    skip = lambda i: ws.match(text, i).end()
+
+    def visit(i, path):
+        i = skip(i)
+        ch = text[i]
+        if ch == "{":
+            i = skip(i + 1)
+            while text[i] != "}":
+                key, i = decoder.raw_decode(text, i)
+                i = skip(i)
+                i = skip(visit(i + 1, path + (key,)))
+                if text[i] == "}":
+                    break
+                i = skip(i + 1)
+            return i + 1
+        if ch == "[":
+            i, index = skip(i + 1), 0
+            while text[i] != "]":
+                i = skip(visit(i, path + (index,)))
+                index += 1
+                if text[i] == "]":
+                    break
+                i = skip(i + 1)
+            return i + 1
+        _, end = decoder.raw_decode(text, i)
+        if ch == '"' and path in wanted:
+            result[path] = (i + 1, end - 1)
+        return end
+
+    visit(0, ())
+    return result
+
+
+def _correction_fragment(text):
+    _correction_require(isinstance(text, str), "not a string fragment")
+    decoded = json.loads('"' + text + '"')
+    decoded.encode("utf-8", errors="strict")  # a cut between UTF-16 surrogate halves is invalid
+    return decoded
+
+
+def correction_scope(before, after, previous, zones, replacements, *, ancestry_verified):
+    """Return a review plan, never an acceptance, status, publication or merge.
+
+    before/after include raw UTF-8 blob bytes, verified GitHub metadata, context
+    digests and COMPLETE candidate diff paths. previous identifies the actual
+    applicable authorized corriger. zones are derived *only* from that request;
+    replacements contain the exact new literal fragment reconstructed from the
+    returned candidate. Missing or ambiguous evidence selects ordinary review.
+    """
+    try:
+        for doc in (before, after):
+            data = doc["data"]
+            _correction_require(isinstance(data, bytes) and len(data) <= CORRECTION_MAX_BYTES, "raw filing unavailable")
+            _correction_require(type(doc["repository_id"]) is int
+                     and doc["repository_id"] > 0 and type(doc["pr"]) is int and doc["pr"] > 0,
+                     "missing repository or PR")
+            _correction_require(all(isinstance(doc[k], str) and SHA.fullmatch(doc[k]) for k in ("head", "base", "blob")),
+                     "missing immutable pair")
+            _correction_require(_correction_blob(data) == doc["blob"], "blob mismatch")
+            _correction_require(CORRECTION_FILING.fullmatch(doc["path"]) and doc["full_diff_paths"] == [doc["path"]],
+                     "incomplete or non-single filing diff")
+            ctx = doc["context"]
+            _correction_require(isinstance(ctx, dict) and set(ctx) == CORRECTION_CONTEXT
+                     and all(isinstance(v, str) and CORRECTION_DIGEST.fullmatch(v) for v in ctx.values()),
+                     "incomplete review context")
+            _correction_require(type(doc["applicable_comment"]) is int and doc["applicable_comment"] > 0,
+                     "applicable comment unavailable")
+        _correction_require(ancestry_verified is True, "unproved ancestry")
+        _correction_require(all(before[k] == after[k] for k in ("repository_id", "pr", "path", "context", "applicable_comment")),
+                 "review inputs or decision have changed")
+        _correction_require(previous["verdict"] == "corriger" and type(previous["comment"]) is int
+                 and previous["comment"] == before["applicable_comment"]
+                 and all(previous[k] == before[k] for k in ("head", "base", "blob")),
+                 "previous request not bound to this filing")
+        if before["blob"] == after["blob"]:
+            return {"route": "no_returned_correction"}
+        _correction_require(before["head"] != after["head"], "different blobs at the same immutable head")
+        _correction_require(isinstance(zones, list) and 0 < len(zones) <= 256 and isinstance(replacements, dict),
+                 "no bounded previous request")
+        keys = [z["key"] for z in zones]
+        _correction_require(all(isinstance(k, str) and k.strip() for k in keys) and len(set(keys)) == len(keys)
+                 and set(replacements) <= set(keys), "ambiguous requests")
+        old = before["data"].decode("utf-8")
+        new = after["data"].decode("utf-8")
+        paths = []
+        for zone in zones:
+            path = zone["path"]
+            _correction_require(isinstance(path, list) and path and all((isinstance(p, str) and p)
+                     or (type(p) is int and p >= 0) for p in path), "invalid JSON path")
+            paths.append(tuple(path))
+        leaves = _correction_literal_spans(old, set(paths))
+        _correction_require(set(leaves) == set(paths), "previous passage is not a string value")
+        spans = []
+        for zone, path in zip(zones, paths):
+            lo, hi = leaves[path]
+            raw = old[lo:hi]
+            at, quoted = zone["offset"], zone["excerpt"]
+            _correction_require(type(at) is int and at >= 0 and isinstance(quoted, str) and quoted
+                     and raw.startswith(quoted, at), "previous excerpt not located")
+            for fragment in (raw[:at], quoted, raw[at + len(quoted):]):
+                _correction_fragment(fragment)
+            revised = replacements.get(zone["key"], quoted)
+            _correction_fragment(revised)
+            spans.append((lo + at, lo + at + len(quoted), revised))
+        parts, cursor = [], 0
+        for start, stop, replacement in sorted(spans):
+            _correction_require(start >= cursor, "overlapping previous requests")
+            parts.extend((old[cursor:start], replacement))
+            cursor = stop
+        parts.append(old[cursor:])
+        _correction_require("".join(parts) == new, "change outside the cited passages or unmatched replacement")
+        # Reconstructing a valid file exclusively with valid string fragments
+        # preserves the JSON tree, including the exact bytes of all other lines.
+        return {"route": "replay_requested_points", "requests": keys}
+    except (ValueError, TypeError, KeyError, IndexError, RecursionError) as exc:
+        return {"route": "ordinary_review", "reason": str(exc)}
+
+
+def review_notes(stage, requested_ids, replays, observations, *, second_read_complete, model_clauses=()):
+    """Organize model-reviewed findings for one public response and separate safety holds.
+
+    Only the reviewer supplies legal classifications, source versions and replays.
+    The packet is NOT a command, even when every list is empty.
+    """
+    try:
+        _correction_require(stage in ("first", "return") and second_read_complete is True, "independent reread needed")
+        _correction_require(isinstance(requested_ids, list) and all(isinstance(k, str) and k.strip() for k in requested_ids)
+                 and len(requested_ids) == len(set(requested_ids)), "ambiguous previous requests")
+        _correction_require((stage == "return") == bool(requested_ids), "previous requests not reconciled")
+        _correction_require(isinstance(replays, dict) and set(replays) == set(requested_ids)
+                 and all(v in ("satisfied", "unresolved", "uncertain") for v in replays.values()),
+                 "a previous request has not been replayed")
+        _correction_require(isinstance(observations, list), "missing observations")
+        # The reviewer identifies and verifies binding models against the
+        # frozen sources. A bare link or an act title cannot evidence a clause.
+        _correction_require(isinstance(model_clauses, (tuple, list)), "invalid model evidence")
+        for model in model_clauses:
+            _correction_require(isinstance(model, dict) and all(isinstance(model.get(field), str)
+                                and model[field].strip() for field in ("act_and_version", "citation",
+                                "annex_and_article", "exact_clause", "effect_and_rank")),
+                                "missing exact regulatory clause or source")
+        blocking, held, explained, seen, advice = [], [], set(), set(), []
+        for finding in observations:
+            key, kind = finding["id"], finding["origin"]
+            _correction_require(isinstance(key, str) and key.strip() and key not in seen, "duplicate finding")
+            seen.add(key)
+            if kind == "style":
+                _correction_require(isinstance(finding["advice"], str) and finding["advice"].strip(), "empty advice")
+                advice.append(key)
+                continue
+            _correction_require(all(isinstance(finding.get(field), str) and finding[field].strip()
+                         for field in ("passage", "facts", "rule_and_version", "source_outcome",
+                                       "candidate_outcome", "expected_change")), "incomplete material finding")
+            if stage == "first":
+                _correction_require(kind == "initial", "unknown origin in first review")
+                blocking.append(key)
+            elif kind == "requested":
+                req = finding["request"]
+                _correction_require(req in replays and replays[req] != "satisfied", "previous request already satisfied")
+                explained.add(req)
+                blocking.append(key)
+            elif kind == "introduced":
+                _correction_require(isinstance(finding.get("change_and_cause"), str) and finding["change_and_cause"].strip(),
+                         "new material finding lacks a causal connection to the diff")
+                blocking.append(key)
+            else:
+                _correction_require(kind == "preexisting", "unknown origin in follow-up")
+                held.append(key)
+        _correction_require(explained == {k for k, v in replays.items() if v != "satisfied"},
+                 "a remaining previous request lacks its reason")
+        return {"route": "reviewer_packet", "blocking": blocking, "safety_holds": held, "style": advice,
+                "satisfied": [k for k in requested_ids if replays[k] == "satisfied"]}
+    except (KeyError, TypeError, ValueError) as exc:
+        return {"route": "complete_review_notes", "reason": str(exc)}

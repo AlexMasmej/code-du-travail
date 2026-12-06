@@ -232,3 +232,70 @@ En fin de passage, même après arrêt des verdicts, un bloc `finally` peut tent
 **Limite de ce mécanisme :** GitHub ne vérifie pas le bail lors du POST d’un commentaire. Le CAS protège le fichier de coordination ; les tâches doivent respecter le contrôle juste avant chaque écriture. Ce mécanisme coopératif ne fournit pas de verrou atomique entre le bail et le verdict. Il ne rend pas sûr un ancien processus qui reprendrait une écriture mémorisée après expiration sans relire l’état. La relecture de la discussion et les contrôles de révisions restent indispensables.
 
 [API GitHub Contents](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents)
+
+
+## Mesure des délais de revue
+
+Les artefacts de faits du gate, de l’inspection et de la fusion s’appellent
+`review-latency-v1-{run_id}-{run_attempt}`. Sur la branche par défaut,
+l’inspection existante agrège les faits dans
+`review-latency-report-v1-{run_id}-{run_attempt}`. Le fichier
+`report.json` donne les intervalles, les sources et la file observée. Le fichier
+`checkpoint.json` conserve les faits et les profondeurs échantillonnées. Ces
+deux fichiers ne donnent aucune autorisation de publication ni de fusion.
+
+Chaque ligne de `review-events.jsonl` porte `schema: 1`, `kind`, `pr`,
+`head` (40 caractères), `at` ISO avec fuseau, `evidence_url`, `provenance`.
+Les métriques utilisent la première conformité obtenue par tête sur toute base.
+La première décision substantielle clôt cet intervalle. Les revalidations sur
+une autre base ne rajeunissent pas la contribution et n’ajoutent pas de tour
+de correction. Une synchronisation seule ne fait pas entrer en tête de file.
+Deux empreintes distinctes du même fichier de contribution, sur les deux têtes
+entourant un verdict corriger, permettent d’identifier un retour matériel.
+
+La priorité de FIFO va aux corrections revenues puis à l’ancienneté de
+première conformité, avec le numéro de PR pour départager. Relire la PR,
+l’attribution et le bail avant toute décision. L’inventaire GitHub est requis
+pour compter le stock actuel. Le nombre de lignes du registre ou d’entrées de
+worklist ne sert jamais de dénominateur.
+
+Le p50 est la médiane et le p95 une statistique de rang, `ceil(.95*n)`.
+Les effectifs sont fournis avec les deux résultats. Les attentes encore
+ouvertes, y compris les corrections revenues, sont comptées séparément. Un
+intervalle non établi vaut null. Les timestamps d’un signal ou d’une
+observation sont des bornes ; l’API Events peut fournir un PushEvent GitHub
+daté, sur le même dépôt, la même ref et la même tête. Les branches des forks
+ne sont pas explorées avec les identifiants du dépôt de base.
+
+Pour suivre une rectification, fournir un événement de confiance
+`verdict_rectified` avec URL de la décision rectifiée (`supersedes_url`),
+URL de la rectification, et `reason: reviewer_misread` quand le réviseur
+attribue explicitement la rectification à une erreur de lecture. Une
+acceptation après le correctif du contributeur n’est jamais une inversion.
+Sans couverture suffisante de ces décisions, un zéro observé ne démontre pas
+un taux d’erreur nul.
+
+Les trois journées UTC complètes sont évaluées séparément. La cible exige pour
+chacune une médiane de conformité à décision inférieure à 15 minutes, un stock
+de corrections admissibles nul, aucune inversion pour erreur de lecture et
+aucune rectification non classée. Le p95 inférieur à une heure et la médiane
+d’un tour de correction au plus sont aussi mesurés. L’objectif à 48 heures
+distingue la décrue suivie d’une remontée du maintien à zéro. En l’absence
+d’un point de départ et d’une continuité vérifiés, le rapport ne certifie
+aucun rétablissement. Il ne peut pas certifier la situation entre deux
+échantillons à partir des seuls échantillons.
+
+Un export initial de faits peut être chargé via `--bootstrap PATH` dans le
+collecteur (`schema:1`, `facts:[...]`, `depth_history:[...]`). Ne déclarer
+`coverage_verified: true` avec une `coverage_start` que si l’historique des
+têtes, des décisions et des rectifications a été effectivement réconcilié.
+
+La couverture de mesure prospective commence à la première collecte complète sans erreur. Une collecte tronquée, une erreur de provenance ou plus de vingt minutes entre deux collectes rompent sa continuité. L’historique partiel du bootstrap ne permet pas de la faire commencer avant la première collecte. Les critères portent sur les événements et profondeurs observés dans cette fenêtre.
+
+## Réveil du réviseur à la conformité
+
+Le contrôleur publie le statut de la paire. Pour une première fiche ou une correction conforme en attente de décision, sa notification ciblée réveille l’inspection existante. Celle-ci peut émettre sa demande native unique sur la tête. L’abonnement GitHub du réviseur hébergé écoute les ouvertures, les nouvelles têtes et les commentaires de PR, y compris cette demande du robot. Le connecteur ne propose pas d’abonnement direct aux statuts. Une nouvelle tête permet de préparer la lecture avant la fin du contrôle. Avant de décider, retrouver la conformité et les pièces sur GitHub. Une demande native constitue un signal, sans autorité de publication. Ignorer les commentaires sans portée, les réponses du réviseur lui-même et les dossiers de maintenance. Traiter tous les signaux utiles regroupés. Le secours horaire et le réveil événementiel se disputent le même bail, selon le protocole ci-dessus. Ne jamais dépendre de la livraison du webhook pour retrouver une fiche.
+
+Pour le choix du dossier, commencer par la fusion exacte déjà engagée. Puis trier les têtes admissibles par retour matériel après correction, puis première conformité croissante dans chaque groupe, puis numéro. Une réponse attendue de l’auteur sort de la file prête. Le FIFO du rapport de mesure donne les dates observées. Compléter les trous avec les statuts du contrôleur, la discussion, le diff et le registre sur GitHub. La liste d’inspection conserve ses limites et le curseur son ordre de parcours. Ni l’un ni l’autre ne dicte l’ordre des verdicts. Distinguer l’examen d’un nouveau blob de la revalidation d’une même contribution sur une base différente. Préparer jusqu’à trois lectures indépendantes en parallèle. Seul le détenteur du bail publie. Relire les arrivées récentes avant sa libération.
+
+Le [relevé initial](https://github.com/AlexMasmej/code-du-travail/blob/4836a747ad05c078d10a747130732f82318d5332/review-events.jsonl) reprend les preuves de 98 versions revenues, observées au 6 décembre 2026 à 09 h 16 UTC, ainsi que leurs décisions historiques et certaines décisions voisines. Le collecteur vérifie le blob Git avant lecture. Ce relevé partiel sert à retrouver des attentes antérieures au déploiement. Le délai demandé de 48 heures expire le 8 décembre 2026 à 09 h 12 UTC. Un trou de mesure ne reporte pas cette échéance. Reconstituer la chronologie à partir des preuves avant tout bilan de réussite. Distinguer la profondeur observée, les dossiers en cours d’examen et les têtes sans date documentée. Rapporter les effectifs pour chaque percentile. Si une demande antérieure procédait d’une mauvaise lecture du modèle, expliquer la rectification, citer la décision antérieure et placer le marqueur `<!-- rectification-modele:123 -->` dans le corps du nouveau verdict, en remplaçant 123 par l’identifiant du commentaire rectifié. Le marqueur sert à la mesure et ne modifie aucune règle de décision.
