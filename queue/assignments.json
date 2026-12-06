@@ -747,12 +747,14 @@
       "unit": "lot-000018529674",
       "mission": "red-team",
       "basis": "source",
-      "status": "active",
+      "status": "released",
       "pr": null,
       "assigned_at": "2026-12-04T12:22:29Z",
       "expires_at": "2026-12-06T12:22:29Z",
       "web_ticket": "bcb5265a5ddc4781ac589442b0781186",
-      "notified": "active"
+      "notified": "active",
+      "reason": "délai de remise écoulé",
+      "finished_at": "2026-12-06T12:23:16Z"
     },
     "153": {
       "owner": "vdaronnat-a11y",
@@ -4022,13 +4024,14 @@
       "unit": "lot-000018532121",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "done",
       "pr": 677,
       "assigned_at": "2026-12-06T01:29:27Z",
       "expires_at": "2026-12-08T01:29:27Z",
       "notified": "active",
       "checked_head": "611e1ac3e5d9b9bd5e78ad8dceecb79ae08c198d",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-06T12:23:16Z"
     },
     "657": {
       "owner": "AlexMasmej",
@@ -6011,7 +6014,7 @@
       "file_matches": true
     }
   },
-  "updated_at": "2026-12-06T12:18:49Z",
+  "updated_at": "2026-12-06T12:23:28Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -6443,7 +6446,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "153": {
       "evidence": "self-declared",
@@ -8371,7 +8374,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "657": {
       "evidence": "self-declared",
