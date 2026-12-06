@@ -2085,7 +2085,7 @@
       "assigned_at": "2026-12-05T04:09:46Z",
       "expires_at": "2026-12-07T04:09:46Z",
       "notified": "active",
-      "checked_head": "6c899947c6e1a66026ca38f40efa57e18c4623e0",
+      "checked_head": "2c079bb3e934d04478727a11080fda99992e1bc7",
       "file_matches": true
     },
     "359": {
@@ -4636,11 +4636,13 @@
       "unit": "lot-000045677119",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 774,
       "assigned_at": "2026-12-06T05:11:27Z",
       "expires_at": "2026-12-08T05:11:27Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "5182ebfaace75fbc40ba8e0b29b5a7fc07d64aa7",
+      "file_matches": true
     },
     "765": {
       "owner": "AlexMasmej",
@@ -4701,9 +4703,19 @@
       "assigned_at": "2026-12-06T05:31:57Z",
       "expires_at": "2026-12-08T05:31:57Z",
       "notified": "active"
+    },
+    "775": {
+      "owner": "AlexMasmej",
+      "unit": "lot-000018527713",
+      "mission": "simplify",
+      "basis": "initial",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-06T05:35:35Z",
+      "expires_at": "2026-12-08T05:35:35Z"
     }
   },
-  "updated_at": "2026-12-06T05:33:38Z",
+  "updated_at": "2026-12-06T05:35:43Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -7471,7 +7483,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "765": {
       "evidence": "self-declared",
@@ -7506,6 +7518,14 @@
       "next_action": "follow-current-pr"
     },
     "773": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "775": {
       "evidence": "self-declared",
       "fork_write": "undeclared",
       "mode": "undeclared",
