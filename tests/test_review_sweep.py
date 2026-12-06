@@ -1645,7 +1645,7 @@ class ReviewSweepTests(unittest.TestCase):
                                            target=(9, HEAD, expected_base)), [])
         exact = [call for call in api.graphql.call_args_list if "number" in call.args[1]]
         fair = [call for call in api.graphql.call_args_list if "order" in call.args[1]]
-        self.assertEqual(len(exact), 2)
+        self.assertEqual(len(exact), 3)  # Stale merge intent is re-read before scope classification.
         self.assertEqual(len(fair), 3)  # Even the stale-base dispatch advances fairness.
         self.assertTrue(all(call.args[1]["order"] == {"field": "CREATED_AT", "direction": "ASC"}
                             and call.args[1]["limit"] == 2 for call in fair))
@@ -2126,6 +2126,111 @@ class SweepAdmissionTests(unittest.TestCase):
                     self.assertEqual(json.loads(checkpoint.read_text())["cursor"], "17")
                 else:
                     self.assertEqual(json.loads(checkpoint.read_text())["cursor"], "2")
+
+    def stale_merge_wake(self):
+        pr, gate = self.pending_first_review()
+        # The accepted head has a sealed status on the base that just changed.
+        from verdict_proof import PROOF_PREFIX
+        gate.update(state="SUCCESS", description=PROOF_PREFIX + "f"*64)
+        pr["comments"]["nodes"] = [{"author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur accepter {HEAD} {'a'*40}\nLa règle et ses exceptions donnent la même issue dans le cas indépendant.",
+            "createdAt": stamp(-2000), "updatedAt": stamp(-2000)}]
+        self.recheck_queue(pr)
+        event = {"inputs": {"mode": "merge", "pr": "9", "head": HEAD, "base": "a"*40}}
+        return pr, gate, event
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    def test_stale_merge_wake_repairs_current_pair_then_consumes_fresh_gate_once(self, tick):
+        pr, gate, event = self.stale_merge_wake()
+        def request(endpoint, payload=None):
+            if endpoint == "actions/runs/2":
+                self.reads.append(endpoint)
+                return {"id": 2, "repository": REPO, "path": ".github/workflows/review.yml",
+                        "head_sha": BASE, "head_branch": "main", "status": "completed", "conclusion": "success"}
+            return self.request(endpoint, payload)
+        self.api.request.side_effect = request
+        target = {"ref": "main", "inputs": {"pr": "9", "head": HEAD, "base": BASE}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            # PR 9 is outside the first four cursor slices. Both repeated
+            # notifications still describe the previous base.
+            for cursor in ("2", "4", "6", "8"):
+                if cursor == "6":
+                    gate["targetUrl"] = f"https://github.com/{REPO['full_name']}/actions/runs/2#base-{BASE}"
+                reads_before = len(self.reads)
+                self.assertEqual(run_event(self.api, REPO["full_name"], "main", "owner",
+                                           path, [], "workflow_dispatch", event), [])
+                self.assertEqual(json.loads(path.read_text())["cursor"], cursor)
+                if cursor in ("2", "4"):
+                    self.assertEqual(self.writes, [(DISPATCH, target)])
+                    self.assertNotIn("actions/runs/2", self.reads)
+                else:
+                    self.assertEqual(self.writes, [(DISPATCH, target),
+                        ("actions/workflows/merge-approved.yml/dispatches", target)])
+                if cursor in ("4", "8"):
+                    self.assertEqual(self.reads[reads_before:], ["git/ref/heads/main"])
+        self.assertEqual(self.reads.count("actions/runs/2"), 1)
+        self.assertEqual(len(self.reads), 9)
+        self.assertEqual(self.api.graphql.call_count, 8)
+        self.assertEqual(self.api.reserve, 150)
+        self.assertEqual(self.api.quota_preflight.call_count, 4)
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    def test_stale_merge_wake_rejects_lost_scope_and_changed_authorization(self, tick):
+        for change in ("changed-head", "closed", "draft", "branch", "scope", "partial-files", "live-head",
+                       "live-base", "live-draft", "withdrawn", "superseded", "ambiguous", "foreign",
+                       "soft-backoff", "hard-backoff"):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as folder:
+                self.rows.clear()
+                self.runs.clear()
+                self.reads.clear()
+                self.writes.clear()
+                self.api.reset_mock()
+                pr, _, event = self.stale_merge_wake()
+                if change == "changed-head":
+                    pr["headRefOid"] = "f"*40
+                elif change == "closed":
+                    pr["state"] = "CLOSED"
+                elif change == "draft":
+                    pr["isDraft"] = True
+                elif change == "branch":
+                    pr["baseRefName"] = "other"
+                elif change == "scope":
+                    pr["files"]["nodes"][0]["path"] = "scripts/review_sweep.py"
+                elif change == "partial-files":
+                    pr["files"]["pageInfo"]["hasNextPage"] = True
+                elif change == "withdrawn":
+                    pr["comments"]["nodes"].clear()
+                elif change in ("superseded", "ambiguous"):
+                    later = deepcopy(pr["comments"]["nodes"][0])
+                    action = "corriger" if change == "superseded" else "ambigu"
+                    later.update(body=later["body"].replace("accepter", action),
+                                 createdAt=stamp(-10), updatedAt=stamp(-10))
+                    pr["comments"]["nodes"].append(later)
+                elif change == "foreign":
+                    pr["comments"]["nodes"][0]["author"]["login"] = "contributor"
+                def request(endpoint, payload=None):
+                    result = self.request(endpoint, payload)
+                    if endpoint == "pulls/9" and change == "live-head":
+                        result["head"]["sha"] = "f"*40
+                    if endpoint == "pulls/9" and change == "live-draft":
+                        result["draft"] = True
+                    if endpoint == "git/ref/heads/main" and change == "live-base" and self.reads.count(endpoint) > 1:
+                        result["object"]["sha"] = "f"*40
+                    return result
+                self.api.request.side_effect = request
+                path = Path(folder) / "state.json"
+                backoff = change.endswith("-backoff")
+                if backoff:
+                    path.write_text(json.dumps({"retry_at": NOW.timestamp() + 3600,
+                                                "retry_kind": change.split("-")[0], "cursor": "17"}))
+                result = run_event(self.api, REPO["full_name"], "main", "owner",
+                                   path, [], "workflow_dispatch", event)
+                self.assertEqual(result, ["quota"] if backoff else [])
+                self.assertEqual(self.writes, [])
+                self.assertEqual(json.loads(path.read_text())["cursor"], "17" if backoff else "2")
+                if backoff:
+                    self.api.graphql.assert_not_called()
 
     def test_existing_fresh_read_removes_closed_work_without_an_extra_lookup(self):
         self.add_failed_dispatch()

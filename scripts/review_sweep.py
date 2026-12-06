@@ -734,7 +734,7 @@ def start_missing_admin_tests(api, repository, branch, number, head, base, *, ex
 
 
 def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=None, merge_only=False,
-          merge_only_numbers=(), critical_only=False, recheck_numbers=()):
+          merge_only_numbers=(), critical_only=False, recheck_numbers=(), retarget_merge=False):
     scheduled = state is not None
     reminders = 0
     scanned = 0
@@ -879,7 +879,13 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                      and (gate["state"] == "SUCCESS" or
                           (gate["state"] == "FAILURE" and
                            gate["description"] == "Actualiser la branche de la PR depuis main.")))
-            if targeted and not merge and not unbound_owner:
+            # A merge signal for an older base retains its intent only for a
+            # legal filing with a latest favorable decision. Offer the current
+            # pair to review.yml. This never sends a substantive request: due
+            # is already false for a pending repair of a favorable decision.
+            repair_acceptance = (retarget_merge and targeted and filing and repair
+                                 and prior and prior[3] == "accepter")
+            if targeted and not merge and not unbound_owner and not repair_acceptance:
                 summary.append(f"- #{number} · aucune fusion à vérifier pour ces versions")
                 continue
             if (scheduled and filing and not targeted and not repair and not due and not decision
@@ -1170,7 +1176,7 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             moved = expected_base != base
             if moved:
                 entries.append("La base a avancé depuis le contrôle.")
-            if not moved or (recheck and not deferred):
+            if not moved or not deferred:
                 owner, name = repo.split("/")
                 data = api.graphql(ONE, {"owner": owner, "name": name, "number": number})
                 pr = data["data"]["repository"]["pullRequest"]
@@ -1183,9 +1189,9 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                 elif moved and (pr.get("isDraft") is not False or not single_filing(pr)):
                     entries.append("Priorité du retour non conservée : contribution non confirmée.")
                 else:
-                    # A stale recheck is a priority hint, never admission for
-                    # its former base. The sweep repairs the current pair and
-                    # retains its ordinary fair slice and quota guard.
+                    # A stale notification is a priority hint for this same
+                    # filing/head. Merge mode still requires an acceptance;
+                    # its only additional action can be a fresh gate repair.
                     exact.append(pr)
             if filing_only and (not exact or exact[0].get("isDraft") is not False or not single_filing(exact[0])):
                 entries.append("Signal de fiche périmé ou périmètre non confirmé.")
@@ -1206,7 +1212,7 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             fair = candidates(api, repo, branch, state, base, recent_limit=0, skip=target_numbers)
             errors = sweep(api, repo, branch, account, chain(exact, fair), entries, state=state, base=base,
                            merge_only_numbers=() if recheck else target_numbers,
-                           recheck_numbers=target_numbers if recheck else ())
+                           recheck_numbers=target_numbers if recheck else (), retarget_merge=moved and not recheck)
         else:
             rows = candidates(api, repo, branch, state, base)
             errors = sweep(api, repo, branch, account, rows, entries, state=state, base=base)
