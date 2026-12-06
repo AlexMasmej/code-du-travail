@@ -1758,6 +1758,51 @@ def latency_member(data, filename):
     return data.decode("utf-8")
 
 
+def latency_archived_gate(fetch, repo, number, status, base):
+    """Identify a legacy job for measurement only. No authority for a live gate."""
+    url = status.get("target_url", "")
+    match = re.fullmatch(re.escape(f"https://github.com/{repo}/actions/runs/") +
+                         r"([1-9][0-9]*)#base-" + re.escape(base), url)
+    if not match or not LATENCY_SHA.fullmatch(base):
+        return False
+    rid = int(match[1])
+    run = fetch(f"actions/runs/{rid}")
+    if (run.get("id") != rid or run.get("run_attempt") != 1 or
+            run.get("path") != ".github/workflows/review.yml" or
+            run.get("head_branch") != "main" or run.get("head_sha") != base or
+            run.get("repository", {}).get("full_name") != repo or
+            run.get("head_repository", {}).get("full_name") != repo or
+            run.get("display_title") not in {"Orchestrateur des contributions", "revue #signal"}):
+        return False
+    jobs = fetch(f"actions/runs/{rid}/attempts/1/jobs?per_page=100")
+    gates = [j for j in jobs["jobs"] if j.get("name") == "gate"]
+    if jobs.get("total_count") != len(jobs["jobs"]) or len(gates) != 1:
+        return False
+    job = gates[0]
+    stamped = latency_time(status["created_at"])
+    if (job.get("run_id") != rid or job.get("head_sha") != base or
+            job.get("status") != "completed" or not
+            latency_time(job["started_at"]) <= stamped <= latency_time(job["completed_at"])):
+        return False
+    raw = fetch(f"actions/jobs/{int(job['id'])}/logs", binary=True).decode("utf-8-sig")
+    # Read only the environment preamble of the trusted gate invocation.
+    # PR text written elsewhere in the log is never evidence for its PR number.
+    context, numbers, outcomes = False, [], []
+    expected = "Contrôle " + status["state"] + " : " + status["description"]
+    for line in raw.splitlines():
+        t, _, msg = line.partition(" ")
+        if msg.startswith("##[group]"):
+            context = msg.startswith("##[group]Run python3 -I ") and "run_module('orchestrator_gate'" in msg
+        elif msg.startswith("##[endgroup]"):
+            context = False
+        elif context and msg.startswith("  PR_NUMBER: "):
+            numbers.append(msg.removeprefix("  PR_NUMBER: "))
+        elif not context and msg == expected:
+            outcomes.append(latency_time(t))
+    return (numbers == [str(number)] and len(outcomes) == 1 and
+            abs((outcomes[0]-stamped).total_seconds()) <= 10)
+
+
 def latency_backfill(fetch, repo, pr, reviewer, now, prior):
     """Bounded, read-only. A verdict, an immutable file and a status are separate proofs."""
     from orchestrator_gate import DECISION
@@ -1852,14 +1897,14 @@ def latency_backfill(fetch, repo, pr, reviewer, now, prior):
         url = st.get("target_url","")
         b = url.rsplit("#base-",1)[-1]
         if not LATENCY_SHA.fullmatch(b): return None
-        if url not in trusted: trusted[url] = bound_gate_run(Read(),repo,n,head,b,"main",url)
+        if url not in trusted:
+            trusted[url] = (bound_gate_run(Read(), repo, n, head, b, "main", url)
+                            or latency_archived_gate(fetch, repo, n, st, b))
         return b if trusted[url] else None
     ready = next((x for x in gate if x.get("description","").startswith("Dossier conforme.")),None)
     if ready:
         base=gate_base(ready)
         if not base: raise ValueError("first conformity run not bound to PR and base")
-        out.append(record("head_observed",ready["created_at"],ready["target_url"],
-                          "trusted_gate.first_status_observation"))
         out.append(record("structurally_ready",ready["created_at"],ready["target_url"],
                           "trusted_gate.status.created_at",base=base,contribution_path=path))
     latest_st = gate[-1] if gate else None
@@ -1932,7 +1977,7 @@ def latency_collect(fetch, now, *, pages=2, take=20, repo=LATENCY_REPO, pull_pag
                 raise ValueError("checkpoint schema")
             prior = [latency_event(e, repo) for e in state["facts"]]
             history = state["depth_history"]
-            cursor = int(state.get("backfill_after",0))
+            cursor = int(state.get("backfill_after",0)) if state.get("backfill_version") == 2 else 0
             last_seen = state.get("backfill_seen", {})
             seenids = set(state.get("artifact_ids", []))
             last_cut = state.get("as_of")
@@ -2060,7 +2105,7 @@ def latency_collect(fetch, now, *, pages=2, take=20, repo=LATENCY_REPO, pull_pag
     result["inventory_complete"] = complete_inventory
     result["backfill"]={"visited":sampled,"errors":backfill_errors,"after":cursor}
     state = {"schema": 1, "facts": facts, "as_of": now, "depth_history": result["depth_history"],
-             "gaps": result["gaps"], "backfill_after":cursor,"backfill_seen":last_seen,"continuity_since":continuity_since, "artifact_ids": sorted(seenids)}
+             "gaps": result["gaps"], "backfill_version":2, "backfill_after":cursor,"backfill_seen":last_seen,"continuity_since":continuity_since, "artifact_ids": sorted(seenids)}
     return result, state
 
 
