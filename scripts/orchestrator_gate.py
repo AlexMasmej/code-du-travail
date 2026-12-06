@@ -785,6 +785,52 @@ def review_contribution_digest(data):
                                      separators=(",", ":")).encode()).hexdigest()
 
 
+START_OPEN = re.compile(r"<!--\s*debut-revue\b", re.I)
+START_BLOCK = re.compile(r"<!--\s*debut-revue\b.*?(?:-->|\Z)", re.I | re.S)
+START_LINE = re.compile(r"<!-- debut-revue:([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z) -->")
+RECTIFICATION_LINE = re.compile(r"<!-- rectification-modele:[1-9][0-9]{0,18} -->")
+
+
+def review_reason_lines(lines):
+    """Optional metadata, including malformed measurements, cannot supply legal reasons."""
+    body = START_BLOCK.sub("", "\n".join(lines))
+    return [line for line in body.splitlines() if not RECTIFICATION_LINE.fullmatch(line)]
+
+
+def reviewer_reported_start(comment):
+    """Accept one footer in an already selected, unedited, authorized verdict only."""
+    body = (comment.get("body") or "").replace("\r\n", "\n")
+    if len(START_OPEN.findall(body)) != 1:
+        return None
+    # In the metadata footer, outside quoted examples and fenced code blocks.
+    lines = body.splitlines()
+    for i in range(len(lines) - 1, -1, -1):
+        line = lines[i]
+        if not line.strip() or RECTIFICATION_LINE.fullmatch(line):
+            continue
+        fence = None
+        for earlier in lines[:i]:
+            marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", earlier)
+            if marker:
+                token, tail = marker.groups()
+                if fence is None:
+                    fence = token
+                elif token[0] == fence[0] and len(token) >= len(fence) and not tail.strip():
+                    fence = None
+        if fence:
+            return None
+        match = START_LINE.fullmatch(line)
+        if not match:
+            return None
+        start = github_time(match[1])
+        created = github_time(comment.get("created_at"))
+        if (start is not None and created is not None and start <= created
+                and start <= datetime.now(timezone.utc) and comment.get("created_at") == comment.get("updated_at")):
+            return match[1]
+        break
+    return None
+
+
 def review_rectification(history, reviewer, latest, refs):
     """Validate an explicit admission against this PR's already-read comment history."""
     from verdict_proof import selected_verdict
@@ -805,7 +851,7 @@ def review_rectification(history, reviewer, latest, refs):
     lines = (prior.get("body") or "").strip().splitlines()
     parsed = DECISION.fullmatch(lines[0]) if lines else None
     if (parsed and parsed.groups() == (previous[3], previous[1], previous[2]) and
-            len(" ".join(lines[1:]).strip()) >= 40):
+            len(" ".join(review_reason_lines(lines[1:])).strip()) >= 40):
         return prior_id
     return None
 
@@ -832,10 +878,15 @@ def observe_review_gate(pr, snapshot, ack):
         # A malformed command can hold the gate on corriger without constituting
         # a published substantive rejection by the reviewer.
         parsed = DECISION.fullmatch(lines[0]) if lines else None
-        reasons = [line for line in lines[1:] if not re.fullmatch(r"<!-- rectification-modele:[1-9][0-9]{0,18} -->", line)]
+        reasons = review_reason_lines(lines[1:])
         if (parsed and parsed.groups() == (decision, head, base) and
                 len(" ".join(reasons).strip()) >= 40 and
                 comment.get("updated_at") == comment.get("created_at")):
+            reported = reviewer_reported_start(comment)
+            if reported and type(comment.get("id")) is int and comment["id"] > 0:
+                record_review_event("review_started", pr["number"], head, base, at=reported,
+                                    evidence=f"pull/{pr['number']}#issuecomment-{comment['id']}",
+                                    provenance="reviewer.reported_start", external=external)
             review_comment_event("verdict", pr["number"], head, base, comment, decision=decision, external=external)
             if snapshot.get("rectifies"):
                 supersedes = (f"https://github.com/{os.getenv('GITHUB_REPOSITORY')}/pull/"
@@ -948,7 +999,7 @@ def verdict(comments, reviewer, head, base, cross_refs=()):
         match = DECISION.fullmatch(lines[0])
         if match and match.groups()[1:] == (head, base):
             # A malformed new decision cannot fall back to a previous pass.
-            valid = len(" ".join(lines[1:]).strip()) >= 40
+            valid = len(" ".join(review_reason_lines(lines[1:])).strip()) >= 40
             if cross_refs and match[1] == "accepter":
                 body = "\n".join(lines[1:])
                 source_lines = [line for line in lines[1:] if line.startswith("Issue selon les sources : ")]

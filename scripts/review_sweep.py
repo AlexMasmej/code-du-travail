@@ -1260,7 +1260,7 @@ from urllib.parse import urlsplit
 LATENCY_SHA = re.compile(r"[0-9a-f]{40}\Z")
 LATENCY_KINDS = set("""head_observed push_received structurally_ready review_requested review_started
 verdict verdict_rectified verdict_invalidated synchronized sync_requested merge_started merged closed
-material_return""".split())
+material_return structurally_blocked outside_filing unchanged_contribution""".split())
 LATENCY_HEAD_EVENTS = {"head_observed", "push_received", "synchronized", "material_return"}
 LATENCY_DECISIONS = {"accepter", "corriger", "refuser", "hors-mandat"}
 LATENCY_REPO = "AlexMasmej/code-du-travail"
@@ -1357,6 +1357,82 @@ def latency_facts_once(facts, until, repo):
     return sorted(unique.values(), key=lambda e: (latency_time(e["at"]), rank.get(e["kind"], 5), e["evidence_url"]))
 
 
+def latency_protected_journey(events, merge):
+    """Reconstruct only measured stages on the same PR and unchanged fiche."""
+    if (not merge or merge["provenance"] != "worker.parents_verified" or
+            not LATENCY_SHA.fullmatch(str(merge.get("merge_sha", ""))) or
+            merge.get("parents") != [merge.get("base"), merge["head"]]):
+        return None
+    origin = latest = request = started = None
+    head = base = None
+    hops = []
+    visited = set()
+    def reset():
+        nonlocal origin, latest, request, started, head, base, hops, visited
+        origin = latest = request = started = head = base = None
+        hops, visited = [], set()
+    for e in events:
+        if e == merge:
+            break
+        if e["pr"] != merge["pr"] or latency_time(e["at"]) > latency_time(merge["at"]):
+            continue
+        kind = e["kind"]
+        if kind in {"closed", "verdict_invalidated", "material_return"}:
+            reset()
+        elif kind == "verdict":
+            if e["decision"] != "accepter":
+                reset()
+                continue
+            if origin is None or e["head"] != head:
+                reset()
+                origin, head, visited = e, e["head"], {e["head"]}
+            latest, base = e, e["base"]
+            if hops and not hops[-1]["reaccept"] and hops[-1]["synchronized"]["head"] == head:
+                hops[-1]["reaccept"] = e
+        elif origin and kind == "verdict_rectified" and e.get("supersedes_url") == origin["evidence_url"]:
+            # A same-outcome rectification starts a fresh episode at that verdict.
+            author = latest if latest and latest["evidence_url"] == e["evidence_url"] else None
+            reset()
+            if author:
+                origin = latest = author
+                head, base, visited = author["head"], author["base"], {author["head"]}
+        elif origin and kind == "sync_requested" and e["head"] == head and e["provenance"] == "worker.update_branch.acknowledged":
+            request = e
+        elif origin and kind == "synchronized":
+            if (e["provenance"] != "worker.parents_and_diff_verified" or
+                    e.get("previous_head") != head or e["head"] in visited or
+                    not LATENCY_SHA.fullmatch(str(e.get("contribution_blob", ""))) or
+                    not LATENCY_SHA.fullmatch(str(e.get("base", ""))) or
+                    (hops and e["contribution_blob"] != hops[-1]["synchronized"]["contribution_blob"])):
+                reset()
+                continue
+            # Request and observation must be from the same worker attempt.
+            req = request if request and request.get("base") == e["base"] and request["evidence_url"] == e["evidence_url"] else None
+            hops.append({"requested": req, "synchronized": e, "reaccept": None,
+                         "request_to_sync_s": latency_difference(req, e)})
+            head, base, started, request = e["head"], e["base"], None, None
+            visited.add(head)
+        elif (origin and kind == "merge_started" and e["provenance"] == "worker.protected_merge.started" and
+              (e["head"], e.get("base"), e["evidence_url"]) == (merge["head"], merge.get("base"), merge["evidence_url"])):
+            started = e
+    if not origin or (head, base) != (merge["head"], merge.get("base")):
+        return None
+    exact = next((e for e in events if e["kind"] == "merged" and
+                  e["provenance"] in {"github.pull_request.merged_at", "github.merged_at"} and
+                  (e["pr"], e["head"], e.get("base"), e.get("merge_sha")) ==
+                  (merge["pr"], merge["head"], merge["base"], merge["merge_sha"]) and
+                  latency_time(origin["at"]) <= latency_time(e["at"]) <= latency_time(merge["at"])), None)
+    for hop in hops:
+        hop["sync_to_reaccept_s"] = latency_difference(hop["synchronized"], hop["reaccept"])
+    return {"initial_accept": origin, "latest_accept": latest, "sync_stages": hops,
+            "merge_started": started, "merge_observed": merge, "exact_merge": exact,
+            "initial_accept_to_exact_merge_s": latency_difference(origin, exact),
+            "initial_accept_to_observation_s": latency_difference(origin, merge),
+            "initial_accept_to_merge_start_s": latency_difference(origin, started),
+            "last_sync_to_observation_s": latency_difference(hops[-1]["synchronized"], merge) if hops else None,
+            "merge_start_to_observation_s": latency_difference(started, merge)}
+
+
 def latency_report(facts, as_of, *, current_heads=None, repo=LATENCY_REPO, coverage_start=None, coverage_verified=False, depth_history=()):
     end = latency_time(as_of)
     facts = latency_facts_once(facts, end, repo)
@@ -1416,7 +1492,7 @@ def latency_report(facts, as_of, *, current_heads=None, repo=LATENCY_REPO, cover
                                     older["contribution_path"] == ready.get("contribution_path") and
                                     re.fullmatch("[a-f0-9]{64}", str(ready.get("contribution_digest", ""))) and
                                     older.get("contribution_digest") == ready.get("contribution_digest"))
-                return_unresolved = not first({"synchronized"}) and not same_content
+                return_unresolved = not first({"synchronized", "unchanged_contribution"}) and not same_content
                 if (older and ready and older.get("contribution_path")
                     and older["contribution_path"] == ready.get("contribution_path")
                     and re.fullmatch("[a-f0-9]{64}", str(ready.get("contribution_digest", "")))
@@ -1431,6 +1507,8 @@ def latency_report(facts, as_of, *, current_heads=None, repo=LATENCY_REPO, cover
                             (e["head"] != head and seen and latency_time(e["at"]) <= latency_time(seen["at"]))]
         first_accept = next((e for e in decs if e["decision"] == "accepter"), None)
         merged = first({"merged"})
+        worker_merge = next((e for e in history if e["kind"] == "merged" and e["provenance"] == "worker.parents_verified"), None)
+        journey = latency_protected_journey(by_pr[pr], worker_merge)
         applicable_merge = next((e for e in reversed(decs) if merged and latency_time(e["at"]) <= latency_time(merged["at"])), None)
         accepted_merge = next((e for e in reversed(decs) if e == applicable_merge and merged and e["decision"] == "accepter"
                                and merged.get("base") and e["base"] == merged["base"]
@@ -1440,11 +1518,15 @@ def latency_report(facts, as_of, *, current_heads=None, repo=LATENCY_REPO, cover
                           latency_time(e["at"]) >= latency_time(last_dec["at"]) and e.get("base") == last_dec["base"]
                           for e in history))
         # Readiness after a verdict is not evidence that it was ready beforehand.
-        stage = ("merged" if merged else "closed" if first({"closed"}) else
+        structural = next((e for e in reversed(history) if e["kind"] in {"structurally_ready", "structurally_blocked"}), None)
+        blocked = structural and structural["kind"] == "structurally_blocked"
+        stage = ("outside_legal_filing" if first({"outside_filing"}) else "merged" if merged else "closed" if first({"closed"}) else
                  "revalidation" if stale else {"corriger": "waiting_author",
                  "accepter": "accepted_waiting_merge", "refuser": "refused", "hors-mandat": "outside_mandate"}.get(
                      last_dec and last_dec["decision"]) or
-                 ("ready_waiting_verdict" if ready else "structural_state_unknown"))
+                 ("structurally_blocked" if blocked else
+                  "waiting_author" if first({"unchanged_contribution"}) and not returned else
+                  "ready_waiting_verdict" if ready else "structural_state_unknown"))
         category = next((("external" if e["external"] else "internal") for e in history if "external" in e), "unknown")
         durations = {
             "push_to_ready": latency_difference(push, ready), "observation_to_ready": latency_difference(seen, ready),
@@ -1461,7 +1543,12 @@ def latency_report(facts, as_of, *, current_heads=None, repo=LATENCY_REPO, cover
                             merged["provenance"] in {"github.pull_request.merged_at", "github.merged_at"} else None,
             "accept_to_verified_merge_observation": latency_difference(accepted_merge, merged),
             "merge_start_to_exact_merge": latency_difference(first({"merge_started"}), merged)
-                            if accepted_merge else None}
+                            if accepted_merge and merged["provenance"] in {"github.pull_request.merged_at", "github.merged_at"} else None,
+            "initial_accept_to_protected_exact_merge": journey["initial_accept_to_exact_merge_s"] if journey else None,
+            "initial_accept_to_protected_merge_observation": journey["initial_accept_to_observation_s"] if journey else None,
+            "initial_accept_to_protected_merge_start": journey["initial_accept_to_merge_start_s"] if journey else None,
+            "last_sync_to_protected_merge_observation": journey["last_sync_to_observation_s"] if journey else None,
+            "protected_merge_start_to_observation": journey["merge_start_to_observation_s"] if journey else None}
         rows.append({"pr": pr, "head": head, "current": current_heads.get(pr) == head,
                      "return_unclassified": return_unresolved and not dec,
                      "category": category, "review_type": "returned_correction" if returned else
@@ -1473,7 +1560,7 @@ def latency_report(facts, as_of, *, current_heads=None, repo=LATENCY_REPO, cover
                      "first_push": push, "first_observation": seen, "first_ready": ready,
                      "previous_corriger": prev if returned else None, "return_evidence": ret if returned else None,
                      "first_decision": dec, "last_decision": last_dec, "first_accept": first_accept,
-                     "merged": merged, "decision_count": len(decs),
+                     "protected_merge_journey": journey, "merged": merged, "decision_count": len(decs),
                      "rectifications": [e for e in history if e["kind"] == "verdict_rectified"]})
     current = [r for r in rows if r["current"]]
     unresolved = [r["pr"] for r in current if
@@ -1524,6 +1611,54 @@ def latency_fifo(rows):
              "correction": r["review_type"] == "returned_correction"} for r in ready]
 
 
+def latency_cohort(rows, facts, begin, until):
+    """Separate service of pre-existing stock from latency of new admissions."""
+    active = [r for r in rows if r["review_type"] != "synchronization"]
+    completed = [r for r in active if r["first_decision"] and
+                 begin <= latency_time(r["first_decision"]["at"]) < until]
+    arrivals = [r for r in active if r["first_ready"] and
+                begin <= latency_time(r["first_ready"]["at"]) < until]
+    decided = [r for r in arrivals if r["first_decision"] and
+               latency_time(r["first_decision"]["at"]) < until]
+    pending = [r for r in arrivals if not r["first_decision"] or
+               latency_time(r["first_decision"]["at"]) >= until]
+    stage_keys = sorted({k for r in rows for k in r["durations_s"]})
+
+    def stages(rs):
+        # Only report through-verdict stages for the verdict cohort. A later
+        # merge must never appear as if it occurred before this observation cut.
+        return {k: latency_summary(r["durations_s"][k] for r in rs)
+                for k in stage_keys if not ("merge" in k or "sync" in k)}
+
+    merged = [r for r in rows if r["merged"] and begin <= latency_time(r["merged"]["at"]) < until]
+    rounds = {}
+    for e in facts:
+        if e["kind"] == "verdict" and begin <= latency_time(e["at"]) < until:
+            bucket = rounds.setdefault(str(e["pr"]), set())
+            if e["decision"] == "corriger":
+                bucket.add(e["head"])
+    counts = {k: len(v) for k, v in rounds.items()}
+    retired = [r for r in completed if r["first_ready"] and latency_time(r["first_ready"]["at"]) < begin]
+    return {
+        "from": latency_stamp(begin), "until_exclusive": latency_stamp(until),
+        "verdicts": len(completed), "older_admissions_served": len(retired),
+        "completed_stage_seconds": stages(completed),
+        "admissions": len(arrivals), "admissions_decided_within_window": len(decided),
+        "newly_admitted_decided_stage_seconds": stages(decided),
+        # Undecided includes superseded/closed heads; it is not the live backlog.
+        "admitted_without_observed_verdict_at_cut": len(pending),
+        "undecided_age_seconds": latency_summary(
+            (until-latency_time(r["first_ready"]["at"])).total_seconds() for r in pending),
+        "merged": len(merged), "merged_stage_seconds": {
+            k: latency_summary(r["durations_s"][k] for r in merged)
+            for k in stage_keys if "merge" in k or "sync" in k},
+        "corriger_rounds_in_window_by_pr": counts,
+        "median_rounds_in_window": median(counts.values()) if counts else None,
+        "rectifications": [e for e in facts if e["kind"] == "verdict_rectified" and
+                           begin <= latency_time(e["at"]) < until],
+    }
+
+
 def latency_objectives(rows, facts, rounds, snapshots, end, coverage_start, trusted_coverage):
     # Every snapshot is a sample. Gaps may hide backlog. A polling-only
     # collector cannot certify a continuous period and must leave verified=false.
@@ -1531,7 +1666,7 @@ def latency_objectives(rows, facts, rounds, snapshots, end, coverage_start, trus
     begin = latency_time(coverage_start) if coverage_start else None
     known = bool(trusted_coverage and begin and begin <= end)
     def since(a, b):
-        completed = [r for r in rows if r["first_decision"] and
+        completed = [r for r in rows if r["review_type"] != "synchronization" and r["first_decision"] and
                      a <= latency_time(r["first_decision"]["at"]) < b]
         eligible = latency_summary(r["durations_s"]["ready_to_verdict"] for r in completed)
         samples = [s for s in snapshots if a <= latency_time(s["at"]) < b]
@@ -1547,7 +1682,7 @@ def latency_objectives(rows, facts, rounds, snapshots, end, coverage_start, trus
         ok = bool(complete and eligible["n"] and eligible["p50_s"] < 900
                   and all(s["corrections_waiting"] == 0 for s in samples) and not errors and not unclassified)
         return {"from": latency_stamp(a), "until_exclusive": latency_stamp(b), "ready_to_verdict": eligible,
-                "verdicts_observed": len(completed), "queue_samples": len(samples),
+                "stages": latency_cohort(rows, facts, a, b), "verdicts_observed": len(completed), "queue_samples": len(samples),
                 "backlog_max_observed": max((s["corrections_waiting"] for s in samples), default=None),
                 "reviewer_misreads": len(errors), "unclassified_rectifications": len(unclassified),
                 "coverage_complete": bool(complete), "meets_daily_done": ok}
@@ -1579,7 +1714,10 @@ def latency_objectives(rows, facts, rounds, snapshots, end, coverage_start, trus
             deadline_outcome = False
         elif known and stable_zero and latency_time(stable_zero["at"]) <= deadline:
             deadline_outcome = True
-    return {"cohort": "first decisions on observed heads; censored and missing shown separately",
+    rollout = latency_time("2026-12-06T09:24:04Z")
+    return {"since_rollout": (latency_cohort(rows, facts, rollout, end + timedelta(microseconds=1))
+                              if end >= rollout else None),
+            "cohort": "first decisions on observed heads; censored and missing shown separately",
             "p50_lt_15m": target["p50_s"] < 900 if target["n"] else None,
             "p95_lt_1h": target["p95_s"] < 3600 if target["n"] else None,
             "rounds_median": median(rounds.values()) if rounds else None,
@@ -1620,7 +1758,144 @@ def latency_member(data, filename):
     return data.decode("utf-8")
 
 
-def latency_collect(fetch, now, *, pages=2, take=20, repo=LATENCY_REPO, pull_pages=4, bootstrap=None):
+def latency_backfill(fetch, repo, pr, reviewer, now, prior):
+    """Bounded, read-only. A verdict, an immutable file and a status are separate proofs."""
+    from orchestrator_gate import DECISION
+    from verdict_proof import selected_verdict
+    n, head = pr["number"], pr["head"]["sha"]
+    root = f"https://github.com/{repo}"
+    external = (pr["head"].get("repo") or {}).get("full_name") != repo
+    def record(kind, at, url, provenance, **kw):
+        return latency_event(dict(schema=1, pr=n, head=head, kind=kind, at=at,
+                             evidence_url=url, provenance=provenance, external=external, **kw), repo)
+    def pages(path, maximum):
+        data = []
+        for i in range(1, maximum+1):
+            rows = fetch(f"{path}?per_page=100&page={i}")
+            if not isinstance(rows,list): raise ValueError("bad REST collection")
+            data += rows
+            if len(rows) < 100: return data
+        raise ValueError("bounded history incomplete")
+    details = fetch(f"pulls/{n}")
+    if (details["state"] != "open" or details["base"]["ref"] != "main" or
+            details["head"]["sha"] != head or not LATENCY_SHA.fullmatch(head)):
+        raise ValueError("PR changed")
+    changed = details["changed_files"]
+    if type(changed) is not int or not 0 < changed <= 100: raise ValueError("unknown diff")
+    files = fetch(f"pulls/{n}/files?per_page=100")
+    if len(files) != changed: raise ValueError("incomplete diff")
+    legal_files = [f for f in files if CONTRIBUTION_PATH.fullmatch(f.get("filename",""))
+                   or CONTRIBUTION_PATH.fullmatch(f.get("previous_filename",""))]
+    fact_url = f"{root}/pull/{n}/files/{head}"
+    def confirm(result):
+        fresh = fetch(f"pulls/{n}")
+        if (fresh["head"]["sha"] != head or fresh["state"] != "open"
+            or fresh["base"]["sha"] != details["base"]["sha"]
+            or fresh.get("updated_at") != details.get("updated_at")):
+            raise ValueError("PR moved during backfill")
+        return result
+    if not legal_files:
+        # Only a complete diff can exclude an ADMIN or unrelated maintenance PR.
+        return confirm([record("outside_filing",now,fact_url,"github.pull_files.complete",base=details["base"]["sha"])])
+    if not single_filing({"changedFiles":changed,"files":{"pageInfo":{"hasNextPage":False},
+                         "nodes":[{"path":f["filename"],"changeType":{"added":"ADDED","modified":"MODIFIED"}.get(f["status"])}
+                                  for f in files]}}):
+        # Mixed files or a rename are not equivalent to an independent ADMIN PR.
+        # Keep coverage unknown; a repairable file must not disappear.
+        raise ValueError("legal contribution with mixed or unsupported diff")
+    path = legal_files[0]["filename"]
+    docs = {}
+    def doc(ref):
+        if ref in docs: return docs[ref]
+        if len(docs) >= 3: raise ValueError("historical file budget reached")
+        data=fetch(f"contents/{path}?ref={ref}")
+        if data.get("encoding") != "base64" or data.get("path") != path: raise ValueError("unverified contents")
+        raw=base64.b64decode("".join(data["content"].split()),validate=True)
+        digest=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+        if digest != data["sha"]: raise ValueError("bad Git blob")
+        docs[ref] = json.loads(raw)
+        return docs[ref]
+    cs = pages(f"issues/{n}/comments", 3)
+    if any(not isinstance(c.get("id"),int) for c in cs): raise ValueError("ambiguous comments")
+    verified=[]
+    for c in cs:
+        if (c.get("user") or {}).get("login","").casefold() != reviewer.casefold(): continue
+        first=(c.get("body") or "").strip().splitlines()[:1]
+        if not first or not first[0].startswith("/orchestrateur"): continue
+        match=DECISION.fullmatch(first[0])
+        cross_refs=()
+        if match and match[1]=="accepter" and path.startswith("contributions/cross-check/"):
+            candidate=doc(match[2])
+            if candidate.get("mission") != "cross-check" or not candidate.get("sources"):
+                raise ValueError("unproven cross-check references")
+            cross_refs=tuple(source["article_id"] for source in candidate["sources"])
+        parsed = selected_verdict([c], reviewer, cross_refs)
+        if (not parsed or not parsed[1] or c.get("created_at") != c.get("updated_at")
+                or not DECISION.fullmatch(first[0]) or parsed[3] != DECISION.fullmatch(first[0])[1]):
+            raise ValueError("edited or malformed reviewer decision")
+        verified.append(parsed)
+    out=[]
+    for c,h,b,d in verified:
+        ef=record("verdict",c["created_at"],f"{root}/pull/{n}#issuecomment-{c['id']}",
+                  "github.issue_comment.created_at",decision=d,base=b)
+        ef["head"]=h
+        out.append(ef)
+    latest=verified[-1] if verified else None
+    statuses = pages(f"commits/{head}/statuses",2)
+    gate=[x for x in statuses if x.get("context")=="orchestrateur/revue" and
+          (x.get("creator") or {}).get("login")=="github-actions[bot]"]
+    gate.sort(key=lambda x:(latency_time(x["created_at"]),x["id"]))
+    trusted = {}
+    class Read:
+        request = staticmethod(fetch)
+    def gate_base(st):
+        url = st.get("target_url","")
+        b = url.rsplit("#base-",1)[-1]
+        if not LATENCY_SHA.fullmatch(b): return None
+        if url not in trusted: trusted[url] = bound_gate_run(Read(),repo,n,head,b,"main",url)
+        return b if trusted[url] else None
+    ready = next((x for x in gate if x.get("description","").startswith("Dossier conforme.")),None)
+    if ready:
+        base=gate_base(ready)
+        if not base: raise ValueError("first conformity run not bound to PR and base")
+        out.append(record("head_observed",ready["created_at"],ready["target_url"],
+                          "trusted_gate.first_status_observation"))
+        out.append(record("structurally_ready",ready["created_at"],ready["target_url"],
+                          "trusted_gate.status.created_at",base=base,contribution_path=path))
+    latest_st = gate[-1] if gate else None
+    if latest_st and latest_st.get("state") in ("error","failure") and not latest_st.get("description","").startswith("Dossier conforme."):
+        base=gate_base(latest_st)
+        structural_refusal = (latest_st.get("description") or "") in {
+            "La PR doit modifier exactement une fiche de mission.", "Fiche absente de l'arbre proposé.",
+            "Fiche vide ou supérieure à 512 Kio.", "L’attribution est fermée.",
+            "Une autre PR occupe cette attribution.", "La PR doit être ouverte pendant l’attribution.",
+            "La réécriture de référence est introuvable.",
+            "Ajouter une seule ligne « Closes #123 » avec le numéro d'attribution."}
+        if structural_refusal and base and base==details["base"]["sha"] and (not ready or latest_st["id"] != ready["id"]):
+            out.append(record("structurally_blocked",latest_st["created_at"],latest_st["target_url"],
+                              "trusted_gate.status.created_at",base=base))
+    # Already-decided returns belong in the denominator too. Use the decision
+    # preceding this material revision, not the current acceptance of its fix.
+    antecedent = None
+    if ready:
+        cutoff=min([latency_time(ready["created_at"])] + [latency_time(c["created_at"])
+                   for c,h,b,d in verified if h==head])
+        antecedent=next((v for v in reversed(verified) if latency_time(v[0]["created_at"])<cutoff),None)
+    if antecedent and antecedent[3]=="corriger" and antecedent[1]!=head and ready:
+        old=antecedent[1]
+        # Digest the decoded file, never import it. Validate both Git blob SHAs.
+        old_doc,new_doc=doc(old),doc(head)
+        url=f"{root}/compare/{old}...{head}"
+        if old_doc != new_doc:
+            out.append(record("material_return",ready["created_at"],url,"github.immutable_file_comparison",
+                              previous_head=old,material_change=True,compare_url=url))
+        else:
+            out.append(record("unchanged_contribution",ready["created_at"],url,"github.immutable_file_comparison",
+                              previous_head=old))
+    return confirm(out)
+
+
+def latency_collect(fetch, now, *, pages=2, take=20, repo=LATENCY_REPO, pull_pages=4, bootstrap=None, backfill_limit=0, reviewer=None):
     if not (1 <= pages <= 10 and 1 <= take <= 100 and 1 <= pull_pages <= 20):
         raise ValueError("invalid scan bound")
     gaps, artifacts, history, prior, seenids = [], [], [], [], set()
@@ -1643,6 +1918,7 @@ def latency_collect(fetch, now, *, pages=2, take=20, repo=LATENCY_REPO, pull_pag
                 r.get("head_repository", {}).get("full_name") == repo):
             raise ValueError("wrong repository, branch, workflow or attempt")
         return r
+    cursor, last_seen = 0, {}
     continuity_since = None
     last_cut = None
     for a in artifacts:
@@ -1656,6 +1932,8 @@ def latency_collect(fetch, now, *, pages=2, take=20, repo=LATENCY_REPO, pull_pag
                 raise ValueError("checkpoint schema")
             prior = [latency_event(e, repo) for e in state["facts"]]
             history = state["depth_history"]
+            cursor = int(state.get("backfill_after",0))
+            last_seen = state.get("backfill_seen", {})
             seenids = set(state.get("artifact_ids", []))
             last_cut = state.get("as_of")
             continuity_since = state.get("continuity_since", continuity_since)
@@ -1681,20 +1959,28 @@ def latency_collect(fetch, now, *, pages=2, take=20, repo=LATENCY_REPO, pull_pag
     for a in fresh[:take]:
         try:
             match = LATENCY_NAME.fullmatch(a["name"])
-            origin(a, match, LATENCY_WORKFLOWS)
+            source_run = origin(a, match, LATENCY_WORKFLOWS)
             lines = latency_member(fetch(f"actions/artifacts/{int(a['id'])}/zip", binary=True), "review-events.jsonl")
             parsed = [latency_event(json.loads(line), repo) for line in lines.splitlines() if line.strip()]
+            worker = {"worker.parents_verified", "worker.update_branch.acknowledged",
+                      "worker.parents_and_diff_verified", "worker.protected_merge.started"}
+            expected_url = f"https://github.com/{repo}/actions/runs/{match[1]}/attempts/{match[2]}"
+            if any(e["provenance"] in worker and
+                   (source_run["path"] != ".github/workflows/merge-approved.yml" or e["evidence_url"] != expected_url)
+                   for e in parsed):
+                raise ValueError("worker event outside its protected workflow attempt")
             prior.extend(parsed)
             seenids.add(a["id"])
         except (ValueError, KeyError, OSError, TypeError, zipfile.BadZipFile) as exc:
             gaps.append(f"artifact {a['id']}: {type(exc).__name__}")
-    heads, candidates = {}, {}
+    heads, candidates, pr_records = {}, {}, {}
     complete_inventory = False
     for page in range(1, pull_pages+1):
         pulls = fetch(f"pulls?base=main&state=open&sort=created&direction=asc&per_page=100&page={page}")
         for pr in pulls:
             prhead = pr["head"]
             heads[pr["number"]] = prhead["sha"]
+            pr_records[pr["number"]]=pr
             if (prhead.get("repo") or {}).get("full_name") == repo and prhead.get("ref"):
                 candidates.setdefault((prhead["ref"], prhead["sha"]), []).append(pr["number"])
         if len(pulls) < 100:
@@ -1721,6 +2007,37 @@ def latency_collect(fetch, now, *, pages=2, take=20, repo=LATENCY_REPO, pull_pag
             prior.append({"schema":1, "kind":"push_received", "pr":n, "head":h,
                          "at":pe["created_at"], "provenance":"github.push_event.created_at",
                          "evidence_url":f"https://api.github.com/repos/{repo}/events#event-{eid}"})
+    # Rotate unresolved heads in PR order across collections. A persistent
+    # failure advances this cursor; it cannot starve the next old dossier.
+    backfill_errors, sampled = {}, []
+    if backfill_limit:
+        # A prior out-of-scope or blocked classification cannot certify a
+        # changed base or conversation while awaiting its next bounded visit.
+        prior = [e for e in prior if not (e["kind"] in {"outside_filing","structurally_blocked"}
+            and e["pr"] in pr_records and e["head"] == heads[e["pr"]] and
+            last_seen.get(str(e["pr"])) != [e["head"],pr_records[e["pr"]]["base"]["sha"],
+                                           pr_records[e["pr"]].get("updated_at")])]
+        if not 1 <= backfill_limit <= 5: raise ValueError("invalid history budget")
+        initial=latency_report(prior, now, current_heads=heads, repo=repo)
+        unknown=set(initial["unreconciled_current_prs"])
+        for row in initial["rows"]:
+            if row["current"] and row["stage"] in {"outside_legal_filing","structurally_blocked"}:
+                signature=[row["head"],pr_records[row["pr"]]["base"]["sha"],pr_records[row["pr"]].get("updated_at")]
+                if last_seen.get(str(row["pr"])) != signature: unknown.add(row["pr"])
+        order = sorted(unknown,key=lambda n:(n<=cursor,n))
+        for n in order[:backfill_limit]:
+            cursor=n; sampled.append(n)
+            try:
+                events=latency_backfill(fetch,repo,pr_records[n],reviewer or repo.split("/")[0],now,prior)
+                # A file-diff read is mutable across base movement, as is a
+                # blocked status. Replace prior routing observations atomically.
+                prior=[e for e in prior if not(e["pr"]==n and e["head"]==heads[n] and
+                       e["kind"] in {"outside_filing","structurally_blocked"})]
+                prior+=events
+                last_seen[str(n)] = [heads[n],pr_records[n]["base"]["sha"],pr_records[n].get("updated_at")]
+            except (OSError,KeyError,ValueError,TypeError) as exc:
+                backfill_errors[str(n)]=type(exc).__name__+": "+str(exc)[:120]
+                gaps.append("historical reconciliation incomplete")
     # Candidate/missing events are not evidence of completion. If the upstream
     # ledger has not established a complete baseline, quantitative objectives
     # remain provisional. Current depth and the FIFO still describe observed heads.
@@ -1741,8 +2058,9 @@ def latency_collect(fetch, now, *, pages=2, take=20, repo=LATENCY_REPO, pull_pag
         gaps.append("one or more open heads lack reconciled eligibility or correction provenance")
     result["gaps"] = sorted(set(gaps))
     result["inventory_complete"] = complete_inventory
+    result["backfill"]={"visited":sampled,"errors":backfill_errors,"after":cursor}
     state = {"schema": 1, "facts": facts, "as_of": now, "depth_history": result["depth_history"],
-             "gaps": result["gaps"], "continuity_since":continuity_since, "artifact_ids": sorted(seenids)}
+             "gaps": result["gaps"], "backfill_after":cursor,"backfill_seen":last_seen,"continuity_since":continuity_since, "artifact_ids": sorted(seenids)}
     return result, state
 
 
@@ -1812,7 +2130,8 @@ def latency_main():
             if len(data) > LATENCY_BYTES or hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest() != digest:
                 raise ValueError("unexpected bootstrap digest")
             return {"schema": 1, "facts": [json.loads(line) for line in data.splitlines() if line.strip()]}
-    result, state = latency_collect(page, latency_stamp(started), pages=args.pages, take=args.take, bootstrap=bootstrap)
+    result, state = latency_collect(page, latency_stamp(started), pages=args.pages, take=args.take, bootstrap=bootstrap, backfill_limit=5,
+                            reviewer=os.environ.get("ORCHESTRATOR_REVIEWER"))
     args.output.mkdir(parents=True, exist_ok=True)
     for name, obj in (("report.json", result), ("checkpoint.json", state)):
         (args.output / name).write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":"))+"\n")
