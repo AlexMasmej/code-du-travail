@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from admin_ci import eligible_head
 from dispatch import digest
 from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS,
-                               GitHub, GitHubRateLimit,
+                               GitHub, GitHubRateLimit, StaleBranch,
                                ADMIN_WORKFLOW, WEBSITE_STATUS, admin_status, check_assignment, check_basis,
                                direct_review_event, evaluate, explicit_tooling_route, main, owner_admin_change, owner_website_change,
                                resolve_pr, revision, signal_pr, verdict)
@@ -822,6 +822,10 @@ class ReviewTests(unittest.TestCase):
                  patch("orchestrator_gate.get_ledger", return_value=ledger):
                 run()
                 self.assertEqual(output.read_text(), f"pr=42\nhead={head}\nbase={base}\n")
+                # A dispatch inspection may refresh these caches after the
+                # gate captured the grant; the final fresh comparison must
+                # still agree while the authority fields stay unchanged.
+                ledger["assignments"]["1"].update(checked_head=head, next_status_check="2026-12-01T20:00:00Z")
                 run()
                 self.assertEqual(output.read_text(), "")
                 self.assertEqual(writes, [(head, base, "success")])
@@ -885,7 +889,8 @@ class ReviewTests(unittest.TestCase):
               "user": {"id": 8, "login": "author"}, "changed_files": 1,
               "head": {"sha": head, "repo": {"id": 10, "full_name": "author/repo"}},
               "base": {"sha": base, "ref": "main", "repo": repository}}
-        for variant in ("current", "stale-head", "revoked"):
+        from orchestrator_gate import CORRECTED_REVIEW
+        for variant in ("current", "stale-head", "revoked", "corrected"):
             with self.subTest(variant=variant), TemporaryDirectory() as folder:
                 path = Path(folder)
                 event = {"repository": repository, "inputs": {"pr": "42", "head": head, "base": base}}
@@ -904,7 +909,8 @@ class ReviewTests(unittest.TestCase):
                         patch("orchestrator_gate.owner_website_change", return_value=False), \
                         patch("orchestrator_gate.project_admin_route", return_value=None), \
                         patch("orchestrator_gate.record_withdrawal", return_value=False), \
-                        patch("orchestrator_gate.evaluate", return_value=("success", "Dossier vérifié.")), \
+                        patch("orchestrator_gate.evaluate", return_value=(("pending", CORRECTED_REVIEW) if variant == "corrected"
+                                                                         else ("success", "Dossier vérifié."))), \
                         patch("orchestrator_gate.authorization_current", return_value=variant != "revoked"), \
                         patch("orchestrator_gate.get_ledger", return_value={"assignments": {"12": {}}}), \
                         patch("orchestrator_gate.already_published", return_value=False):
@@ -914,11 +920,13 @@ class ReviewTests(unittest.TestCase):
                     else:
                         main()
                 output = (path / "output").read_text()
-                self.assertEqual(output, f"pr=42\nhead={head}\nbase={base}\n" if variant == "current" else "")
+                expected = f"pr=42\nhead={head}\nbase={base}\n" if variant in ("current", "corrected") else ""
+                self.assertEqual(output, expected + ("mode=recheck\n" if variant == "corrected" else ""))
                 if variant == "stale-head":
                     api.status.assert_not_called()
                 else:
-                    self.assertEqual(api.status.call_args.args[2], "success" if variant == "current" else "failure")
+                    self.assertEqual(api.status.call_args.args[2], {"current": "success", "corrected": "pending",
+                                                                    "revoked": "failure"}[variant])
 
     def test_only_real_contribution_signals_and_verdict_events_notify(self):
         run = {"name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",
@@ -983,12 +991,17 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual("success", evaluate(API(), root, pr, "owner")[0])
             routes[f"compare/{base}...{head}?per_page=1"]["merge_base_commit"]["sha"] = "d" * 40
             self.assertEqual("success", evaluate(API(), root, pr, "owner", for_merge=False)[0])
-            with self.assertRaisesRegex(Invalid, "Actualiser la branche"):
+            with self.assertRaisesRegex(StaleBranch, "Actualiser la branche"):
                 evaluate(API(), root, pr, "owner")
             comments = routes["issues/42/comments?per_page=100&page=1"]
             comments.append({"user": {"login": "github-actions[bot]"},
                              "body": f"Actualisation demandée.\n<!-- actualisation-fork:{head} -->"})
-            self.assertEqual("pending", evaluate(API(), root, pr, "owner")[0])
+            with self.assertRaisesRegex(StaleBranch, "Actualiser la branche"):
+                evaluate(API(), root, pr, "owner")
+            self.assertEqual("success", evaluate(API(), root, pr, "owner", for_merge=False)[0])
+            routes[f"compare/{base}...{head}?per_page=1"]["merge_base_commit"]["sha"] = base
+            self.assertEqual("success", evaluate(API(), root, pr, "owner")[0])
+            routes[f"compare/{base}...{head}?per_page=1"]["merge_base_commit"]["sha"] = "d" * 40
             comments.pop()
             comments.append({"user": {"login": "owner"},
                              "body": f"/orchestrateur corriger {head} {base}\nCorriger le fait qui conditionne le délai applicable dans ce cas."})

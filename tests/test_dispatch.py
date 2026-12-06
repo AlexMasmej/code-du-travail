@@ -31,6 +31,45 @@ class DispatchTests(unittest.TestCase):
     def setUp(self):
         self.ledger = {"version": 1, "assignments": {}}
 
+    def test_follow_up_is_per_mission_unverified_and_never_caps_a_shared_account(self):
+        first, second = issue(1, owner="shared"), issue(2, owner="shared")
+        first["body"] = "Fork-Write: verified\nFollow-Up: durable\nFollow-Up-Until: 2026-09-03T12:00:00Z"
+        rows = apply(self.ledger, [first, second], tasks=(("simplify", "a", "initial"), ("simplify", "b", "initial")))
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(self.ledger["follow_up"]["1"]["status"], "declared")
+        self.assertEqual(self.ledger["follow_up"]["1"]["evidence"], "self-declared")
+        self.assertEqual(self.ledger["follow_up"]["2"]["status"], "needs-setup")
+        self.assertNotIn("follow_up", rows["1"])  # No change to sealed grant fields.
+        first["body"] = first["body"].replace("durable", "manual")
+        apply(self.ledger, [first, second])
+        self.assertEqual(self.ledger["follow_up"]["1"]["status"], "manual-handoff")
+        apply(self.ledger, [first, second], [pull(3, user={"login": "shared"})], now=START+timedelta(days=3))
+        self.assertEqual(rows["1"]["status"], "review")
+        self.assertEqual(self.ledger["follow_up"]["1"]["status"], "expired")
+        self.assertEqual(self.ledger["follow_up"]["1"]["next_action"], "follow-current-pr")
+
+    def test_follow_up_declaration_rejects_arbitrary_values_and_terminal_loop_is_explicit(self):
+        request = issue(1)
+        request["body"] = "Fork-Write: secret-token\nFollow-Up: https://private.example/task\nFollow-Up-Until: 2026-99-99T00:00:00Z"
+        apply(self.ledger, [request])
+        declaration = self.ledger["follow_up"]["1"]
+        self.assertEqual(declaration["status"], "needs-setup")
+        self.assertNotIn("secret", json.dumps(declaration))
+        self.assertNotIn("https", json.dumps(declaration))
+        apply(self.ledger, [], [pull(4, state="closed", merged_at="2026-09-01T11:00:00Z")])
+        self.assertEqual(self.ledger["assignments"]["1"]["status"], "done")
+        self.assertEqual(self.ledger["follow_up"]["1"]["next_action"], "stop-follow-up-and-request-next-if-capable")
+
+    def test_closed_issue_does_not_keep_a_follow_up_declaration_active_after_expiry(self):
+        request = issue(1)
+        request["body"] = "Fork-Write: verified\nFollow-Up: durable\nFollow-Up-Until: 2026-09-03T12:00:00Z"
+        apply(self.ledger, [request])
+        self.assertEqual(self.ledger["follow_up"]["1"]["status"], "declared")
+        apply(self.ledger, [], now=START+timedelta(days=3))
+        self.assertEqual(self.ledger["follow_up"]["1"]["status"], "expired")
+        self.assertEqual(self.ledger["follow_up"]["1"]["mode"], "durable")
+        self.assertEqual(self.ledger["follow_up"]["1"]["next_action"], "stop-follow-up-and-resolve-or-request-next")
+
     def test_one_hundred_agents_no_duplicate_claims_and_replay(self):
         requests = [issue(i, owner="shared" if i % 2 else None) for i in range(1, 101)]
         tasks = [(mission, str(n), "initial") for n in range(50) for mission in dispatch.MISSIONS]
