@@ -829,13 +829,21 @@ def live_pr(api, number, branch):
     return pr
 
 
+CORRECTED_REVIEW = "Dossier conforme. Nouvelle tête après correction, revue sémantique attendue."
+
+
+def corrected_head(latest, head):
+    return bool(latest and latest[1] and latest[1] != head and latest[3] == "corriger"
+                and latest[0]["body"].strip().startswith("/orchestrateur corriger "))
+
+
 class StaleBranch(Invalid):
     """A valid, accepted contribution needs an ordinary branch synchronization."""
 
 
 def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assignment_snapshot=None,
              authorization_snapshot=None):
-    from verdict_proof import resolve_authorization, selected_verdict
+    from verdict_proof import assignment_authority, resolve_authorization, selected_verdict
     head, base = pr["head"]["sha"], pr["base"]["sha"]
     tree_base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     require(tree_base == base, "La branche de base a avancé. Relancer le contrôle.")
@@ -852,8 +860,11 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assign
     require(issue["state"] == "open", "L’attribution est fermée.")
     assigned = ledger["assignments"][issue_number]
     check_basis(assigned, data, root)
+    # Use the same validated grant as the proof: dispatch's two bookkeeping
+    # caches may move independently, while every authority field stays bound.
+    authority = assignment_authority(assigned)
     if assignment_snapshot is not None:
-        assignment_snapshot.update(assigned)
+        assignment_snapshot.update(authority)
     print(f"Dossier conforme. {summary}")
     refs = [row["article_id"] for row in data["sources"]] if data["mission"] == "cross-check" else []
     if cross_refs is not None:
@@ -870,16 +881,17 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assign
     if decision == "accepter" and (authorization is not None or exact and not sealable):
         if authorization_snapshot is not None:
             authorization_snapshot.update(deepcopy({"proof": authorization.snapshot if authorization else None,
-                                           "history": history, "assignment": assigned, "issue": issue,
+                                           "history": history, "assignment": authority, "issue": issue,
                                            "source": latest[1:3]}))
         if for_merge and behind:
-            marker = f"<!-- actualisation-fork:{head} -->"
-            if any(item.get("user", {}).get("login") == "github-actions[bot]"
-                   and (item.get("body") or "").splitlines()[-1:] == [marker] for item in history):
-                return "pending", "Actualisation de la branche déjà demandée au contributeur."
+            # The serialized worker owns consent, durable retry deadlines and
+            # capability recovery. A historical notice must not prevent it
+            # from evaluating those guards for this accepted current pair.
             raise StaleBranch("Actualiser la branche de la PR depuis main.")
         return "success", (authorization.message if authorization else
                            "Dossier conforme. Équivalence ou constat vérifié par l’orchestrateur.")
+    if corrected_head(latest, head):
+        return "pending", CORRECTED_REVIEW
     if decision in ("corriger", "hors-mandat"):
         return "failure", f"Décision de l’orchestrateur : {decision}. Voir sa revue sur la PR."
     return "pending", "Dossier conforme. Revue sémantique de Codex attendue pour ces deux commits."
@@ -1120,12 +1132,13 @@ def main():
             if withdrawal:
                 state, message = "failure", "La revue a été modifiée ou retirée. Nouveau verdict requis."
             if state == "success":
+                from verdict_proof import assignment_authority
                 # Withdrawals and edits during a long legal/structural check must fail closed.
                 require(authorization_current(api, Path.cwd(), pr, reviewer, authorization, refs),
                         "La décision ou la preuve de revue a changé.")
                 assignment = lease_number(pr.get("body"))
                 require(api.request(f"issues/{assignment}")["state"] == "open", "L’attribution a été fermée.")
-                require(get_ledger(api)["assignments"].get(assignment) == assigned,
+                require(assignment_authority(get_ledger(api)["assignments"].get(assignment)) == assigned,
                         "L’attribution a changé pendant la revue.")
         if route == "technical":
             if state == "success":
@@ -1167,10 +1180,14 @@ def main():
     print(f"Contrôle {state} : {message}")
     if not duplicate:
         api.status(head, base, state, message)
-        if state == "success" and (route == "owner" or legal and direct_review_event(os.getenv("GITHUB_EVENT_NAME"), event)):
+        corrected = legal and state == "pending" and message == CORRECTED_REVIEW
+        if (route == "owner" and state == "success" or
+                legal and (state == "success" or corrected) and direct_review_event(os.getenv("GITHUB_EVENT_NAME"), event)):
             require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions de notification invalides.")
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                 print(f"pr={number}\nhead={head}\nbase={base}", file=output)
+                if corrected:
+                    print("mode=recheck", file=output)
     if legal and state == "success" and authorization.get("proof"):
         from verdict_proof import artifact_name, digest
         fingerprint = digest(authorization["proof"])
