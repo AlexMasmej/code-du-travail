@@ -1,21 +1,18 @@
 {
   "mission": "red-team",
   "unit": "lot-000035653222",
-  "findings": [
-    {
-      "target": "source",
-      "kind": "renvoi",
-      "article_ids": [
-        "LEGIARTI000035652877"
-      ],
-      "facts": "En 2024, dans une entreprise d'au moins 1 000 salariés dotée d'un comité social et économique (sans accord collectif aménageant la procédure au titre de l'article L. 1233-24-2 et sans recours à un expert), l'employeur ayant informé le CSE d'un projet de fermeture d'établissement reçoit une offre de reprise à laquelle il souhaite donner suite. Il consulte le CSE sur cette offre le 1er mars ; au 2 avril (soit plus d'un mois après l'ouverture de la consultation), le CSE n'a toujours pas rendu d'avis.",
-      "reading_a": "Selon la lettre de l'article L. 1233-57-19, le CSE « émet un avis sur cette offre dans un délai fixé en application de l'article L. 2323-3 ». Or, l'article L. 2323-3 (qui fixait le mécanisme du délai préfix d'avis du comité d'entreprise) a été abrogé au 1er janvier 2018 lors de l'instauration du CSE et ne figure plus dans le code en vigueur ; l'article L. 2312-16 qui lui a succédé n'est pas visé par l'article L. 1233-57-19. Faute de renvoi à une disposition en vigueur, aucun délai préfix ne répute l'avis rendu à l'expiration d'un mois.",
-      "reading_b": "Selon une lecture par substitution implicite issue de la recodification du CSE, le renvoi de l'article L. 1233-57-19 à l'ancien article L. 2323-3 doit être lu comme visant l'article L. 2312-16 en vigueur (et l'article R. 2312-6 pris pour son application), de sorte qu'à défaut d'accord et sans expert, le CSE est réputé avoir été consulté et avoir rendu un avis négatif à l'expiration du délai d'un mois, permettant à l'employeur de clore la consultation dès le 2 avril.",
-      "consequence": "Au 2 avril, l'employeur ne peut pas déterminer à partir du seul texte en vigueur si le CSE est réputé avoir rendu un avis négatif par substitution de l'article L. 2312-16 à l'article L. 2323-3 abrogé, ou si l'absence de renvoi en vigueur empêche la clôture automatique de la consultation sur l'offre de reprise.",
-      "disposition": "arbitrage-requis"
-    }
-  ],
+  "findings": [],
   "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000035652877",
+        "LEGIARTI000045680873",
+        "LEGIARTI000036411558"
+      ],
+      "facts": "En 2024, dans une entreprise d'au moins 1 000 salariés dotée d'un CSE (sans accord collectif aménageant la procédure au titre de l'article L. 1233-24-2 ni recours à un expert), l'employeur consulte le CSE sur une offre de reprise à laquelle il souhaite donner suite et lui communique intégralement le 1er mars les motifs de son choix et l'ensemble des informations requises. Au 2 avril, le CSE n'a toujours pas rendu d'avis.",
+      "expected": "Au 2 avril, le délai supplétif d'un mois prévu par les articles R. 2312-5 et R. 2312-6, I est expiré et le CSE est réputé avoir été consulté et avoir rendu un avis négatif (si les informations complètes n'avaient été communiquées que le 12 mars, le délai d'un mois ne serait pas encore écoulé au 2 avril).",
+      "reasoning": "Bien que l'article L. 1233-57-19 renvoie à l'article L. 2323-3 abrogé (et non expressément à l'article L. 2312-16), aucun délai spécifique n'étant fixé par la loi pour cette consultation hors accord L. 1233-24-2, le régime supplétif général des articles R. 2312-5 et R. 2312-6, I s'applique à toutes les consultations du code dépourvues de délai légal spécifique et fait courir le délai d'un mois (sans expert) à compter de la communication complète des informations."
+    },
     {
       "article_ids": [
         "LEGIARTI000035652894"
