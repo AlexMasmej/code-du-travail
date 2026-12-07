@@ -7398,14 +7398,15 @@
       "unit": "lot-000038251738",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "done",
       "pr": 1131,
       "assigned_at": "2026-12-06T14:43:52Z",
       "expires_at": "2026-12-08T14:43:52Z",
       "web_ticket": "bcc72d23402053af84d1ace4c1751614",
       "notified": "active",
       "checked_head": "e6e8fecf9125d1c66d917c850220340e5d9f7775",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-07T08:50:36Z"
     },
     "1120": {
       "owner": "AlexMasmej",
@@ -9398,9 +9399,20 @@
       "expires_at": "2026-12-09T08:45:33Z",
       "web_ticket": "6a8bfc58562058cdbe09acc90c0f276f",
       "notified": "active"
+    },
+    "1396": {
+      "owner": "Berfhaen",
+      "unit": "inter-66b23e2e85960f94c09929cc82ef722fcf959eb7d72a83f74de7895a2276eb16",
+      "mission": "cross-check",
+      "basis": "cross-inter-66b23e2e85960f94c09929cc82ef722fcf959eb7d72a83f74de7895a2276eb16",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-07T08:50:36Z",
+      "expires_at": "2026-12-09T08:50:36Z",
+      "web_ticket": "7af706dc44565212bbb4afacbdf69497"
     }
   },
-  "updated_at": "2026-12-07T08:45:55Z",
+  "updated_at": "2026-12-07T08:50:54Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -13744,7 +13756,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "1120": {
       "evidence": "self-declared",
@@ -14923,6 +14935,14 @@
       "next_action": "submit-and-follow"
     },
     "1395": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-09T12:00:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
+    },
+    "1396": {
       "evidence": "self-declared",
       "fork_write": "verified",
       "mode": "durable",
