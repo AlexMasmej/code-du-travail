@@ -10207,11 +10207,13 @@
       "unit": "lot-000036262591",
       "mission": "red-team",
       "basis": "draft-d247e885edbaefbac153f9996fc9d3302ce328600d7eab72f7351996adfb8102",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1517,
       "assigned_at": "2026-12-07T13:10:13Z",
       "expires_at": "2026-12-09T13:10:13Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "ebddf9e9935103a459d57b1662338ad5accb6d43",
+      "file_matches": true
     },
     "1510": {
       "owner": "charlesduvert",
@@ -10247,9 +10249,20 @@
       "expires_at": "2026-12-09T13:14:42Z",
       "web_ticket": "de7137cd8f63459aa7eb109dae39f8f7",
       "notified": "active"
+    },
+    "1516": {
+      "owner": "AlexMasmej",
+      "unit": "inter-32d91d2200577f7a045cd605e904bdf17ca3f7a534f60dbbecfcaf026dbfbb03",
+      "mission": "cross-check",
+      "basis": "cross-inter-32d91d2200577f7a045cd605e904bdf17ca3f7a534f60dbbecfcaf026dbfbb03",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-07T13:15:59Z",
+      "expires_at": "2026-12-09T13:15:59Z",
+      "web_ticket": "1409ab7bfb3d40eda75cd8616088c8d5"
     }
   },
-  "updated_at": "2026-12-07T13:15:33Z",
+  "updated_at": "2026-12-07T13:16:09Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -16249,7 +16262,7 @@
       "mode": "manual",
       "until": "2026-12-11T12:00:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "1510": {
       "evidence": "self-declared",
@@ -16274,11 +16287,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "1516": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-07T13:15:22Z",
+    "observed_at": "2026-12-07T13:15:59Z",
     "complete": true,
     "entries": [
       {
@@ -19255,6 +19276,13 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-9c1b85fa5ed074b67cebc2ec80e408ef225b7354cbc92b76a6c61e581adc1262"
+      },
+      {
+        "pr": 1517,
+        "head": "ebddf9e9935103a459d57b1662338ad5accb6d43",
+        "owner": "charlesduvert",
+        "mission": "red-team",
+        "unit": "lot-000036262591"
       }
     ],
     "file_cache": {
