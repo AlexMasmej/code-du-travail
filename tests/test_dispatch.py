@@ -195,13 +195,54 @@ class DispatchTests(unittest.TestCase):
         t = START + timedelta(days=4)
         entry = {"context": "orchestrateur/revue", "state": "failure", "updated_at": dispatch.utc_string(START),
                  "creator": {"login": "github-actions[bot]"}}
-        with patch.object(api, "call", return_value={"statuses": [entry]}):
+        with patch.object(api, "call", return_value=[entry]):
             self.assertTrue(api.failed_review_expired(pr, t))
             entry["state"] = "pending"
             self.assertFalse(api.failed_review_expired(pr, t))
             entry["state"] = "failure"
             pr["updated_at"] = dispatch.utc_string(t)
             self.assertFalse(api.failed_review_expired(pr, t))
+
+    def test_reclaim_reads_creator_from_status_list_not_combined_view(self):
+        # Issue #1696: the combined /status view has no `creator` key and crashed reconcile.
+        api = dispatch.GitHub("test/test", "unused")
+        pr, t = pull(7, updated_at=dispatch.utc_string(START)), START + timedelta(days=4)
+        old = dispatch.utc_string(START)
+        combined = {"context": "orchestrateur/revue", "state": "failure", "updated_at": old}
+        bot = dict(combined, creator={"login": "github-actions[bot]"})
+        cases = [([combined], False), ([dict(combined, creator=None)], False),
+                 ([dict(combined, creator={"login": "someone"})], False), ([bot], True),
+                 ([dict(bot, state="success", updated_at=dispatch.utc_string(t)), bot], False),
+                 ([{"context": "autre", "state": "success", "updated_at": old}, bot], True)]
+        for statuses, expected in cases:
+            with patch.object(api, "call", return_value=statuses) as call:
+                self.assertIs(api.failed_review_expired(pr, t), expected)
+            call.assert_called_once_with(f"commits/{'a' * 40}/statuses?per_page=100")
+
+    def test_reclaim_check_keeps_ledger_consistent_and_idempotent(self):
+        api = dispatch.GitHub("test/test", "unused")
+        tasks = (("simplify", "unit", "initial"), ("simplify", "other", "initial"))
+        run = lambda ledger, issues, pulls, now: dispatch.reconcile(
+            ledger, issues, pulls, tasks, now, "main", lambda pr, record: True, api.failed_review_expired)
+        failure = {"context": "orchestrateur/revue", "state": "failure", "updated_at": dispatch.utc_string(START)}
+        for creator, expected in ((None, "review"), ({"login": "github-actions[bot]"}, "released")):
+            ledger = {"version": 1, "assignments": {}}
+            run(ledger, [issue(1)], [], START)
+            pr = pull(7, updated_at=dispatch.utc_string(START + timedelta(hours=1)))
+            run(ledger, [issue(1)], [pr], START + timedelta(hours=2))
+            later = START + timedelta(days=4)
+            entry = dict(failure) if creator is None else dict(failure, creator=creator)
+            with patch.object(api, "call", return_value=[entry]):
+                run(ledger, [issue(1), issue(2)], [pr], later)
+                rows = ledger["assignments"]
+                self.assertEqual(rows["1"]["status"], expected)
+                if expected == "review":
+                    self.assertEqual(rows["1"]["pr"], 7)  # A valid assignment is never lost.
+                before = copy.deepcopy(ledger)
+                run(ledger, [issue(1), issue(2)], [pr], later)
+                self.assertEqual(ledger, before)  # Re-running is a no-op.
+            live = [(r["mission"], r["unit"]) for r in rows.values() if r["status"] in ("active", "review")]
+            self.assertEqual(len(live), len(set(live)))  # Never assigned twice.
 
     def test_red_team_review_released_if_the_reviewed_draft_changes(self):
         initial = [("red-team", "unit", "draft-a")]

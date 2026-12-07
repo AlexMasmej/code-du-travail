@@ -644,10 +644,11 @@ class GitHub:
             return False
         # A slow first review must never forfeit a timely submission. Reclaim only after a failure
         # issued by the project's gate, followed by two full days with no update or new verdict.
-        combined = self.call(f"commits/{pr['head']['sha']}/status")
-        return any(status["context"] == "orchestrateur/revue" and status["state"] == "failure"
-                   and status["updated_at"] <= cutoff and status["creator"]["login"] == "github-actions[bot]"
-                   for status in combined["statuses"])
+        # The combined /status view omits `creator`; /statuses lists it, newest first (issue #1696).
+        statuses = self.call(f"commits/{pr['head']['sha']}/statuses?per_page=100")
+        latest = next((s for s in statuses if s.get("context") == "orchestrateur/revue"), None)
+        return bool(latest and latest.get("state") == "failure" and latest.get("updated_at", "") <= cutoff
+                    and (latest.get("creator") or {}).get("login") == "github-actions[bot]")
 
     def notify(self, number, record, follow_up=None):
         marker = f"<!-- assignment:{number}:{record['status']} -->"
