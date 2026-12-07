@@ -10069,9 +10069,19 @@
       "expires_at": "2026-12-09T12:52:38Z",
       "web_ticket": "63c7b2218b464f68a7ef7fa9319c205a",
       "notified": "active"
+    },
+    "1491": {
+      "owner": "tguillemaud",
+      "unit": "lot-000035624877",
+      "mission": "red-team",
+      "basis": "draft-96751dd97c91a0933beb37335754e823539f476dc06d3cc9a09c8de36a5a0d50",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-07T12:55:23Z",
+      "expires_at": "2026-12-09T12:55:23Z"
     }
   },
-  "updated_at": "2026-12-07T12:53:35Z",
+  "updated_at": "2026-12-07T12:55:37Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -15992,11 +16002,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "1491": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-07T12:53:19Z",
+    "observed_at": "2026-12-07T12:55:23Z",
     "complete": true,
     "entries": [
       {
@@ -18945,6 +18963,33 @@
           },
           {
             "filename": "scripts/review_sweep.py",
+            "status": "modified"
+          },
+          {
+            "filename": "tests/test_review_sweep.py",
+            "status": "modified"
+          }
+        ]
+      },
+      "1490": {
+        "head": "0c475e027b89baf703c9ab19328e21bcd87c832a",
+        "base": "8b223cca13fb9f2c00e67b9b38fb5a5c520c1138",
+        "changed_files": 5,
+        "files": [
+          {
+            "filename": ".github/workflows/merge-approved.yml",
+            "status": "modified"
+          },
+          {
+            "filename": "docs/administration.md",
+            "status": "modified"
+          },
+          {
+            "filename": "scripts/review_sweep.py",
+            "status": "modified"
+          },
+          {
+            "filename": "tests/test_merge_approved.py",
             "status": "modified"
           },
           {
