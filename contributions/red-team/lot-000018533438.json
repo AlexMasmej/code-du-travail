@@ -1,0 +1,107 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018533438",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000018533419",
+        "LEGIARTI000028699405",
+        "LEGIARTI000028695589",
+        "LEGIARTI000028695608",
+        "LEGIARTI000028699411"
+      ],
+      "facts": "Le lundi 2 mars 2026, un émetteur spécialisé au sens du 2° de L. 3262-1 cède des titres-restaurant de l’année 2026 à deux employeurs clients. À l’employeur A, il remet des titres sur support papier dont le recto ne porte ni le nom et l’adresse de l’émetteur, ni le nom et l’adresse de l’établissement bancaire auquel les titres sont présentés au remboursement (1° et 2° de R. 3262-1-1). Les mentions 3° à 5° y figurent. À l’employeur B, il remet des cartes de paiement de titres dématérialisés dont le support physique ne porte pas davantage ces deux mentions. Les salariés de B paient avec la seule carte, sans équipement terminal. Toutes les autres obligations attachées à chacune des deux formes sont respectées. La question porte uniquement sur la qualification de contravention selon R. 3262-46 (LEGIARTI000018533419, version en vigueur depuis le 1er mai 2008). Les autres fondements de responsabilité ne sont pas examinés.",
+      "reading_a": "Le second alinéa de R. 3262-46 punit les infractions aux articles qu’il énumère, dont R. 3262-1 et R. 3262-2. R. 3262-1 (LEGIARTI000028699405, version en vigueur depuis le 2 avril 2014) se borne à permettre l’émission sur support papier ou sous forme dématérialisée et n’impose aucune mention. Les obligations propres aux titres dématérialisés figurent dans R. 3262-1-2 (LEGIARTI000028695608, même date), article distinct que R. 3262-46 ne cite pas. Pour A, R. 3262-2 (LEGIARTI000028699411), cité, impose à l’émetteur d’apposer au recto du titre papier les mentions 1° à 5° de R. 3262-1-1 (LEGIARTI000028695589). L’omission est punie de l’amende des contraventions de quatrième classe. Pour B, l’omission méconnaît le 1° de R. 3262-1-2, mais aucune disposition énumérée par R. 3262-46. Aucune contravention n’est encourue sur ce fondement.",
+      "reading_b": "R. 3262-46 punit expressément les « infractions aux dispositions » de R. 3262-1. Dans sa version actuelle, R. 3262-1 ne contient aucune obligation dont la méconnaissance serait possible : le renvoi lu à la lettre serait sans objet. La version de R. 3262-46 est antérieure à l’entrée en vigueur, le 2 avril 2014, des articles R. 3262-1-1 et R. 3262-1-2. Pour donner un effet au renvoi, on le rattache aux règles d’émission placées sous R. 3262-1, dont R. 3262-1-2, qui fixe les obligations de la forme dématérialisée que R. 3262-1 autorise. L’omission des deux mentions sur le support physique remis à B est alors punie de la même amende que l’omission sur les titres papier remis à A.",
+      "consequence": "Pour la même omission de deux mentions, l’émetteur encourt pour A l’amende des contraventions de quatrième classe dans les deux lectures. Pour B, il l’encourt en lecture B et n’encourt aucune peine sur le fondement de R. 3262-46 en lecture A. La même divergence affecte les autres obligations de R. 3262-1-2 : accès permanent et gratuit au solde et aux dates, base de données des numéros de série, fonctionnalités d’ordre d’utilisation et de blocage, interdiction de conversion du solde sur papier. Recherche de la disposition qui départagerait : R. 3262-2, seul article cité qui renvoie à R. 3262-1-1, ne vise que le titre « émis sur un support papier ». R. 3262-35 renvoie à un arrêté pour les seuls R. 3262-33 et R. 3262-34. L. 3262-7 (LEGIARTI000018765380) habilite le décret sans fixer de peine. La clause d’entrave de R. 3262-46 vise un obstacle à la mission de contrôle de R. 3262-36, et non l’absence d’une mention sur un support. Dans le corpus, une recherche sur « titres-restaurant », « R. 3262-1-1 », « R. 3262-1-2 » et « contraventions » ne fait apparaître aucune autre disposition pénale propre aux titres-restaurant ; les textes extérieurs au Code du travail ne sont pas examinés. Choisir entre les deux lectures étend ou non une peine contraventionnelle à une obligation de l’émetteur : ce choix relève de l’auteur du texte. Sources : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018533419 ; https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000028699405 ; https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000028695589 ; https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000028695608 ; https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000028699411.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018533419",
+        "LEGIARTI000038610160"
+      ],
+      "facts": "En 2026, l’employeur E1 émet lui-même des titres-restaurant papier au profit de ses propres salariés, au sens du 1° de L. 3262-1. Il n’ouvre aucun compte de titres-restaurant et encaisse la participation des salariés sur son compte courant. Le mercredi 4 février 2026, un émetteur spécialisé E2, au sens du 2° de L. 3262-1, verse sur son compte de titres-restaurant la valeur libératoire de titres qu’il vient de céder, ainsi que les commissions perçues sur ces cessions.",
+      "expected": "E1 ne commet pas l’infraction au premier alinéa de L. 3262-2. E2 méconnaît le troisième alinéa de L. 3262-2 et encourt l’amende des contraventions de quatrième classe prévue par R. 3262-46.",
+      "reasoning": "Dans la version LEGIARTI000038610160, L. 3262-2 compte trois alinéas. Le premier impose le compte et l’affectation exclusive des fonds tirés de la cession. Le deuxième déclare « cette règle » inapplicable à l’employeur qui émet ses titres au profit des salariés. Le troisième fixe le montant des versements et interdit d’y verser les fonds d’autres sources, notamment les commissions. R. 3262-46 punit la méconnaissance du premier et du troisième alinéa, non du deuxième, qui n’est qu’une exception. E1 entre dans l’exception ; sans compte ouvert, le troisième alinéa, qui vise les comptes ouverts en application de l’article, est sans objet pour lui. E2, émetteur spécialisé, n’en bénéficie pas. Le contrôle ne tranche pas le régime d’un compte qu’un employeur émetteur ouvrirait volontairement."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018533419",
+        "LEGIARTI000020886898",
+        "LEGIARTI000018533482",
+        "LEGIARTI000018533480"
+      ],
+      "facts": "Le mardi 14 avril 2026, un émetteur spécialisé, au sens du 2° de L. 3262-1, remet à un employeur des titres-restaurant d’une valeur libératoire de 12 000 €. Il n’a déposé à l’avance sur son compte de titres-restaurant aucune provision pour cette commande. Hypothèse 1 : il reçoit en contrepartie 12 000 € en espèces, remis par l’employeur lors de la remise des titres, et les dépose le lendemain sur ce compte. Hypothèse 2 : l’employeur règle les 12 000 €, lors de la remise des titres, par virement direct au compte de titres-restaurant de l’émetteur.",
+      "expected": "Hypothèse 1 : l’émetteur méconnaît le troisième alinéa de L. 3262-3 ainsi que R. 3262-21 et R. 3262-22. Il encourt l’amende des contraventions de quatrième classe prévue par R. 3262-46. Le dépôt du lendemain ne change pas le mode de paiement reçu. Hypothèse 2 : le règlement est conforme à ces trois dispositions.",
+      "reasoning": "Le troisième alinéa de L. 3262-3 (LEGIARTI000020886898) interdit à l’émetteur spécialisé qui n’a pas déposé à l’avance la valeur libératoire de recevoir de l’employeur autre chose que des versements au crédit de son compte, à l’exclusion d’espèces. R. 3262-21 n’admet que le virement direct à un compte de titres-restaurant ou le chèque bancaire à barrement spécial. R. 3262-22 subordonne la délivrance des titres à une provision ou au règlement simultané conforme à R. 3262-21. R. 3262-46 vise l’article L. 3262-3 entier et les articles R. 3262-20 à R. 3262-25. Aucun article R. 3262-20 ne figure dans le corpus ; la plage couvre R. 3262-21 et R. 3262-22. Dans l’hypothèse 2, le virement direct est simultané à la remise, ce qui satisfait le 1° de R. 3262-21 et le 2° de R. 3262-22."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018533438",
+        "LEGIARTI000018533425",
+        "LEGIARTI000018533419",
+        "LEGIARTI000023155181",
+        "LEGIARTI000021926364"
+      ],
+      "facts": "Le mardi 8 septembre 2026, un émetteur spécialisé, au sens du 2° de L. 3262-1, titulaire de comptes de titres-restaurant, reçoit une lettre de la Commission nationale des titres-restaurant. Elle lui demande de transmettre au secrétariat, au plus tard le mardi 15 septembre 2026, les relevés de ses comptes de titres-restaurant pour le premier semestre 2026. Elle annonce pour ce même jour la visite d’un expert-comptable désigné, sur sa proposition, par arrêté conjoint des ministres chargés du travail et de l’économie pour l’assister. Cet expert est chargé de contrôler ces comptes. L’émetteur ne transmet aucun relevé, ni à cette date ni ensuite, et refuse le 15 septembre l’accès à l’expert. Il invoque le rapport annuel de son propre expert-comptable, déjà communiqué à la commission.",
+      "expected": "L’émetteur encourt l’amende des contraventions de quatrième classe prévue par R. 3262-46, pour le défaut de transmission demandé selon R. 3262-38 et pour l’entrave au contrôle. Le rapport annuel de son propre expert ne le dispense ni de l’un ni de l’autre.",
+      "reasoning": "R. 3262-44 permet que la commission soit assistée d’experts-comptables désignés, sur sa proposition, par arrêté conjoint ; l’expert des faits répond à cette désignation. R. 3262-39 permet à la commission de faire opérer « à tout moment » par un expert-comptable des contrôles auprès des émetteurs spécialisés, sans les subordonner à une irrégularité ni à l’absence de rapport annuel. R. 3262-38 (LEGIARTI000021926364), 2°, oblige l’émetteur à transmettre au secrétariat, à la demande de la commission, tout document comptable de nature à justifier la régularité des opérations ; les relevés demandés en relèvent. R. 3262-46 vise R. 3262-37 à R. 3262-39 et les entraves à la mission de contrôle de R. 3262-36 (LEGIARTI000023155181). Le 8° de R. 3262-36 porte sur le fonctionnement des comptes de titres-restaurant des entreprises émettrices. Le rapport de l’expert choisi par l’émetteur relève de R. 3262-33 et R. 3262-37, obligations distinctes de celles qui sont méconnues ici. Les faits comportent un préavis d’une semaine : l’issue ne dépend pas des modalités de fonctionnement fixées par l’arrêté prévu à R. 3262-41, absent du corpus. Le montant de l’amende de quatrième classe est fixé hors du corpus et n’est pas chiffré ici."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018533419",
+        "LEGIARTI000018533438",
+        "LEGIARTI000018533454",
+        "LEGIARTI000036483130"
+      ],
+      "facts": "Depuis le 1er janvier 2025, une entreprise émet elle-même ses titres-restaurant papier au profit de ses propres salariés, au sens du 1° de L. 3262-1, et a ouvert un compte de titres-restaurant. Entre cette date et le jeudi 1er octobre 2026, aucun expert-comptable n’a constaté ses opérations. Ce jour-là, la Commission nationale des titres-restaurant fait opérer chez elle un contrôle par un expert-comptable désigné selon R. 3262-44. Hypothèse 1 : il existe dans l’entreprise un comité social et économique pendant toute la période. Hypothèse 2 : il n’en existe aucun pendant toute la période.",
+      "expected": "Hypothèse 1 : l’absence d’expert-comptable de l’émetteur ne constitue pas une infraction à R. 3262-33, auquel R. 3262-34 déroge ; le contrôle de la commission reste possible. Hypothèse 2 : R. 3262-33 s’applique. L’absence de toute constatation pendant l’année 2025 et pendant les douze mois précédant le contrôle le méconnaît, ce que R. 3262-46 punit de l’amende des contraventions de quatrième classe. Le contrôle de la commission est également possible.",
+      "reasoning": "R. 3262-33 (LEGIARTI000018533454) impose à l’émetteur de faire constater ses opérations par un expert-comptable au moins une fois par an. R. 3262-34 (LEGIARTI000036483130) y déroge lorsque l’émission est assurée par l’employeur et qu’il existe un comité social et économique, qui opère alors le contrôle de la gestion des fonds. Les deux conditions sont réunies dans l’hypothèse 1 et la seconde manque dans l’hypothèse 2. Dans l’hypothèse 2, aucune constatation n’a eu lieu sur l’année civile 2025 ni du 1er octobre 2025 au 30 septembre 2026 : l’issue ne dépend pas de la manière de décompter l’année. R. 3262-46 vise R. 3262-33 à R. 3262-35. La dérogation de R. 3262-34 ne porte que sur R. 3262-33 ; R. 3262-39 vise les entreprises émettrices sans réserver le cas de l’employeur doté d’un comité. Les modalités fixées par l’arrêté de R. 3262-35, absent du corpus, ne sont pas examinées ; elles ne peuvent effacer les conditions posées par R. 3262-34."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018533423",
+        "LEGIARTI000023155185",
+        "LEGIARTI000018533432"
+      ],
+      "facts": "En 2026, la Commission nationale des titres-restaurant crée pour le groupe des départements du Rhône, de l’Ain et de l’Isère un comité consultatif. Celui-ci se compose exclusivement de représentants d’entreprises ayant pour activité principale l’émission de titres-restaurant.",
+      "expected": "La composition de ce comité n’est pas analogue à celle de la commission. Il ne satisfait donc pas à R. 3262-45.",
+      "reasoning": "R. 3262-45 permet de créer un comité consultatif dans un département ou un groupe de départements, à condition que sa composition soit analogue à celle de la commission. R. 3262-40 (LEGIARTI000023155185) précise que la commission comprend notamment des représentants de quatre catégories : organisations représentatives d’employeurs et de salariés, syndicats de restaurateurs et de détaillants de fruits et légumes, entreprises émettrices. « Notamment » rend la liste non limitative, mais les catégories énumérées font partie de la commission. Un comité limité à l’une d’elles n’en reproduit aucune autre. R. 3262-41 renvoie le détail de la composition à un arrêté conjoint, absent du corpus. Le contrôle repose sur les seules catégories de R. 3262-40 et ne tranche pas le degré de ressemblance requis pour un comité qui les réunirait toutes dans d’autres proportions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018533428",
+        "LEGIARTI000018533430"
+      ],
+      "facts": "En 2026, le ministre chargé de l’économie désigne le secrétaire général de la Commission nationale des titres-restaurant sans avoir recueilli l’accord du ministre chargé du travail. Par ailleurs, la représentante d’un syndicat de restaurateurs, membre de la commission, demande une somme forfaitaire de 200 € par séance, sans lien avec des frais qu’elle aurait exposés.",
+      "expected": "La désignation ne respecte pas R. 3262-43, qui exige l’accord du ministre chargé du travail. La somme forfaitaire demandée rémunérerait la participation d’un membre, ce que R. 3262-42 exclut.",
+      "reasoning": "R. 3262-43 (LEGIARTI000018533428) confie le secrétariat aux services du ministre chargé de l’économie et des finances, mais prévoit que le secrétaire général est désigné en accord avec le ministre chargé du travail. R. 3262-42 (LEGIARTI000018533430) dispose que les membres de la commission ne sont pas rémunérés. La représentante est membre au titre des syndicats de restaurateurs cités par R. 3262-40. Une somme fixe par séance, détachée de toute dépense, rémunère la présence. Le contrôle ne tranche pas le remboursement de frais réellement exposés, que l’arrêté de fonctionnement prévu à R. 3262-41, absent du corpus, pourrait régler."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "R. 3262-46 punit de l’amende des contraventions de quatrième classe les infractions à R. 3262-1 et R. 3262-2, parmi les dispositions qu’il énumère. Depuis le 2 avril 2014, R. 3262-1 se borne à permettre l’émission des titres-restaurant sur support papier ou sous forme dématérialisée. R. 3262-1-1 énumère les six mentions des titres papier. R. 3262-2 impose leur apposition au recto du titre papier : les mentions 1° à 5° par l’émetteur, la mention 6° par le restaurateur ou le détaillant au moment de l’acceptation. R. 3262-1-2 fixe les obligations des titres dématérialisés : mentions 1° et 2° sur le support physique ou sur l’équipement terminal, accès permanent et gratuit du salarié à son solde, aux dates de péremption et d’échange et à la valeur libératoire, base de données des numéros de série, fonctionnalité d’ordre d’utilisation des titres de l’année écoulée, blocage automatique, interdiction de convertir le solde sur papier sauf pour les salariés travaillant principalement hors des locaux. Le renvoi de R. 3262-46 à R. 3262-1 doit-il être mis à jour pour viser R. 3262-1-1 et R. 3262-1-2, ou l’omission d’une mention sur le support dématérialisé reste-t-elle hors de la contravention encourue pour le même défaut sur un titre papier ?",
+      "article_ids": [
+        "LEGIARTI000018533419",
+        "LEGIARTI000028699405",
+        "LEGIARTI000028695589",
+        "LEGIARTI000028695608",
+        "LEGIARTI000028699411"
+      ]
+    },
+    {
+      "question": "R. 3262-33 impose à l’émetteur de titres-restaurant de faire appel à un expert-comptable chargé de constater au moins une fois par an ses opérations ; le rapport est tenu à la disposition de tout agent de contrôle. R. 3262-34 y déroge lorsque l’émission est assurée par l’employeur et qu’il existe un comité social et économique, qui opère alors le contrôle de la gestion des fonds. R. 3262-37 oblige chaque société ou entreprise émettrice à communiquer au secrétariat de la commission le rapport annuel de l’expert-comptable désigné à R. 3262-33. Elle doit aussi transmettre chaque mois un état des entrées et sorties de titres et un état des mouvements des fonds des comptes de titres-restaurant. R. 3262-46 punit, parmi d’autres dispositions qu’il énumère, les infractions à R. 3262-33, R. 3262-34 et R. 3262-37. Pour un employeur émetteur doté d’un comité social et économique, quelle pièce annuelle doit être communiquée à la commission au titre de R. 3262-37 ? L’absence de rapport d’expert-comptable peut-elle constituer une infraction à R. 3262-37 alors que R. 3262-34 écarte R. 3262-33 ?",
+      "article_ids": [
+        "LEGIARTI000018533419",
+        "LEGIARTI000018533454",
+        "LEGIARTI000036483130",
+        "LEGIARTI000018533442"
+      ]
+    }
+  ]
+}
