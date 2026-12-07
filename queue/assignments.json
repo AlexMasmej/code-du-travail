@@ -457,7 +457,7 @@
       "assigned_at": "2026-12-04T10:36:51Z",
       "expires_at": "2026-12-06T10:36:51Z",
       "notified": "active",
-      "checked_head": "29d965eeb2558d57df968579c5fc51abffceaf72",
+      "checked_head": "bf93715553bd072ea77d25d7bde31ab7cd548fb6",
       "file_matches": true,
       "next_status_check": "2026-12-07T11:46:22Z"
     },
@@ -484,7 +484,7 @@
       "assigned_at": "2026-12-04T10:37:09Z",
       "expires_at": "2026-12-06T10:37:09Z",
       "notified": "active",
-      "checked_head": "37bd0e9524e2350857dd76839597e9e9b2996d03",
+      "checked_head": "40fdc6bb98021f14df56855fb54c7ae5ef62341b",
       "file_matches": true,
       "next_status_check": "2026-12-07T11:46:22Z"
     },
@@ -9815,14 +9815,16 @@
       "unit": "lot-000035611003",
       "mission": "red-team",
       "basis": "source",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1444,
       "assigned_at": "2026-12-07T10:23:38Z",
       "expires_at": "2026-12-09T10:23:38Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "5177761e1016ccdcea61a050caca7235b494d1c6",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-07T10:23:53Z",
+  "updated_at": "2026-12-07T10:27:08Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -15610,11 +15612,11 @@
     },
     "1443": {
       "evidence": "self-declared",
-      "fork_write": "undeclared",
-      "mode": "undeclared",
-      "until": null,
-      "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-09T10:26:22Z",
+      "status": "declared",
+      "next_action": "follow-current-pr"
     }
   }
 }
