@@ -9920,14 +9920,16 @@
       "unit": "lot-000035651246",
       "mission": "red-team",
       "basis": "draft-e856089c50267b41417e886c1b43822722ce25ff21e6a98204248ac8c63d1b24",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1474,
       "assigned_at": "2026-12-07T11:58:32Z",
       "expires_at": "2026-12-09T11:58:32Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "92d32a3119d28ec9d0502b4c8837e21482bef244",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-07T11:58:51Z",
+  "updated_at": "2026-12-07T12:02:14Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -15755,16 +15757,16 @@
     },
     "1473": {
       "evidence": "self-declared",
-      "fork_write": "undeclared",
-      "mode": "undeclared",
-      "until": null,
-      "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-09T12:01:18Z",
+      "status": "declared",
+      "next_action": "follow-current-pr"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-07T11:58:32Z",
+    "observed_at": "2026-12-07T12:02:03Z",
     "complete": true,
     "entries": [
       {
@@ -18643,6 +18645,13 @@
         "owner": "tiresiasfromthebai",
         "mission": "cross-check",
         "unit": "inter-7d011351b51b37cde46f691b2e6e6b94a7819b51167bccfaf9489c7f2bb37bb5"
+      },
+      {
+        "pr": 1474,
+        "head": "92d32a3119d28ec9d0502b4c8837e21482bef244",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000035651246"
       }
     ],
     "file_cache": {
