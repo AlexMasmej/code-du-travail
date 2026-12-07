@@ -823,7 +823,7 @@
       "assigned_at": "2026-12-04T12:24:04Z",
       "expires_at": "2026-12-06T12:24:04Z",
       "notified": "active",
-      "checked_head": "4ec155ca5fdab447e5f6f884e590545712aa9b1c",
+      "checked_head": "cc41f03081ff37dbc12bbd8569447710032c49ac",
       "file_matches": true,
       "next_status_check": "2026-12-07T16:41:03Z"
     },
@@ -837,7 +837,7 @@
       "assigned_at": "2026-12-04T12:24:04Z",
       "expires_at": "2026-12-06T12:24:04Z",
       "notified": "active",
-      "checked_head": "5b0cd5849d504946d972248363db9efa347aafeb",
+      "checked_head": "8d5c7f825ae5e31e39976391c1c04949de8f2c37",
       "file_matches": true,
       "next_status_check": "2026-12-07T16:41:03Z"
     },
@@ -10036,12 +10036,14 @@
       "unit": "lot-000018518988",
       "mission": "red-team",
       "basis": "source",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1506,
       "assigned_at": "2026-12-07T12:42:12Z",
       "expires_at": "2026-12-09T12:42:12Z",
       "web_ticket": "f3634392714b4637b88d58e7e8c6ee04",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "40cff6c83d79b53cd989bc2a4c049c45e77ebe94",
+      "file_matches": true
     },
     "1486": {
       "owner": "AlexMasmej",
@@ -10181,7 +10183,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-07T13:03:26Z",
+  "updated_at": "2026-12-07T13:04:45Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -16077,7 +16079,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "1486": {
       "evidence": "self-declared",
@@ -16170,7 +16172,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-07T13:03:04Z",
+    "observed_at": "2026-12-07T13:04:27Z",
     "complete": true,
     "entries": [
       {
@@ -16392,7 +16394,7 @@
       },
       {
         "pr": 171,
-        "head": "4ec155ca5fdab447e5f6f884e590545712aa9b1c",
+        "head": "cc41f03081ff37dbc12bbd8569447710032c49ac",
         "owner": "vdaronnat-a11y",
         "mission": "simplify",
         "unit": "lot-000030435007"
@@ -16406,7 +16408,7 @@
       },
       {
         "pr": 173,
-        "head": "5b0cd5849d504946d972248363db9efa347aafeb",
+        "head": "8d5c7f825ae5e31e39976391c1c04949de8f2c37",
         "owner": "vdaronnat-a11y",
         "mission": "simplify",
         "unit": "lot-000033013536"
@@ -19112,12 +19114,19 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-c7edfdb7ee7b0415a5adfeb7f811fae4c4e812071c3f720270b7dba141faa422"
+      },
+      {
+        "pr": 1506,
+        "head": "40cff6c83d79b53cd989bc2a4c049c45e77ebe94",
+        "owner": "AlexMasmej",
+        "mission": "red-team",
+        "unit": "lot-000018518988"
       }
     ],
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "821d0afbe142aed6323bfdc2c4c50d70725cbc99",
+        "base": "d9455eb12929444ed1542d543f6398d1a706646e",
         "changed_files": 6,
         "files": [
           {
@@ -19148,7 +19157,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "821d0afbe142aed6323bfdc2c4c50d70725cbc99",
+        "base": "d9455eb12929444ed1542d543f6398d1a706646e",
         "changed_files": 4,
         "files": [
           {
@@ -19161,33 +19170,6 @@
           },
           {
             "filename": "scripts/review_sweep.py",
-            "status": "modified"
-          },
-          {
-            "filename": "tests/test_review_sweep.py",
-            "status": "modified"
-          }
-        ]
-      },
-      "1490": {
-        "head": "75ae0bbcb57dde403bc603eef9cb2546b7e4a169",
-        "base": "821d0afbe142aed6323bfdc2c4c50d70725cbc99",
-        "changed_files": 5,
-        "files": [
-          {
-            "filename": ".github/workflows/merge-approved.yml",
-            "status": "modified"
-          },
-          {
-            "filename": "docs/administration.md",
-            "status": "modified"
-          },
-          {
-            "filename": "scripts/review_sweep.py",
-            "status": "modified"
-          },
-          {
-            "filename": "tests/test_merge_approved.py",
             "status": "modified"
           },
           {
