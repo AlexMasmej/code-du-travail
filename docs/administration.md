@@ -221,7 +221,19 @@ La requête contient `operation`, `now` au format UTC `YYYY-MM-DDTHH:MM:SSZ`, le
 
 Le TTL par défaut et maximal est de 20 minutes ; `ttl_seconds` peut le réduire jusqu’à 3 minutes pour `acquire` ou `renew`. Renouveler au moins toutes les cinq minutes pendant le travail et juste avant chaque écriture de revue. Une horloge qui recule, un schéma inconnu, un document invalide ou un fichier inaccessible ne rendent jamais le bail disponible.
 
-Pour `action: write`, l’adaptateur appelle GitHub Contents sur cette branche et ce chemin précis, avec `content` et **`sha: expected_sha`** : ce SHA est celui du blob lu, jamais le commit `R`. Conserver les deux SHA de l’acquittement : `commit_sha=C` et `content_sha=B`. Lire Contents à `ref=C` et vérifier que son SHA de blob vaut `B` et que son objet JSON, décodé strictement sans clés dupliquées, égale l’état préparé, génération et détenteur compris. Comparer les objets et les SHA, pas l’ordre des clés, l’indentation ou la sérialisation. Cette confirmation historique ne prouve pas l’état actuel : reprendre la lecture référence puis Contents et exiger le même blob `B` et le même état avant `check`. Si la référence relue après l’acquittement donne `R=C`, la même lecture immuable peut servir aux deux confirmations.
+Pour `action: write`, l’adaptateur appelle GitHub Contents sur cette branche et ce chemin précis, avec `content` et **`sha: expected_sha`** : ce SHA est celui du blob lu, jamais le commit `R`. Conserver les deux SHA de l’acquittement : `commit_sha=C` et `content_sha=B`. Lire Contents à `ref=C`, puis confirmer cette lecture avec `reviewer_lease_confirm(request)`, chargé depuis la même copie vérifiée de `main` :
+
+```python
+confirmation = reviewer_lease_confirm({
+    "state": plan["state"], "content": observed_raw_json,
+    "expected_sha": B, "sha": observed_blob_sha,
+    "expected_ref": C, "ref": contents_read_ref, "now": now_utc,
+})
+```
+
+Exiger `confirmed: true` pour chacune des confirmations ; un échec suit la procédure d’arrêt ci-dessous. Le helper décode strictement le JSON observé, valide les deux états et compare leurs valeurs indépendamment de l’ordre des clés. Il refuse les clés dupliquées, les constantes non JSON, les types incorrects et toute divergence de SHA, de génération, de détenteur ou de dates. Les deux tâches de revue utilisent ce contrôle commun ; elles ne réécrivent pas leur propre comparateur. Les valeurs de `ref` et de `sha` doivent provenir de la requête réellement épinglée et de sa réponse, jamais être recopiées depuis les valeurs attendues pour satisfaire le contrôle.
+
+Cette confirmation historique ne prouve pas l’état actuel : relire la référence après l’acquittement, puis Contents à son commit `R`, et appeler de nouveau le helper avec `expected_ref=R`, la référence effectivement lue, le même blob acquitté `B` et le même état préparé. Si `R=C`, la même lecture immuable peut servir aux deux confirmations. Le résultat conserve `can_publish: false` : ni ce helper ni les identifiants publics du bail ne prouvent que l’invocation en est propriétaire. L’identité propre, le CAS, les deux lectures et le `check` avant publication restent obligatoires.
 
 Si la lecture actuelle montre une ancienne vue démontrée, par exemple exactement le blob observé avant l’écriture acquittée, répéter ce cycle de lecture une seule fois après deux secondes. Un SHA différent ne suffit pas à établir l’antériorité. Ne répéter ni le PUT ni un verdict. Une écriture ambiguë, un acquittement incomplet, une divergence ou une confirmation toujours absente arrête définitivement les verdicts de cette invocation. Le perdant d’un CAS ou une réponse `stop` arrête également le passage. Le seul nettoyage encore permis est la libération conditionnelle décrite ci-dessous ; une lecture ultérieure favorable ne permet pas de reprendre les verdicts. La génération monotone empêche qu’une libération recrée un ancien contenu et rende un vieux SHA réutilisable.
 
@@ -232,6 +244,14 @@ En fin de passage, même après arrêt des verdicts, un bloc `finally` peut tent
 **Limite de ce mécanisme :** GitHub ne vérifie pas le bail lors du POST d’un commentaire. Le CAS protège le fichier de coordination ; les tâches doivent respecter le contrôle juste avant chaque écriture. Ce mécanisme coopératif ne fournit pas de verrou atomique entre le bail et le verdict. Il ne rend pas sûr un ancien processus qui reprendrait une écriture mémorisée après expiration sans relire l’état. La relecture de la discussion et les contrôles de révisions restent indispensables.
 
 [API GitHub Contents](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents)
+
+### Prévalider le commentaire de verdict
+
+Avant toute publication d’un verdict, dans les deux tâches et pour chacune des décisions d’une paire, appeler `reviewer_verdict_preflight(body, contribution, head=H, base=M)` depuis le module de confiance `scripts/review_sweep.py` de la base courante. Utiliser le corps final exact, la fiche vérifiée à la tête `H` et la base `M` réellement examinée. Effectuer cette vérification locale avant le renouvellement et le dernier `check` du bail, pour ne pas consommer leur courte fenêtre de publication.
+
+Le helper applique le parseur du contrôleur et vérifie séparément la longueur des motifs : le contrôleur classe aussi un verdict mal formé en `corriger`, ce qui ne doit pas permettre au précontrôle de le déclarer valide. Pour une acceptation `cross-check`, il dérive tous les identifiants d’articles de `contribution["sources"]` ; l’appelant ne fournit aucune liste de références de remplacement. Les trois lignes exigées et les identifiants sur la ligne exacte `Issue selon les sources :` sont contrôlés avant l’écriture.
+
+Si `valid` est faux, corriger le brouillon puis refaire le précontrôle, sans publier un verdict défectueux ni demander une correction à l’auteur pour une erreur du réviseur. Un résultat valide reste `can_publish: false` : il ne vérifie ni la vérité des motifs, ni la provenance de la fiche, ni l’identité du réviseur, ni les révisions actuelles, l’attribution ou le bail. Le jugement juridique, les dernières lectures et le contrôle protégé restent nécessaires. Conserver dans le bilan du passage la validation du brouillon effectivement publié et la confirmation du bail, pour distinguer l’adoption réelle du simple déploiement du helper.
 
 
 ## Mesure des délais de revue
