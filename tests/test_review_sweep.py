@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from review_sweep import filing_signal, direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing, observe_review, review_worklist, save_review_worklist
-from review_sweep import reviewer_lease_transition, reviewer_lease_json, REVIEWER_LEASE_MAX_GENERATION
+from review_sweep import reviewer_lease_transition, reviewer_lease_json, reviewer_lease_confirm, reviewer_verdict_preflight, REVIEWER_LEASE_MAX_GENERATION
 from orchestrator_gate import (GitHub, GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, WEBSITE_STATUS)
 
@@ -182,6 +182,163 @@ class ReviewerLeaseTests(unittest.TestCase):
         self.assertEqual(result["branch"], "review-control")
         self.assertEqual(result["path"], "queue/reviewer-lease.json")
         self.assertFalse(result["can_publish"])
+
+    def confirmation(self):
+        plan = self.plan("acquire")
+        return {"state": plan["state"], "content": plan["content"],
+                "expected_sha": self.blob(plan["state"]), "sha": self.blob(plan["state"]),
+                "expected_ref": "c" * 40, "ref": "c" * 40, "now": self.stamp()}
+
+    def test_confirmation_ignores_nested_key_order_without_granting_publication(self):
+        request = self.confirmation()
+        observed = json.loads(request["content"])
+        request["state"] = dict(reversed(list(observed.items())))
+        request["state"]["holder"] = dict(reversed(list(observed["holder"].items())))
+        self.assertNotEqual(json.dumps(request["state"]), json.dumps(observed))
+        before = deepcopy(request)
+        with patch("review_sweep.GitHub", side_effect=AssertionError("network access")), \
+             patch("review_sweep.subprocess.check_output", side_effect=AssertionError("CLI access")):
+            self.assertEqual(reviewer_lease_confirm(request),
+                             {"confirmed": True, "generation": 1, "can_publish": False})
+        self.assertEqual(request, before)
+
+    def test_confirmation_requires_both_blob_and_pinned_commit_bindings(self):
+        request = self.confirmation()
+        for field in ("expected_sha", "sha", "expected_ref", "ref"):
+            for value in ("d" * 40, "main", "", True, None):
+                with self.subTest(field=field, value=value):
+                    result = reviewer_lease_confirm(dict(request, **{field: value}))
+                    self.assertFalse(result["confirmed"])
+                    self.assertFalse(result["can_publish"])
+        historical = reviewer_lease_confirm(request)
+        self.assertTrue(historical["confirmed"])
+        # A successful historical read cannot confirm a different current blob.
+        current = dict(request, expected_ref="d" * 40, ref="d" * 40, sha="e" * 40)
+        self.assertFalse(reviewer_lease_confirm(current)["confirmed"])
+
+    def test_confirmation_rejects_real_state_changes_and_unknown_fields(self):
+        original = self.confirmation()
+        states = []
+        for field, value in (("generation", 2), ("schema", True), ("generation", True),
+                             ("generation", 1.0), ("unknown", None), ("updated_at", self.stamp(1))):
+            states.append(dict(original["state"], **{field: value}))
+        for field, value in (("nonce", "2" * 32), ("run_id", "other-run"),
+                             ("expires_at", self.stamp(1199)), ("renewed_at", self.stamp(1)),
+                             ("acquired_at", self.stamp(-1)), ("unknown", None)):
+            changed = deepcopy(original["state"])
+            changed["holder"][field] = value
+            states.append(changed)
+        states.append({k: v for k, v in original["state"].items() if k != "updated_at"})
+        for state in states:
+            with self.subTest(state=state):
+                result = reviewer_lease_confirm(dict(original, content=json.dumps(state)))
+                self.assertFalse(result["confirmed"])
+                self.assertFalse(result["can_publish"])
+        # Validate both sides: Python equality alone treats True and 1 as equal.
+        for field, value in (("schema", True), ("generation", True), ("generation", 1.0)):
+            expected = dict(original["state"], **{field: value})
+            self.assertFalse(reviewer_lease_confirm(dict(original, state=expected))["confirmed"])
+
+    def test_confirmation_rejects_ambiguous_json_and_incomplete_requests(self):
+        request = self.confirmation()
+        for raw in ('{"schema":1,' + request["content"].lstrip()[1:],
+                    request["content"].replace('"generation": 1', '"generation": NaN'),
+                    request["content"].replace('"generation": 1', '"generation": Infinity'),
+                    request["content"].replace('"holder": {', '"holder": {"nonce":"' + "2" * 32 + '",'),
+                    "[]", "null", "not json", " " * 16385):
+            with self.subTest(raw=raw[:80]):
+                self.assertFalse(reviewer_lease_confirm(dict(request, content=raw))["confirmed"])
+        for malformed in (None, {}, dict(request, unknown=True),
+                          {k: v for k, v in request.items() if k != "ref"},
+                          dict(request, now="2026-99-04T00:00:00Z")):
+            self.assertFalse(reviewer_lease_confirm(malformed)["confirmed"])
+
+    def test_confirmation_does_not_replace_expiry_or_own_identity_check(self):
+        request = self.confirmation()
+        self.cas(self.plan("acquire"))
+        for seconds, actor, nonce, reason in ((1200, "hourly", "1" * 32, "expired-or-uncertain"),
+                                             (0, "foreign", "1" * 32, "not-holder"),
+                                             (0, "hourly", "2" * 32, "not-holder")):
+            confirmation = reviewer_lease_confirm(dict(request, now=self.stamp(seconds)))
+            self.assertTrue(confirmation["confirmed"])
+            self.assertFalse(confirmation["can_publish"])
+            result = self.plan("check", seconds, actor, nonce,
+                               expected_generation=confirmation["generation"])
+            self.assertEqual(result["reason"], reason)
+            self.assertFalse(result["can_publish"])
+
+
+class ReviewerVerdictPreflightTests(unittest.TestCase):
+    def setUp(self):
+        self.contribution = {"mission": "cross-check", "sources": [
+            {"article_id": "LEGIARTI1"}, {"article_id": "LEGIARTI2"}]}
+        self.body = (f"/orchestrateur accepter {HEAD} {BASE}\n"
+                     "Cas indépendant : faits distincts et vérifiés sur les deux lots.\n"
+                     "Issue selon les sources : LEGIARTI1 et LEGIARTI2 produisent la même issue.\n"
+                     "Issue selon la proposition : même résultat pour ces faits précis.")
+
+    def preflight(self, body=None, contribution=None, **changes):
+        return reviewer_verdict_preflight(self.body if body is None else body,
+            self.contribution if contribution is None else contribution,
+            head=changes.get("head", HEAD), base=changes.get("base", BASE))
+
+    def test_cross_check_1406_requires_exact_source_line_and_every_identifier(self):
+        self.assertTrue(self.preflight()["valid"])
+        malformed = [self.body.replace("Issue selon les sources : ", "Sources : "),
+                     self.body.replace("LEGIARTI2", "article 2"),
+                     self.body.replace("LEGIARTI2", "article 2") + "\nLEGIARTI2 cité ailleurs.",
+                     self.body.replace("Cas indépendant : ", "Mon cas : "),
+                     self.body.replace("Issue selon la proposition : ", "Proposition : ")]
+        for body in malformed:
+            with self.subTest(body=body):
+                result = self.preflight(body)
+                self.assertFalse(result["valid"])
+                self.assertEqual(result["reason"], "invalid-verdict-format")
+                self.assertFalse(result["can_publish"])
+
+    def test_preflight_rejects_malformed_corriger_even_when_gate_falls_back_to_it(self):
+        from orchestrator_gate import verdict
+        for decision in ("accepter", "corriger", "hors-mandat"):
+            for reasons in ("Bref.", "<!-- " + "x" * 80 + " -->",
+                            "<!-- debut-revue:2026-12-07T10:00:00Z -->"):
+                body = f"/orchestrateur {decision} {HEAD} {BASE}\n{reasons}"
+                with self.subTest(decision=decision, reasons=reasons):
+                    self.assertEqual(verdict([{"user": {"login": "r"}, "body": body}],
+                                             "r", HEAD, BASE), "corriger")
+                    result = self.preflight(body)
+                    self.assertFalse(result["valid"])
+                    self.assertEqual(result["reason"], "insufficient-reasons")
+
+    def test_preflight_keeps_single_verdict_parser_behavior_without_authority(self):
+        before = deepcopy(self.contribution)
+        for mission in ("simplify", "red-team", "cross-check"):
+            for decision in ("accepter", "corriger", "hors-mandat"):
+                contribution = dict(self.contribution, mission=mission)
+                with self.subTest(mission=mission, decision=decision), \
+                     patch("review_sweep.GitHub", side_effect=AssertionError("network access")), \
+                     patch("review_sweep.subprocess.check_output", side_effect=AssertionError("CLI access")):
+                    result = self.preflight(self.body.replace("accepter", decision), contribution)
+                    self.assertEqual(result, {"valid": True, "decision": decision,
+                                              "reason": None, "can_publish": False})
+        self.assertEqual(self.contribution, before)
+        # Ordinary reviews retain the gate's existing rationale-only format.
+        body = f"/orchestrateur accepter {HEAD} {BASE}\n" + "Motif juridique développé. " * 3
+        self.assertTrue(self.preflight(body, {"mission": "simplify"})["valid"])
+
+    def test_preflight_requires_actual_pair_and_cross_check_sources(self):
+        for field in ("head", "base"):
+            for value in ("c" * 40, "main", None, True):
+                self.assertFalse(self.preflight(**{field: value})["valid"])
+        for body in ("", self.body.replace("/orchestrateur", "/autre"),
+                     "Citation du verdict :\n" + self.body):
+            self.assertFalse(self.preflight(body)["valid"])
+        for contribution in ({}, {"mission": "unknown"}, {"mission": "cross-check"},
+                             {"mission": "cross-check", "sources": []},
+                             {"mission": "cross-check", "sources": [{}]},
+                             {"mission": "cross-check", "sources": [{"article_id": True}]},
+                             {"mission": "cross-check", "sources": [{"article_id": "LEGIARTI1"}] * 2},
+                             {"mission": "cross-check", "sources": [{"article_id": "LEGIARTI3"}]}):
+            self.assertFalse(self.preflight(contribution=contribution)["valid"])
 
 
 def item(number=1, state="PENDING", age=15):

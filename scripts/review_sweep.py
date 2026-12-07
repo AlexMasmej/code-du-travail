@@ -197,8 +197,8 @@ def reviewer_lease_transition(request):
             "content": document(next_state), "can_publish": False}
 
 
-def reviewer_lease_json(raw):
-    """Strict stdin/stdout adapter for a trusted connector; still performs no I/O."""
+def _reviewer_lease_loads(raw):
+    """Decode the request or observed document without ambiguous JSON values."""
     if not isinstance(raw, str) or len(raw) > 16384:
         raise ValueError("Requête de coordination trop volumineuse.")
     def pairs(items):
@@ -210,8 +210,90 @@ def reviewer_lease_json(raw):
         return result
     def constant(value):
         raise ValueError("Constante JSON non autorisée.")
-    request = json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
-    return json.dumps(reviewer_lease_transition(request), ensure_ascii=False, sort_keys=True)
+    return json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
+
+
+def reviewer_lease_json(raw):
+    """Strict stdin/stdout adapter for a trusted connector; still performs no I/O."""
+    return json.dumps(reviewer_lease_transition(_reviewer_lease_loads(raw)),
+                      ensure_ascii=False, sort_keys=True)
+
+
+def reviewer_lease_confirm(request):
+    """Check one pinned Contents read against the planned state and write receipt.
+
+    The trusted adapter supplies reads of the fixed lease repository/branch/path:
+    first at the acknowledged commit, then at the freshly read current ref. Ref
+    labels here cannot authenticate those reads or prove freshness. The adapter
+    still owns CAS, its own identity, permanent stops and the final lease check.
+    A confirmation, including of an expired or released state, never publishes.
+    """
+    def decline(reason):
+        return {"confirmed": False, "reason": reason, "can_publish": False}
+    fields = {"state", "content", "expected_sha", "sha", "expected_ref", "ref", "now"}
+    if not isinstance(request, dict) or set(request) != fields:
+        return decline("invalid-confirmation")
+    if any(not isinstance(request[key], str) or not re.fullmatch(SHA, request[key])
+           for key in ("expected_sha", "sha", "expected_ref", "ref")):
+        return decline("invalid-read-binding")
+    if request["sha"] != request["expected_sha"] or request["ref"] != request["expected_ref"]:
+        return decline("read-binding-mismatch")
+    try:
+        now = reviewer_lease_time(request["now"])
+        expected, observed = request["state"], _reviewer_lease_loads(request["content"])
+        reviewer_lease_validate(expected, now)
+        reviewer_lease_validate(observed, now)
+        # Validation closes both schemas and rejects bool/float for integers.
+        # Object equality therefore ignores key order without coercing types.
+        if expected != observed:
+            return decline("state-mismatch")
+    except (ValueError, TypeError, KeyError, RecursionError):
+        return decline("invalid-lease-state")
+    return {"confirmed": True, "generation": expected["generation"], "can_publish": False}
+
+
+def reviewer_verdict_preflight(body, contribution, *, head, base):
+    """Check a single draft's format using the deployed gate, without authority.
+
+    contribution must already be verified at these revisions. This helper does
+    not validate its legal substance, authenticate a reviewer or inspect live
+    revisions, assignments, history or the lease. It never writes a comment.
+    """
+    from orchestrator_gate import DECISION, review_reason_lines, verdict
+
+    def decline(reason):
+        return {"valid": False, "decision": None, "reason": reason, "can_publish": False}
+    if (not isinstance(body, str) or not isinstance(head, str) or not re.fullmatch(SHA, head)
+            or not isinstance(base, str) or not re.fullmatch(SHA, base)):
+        return decline("invalid-draft")
+    lines = body.strip().splitlines()
+    command = DECISION.fullmatch(lines[0]) if lines else None
+    if not command:
+        return decline("invalid-command")
+    if command.groups()[1:] != (head, base):
+        return decline("revision-mismatch")
+    if (not isinstance(contribution, dict)
+            or contribution.get("mission") not in ("simplify", "red-team", "cross-check")):
+        return decline("invalid-contribution")
+    refs = []
+    if contribution["mission"] == "cross-check":
+        sources = contribution.get("sources")
+        if (not isinstance(sources, list) or not sources
+                or any(not isinstance(row, dict) or not isinstance(row.get("article_id"), str)
+                       or not re.fullmatch(r"LEGIARTI[0-9]+", row["article_id"]) for row in sources)):
+            return decline("invalid-cross-check-sources")
+        refs = [row["article_id"] for row in sources]
+        if len(set(refs)) != len(refs):
+            return decline("invalid-cross-check-sources")
+    # The gate deliberately maps malformed motives to corriger. That fallback
+    # must not make a malformed draft corriger pass this pre-publication check.
+    if len(" ".join(review_reason_lines(lines[1:])).strip()) < 40:
+        return decline("insufficient-reasons")
+    draft = {"user": {"login": "unpublished-draft"}, "body": body}
+    decision = verdict([draft], "unpublished-draft", head, base, refs)
+    if decision != command[1]:
+        return decline("invalid-verdict-format")
+    return {"valid": True, "decision": decision, "reason": None, "can_publish": False}
 
 
 def timestamp(value):
