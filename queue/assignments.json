@@ -9089,13 +9089,14 @@
       "unit": "lot-000032345132",
       "mission": "red-team",
       "basis": "source",
-      "status": "review",
+      "status": "done",
       "pr": 1363,
       "assigned_at": "2026-12-06T18:30:21Z",
       "expires_at": "2026-12-08T18:30:21Z",
       "notified": "active",
       "checked_head": "f8dd69e5e0b97950c6fced4a0ba04f1cea5884f3",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-07T02:47:16Z"
     },
     "1354": {
       "owner": "vincent-assoun",
@@ -9265,9 +9266,20 @@
       "notified": "active",
       "checked_head": "d82304727fcc45f3dff313bce7bc67a9d4d5779c",
       "file_matches": true
+    },
+    "1381": {
+      "owner": "tguillemaud",
+      "unit": "inter-f40e25a5bbb7237a6e2a827e671216b4670030538e658c86a06d19bacaf20ce5",
+      "mission": "cross-check",
+      "basis": "cross-inter-f40e25a5bbb7237a6e2a827e671216b4670030538e658c86a06d19bacaf20ce5",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-07T02:47:16Z",
+      "expires_at": "2026-12-09T02:47:16Z",
+      "web_ticket": "f8d6a7351c4b5ea4b07bcaf1592836bb"
     }
   },
-  "updated_at": "2026-12-07T02:45:06Z",
+  "updated_at": "2026-12-07T02:47:35Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -14619,7 +14631,7 @@
       "mode": "none",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "1354": {
       "evidence": "self-declared",
@@ -14724,6 +14736,14 @@
       "until": "2026-12-09T01:49:39Z",
       "status": "declared",
       "next_action": "follow-current-pr"
+    },
+    "1381": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   }
 }
