@@ -9881,14 +9881,16 @@
       "unit": "lot-000035651093",
       "mission": "red-team",
       "basis": "source",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1468,
       "assigned_at": "2026-12-07T10:59:40Z",
       "expires_at": "2026-12-09T10:59:40Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "f51c80b0571a830519e5cb9c479d4f0957be6ed4",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-07T11:00:01Z",
+  "updated_at": "2026-12-07T11:02:51Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -15692,11 +15694,11 @@
     },
     "1467": {
       "evidence": "self-declared",
-      "fork_write": "undeclared",
-      "mode": "undeclared",
-      "until": null,
-      "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-09T11:02:02Z",
+      "status": "declared",
+      "next_action": "follow-current-pr"
     }
   }
 }
