@@ -5577,14 +5577,15 @@
       "unit": "inter-66df4a8eb378b5762fee0f8cf62d52d212c51ce86c620256847fdf0431a6b26e",
       "mission": "cross-check",
       "basis": "cross-inter-66df4a8eb378b5762fee0f8cf62d52d212c51ce86c620256847fdf0431a6b26e",
-      "status": "review",
+      "status": "done",
       "pr": 875,
       "assigned_at": "2026-12-06T09:20:26Z",
       "expires_at": "2026-12-08T09:20:26Z",
       "web_ticket": "ca42777482a7534e8a98afae270521ae",
       "notified": "active",
       "checked_head": "8b6a981cda11b7ba30809968ab1e8e6bbd35f3c9",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-07T08:00:39Z"
     },
     "877": {
       "owner": "AlexMasmej",
@@ -9337,12 +9338,14 @@
       "unit": "inter-ae2b8ddfdd56ef8f232c091b9ae684e09ce8debc7f319ad64f3a72aad1c0b621",
       "mission": "cross-check",
       "basis": "cross-inter-ae2b8ddfdd56ef8f232c091b9ae684e09ce8debc7f319ad64f3a72aad1c0b621",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1392,
       "assigned_at": "2026-12-07T07:28:48Z",
       "expires_at": "2026-12-09T07:28:48Z",
       "web_ticket": "f6185c2819114dbdb9451103e774a07b",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "d7ce44c652502cdeae20d3dc127597a5b715c8bd",
+      "file_matches": true
     },
     "1388": {
       "owner": "tguillemaud",
@@ -9371,7 +9374,7 @@
       "file_matches": true
     }
   },
-  "updated_at": "2026-12-07T07:57:41Z",
+  "updated_at": "2026-12-07T08:00:50Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -12603,7 +12606,7 @@
       "mode": "durable",
       "until": "2026-12-08T09:22:25Z",
       "status": "declared",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "877": {
       "evidence": "self-declared",
@@ -14867,7 +14870,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "1388": {
       "evidence": "self-declared",
