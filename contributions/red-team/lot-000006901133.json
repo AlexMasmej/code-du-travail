@@ -1,21 +1,16 @@
 {
   "mission": "red-team",
   "unit": "lot-000006901133",
-  "findings": [
+  "findings": [],
+  "checks": [
     {
-      "target": "source",
-      "kind": "lacune",
       "article_ids": [
         "LEGIARTI000036762052"
       ],
-      "facts": "Un salarié comptant 12 années complètes d'ancienneté dans une entreprise employant habituellement 6 salariés est licencié en 2024 sans cause réelle et sérieuse (hors tout cas de nullité de l'article L. 1235-3-1). L'employeur refuse la réintégration. Le salarié demande l'indemnité prévue à l'article L. 1235-3 et justifie d'un préjudice modéré que le conseil de prud'hommes envisage d'indemniser à hauteur d'un mois de salaire brut.",
-      "reading_a": "Selon une lecture fondée sur le jeu règle générale / dérogation, le second tableau de l'article L. 1235-3 ne fixe de montants minimaux dérogatoires pour les entreprises employant habituellement moins de onze salariés que pour les anciennetés de 0 à 10 années complètes ; au-delà de 10 années complètes, aucune dérogation n'étant prévue, le plancher du tableau général du deuxième alinéa (3 mois de salaire brut à 12 ans d'ancienneté) s'applique, interdisant au juge d'allouer une indemnité inférieure à 3 mois de salaire brut.",
-      "reading_b": "Selon une lecture littérale du tableau spécifique aux entreprises de moins de onze salariés, celui-ci épuise les montants minimaux applicables à ces entreprises et s'arrête à 10 années complètes sans renvoyer au plancher général de 3 mois ; à 12 années complètes d'ancienneté dans une entreprise de moins de onze salariés, aucun montant minimal légal n'est fixé (seul le plafond de 11 mois de salaire brut du premier tableau demeure applicable), ce qui permet au juge d'allouer une indemnité d'un mois de salaire brut.",
-      "consequence": "Pour un salarié ayant 12 années complètes d'ancienneté licencié sans cause réelle et sérieuse dans une entreprise de 6 salariés, le juge doit soit respecter un plancher obligatoire de 3 mois de salaire brut, soit statuer sans aucun plancher minimal et pouvoir n'accorder qu'un mois de salaire brut.",
-      "disposition": "arbitrage-requis"
-    }
-  ],
-  "checks": [
+      "facts": "En 2024, deux salariés d'une entreprise employant habituellement 6 salariés (moins de 11 salariés) sont licenciés sans cause réelle et sérieuse (hors tout cas de nullité de l'article L. 1235-3-1) et l'employeur refuse leur réintégration. Le premier justifie de 10 années complètes d'ancienneté et le second de 11 années complètes d'ancienneté.",
+      "expected": "Pour le salarié à 10 années complètes, l'indemnité est comprise entre un minimum dérogatoire de 2,5 mois et un maximum de 10 mois de salaire brut. Pour le salarié à 11 années complètes, le second tableau ne prévoyant pas de dérogation au-delà de 10 ans, le minimum général de 3 mois s'applique avec un maximum de 10,5 mois de salaire brut.",
+      "reasoning": "L'article L. 1235-3 ne prévoit de montants minimaux dérogatoires pour les entreprises employant habituellement moins de onze salariés que jusqu'à 10 années complètes d'ancienneté (2,5 mois à 10 ans) ; au-delà de 10 ans, aucune dérogation ne figurant au second tableau, les bornes du tableau général s'appliquent (soit 3 mois minimum et 10,5 mois maximum à 11 ans)."
+    },
     {
       "article_ids": [
         "LEGIARTI000019071122"
