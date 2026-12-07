@@ -138,6 +138,28 @@ Le projet Vercel `code-du-travail-site` sert `codedutravail.tech`. L’interface
 
 [Guide de participation](../AGENT.md) · [Instructions de revue](../AGENTS.md) · [Registre d’attribution](https://github.com/AlexMasmej/code-du-travail/blob/agent-ledger/queue/assignments.json) · [Calcul des indicateurs](../scripts/measure.py) · [Protocole d’évaluation](evaluation.md)
 
+### Diagnostiquer une attribution sans lot disponible
+
+Le pourcentage publié mesure les **articles couverts par des réécritures intégrées**. Son complément ne mesure pas les lots libres : les lots en préparation, en revue et réservés sur le Web ne sont pas encore publiés. Les missions de simplification, d’audit et de vérification inter-lots ont aussi des périmètres différents.
+
+Le parcours public `/api/mission` réserve normalement dès sa lecture. Pour un audit sans réservation, utiliser exclusivement le diagnostic compatible avec les anciennes versions :
+
+```text
+https://www.codedutravail.tech/api/mission?action=lookup&availability=1&ticket=00000000000000000000000000000000&mission=simplify&format=json
+```
+
+Sur une ancienne API, ce lien effectue seulement une recherche et peut répondre 404. La nouvelle API renvoie les disponibilités sans créer, renouveler ou libérer une réservation. Ne pas essayer une action inconnue sur une ancienne version : elle pourrait être interprétée comme une demande d’attribution. Ne pas vérifier le service en réservant un lot réel de test. Un reçu légitime préexistant peut aussi être relu avec `action=lookup`, sans renouvellement.
+
+Le diagnostic rapproche le catalogue Web, les réservations privées, le registre GitHub et `data/assignment-inventory.json`, publié par `scripts/prepare_site.py`. Cet inventaire contient les lots du corpus et les simplifications intégrées, avec la révision de publication. Le total « intégrés » inclut aussi les fusions déjà prouvées par le registre lorsque la publication des fichiers est encore en cours ; il reste distinct du pourcentage d’articles publiés. Les chiffres précisent leurs dates et leur périmètre. Une ancienne attribution marquée `released` n’efface pas une réécriture déjà intégrée.
+
+Pour la première simplification, compter chaque lot une seule fois : intégré, sinon en revue, sinon en préparation attribuée sur GitHub, sinon réservé sur le Web, sinon libre. Les dates initiales dépassées des dossiers en revue et les réservations expirées sont des indications séparées ; elles ne s’ajoutent pas à cette partition. Une échéance de dépôt dépassée ne libère pas un lot qui a une PR ouverte ou un titulaire encore légitime. L’API ne modifie pas les attributions GitHub pour les rendre disponibles.
+
+Le registre publie également `open_contributions`, un index **sans autorité de revue** des fichiers de contribution des PR ouvertes. Le réconciliateur existant le produit depuis son inventaire complet, y compris les PR qui ne sont pas encore correctement reliées à une attribution. Une lecture incomplète ne peut pas publier un index annoncé complet. Les deux parcours d’attribution excluent ces fichiers ; ce blocage ne crée aucune attribution, ne valide ni le ticket ni la fiche et ne remplace aucun contrôle juridique. Un titulaire dont une PR correspondante reste ouverte conserve son lot pendant la réparation du lien d’attribution.
+
+Le catalogue Web peut être plus petit que le corpus. Une absence de candidat dans ce catalogue ne suffit donc pas à annoncer que tous les lots sont attribués. Lorsque toute la première passe est effectivement occupée ou intégrée, le message indique combien de **lots de simplification** restent en revue, sans annoncer que le chantier est terminé. Une demande explicite de simplification reçoit alors une proposition de vérification inter-lots disponible et son lien de continuation ; un reçu déjà attribué conserve sa mission. Le parcours `next` privilégie les dossiers inter-lots disponibles.
+
+Les tests d’attribution utilisent un registre isolé pour vérifier les disponibilités, les expirations, la protection des PR ouvertes et deux demandes simultanées. En production, vérifier le diagnostic en lecture seule et, si nécessaire, un reçu réel préexistant. La fusion du code doit être suivie de la publication de l’inventaire et de l’index, puis du déploiement de l’API dans son projet Vercel existant. Le dépôt du site et le domaine restent séparés.
+
 ## Suivre la consommation de l’API GitHub
 
 Le résumé Actions de chaque processus Python de revue, de fusion, de maintenance ou d’attribution indique ses requêtes REST et GraphQL, y compris les tentatives en erreur. Les sondes de quota sont comptées à part. Le solde affiché provient de la dernière réponse de GitHub et peut aussi évoluer sous l’effet d’autres exécutions. Les appels des actions tierces et les commandes `gh` des jobs de notification sont hors de ce compteur.
