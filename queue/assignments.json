@@ -11122,12 +11122,14 @@
       "unit": "inter-f3a8086b989cd6ab723c48391de0c6b10c3df5b0845accb493445833442c312d",
       "mission": "cross-check",
       "basis": "cross-inter-f3a8086b989cd6ab723c48391de0c6b10c3df5b0845accb493445833442c312d",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1653,
       "assigned_at": "2026-12-07T15:51:46Z",
       "expires_at": "2026-12-09T15:51:46Z",
       "web_ticket": "b282a83bc9eb463eb5b025819f5dea4d",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "06c882c5c6cc0886bb70d95d710577eee3e3071f",
+      "file_matches": true
     },
     "1645": {
       "owner": "fabiendaumale-fr",
@@ -11177,9 +11179,20 @@
       "expires_at": "2026-12-09T15:59:44Z",
       "web_ticket": "38348e89085846018adbfff8dd42be2b",
       "notified": "active"
+    },
+    "1654": {
+      "owner": "AlexMasmej",
+      "unit": "inter-4005e1086fbf36bb38bc1e61d23b1bc03f9b24819724cbb9875e9135e4497f53",
+      "mission": "cross-check",
+      "basis": "cross-inter-4005e1086fbf36bb38bc1e61d23b1bc03f9b24819724cbb9875e9135e4497f53",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-07T16:04:54Z",
+      "expires_at": "2026-12-09T16:04:54Z",
+      "web_ticket": "a834f53872fc4dd1a7b3931719b62aeb"
     }
   },
-  "updated_at": "2026-12-07T16:03:09Z",
+  "updated_at": "2026-12-07T16:05:14Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -17699,7 +17712,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "1645": {
       "evidence": "self-declared",
@@ -17732,11 +17745,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "1654": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-07T16:02:50Z",
+    "observed_at": "2026-12-07T16:04:54Z",
     "complete": true,
     "entries": [
       {
@@ -21189,6 +21210,13 @@
         "owner": "fabiendaumale-fr",
         "mission": "red-team",
         "unit": "lot-000018050363"
+      },
+      {
+        "pr": 1653,
+        "head": "06c882c5c6cc0886bb70d95d710577eee3e3071f",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-f3a8086b989cd6ab723c48391de0c6b10c3df5b0845accb493445833442c312d"
       }
     ],
     "file_cache": {
