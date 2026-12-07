@@ -8,8 +8,8 @@
         "LEGIARTI000028689464",
         "LEGIARTI000035652769"
       ],
-      "facts": "Dans une entreprise B de 100 suffrages exprimés au premier tour des titulaires au CSE, un syndicat local S2, statutairement affilié à la confédération C, omet d'indiquer cette affiliation lors du dépôt de sa liste et obtient 12 suffrages (12 %).",
-      "expected": "Pour la mesure de l'audience prévue au 5° de l'article L. 2121-1 dans l'entreprise B, la confédération C ne recueille pas les 12 suffrages de S2 : son audience dans B est de 0 %.",
+      "facts": "Dans une entreprise B de 100 suffrages exprimés au premier tour des titulaires au CSE, un syndicat local S2, statutairement affilié à la confédération C, omet d'indiquer cette affiliation lors du dépôt de sa liste et obtient 12 suffrages (12 %), et la confédération C ne recueille aucun autre suffrage dans l'entreprise B.",
+      "expected": "Pour la mesure de l'audience prévue au 5° de l'article L. 2121-1 dans l'entreprise B, la confédération C ne recueille pas les 12 suffrages de S2 ; n'ayant aucun autre suffrage dans B, son audience dans B est de 0 %.",
       "reasoning": "L'article L. 2122-3-1 prévoit qu'à défaut d'indication de l'affiliation lors du dépôt de la liste, l'organisation syndicale ne recueille pas les suffrages exprimés en faveur du syndicat qui lui est affilié pour cette mesure d'audience. Le contrôle est borné à l'entreprise B et ne tranche pas le niveau du groupe, pour lequel aucune règle propre d'attribution ne ressort du texte."
     },
     {
@@ -48,6 +48,15 @@
       "facts": "Une organisation syndicale obtient des suffrages lors des élections aux commissions paritaires nationales des personnels mentionnés à l'article L. 123-2 du code de la sécurité sociale (article L. 2122-6-1).",
       "expected": "Ces suffrages sont pris en compte pour le seuil de branche du 3° de l'article L. 2122-5, mais ne figurent pas dans l'énumération des suffrages additionnés au niveau national et interprofessionnel par le 3° de l'article L. 2122-9.",
       "reasoning": "L'article L. 2122-6-1 renvoie expressément au seul seuil fixé au 3° de l'article L. 2122-5 (branche), tandis que le 3° de l'article L. 2122-9 n'additionne que les suffrages des CSE, du scrutin TPE (L. 2122-10-1 et suivants) et des chambres départementales d'agriculture (L. 2122-6)."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000028689464",
+        "LEGIARTI000035652769"
+      ],
+      "facts": "Dans une entreprise B de 100 suffrages exprimés au premier tour des titulaires au CSE, un syndicat local S2 affilié à la confédération C omet d'indiquer cette affiliation lors du dépôt de sa liste et obtient 12 suffrages, tandis qu'une autre liste S3 déclare son affiliation à C lors du dépôt et recueille 8 suffrages.",
+      "expected": "Pour la mesure de l'audience dans l'entreprise B, la confédération C est privée des 12 suffrages de S2 mais recueille les 8 suffrages de S3 (8 %).",
+      "reasoning": "L'article L. 2122-3-1 prive l'organisation syndicale des seuls suffrages exprimés en faveur du syndicat qui n'a pas indiqué son affiliation lors du dépôt de la liste (S2), sans la priver des suffrages d'une autre liste ayant régulièrement déclaré son affiliation (S3)."
     }
   ],
   "cross_lot": [
