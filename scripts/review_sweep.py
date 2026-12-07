@@ -707,7 +707,7 @@ def observe_review(state, repository, pr, base, history, prior, decision, now, r
                     "last_verdict_at": verdict_at, "last_verdict": None if not prior else {
                         "decision": prior[3], "head": prior[1], "base": prior[2],
                         "body_sha256": hashlib.sha256(prior[0]["body"].encode()).hexdigest()},
-                    "gate_repair_required": bool(repair)}
+                    "gate_repair_required": bool(repair), "merge_state": pr.get("mergeStateStatus")}
     if not prior:
         gate = filing_pending_gate(pr, repository)
         rows[number]["first_review_ready"] = bool(not repair and gate and gate["description"] == FIRST_REVIEW
@@ -994,10 +994,22 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             if critical_only and repair:
                 summary.append(f"- #{number} · réserve de fusion : contrôle actuel non admissible")
                 continue  # Never spend the admission band on gate repairs or review requests.
-            merge = (scheduled and not merge_sent and not repair and (route == "owner" or decision == "accepter") and gate
-                     and (gate["state"] == "SUCCESS" or
-                          (gate["state"] == "FAILURE" and
-                           gate["description"] == "Actualiser la branche de la PR depuis main.")))
+            merge_candidate = (scheduled and not repair and (route == "owner" or decision == "accepter") and gate
+                               and (gate["state"] == "SUCCESS" or
+                                    (gate["state"] == "FAILURE" and
+                                     gate["description"] == "Actualiser la branche de la PR depuis main.")))
+            if (merge_candidate and gate["state"] == "SUCCESS"
+                    and pr.get("mergeStateStatus") in ("BLOCKED", "DIRTY", "UNKNOWN")):
+                # This paid-for GitHub observation cannot authorize a merge, but
+                # it can spare the only admission from a known unavailable PR.
+                # A FAILURE asking for branch sync still goes to the worker;
+                # BEHIND and UNSTABLE also need its existing protected checks.
+                reason = "github_" + pr["mergeStateStatus"].lower()
+                if filing:
+                    state["substantive_reviews"][str(number)]["merge_deferred_reason"] = reason
+                summary.append(f"- #{number} · fusion différée ({reason}), acceptation conservée")
+                continue
+            merge = merge_candidate and not merge_sent
             # A merge signal for an older base retains its intent only for a
             # legal filing with a latest favorable decision. Offer the current
             # pair to review.yml. This never sends a substantive request: due
