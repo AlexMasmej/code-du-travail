@@ -633,14 +633,15 @@
       "unit": "lot-000006901133",
       "mission": "red-team",
       "basis": "source",
-      "status": "review",
+      "status": "done",
       "pr": 145,
       "assigned_at": "2026-12-04T12:10:52Z",
       "expires_at": "2026-12-06T12:10:52Z",
       "notified": "active",
       "checked_head": "02303a7bda989209b37e8ef96379ee674fc82993",
       "file_matches": true,
-      "next_status_check": "2026-12-07T16:41:03Z"
+      "next_status_check": "2026-12-07T16:41:03Z",
+      "finished_at": "2026-12-07T14:09:42Z"
     },
     "126": {
       "owner": "vdaronnat-a11y",
@@ -10682,9 +10683,20 @@
       "assigned_at": "2026-12-07T14:09:02Z",
       "expires_at": "2026-12-09T14:09:02Z",
       "notified": "active"
+    },
+    "1579": {
+      "owner": "AlexMasmej",
+      "unit": "lot-000049180128",
+      "mission": "red-team",
+      "basis": "source",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-07T14:09:42Z",
+      "expires_at": "2026-12-09T14:09:42Z",
+      "web_ticket": "ad87940294fe4e4aa381ad8a9423183c"
     }
   },
-  "updated_at": "2026-12-07T14:09:18Z",
+  "updated_at": "2026-12-07T14:09:58Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -11044,7 +11056,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "126": {
       "evidence": "self-declared",
@@ -16957,11 +16969,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "1579": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-07T14:09:02Z",
+    "observed_at": "2026-12-07T14:09:42Z",
     "complete": true,
     "entries": [
       {
@@ -17117,13 +17137,6 @@
         "owner": "julien499",
         "mission": "red-team",
         "unit": "lot-000018534904"
-      },
-      {
-        "pr": 145,
-        "head": "02303a7bda989209b37e8ef96379ee674fc82993",
-        "owner": "vdaronnat-a11y",
-        "mission": "red-team",
-        "unit": "lot-000006901133"
       },
       {
         "pr": 149,
@@ -20167,7 +20180,7 @@
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "d9455eb12929444ed1542d543f6398d1a706646e",
+        "base": "95924310ac0b1efb768cef62c0575e74bd86afb4",
         "changed_files": 6,
         "files": [
           {
@@ -20198,7 +20211,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "d9455eb12929444ed1542d543f6398d1a706646e",
+        "base": "95924310ac0b1efb768cef62c0575e74bd86afb4",
         "changed_files": 4,
         "files": [
           {
