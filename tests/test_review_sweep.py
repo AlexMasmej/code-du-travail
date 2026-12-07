@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from review_sweep import filing_signal, direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing, observe_review, review_worklist, save_review_worklist
 from review_sweep import reviewer_lease_transition, reviewer_lease_json, REVIEWER_LEASE_MAX_GENERATION
 from orchestrator_gate import (GitHub, GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
-                               ADMIN_WAITING_TESTS, CORRECTED_REVIEW, OWNER_APPROVED, WEBSITE_STATUS)
+                               ADMIN_WAITING_TESTS, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, WEBSITE_STATUS)
 
 
 HEAD, BASE = "1" * 40, "2" * 40
@@ -190,7 +190,7 @@ def item(number=1, state="PENDING", age=15):
             "commits": {"nodes": [{"commit": {"oid": HEAD, "status": {"context": {
                 "targetUrl": f"https://github.com/o/r/actions/runs/1#base-{BASE}",
                 "state": state, "updatedAt": (NOW - timedelta(minutes=age)).isoformat(),
-                "description": "Dossier conforme. Revue attendue.",
+                "description": FIRST_REVIEW,
                 "creator": {"login": "github-actions", "__typename": "Bot"}}}}}]}}
 
 
@@ -1905,8 +1905,12 @@ class SweepAdmissionTests(unittest.TestCase):
             body=NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base="a"*40))
         return pr, gate
 
-    def test_ten_main_advances_do_not_repeat_gate_for_unchanged_first_review_but_actual_verdict_does(self):
+    def test_first_review_repair_is_immediate_then_coalesced_across_main_advances(self):
         pr, gate = self.pending_first_review()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "9", "head": HEAD, "base": BASE}})])
+        self.reads.clear()
         for number in range(2, 12):
             base = f"{number:040x}"
             self.clock.now.return_value = NOW + timedelta(minutes=number)
@@ -1917,9 +1921,11 @@ class SweepAdmissionTests(unittest.TestCase):
             self.assertEqual(work["state"], "review_overdue")
             self.assertEqual(work["waiting_since"], stamp(-5400))
             self.assertTrue(work["gate_repair_required"])
-            self.assertEqual(work["gate_repair_deferred"], "first_verdict_pending")
+            self.assertEqual(work["gate_repair_deferred"], "repair_in_flight")
+            self.assertFalse(work["first_review_ready"])
         self.assertEqual(self.reads, [])
-        self.assertEqual(self.writes, [])
+        self.assertEqual(len(self.writes), 1)
+        self.writes.clear()
         # A real decision cannot inherit the old pending status. Its exact
         # current pair must go through the trusted gate before any merge.
         pr["comments"]["nodes"].append({"author": {"login": "owner", "__typename": "User"},
@@ -1929,6 +1935,42 @@ class SweepAdmissionTests(unittest.TestCase):
         self.assertEqual(self.inspect(), [])
         self.assertEqual([path for path, _ in self.writes], [DISPATCH])
         self.assertNotIn("gate_repair_deferred", self.state["substantive_reviews"]["9"])
+
+    def test_blocked_oldest_yields_to_ready_filing_and_resumes_at_original_age(self):
+        first, gate = self.pending_first_review()
+        second = deepcopy(first)
+        second["number"] = 10
+        second["comments"]["nodes"][0]["createdAt"] = stamp(-3600)
+        second["commits"]["nodes"][0]["commit"]["status"]["context"]["targetUrl"] = (
+            f"https://github.com/{REPO['full_name']}/actions/runs/2#base-{BASE}")
+        self.rows.append(second)
+        def order():
+            return [r["pr"] for r in review_worklist(self.state, NOW)[0]]
+        self.inspect()
+        self.inspect()
+        self.assertEqual(order(), [10, 9])
+        self.assertTrue(self.state["substantive_reviews"]["10"]["first_review_ready"])
+        self.assertFalse(self.state["substantive_reviews"]["9"]["first_review_ready"])
+        gate["targetUrl"] = f"https://github.com/{REPO['full_name']}/actions/runs/3#base-{BASE}"
+        self.inspect()
+        self.assertEqual(order(), [9, 10])
+        self.assertTrue(self.state["substantive_reviews"]["9"]["first_review_ready"])
+        self.assertEqual(self.state["substantive_reviews"]["9"]["waiting_since"], stamp(-5400))
+        self.assertIsNone(self.state["substantive_reviews"]["9"]["last_verdict"])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+
+    def test_one_old_gate_repair_per_pass_and_lost_dispatch_retries_after_expiry(self):
+        first, _ = self.pending_first_review()
+        self.rows.append(dict(deepcopy(first), number=10))
+        self.inspect()
+        self.assertEqual(self.state["substantive_reviews"]["10"]["gate_repair_deferred"], "repair_budget")
+        self.inspect()
+        self.inspect()
+        self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9", "10"])
+        self.clock.now.return_value = NOW + timedelta(minutes=31)
+        self.inspect()
+        self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9", "10", "9"])
+        self.assertTrue(all(path == DISPATCH for path, _ in self.writes))
 
     def test_first_review_deferral_never_hides_changed_head_error_untrusted_status_or_correction(self):
         for change in ("new-head", "missing-request", "error", "transient", "untrusted", "actor-type", "foreign-run",
