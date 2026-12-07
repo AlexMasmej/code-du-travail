@@ -1,0 +1,121 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000049905524",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000049905524",
+        "LEGIARTI000054250639",
+        "LEGIARTI000045680824",
+        "LEGIARTI000048533625"
+      ],
+      "facts": "Une société compte plus de trois cents salariés chaque mois depuis janvier 2019 (420 en 2026). Elle n’a conclu aucun accord prévu à l’article L. 2312-21 ni à l’article L. 2312-19. En décembre 2026, l’employeur renseigne pour l’année 2026 les données chiffrées par sexe du D du I du 2° du tableau de l’article R. 2312-9. Deux arrêts de travail ont été délivrés le mardi 1er septembre 2026, après la publication du décret n° 2026-503 du 12 juin 2026. Une salariée est arrêtée pour maladie non professionnelle du mardi 1er septembre au lundi 9 novembre 2026 inclus, soit 70 jours, et reprend le travail le mardi 10 novembre. Un salarié est arrêté pour accident du travail du mardi 1er septembre au dimanche 11 octobre 2026 inclus, soit 41 jours, et reprend le lundi 12 octobre. Aucun des deux n’a eu de visite de préreprise ; chacun passe l’examen de reprise le jour de sa reprise effective. Seuls ces deux arrêts sont examinés.",
+      "reading_a": "Le renvoi exprès délimite la ligne « maladies ayant donné lieu à un examen de reprise du travail en application du 3° de l’article R. 4624-31 ». Dans la version LEGIARTI000054250639, applicable aux arrêts délivrés à compter du lendemain de la publication du décret n° 2026-503, le 3° prévoit l’examen après une absence d’au moins trente jours pour cause d’accident du travail. L’arrêt de 41 jours du salarié a donné lieu à cet examen et entre dans la ligne : 1 arrêt, avec ses journées d’absence, pour les hommes. L’examen de la salariée relève du 4°, qui vise une absence d’au moins soixante jours pour maladie ou accident non professionnel : 0 arrêt pour les femmes. Fondement : la lettre du renvoi, qui désigne un numéro précis de l’article.",
+      "reading_b": "La ligne figure sous l’intitulé « maladies » et compte des « maladies » ayant donné lieu à un examen de reprise. Or, dans la même version de l’article R. 4624-31, le 3° ne vise aucune maladie : l’examen qui suit une maladie non professionnelle relève du 4° et celui qui suit une maladie professionnelle du 2°. Lue selon son intitulé, la ligne compte l’arrêt de 70 jours de la salariée, suivi de l’examen du 4° : 1 arrêt, avec ses journées d’absence, pour les femmes. L’arrêt du salarié, consécutif à un accident du travail, relève des lignes consacrées aux accidents du travail et non de celle-ci : 0 arrêt pour les hommes. Cette lecture laisse encore ouverte la prise en compte des examens du 2°.",
+      "consequence": "Pour les mêmes faits, la ligne due diffère : femmes 0 et hommes 1 selon la lecture A, femmes 1 et hommes 0 selon la lecture B. La base renseignée selon une lecture ne contient pas, selon l’autre, l’information supplétive qu’impose l’article R. 2312-9. Le comité ne reçoit pas non plus les mêmes données par sexe pour la consultation sur la politique sociale, pour laquelle l’article R. 2312-20 vise la rubrique 2°. Aucune disposition examinée ne désigne l’examen visé : ni l’article R. 2312-9 et ses notes, ni l’article R. 4624-31 et sa note d’application, ni l’article L. 2312-36, qui renvoie le contenu de la base à un décret. Le corpus ne conserve qu’une version de l’article R. 4624-31, en vigueur depuis le 15 juin 2026, alors que l’article R. 2312-9 est en vigueur depuis le 7 juillet 2024 ; il ne permet pas de reconstituer la version que visait le renvoi. Le constat ne traite pas des arrêts délivrés avant la publication du décret n° 2026-503, régis par une version absente du corpus. Choisir entre le 3°, le 4°, ou le 2° et le 4°, fixe le contenu d’une obligation d’information de l’employeur : l’arbitrage est requis.",
+      "disposition": "arbitrage-requis"
+    },
+    {
+      "target": "source",
+      "kind": "ambiguite",
+      "article_ids": [
+        "LEGIARTI000049905524",
+        "LEGIARTI000018530386",
+        "LEGIARTI000018530390",
+        "LEGIARTI000018530384",
+        "LEGIARTI000018530370",
+        "LEGIARTI000018530349",
+        "LEGIARTI000018530347",
+        "LEGIARTI000018530337",
+        "LEGIARTI000047962458"
+      ],
+      "facts": "Une société compte plus de trois cents salariés chaque mois depuis janvier 2019 (420 en 2026) et n’a conclu aucun accord prévu à l’article L. 2312-21. En 2026, douze opérateurs travaillent chaque jour ouvré de l’année au même poste de presse. L’évaluation du bruit faite par l’employeur selon l’article R. 4433-1 donne pour chacun un niveau d’exposition quotidienne au bruit de 83 dB(A), sans tenir compte des protecteurs auditifs, et un niveau de pression acoustique de crête qui ne dépasse jamais 130 dB(C). L’employeur renseigne pour 2026 la ligne « Nombre de personnes exposées de façon habituelle et régulière à plus de 80 à 85 db à leur poste de travail (37) » de l’article R. 2312-9.",
+      "reading_a": "Le seuil est de 80 dB(A). La ligne commence par « plus de 80 » et la note (37) renvoie au tableau de l’article R. 4431-2, dont le 3° fixe à 80 dB(A), ou 135 dB(C) en crête, les valeurs d’exposition inférieures déclenchant une action de prévention, notamment la mise à disposition de protecteurs auditifs au-delà de ces valeurs selon le 1° de l’article R. 4434-7. Les douze opérateurs exposés à 83 dB(A) sont comptés.",
+      "reading_b": "Le seuil peut être de 85 dB(A). La ligne mentionne « 80 à 85 db » et la même note vise aussi le 2° de l’article R. 4431-2, qui fixe à 85 dB(A), ou 137 dB(C), les valeurs d’exposition supérieures déclenchant le programme de réduction de l’article R. 4434-2, la signalisation de l’article R. 4434-3 et l’utilisation effective des protecteurs selon le 2° de l’article R. 4434-7. Lue comme une fourchette laissée à l’employeur, la ligne est respectée par un décompte des seules expositions supérieures à 85 dB(A) : aucun des douze opérateurs n’est compté.",
+      "consequence": "Pour les mêmes faits, la base indique 12 personnes selon la lecture A et 0 selon la lecture B. L’écart se limite à l’intervalle entre les deux valeurs : à 86 dB(A), les deux lectures comptent l’opérateur ; à exactement 80 dB(A), aucune ne le compte, puisque la ligne exige « plus de 80 ». Les articles R. 4431-1 (niveau d’exposition quotidienne sur huit heures), R. 4431-3 (les valeurs des 2° et 3° ne tiennent pas compte des protecteurs), R. 4433-1 (évaluation et mesurage), R. 4434-2, R. 4434-3 et R. 4434-7 (actions attachées à chaque valeur) règlent la mesure et les suites de chaque valeur, sans désigner celle que retient la ligne de l’article R. 2312-9. L’article D. 4163-2, auquel cette ligne ne renvoie pas, retient un autre seuil : 81 dB(A) pendant 600 heures par an. Choisir entre 80 et 85 dB(A) fixe le contenu de l’obligation d’information de l’employeur : l’arbitrage est requis.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049905524",
+        "LEGIARTI000043975329",
+        "LEGIARTI000043975325",
+        "LEGIARTI000049905537",
+        "LEGIARTI000043893927",
+        "LEGIARTI000036411580",
+        "LEGIARTI000035609830"
+      ],
+      "facts": "Une société compte plus de trois cents salariés chaque mois depuis janvier 2019 (420 en 2026). Elle n’a conclu ni accord d’entreprise ni accord avec son comité au sens du premier alinéa de l’article L. 2312-21. Un accord de branche applicable définit l’organisation, l’architecture, le contenu et le fonctionnement de la base de données. En octobre 2026, l’employeur alimente la base selon ce seul accord de branche et n’y verse ni le programme annuel de prévention des risques professionnels ni les horaires de travail à temps partiel pratiqués dans l’entreprise. Variante : la société a conclu en 2025 un accord valable au sens du premier alinéa de l’article L. 2312-21, qui couvre tous les thèmes exigés par cet article, et l’employeur alimente la base selon cet accord.",
+      "expected": "Sans accord d’entreprise, l’accord de branche ne régit pas la base de cette société. La base relève de l’article R. 2312-9 : elle comporte le tableau et, en plus, les informations du 1° A e et f de l’article R. 2312-8, dont le programme annuel de prévention et les horaires de temps partiel. Ces informations portent sur 2026, sur 2024 et 2025 et, telles qu’elles peuvent être envisagées, sur 2027 à 2029. Dans la variante, l’accord d’entreprise définit le contenu de la base et le tableau de l’article R. 2312-9 ne s’impose pas comme tel.",
+      "reasoning": "Le dernier alinéa de l’article L. 2312-21 n’ouvre la compétence supplétive de la branche qu’aux entreprises de moins de trois cents salariés. À défaut d’accord prévu à cet article, l’article L. 2312-23 renvoie au sous-paragraphe 4, dont relève l’article R. 2312-9. Avec plus de trois cents salariés chaque mois depuis janvier 2019, la société a dépassé ce seuil pendant bien plus de douze mois consécutifs et le délai d’un an de l’article L. 2312-34 est expiré, quelle que soit la lecture de cet article. La deuxième phrase de l’article R. 2312-9 ajoute au tableau les informations du 1° A e et f de l’article R. 2312-8 ; le f y vise les horaires de temps partiel et le programme annuel du 2° de l’article L. 2312-27. L’article R. 2312-10 fixe les années couvertes. Dans la variante, la condition « En l’absence d’accord prévu à l’article L. 2312-21 », commune aux articles R. 2312-9 et R. 2312-10, n’est pas remplie."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049905524"
+      ],
+      "facts": "En 2026, une société de 420 salariés relève de l’article R. 2312-9, sans accord prévu à l’article L. 2312-21. Elle compte 60 cadres, cadres supérieurs et dirigeants compris, et 9 ouvriers non qualifiés, sans aucun salarié assimilé à cette catégorie. Pour la hiérarchie des rémunérations, l’employeur veut retenir le rapport entre la moyenne des rémunérations des cadres et celle des ouvriers non qualifiés. Variante : la société compte 10 ouvriers non qualifiés, les autres faits étant inchangés.",
+      "expected": "Avec 9 ouvriers non qualifiés, ce rapport ne peut pas être pris en compte ; l’employeur renseigne l’autre indicateur du choix, le rapport entre la moyenne des rémunérations des 10 % des salariés les mieux rémunérés et celle des 10 % les moins rémunérés. Avec 10 ouvriers non qualifiés, borne de la note (21), les deux catégories atteignent le minimum et l’employeur peut retenir l’un ou l’autre indicateur.",
+      "reasoning": "Le ii du A du 4° du tableau impose le « Choix d’un des deux indicateurs suivants ». Selon la note (21), attachée au rapport entre cadres et ouvriers non qualifiés, « Pour être prises en compte, les catégories concernées doivent comporter au minimum dix salariés ». Les cadres, au nombre de 60, remplissent la condition dans les deux versions ; les ouvriers non qualifiés ne la remplissent qu’à partir de dix. Le contrôle porte sur ce seul choix entre les deux rapports."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049905524",
+        "LEGIARTI000047962458",
+        "LEGIARTI000035640669"
+      ],
+      "facts": "En 2026, une société de 420 salariés relève de l’article R. 2312-9, sans accord prévu à l’article L. 2312-21. Les températures et durées ci-après sont appréciées après application des mesures de protection collective et individuelle. Une préparatrice travaille 900 heures dans l’année dans une chambre froide à 5 °C ; un collègue y travaille 899 heures ; une troisième salariée travaille 1 200 heures dans un local à 6 °C. Sur une ligne de conditionnement, un opérateur exécute pendant 1 000 heures dans l’année des mouvements répétés du membre supérieur sous cadence contrainte, avec un temps de cycle de 30 secondes et 15 actions techniques par cycle. Une opératrice travaille 1 500 heures sous cadence contrainte sur un poste au temps de cycle de 40 secondes, à 29 actions techniques par minute.",
+      "expected": "Seule la préparatrice est comptée parmi les salariés exposés aux températures extrêmes au sens de l’article D. 4163-2. Pour les tâches répétitives, la ligne compte l’opérateur, du côté des hommes, et ne compte pas l’opératrice : un homme, aucune femme.",
+      "reasoning": "Les deux lignes renvoient à l’article D. 4163-2, en vigueur depuis le 1er septembre 2023, dont les seuils sont ceux du I de l’article L. 4163-1, appréciés après les mesures de protection. Les notes (38) et (36) en reprennent les bornes. La préparatrice est sur les deux bornes, incluses : 5 °C est une température « inférieure ou égale à 5 degrés » et 900 heures atteignent le « minimum 900 heures par an ». À 899 heures, la durée manque ; à 6 °C, la température n’est ni inférieure ou égale à 5 °C ni au moins égale à 30 °C. Un cycle de 30 secondes est « inférieur ou égal à 30 secondes » et 15 actions techniques atteignent le seuil, sur 1 000 heures. Au-delà de 30 secondes, il faut au moins 30 actions techniques par minute ; 29 n’y suffisent pas. La ligne demande de distinguer femmes et hommes."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049905524",
+        "LEGIARTI000045680833",
+        "LEGIARTI000045680824"
+      ],
+      "facts": "Une société de 420 salariés relève en 2026 de l’article R. 2312-9 et n’a conclu aucun accord prévu aux articles L. 2312-21 et L. 2312-19. Elle n’est pas soumise à la déclaration prévue à l’article R. 225-105 du code de commerce. Elle n’est tenue d’établir ni le bilan des émissions de gaz à effet de serre de l’article L. 229-25 du code de l’environnement ni le bilan simplifié de l’article 244 de la loi n° 2020-1721 du 29 décembre 2020. Elle produit des déchets de solvants classés dangereux au sens de l’article R. 541-8 du code de l’environnement, pour lesquels elle émet le bordereau de l’article R. 541-45 du même code. Elle a identifié ses chaudières au gaz et sa flotte de livraison comme postes d’émissions directes, sans en évaluer le volume. Ses consommations d’eau et d’énergie ne sont éditées qu’au niveau du groupe.",
+      "expected": "Le II du 10° s’applique. La base comporte l’organisation de l’entreprise pour prendre en compte les questions environnementales, l’évaluation de la quantité de ces déchets dangereux, les consommations d’eau et d’énergie et l’identification des deux postes d’émissions directes. L’évaluation du volume de ces émissions et le bilan des émissions ne sont pas dus sur ces faits. Les consommations éditées au niveau du groupe sont accompagnées d’informations supplémentaires pertinentes pour les mettre en perspective au niveau de la société. Ces informations sont mises à disposition du comité pour la consultation sur la situation économique et financière comme pour celle sur la politique sociale.",
+      "reasoning": "Le 10° distingue le I, pour les entreprises soumises à la déclaration de l’article R. 225-105 du code de commerce, et le II, pour les autres. Au C du II, le i n’exige l’évaluation du volume que « lorsque l’entreprise dispose de cette information » et le ii ne vise le bilan que pour les entreprises « tenues d’établir ces bilans ». La note (52) impose l’accompagnement des données éditées à un autre niveau que l’entreprise. Les articles R. 2312-17 et R. 2312-20 citent tous deux la rubrique 10° pour les entreprises d’au moins trois cents salariés, en l’absence d’accord prévu à l’article L. 2312-19. Les textes du code de commerce, du code de l’environnement et de la loi de finances ne figurent pas au corpus : la situation de la société à leur égard est posée comme un fait."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049905524"
+      ],
+      "facts": "En 2026, une société de 420 salariés relève de l’article R. 2312-9, sans accord prévu à l’article L. 2312-21. Pour les indicateurs par catégorie professionnelle, elle retient les seules catégories d’emplois de sa classification. Au coefficient 350 de cette classification, elle n’emploie qu’une femme et un homme : la rémunération moyenne mensuelle par sexe à ce coefficient révélerait celle de chacun. Chaque autre coefficient compte au moins vingt femmes et vingt hommes, et l’employeur n’invoque pour eux aucune atteinte à la confidentialité.",
+      "expected": "La rémunération moyenne ou médiane mensuelle par sexe au coefficient 350 n’a pas à être renseignée. Elle reste due pour les autres coefficients, de même que la rémunération par tranche d’âge, le nombre de femmes dans les dix plus hautes rémunérations et la rémunération par catégorie professionnelle. Ce dernier indicateur doit en outre distinguer les ouvriers, les employés, techniciens et agents de maîtrise et les cadres : les seules catégories de la classification ne suffisent pas.",
+      "reasoning": "Au d du B du I du 2°, la phrase « Cet indicateur n’a pas à être renseigné lorsque sa mention est de nature à porter atteinte à la confidentialité des données correspondantes, compte tenu notamment du nombre réduit d’individus dans un niveau ou coefficient hiérarchique » suit la ligne de la rémunération par niveau ou coefficient. Avec un titulaire par sexe, chaque moyenne est une rémunération individuelle. Pour les autres coefficients, aucune atteinte n’est établie sur ces faits. La notion de catégorie professionnelle admet le a, le b ou le c, mais « l’indicateur relatif à la rémunération moyenne ou médiane mensuelle comprend au moins deux niveaux de comparaison dont celui mentionné au a »."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L’article R. 2312-17 fait mettre à la disposition du comité social et économique, en l’absence d’accord prévu à l’article L. 2312-19 et dans les entreprises d’au moins trois cents salariés, en vue de la consultation sur la situation économique et financière, les informations des rubriques « 1° B, 1° C, 7° A, 7° F, 8°, 9° et 10° » du tableau de l’article R. 2312-9. Le 1° de ce tableau ne comporte qu’un A, investissement social, et un B, investissement matériel et immatériel, dont le c traite de la productivité et du taux d’utilisation des capacités de production. Dans les mêmes conditions et pour la même consultation, l’article R. 2312-16 vise, dans les entreprises de moins de trois cents salariés, les rubriques 1° B, 7° A et 7° F, 8°, 9° et 10° du tableau de l’article R. 2312-8, sans 1° C. Le renvoi au « 1° C » désigne-t-il une information, et laquelle ?",
+      "article_ids": [
+        "LEGIARTI000049905524",
+        "LEGIARTI000045680833",
+        "LEGIARTI000045680836",
+        "LEGIARTI000049905537"
+      ]
+    },
+    {
+      "question": "L’article R. 2312-9 compte les salariés ayant bénéficié d’un repos compensateur « au titre du présent code (31) » ou « au titre d’un régime conventionne », la note (31) visant les dispositions « instituant un repos compensateur en matière d’heures supplémentaires ». L’article L. 3121-28 ouvre, pour toute heure accomplie au-delà de la durée légale hebdomadaire ou de la durée équivalente, droit à une majoration salariale ou, le cas échéant, à un repos compensateur équivalent. L’article L. 3121-37 permet à l’employeur d’une entreprise sans délégué syndical de remplacer tout ou partie du paiement des heures supplémentaires et des majorations par un repos compensateur équivalent si le comité, s’il existe, ne s’y oppose pas, et d’en adapter les modalités après avis du comité. L’article L. 3121-38 fixe, à défaut d’accord, la contrepartie obligatoire sous forme de repos à 50 % des heures accomplies au-delà du contingent annuel dans les entreprises de vingt salariés au plus et à 100 % dans celles de plus de vingt salariés, l’effectif étant déterminé selon le code de la sécurité sociale. Un salarié qui n’a pris en 2026 que cette contrepartie obligatoire est-il compté parmi les bénéficiaires d’un repos compensateur « au titre du présent code », et dans quelle sous-ligne se range le repos compensateur de remplacement instauré par l’employeur selon l’article L. 3121-37 ?",
+      "article_ids": [
+        "LEGIARTI000049905524",
+        "LEGIARTI000033020373",
+        "LEGIARTI000035653039",
+        "LEGIARTI000038610163"
+      ]
+    },
+    {
+      "question": "Les notes (40) et (43) de l’article R. 2312-9 tirent les renseignements sur les prélèvements et analyses de produits toxiques et sur la médecine du travail du « rapport du directeur du service de prévention et de santé au travail interentreprises ». Selon le I de l’article D. 4622-54, ce directeur établit le rapport annuel d’activité, présenté après avis de la commission médico-technique au comité interentreprises ou à la commission de contrôle et au conseil d’administration au plus tard à la fin du quatrième mois qui suit l’année, puis transmis aux adhérents, ces instances pouvant faire des propositions ; selon son II, les données d’activité propres à l’entreprise ou à l’établissement de plus de trois cents salariés sont transmises au comité social et économique, et dans les autres sur demande de ce comité. Selon l’article D. 4622-55, un service autonome présente son rapport annuel d’activité au comité social et économique dans le même délai, le comité pouvant faire des propositions. Dans une entreprise de 450 salariés dotée d’un service autonome, ces rubriques se renseignent-elles à partir du rapport de l’article D. 4622-55 ?",
+      "article_ids": [
+        "LEGIARTI000049905524",
+        "LEGIARTI000046565204",
+        "LEGIARTI000046565201"
+      ]
+    }
+  ]
+}
