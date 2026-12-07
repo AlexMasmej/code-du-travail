@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-487de77c768350d622845fbb59452504e35f2c92fb921d7ac015abcf7f268146",
+  "conclusion": "garder-distinct",
+  "text": "Oui, une indication de lecture est utile : le taux n’est pas dans le code, mais dans le texte qui relève périodiquement le salaire minimum de croissance et le minimum garanti. Il est de 4,39 € depuis le 1er décembre 2026 (décret n° 2026-1082 du 25 novembre 2026), après 4,35 € depuis le 1er juin 2026 (arrêté du 22 mai 2026). Une mention « Taux en vigueur : dernier décret ou arrêté relevant le minimum garanti » suffit sous L. 3231-12. Rédaction commune testée, qui remplacerait le renvoi par son résultat dans L. 8253-1 : « Le montant de l’amende est, au plus, égal à 21 950 euros. Il peut être majoré en cas de réitération et est alors, au plus, égal à 65 850 euros. » Elle est rejetée : elle fige un plafond indexé et donne rang de loi à un montant fixé par voie réglementaire.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006902843",
+      "analysis": "L. 3231-12 (version du 1er mai 2008) crée un minimum garanti évoluant avec l’indice national des prix à la consommation, par application de L. 3231-4, et permet de le porter plus haut par voie réglementaire. R. 3231-1 prévoit un décret en conseil des ministres. La loi donne la méthode, non le montant, qui peut changer plusieurs fois par an."
+    },
+    {
+      "article_id": "LEGIARTI000049049509",
+      "analysis": "L. 8253-1 (version du 28 janvier 2024) plafonne l’amende administrative pour emploi d’étrangers non autorisés à travailler à 5 000 fois le taux horaire du minimum garanti, et à 15 000 fois en cas de réitération, par étranger concerné. Le multiple est fixe et le taux variable : le plafond en euros suit donc les relèvements. R. 8253-2 utilise le même taux pour un plafond réduit à 2 000 fois."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006902843", "LEGIARTI000049049509"],
+      "facts": "Un employeur emploie un étranger non autorisé à travailler, du 2 au 4 décembre 2026. L’amende est prononcée alors que le minimum garanti est toujours de 4,39 €. Il n’y a pas de réitération et aucun plafond réduit ne s’applique.",
+      "source_outcome": "Le plafond est de 5 000 fois 4,39 €, soit 21 950 €.",
+      "draft_outcome": "Le plafond est de 21 950 €. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006902843", "LEGIARTI000049049509"],
+      "facts": "Même manquement, commis en juin 2026 et sanctionné en novembre 2026. Pendant toute cette période, le minimum garanti est de 4,35 €.",
+      "source_outcome": "Le plafond est de 5 000 fois 4,35 €, soit 21 750 €. Une amende de 21 900 € excéderait le maximum légal.",
+      "draft_outcome": "Le plafond figé est de 21 950 €. Une amende de 21 900 € serait possible. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006902843", "LEGIARTI000049049509"],
+      "facts": "Un manquement en situation de réitération est commis et sanctionné après un relèvement futur qui, pour les besoins du test, porte le minimum garanti à 4,50 €. Un seul étranger est concerné.",
+      "source_outcome": "Le plafond suit le nouveau taux : 15 000 fois 4,50 €, soit 67 500 €.",
+      "draft_outcome": "Le plafond reste de 65 850 €, jusqu’à une modification de la loi. Le résultat diffère des sources."
+    }
+  ]
+}
