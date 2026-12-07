@@ -17,7 +17,7 @@ from validate_contribution import PATH as CONTRIBUTION_PATH
 
 from orchestrator_gate import (
     ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, GitHubRateLimit, SHA, WEBSITE_STATUS,
-    ADMIN_WORKFLOW, CORRECTED_REVIEW, OWNER_APPROVED, admin_runs, admin_status, admin_title, all_comments, base_tip, bound_gate_run, corrected_head, live_pr,
+    ADMIN_WORKFLOW, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, admin_runs, admin_status, admin_title, all_comments, base_tip, bound_gate_run, corrected_head, live_pr,
     owner_website_change, pr_number, project_admin_route, verified_owner_pr,
 )
 
@@ -559,7 +559,7 @@ def review_state(items, reviewer, head, base):
 
 
 def awaiting_substantive_review(pr, repository, history, prior):
-    """Defer repeated gates for a first review or an already admitted correction.
+    """Recognize a head already admitted and requested for substantive review.
 
     This is only a routing hint. A pending status cannot authorize a merge, and
     an actual verdict, new head, failed gate or explicit recheck leaves this path.
@@ -567,11 +567,9 @@ def awaiting_substantive_review(pr, repository, history, prior):
     head = pr["headRefOid"]
     if (prior and not corrected_head(prior, head)) or not native_requests(history, head):
         return False
-    nodes = pr["commits"]["nodes"]
-    if not nodes or nodes[0]["commit"]["oid"] != head:
+    gate = filing_pending_gate(pr, repository)
+    if not gate:
         return False
-    gate = (nodes[0]["commit"].get("status") or {}).get("context") or {}
-    actor = gate.get("creator") or {}
     if prior:
         # A returned correction needs the exact admission message. A later
         # verdict edit is new evidence even when it names the rejected head.
@@ -582,12 +580,22 @@ def awaiting_substantive_review(pr, repository, history, prior):
                 return False
         except (AttributeError, TypeError, ValueError):
             return False
-    return bool(gate.get("state") == "PENDING" and actor.get("__typename") == "Bot"
-                and login(actor) == BOT
-                and (gate.get("description") or "").startswith("Dossier conforme.")
-                and re.fullmatch(r"https://github\.com/" + re.escape(repository)
-                                 + r"/actions/runs/[1-9][0-9]*#base-" + SHA,
-                                 gate.get("targetUrl") or ""))
+    return prior is not None or gate["description"] == FIRST_REVIEW
+
+
+def filing_pending_gate(pr, repository):
+    """Recognize the controller admission status for routing on the observed head."""
+    nodes = pr["commits"]["nodes"]
+    if not nodes or nodes[0]["commit"]["oid"] != pr["headRefOid"]:
+        return None
+    gate = (nodes[0]["commit"].get("status") or {}).get("context") or {}
+    actor = gate.get("creator") or {}
+    if (gate.get("state") == "PENDING" and actor.get("__typename") == "Bot" and login(actor) == BOT
+            and gate.get("description") in (FIRST_REVIEW, CORRECTED_REVIEW)
+            and re.fullmatch(r"https://github\.com/" + re.escape(repository)
+                             + r"/actions/runs/[1-9][0-9]*#base-" + SHA, gate.get("targetUrl") or "")):
+        return gate
+    return None
 
 
 def observe_review(state, repository, pr, base, history, prior, decision, now, repair):
@@ -618,11 +626,16 @@ def observe_review(state, repository, pr, base, history, prior, decision, now, r
                         "decision": prior[3], "head": prior[1], "base": prior[2],
                         "body_sha256": hashlib.sha256(prior[0]["body"].encode()).hexdigest()},
                     "gate_repair_required": bool(repair)}
+    if not prior:
+        gate = filing_pending_gate(pr, repository)
+        rows[number]["first_review_ready"] = bool(not repair and gate and gate["description"] == FIRST_REVIEW
+                                                  and gate["targetUrl"].endswith("#base-" + base))
 
 
 def review_worklist(state, now):
     """Give external acceptances, first reviews and returned corrections a fair turn."""
     buckets = [[], [], [], [], [], []]
+    waiting_for_gate = []
     for row in state.get("substantive_reviews", {}).values():
         if now - timestamp(row["observed_at"]) > WORKLIST_RETENTION:
             continue
@@ -636,16 +649,28 @@ def review_worklist(state, now):
                  0 if row["external"] and accepted else
                  1 if row["external"] and not row["last_verdict"] else
                  2 if row["external"] else 3 if accepted else 4)
-        buckets[index].append(row)
+        if not row["last_verdict"] and row["base"] != state.get("worklist_main_sha", row["base"]):
+            row["first_review_ready"] = False
+        if not row["last_verdict"] and not row.get("first_review_ready"):
+            waiting_for_gate.append(row)
+        else:
+            buckets[index].append(row)
     for bucket in buckets:
         bucket.sort(key=lambda row: (row["waiting_since"], row["pr"]))
+    # Reserve room for the oldest technical waits even when the artifact is full.
+    # Publish those rows after the actionable lanes without changing their age.
+    waiting_for_gate.sort(key=lambda row: (row["waiting_since"], row["pr"]))
+    lanes = buckets[:5] + [waiting_for_gate]
     ordered = []
-    for index in range(max(map(len, buckets[:5]), default=0)):
-        for bucket in buckets[:5]:
+    for index in range(max(map(len, lanes), default=0)):
+        for bucket in lanes:
             if index < len(bucket):
                 ordered.append(bucket[index])
     ordered.extend(buckets[5])
-    return ordered[:WORKLIST_LIMIT], max(0, len(ordered) - WORKLIST_LIMIT)
+    held = {row["pr"] for row in waiting_for_gate}
+    selected = ordered[:WORKLIST_LIMIT]
+    selected.sort(key=lambda row: row["pr"] in held)
+    return selected, max(0, len(ordered) - WORKLIST_LIMIT)
 
 
 def save_review_worklist(state, checkpoint, entries):
@@ -739,6 +764,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
     reminders = 0
     scanned = 0
     merge_sent = False
+    first_repair_sent = False
     runs = None
     overlaps = set()
     failed = []
@@ -822,15 +848,26 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     observe_review(state, repository, pr, base, history, prior, decision, now, repair)
                 else:
                     state.get("substantive_reviews", {}).pop(str(number), None)
+            first_repair = False
             if (scheduled and filing and repair and not targeted and not critical_only
                     and number not in recheck_numbers and awaiting_substantive_review(pr, repository, history, prior)):
-                # A moving main is not a new legal decision. Keep the actual
-                # base, overdue age and need for an exact gate in the worklist,
-                # but reserve another gate run for new evidence or a verdict.
-                reason = "corrected_verdict_pending" if prior else "first_verdict_pending"
-                state["substantive_reviews"][str(number)]["gate_repair_deferred"] = reason
-                summary.append(f"- #{number} · revue de fond attendue · contrôle différé jusqu’à une décision ou modification")
-                continue
+                if prior:
+                    reason = "corrected_verdict_pending"
+                else:
+                    # On the same head, coalesce technical repairs across moving bases.
+                    # Neither the gate nor expiry of its lease needs a legal verdict.
+                    lease = state.get("dispatches", {}).get(f"review.yml:{number}", {})
+                    same_head = lease.get("pair", [])[:1] == [head] and lease.get("expires", 0) > now.timestamp()
+                    first_repair = True
+                    reason = None
+                    if same_head:
+                        reason = "repair_in_flight"
+                    elif first_repair_sent:
+                        reason = "repair_budget"
+                if reason:
+                    state["substantive_reviews"][str(number)]["gate_repair_deferred"] = reason
+                    summary.append(f"- #{number} · contrôle différé ({reason})")
+                    continue
             if not route and not website and prior and prior[3] == "corriger":
                 rejection = gate and gate.get("description") == "Décision de l’orchestrateur : corriger. Voir sa revue sur la PR."
                 if corrected_head(prior, head):
@@ -970,6 +1007,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                         note += " · contrôle technique relancé"
                     elif dispatch_once(api, state, repository, "review.yml", branch, number, head, base,
                                        cause, datetime.now(timezone.utc).timestamp()):
+                        first_repair_sent = first_repair_sent or first_repair
                         note += " · contrôle technique relancé"
                 elif merge and dispatch_once(api, state, repository, "merge-approved.yml", branch, number, head, base,
                                              gate["targetUrl"], now.timestamp(), conclusion=gate["state"].lower(),
