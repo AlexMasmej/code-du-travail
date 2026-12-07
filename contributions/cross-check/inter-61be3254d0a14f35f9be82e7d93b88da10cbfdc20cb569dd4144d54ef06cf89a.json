@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-61be3254d0a14f35f9be82e7d93b88da10cbfdc20cb569dd4144d54ef06cf89a",
+  "conclusion": "regrouper",
+  "text": "Oui, les deux termes peuvent être harmonisés : « l’élection prévue aux articles L. 7343-5 à L. 7343-11 » est le scrutin organisé tous les quatre ans pour mesurer l’audience. Le renvoi désigne exactement les articles qui le régissent, et L. 7343-9, L. 7343-11 et le 5° de L. 7343-3 disent déjà « scrutin ». Rédaction proposée au II de L. 7343-29 : remplacer « lors de l’élection prévue aux articles L. 7343-5 à L. 7343-11 » par « lors du scrutin prévu aux articles L. 7343-5 à L. 7343-11 », et « à ces mêmes élections » par « lors de ce même scrutin ». Le reste de L. 7343-29 et L. 7343-5 sont inchangés. L’harmonisation ne touche ni les seuils ni le décompte des suffrages.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000043405427",
+      "analysis": "L. 7343-5 (version du 23 avril 2021) confie à l’Autorité des relations sociales des plateformes d’emploi l’organisation, tous les quatre ans, d’un scrutin destiné à mesurer l’audience des organisations dans chaque secteur. Les travailleurs y votent pour des organisations candidates (L. 7343-6) et n’élisent pas de représentants : « scrutin » est le terme le plus exact."
+    },
+    {
+      "article_id": "LEGIARTI000045524511",
+      "analysis": "L. 7343-29 (version du 8 avril 2022) subordonne la validité de l’accord de secteur, du côté des travailleurs, à la signature d’organisations représentatives ayant recueilli plus de 30 % des suffrages exprimés en faveur des organisations reconnues représentatives, et à l’absence d’opposition d’organisations représentatives majoritaires dans ce même décompte. « Élection » et « élections » y désignent le seul vote des articles L. 7343-5 à L. 7343-11."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000043405427", "LEGIARTI000045524511"],
+      "facts": "Au dernier vote organisé dans un secteur, trois organisations de travailleurs reconnues représentatives recueillent 400, 350 et 250 voix. L’organisation aux 400 voix et une organisation représentative de plateformes signent un accord de secteur. Aucune opposition n’est formée.",
+      "source_outcome": "La signataire a 400 voix sur 1 000, soit 40 % des suffrages en faveur des organisations représentatives, à l’élection visée par L. 7343-29, qui est le scrutin de L. 7343-5. L’accord remplit les conditions du II.",
+      "draft_outcome": "La signataire a 40 % lors du scrutin prévu aux mêmes articles. L’accord remplit les conditions du II. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000043405427", "LEGIARTI000045524511"],
+      "facts": "Dans un autre secteur, les organisations reconnues représentatives recueillent ensemble 1 000 voix, dont 300 pour la seule organisation de travailleurs signataire de l’accord. Une organisation de plateformes représentative signe aussi.",
+      "source_outcome": "La signataire a exactement 30 % des suffrages pris en compte. L. 7343-29 exige « plus de 30 % ». L’accord n’est pas valable.",
+      "draft_outcome": "Le seuil reste « plus de 30 % » lors du scrutin. L’accord n’est pas valable. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000043405427", "LEGIARTI000045524511"],
+      "facts": "Dans le secteur du premier cas, l’organisation aux 400 voix signe l’accord avec une organisation représentative de plateformes. Les deux autres organisations représentatives, qui totalisent 600 voix, s’y opposent régulièrement.",
+      "source_outcome": "Les opposantes ont 60 % des suffrages « à ces mêmes élections », donc la majorité. Leur opposition prive l’accord de validité malgré les 40 % de la signataire.",
+      "draft_outcome": "Les opposantes ont la majorité « lors de ce même scrutin ». L’accord n’est pas valable. Le résultat est le même."
+    }
+  ]
+}
