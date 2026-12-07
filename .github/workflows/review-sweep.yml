@@ -88,6 +88,7 @@ jobs:
       - name: Recenser les décisions et relancer les revues en attente
         id: inspect
         env:
+          REVIEW_EVENTS_FILE: ${{ runner.temp }}/review-events.jsonl
           GH_TOKEN: ${{ github.token }}
           SWEEP_CHECKPOINT: ${{ runner.temp }}/file-des-revues/state.json
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -108,6 +109,16 @@ jobs:
           if-no-files-found: error
           retention-days: 2
           overwrite: true
+      - name: Conserver les faits de délai de cette tentative
+        if: ${{ !cancelled() && steps.inspect.outputs.latency_events == 'true' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: review-latency-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/review-events.jsonl
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Confirmer la persistance du curseur de cette exécution
         if: ${{ !cancelled() && steps.inspect.outputs.checkpoint == 'changed' }}
         env:
@@ -115,3 +126,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('review_sweep',run_name='__main__')" --verify-checkpoint
+
+      - name: Mesurer les délais sur les faits des workflows de confiance
+        id: latency_report
+        if: ${{ success() && (github.event_name == 'schedule' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.pr == '' && inputs.head == '' && inputs.base == '')) }}
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
+          SWEEP_STATE: ${{ runner.temp }}/file-des-revues/state.json
+        run: |
+          if ! python3 -I -c 'import json, os, time; from pathlib import Path; p=Path(os.environ["SWEEP_STATE"]); assert p.is_file() and json.loads(p.read_text()).get("retry_at", 0) <= time.time()'; then
+            echo "Mesure différée conformément au curseur de la file."
+            exit 0
+          fi
+          python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); import review_sweep; review_sweep.latency_main()" --output "${RUNNER_TEMP}/latency-report" --min-interval 600 --bootstrap-blob 1bd96ed4cc8d0253e662515e74c64816e0f1f011
+      - name: Conserver la mesure et la file ordonnée
+        if: ${{ !cancelled() && steps.latency_report.outputs.report_written == 'true' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: review-latency-report-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/latency-report/
+          retention-days: 30
+          if-no-files-found: error
