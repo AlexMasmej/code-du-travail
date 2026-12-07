@@ -1898,6 +1898,170 @@ class ReviewSweepTests(unittest.TestCase):
         trusted.assert_called_once()
 
 
+class MergeAdmissionTests(unittest.TestCase):
+    def setUp(self):
+        self.api, self.state = Mock(), {}
+        self.rows, self.reads, self.writes = [], [], []
+        self.api.request.side_effect = self.request
+        self.clock = self.enterContext(patch("review_sweep.datetime", wraps=datetime))
+        self.clock.now.return_value = NOW
+        self.enterContext(patch("review_sweep.owner_website_change", return_value=False))
+        self.enterContext(patch("review_sweep.project_admin_route", return_value=None))
+        self.enterContext(patch("merge_approved.trusted_run", return_value=True))
+
+    def accepted(self, number, merge_state="CLEAN", gate_state="SUCCESS"):
+        row = dict(item(number, state=gate_state), state="OPEN", baseRefName="main",
+                   mergeStateStatus=merge_state, createdAt=NOW.isoformat(), changedFiles=1,
+                   author={"login": "author"}, headRepository={"nameWithOwner": "author/r"},
+                   files={"nodes": [{"path": f"contributions/simplify/lot-{number:012d}.json", "changeType": "ADDED"}],
+                          "pageInfo": {"hasNextPage": False}})
+        gate = row["commits"]["nodes"][0]["commit"]["status"]["context"]
+        gate["updatedAt"] = (NOW - timedelta(seconds=1)).isoformat()
+        if gate_state == "FAILURE":
+            gate["description"] = "Actualiser la branche de la PR depuis main."
+        row["comments"]["nodes"] = [{"author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur accepter {HEAD} {BASE}\nLe seuil et toutes ses exceptions sont conservés dans le cas indépendant.",
+            "createdAt": (NOW - timedelta(seconds=2)).isoformat(),
+            "updatedAt": (NOW - timedelta(seconds=2)).isoformat()}]
+        self.rows.append(row)
+        return row
+
+    def request(self, path, payload=None):
+        if payload is not None:
+            self.assertEqual(path, "actions/workflows/merge-approved.yml/dispatches")
+            self.writes.append(payload["inputs"])
+            return
+        self.reads.append(path)
+        if path == "git/ref/heads/main":
+            return {"object": {"sha": BASE}}
+        if path.startswith("pulls/"):
+            return {"state": "open", "draft": False, "head": {"sha": HEAD}, "base": {"ref": "main"}}
+        self.fail(path)
+
+    def inspect(self, seconds=0, **options):
+        self.clock.now.return_value = NOW + timedelta(seconds=seconds)
+        self.summary = []
+        self.assertEqual(sweep(self.api, "o/r", "main", "owner", self.rows, self.summary,
+                               state=self.state, base=BASE, **options), [])
+
+    def test_blocked_a_yields_to_b_then_resumes_once_without_losing_acceptance(self):
+        for merge_state in ("BLOCKED", "DIRTY", "UNKNOWN"):
+            with self.subTest(merge_state=merge_state):
+                self.rows, self.state, self.writes, self.reads = [], {}, [], []
+                a = self.accepted(1, merge_state)
+                self.accepted(2)
+                self.inspect()
+                self.assertEqual(self.writes, [{"pr": "2", "head": HEAD, "base": BASE}])
+                retained = self.state["substantive_reviews"]["1"]
+                self.assertEqual(retained["state"], "accepted_waiting_merge")
+                self.assertEqual(retained["merge_state"], merge_state)
+                self.assertEqual(retained["merge_deferred_reason"], "github_" + merge_state.lower())
+                self.assertEqual(retained["observed_at"], NOW.isoformat())
+                self.assertNotIn("merge-approved.yml:1", self.state["dispatches"])
+                self.assertFalse(any(path.startswith("pulls/1") for path in self.reads))
+                a["mergeStateStatus"] = "CLEAN"
+                self.inspect(1)
+                self.assertEqual([row["pr"] for row in self.writes], ["2", "1"])
+                self.assertNotIn("merge_deferred_reason", self.state["substantive_reviews"]["1"])
+                self.inspect(2)
+                self.assertEqual([row["pr"] for row in self.writes], ["2", "1"])
+                self.assertFalse(any(path.startswith("actions/runs?") for path in self.reads))
+
+    def test_existing_sync_and_optional_check_routes_still_reach_the_worker(self):
+        for merge_state, gate_state in (("BLOCKED", "FAILURE"), ("BEHIND", "FAILURE"),
+                                        ("BEHIND", "SUCCESS"), ("UNSTABLE", "SUCCESS")):
+            with self.subTest(merge_state=merge_state, gate_state=gate_state):
+                self.rows, self.state, self.writes = [], {}, []
+                self.accepted(1, merge_state, gate_state)
+                self.inspect()
+                self.assertEqual(self.writes, [{"pr": "1", "head": HEAD, "base": BASE}])
+
+    def test_blocked_target_does_not_consume_the_fair_slice_admission(self):
+        self.accepted(1, "BLOCKED")
+        self.accepted(2)
+        self.inspect(merge_only_numbers=(1,))
+        self.assertEqual(self.writes, [{"pr": "2", "head": HEAD, "base": BASE}])
+
+    def test_blocked_state_does_not_suppress_repair_of_a_stale_gate(self):
+        a = self.accepted(1, "BLOCKED")
+        a["commits"]["nodes"][0]["commit"]["status"]["context"]["targetUrl"] = (
+            "https://github.com/o/r/actions/runs/1#base-" + "f" * 40)
+        writes = []
+        def request(path, payload=None):
+            if payload is not None:
+                writes.append((path, payload))
+                return
+            return self.request(path)
+        self.api.request.side_effect = request
+        self.inspect()
+        self.assertEqual(writes, [("actions/workflows/review.yml/dispatches",
+                                   {"ref": "main", "inputs": {"pr": "1", "head": HEAD, "base": BASE}})])
+        self.assertNotIn("merge_deferred_reason", self.state["substantive_reviews"]["1"])
+
+    def test_existing_dispatch_lease_is_unchanged_when_ci_blocks_then_recovers(self):
+        a = self.accepted(1)
+        self.inspect()
+        lease = deepcopy(self.state["dispatches"]["merge-approved.yml:1"])
+        a["mergeStateStatus"] = "BLOCKED"
+        self.reads = []
+        self.inspect(5)
+        self.assertEqual(self.state["dispatches"]["merge-approved.yml:1"], lease)
+        a["mergeStateStatus"] = "CLEAN"
+        self.inspect(10)
+        self.assertEqual(self.state["dispatches"]["merge-approved.yml:1"], lease)
+        self.assertEqual(self.writes, [{"pr": "1", "head": HEAD, "base": BASE}])
+        self.assertEqual(self.reads, [])  # No probe of an incomplete run inventory or extra dispatch.
+
+    def test_post_merge_wake_purges_terminal_acceptance_and_keeps_fair_cursor_and_backoff(self):
+        old_base = "a" * 40
+        event = {"inputs": {"mode": "merge", "pr": "99", "head": HEAD, "base": old_base}}
+        for backoff in (None, "soft", "hard"):
+            with self.subTest(backoff=backoff), tempfile.TemporaryDirectory() as folder:
+                self.rows, self.state, self.writes, self.reads = [], {}, [], []
+                self.api.reset_mock()
+                target = self.accepted(99)
+                history = [comment("owner", target["comments"]["nodes"][0]["body"].replace(BASE, old_base))]
+                observe_review(self.state, "o/r", target, old_base, history,
+                               (history[0], HEAD, old_base, "accepter"), "accepter", NOW, False)
+                self.state["cursor"] = "7"
+                if backoff:
+                    self.state.update(retry_at=NOW.timestamp() + 3600, retry_kind=backoff)
+                target["state"] = "MERGED"
+                def query(text, variables):
+                    if "number" in variables:
+                        self.assertEqual(variables["number"], 99)
+                        return {"data": {"repository": {"pullRequest": target}}}
+                    self.assertEqual(variables["order"], {"field": "CREATED_AT", "direction": "ASC"})
+                    self.assertEqual((variables["after"], variables["limit"]), ("7", 2))
+                    edges = []
+                    for number in (8, 9):
+                        row = dict(item(number), state="OPEN", baseRefName="main")
+                        row["comments"]["nodes"] = [{"author": {"login": BOT, "__typename": "User"},
+                            "body": NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base=BASE),
+                            "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()}]
+                        edges.append({"cursor": str(number), "node": row})
+                    return {"data": {"repository": {"pullRequests": {
+                        "edges": edges, "pageInfo": {"hasNextPage": True}}}}}
+                self.api.graphql.side_effect = query
+                path = Path(folder) / "state.json"
+                path.write_text(json.dumps(self.state))
+                with patch("review_sweep.time.time", return_value=NOW.timestamp()):
+                    result = run_event(self.api, "o/r", "main", "owner", path, [], "workflow_dispatch", event)
+                saved = json.loads(path.read_text())
+                self.assertEqual(result, ["quota"] if backoff else [])
+                self.assertEqual(self.writes, [])
+                self.assertEqual(self.api.graphql.call_count, 0 if backoff else 2)
+                self.assertEqual(saved["cursor"], "7" if backoff else "9")
+                if backoff:
+                    self.assertIn("99", saved["substantive_reviews"])
+                    self.assertEqual(saved["retry_at"], NOW.timestamp() + 3600)
+                    self.assertEqual(self.reads, [] if backoff == "hard" else ["git/ref/heads/main"])
+                else:
+                    self.assertNotIn("99", saved["substantive_reviews"])
+                    worklist = json.loads(path.with_name("review-worklist.json").read_text())
+                    self.assertNotIn(99, [row["pr"] for row in worklist["items"]])
+
+
 REPO = {"id": 1, "full_name": "owner/project"}
 FORK = {"id": 2, "full_name": "contributor/project"}
 DISPATCH = "actions/workflows/review.yml/dispatches"

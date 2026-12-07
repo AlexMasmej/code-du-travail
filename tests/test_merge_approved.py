@@ -131,6 +131,21 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(relay.count("gh api"), 1)
         self.assertNotIn("merge-approved.yml", relay)
 
+    def test_confirmed_merge_reuses_publication_wake_to_retire_its_worklist_entry(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/merge-approved.yml").read_text()
+        self.assertIn("merged_pr: ${{ steps.merge.outputs.merged_pr }}", workflow)
+        job = workflow.split("  publish:")[1]
+        self.assertIn("needs.merge.outputs.merged_pr != ''", job)
+        wake = job.split("      - name: ")[1]
+        for value in ("PR_NUMBER: ${{ needs.merge.outputs.merged_pr }}", "HEAD_SHA: ${{ inputs.head }}",
+                      "BASE_SHA: ${{ inputs.base }}", "inputs[mode]=merge", "inputs[pr]=${PR_NUMBER}",
+                      "inputs[head]=${HEAD_SHA}", "inputs[base]=${BASE_SHA}", "ref=${BRANCH}",
+                      "actions/workflows/review-sweep.yml/dispatches"):
+            self.assertIn(value, wake)
+        self.assertEqual(wake.count("gh api"), 1)
+        self.assertEqual(job.count("actions/workflows/review-sweep.yml/dispatches"), 1)
+        self.assertNotIn("gh workflow run review-sweep.yml", job)
+
     def test_normal_merge_binds_head_and_verifies_parentage(self):
         api = API()
         with TemporaryDirectory() as temp:
