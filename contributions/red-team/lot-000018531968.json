@@ -1,0 +1,103 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018531968",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018531968",
+        "LEGIARTI000018531966",
+        "LEGIARTI000036483591",
+        "LEGIARTI000033218665",
+        "LEGIARTI000018531930",
+        "LEGIARTI000018531926",
+        "LEGIARTI000022266102"
+      ],
+      "facts": "En 2027, une société de droit privé exploite à Lyon un atelier de mécanique, établissement fixe qui n’est ni un chantier du bâtiment ni un établissement agricole. Elle y emploie 30 salariés ; un comité social et économique y est en place et l’atelier est suivi par un médecin du travail. L’atelier occupe un bâtiment ancien dans lequel aucun local isolé des locaux de travail et de stockage ne se trouve à proximité du passage des travailleurs (donnée du cas). Après avis du médecin du travail et du CSE, l’inspecteur du travail la dispense de l’exigence d’isolement des vestiaires collectifs et des lavabos posée par l’article R. 4228-2, à condition que soient prises des mesures d’hygiène compensatoires, que la société met en œuvre. Par ailleurs, la société loge sept salariés, tous des hommes, dans un bâtiment d’habitation distinct, réservé à cet hébergement, qui comporte deux lavabos et une cabine de douche. Elle soutient que la dispense obtenue couvre aussi ces équipements. Variante : la demande de dispense des vestiaires est motivée par le seul coût des travaux, alors qu’un local isolé conforme existe dans le bâtiment.",
+      "expected": "La dispense ne s’étend pas aux équipements de l’hébergement. Pour sept personnes hébergées, il faut trois lavabos et deux cabines de douche : deux lavabos et une cabine sont insuffisants. Dans la variante, la condition de la dispense, une impossibilité tenant à la disposition des locaux de travail, n’est pas remplie.",
+      "reasoning": "R. 4228-16 vise l’aménagement des vestiaires collectifs, lavabos et douches qui ne peut être réalisé « dans les conditions prévues par la présente section ». Il s’agit de la section 1 du chapitre VIII, relative aux installations sanitaires. Les articles R. 4228-33 et R. 4228-35 relèvent de la section 3, consacrée à l’hébergement, que cette dispense ne vise pas. R. 4228-36 n’écarte ces deux articles que dans les établissements agricoles, ce qui n’est pas le cas ici. À raison d’un lavabo pour trois personnes, deux lavabos ne couvrent que six personnes et la septième en exige un troisième. À raison d’une cabine pour six personnes, la septième exige une deuxième cabine. Dans l’atelier, la dispense est subordonnée aux mesures exigées par R. 4228-17. L’inspecteur statue après les deux avis requis par R. 4228-18, ce qui est le cas dans les faits. Dans la variante, le motif financier n’est pas une raison tenant à la disposition des locaux, et l’existence d’un local conforme montre que l’aménagement prévu par R. 4228-2 est réalisable."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018531960",
+        "LEGIARTI000041455665",
+        "LEGIARTI000041455662"
+      ],
+      "facts": "Une société de droit privé exploite deux établissements qui ne sont ni des chantiers ni des établissements agricoles. Son établissement A emploie 49 salariés. Son établissement B en emploie 50, et le seuil de cinquante salariés y est franchi au sens de l’article L. 130-1 du code de la sécurité sociale. Ces effectifs et ce franchissement sont des données du cas, ce texte étant hors corpus. Un CSE est en place dans chaque établissement. Dans A, l’employeur souhaite que les salariés déjeunent à leur poste, dans des bureaux où ne sont ni employées ni stockées des substances ou mélanges dangereux. Il adresse le lundi 11 janvier 2027, par lettre recommandée avec avis de réception, une déclaration à l’agent de contrôle de l’inspection du travail et au médecin du travail. Ces deux destinataires la reçoivent le mercredi 13 janvier, et son contenu est conforme à l’arrêté prévu par l’article R. 4228-23, hors corpus (donnée du cas). Les repas au poste commencent le lundi 18 janvier 2027. Variante A1 : les repas au poste ont commencé dès le vendredi 8 janvier 2027, avant toute déclaration. Variante A2 : des mélanges dangereux sont stockés dans les bureaux mêmes où les repas seraient pris. Dans B, l’employeur veut appliquer la même organisation après la même déclaration.",
+      "expected": "Dans A, les repas pris au poste à partir du 18 janvier 2027 sont permis. Dans la variante A1, ils sont interdits tant que la déclaration n’a pas été adressée, et notamment le vendredi 8 janvier 2027. Ils sont interdits dans la variante A2. Dans B, la déclaration ne permet pas de déroger : l’employeur doit, après avis du CSE, mettre à disposition un local de restauration, et l’interdiction de prendre les repas dans les locaux de travail s’applique.",
+      "reasoning": "R. 4228-19 interdit de laisser les travailleurs prendre leur repas dans les locaux affectés au travail. La seule dérogation dans ce lot figure à R. 4228-23 et vaut pour les établissements de moins de cinquante salariés. Elle exige une déclaration préalable, adressée par un moyen conférant date certaine à l’agent de contrôle et au médecin du travail, ainsi que l’absence d’emploi ou de stockage de substances ou mélanges dangereux dans ces locaux. Le vendredi 8 janvier 2027 précède l’envoi du lundi 11 janvier. Le cas principal ne fait commencer les repas qu’après la réception du 13 janvier. Il ne tranche donc pas si la dérogation joue dès l’envoi ou seulement à la réception. Les effectifs sont décomptés par établissement : les 99 salariés de la société ne comptent pas, et seul l’effectif de chaque établissement est retenu. À 50 salariés, B relève de R. 4228-22, qui ne prévoit aucune dérogation à R. 4228-19. Limite : si le seuil n’était pas franchi dans B au sens de l’article L. 130-1 du code de la sécurité sociale, texte non examiné, B relèverait de R. 4228-23 comme A."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000029184975",
+        "LEGIARTI000018531956",
+        "LEGIARTI000038610176",
+        "LEGIARTI000054140230",
+        "LEGIARTI000035653093"
+      ],
+      "facts": "En 2027, une société de logistique emploie 80 salariés dans un seul établissement, qui n’est pas agricole, depuis plus de cinq ans. Elle dispose d’un règlement intérieur en vigueur et d’un CSE. Trois situations se présentent. Situation 1 : lors d’un pot de départ organisé dans la salle de pause, l’employeur prévoit de servir du whisky. Situation 2 : il est établi que la consommation de bière au déjeuner par les caristes est susceptible de porter atteinte à leur sécurité. L’employeur veut leur interdire toute boisson alcoolisée pendant leur service, par une simple note de service, sans modifier le règlement intérieur ni invoquer d’urgence. Situation 3 : un chauffeur-livreur d’une entreprise extérieure se présente au quai de chargement en état d’ivresse manifeste.",
+      "expected": "Situation 1 : le whisky ne peut pas être autorisé sur le lieu de travail. Situation 2 : l’employeur doit prévoir la mesure dans le règlement intérieur. Une note de service traitée comme une adjonction à celui-ci suit la même procédure : avis du CSE, publicité, communication à l’inspecteur du travail et entrée en vigueur à une date postérieure d’un mois à l’accomplissement des formalités de publicité. L’application immédiate n’est possible qu’en cas d’urgence, avec communication simultanée au secrétaire du CSE et à l’inspection du travail. Situation 3 : l’employeur ne doit pas laisser entrer le chauffeur.",
+      "reasoning": "Le premier alinéa de R. 4228-20 n’autorise que le vin, la bière, le cidre et le poiré. Les autres boissons alcoolisées sont exclues, même ponctuellement. Le deuxième alinéa impose des mesures, éventuellement une limitation voire une interdiction, dans le règlement intérieur ou, « à défaut », par note de service. Cet établissement de 80 salariés est tenu d’avoir un règlement intérieur selon L. 1311-2 et en dispose. Une note portant une obligation générale et permanente de santé et de sécurité est d’ailleurs une adjonction au règlement selon L. 1321-5. Elle est donc soumise à L. 1321-4, sauf l’application immédiate réservée à l’urgence, qui n’est pas invoquée ici. Les deux voies aboutissent à la même procédure. R. 4228-21 vise « des personnes » en état d’ivresse, sans se limiter aux salariés de l’employeur. Il s’applique donc au livreur extérieur. Le caractère proportionné de la mesure de la situation 2 n’est pas apprécié ici."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018531944",
+        "LEGIARTI000043841194",
+        "LEGIARTI000018531940",
+        "LEGIARTI000018531936",
+        "LEGIARTI000022266102",
+        "LEGIARTI000018531922"
+      ],
+      "facts": "En 2027, une société hôtelière, qui n’exploite pas d’établissement agricole, loge quatre saisonniers, tous des hommes, dans un chalet qu’elle loue à deux kilomètres de l’hôtel. Le chalet est hors des limites de l’établissement et n’est affecté à aucun usage industriel ou commercial. Il ne comporte qu’une pièce, à usage de dortoir. Au sens de l’article R. 156-1 du code de la construction et de l’habitation (hors corpus), la surface habitable est de 23 m², parties d’une hauteur inférieure à 1,90 mètre exclues, et le volume habitable de 60 m³ ; ces mesures sont des données du cas. Les quatre lits sont simples et distants de 1 mètre. La pièce est aérée en permanence et munie de fenêtres donnant sur l’extérieur avec occultation. Les occupants peuvent la clore et y accéder librement, et le chauffage permet d’y maintenir 18 °C. Variante 1 : seuls trois saisonniers y logent. Variante 2 : trois saisonniers y logent, mais deux des lits sont superposés.",
+      "expected": "Avec quatre occupants, l’hébergement n’est pas conforme : la surface atteint 23 m² alors que 24 m² sont requis, même si le volume de 60 m³ atteint exactement le minimum. Avec trois occupants, l’hébergement est conforme sur les points examinés. La variante 2 n’est pas conforme, en raison des lits superposés.",
+      "reasoning": "R. 4228-37 étend les règles d’hébergement aux installations situées hors des limites de l’établissement. R. 4228-36 ne les écarte que dans les établissements agricoles. R. 4228-26 n’interdit que l’hébergement dans des locaux industriels ou commerciaux. R. 4228-27 exige au moins 6 m² et 15 m³ par personne. Pour quatre personnes, il faut 24 m², que 23 m² n’atteignent pas, et 60 m³, que le volume atteint exactement. Comme le chalet ne compte qu’une pièce, le calcul ne dépend pas de la répartition entre plusieurs locaux. Pour trois personnes, il faut 18 m² et 45 m³. R. 4228-30 limite le dortoir à six personnes du même sexe, impose 80 centimètres entre les lits et interdit les lits superposés. Le chauffage permettant de maintenir 18 °C répond à cette exigence de R. 4228-28. Les autres exigences de R. 4228-28, R. 4228-29 et R. 4228-31 à R. 4228-35 ne sont pas examinées dans ce cas."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030420986",
+        "LEGIARTI000030420988",
+        "LEGIARTI000030420990",
+        "LEGIARTI000031356456",
+        "LEGIARTI000033025038",
+        "LEGIARTI000054334961",
+        "LEGIARTI000018531936",
+        "LEGIARTI000018531930",
+        "LEGIARTI000018531926",
+        "LEGIARTI000018531922"
+      ],
+      "facts": "La société M, entreprise de logistique qui n’exploite pas d’établissement agricole et n’est pas un particulier, fait construire un entrepôt par la société C, son cocontractant direct. C emploie elle-même les douze ouvriers, tous des hommes, affectés au chantier. Le lundi 1er mars 2027, un agent de contrôle de l’inspection du travail informe M par écrit que C loge ces ouvriers dans un hangar manifestement vétuste, insalubre et sans chauffage. Il est constant que ces conditions sont incompatibles avec la dignité humaine au sens de l’article 225-14 du code pénal (hors corpus). Le jour même, M adresse à C une injonction écrite par lettre recommandée électronique, reçue par C le mardi 2 mars 2027 à 10 heures. C ne répond pas. Le vendredi 5 mars 2027, aucune mesure n’a été prise et les ouvriers occupent toujours le hangar. M propose alors de les loger dans un bâtiment qu’elle loue hors du chantier, dans un dortoir unique de douze lits superposés. Variante : le mercredi 3 mars 2027 à 9 heures, C informe M, par lettre recommandée électronique, que les douze ouvriers sont relogés le jour même dans des locaux conformes, ce qui est effectif.",
+      "expected": "Dans le cas principal, le délai de réponse de C expire le mercredi 3 mars 2027 à 10 heures. M doit informer l’agent de l’absence de réponse dès ce moment, par un moyen conférant date certaine. Faute de régularisation constatée le 5 mars, M doit prendre sans délai l’hébergement à sa charge. Le dortoir proposé n’est pas conforme. Un hébergement conforme exige au moins deux dortoirs de six personnes au plus, sans lits superposés, ainsi que quatre lavabos et deux cabines de douche. Dans la variante, M transmet aussitôt la réponse à l’agent et n’est pas tenu de prendre l’hébergement à sa charge.",
+      "reasoning": "L. 4231-1 déclenche l’injonction sur l’information écrite d’un agent mentionné à L. 8271-1-2, dont le 1° vise les agents de contrôle de l’inspection du travail. L’agent apprécie notamment la vétusté manifeste et la salubrité selon R. 4231-1. Selon R. 4231-2, l’employeur répond dans les vingt-quatre heures de la réception : du mardi 2 mars à 10 heures au mercredi 3 mars à 10 heures. À défaut, le maître d’ouvrage informe l’agent dès l’expiration de ce délai. R. 4231-4 impose un moyen conférant date certaine à l’injonction et aux informations. R. 4231-3 met l’hébergement à la charge de M en l’absence de régularisation effective. Il renvoie aux articles R. 4228-26 à R. 4228-37, dont R. 4228-37 pour les installations hors des limites du chantier, R. 4228-36 ne jouant pas pour M. Selon R. 4228-30, un dortoir accueille au plus six personnes, sans lits superposés. Douze personnes exigent exactement quatre lavabos selon R. 4228-33, à raison d’un pour trois, et exactement deux cabines selon R. 4228-35, à raison d’une pour six. Les salariés étant ceux du cocontractant direct, la question du destinataire de l’injonction dans une chaîne de sous-traitance ne se pose pas."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000041455665",
+        "LEGIARTI000018531950",
+        "LEGIARTI000036483588"
+      ],
+      "facts": "En 2027, un entrepôt qui n’est pas un chantier emploie 60 salariés, et le seuil de cinquante salariés y est franchi au sens de l’article L. 130-1 du code de la sécurité sociale (donnée du cas). L’employeur y a mis un local de restauration à disposition, après avis du CSE. Les équipes travaillent de nuit par postes de douze heures, et il est constant que la nature de ces activités exige que les travailleurs puissent se reposer. Cas 1 : l’entrepôt ne comporte aucun local de repos, et l’employeur a recueilli l’avis du CSE sur l’usage du local de restauration pour le repos. Cas 2 : un local de repos distinct, équipé de fauteuils, existe déjà. Dans les deux cas, le local de restauration n’est nettoyé qu’une fois par semaine.",
+      "expected": "Cas 1 : en dehors des heures de repas, le local de restauration doit pouvoir servir de local de repos, et les sièges destinés à cet usage doivent avoir un dossier. Cas 2 : cet usage n’est pas exigé par R. 4228-25. Dans les deux cas, un nettoyage hebdomadaire ne satisfait pas à l’obligation de veiller au nettoyage du local et de ses équipements après chaque repas.",
+      "reasoning": "R. 4228-25 joue seulement « à défaut de local de repos », lorsque la nature des activités l’exige et après avis du CSE. Dans le cas 1, ces trois conditions sont remplies. Dans le cas 2, la première fait défaut. Les dossiers des sièges sont exigés pour l’usage de repos. R. 4228-24 rattache le nettoyage à chaque repas, sans distinguer selon l’existence d’un local de repos. Le local de restauration existe ici au titre de R. 4228-22, puisque l’établissement compte au moins cinquante salariés."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Supposons des salariés d’un sous-traitant hébergés collectivement dans des conditions incompatibles avec la dignité humaine. L. 4231-1 oblige le maître d’ouvrage ou donneur d’ordre, informé par écrit par un agent de contrôle, à enjoindre aussitôt par écrit de faire cesser la situation. À défaut de régularisation, il doit prendre l’hébergement à sa charge, sauf s’il est un particulier contractant pour son usage personnel ou familial. R. 4231-2 impose à l’employeur de répondre dans les vingt-quatre heures de la réception de l’injonction. Le maître d’ouvrage transmet aussitôt la réponse à l’agent ou l’informe, dès l’expiration de ce délai, de l’absence de réponse. L. 8281-1 impose aussi au maître d’ouvrage ou donneur d’ordre, informé par écrit d’une infraction concernant le salarié d’un sous-traitant direct ou indirect dans l’une de neuf matières, d’enjoindre aussitôt au sous-traitant de faire cesser la situation. Le 9° de cet article vise les règles de santé et de sécurité au travail. Si la même situation relève aussi de ce 9°, R. 8281-2 laisse à l’employeur quinze jours pour informer le maître d’ouvrage, qui transmet aussitôt la réponse. Selon R. 8281-3, le maître d’ouvrage informe l’agent de l’absence de réponse dans les deux jours suivant l’expiration de ce délai. Pour un même signalement, ces deux procédures se cumulent-elles, et quel délai de réponse s’impose alors à l’employeur ?",
+      "article_ids": [
+        "LEGIARTI000030420988",
+        "LEGIARTI000033025038",
+        "LEGIARTI000029232668",
+        "LEGIARTI000030421326",
+        "LEGIARTI000030421328"
+      ]
+    },
+    {
+      "question": "R. 4534-137 permet, sur les chantiers dont la durée n’excède pas quatre mois, de déroger aux installations sanitaires des articles R. 4228-2 à R. 4228-7 et R. 4228-10 à R. 4228-18 et aux règles de restauration des articles R. 4228-22 à R. 4228-25. Cette dérogation joue sous réserve des dispositions correspondantes de sa section. R. 4534-142 exige un local réfectoire équipé lorsque des travailleurs prennent leur repas sur le chantier. R. 4228-22 impose un local de restauration, après avis du CSE, dans les établissements d’au moins cinquante salariés, effectif décompté par établissement. Supposons un chantier de six mois où soixante salariés d’une même entreprise prennent leur repas. Le seuil de R. 4228-22 s’apprécie-t-il au niveau du chantier ou de l’établissement de rattachement ? Ses exigences, dont un robinet d’eau potable, fraîche et chaude, pour dix usagers, s’ajoutent-elles à celles de R. 4534-142 ?",
+      "article_ids": [
+        "LEGIARTI000041455665",
+        "LEGIARTI000018528999",
+        "LEGIARTI000018528989"
+      ]
+    }
+  ]
+}
