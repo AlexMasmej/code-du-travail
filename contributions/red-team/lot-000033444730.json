@@ -1,0 +1,155 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033444730",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "ambiguite",
+      "article_ids": [
+        "LEGIARTI000033510247",
+        "LEGIARTI000033510041",
+        "LEGIARTI000033510237",
+        "LEGIARTI000033022269",
+        "LEGIARTI000033022281",
+        "LEGIARTI000038791162",
+        "LEGIARTI000033006267",
+        "LEGIARTI000033006275",
+        "LEGIARTI000033509387"
+      ],
+      "facts": "Une entreprise de 40 salariés, dont l’effectif reste inférieur à 50 jusqu’à la fin de 2028, est dotée d’un comité social et économique. Aucune convention ni aucun accord d’entreprise ou de branche n’a été conclu en application de l’article L. 3142-117. M. C. y compte trente mois d’ancienneté ; il n’a jamais créé ni repris d’entreprise ni exercé de responsabilités de direction dans une jeune entreprise innovante. Le lundi 15 mars 2027, il remet à l’employeur, contre décharge datée du même jour, une lettre l’informant de sa volonté de prendre un congé de douze mois pour créer une entreprise de menuiserie, à compter du mardi 1er juin 2027 ; il y précise l’activité et la durée. Aucun autre salarié n’est ni ne sera absent au titre du congé pour création d’entreprise, de l’exercice de responsabilités de direction dans une jeune entreprise innovante ou du congé sabbatique. Les jours d’absence prévus au titre de ces congés se limitent aux 220 jours de travail du congé de M. C. ; 8 800 jours de travail ont été effectués dans l’entreprise pendant les douze mois précédant le 1er juin 2027 et 17 600 pendant les vingt-quatre mois précédant cette date. L’employeur n’oppose aucun refus sur le fondement de l’article L. 3142-113. Par lettre remise contre décharge le lundi 29 mars 2027, il diffère le départ au jeudi 1er juin 2028 sur le fondement des articles L. 3142-114 et D. 3142-75, au motif qu’avec M. C. la proportion de salariés simultanément absents serait de 1 sur 40, soit 2,5 % de l’effectif.",
+      "reading_a": "Lecture A, tirée de la lettre de l’article D. 3142-75. Le report n’est permis que « jusqu’à la date à laquelle cette condition de taux est remplie ou que le nombre de jours d’absence prévu au titre de ces congés ne dépasse pas 2 % du nombre total des jours de travail effectués dans les douze mois précédant le départ en congé ». Le membre « ou que » dépend de « jusqu’à la date à laquelle » : le report cesse dès que l’un des deux niveaux est respecté. La dernière phrase, qui prolonge la période de douze mois « pour permettre le départ en congé d’un salarié » dans la limite de quarante-huit mois, n’a d’objet que si le critère des jours suffit seul à mettre fin au report. Ici, 220 jours dépassent 2 % de 8 800 jours (176) mais non 2 % de 17 600 jours (352) : avec la période prolongée à vingt-quatre mois, le critère des jours est respecté dès le 1er juin 2027, et aucun report n’est ouvert au titre des articles L. 3142-114 et D. 3142-75. Reste le report de l’article L. 3142-107, limité à six mois à compter de la demande ; selon l’article D. 3142-66, ce délai court de la réception de la demande prévue à l’article D. 3142-73, le lundi 15 mars 2027, et expire le mercredi 15 septembre 2027 en comptant de quantième à quantième. Le report au jeudi 1er juin 2028 dépasse cette limite, quel que soit le mode de décompte retenu.",
+      "reading_b": "Lecture B, tirée de l’article L. 3142-114. L’employeur peut différer le départ lorsqu’il porterait « l’effectif des salariés simultanément absents ou le nombre de jours d’absence » à un niveau excessif : chacun des deux niveaux que le 4° de l’article L. 3142-119 renvoie au décret ouvre à lui seul le report. Dans l’article D. 3142-75, le membre « ou que le nombre de jours d’absence […] ne dépasse pas 2 % » se rattache alors à « de telle sorte que », comme second objectif du report, et le départ n’est dû que lorsque les deux niveaux sont respectés. Avec 40 salariés, un seul absent représente 2,5 % de l’effectif ; dans toute entreprise de moins de 50 salariés, un absent dépasse 2 % (1 sur 49 représente environ 2,04 %), alors qu’à 50 salariés il représente exactement 2 %. La condition de taux ne peut donc pas être remplie tant que l’effectif reste inférieur à 50. La limite de six mois de l’article L. 3142-107 s’applique « sans préjudice de l’application » de l’article L. 3142-114 et ne borne pas ce report. Le report au jeudi 1er juin 2028 est régulier, et l’employeur pourrait le reculer encore tant que l’effectif reste inférieur à 50.",
+      "consequence": "Pour les mêmes faits, la lecture A interdit tout report au-delà de l’expiration du délai de six mois de l’article L. 3142-107, en septembre 2027 : M. C. peut partir au plus tard à cette date et le report au 1er juin 2028 est irrégulier. La lecture B valide ce report et permet, dans toute entreprise de moins de 50 salariés soumise au régime supplétif, de différer sans terme le congé pour création d’entreprise ; la prolongation de la période de référence jusqu’à quarante-huit mois y reste sans effet. Par le renvoi de l’article D. 3142-21, la même alternative commande le report du congé sabbatique fondé sur l’article L. 3142-114. Dispositions examinées sans résultat : le 4° de l’article L. 3142-119 renvoie au décret les deux niveaux sans dire s’ils se cumulent ; le 7° de l’article L. 3142-117 confie ces niveaux à l’accord, absent ici ; l’article L. 3142-107 et l’article D. 3142-66 règlent un report distinct ; l’article L. 3142-113 règle le refus. Aucun de ces textes ne départage les deux lectures. Retenir l’une d’elles déplace soit le droit au congé du salarié, soit le pouvoir de report de l’employeur ; ce choix relève d’un arbitrage.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000033444730",
+        "LEGIARTI000033444705",
+        "LEGIARTI000033444721",
+        "LEGIARTI000033444676",
+        "LEGIARTI000033444723",
+        "LEGIARTI000033444728",
+        "LEGIARTI000033021773",
+        "LEGIARTI000038791164",
+        "LEGIARTI000033021830",
+        "LEGIARTI000033021824"
+      ],
+      "facts": "Une entreprise compte deux établissements, Nord (199 salariés) et Sud (200 salariés). Aucune convention ni aucun accord d’entreprise ou de branche n’a été conclu en application de l’article L. 3142-65, et aucun congé de représentation n’a été pris dans l’entreprise en 2026. Version 1 : à Nord, trois salariés distincts ont bénéficié chacun d’un jour de congé de représentation, en février, mars et avril 2027. Version 2 : à Nord, deux salariés distincts seulement en ont bénéficié en 2027, l’un trois fois et l’autre une fois. Version 3 : à Sud, trois salariés distincts en ont bénéficié en 2027. Dans chaque version, une salariée de l’établissement concerné, désignée par une association régie par la loi du 1er juillet 1901 pour siéger dans une instance de la liste prévue à l’article R. 3142-51, remet à l’employeur, contre décharge datée du lundi 4 octobre 2027, une lettre l’informant de sa volonté de prendre un jour de congé de représentation le jeudi 4 novembre 2027 ; elle y précise la date, la durée et l’instance, et n’a pris aucun congé de ce type en 2027. L’employeur n’invoque aucune conséquence préjudiciable à la bonne marche de l’entreprise. Après avis du comité social et économique, il refuse par une décision motivée par la seule limitation d’effectif, remise contre décharge le mercredi 6 octobre 2027.",
+      "expected": "Version 1 : le refus est régulier, et la salariée bénéficie d’une priorité pour l’octroi ultérieur d’un congé de représentation. Version 2 : la limitation n’est pas atteinte, deux bénéficiaires pour un seuil de trois ; le refus ainsi motivé est irrégulier. Version 3 : le seuil est de huit bénéficiaires ; avec trois, le refus ainsi motivé est irrégulier. Dans les versions 2 et 3, la salariée peut contester le refus devant le conseil de prud’hommes, qui statue en dernier ressort.",
+      "reasoning": "La demande, reçue trente et un jours avant le congé, respecte le délai d’au moins quinze jours de l’article R. 3142-52, et un jour reste dans le maximum de neuf jours ouvrables par an du 1° de l’article L. 3142-66. L’article R. 3142-53 permet le refus si l’employeur établit que le nombre de salariés de l’établissement ayant bénéficié du congé durant l’année en cours atteint trois de 100 à 199 salariés et huit de 200 à 499 salariés. Il compte des salariés, non des congés : en version 2, quatre congés pris par deux salariés font deux bénéficiaires. Faute de congé en 2026, le compte est identique, que l’année en cours s’entende de l’année civile 2027 ou des douze mois précédant la demande. L’article R. 3142-45 exige un refus motivé, fondé sur l’article L. 3142-63 ou sur les limitations d’effectif « prévues à l’article D. 3142-53 », et notifié dans les quatre jours de la réception de la demande : la décision du mercredi 6 octobre intervient deux jours après la remise du lundi 4 octobre. Le corpus ne contient aucun article D. 3142-53 ; dans la même sous-section, seul l’article R. 3142-53 fixe ces limitations, et le renvoi ne peut désigner que lui. L’article R. 3142-47 donne la priorité au salarié dont la demande n’a pas été satisfaite. L’article R. 3142-46 fait statuer en dernier ressort le conseil de prud’hommes saisi en application de l’article L. 3142-63, version dont la note vise les demandes introduites à compter du 1er janvier 2020, ce qui couvre la demande de 2027."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033510646",
+        "LEGIARTI000033510626",
+        "LEGIARTI000033510644",
+        "LEGIARTI000033021817",
+        "LEGIARTI000038791160",
+        "LEGIARTI000033021796",
+        "LEGIARTI000033021866",
+        "LEGIARTI000033021859"
+      ],
+      "facts": "Un établissement compte 60 salariés. Aucune convention ni aucun accord d’entreprise ou de branche n’a été conclu en application de l’article L. 3142-73. M. Y., trois ans d’ancienneté, part en mission hors de France pour une association à objet humanitaire régie par la loi du 1er juillet 1901 et inscrite sur la liste fixée par l’autorité administrative. Versions 1 à 3, hors urgence : par lettre recommandée présentée et remise à l’employeur le lundi 1er mars 2027, il l’informe de son départ en congé de solidarité internationale le lundi 3 mai 2027 pour quatre mois, avec la durée et le nom de l’association. Version 1 : le 3 mai 2027, deux autres salariés de l’établissement seront en congé de solidarité internationale ; après avis du comité social et économique, l’employeur notifie le mercredi 10 mars 2027, par lettre remise contre décharge, un refus motivé par cette limitation. Version 2 : mêmes faits, mais l’un de ces deux salariés achève son congé le jeudi 29 avril 2027 et reprend le travail le vendredi 30 avril 2027 ; deux autres salariés avaient pris ce congé de janvier à mars 2027. Version 3 : l’employeur ne répond pas avant le mercredi 31 mars 2027, date à laquelle il notifie un refus. Version 4, cas d’urgence au sens des articles L. 3142-70 et D. 3142-54 (donnée du cas) : par lettre remise contre décharge le jeudi 4 mars 2027, M. Y. informe l’employeur de son départ le lundi 8 mars 2027 pour cinq semaines, avec la durée et le nom de l’association ; l’employeur ne répond pas.",
+      "expected": "Version 1 : le refus est régulier. Version 2 : un seul salarié bénéficie du congé à la date de départ envisagée ; le refus fondé sur la limitation d’effectif est irrégulier, malgré les congés pris plus tôt dans l’année. Version 3 : l’accord de l’employeur est réputé acquis à l’expiration du délai de quinze jours ; le refus du 31 mars est tardif. Version 4 : le silence de l’employeur ne vaut pas accord, même au-delà de quinze jours, et un refus n’aurait pas à être motivé.",
+      "reasoning": "Trois ans d’ancienneté satisfont les douze mois du 2° de l’article L. 3142-74 ; quatre mois restent sous les six mois du 1°, et cinq semaines sous les six semaines prévues en cas d’urgence. L’article D. 3142-56 exige une information au moins trente jours avant le départ, ou 48 heures en cas d’urgence : 63 jours séparent le 1er mars du 3 mai, et quatre jours le 4 mars du 8 mars. L’article D. 3142-57 fixe à deux bénéficiaires la limite pour 50 à 99 salariés et compte les salariés « bénéficiant déjà du congé à la date de départ envisagée », compte instantané distinct du compte annuel de l’article R. 3142-53 : deux au 3 mai en version 1, un seul en version 2, où les congés achevés en mars n’entrent pas dans le compte. L’article D. 3142-54 impose la notification du refus par tout moyen conférant date certaine dans les quinze jours de la réception de la demande, vingt-quatre heures en cas d’urgence ; en version 1, le refus intervient neuf jours après, et l’avis du comité et la motivation exigés par l’article L. 3142-69, dont la note vise les demandes introduites à compter du 1er janvier 2020, sont réunis. En version 3, le délai de quinze jours a expiré le 15 ou le 16 mars 2027 selon que l’on compte ou non le jour de la remise ; l’article D. 3142-54 et la dernière phrase de l’article L. 3142-69 réputent alors l’accord acquis. En version 4, l’article L. 3142-70 dispose qu’en cas d’urgence l’employeur n’est pas tenu de motiver son refus et que son silence ne vaut pas accord ; la règle d’accord tacite de l’article D. 3142-54 est attachée au délai de quinze jours applicable hors urgence."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033510653",
+        "LEGIARTI000033510656",
+        "LEGIARTI000033510650",
+        "LEGIARTI000053152463",
+        "LEGIARTI000053152457",
+        "LEGIARTI000053152447"
+      ],
+      "facts": "M. P., salarié de l’entreprise depuis le lundi 2 septembre 2019, est élu député et entre en fonction le jeudi 1er juillet 2027. Il demande la suspension de son contrat de travail par lettre recommandée avec avis de réception envoyée le même jour et remise à l’employeur le lundi 5 juillet 2027. Version 1 : son mandat expire à son terme le mercredi 30 juin 2032 sans être renouvelé ; par lettre recommandée avec avis de réception envoyée le jeudi 15 juillet 2032 et reçue le lundi 19 juillet 2032, il manifeste son intention de reprendre son emploi ; l’employeur le réintègre dans son précédent emploi le lundi 6 septembre 2032. Version 2 : il est réélu à l’expiration de ce premier mandat, allé à son terme normal, et la suspension se poursuit sans interruption jusqu’à l’expiration du second mandat, le mardi 30 juin 2037 ; par lettre recommandée avec avis de réception envoyée le mercredi 15 juillet 2037 et reçue le lundi 20 juillet 2037, il sollicite sa réembauche.",
+      "expected": "La suspension prend effet le vendredi 16 juillet 2027 si la notification est datée de l’envoi, le mardi 20 juillet 2027 si elle l’est de la remise ; elle n’est pas acquise dès l’entrée en fonction. Version 1 : la lettre respecte le délai de deux mois suivant l’expiration du mandat, et la réintégration du 6 septembre 2032 intervient dans les deux mois suivant l’avis, quelle que soit la date retenue pour celui-ci. Version 2 : M. P. n’a pas droit à la réintégration de l’article L. 3142-84 ; sa demande, formée dans les deux mois suivant l’expiration du mandat, lui ouvre pendant un an une priorité de réembauche dans les emplois auxquels sa qualification lui permet de prétendre et, en cas de réemploi, le bénéfice des avantages acquis au moment de son départ.",
+      "reasoning": "L’article L. 3142-83 suspend sur demande le contrat du membre de l’Assemblée nationale jusqu’à l’expiration de son mandat s’il justifie d’une ancienneté d’un an à la date d’entrée en fonction ; du 2 septembre 2019 au 1er juillet 2027, elle dépasse sept ans. Selon l’article D. 3142-59, la suspension prend effet quinze jours après la notification faite par lettre recommandée avec avis de réception : quinze jours après le jeudi 1er juillet donnent le vendredi 16 juillet, quinze jours après le lundi 5 juillet le mardi 20 juillet. L’article D. 3142-60 exige la lettre de reprise au plus tard dans les deux mois qui suivent l’expiration du mandat ; la lettre envoyée le 15 et reçue le 19 juillet 2032, moins d’un mois après le 30 juin, est dans ce délai. L’article L. 3142-84 fait retrouver le précédent emploi, ou un emploi analogue assorti d’une rémunération équivalente, dans les deux mois suivant l’avis ; ce délai expire le mercredi 15 septembre 2032 en datant l’avis de l’envoi et le dimanche 19 septembre 2032 en le datant de la réception, et le lundi 6 septembre précède ces deux dates. L’article L. 3142-85 écarte l’article L. 3142-84 lorsque le mandat a été renouvelé, sauf si la suspension a été inférieure à la durée d’un mandat dans l’assemblée considérée ; le premier mandat étant allé à son terme sans interruption de la suspension, l’exception ne joue pas. Il ouvre alors la réembauche dans les conditions réglementaires : l’article D. 3142-61 exige une lettre recommandée avec avis de réception au plus tard dans les deux mois qui suivent l’expiration du mandat, condition remplie par la lettre envoyée le 15 et reçue le 20 juillet 2037, moins d’un mois après le 30 juin 2037."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033510237",
+        "LEGIARTI000033510037",
+        "LEGIARTI000033510102",
+        "LEGIARTI000033510077",
+        "LEGIARTI000033510094",
+        "LEGIARTI000033444787",
+        "LEGIARTI000033510041",
+        "LEGIARTI000033022281",
+        "LEGIARTI000038791162",
+        "LEGIARTI000033022269",
+        "LEGIARTI000033006267",
+        "LEGIARTI000033006275"
+      ],
+      "facts": "Deux entreprises, A (299 salariés) et B (300 salariés), sont dotées d’un comité social et économique ; aucune convention ni aucun accord d’entreprise ou de branche n’y a été conclu en application de l’article L. 3142-117. Dans chacune, un salarié de trente mois d’ancienneté, qui n’a jamais créé ni repris d’entreprise ni exercé de responsabilités de direction dans une jeune entreprise innovante, remet à l’employeur contre décharge, le lundi 1er mars 2027, une lettre l’informant de sa volonté de prendre un congé de douze mois pour créer une entreprise de traiteur, à compter du mardi 1er juin 2027 ; il y précise l’activité et la durée. Version 1 : l’employeur A, estimant après avis du comité que ce congé aura des conséquences préjudiciables à la bonne marche de l’entreprise, remet au salarié contre décharge, le lundi 15 mars 2027, un refus qui en précise le motif ; le salarié saisit directement le conseil de prud’hommes le lundi 22 mars 2027. Version 2 : mêmes faits, mais la saisine a lieu le vendredi 9 avril 2027. Version 3 : l’employeur A ne répond pas avant le jeudi 15 avril 2027. Version 4 : l’employeur B remet le 15 mars 2027, après avis du comité, un refus motivé par les mêmes conséquences préjudiciables.",
+      "expected": "Version 1 : le refus est régulier en la forme et la contestation est formée dans le délai ; le conseil de prud’hommes statue selon la procédure accélérée au fond et en dernier ressort. Version 2 : la contestation est formée après l’expiration du délai de quinze jours. Version 3 : l’accord de l’employeur est réputé acquis. Version 4 : le refus de l’article L. 3142-113 n’est pas ouvert à B ; parmi les articles examinés, B peut seulement différer le départ selon l’article L. 3142-107, dans la limite de six mois courant de la remise du 1er mars 2027, ou selon l’article L. 3142-114.",
+      "reasoning": "Le 2° de l’article L. 3142-119 exige vingt-quatre mois d’ancienneté et le 1° limite le congé à un an : trente mois et douze mois respectent ces conditions. L’article D. 3142-73 impose l’information au moins deux mois avant le début du congé, par tout moyen conférant date certaine, avec l’activité et la durée : trois mois séparent le 1er mars du 1er juin. L’article L. 3142-113 ne permet le refus que dans les entreprises de moins de trois cents salariés ; au titre du 1°, il exige l’avis du comité, et l’employeur précise le motif et le porte à la connaissance du salarié, qui peut contester directement devant le conseil de prud’hommes statuant selon la procédure accélérée au fond ; sa note rend cette version applicable aux demandes introduites à compter du 1er janvier 2020, dont celles de 2027. L’article D. 3142-69 exige la notification du refus par tout moyen conférant date certaine, ce que réalise la remise contre décharge. L’article D. 3142-70 ouvre la contestation dans les quinze jours à compter de la réception de la notification : la saisine du 22 mars intervient sept jours après le 15 mars, celle du 9 avril vingt-cinq jours après. L’article R. 3142-71 fait statuer le conseil en dernier ressort. Les articles D. 3142-65 et D. 3142-72 réputent l’accord acquis à défaut de réponse dans les trente jours de la présentation ou de la réception de la demande ; la remise contre décharge du 1er mars fait coïncider les deux, et le délai expire le 30 ou le 31 mars 2027 selon que l’on compte ou non le jour de la remise, avant le 15 avril. Avec 300 salariés, B est hors du champ de l’article L. 3142-113 ; l’article L. 3142-107, précisé par l’article D. 3142-66, et l’article L. 3142-114 lui permettent seulement de différer le départ."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000044203020",
+        "LEGIARTI000044203022",
+        "LEGIARTI000044203024",
+        "LEGIARTI000044203026",
+        "LEGIARTI000044203028",
+        "LEGIARTI000042803424",
+        "LEGIARTI000042803428",
+        "LEGIARTI000042803430",
+        "LEGIARTI000042803434",
+        "LEGIARTI000042803438"
+      ],
+      "facts": "Les entreprises C (300 salariés) et D (299 salariés) n’ont conclu aucun accord en application de l’article L. 3142-129. Première partie : dans chacune, un salarié de trente mois d’ancienneté remet à l’employeur contre décharge, le lundi 1er février 2027, une lettre l’informant de sa volonté de prendre, à compter du lundi 3 mai 2027, un congé de six mois pour dispenser un enseignement professionnel en formation continue ; il y précise la durée. Version 1 : chez C, six autres salariés seront absents à ce titre le 3 mai 2027. Version 2 : chez C, quatre autres. Version 3 : chez D, six autres salariés seront absents à ce titre ; 480 000 heures de travail ont été effectuées dans l’entreprise dans l’année, qu’elle s’entende de l’année civile 2026 ou des douze mois précédant le départ, et les heures de congé demandées à ce titre pour l’année, demande du salarié comprise, s’élèvent à 8 800. Version 4 : chez D, mêmes faits, mais 10 000 heures sont demandées. Seconde partie : chez C, deux salariées ont obtenu, l’une un congé de six mois du lundi 1er février au samedi 31 juillet 2027, l’autre un congé de cinq mois du lundi 1er mars au samedi 31 juillet 2027 ; chacune remet contre décharge, le vendredi 14 mai 2027, une demande de prolongation de son congé.",
+      "expected": "Version 1 : sept absents sur 300 représentent environ 2,33 %, au-delà de 2 % ; C peut différer le départ. Version 2 : cinq absents sur 300 représentent environ 1,67 % ; C ne peut pas différer le départ sur ce fondement. Version 3 : chez D, le nombre de salariés absents n’est pas le critère ; 8 800 heures restent sous 9 600 heures, soit 2 % de 480 000 ; D ne peut pas différer le départ sur ce fondement. Version 4 : 10 000 heures dépassent 9 600 ; D peut différer le départ. Seconde partie : la demande de la salariée en congé de six mois est tardive ; celle de la salariée en congé de cinq mois respecte le délai, sans préjuger de la suite donnée à la demande ; si la durée totale devait dépasser un an, la prolongation supposerait en outre l’accord prévu au 1° de l’article L. 3142-130.",
+      "reasoning": "L’article L. 3142-125 ouvre ce congé au salarié qui souhaite dispenser un enseignement professionnel en formation continue. Le 2° de l’article L. 3142-130 exige un an d’ancienneté en cas d’accord de l’employeur et vingt-quatre mois en cas de désaccord : trente mois satisfont les deux. Le 1° limite le congé à un an, sauf prolongation sur demande du salarié par accord entre l’entreprise et l’organisme ou l’entreprise d’accueil. L’article D. 3142-77 impose l’information au moins trois mois avant le début : le lundi 1er février précède de plus de trois mois le lundi 3 mai. Dans les entreprises de trois cents salariés et plus, l’article L. 3142-127 permet le report lorsque le pourcentage de salariés simultanément absents atteindrait un niveau excessif, que l’article D. 3142-80 fixe à 2 % de l’effectif total : 7 sur 300 le dépasse, 5 sur 300 non. Dans les entreprises de moins de trois cents salariés, l’article L. 3142-128 retient le nombre d’heures de congé demandées au regard des heures travaillées dans l’année, niveau que l’article D. 3142-81 fixe à 2 % : 2 % de 480 000 heures font 9 600 heures. L’article D. 3142-78 fait adresser la demande de prolongation trois mois avant le terme lorsque le congé dure six mois ou plus, au moins deux mois avant lorsqu’il dure moins de six mois : le vendredi 14 mai 2027 se situe deux mois et dix-sept jours avant le samedi 31 juillet 2027, moins de trois mois mais plus de deux. L’article D. 3142-79 retient les mêmes délais pour l’information sur la poursuite ou la rupture du contrat."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051224938",
+        "LEGIARTI000049420721"
+      ],
+      "facts": "En 2027, Mme S. a acquis trente jours ouvrables de congé annuel, dont elle n’a encore pris aucun, et dispose de cinq jours de repos non pris au titre de la réduction du temps de travail ; elle n’a renoncé à aucun jour de repos en 2026 ni en 2027. Le lundi 15 mars 2027, elle demande à renoncer sans contrepartie à des jours de repos au bénéfice d’une association relevant du b du 1 de l’article 200 du code général des impôts (donnée du cas), choisie d’un commun accord avec l’employeur. Sa rémunération augmente de 3 % à compter du jeudi 1er avril 2027, et l’employeur accède à sa demande le lundi 5 avril 2027. Version 1 : elle cède deux jours de réduction du temps de travail et un jour de congé annuel. Version 2 : elle demande à céder trois jours de réduction du temps de travail et deux jours de congé annuel. Version 3 : elle n’a acquis que vingt-cinq jours ouvrables de congé annuel et demande à en céder deux.",
+      "expected": "Version 1 : la renonciation porte sur trois jours, valorisés selon la rémunération que Mme S. aurait perçue au lundi 5 avril 2027, hausse de 3 % comprise. Version 2 : cinq jours dépassent le maximum de trois jours ouvrables par an ; la renonciation ne peut porter que sur trois d’entre eux. Version 3 : un seul jour de congé annuel peut être cédé.",
+      "reasoning": "L’article L. 3142-131 permet au salarié, en accord avec son employeur, de renoncer sans contrepartie à des jours de repos non pris au bénéfice d’un organisme mentionné aux a ou b du 1 de l’article 200 du code général des impôts, choisi d’un commun accord, dans une limite fixée par décret ; le congé annuel ne peut être cédé que pour sa durée excédant vingt-quatre jours ouvrables. L’article D. 3142-82 fixe cette limite à trois jours ouvrables par an et égale la valeur de ces jours à la rémunération que le salarié aurait perçue à ce titre à la date à laquelle l’employeur accède à sa demande, ici le lundi 5 avril 2027, postérieur à la hausse du jeudi 1er avril. Faute de renonciation en 2026, le compte est le même, que l’année s’entende de l’année civile 2027 ou des douze mois précédant la demande. Sur trente jours de congé annuel, six excèdent vingt-quatre ; sur vingt-cinq, un seul."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Les articles R. 3142-29 (congé mutualiste de formation), R. 3142-44 (congé de formation de cadres et d’animateurs pour la jeunesse) et R. 3142-53 (congé de représentation) permettent, chacun à défaut de la convention ou de l’accord qu’il vise, le refus du congé si l’employeur établit que le nombre de salariés de l’établissement ayant bénéficié du congé durant l’année en cours atteint une proportion fixée par tranche d’effectif ; l’article D. 3142-57 (congé de solidarité internationale), dans les mêmes conditions, compte les salariés bénéficiant déjà du congé à la date de départ envisagée. Pour moins de 50, 50 à 99, 100 à 199, 200 à 499, 500 à 999 et 1 000 à 1 999 salariés, ces proportions sont de un, deux, trois, quatre, cinq et six bénéficiaires, puis d’un de plus par tranche supplémentaire de 1 000 salariés à partir de 2 000, aux articles R. 3142-29, R. 3142-44 et D. 3142-57 ; elles sont de un, deux, trois, huit, dix et douze, puis de deux de plus par tranche, à l’article R. 3142-53. Un tableau commun, avec une colonne propre au congé de représentation et une mention distincte du compte à la date de départ pour le congé de solidarité internationale, conserverait-il chacune de ces règles ?",
+      "article_ids": [
+        "LEGIARTI000033444730",
+        "LEGIARTI000033510646",
+        "LEGIARTI000033509590",
+        "LEGIARTI000033444399"
+      ]
+    },
+    {
+      "question": "Les articles R. 3142-1, R. 3142-4, R. 3142-10, R. 3142-17, R. 3142-27, R. 3142-31, R. 3142-34, R. 3142-42, R. 3142-46, R. 3142-55, R. 3142-58 et R. 3142-71 disposent chacun, dans les mêmes termes et pour le congé de sa sous-section, qu’en cas de contestation le conseil de prud’hommes, saisi en application de l’article législatif qu’il désigne, statue en dernier ressort. Une disposition commune énumérant ces congés et leurs articles de saisine conserverait-elle le dernier ressort pour chacun, sans l’étendre à un autre congé du chapitre ?",
+      "article_ids": [
+        "LEGIARTI000033444746",
+        "LEGIARTI000033444763",
+        "LEGIARTI000033444787",
+        "LEGIARTI000033509518",
+        "LEGIARTI000033509486",
+        "LEGIARTI000033443156",
+        "LEGIARTI000033443612",
+        "LEGIARTI000033509629",
+        "LEGIARTI000033509579",
+        "LEGIARTI000033509570",
+        "LEGIARTI000033444321",
+        "LEGIARTI000033444721"
+      ]
+    },
+    {
+      "question": "L’article L. 3142-116 renvoie au décret le délai au-delà duquel le silence de l’employeur sur la date de départ choisie par le salarié vaut accord. Pour le congé ou la période de travail à temps partiel pour la création ou la reprise d’entreprise, l’article D. 3142-65 fait courir un délai de trente jours de la présentation de la demande initiale ou de renouvellement, et l’article D. 3142-72 un délai de trente jours de la réception de la demande ; pour le congé sabbatique, l’article L. 3142-30 retient la présentation. Lorsqu’une lettre recommandée est présentée le lundi 1er mars 2027 et retirée le lundi 8 mars 2027, à quelle date l’accord tacite sur la date de départ en congé pour création d’entreprise est-il acquis, et les articles D. 3142-65 et D. 3142-72 peuvent-ils être réunis sous un point de départ unique ?",
+      "article_ids": [
+        "LEGIARTI000033510037",
+        "LEGIARTI000033510102",
+        "LEGIARTI000033022266",
+        "LEGIARTI000036262899"
+      ]
+    }
+  ]
+}
