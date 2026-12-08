@@ -1,0 +1,141 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000037379970",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "ambiguite",
+      "article_ids": [
+        "LEGIARTI000037379970",
+        "LEGIARTI000037379972",
+        "LEGIARTI000037379976",
+        "LEGIARTI000037379978",
+        "LEGIARTI000037379984",
+        "LEGIARTI000046774669",
+        "LEGIARTI000046774664",
+        "LEGIARTI000035651080",
+        "LEGIARTI000035651068"
+      ],
+      "facts": "Une entreprise de travail temporaire créée en 2010, sans création ni ouverture d’établissement depuis, dresse les listes électorales de son CSE le lundi 5 janvier 2026 et tient le premier tour le jeudi 15 janvier 2026. Alice, 30 ans, lui est liée depuis le lundi 2 juin 2025 par un CDI intérimaire écrit et n’y avait jamais travaillé auparavant. Elle a accompli deux missions avec lettre de mission, du lundi 2 juin au dimanche 31 août 2025 et du lundi 3 novembre au mercredi 31 décembre 2025. Le 5 janvier 2026, elle n’a ni mission ni lettre de mission en cours. Son CDI se poursuit avec la rémunération mensuelle minimale garantie. Elle n’a pas fait savoir qu’elle ne souhaitait plus de mission et l’agence ne lui a rien notifié. Elle ne travaille pour aucune autre entreprise, n’est ni parente ni alliée de l’employeur, ne détient aucune délégation d’autorité, ne représente pas l’employeur devant le CSE et ne fait l’objet d’aucune interdiction, déchéance ou incapacité relative à ses droits civiques.",
+      "reading_a": "Alice est électrice et éligible. Le CDI de L. 1251-58-1 la lie à l’agence pendant les périodes sans mission, que L. 1251-58-2 rattache au contrat et que L. 1251-58-8 totalise pour appliquer L. 2314-20 : sept mois et treize jours au 15 janvier 2026, soit plus de trois et de six mois. La condition de L. 2314-22, un lien contractuel en cours au moment de la confection des listes, est remplie par ce CDI. Les deux causes de perte du 1° et du 2°, rattachées à l’absence de « nouveau contrat de mission », ne la concernent pas.",
+      "reading_b": "Alice n’est ni électrice ni éligible à ce scrutin. L. 2314-22 subordonne l’électorat et l’éligibilité des salariés temporaires aux conditions de L. 2314-20 et, cumulativement, à un contrat de mission au moment de la confection des listes. L. 1251-58-8 n’adapte que le calcul de l’ancienneté de L. 2314-20. L. 1251-58-5 ne remplace « contrat de mission » par « lettre de mission » que dans des articles du chapitre Ier, et aucun texte examiné n’assimile une période sans mission à un contrat de mission pour cette condition. Le 5 janvier, Alice n’a même pas de lettre de mission : elle est traitée comme un intérimaire entre deux missions.",
+      "consequence": "Pour les mêmes faits, Alice peut voter et se porter candidate le 15 janvier 2026 selon la lecture A, et ne peut faire ni l’un ni l’autre selon la lecture B. Si les listes étaient dressées pendant une mission, par exemple le lundi 15 décembre 2025, les deux lectures la retiendraient (premier contrôle). Textes examinés sans solution : L. 1251-58-1, L. 1251-58-2, L. 1251-58-4, L. 1251-58-5, L. 1251-58-8, L. 2314-18, L. 2314-19, L. 2314-20, L. 2314-22 et les autres dispositions du corpus relatives à l’élection du CSE dans les entreprises de travail temporaire. Une troisième lecture, qui la soumettrait aux conditions générales de L. 2314-18 et L. 2314-19, est écartée par L. 1251-58-8, qui rend L. 2314-20 applicable au salarié en CDI intérimaire. Choisir entre les lectures A et B accorde ou retire un droit électoral et relève d’un arbitrage.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000037379970",
+        "LEGIARTI000037379972",
+        "LEGIARTI000037379984",
+        "LEGIARTI000046774669",
+        "LEGIARTI000046774664",
+        "LEGIARTI000035651080",
+        "LEGIARTI000035651068"
+      ],
+      "facts": "Une entreprise de travail temporaire créée en 2010, sans création ni ouverture d’établissement depuis, dresse les listes électorales de son CSE le lundi 15 décembre 2025 et tient le premier tour le jeudi 15 janvier 2026. Alice, 30 ans, lui est liée depuis le lundi 2 juin 2025 par un CDI intérimaire écrit et n’y avait jamais travaillé auparavant. Elle a accompli deux missions, chacune avec contrat de mise à disposition et lettre de mission : du lundi 2 juin au dimanche 31 août 2025, puis du lundi 3 novembre au mercredi 31 décembre 2025. Elle n’a eu aucune mission du lundi 1er septembre au dimanche 2 novembre 2025 ni du 1er au 14 janvier 2026. Bruno, 30 ans, a accompli pour la même entreprise exactement les mêmes missions sous deux contrats de mission, sans autre contrat avec elle. Le 15 décembre 2025, tous deux sont donc en mission. Aucun n’a fait savoir qu’il ne souhaitait plus de mission et l’agence n’a notifié à aucun qu’elle ne ferait plus appel à lui. Aucun des deux ne travaille pour une autre entreprise, n’est parent ou allié de l’employeur, ne détient de délégation d’autorité, ne représente l’employeur devant le CSE ni ne fait l’objet d’une interdiction, déchéance ou incapacité relative à ses droits civiques.",
+      "expected": "Alice est électrice et éligible : du 2 juin 2025 au 14 janvier 2026, sept mois et treize jours (227 jours) sont totalisés. Bruno est électeur mais non éligible : ses missions totalisent quatre mois et vingt-neuf jours (91 + 59 = 150 jours), soit au moins trois mois sur les douze mois précédant l’élection, mais moins de six mois sur les dix-huit mois précédents.",
+      "reasoning": "L. 2314-20 fixe pour les salariés temporaires de l’entreprise de travail temporaire les seules conditions d’ancienneté : trois mois pour l’électorat et six mois pour l’éligibilité, appréciés sur les douze ou dix-huit mois précédant l’élection en totalisant les périodes couvertes par des contrats de mission. La réduction à six mois en cas de création d’entreprise ou d’ouverture d’établissement est hors des faits. Les autres conditions demeurent celles de L. 2314-18 (seize ans, droits civiques) et de L. 2314-19 (dix-huit ans, exclusions familiales et de représentation, choix d’une seule entreprise pour le salarié à temps partiel multiple), toutes remplies. Le CDI de L. 1251-58-1 peut prévoir des périodes sans mission (L. 1251-58-2). Pour ce contrat, L. 1251-58-8 totalise les périodes avec ou sans mission : toute la durée écoulée depuis le 2 juin 2025 compte. Elle se situe dans les douze et les dix-huit mois précédant le 15 janvier 2026. Compter les seules missions d’Alice donnerait le résultat de Bruno. La différence d’éligibilité vient donc uniquement de L. 1251-58-8. L. 2314-22 exige en outre un contrat de mission au moment de la confection des listes, sauf renonciation du salarié ou décision notifiée par l’agence. Bruno est alors sous contrat de mission. Alice est en mission sous la lettre de mission que L. 1251-58-1 prévoit pour chaque mission ; refuser cet équivalent priverait d’objet le renvoi de L. 1251-58-8 à L. 2314-20. Le cas de listes dressées hors mission fait l’objet du constat."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037379976",
+        "LEGIARTI000037379978",
+        "LEGIARTI000046774658",
+        "LEGIARTI000020959311",
+        "LEGIARTI000006901254",
+        "LEGIARTI000035652955",
+        "LEGIARTI000035644028",
+        "LEGIARTI000035638866",
+        "LEGIARTI000036262126"
+      ],
+      "facts": "Une société industrielle de Lille recourt, pour des missions exécutées en France, à deux intérimaires d’une même entreprise de travail temporaire afin de remplacer deux techniciens dont le contrat est suspendu du lundi 5 janvier 2026 au mercredi 4 août 2027 inclus. Aucune convention ni aucun accord de branche étendu applicable à la société ne fixe la durée totale du contrat de mission ni le nombre de ses renouvellements. Claire est titulaire d’un contrat de mission conclu en décembre 2025. David est lié à l’agence par un CDI intérimaire et reçoit une lettre de mission. Tous deux sont mis à disposition du 5 janvier 2026 au 4 août 2027 inclus, terme fixé avec précision dès l’origine, sans renouvellement. Aucun n’est apprenti. Les remplacements ne sont liés ni à l’attente d’un salarié recruté en CDI, ni à un départ définitif précédant la suppression d’un poste, ni à une commande exceptionnelle à l’exportation, ni à des travaux urgents de sécurité.",
+      "expected": "La mission de Claire dure dix-neuf mois et dépasse d’un mois la durée totale de dix-huit mois, atteinte le dimanche 4 juillet 2027. Claire peut faire valoir auprès de la société les droits d’un CDI prenant effet le lundi 5 janvier 2026. Pour David, ce plafond supplétif est écarté : la seule durée de dix-neuf mois n’ouvre pas, à ce titre, l’action de L. 1251-40. Les deux missions restent soumises à L. 1251-5 et L. 1251-6. Ce contrôle porte seulement sur la durée.",
+      "reasoning": "À défaut de stipulation de branche prise en application de L. 1251-12, L. 1251-12-1 limite la durée totale à dix-huit mois, renouvellements compris. Aucun des cas de neuf, vingt-quatre ou trente-six mois n’est réalisé. Sa note vise les contrats conclus après la publication de l’ordonnance du 22 septembre 2017, ce qui est le cas en décembre 2025. L. 1251-40 sanctionne la méconnaissance de L. 1251-12-1 par les droits d’un CDI auprès de l’entreprise utilisatrice dès le premier jour de mission. Pour David, L. 1251-58-4 soumet les missions aux articles L. 1251-5 à L. 1251-63, sous réserve des adaptations de la section. L. 1251-58-6 rend inapplicable au salarié en CDI intérimaire la durée totale prévue à L. 1251-12-1. L. 1251-58-5 transpose L. 1251-5 à la lettre de mission : l’interdiction de pourvoir durablement un emploi permanent demeure. Les cas de recours de L. 1251-6, dont le 1°, c, retenu ici, s’appliquent par L. 1251-58-4. Aucune stipulation de branche n’existe : la question de l’application de L. 1251-12 à la lettre de mission, soumise en piste inter-lots, ne change pas ces issues."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037379978",
+        "LEGIARTI000046774658",
+        "LEGIARTI000033024607",
+        "LEGIARTI000020959315",
+        "LEGIARTI000020959311",
+        "LEGIARTI000035638866"
+      ],
+      "facts": "Une commune recourt à une entreprise de travail temporaire pour remplacer momentanément un agent de son service de l’état civil, service public administratif, en congé de maladie jusqu’au mercredi 1er septembre 2027. L’agence met à disposition Élodie, liée à elle par un CDI intérimaire, par une lettre de mission initiale du lundi 2 février 2026 au dimanche 31 janvier 2027, renouvelée une seule fois. Première hypothèse : le renouvellement court jusqu’au dimanche 1er août 2027. Seconde hypothèse : il court jusqu’au mercredi 1er septembre 2027. La mission est exécutée en France et ne porte pas sur des travaux urgents de sécurité. En cours de mission, un litige relatif à cette mission oppose Élodie à la commune sur l’organisation de son travail dans le service.",
+      "expected": "Dans la première hypothèse, la durée totale atteint exactement la borne de dix-huit mois, permise pour ce motif. Dans la seconde, elle atteint dix-neuf mois et dépasse cette borne, bien qu’Élodie soit en CDI intérimaire. Élodie est soumise aux règles d’organisation et de fonctionnement du service. Le litige qui l’oppose à la commune relève de la juridiction administrative. Ce contrôle ne tranche pas la sanction du dépassement.",
+      "reasoning": "L. 1251-58-5 applique L. 1251-60 au CDI intérimaire en remplaçant « contrat de mission » par « lettre de mission ». L. 1251-58-6 n’écarte que la durée totale de L. 1251-12-1 et laisse donc les durées propres aux employeurs publics. Le 1° de L. 1251-60 vise le remplacement momentané d’un agent en congé de maladie. Pour ce cas, la durée totale ne peut excéder dix-huit mois, hors travaux urgents (neuf mois) et mission à l’étranger (vingt-quatre mois). Du 2 février 2026 au 1er août 2027 inclus, on compte dix-huit mois. Jusqu’au 1er septembre 2027, on en compte dix-neuf. Le renouvellement unique, ajouté à la durée initiale, ne peut excéder « les durées prévues à l’alinéa précédent ». Même lu littéralement, ce renvoi vise des durées de douze et neuf mois que leur texte réserve aux contrats conclus au titre du 2°. Il n’abaisse donc pas les dix-huit mois du 1°, renouvellement compris. L. 1251-61 soumet Élodie aux règles du service. L. 1251-63 attribue à la juridiction administrative les litiges relatifs à une mission d’intérim qui opposent le salarié à la personne publique gérant un service public administratif."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901318",
+        "LEGIARTI000006901322",
+        "LEGIARTI000006901323",
+        "LEGIARTI000006901327",
+        "LEGIARTI000006901329",
+        "LEGIARTI000050503283",
+        "LEGIARTI000050503285",
+        "LEGIARTI000006901174",
+        "LEGIARTI000019071113"
+      ],
+      "facts": "Une entreprise de travail à temps partagé établie à Lyon emploie Farid, cadre, par un contrat de travail à temps partagé. Elle le met à disposition d’une PME de Pointe-à-Pitre (Guadeloupe), à temps plein, comme responsable comptable, du lundi 5 janvier au dimanche 31 mai 2026. Le contrat de mise à disposition interdit à la PME de recruter Farid à l’issue de la mission. Le mercredi 20 mai 2026, la PME et Farid signent un CDI de responsable comptable, aux fonctions identiques à celles de la mission, qui prend effet le lundi 1er juin 2026 avec une période d’essai de quatre mois. Le même jour, Farid démissionne de l’entreprise de travail à temps partagé en raison de cette embauche et demande que la rupture prenne effet au terme de la mission. La convention collective applicable à cette entreprise fixe un préavis de démission d’un mois. Variante : la PME stipule une période d’essai de trois mois.",
+      "expected": "La clause d’interdiction est réputée non écrite et n’empêche pas l’embauche. Trois mois de mission précèdent le recrutement, qu’on le date du 1er juin (du dimanche 1er mars au dimanche 31 mai 2026) ou de la signature (du vendredi 20 février au mardi 19 mai 2026). Ils comptent dans l’ancienneté de Farid et sont déduits de l’essai, qui ne dure plus qu’un mois, jusqu’au mardi 30 juin 2026 inclus. Dans la variante, l’essai est entièrement absorbé. Farid est dispensé d’exécuter le préavis d’un mois, sans indemnité compensatrice. La clause de rapatriement à la charge de l’entreprise de travail à temps partagé, que son contrat devait comporter, devient caduque.",
+      "reasoning": "Chaque mission donne lieu à un contrat de mise à disposition et à un contrat de travail à temps partagé (L. 1252-1), réputé à durée indéterminée (L. 1252-4). Sa rupture suit les règles du CDI (L. 1252-9), dont L. 1237-1 pour le préavis de démission. L. 1252-15 y déroge lorsque le salarié rompt en raison de son embauche par l’entreprise utilisatrice à l’issue d’une mission : préavis non exécuté, sans indemnité. L. 1252-11 répute non écrite la clause interdisant ce recrutement. L. 1252-14 reprend dans l’ancienneté les missions accomplies chez l’employeur dans les trois mois précédant le recrutement et les déduit de l’essai. La mission, à temps plein et aux mêmes fonctions, couvre chacune des deux fenêtres possibles. Quatre mois d’essai respectent le maximum prévu pour les cadres par L. 1221-19. La Guadeloupe est hors du territoire métropolitain : L. 1252-5 impose la clause de rapatriement, qui devient caduque en cas de rupture à l’initiative du salarié."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000028698745",
+        "LEGIARTI000006901335",
+        "LEGIARTI000043499922"
+      ],
+      "facts": "Cinq boulangeries artisanales de Colmar (Haut-Rhin), toutes dans le champ d’application de la même convention collective, veulent employer ensemble un livreur et un pâtissier mis à leur disposition, faire remplacer leurs salariés partis en formation et recevoir des conseils en gestion du personnel. Trois montages sont envisagés : une SARL de droit commun nouvellement créée, non coopérative, dont les statuts prévoient de partager les bénéfices entre associés ; une association inscrite de droit local sans but lucratif ; une association régie par la loi du 1er juillet 1901 sans but lucratif. Aucun montage ne demande la reconnaissance de groupement pour l’insertion et la qualification.",
+      "expected": "Chacune des deux associations peut constituer le groupement d’employeurs et exercer les trois activités envisagées. La SARL ne le peut pas.",
+      "reasoning": "L. 1253-1 permet aux personnes relevant d’une même convention collective de constituer un groupement qui met à la disposition de ses membres des salariés liés à lui par un contrat de travail, y compris pour remplacer des salariés en formation, et qui peut les aider ou les conseiller en matière d’emploi ou de ressources humaines. Le régime des groupements pour l’insertion et la qualification est hors des faits. Ces groupements ne peuvent se livrer qu’à des opérations à but non lucratif. L. 1253-2 énumère les formes admises : association de la loi de 1901, société coopérative, association de droit local ou coopérative artisanale dans la Moselle, le Bas-Rhin et le Haut-Rhin, où se trouve Colmar. La SARL n’entre dans aucune de ces formes et son partage des bénéfices contredit l’exigence de but non lucratif. L. 1253-3 n’assimile à des groupements que des sociétés coopératives existantes et certaines sociétés interprofessionnelles de soins ambulatoires, ce qu’elle n’est pas."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901317",
+        "LEGIARTI000018537314",
+        "LEGIARTI000018537312",
+        "LEGIARTI000037379972",
+        "LEGIARTI000037379974",
+        "LEGIARTI000033020376"
+      ],
+      "facts": "Gaëlle est liée à une entreprise de travail temporaire par un CDI intérimaire. Son contrat écrit mentionne la rémunération mensuelle minimale garantie. Elle n’a effectué aucune mission en février 2026 et l’agence ne lui a rien versé pour ce mois. Une organisation syndicale représentative dans l’agence veut agir en justice en sa faveur, sans mandat, pour obtenir cette garantie. Elle l’avertit par lettre recommandée avec avis de réception comportant toutes les mentions réglementaires, reçue le lundi 2 mars 2026. Première hypothèse : Gaëlle s’oppose par une lettre que le syndicat reçoit le mercredi 11 mars 2026. Seconde hypothèse : Gaëlle garde le silence et le syndicat saisit le conseil de prud’hommes le lundi 23 mars 2026.",
+      "expected": "Dans la première hypothèse, l’opposition, reçue neuf jours après l’avertissement, interdit au syndicat d’exercer cette action sans mandat. Dans la seconde, l’acceptation tacite est acquise avant le 23 mars. Le syndicat peut réclamer pour février au moins le produit du SMIC horaire par le nombre d’heures correspondant à la durée légale de trente-cinq heures hebdomadaires pour ce mois. Gaëlle peut intervenir à l’instance ou y mettre un terme à tout moment. Février compte comme temps de travail effectif pour ses congés payés et son ancienneté.",
+      "reasoning": "L. 1251-59 ouvre aux organisations représentatives toute action résultant du chapitre Ier, dont relève L. 1251-58-3, sans mandat, sauf opposition du salarié dans les quinze jours de la notification. D. 1251-32 impose la lettre recommandée et ses mentions, et fait courir ce délai de la réception. Que le 2 mars compte ou non, le quinzième jour est le lundi 16 ou le mardi 17 mars 2026, deux jours ouvrables. La lettre du 11 mars est dans le délai ; au 23 mars, il est expiré dans les deux décomptes. D. 1251-33 répute alors l’acceptation tacite acquise. Son renvoi au « 3° de l’article D. 1251-33 » ne peut désigner que le 3° de D. 1251-32, seul à fixer ce délai (piste inter-lots). L. 1251-58-3 garantit au moins ce produit, compte tenu des rémunérations de missions versées sur la période, ici nulles. La durée légale résulte de L. 3121-27. Le montant du SMIC est fixé hors corpus et n’est pas chiffré. L. 1251-58-2 assimile les périodes sans mission à du travail effectif pour les congés payés et l’ancienneté."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L. 1251-58-7 (CDI intérimaire : périodes avec ou sans mission), L. 1251-56 (salariés temporaires : périodes sous contrats de mission) et L. 1254-31 (salariés portés : périodes de prestations de portage sous contrats conclus avec l’entreprise) règlent chacun, « pour l’application du 1° » d’un même article relatif à l’ancien congé de formation, la durée minimale de présence par totalisation. Cet article est absent du corpus, qui reprend toutes les entrées valides au 3 décembre 2026, abrogations différées comprises. R. 6323-9-1 fixe pour le projet de transition professionnelle des conditions propres aux intermittents du spectacle (I). Il exige du salarié d’une entreprise de travail temporaire 1 600 heures travaillées dans la branche, dont 600 dans l’entreprise ou le groupe, sur dix-huit mois toutes missions confondues, et compte les périodes sans mission du salarié en CDI (II). Il apprécie l’ancienneté au départ en formation (III). Ces trois articles législatifs gardent-ils un objet ? R. 6323-9-1 en reprend-il la substance pour les salariés temporaires et en CDI intérimaire, alors qu’il ne vise pas les salariés portés ?",
+      "article_ids": [
+        "LEGIARTI000037379982",
+        "LEGIARTI000006901312",
+        "LEGIARTI000030436649",
+        "LEGIARTI000040340619"
+      ]
+    },
+    {
+      "question": "L. 1251-58-4 soumet les missions du salarié en CDI intérimaire aux articles L. 1251-5 à L. 1251-63, sous réserve des adaptations de la section, sauf des exceptions qui ne comprennent ni L. 1251-12 ni L. 1251-12-1. L. 1251-58-5 remplace « contrat de mission » par « lettre de mission » dans une liste limitative qui ne vise aucun de ces deux articles. L. 1251-58-6 rend seulement inapplicable à ce salarié la durée totale de L. 1251-12-1 : à défaut de stipulation de branche, dix-huit mois renouvellements compris, réduits à neuf mois ou portés à vingt-quatre ou trente-six mois dans les cas qu’il énumère. L. 1251-12 permet à la convention ou à l’accord de branche étendu de l’entreprise utilisatrice de fixer la durée totale du contrat de mission, sans pourvoir durablement un emploi lié à son activité normale et permanente. Lorsque cet accord fixe une telle durée, s’impose-t-elle à la lettre de mission du salarié en CDI intérimaire ?",
+      "article_ids": [
+        "LEGIARTI000037379976",
+        "LEGIARTI000037379978",
+        "LEGIARTI000046774658",
+        "LEGIARTI000006901254",
+        "LEGIARTI000020959311",
+        "LEGIARTI000035644028",
+        "LEGIARTI000035638866"
+      ]
+    },
+    {
+      "question": "L. 1251-59 permet aux organisations syndicales représentatives d’exercer sans mandat toute action résultant du chapitre Ier en faveur d’un salarié. Celui-ci, averti dans les conditions réglementaires, ne doit pas s’y être opposé dans les quinze jours de la notification et peut intervenir à l’instance ou y mettre fin à tout moment. D. 1251-32 impose une lettre recommandée avec avis de réception indiquant la nature et l’objet de l’action. Elle mentionne que l’organisation conduit l’action et peut exercer les voies de recours (1°), que le salarié peut intervenir ou mettre un terme à l’action à tout moment (2°) et qu’il peut s’opposer dans les quinze jours de la réception (3°). D. 1251-33 répute l’acceptation tacite acquise « passé le délai de quinze jours prévu au 3° de l’article D. 1251-33 », alors qu’il ne comporte aucun 3°. Ce renvoi doit-il être lu et rectifié comme visant le 3° de D. 1251-32 ?",
+      "article_ids": [
+        "LEGIARTI000006901317",
+        "LEGIARTI000018537314",
+        "LEGIARTI000018537312"
+      ]
+    }
+  ]
+}
