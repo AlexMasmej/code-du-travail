@@ -1,0 +1,115 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006903454",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "ambiguite",
+      "article_ids": [
+        "LEGIARTI000035643655",
+        "LEGIARTI000036131027",
+        "LEGIARTI000018527229"
+      ],
+      "facts": "En 2026, trois entreprises qui souhaitent chacune élaborer un plan de gestion prévisionnelle des emplois et des compétences concluent ensemble avec l’État une convention d’aide au conseil. Alpha compte 80 salariés, Beta 120 et Gamma 450. Leurs sièges sociaux sont situés dans deux départements d’une même région et la convention est conclue par le préfet de région. Chaque entreprise a adressé une demande exposant ses motifs au regard de D. 5121-8 et consulté son CSE sur la conclusion de la convention, comme le prévoit D. 5121-9. Chacune supporte 24 000 € de coûts de conception et d’élaboration de son plan. Gamma demande une prise en charge de 12 000 €.",
+      "reading_a": "Lecture A, fondée sur la lettre de D. 5121-7 : le plafond d’effectif de trois cents salariés est attaché à la seule « convention conclue avec une seule entreprise ». Pour la convention conclue avec plusieurs entreprises, le même article fixe seulement un maximum de 12 500 € par entreprise, sans condition d’effectif. Gamma est éligible. Dans la limite de 50 % des coûts posée par D. 5121-6, l’État peut prendre en charge jusqu’à 12 000 € pour elle, sous le maximum de 12 500 €.",
+      "reading_b": "Lecture B, fondée sur L. 5121-3 : la loi réserve le dispositif aux « entreprises éligibles », dont un décret détermine « l’effectif maximal ». Le seul effectif maximal fixé par la section réglementaire est de trois cents salariés. La forme collective de la convention règle l’autorité signataire et le montant de la participation, non l’éligibilité de chaque entreprise. Gamma, avec 450 salariés, n’est pas éligible. Alpha et Beta peuvent chacune recevoir jusqu’à 12 000 €, Gamma rien.",
+      "consequence": "Pour les mêmes faits, Gamma peut recevoir jusqu’à 12 000 € de l’État selon la lecture A et aucune prise en charge selon la lecture B. Les deux lectures concordent pour Alpha et Beta, et pour exclure une convention que Gamma conclurait seule, puisque 450 salariés excèdent trois cents. Dans le périmètre examiné, à savoir L. 5121-3, D. 5121-4 à D. 5121-9, D. 5112-24 et R. 5112-23, aucune définition ni règle de priorité ne fixe d’effectif pour la convention conclue avec plusieurs entreprises. Aucune n’étend non plus expressément le plafond de trois cents salariés à cette convention. Les versions antérieures de ces textes n’ont pas été examinées. Le choix entre ces lectures ouvre ou ferme une aide publique : il relève d’un arbitrage.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000046873593",
+        "LEGIARTI000044979480",
+        "LEGIARTI000044946857",
+        "LEGIARTI000006902439"
+      ],
+      "facts": "Un établissement obtient l’autorisation de placer ses salariés en activité partielle, pour un motif de conjoncture économique, sur une demande adressée en 2026. L’autorisation couvre la réduction de l’horaire collectif de 35 à 28 heures par semaine, sans fermeture, du lundi 2 au vendredi 20 mars 2026. Elle couvre aussi la fermeture complète de l’établissement du lundi 23 au vendredi 27 mars 2026. Le directeur du site remplit les trois critères de cadre dirigeant de L. 3111-2. Aucun jour férié, congé ou repos ne tombe pour lui pendant la semaine de fermeture. L’employeur veut le placer en activité partielle un jour par semaine pendant les trois premières semaines, puis toute la semaine de fermeture.",
+      "expected": "Pendant les trois semaines de réduction d’horaire, le directeur ne peut pas être placé en activité partielle, même un jour par semaine. Pendant la semaine de fermeture, il peut l’être. Cette semaine non travaillée correspond à 35 heures non travaillées, dans la limite de la durée légale.",
+      "reasoning": "Le I de L. 5122-1 compte quatre alinéas : l’alinéa introductif, la fermeture temporaire, la réduction de l’horaire en deçà de la durée légale, puis le placement individuel et alternatif. Le III de L. 5122-3 n’autorise le placement des cadres dirigeants de L. 3111-2 que dans le cas du deuxième alinéa, c’est-à-dire la fermeture. Ce décompte est confirmé par le I de L. 5122-3, qui vise le troisième alinéa pour substituer une autre durée à la durée légale. Cette substitution n’a de sens que pour la réduction d’horaire. Le quatrième alinéa permet un placement individuel et alternatif en cas de réduction collective de l’horaire. Il ne lève pas la restriction du III. Pour la semaine de fermeture, le 5° du II de D. 5122-15 renvoie, pour les cadres dirigeants, à la conversion du 1° du I : une semaine non travaillée vaut 35 heures, dans la limite de la durée légale."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000046873593",
+        "LEGIARTI000044979480",
+        "LEGIARTI000045248370",
+        "LEGIARTI000042487808",
+        "LEGIARTI000033003187"
+      ],
+      "facts": "Dans un établissement autorisé en 2026 à recourir à l’activité partielle pour réduction de l’horaire, un technicien a conclu une convention individuelle de forfait en heures sur la semaine de 39 heures, dont 4 heures supplémentaires. Sa collègue travaille 35 heures par semaine, sans forfait ni accord fixant une durée supérieure. Pendant la semaine du lundi 9 au vendredi 13 mars 2026, couverte par l’autorisation, l’horaire est réduit : le technicien travaille 36 heures et sa collègue 32 heures. Aucune absence, aucun congé ni jour férié n’affecte cette semaine.",
+      "expected": "Le technicien subit une réduction d’horaire qui permet son placement en activité partielle. Ses 3 heures non travaillées, soit 39 moins 36, donnent lieu à l’indemnité et à l’allocation. Sa collègue a aussi 3 heures indemnisables, soit 35 moins 32.",
+      "reasoning": "Pour l’application du troisième alinéa du I de L. 5122-1, le 1° du I de L. 5122-3 substitue à la durée légale la durée du forfait en heures incluant des heures supplémentaires. Les 36 heures travaillées sont en deçà de ces 39 heures. Le 1° du II de L. 5122-3 fait tenir compte des heures supplémentaires du forfait pour le nombre d’heures non travaillées indemnisées. Lu isolément, R. 5122-11 limite l’allocation à la durée légale. La différence de R. 5122-19 entre 35 heures et 36 heures travaillées ne donnerait aucune heure. Mais R. 5122-19 s’applique expressément « sous réserve des dispositions de l’article L. 5122-3 », et la règle législative spéciale prévaut sur la limite réglementaire générale. Pour la collègue, la différence de R. 5122-19 entre la durée légale et les heures travaillées donne 3 heures."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000046873593",
+        "LEGIARTI000046824699",
+        "LEGIARTI000042487803",
+        "LEGIARTI000033020295"
+      ],
+      "facts": "Trois employeurs adressent chacun une demande préalable d’autorisation, reçue le lundi 19 janvier 2026. Chacun reçoit le jeudi 29 janvier 2026 une autorisation expresse pour la période du lundi 2 février au jeudi 30 avril 2026, sans renouvellement. Aucun n’invoque une suspension ou une interruption de la prescription. A, sans aménagement du temps de travail au-delà de la semaine, dépose sa demande de versement le jeudi 15 octobre 2026. Dans une variante, A la dépose pour la première fois le lundi 16 novembre 2026. B applique un accord d’entreprise qui aménage le temps de travail sur une période de référence annuelle, du 1er janvier au 31 décembre 2026. Cette durée est le maximum permis par le 1° de L. 3121-44 sans accord de branche. B dépose sa demande le lundi 15 juin 2026, puis la régularise le lundi 15 mars 2027 pour des heures constatées en fin de période. C applique un accord d’aménagement sur une période de référence de quatre mois et dépose sa première demande le lundi 15 mars 2027.",
+      "expected": "Pour A, la demande du 15 octobre 2026 précède la fin du délai de six mois, le vendredi 30 octobre 2026 : la créance n’est pas prescrite. Déposée le 16 novembre 2026, elle l’est. La régularisation de B le 15 mars 2027 intervient dans le second délai de six mois, qui expire le vendredi 30 avril 2027 : elle est recevable. La créance de C est prescrite. Aucune des dates retenues n’est sur une borne.",
+      "reasoning": "Le premier alinéa du IV de L. 5122-1 prescrit l’allocation non demandée dans les six mois du terme de la période autorisée. Ce terme est le 30 avril 2026, et le délai expire le 30 octobre 2026. Le second alinéa ouvre un second délai de six mois, à compter de cette expiration, aux seuls employeurs dont la période de référence d’aménagement est supérieure à ce délai de six mois. Douze mois excèdent six mois pour B. Quatre mois ne les excèdent pas pour C. B a déposé une demande dans le premier délai et la régularise dans le second. C n’entre pas dans la dérogation et n’a rien déposé dans le premier délai. L’autorisation de moins de trois mois respecte R. 5122-9. La décision expresse intervient dix jours après la réception de la demande, dans le délai de quinze jours de R. 5122-4. Selon sa note, la version citée de L. 5122-1 s’applique aux demandes d’autorisation adressées depuis le 1er janvier 2023."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000044979483",
+        "LEGIARTI000046873593",
+        "LEGIARTI000053419237",
+        "LEGIARTI000046824694",
+        "LEGIARTI000038033238"
+      ],
+      "facts": "En mars 2026, un établissement autorisé à recourir à l’activité partielle fait chômer 10 heures à deux apprentis. Aucune stipulation conventionnelle de rémunération plus favorable ne s’applique. Le premier, âgé de 19 ans, est en première année de contrat et rémunéré au minimum légal de 43 % du SMIC. Le second, âgé de 27 ans, est rémunéré exactement au SMIC horaire, minimum légal pour son âge, sans élément variable. L’employeur veut verser à chacun 60 % de sa rémunération horaire. Il veut demander l’allocation au taux de 36 % avec le plancher de 8,57 €.",
+      "expected": "Pour chacune des 10 heures, le premier apprenti reçoit une indemnité horaire égale à 43 % du SMIC horaire, soit sa rémunération horaire maintenue. L’employeur reçoit une allocation du même montant. Le second apprenti, rémunéré au niveau du SMIC, relève de la catégorie « supérieure ou égale ». Son indemnité horaire ne peut être inférieure au SMIC horaire, de sorte que 60 % de sa rémunération ne suffisent pas. Pour lui, l’employeur reçoit l’allocation de droit commun de 36 % de la rémunération horaire, sans le plancher de 8,57 €.",
+      "reasoning": "L. 5122-5 déroge au II de L. 5122-1 et au taux de 60 % de R. 5122-18 pour les apprentis. Sous le SMIC, l’indemnité est égale au pourcentage du SMIC applicable au titre du code, ici 43 % selon le a du 2° de D. 6222-26. L’allocation est alors égale à cette indemnité. Au niveau du SMIC, borne incluse dans la seconde catégorie, le taux horaire de l’indemnité ne peut être inférieur au SMIC horaire. L’allocation suit alors le II de L. 5122-1, dont D. 5122-13 fixe le taux à 36 % pour les heures chômées depuis le 1er janvier 2026, selon sa note. D. 5122-13 écarte le plancher de 8,57 € pour les apprentis. Cette allocation de 36 % reste inférieure à l’indemnité, conformément au cinquième alinéa de R. 5122-18."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006903463",
+        "LEGIARTI000035653126",
+        "LEGIARTI000018527184"
+      ],
+      "facts": "En 2026, une entreprise de 200 salariés dotée d’un délégué syndical conclut un accord d’entreprise ouvrant droit à l’aide de l’État, dans le cadre d’une convention de branche sur l’emploi. L’accord prévoit des actions de formation de longue durée de 600 heures. Il les étend aux salariés dont l’entreprise envisage le reclassement externe. X a trois ans d’ancienneté et Y dix-huit mois. Z et W ont chacun quatre ans d’ancienneté. Z accepte par écrit un reclassement externe par contrat à durée indéterminée chez un employeur privé. W accepte un reclassement par contrat à durée déterminée de douze mois chez un employeur privé. Dans une variante, une entreprise de 40 salariés sans représentant syndical, dotée d’un CSE, forme X dans les mêmes conditions. Elle applique une convention de branche qui prévoit cette aide et en détermine les modalités d’application directe.",
+      "expected": "L’action de X peut ouvrir droit à l’aide, mais pas celle de Y. Z peut bénéficier de l’extension, mais pas W. Dans la variante, l’entreprise bénéficie de l’aide pour X après avis du CSE.",
+      "reasoning": "R. 5121-24 subordonne l’aide à une durée minimale de 500 heures, dépassée par les 600 heures. Il exige aussi une ancienneté de deux ans dans l’entreprise : trois ou quatre ans la remplissent, dix-huit mois non. L. 5121-4 permet d’étendre l’action au reclassement externe à deux conditions. Le salarié doit l’accepter expressément. Le reclassement doit intervenir par contrat à durée indéterminée ou dans les conditions d’emploi du secteur public ou des collectivités territoriales. Le contrat à durée déterminée de W chez un employeur privé ne remplit pas la seconde. L. 5121-5 ouvre l’aide à l’entreprise sans représentant syndical lorsque la convention de branche en prévoit la possibilité et en détermine les modalités d’application directe. L’aide est attribuée après avis du CSE, qui existe ici. Le montant relève d’un arrêté visé à R. 5121-25, absent du corpus. Ce montant n’est pas tranché."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000025076605",
+        "LEGIARTI000006903475",
+        "LEGIARTI000018526942",
+        "LEGIARTI000037075030"
+      ],
+      "facts": "En 2026, dans une profession menacée d’un grave déséquilibre de l’emploi, l’État et une entreprise signent une convention d’aide au passage à temps partiel pour éviter des licenciements pour motif économique. Trois salariés à temps plein de 35 heures perçoivent chacun 2 000 € nets par mois. A accepte de passer à 28 heures, pour 1 600 € nets. B accepte de passer à 30 heures. C refuse toute réduction. La convention garantirait à A des ressources nettes de 1 900 € par mois, salaire compris.",
+      "expected": "A peut recevoir l’allocation, mais ses ressources nettes garanties sont plafonnées à 1 800 €, soit 90 % de 2 000 €. L’allocation ne peut donc excéder 200 € par mois, et non 300 €. B n’y a pas droit, ni C. La contribution de l’employeur à l’allocation n’est passible ni de la taxe sur les salaires ni des cotisations et contributions de sécurité sociale.",
+      "reasoning": "Selon sa note, la version citée de L. 5123-2 s’applique aux conventions signées depuis le 1er janvier 2012. Le 4° vise les salariés dont l’emploi à temps plein est transformé, avec leur accord, en emploi à temps partiel pour éviter des licenciements économiques, dans les cas de L. 5123-1. C, qui refuse, est exclu. R. 5123-40 exige une durée inférieure d’au moins un cinquième à la durée légale. Un cinquième de 35 heures représente 7 heures, ce qui fixe le maximum à 28 heures. A est exactement sur cette borne, incluse par « au moins ». B, avec une réduction de 5 heures, ne l’atteint pas. Le dernier alinéa de L. 5123-2 plafonne les ressources nettes garanties à 90 % de la rémunération nette antérieure : 1 600 € de salaire et 200 € d’allocation atteignent 1 800 €. Pour les périodes courues depuis le 1er septembre 2018, L. 5123-5 exclut les contributions des employeurs à ces allocations de la taxe sur les salaires et des cotisations. Le montant de l’allocation relève de l’arrêté visé à R. 5123-41, hors corpus. Il n’est pas tranché au-delà du plafond légal."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Le IV de l’article L. 5122-1 prescrit les créances d’allocation pour lesquelles l’employeur n’a pas déposé de demande de versement dans les six mois du terme de la période autorisée. Il permet aux employeurs dont la période de référence d’aménagement du temps de travail est supérieure à ce délai de « régulariser » leurs demandes dans les six mois suivant son expiration. L’article R. 5122-5 ouvre la demande d’indemnisation après autorisation expresse ou tacite. Il lui fait comporter l’identité de l’employeur, la liste nominative des salariés avec leur numéro d’inscription et les états d’heures chômées. Avec un accord d’aménagement sur une période supérieure à la semaine et inférieure à l’année, l’employeur joint une demande de remboursement mensuel s’il ne veut pas être remboursé à la fin de la période. La demande est dématérialisée et l’Agence de services et de paiement liquide l’allocation. Un employeur dont la période de référence est de dix mois, sans demande dans le premier délai, peut-il déposer sa première demande dans le second ?",
+      "article_ids": [
+        "LEGIARTI000046873593",
+        "LEGIARTI000029172348"
+      ]
+    },
+    {
+      "question": "L’article L. 5123-8 rend applicable la pénalité administrative de L. 5426-5 aux déclarations délibérément inexactes ou incomplètes faites pour le bénéfice des allocations du chapitre, et à l’absence de déclaration d’un changement de situation, lorsqu’elles ont abouti à des versements indus. L’article L. 5426-5 vise ces manquements délibérés pour les allocations d’aide aux travailleurs privés d’emploi, sans préjudice des actions en récupération et des poursuites pénales. Il fait prononcer par l’opérateur France Travail une pénalité de 3 000 € au plus. L’article R. 5426-15 la confie au directeur mentionné à l’article R. 5312-26, après information écrite de l’intéressé et un délai d’un mois pour présenter des observations ou demander à être entendu. Pour une allocation temporaire dégressive versée en exécution d’une convention conclue entre l’État et une entreprise au titre de l’article L. 5123-2, quelle autorité prononce la pénalité ?",
+      "article_ids": [
+        "LEGIARTI000006903482",
+        "LEGIARTI000048600574",
+        "LEGIARTI000038033006"
+      ]
+    },
+    {
+      "question": "L’article L. 5112-1-1 oblige l’administration chargée des dispositifs en faveur de l’emploi du livre, définis par décret, à se prononcer explicitement sur toute demande d’un employeur relative à une situation de fait au regard des dispositions du livre. Il excepte les dispositions ayant un caractère purement fiscal ou social. L’article D. 5112-24 range parmi ces dispositifs ceux des articles L. 5121-3 à L. 5124-1, L. 5132-1 à L. 5132-17 et L. 5134-100 à L. 5134-109. L’article R. 5112-23 fait se prononcer le préfet de façon motivée sur toute demande relative à ces dispositifs, sans reprendre l’exception. Le préfet doit-il répondre à un employeur qui demande si sa contribution à une allocation du chapitre III est exclue de la taxe sur les salaires et des cotisations en vertu de l’article L. 5123-5 ?",
+      "article_ids": [
+        "LEGIARTI000028699069",
+        "LEGIARTI000021631117",
+        "LEGIARTI000021631109",
+        "LEGIARTI000037075030"
+      ]
+    }
+  ]
+}
