@@ -1,0 +1,43 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-1aab838118b7677b1ab581b047648727a39699e199810f962a7eb290973aacc0",
+  "conclusion": "garder-distinct",
+  "text": "Le dépassement de la moitié des vacances relève de la peine qui sanctionne l’article L. 7124-16, inscrite au 4° de l’article L. 7124-30. L’article L. 7124-24 ne punit que la méconnaissance des articles L. 7124-6 à L. 7124-8 : il atteint le dépassement des durées journalières et hebdomadaires de l’article R. 7124-30, prises pour l’article L. 7124-6, mais pas celui du nombre de jours. Les peines sont égales, cinq ans et 75 000 euros, mais les infractions diffèrent. Rédaction commune testée : « Toute méconnaissance de l’article R. 7124-30 est punie par l’article L. 7124-24 ». Elle est rejetée : elle étendrait une incrimination pénale à une règle qu’elle ne cite pas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006904651",
+      "analysis": "L. 7124-16 (version du 1er mai 2008) interdit au 4° d’employer un enfant comme mannequin pendant plus de la moitié de la durée des vacances. Cette interdiction a sa propre peine, dans un article qui en reprend les quatre numéros."
+    },
+    {
+      "article_id": "LEGIARTI000006904661",
+      "analysis": "L. 7124-24 (version du 1er mai 2008) punit la méconnaissance des articles L. 7124-6 à L. 7124-8, sur la durée du travail et le repos. L’article L. 7124-16 est hors de cette suite ; la loi pénale est d’interprétation stricte."
+    },
+    {
+      "article_id": "LEGIARTI000018521460",
+      "analysis": "R. 7124-30 (version du 1er mai 2008) réunit deux règles : la moitié des congés, qui répète le 4° de l’article L. 7124-16, et des durées maximales par âge, qui appliquent l’article L. 7124-6. Chaque règle suit la peine du texte légal qu’elle met en œuvre."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006904651", "LEGIARTI000006904661", "LEGIARTI000018521460"],
+      "facts": "Une agence emploie un enfant de huit ans quatre heures en continu pendant les vacances, sans dépasser la moitié de leur durée.",
+      "source_outcome": "La durée fixée pour l’article L. 7124-6 est dépassée : la peine est celle de l’article L. 7124-24.",
+      "draft_outcome": "La peine est celle de l’article L. 7124-24. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006904651", "LEGIARTI000006904661", "LEGIARTI000018521460"],
+      "facts": "Elle emploie un enfant huit jours sur quatorze jours de vacances, en respectant les durées journalières et hebdomadaires.",
+      "source_outcome": "Seul le 4° de l’article L. 7124-16 est méconnu : l’article L. 7124-24 ne s’applique pas.",
+      "draft_outcome": "L’article L. 7124-24 s’appliquerait. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006904651", "LEGIARTI000006904661", "LEGIARTI000018521460"],
+      "facts": "Elle dépasse à la fois le nombre de jours et les durées journalières.",
+      "source_outcome": "Deux infractions distinctes sont constituées, chacune avec son fondement.",
+      "draft_outcome": "Un seul fondement resterait. Le résultat diffère des sources."
+    }
+  ]
+}
