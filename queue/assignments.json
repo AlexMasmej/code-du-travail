@@ -13068,27 +13068,31 @@
       "unit": "inter-75ecabcf4028a8733e1451d21a1ec613d4af5debe68618a192b50b7e516d8af0",
       "mission": "cross-check",
       "basis": "cross-inter-75ecabcf4028a8733e1451d21a1ec613d4af5debe68618a192b50b7e516d8af0",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1915,
       "assigned_at": "2026-12-08T08:25:25Z",
       "expires_at": "2026-12-10T08:25:25Z",
       "web_ticket": "9c9d4d3891b95f8da13e1e4db600600b",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "8ff57bce460bbe0af0328230d2c67b64341e022c",
+      "file_matches": true
     },
     "1913": {
       "owner": "charlesduvert",
       "unit": "inter-a0e77be88d926c78825175cfcfa9a469dbf85b3ef120d917b55cf4f84455bb7c",
       "mission": "cross-check",
       "basis": "cross-inter-a0e77be88d926c78825175cfcfa9a469dbf85b3ef120d917b55cf4f84455bb7c",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1914,
       "assigned_at": "2026-12-08T08:25:25Z",
       "expires_at": "2026-12-10T08:25:25Z",
       "web_ticket": "b45bd250b6d35064836d71043702fe19",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "3b17d9f7e84a17ec37eaab3d88339013c74823f6",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-08T08:26:40Z",
+  "updated_at": "2026-12-08T08:30:53Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -16231,7 +16235,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-08T08:30:16Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "856": {
@@ -20672,7 +20676,7 @@
       "mode": "manual",
       "until": "2026-12-12T12:00:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "1913": {
       "evidence": "self-declared",
@@ -20680,12 +20684,12 @@
       "mode": "manual",
       "until": "2026-12-12T12:00:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-08T08:26:23Z",
+    "observed_at": "2026-12-08T08:30:38Z",
     "complete": true,
     "entries": [
       {
@@ -24964,6 +24968,20 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-39c4539d4584978d490953d97ce9aeb311ab710424dade2ca7959c1f9b724970"
+      },
+      {
+        "pr": 1914,
+        "head": "3b17d9f7e84a17ec37eaab3d88339013c74823f6",
+        "owner": "charlesduvert",
+        "mission": "cross-check",
+        "unit": "inter-a0e77be88d926c78825175cfcfa9a469dbf85b3ef120d917b55cf4f84455bb7c"
+      },
+      {
+        "pr": 1915,
+        "head": "8ff57bce460bbe0af0328230d2c67b64341e022c",
+        "owner": "charlesduvert",
+        "mission": "cross-check",
+        "unit": "inter-75ecabcf4028a8733e1451d21a1ec613d4af5debe68618a192b50b7e516d8af0"
       }
     ],
     "file_cache": {
