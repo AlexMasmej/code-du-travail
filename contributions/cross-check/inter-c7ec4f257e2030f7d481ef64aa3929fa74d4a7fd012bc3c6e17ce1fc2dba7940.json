@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-c7ec4f257e2030f7d481ef64aa3929fa74d4a7fd012bc3c6e17ce1fc2dba7940",
+  "conclusion": "garder-distinct",
+  "text": "Non, pas pour les informations nominatives communiquées au titre de l’article L. 1271-16. La loi fixe leur destinataire, l’organisme chargé du remboursement, et leur seule fin, le contrôle du bon usage des titres. L’article R. 1271-27 autorise l’échange d’informations « relatives au titre » et nécessaires aux missions du ministre et de la Banque de France ; un texte réglementaire ne peut ajouter de destinataire ni de finalité à ceux de la loi. Rédaction commune testée : « Les informations relatives au titre et aux personnes rémunérées peuvent être échangées entre l’organisme, le ministre et la Banque de France ». Elle est rejetée : elle ouvrirait ces données à deux autorités que la loi ne cite pas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000031728130",
+      "analysis": "L. 1271-16 (version du 1er janvier 2016) organise une communication fermée : données sur les personnes rémunérées par titres préfinancés, un destinataire, « à seule fin » de contrôle du bon usage, confidentialité garantie et information des personnes. Le ministre et la Banque de France n’y figurent pas."
+    },
+    {
+      "article_id": "LEGIARTI000038681546",
+      "analysis": "R. 1271-27 (version du 22 juin 2019), placé dans la sous-section sur l’habilitation, permet au ministre et à la Banque de France d’échanger toutes informations relatives au titre spécial de paiement. L’expression porte sur le titre et non sur les salariés, et la nécessité pour leurs missions la borne."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000031728130", "LEGIARTI000038681546"],
+      "facts": "La Banque de France signale au ministre un défaut de sécurité des titres d’un émetteur habilité.",
+      "source_outcome": "L’échange porte sur le titre et sert l’habilitation : il est permis par l’article R. 1271-27.",
+      "draft_outcome": "L’échange est permis. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000031728130", "LEGIARTI000038681546"],
+      "facts": "Le ministre demande à la Banque de France la liste nominative des salariés payés par titres préfinancés.",
+      "source_outcome": "Ces données ont un autre destinataire et une seule fin ; l’article R. 1271-27 ne permet pas de les échanger.",
+      "draft_outcome": "L’échange serait permis. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000031728130", "LEGIARTI000038681546"],
+      "facts": "Les deux autorités échangent des montants et des nombres de titres, sans aucun élément sur les personnes.",
+      "source_outcome": "Il n’y a pas d’information sur les personnes rémunérées ; l’article L. 1271-16 ne joue pas et l’échange nécessaire aux missions est permis.",
+      "draft_outcome": "L’échange est permis. Le résultat est le même."
+    }
+  ]
+}
