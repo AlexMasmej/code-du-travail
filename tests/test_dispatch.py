@@ -244,6 +244,51 @@ class DispatchTests(unittest.TestCase):
             live = [(r["mission"], r["unit"]) for r in rows.values() if r["status"] in ("active", "review")]
             self.assertEqual(len(live), len(set(live)))  # Never assigned twice.
 
+    def test_reclaim_keeps_the_lot_when_updated_at_is_missing_empty_or_invalid(self):
+        api = dispatch.GitHub("test/test", "unused")
+        old = dispatch.utc_string(START)
+        bot = {"context": "orchestrateur/revue", "state": "failure", "updated_at": old,
+               "creator": {"login": "github-actions[bot]"}}
+        bad = [None, "", "hier", "2026-13-40T00:00:00Z", "2026-09-01 10:00:00", "2026-09-01T10:00:00+00:00"]
+        t = START + timedelta(days=4)
+        with patch.object(api, "call", return_value=[bot]):
+            self.assertTrue(api.failed_review_expired(pull(7, updated_at=old), t))
+        missing = dict(bot)
+        del missing["updated_at"]
+        for statuses in ([[dict(bot, updated_at=v)] for v in bad] + [[missing]]):
+            with patch.object(api, "call", return_value=statuses):
+                self.assertFalse(api.failed_review_expired(pull(7, updated_at=old), t), statuses)
+        for value in bad:
+            # Bad date on the PR itself, valid old failure status.
+            pr = pull(7)
+            if value is None:
+                del pr["updated_at"]
+            else:
+                pr["updated_at"] = value
+            with patch.object(api, "call", return_value=[bot]):
+                self.assertFalse(api.failed_review_expired(pr, t), value)
+
+    def test_reconcile_keeps_review_lot_when_pr_updated_at_is_unreadable(self):
+        api = dispatch.GitHub("test/test", "unused")
+        tasks = (("simplify", "unit", "initial"),)
+        run = lambda ledger, issues, pulls, now: dispatch.reconcile(
+            ledger, issues, pulls, tasks, now, "main", lambda pr, record: True, api.failed_review_expired)
+        bot = {"context": "orchestrateur/revue", "state": "failure", "updated_at": dispatch.utc_string(START),
+               "creator": {"login": "github-actions[bot]"}}
+        for value in (None, "", "invalide"):
+            ledger = {"version": 1, "assignments": {}}
+            run(ledger, [issue(1)], [], START)
+            pr = pull(7, updated_at=dispatch.utc_string(START + timedelta(hours=1)))
+            run(ledger, [issue(1)], [pr], START + timedelta(hours=2))
+            if value is None:
+                del pr["updated_at"]
+            else:
+                pr["updated_at"] = value
+            with patch.object(api, "call", return_value=[bot]):
+                run(ledger, [issue(1)], [pr], START + timedelta(days=4))
+            rows = ledger["assignments"]
+            self.assertEqual((rows["1"]["status"], rows["1"]["pr"]), ("review", 7), value)
+
     def test_red_team_review_released_if_the_reviewed_draft_changes(self):
         initial = [("red-team", "unit", "draft-a")]
         apply(self.ledger, [issue(1)], tasks=initial)

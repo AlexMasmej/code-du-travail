@@ -38,6 +38,17 @@ def utc_string(value):
     return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def valid_utc(value):
+    """GitHub timestamps are YYYY-MM-DDTHH:MM:SSZ; anything else is not a usable date."""
+    if not isinstance(value, str) or re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", value) is None:
+        return False
+    try:
+        datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return False
+    return True
+
+
 def digest(value):
     data = json.dumps(value, sort_keys=True, ensure_ascii=False).encode()
     return hashlib.sha256(data).hexdigest()
@@ -198,7 +209,9 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             else:
                 # Review time is unlimited until a failing verdict is left unanswered.
                 record.update(status="review", pr=pr["number"])
-                if pr["updated_at"] <= utc_string(now - LEASE) and record.get("next_status_check", "") <= current:
+                # An unreadable PR date never counts as 48 h of inactivity: keep the lot.
+                if (valid_utc(pr.get("updated_at")) and pr["updated_at"] <= utc_string(now - LEASE)
+                        and record.get("next_status_check", "") <= current):
                     if failed_review_expired(pr, now):
                         record.update(status="released", reason="correction demandée et délai de réponse écoulé",
                                       finished_at=current)
@@ -640,14 +653,14 @@ class GitHub:
 
     def failed_review_expired(self, pr, now):
         cutoff = utc_string(now - LEASE)
-        if pr["updated_at"] > cutoff:
+        if not valid_utc(pr.get("updated_at")) or pr["updated_at"] > cutoff:
             return False
         # A slow first review must never forfeit a timely submission. Reclaim only after a failure
         # issued by the project's gate, followed by two full days with no update or new verdict.
         # The combined /status view omits `creator`; /statuses lists it, newest first (issue #1696).
         statuses = self.call(f"commits/{pr['head']['sha']}/statuses?per_page=100")
         latest = next((s for s in statuses if s.get("context") == "orchestrateur/revue"), None)
-        return bool(latest and latest.get("state") == "failure" and latest.get("updated_at", "") <= cutoff
+        return bool(latest and latest.get("state") == "failure" and valid_utc(latest.get("updated_at")) and latest["updated_at"] <= cutoff
                     and (latest.get("creator") or {}).get("login") == "github-actions[bot]")
 
     def notify(self, number, record, follow_up=None):
