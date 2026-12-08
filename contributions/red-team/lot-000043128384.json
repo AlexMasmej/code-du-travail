@@ -1,0 +1,105 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000043128384",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018529594",
+        "LEGIARTI000018529598",
+        "LEGIARTI000018529540",
+        "LEGIARTI000018529538",
+        "LEGIARTI000020398162",
+        "LEGIARTI000018529411"
+      ],
+      "facts": "En 2026, une société civile immobilière fait rénover un immeuble de bureaux qui lui appartient. Deux entreprises interviennent, l’une de gros œuvre, l’autre de charpente, sans sous-traitant ni travailleur indépendant. Le planning prévoit une durée de 50 jours ouvrés, avec 21 travailleurs présents simultanément pendant 3 jours et 6 travailleurs pendant les 47 autres jours, soit 345 hommes-jours. Pour la phase de réalisation, la société désigne un coordonnateur dont la seule attestation de compétence est de niveau 3 pour cette phase. Dans une variante, le pic prévu est exactement de 20 travailleurs pendant les 3 mêmes jours, soit 342 hommes-jours, toutes choses égales par ailleurs : l’effectif se situe alors exactement sur la borne de R. 4532-2.",
+      "expected": "Avec 21 travailleurs, la déclaration préalable est due et l’opération relève de la deuxième catégorie. Le coordonnateur de niveau 3 n’est pas apte à la coordonner ; il faut un coordonnateur de niveau 1 ou 2, apte pour la phase de réalisation. Avec exactement 20 travailleurs, aucune déclaration n’est due au titre de R. 4532-2, l’opération relève de la troisième catégorie et le coordonnateur de niveau 3 est apte.",
+      "reasoning": "R. 4532-2 (LEGIARTI000018529594, en vigueur depuis le 1er mai 2008) soumet à déclaration l’opération dont l’effectif prévisible doit dépasser vingt travailleurs à un moment quelconque et dont la durée doit excéder trente jours ouvrés, ou celle dont le volume prévu dépasse 500 hommes-jours. À 21 travailleurs et 50 jours ouvrés, la première branche est remplie, quel que soit le volume de 345 hommes-jours. À 20 travailleurs, l’effectif ne dépasse pas vingt et 342 hommes-jours ne dépassent pas 500 : aucune branche n’est remplie. La première catégorie de R. 4532-1 (LEGIARTI000018529598) suppose un collège interentreprises, que R. 4532-77 (LEGIARTI000018529411) n’impose qu’au-delà de 10 000 hommes-jours et de plus de dix entreprises pour le bâtiment : elle est exclue ici. L’opération soumise à déclaration relève donc du 2°, l’autre du 3°. Selon R. 4532-23 (LEGIARTI000018529540), le niveau 3 ne couvre que la troisième catégorie. R. 4532-24 (LEGIARTI000018529538) distingue l’aptitude par phase pour la deuxième catégorie. R. 4532-17 (LEGIARTI000020398162, depuis le 16 mars 2009) interdit d’exercer sans la compétence requise, hors opérations d’un particulier pour son usage personnel, ce qui n’est pas le cas d’une société civile immobilière. Tous ces articles sont en vigueur sans terme prévu au corpus du 3 décembre 2026."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043128529",
+        "LEGIARTI000018529594",
+        "LEGIARTI000006903262",
+        "LEGIARTI000006903281"
+      ],
+      "facts": "Cas A : un maître d’ouvrage fait construire en 2026 un immeuble de bureaux soumis à permis de construire. Le chantier prévoit 25 travailleurs au plus fort, 120 jours ouvrés et 2 400 hommes-jours. La demande de permis est déposée le mardi 3 mars 2026. Les travaux commencent le lundi 1er juin 2026. Le maître d’ouvrage adresse la déclaration préalable le lundi 4 mai 2026, soit 28 jours avant, à l’agent de contrôle de l’inspection du travail, à l’OPPBTP et à la caisse de sécurité sociale compétents au lieu de l’opération. Cas B : une collectivité fait réaliser des travaux de génie civil non soumis à permis de construire, avec 22 travailleurs au plus fort, 60 jours ouvrés et 900 hommes-jours, commençant le lundi 1er juin 2026. Première variante : envoi le vendredi 24 avril 2026, 38 jours avant. Seconde variante : envoi le lundi 4 mai 2026, 28 jours avant. Cas C : un maître d’ouvrage fait conforter d’urgence une façade qui menace de s’effondrer sur la voie publique. L’exécution immédiate est nécessaire pour prévenir un accident grave et imminent, et les travaux dépassent les seuils de R. 4532-2.",
+      "expected": "Cas A : l’envoi du 4 mai précède le début des travaux, mais il ne respecte pas R. 4532-3. La déclaration devait être adressée à la date de dépôt de la demande de permis, le 3 mars 2026. Cas B : l’envoi du 24 avril est régulier, celui du 4 mai est tardif. Cas C : la déclaration préalable n’est pas exigée.",
+      "reasoning": "Les trois opérations dépassent les seuils de R. 4532-2 (LEGIARTI000018529594) ; pour C, ce dépassement est posé dans les faits. L. 4532-1 (LEGIARTI000006903262) impose un envoi avant le début des travaux. R. 4532-3 (LEGIARTI000043128529, version en vigueur depuis le 13 février 2021) précise le moment de l’envoi. Si le permis est requis, la déclaration est adressée à la date de dépôt de sa demande. Le délai d’au moins trente jours avant le début effectif ne vaut que si le permis n’est pas requis. Il ne régularise donc pas l’envoi tardif du cas A. Pour le cas B, du 24 avril au 1er juin 2026, il y a 38 jours. Du 4 mai au 1er juin, il n’y en a que 28. Aucun des deux envois ne se situe sur la borne de trente jours. Les destinataires sont ceux de R. 4532-3 : l’agent de contrôle et les organismes de L. 4532-1, territorialement compétents. Pour C, L. 4532-17 (LEGIARTI000006903281) écarte l’envoi de la déclaration préalable pour les travaux d’extrême urgence dont l’exécution immédiate est nécessaire pour prévenir des accidents graves et imminents. Le contrôle n’examine pas les autres obligations restant applicables au cas C."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018529574",
+        "LEGIARTI000006903269",
+        "LEGIARTI000020398162",
+        "LEGIARTI000006903263",
+        "LEGIARTI000006903265",
+        "LEGIARTI000018529548"
+      ],
+      "facts": "En 2026, un particulier fait rénover l’intérieur de la maison qu’il habite. Les travaux ne sont pas soumis à permis de construire. Trois entreprises interviennent, sans sous-traitant : maçonnerie (40 hommes-jours prévus), plomberie (15) et électricité (10). Le maçon intervient de la première à la troisième semaine, puis revient pour des finitions pendant la sixième semaine. Le plombier et l’électricien interviennent de la deuxième à la cinquième semaine. Le particulier ne désigne aucun coordonnateur. Dans une variante, les mêmes travaux portent sur un appartement que ce particulier loue à un tiers sans lien avec lui. Ce tiers n’est ni son conjoint, ni son partenaire de PACS, ni son concubin, ni un ascendant ou descendant. Le chantier réunit au plus cinq travailleurs simultanément et 65 hommes-jours.",
+      "expected": "Dans la maison habitée, le maçon assure la coordination pendant chacune de ses interventions : semaines 1 à 3, puis semaine 6. Pendant les semaines 4 et 5, le plombier en est chargé. Chaque changement de titulaire suppose une concertation préalable entre le maçon et le plombier. Aucune compétence de coordonnateur n’est exigée. Dans la variante locative, le particulier doit désigner un coordonnateur compétent. Le niveau 3 suffit pour cette opération de troisième catégorie. La mission fait l’objet d’un contrat écrit spécifique et d’une rémunération distincte.",
+      "reasoning": "L. 4532-7, 2° (LEGIARTI000006903269) confie la coordination à l’un des entrepreneurs présents lorsque l’opération du particulier, pour son usage personnel ou celui des proches énumérés, n’est pas soumise à permis. R. 4532-10 (LEGIARTI000018529574) désigne l’entreprise dont la part de main-d’œuvre dans l’opération est la plus élevée, ici le maçon avec 40 hommes-jours. Il la charge de la coordination pendant chacune de ses interventions. Lorsqu’elle interrompt son intervention, l’entreprise qui répond à son tour au critère prend le relais : le plombier, avec 15 hommes-jours contre 10. Chaque changement donne lieu à une concertation préalable. R. 4532-17 (LEGIARTI000020398162) excepte ces opérations de l’exigence de compétence. Dans la variante, l’usage d’un tiers étranger à la liste fait sortir l’opération de L. 4532-7 et donc de R. 4532-10. Plusieurs entreprises interviennent : L. 4532-2 (LEGIARTI000006903263) impose la coordination et L. 4532-4 (LEGIARTI000006903265) la désignation d’un coordonnateur par le maître d’ouvrage. Ce coordonnateur doit être compétent selon R. 4532-17. Sans déclaration due (au plus cinq travailleurs, 65 hommes-jours) ni collège, l’opération relève de la troisième catégorie. R. 4532-20 (LEGIARTI000018529548) exige un contrat ou un avenant spécifique écrit et une rémunération distincte."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043841152",
+        "LEGIARTI000006903260",
+        "LEGIARTI000018529356",
+        "LEGIARTI000020398162"
+      ],
+      "facts": "En 2026, une commune de 4 999 habitants fait construire un groupe scolaire, opération de bâtiment dont le montant total est de 1 200 000 € HT, soit 1 440 000 € TTC. Elle confie à son architecte, maître d’œuvre de l’opération, par délégation fondée sur L. 4531-2, l’application des règles de coordination. L’architecte possède la compétence de coordonnateur requise pour cette opération. Il n’est pas contrôleur technique au sens de L. 125-1 du code de la construction et de l’habitation. Première variante : la commune compte exactement 5 000 habitants, valeur située sur la borne de L. 4531-2, et désigne le même architecte comme coordonnateur. Seconde variante : la même commune de 5 000 habitants fait réaliser une opération dont le montant total est de 700 000 € TTC, soit 583 333 € HT, et désigne aussi son maître d’œuvre comme coordonnateur.",
+      "expected": "Dans la commune de 4 999 habitants, l’architecte peut cumuler la maîtrise d’œuvre et la coordination. Dans la commune de 5 000 habitants, pour 1 200 000 € HT, il ne peut pas assurer une autre fonction dans la même opération. Le cumul de maîtrise d’œuvre et de coordination lui est donc interdit. Pour l’opération de 700 000 € TTC, ce second alinéa ne s’applique pas : au regard de R. 4532-19, seule demeure l’interdiction d’être aussi contrôleur technique.",
+      "reasoning": "R. 4532-19 (LEGIARTI000043841152, en vigueur depuis le 1er juillet 2021) pose au premier alinéa une interdiction générale : le coordonnateur ne peut être contrôleur technique dans la même opération. Son second alinéa interdit toute autre fonction dans la même opération lorsque celle-ci excède le montant de R. 4533-1 (LEGIARTI000018529356), soit 760 000 €. Les opérations d’un particulier pour son usage personnel sont exceptées. La dernière phrase de ce second alinéa écarte cette interdiction pour les communes de moins de 5 000 habitants qui font application de L. 4531-2 (LEGIARTI000006903260). Avec 4 999 habitants et une délégation effective, l’exception joue. Avec 5 000 habitants, la commune n’est pas « de moins de 5 000 habitants » : L. 4531-2 et l’exception sont exclus. Les montants retenus excèdent 760 000 € en hors taxes comme en toutes taxes comprises, ou restent en dessous selon les deux bases. Le contrôle ne dépend donc pas de la base de calcul, que R. 4533-1 ne précise pas. R. 4532-17 (LEGIARTI000020398162) impose dans tous les cas la compétence du coordonnateur."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018529586",
+        "LEGIARTI000018529584",
+        "LEGIARTI000018529566",
+        "LEGIARTI000018529538",
+        "LEGIARTI000006903265"
+      ],
+      "facts": "En 2026, une société fait construire un entrepôt. L’opération est de deuxième catégorie : déclaration préalable due, deux entreprises, 3 000 hommes-jours. La phase d’élaboration de l’avant-projet sommaire commence le jeudi 15 janvier 2026. Le même jour, la société désigne X, coordonnateur de niveau 2 apte pour la seule phase de conception. Elle décide de confier la phase de réalisation à un autre coordonnateur, Y, de niveau 2 et apte pour cette phase. La consultation des entreprises est lancée le lundi 2 mars 2026. Première variante : Y est désigné le vendredi 27 février 2026. Seconde variante : Y est désigné le mardi 3 mars 2026.",
+      "expected": "La désignation de X le 15 janvier est conforme. Celle de Y le vendredi 27 février précède le lancement de la consultation et est régulière ; celle du mardi 3 mars, postérieure, ne l’est pas. X ne peut pas coordonner la phase de réalisation faute d’aptitude pour cette phase. Il doit transmettre à Y les consignes et les documents de la phase de conception.",
+      "reasoning": "L. 4532-4 (LEGIARTI000006903265) permet de désigner un coordonnateur par phase ou un seul pour les deux. R. 4532-4 (LEGIARTI000018529586) fixe la désignation dès le début de l’élaboration de l’avant-projet sommaire. R. 4532-5 (LEGIARTI000018529584) exige que le coordonnateur distinct de la phase de réalisation soit désigné avant le lancement de la consultation des entreprises. Le 1er janvier 2026 étant un jeudi, le 15 janvier est un jeudi, le 27 février un vendredi, le 2 mars un lundi et le 3 mars un mardi. R. 4532-24 (LEGIARTI000018529538) rend l’aptitude distincte par phase pour les première et deuxième catégories. R. 4532-12, 5° (LEGIARTI000018529566) impose au coordonnateur de conception le passage des consignes et la transmission des documents des 1° à 4° au coordonnateur de réalisation différent."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043128384",
+        "LEGIARTI000018529622",
+        "LEGIARTI000036484117",
+        "LEGIARTI000018529636",
+        "LEGIARTI000035652660"
+      ],
+      "facts": "En 2026, un plan de prévention des risques technologiques est prescrit dans un seul département. Le comité interentreprises de santé et de sécurité au travail comprend les deux établissements A et B. Chacun comporte une installation relevant de L. 4524-1, et chacun est représenté par le président de son CSE ainsi que par un titulaire et un suppléant représentant les salariés. L’entrepôt logistique C, situé dans le périmètre du plan, n’a aucune telle installation mais dispose d’un CSE. En raison du risque particulier tenant à sa contiguïté avec le stockage de A, le préfet invite le président et le secrétaire de ce CSE. Les agents de contrôle de l’inspection du travail et les inspecteurs des installations classées compétents pour A, B et C sont invités. Le président du comité invite aussi un universitaire spécialiste des explosions. Lors de la réunion, une préconisation de prévention est mise aux voix. Le secrétaire du CSE de C, l’inspecteur des installations classées et l’universitaire demandent à voter.",
+      "expected": "Ces trois personnes assistent régulièrement à la réunion, mais aucune ne prend part au vote. Seuls les membres du comité représentant A et B ont voix délibérative.",
+      "reasoning": "R. 4524-9 (LEGIARTI000043128384, version en vigueur depuis le 13 février 2021) distingue trois invitations. Le préfet peut inviter, en raison de risques particuliers, les présidents et secrétaires des CSE d’autres établissements situés dans le périmètre du plan. Les agents de contrôle de l’inspection du travail et les inspecteurs des installations classées compétents sont invités. Le président peut inviter toute personne compétente. Aucune de ces invitations ne fait de l’invité un membre. R. 4524-5 (LEGIARTI000036484117) fixe la composition : le président de chacun des CSE concernés et un titulaire et un suppléant représentant les salariés. R. 4524-8 (LEGIARTI000018529622) réserve la voix délibérative aux seuls membres. Le vote porte sur une préconisation que R. 4524-3 (LEGIARTI000018529636) permet aux membres d’émettre. L. 4524-1 (LEGIARTI000035652660) rattache le comité aux établissements comprenant une installation mentionnée, ce qui n’est pas le cas de C."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "R. 4532-7 (LEGIARTI000043841170) oblige le maître d’ouvrage à demander au propriétaire les dossiers techniques amiante prévus aux articles R. 1334-29-4 à R. 1334-29-6 du code de la santé publique et à l’article R. 126-10 du code de la construction et de l’habitation. Le cas échéant, il lui demande le rapport de repérage de R. 4412-97-5 (LEGIARTI000043841186). Le maître d’ouvrage communique ces documents au maître d’œuvre et au coordonnateur. R. 4412-97-5 définit le contenu de ce rapport, auquel ces mêmes dossiers techniques sont annexés le cas échéant. R. 4532-53 (LEGIARTI000018529470), version du 1er mai 2008, joint au plan général simplifié de coordination les dossiers techniques prévus aux articles R. 1334-22, R. 1334-27 et R. 1334-28 du code de la santé publique. Ces deux renvois au code de la santé publique désignent-ils les mêmes dossiers ? Pour une opération de troisième catégorie soumise au plan simplifié, quels documents doivent y être joints, et le rapport de repérage de R. 4412-97-5 en fait-il partie ?",
+      "article_ids": [
+        "LEGIARTI000043841170",
+        "LEGIARTI000018529470",
+        "LEGIARTI000043841186"
+      ]
+    },
+    {
+      "question": "Hors opérations d’un particulier pour son usage personnel, R. 4532-19 (LEGIARTI000043841152) interdit au coordonnateur toute autre fonction dans la même opération lorsque celle-ci excède le montant fixé par R. 4533-1. L’interdiction d’être contrôleur technique s’applique dans tous les cas. Le second alinéa est écarté pour les communes ou groupements de moins de 5 000 habitants faisant application de L. 4531-2. R. 4533-1 (LEGIARTI000018529356) prévoit une règle distincte pour les opérations de construction de bâtiment dont le montant excède 760 000 €. Le chantier doit alors disposer d’une desserte en voirie et de raccordements à l’eau potable, à l’électricité et à l’évacuation des matières usées. Le maître d’ouvrage prend ces mesures avant toute intervention des entreprises. Le renvoi de R. 4532-19 emprunte-t-il le seul seuil de 760 000 € pour toute opération de bâtiment ou de génie civil, y compris les opérations de génie civil que R. 4533-1 ne vise pas ? Sur quelle base, hors taxes ou toutes taxes comprises, et sur quel périmètre de dépenses ce montant est-il apprécié pour les deux articles ?",
+      "article_ids": [
+        "LEGIARTI000043841152",
+        "LEGIARTI000018529356"
+      ]
+    },
+    {
+      "question": "R. 4532-1 (LEGIARTI000018529598) range en première catégorie les opérations soumises à la constitution d’un collège interentreprises. La deuxième catégorie comprend les autres opérations soumises à déclaration préalable. La troisième comprend les opérations soumises au plan général de coordination simplifié et toutes les autres. R. 4532-23 (LEGIARTI000018529540) réserve la première catégorie au coordonnateur de niveau 1. Le niveau 2 couvre les deuxième et troisième catégories, le niveau 3 la seule troisième. R. 4532-77 (LEGIARTI000018529411) impose le collège lorsque le chantier doit dépasser 10 000 hommes-jours et que le nombre d’entreprises, sous-traitants et travailleurs indépendants inclus, dépasse dix pour une opération de bâtiment ou cinq pour une opération de génie civil. Ce collège doit être constitué au plus tard vingt et un jours avant le début des travaux. Pour une opération mixte, par exemple un bâtiment et son ouvrage d’art d’accès réalisés par huit entreprises pour 12 000 hommes-jours, quel seuil s’applique ? La réponse détermine à la fois l’obligation de constituer le collège, la catégorie de l’opération et le niveau de coordonnateur requis. L. 4532-10 (LEGIARTI000006903272) renvoie à des seuils tenant au nombre d’entreprises et à l’effectif des travailleurs, sans définir l’opération mixte. Parmi les articles examinés (L. 4532-10, R. 4532-1, R. 4532-23 et R. 4532-77), aucun ne règle ce cas.",
+      "article_ids": [
+        "LEGIARTI000018529598",
+        "LEGIARTI000018529540",
+        "LEGIARTI000018529411",
+        "LEGIARTI000006903272"
+      ]
+    }
+  ]
+}
