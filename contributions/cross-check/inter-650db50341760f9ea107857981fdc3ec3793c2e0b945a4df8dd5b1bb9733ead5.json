@@ -1,0 +1,43 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-650db50341760f9ea107857981fdc3ec3793c2e0b945a4df8dd5b1bb9733ead5",
+  "conclusion": "garder-distinct",
+  "text": "Non : l’autorisation tacite naît du seul silence. Le premier alinéa de l’article R. 4154-5 la dit acquise si aucune réponse n’est notifiée dans le mois, sans exiger que l’enquête et l’avis de l’article D. 4154-4 aient eu lieu. Cette vérification reste un devoir de l’administration pour toute décision ; son défaut peut affecter la légalité de l’autorisation, non sa naissance. Le mot « exceptionnellement », à l’article L. 4154-1, guide l’administration sans écarter cette règle. Rédaction commune testée : « L’autorisation n’est acquise par le silence que si les mesures de prévention ont été vérifiées ». Elle est rejetée : elle ajoute une condition et prive l’employeur d’une décision certaine.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006903189",
+      "analysis": "L. 4154-1 (version du 1er mai 2008) interdit de confier des travaux particulièrement dangereux aux salariés en contrat à durée déterminée ou temporaires, sauf dérogation accordée exceptionnellement « dans des conditions déterminées par voie réglementaire ». Il laisse donc le règlement fixer l’effet du silence."
+    },
+    {
+      "article_id": "LEGIARTI000022357096",
+      "analysis": "R. 4154-5 (version du 15 février 2010) attache l’autorisation à l’absence de réponse notifiée dans le mois. La condition est purement temporelle. Ses notes ne portent que sur la mise en place des directions régionales."
+    },
+    {
+      "article_id": "LEGIARTI000043128586",
+      "analysis": "D. 4154-4 (version du 13 février 2021) impose au directeur régional, dans ce même mois, une enquête et un avis médical « permettant de vérifier » les mesures de prévention. L’obligation pèse sur l’administration ; elle ne suspend pas le délai."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006903189", "LEGIARTI000022357096", "LEGIARTI000043128586"],
+      "facts": "L’enquête conclut à des mesures efficaces et le directeur régional autorise dans le mois.",
+      "source_outcome": "L’employeur dispose d’une autorisation expresse.",
+      "draft_outcome": "L’autorisation expresse est valable. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006903189", "LEGIARTI000022357096", "LEGIARTI000043128586"],
+      "facts": "Un mois passe sans enquête ni réponse.",
+      "source_outcome": "L’autorisation est réputée acquise.",
+      "draft_outcome": "Faute de vérification, elle ne le serait pas. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006903189", "LEGIARTI000022357096", "LEGIARTI000043128586"],
+      "facts": "Le directeur régional notifie un refus le vingtième jour, faute de formation à la sécurité.",
+      "source_outcome": "Une réponse est notifiée dans le mois : aucune autorisation tacite.",
+      "draft_outcome": "Le refus empêche toute autorisation. Le résultat est le même."
+    }
+  ]
+}
