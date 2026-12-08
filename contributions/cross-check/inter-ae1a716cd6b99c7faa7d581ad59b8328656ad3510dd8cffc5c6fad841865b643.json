@@ -1,0 +1,43 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-ae1a716cd6b99c7faa7d581ad59b8328656ad3510dd8cffc5c6fad841865b643",
+  "conclusion": "arbitrage-requis",
+  "text": "Non pour les opérations réalisées depuis le 1er janvier 2023. L’administration fiscale indique que le récapitulatif de l’article 242 bis du code général des impôts est supprimé pour ces opérations et remplacé par la déclaration des articles 1649 ter A à 1649 ter E du même code. La pièce exigée par l’article D. 7342-5 n’existe donc plus, alors que les droits des articles L. 7342-2 et L. 7342-3 demeurent. Deux lectures restent possibles. Lecture A : le renvoi est sans objet et le travailleur justifie son chiffre d’affaires par tout moyen. Lecture B : le renvoi suit l’obligation fiscale qui a succédé et le travailleur produit l’information annuelle que la plateforme lui remet à ce titre. Le corpus ne permet pas de choisir ; le pouvoir réglementaire doit désigner la pièce.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000039784462",
+      "analysis": "L. 7342-3 (version du 27 décembre 2019) met à la charge de la plateforme la contribution à la formation, les frais d’accompagnement et une indemnité. Il renvoie les conditions au décret, mais ne subordonne le droit à aucun document fiscal."
+    },
+    {
+      "article_id": "LEGIARTI000039784485",
+      "analysis": "L. 7342-2 (version du 27 décembre 2019) fait prendre en charge la cotisation accidents du travail dans la limite d’un plafond fixé par décret. Il ne parle ni de chiffre d’affaires ni de justificatif : la perte de la pièce ne peut éteindre le droit."
+    },
+    {
+      "article_id": "LEGIARTI000042648425",
+      "analysis": "D. 7342-5 (version du 11 décembre 2020) impose de justifier le chiffre d’affaires par les « documents mentionnés au II de l’article 242 bis » du code général des impôts. La référence vise une rédaction ancienne : avant même 2023, la doctrine fiscale situait le récapitulatif annuel au 2° de cet article. Le texte ne prévoit aucune autre pièce."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000039784462", "LEGIARTI000039784485", "LEGIARTI000042648425"],
+      "facts": "Un livreur demande en 2026 le remboursement de sa cotisation et de sa contribution de 2025, avec ses relevés de plateforme.",
+      "source_outcome": "Le droit existe, mais la pièce citée n’est plus établie pour 2025.",
+      "draft_outcome": "Lecture A : les relevés suffisent s’ils établissent le chiffre d’affaires. Lecture B : la plateforme peut exiger l’information annuelle qu’elle lui a remise."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000039784462", "LEGIARTI000039784485", "LEGIARTI000042648425"],
+      "facts": "La demande porte sur l’année 2022, dernière année couverte par l’ancien récapitulatif.",
+      "source_outcome": "Le récapitulatif a encore été établi en janvier 2023 ; le travailleur le produit.",
+      "draft_outcome": "Les deux lectures donnent le même résultat : la pièce existe et doit être produite."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000039784462", "LEGIARTI000039784485", "LEGIARTI000042648425"],
+      "facts": "Une plateforme refuse en 2026 tout remboursement au seul motif que le document de l’article 242 bis n’est pas joint.",
+      "source_outcome": "Le motif revient à exiger une pièce que la loi fiscale ne fait plus établir ; les articles L. 7342-2 et L. 7342-3 ne prévoient pas cette déchéance.",
+      "draft_outcome": "Aucune lecture ne valide ce refus. Elles divergent seulement sur la pièce à fournir ensuite : libre (A) ou désignée (B)."
+    }
+  ]
+}
