@@ -1,0 +1,36 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000035638866",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006901279",
+        "LEGIARTI000006901280",
+        "LEGIARTI000006901265",
+        "LEGIARTI000019869550"
+      ],
+      "facts": "En 2026, une entreprise utilisatrice résilie le contrat de mise à disposition pour réduire ses coûts. La mission consiste à remplacer un salarié temporairement absent. L’agence y met fin après expiration de la période d’essai, alors qu’il reste exactement quatre semaines. Le salarié n’a commis aucune faute, aucun événement distinct de la résiliation n’est allégué et l’entreprise utilisatrice ne l’embauche pas immédiatement en CDI. L’agence propose deux missions successives de deux semaines, la première commençant dans les trois jours ouvrables, aux mêmes conditions essentielles.",
+      "expected": "La résiliation de la mise à disposition n’écarte pas l’obligation de l’agence. Avec exactement quatre semaines restantes, celle-ci ne peut pas satisfaire cette obligation en cumulant les deux missions proposées. Elle doit assurer la rémunération équivalente jusqu’au terme initial, avec l’indemnité de fin de mission.",
+      "reasoning": "La rupture intervient hors essai (L. 1251-14). L. 1251-27 écarte la force majeure fondée sur la seule résiliation de la mise à disposition. Le premier contrat proposé ne couvre que deux des quatre semaines restantes. L. 1251-26 ne permet de cumuler jusqu’à trois contrats successifs que si la durée restante dépasse quatre semaines. L’indemnité entre dans la garantie pour ce remplacement ordinaire, sans embauche immédiate en CDI ni exclusion applicable au titre de L. 1251-33."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901279",
+        "LEGIARTI000006901265",
+        "LEGIARTI000019869550"
+      ],
+      "facts": "En 2026, l’agence rompt, après expiration de la période d’essai, une mission de remplacement d’un salarié temporairement absent alors qu’il reste cinq semaines. Il n’y a ni faute grave du salarié, ni force majeure, ni embauche immédiate en CDI par l’entreprise utilisatrice. L’agence lui propose deux contrats successifs sans interruption, couvrant ensemble cinq semaines, à qualification, rémunération, horaires et temps de transport identiques. Dans un premier cas, la première nouvelle mission débute le troisième jour ouvrable suivant la rupture. Dans un second cas, elle débute le quatrième jour ouvrable.",
+      "expected": "Dans le premier cas, l’agence peut satisfaire à son obligation par les deux contrats. Dans le second, le délai maximal est dépassé et elle doit assurer la rémunération équivalente jusqu’au terme initial, indemnité de fin de mission comprise.",
+      "reasoning": "Après expiration de l’essai, L. 1251-26 permet ici de couvrir les cinq semaines par trois contrats successifs au plus. Le premier doit prendre effet au plus tard le troisième jour ouvrable suivant la rupture, sans changement des éléments essentiels. Le quatrième jour dépasse ce délai. Pour ce remplacement ordinaire, l’indemnité entre dans la garantie en l’absence d’embauche immédiate en CDI ou d’exclusion applicable selon L. 1251-33."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901268"
+      ],
+      "facts": "En novembre 2026, l’agence recrute une salariée un lundi pour une mission qui commence par une mise à disposition le jeudi de la même semaine. Le samedi est ouvrable et aucun jour férié n’intervient. Le contrat écrit lui est transmis le samedi. Dans une variante, il est transmis le lundi suivant.",
+      "expected": "La transmission du samedi est dans le délai. Celle du lundi suivant est tardive.",
+      "reasoning": "L. 1251-17 prend pour point de départ la mise à disposition, non la date du recrutement par l’agence. Le vendredi et le samedi sont les deux jours ouvrables suivant la mise à disposition du jeudi."
+    }
+  ]
+}
