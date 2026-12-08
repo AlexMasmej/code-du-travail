@@ -7370,7 +7370,8 @@
       "web_ticket": "3185defd99d953d18fada8e4c6ba1fd1",
       "notified": "active",
       "checked_head": "9d9a3c12e22b5dfff69fdbbb2bbeff1e4361ab5a",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-08T20:57:50Z"
     },
     "1080": {
       "owner": "AlexMasmej",
@@ -15190,12 +15191,14 @@
       "unit": "lot-000018533084",
       "mission": "red-team",
       "basis": "source",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 2201,
       "assigned_at": "2026-12-08T14:36:41Z",
       "expires_at": "2026-12-10T14:36:41Z",
       "web_ticket": "da9719e5b29a465aa5990e2f9fbca1b4",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "587f5b2574f09bd4b8e527301ee7fb0dbccaecd2",
+      "file_matches": true
     },
     "2160": {
       "owner": "AlexMasmej",
@@ -15234,7 +15237,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-08T14:57:15Z",
+  "updated_at": "2026-12-08T14:58:09Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -23914,7 +23917,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "2160": {
       "evidence": "self-declared",
@@ -23943,7 +23946,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-08T14:56:10Z",
+    "observed_at": "2026-12-08T14:57:50Z",
     "complete": true,
     "entries": [
       {
@@ -29160,6 +29163,13 @@
         "owner": "Berfhaen",
         "mission": "cross-check",
         "unit": "inter-c7ec4f257e2030f7d481ef64aa3929fa74d4a7fd012bc3c6e17ce1fc2dba7940"
+      },
+      {
+        "pr": 2201,
+        "head": "587f5b2574f09bd4b8e527301ee7fb0dbccaecd2",
+        "owner": "AlexMasmej",
+        "mission": "red-team",
+        "unit": "lot-000018533084"
       }
     ],
     "file_cache": {
