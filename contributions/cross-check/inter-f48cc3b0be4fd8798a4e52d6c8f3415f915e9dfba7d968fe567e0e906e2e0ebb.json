@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-f48cc3b0be4fd8798a4e52d6c8f3415f915e9dfba7d968fe567e0e906e2e0ebb",
+  "conclusion": "regrouper",
+  "text": "Oui. Les deux textes décrivent le même récapitulatif mensuel, par salarié, des heures d’astreinte et de leur compensation. L’article R. 3121-2 le fait remettre au salarié ; le 2° de l’article D. 3171-16 le fait tenir à la disposition de l’inspection du travail. Rédaction proposée : « En fin de mois, l’employeur remet à chaque salarié intéressé un document récapitulant le nombre d’heures d’astreinte accomplies au cours du mois écoulé et la compensation correspondante (R. 3121-2). Il tient ce document à la disposition de l’inspection du travail pendant un an (D. 3171-16, 2°) ». Les autres documents et durées de l’article D. 3171-16 ne changent pas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000033515983",
+      "analysis": "D. 3171-16 (version du 1er janvier 2017) vise au 2° « le document » récapitulant les heures d’astreinte accomplies chaque mois par le salarié et la compensation, avec une durée d’un an. L’article défini suppose un document déjà institué ailleurs. Les 1° et 3° portent sur d’autres documents."
+    },
+    {
+      "article_id": "LEGIARTI000033523559",
+      "analysis": "R. 3121-2 (version du 1er janvier 2017) institue ce document : remise en fin de mois, à chaque salarié intéressé, avec les deux mêmes mentions. Il n’en règle pas la conservation."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000033515983", "LEGIARTI000033523559"],
+      "facts": "Un technicien a assuré douze heures d’astreinte en mars.",
+      "source_outcome": "Il reçoit le récapitulatif fin mars ; l’employeur le garde à la disposition de l’inspection pendant un an.",
+      "draft_outcome": "Même remise et même durée. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000033515983", "LEGIARTI000033523559"],
+      "facts": "L’inspection demande le récapitulatif treize mois après.",
+      "source_outcome": "La durée d’un an du 2° est écoulée : l’employeur n’est plus tenu de le présenter à ce titre.",
+      "draft_outcome": "La durée d’un an est écoulée. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000033515983", "LEGIARTI000033523559"],
+      "facts": "Un salarié en forfait en jours n’a fait aucune astreinte dans le mois.",
+      "source_outcome": "Aucun récapitulatif d’astreinte n’est dû ; ses jours de travail relèvent du 3°, conservé trois ans.",
+      "draft_outcome": "Il n’est pas « intéressé » et le 3° est inchangé. Le résultat est le même."
+    }
+  ]
+}
