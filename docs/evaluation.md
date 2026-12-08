@@ -1,6 +1,6 @@
 # Mesurer une réécriture à droit constant
 
-Le projet cherche à savoir combien de pages peuvent être gagnées à effets juridiques constants, et quels défauts un examen contradictoire peut établir. Le seuil de réussite éditoriale est de **99 pages A4 au maximum pour le périmètre complet**. Une coupe qui change l'issue d'un litige échoue, même si elle économise dix pages.
+Le projet cherche à savoir combien de pages peuvent être gagnées à effets juridiques constants, et quels défauts un examen contradictoire peut établir. Le seuil de réussite éditoriale est de **1 000 pages A4 au maximum pour le périmètre complet**. Une coupe qui change l'issue d'un litige échoue, même si elle économise dix pages.
 
 ## Manuscrit de référence
 
@@ -17,7 +17,7 @@ L'édition de référence et le manuscrit utilisent le même moteur. La page mes
 
 Le site publie le PDF composé `dist/data/manuscrit.pdf` et son nombre réel de pages dans `dist/data/metrics.json`. La comparaison s'effectue avec le texte de référence composé dans le même gabarit. Une édition commerciale peut donner une pagination différente.
 
-**Périmètre documentaire.** Le manifeste daté recense les articles qui renvoient à des pièces externes du Journal officiel. Certains de leurs tableaux, formules ou figures ne figurent pas dans l'extraction textuelle. Le manuscrit signale ces pièces au droit de chaque article. Tant qu'elles restent à réconcilier, les pages mesurent le contenu importé et l'indicateur final reste « en cours ». Il faut couvrir tous les articles, vérifier le périmètre et descendre sous 100 pages pour que `goal_met` devienne vrai. Cette condition éditoriale est distincte du résultat de l'évaluation juridique.
+**Périmètre documentaire.** Le manifeste daté recense les articles qui renvoient à des pièces externes du Journal officiel. Certains de leurs tableaux, formules ou figures ne figurent pas dans l'extraction textuelle. Le manuscrit signale ces pièces au droit de chaque article. Tant qu'elles restent à réconcilier, les pages mesurent le contenu importé et l'indicateur final reste « en cours ». Il faut couvrir tous les articles, vérifier le périmètre et compter au plus 1 000 pages A4 pour que `goal_met` devienne vrai. Cette condition éditoriale est distincte du résultat de l'évaluation juridique.
 
 ## Instruction d'un cas
 

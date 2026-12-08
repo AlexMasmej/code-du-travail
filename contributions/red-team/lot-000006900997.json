@@ -1,0 +1,33 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006900997",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006901000",
+        "LEGIARTI000036762096"
+      ],
+      "facts": "Un employeur présente une lettre recommandée de convocation à l'entretien préalable le lundi 1er juin, tient l'entretien le vendredi 5 juin (4 jours ouvrables après la présentation), puis expédie la lettre recommandée de licenciement le lundi 8 juin (1 jour ouvrable après la date prévue de l'entretien).",
+      "expected": "Les deux délais légaux minimaux sont méconnus : l'entretien préalable est prématuré et la notification de licenciement est prématurée.",
+      "reasoning": "L'article L. 1232-2 interdit la tenue de l'entretien préalable moins de cinq jours ouvrables après la présentation ou la remise de la convocation, et l'article L. 1232-6 interdit l'expédition de la lettre de licenciement moins de deux jours ouvrables après la date prévue de l'entretien préalable."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036762081"
+      ],
+      "facts": "Une entreprise de 50 salariés appartenant à un groupe comprenant une seconde filiale française dans le même secteur d'activité présente un chiffre d'affaires de 120 au T1, 100 au T2 et 90 au T3 (contre 120 à chacun des trois trimestres de l'année précédente), tandis que la seconde filiale française du même secteur réalise 210 au T1, 230 au T2 et 240 au T3 (contre 200 à chacun des trois trimestres précédents), soit un chiffre d'affaires sectoriel consolidé en France de 330 aux trois trimestres contre 320 l'année précédente, sans fraude.",
+      "expected": "La présomption légale de baisse significative du chiffre d'affaires n'est pas remplie, ni au niveau de l'entreprise (2 trimestres de baisse au lieu de 3 requis pour 50 salariés) ni au niveau consolidé du secteur d'activité commun en France (en hausse sur les 3 trimestres), sans préjudice de la preuve éventuelle de difficultés économiques par un autre indicateur.",
+      "reasoning": "En application de l'article L. 1233-3 (1° c et alinéa relatif au périmètre de groupe), le seuil pour une entreprise d'au moins 50 salariés et de moins de 300 salariés est de trois trimestres consécutifs et les difficultés économiques s'apprécient au niveau consolidé du secteur d'activité commun aux entreprises du groupe établies sur le territoire national, sauf fraude, sans exclure la démonstration de difficultés par d'autres indicateurs."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036261856",
+        "LEGIARTI000006901018"
+      ],
+      "facts": "En l'absence d'accord collectif, un employeur définit des critères d'ordre des licenciements qui prévoient une priorité de licenciement fondée sur le seul fait qu'un salarié bénéficie d'une pension de retraite ou d'une rente viagère.",
+      "expected": "Ce critère est illicite.",
+      "reasoning": "Si l'article L. 1233-5 permet à l'employeur de définir et pondérer les critères d'ordre après consultation du CSE en tenant compte de l'ensemble des critères légaux, l'article L. 1233-6 interdit expressément d'établir une priorité de licenciement à raison des seuls avantages à caractère viager dont bénéficie un salarié."
+    }
+  ]
+}
