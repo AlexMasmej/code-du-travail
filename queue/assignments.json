@@ -15870,12 +15870,14 @@
       "unit": "lot-000036413304",
       "mission": "red-team",
       "basis": "source",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 2282,
       "assigned_at": "2026-12-08T17:39:59Z",
       "expires_at": "2026-12-10T17:39:59Z",
       "web_ticket": "61468fd8eb624d4bb5e7c1dc778bd218",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "e700dec1f11c3241d54d5c700f0f6216eec20134",
+      "file_matches": true
     },
     "2275": {
       "owner": "AlexMasmej",
@@ -15926,9 +15928,20 @@
       "expires_at": "2026-12-10T17:53:07Z",
       "web_ticket": "36f7cd5b44614091a087578f31982287",
       "notified": "active"
+    },
+    "2283": {
+      "owner": "AlexMasmej",
+      "unit": "inter-475d79a3e30d0909afbcde18f909c5b53f27f78a4921eb175ce7459b43388b59",
+      "mission": "cross-check",
+      "basis": "cross-inter-475d79a3e30d0909afbcde18f909c5b53f27f78a4921eb175ce7459b43388b59",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-08T17:54:49Z",
+      "expires_at": "2026-12-10T17:54:49Z",
+      "web_ticket": "85f31a54c67147cd9f0d36cb72975c47"
     }
   },
-  "updated_at": "2026-12-08T17:53:32Z",
+  "updated_at": "2026-12-08T17:55:15Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -24920,7 +24933,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "2275": {
       "evidence": "self-declared",
@@ -24953,11 +24966,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "2283": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-08T17:53:07Z",
+    "observed_at": "2026-12-08T17:54:49Z",
     "complete": true,
     "entries": [
       {
@@ -30433,6 +30454,13 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-06b564b387a743fc1df9c9585c31fb202469d3257c62f49bca6fd74ee74b5fd9"
+      },
+      {
+        "pr": 2282,
+        "head": "e700dec1f11c3241d54d5c700f0f6216eec20134",
+        "owner": "AlexMasmej",
+        "mission": "red-team",
+        "unit": "lot-000036413304"
       }
     ],
     "file_cache": {
