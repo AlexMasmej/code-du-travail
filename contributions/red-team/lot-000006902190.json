@@ -1,0 +1,120 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006902190",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006902190",
+        "LEGIARTI000006902171",
+        "LEGIARTI000006902161",
+        "LEGIARTI000006902159",
+        "LEGIARTI000024694736",
+        "LEGIARTI000035653178"
+      ],
+      "facts": "La société Alpha, entreprise dominante d’un groupe de dimension communautaire dont le siège est en France, reçoit le lundi 14 septembre 2020 la demande écrite de 120 salariés de ses établissements français et belge, présentée dans les conditions de L. 2342-4. Elle n’ouvre aucune négociation. Un comité d’entreprise européen est institué en l’absence d’accord sur le fondement du 1° de L. 2343-1 : il est constitué et tient sa première réunion le mercredi 30 juin 2021. Aucun accord au sens de L. 2342-2 et L. 2342-9 n’est conclu ensuite. Première variante : la direction convoque le comité le mardi 15 juillet 2025 à une réunion tenue le mardi 2 septembre 2025, où le comité décide d’engager des négociations ; au mardi 8 décembre 2026, aucun accord n’est conclu et le comité n’a été ni renouvelé ni remplacé. Seconde variante : au lundi 2 février 2026, la direction n’a convoqué aucune réunion à cet effet.",
+      "expected": "Première variante : la convocation et la réunion respectent le délai de six mois de L. 2343-18, quelle que soit la date retenue pour l’institution du comité. Les membres du comité forment eux-mêmes le groupe spécial de négociation, sans nouvelle désignation. Le 8 décembre 2026, le comité institué en 2021 demeure en fonction. Seconde variante : l’obligation de convocation dans les six mois est méconnue quelle que soit la date retenue pour l’institution. Le comité demeure néanmoins en fonction, faute d’avoir été renouvelé ou remplacé.",
+      "reasoning": "L. 2343-18 fait courir quatre ans depuis l’institution du comité, puis six mois pour la convocation. Deux points de départ sont concevables : l’arrivée du terme de six mois du 1° de L. 2343-1, soit le 14 mars 2021, ou la constitution et la première réunion du 30 juin 2021, intervenues dans le délai de six mois que fixe le dernier alinéa de L. 2343-1. Les quatre ans échoient alors le 14 mars 2025 ou le 30 juin 2025, et la convocation doit intervenir au plus tard le 14 septembre 2025 ou le 30 décembre 2025. Les 15 juillet et 2 septembre 2025 se situent dans les deux fenêtres, à au moins douze jours de leurs bornes : ni le choix du point de départ, ni le mode de computation, ni une prorogation, qui n’est pas supposée, ne modifient l’issue. Le 2 février 2026 dépasse les deux échéances de plus d’un mois. La deuxième phrase de L. 2343-18 confie la négociation aux membres du comité, qui forment le groupe spécial habilité à conclure l’accord ; la désignation de L. 2344-2 n’a pas à être renouvelée à cette fin. La dernière phrase maintient le comité tant qu’il n’a été ni renouvelé ni remplacé : ni l’écoulement des quatre ans, ni le défaut de convocation n’y mettent fin."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902203",
+        "LEGIARTI000006902192",
+        "LEGIARTI000006902159",
+        "LEGIARTI000006902131",
+        "LEGIARTI000031086154",
+        "LEGIARTI000035652839",
+        "LEGIARTI000006902149"
+      ],
+      "facts": "Le groupe Beta, dont l’entreprise dominante a son siège en France, dispose d’un comité de groupe constitué en application de L. 2331-1, composé du président et de dix représentants du personnel, et d’un comité d’entreprise européen institué par accord. Le groupe établit des comptes consolidés, certifiés par un commissaire aux comptes. Le lundi 2 mars 2026, un accord conclu au sein du groupe prévoit la suppression du comité de groupe à compter du mercredi 1er avril 2026. Le comité de groupe se prononce sur cet accord le lundi 16 mars 2026. Première variante : les dix représentants du personnel, tous présents, votent contre. Seconde variante : tous votent pour.",
+      "expected": "Première variante : l’accord n’entre pas en vigueur le 1er avril 2026 ; le comité de groupe subsiste. Seconde variante : le comité de groupe est supprimé à compter du 1er avril 2026. Le comité d’entreprise européen reçoit alors les informations prévues par L. 2332-1, dont les comptes et le bilan consolidés et le rapport du commissaire aux comptes. Il peut, pour ces missions, se faire assister d’un expert-comptable rémunéré par l’entreprise dominante, qui a accès aux mêmes documents que les commissaires aux comptes des entreprises du groupe.",
+      "reasoning": "L. 2345-2 permet à l’accord mentionné à L. 2342-2 ou à un accord passé au sein du groupe de supprimer le comité de groupe lorsque le groupe a mis en place un comité d’entreprise européen. Il subordonne l’entrée en vigueur de cet accord à un vote favorable du comité de groupe. L. 2343-19 pose la même condition pour un simple aménagement du fonctionnement de ce comité. Dans la première variante, même si le président prenait part au vote, sa voix ne l’emporterait pas sur dix voix contraires : le vote n’est pas favorable et la date du 1er avril 2026 reste sans effet. Dans la seconde, la condition est remplie. La dernière phrase de L. 2345-2 rend alors applicables au comité d’entreprise européen L. 2332-1, L. 2332-2 et L. 2334-4. Le contrôle ne tranche ni la portée du renvoi de L. 2332-1 à l’article L. 2323-10, ni celle des renvois de L. 2332-2 aux articles L. 2323-35 à L. 2323-39 et L. 2323-26 à L. 2323-44. Ces articles ne figurent pas dans le corpus, et la fiche acceptée du lot de L. 2332-2 en a déjà fait une piste inter-lots."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902193",
+        "LEGIARTI000024740026",
+        "LEGIARTI000035653178",
+        "LEGIARTI000006902195",
+        "LEGIARTI000006902196",
+        "LEGIARTI000024694746",
+        "LEGIARTI000025578952",
+        "LEGIARTI000019353569"
+      ],
+      "facts": "En 2026, un comité d’entreprise européen est institué en l’absence d’accord dans le groupe Gamma, dont l’entreprise dominante a son siège en France. Les effectifs, calculés selon L. 2342-3 (L. 1111-2 pour la France, droit national ailleurs), sont de 5 000 salariés, tous employés dans des États mentionnés à L. 2341-1 : 3 000 en France, 1 500 en Allemagne et 500 en Espagne. En France, ces 3 000 salariés comptent 1 500 ouvriers et employés, 500 techniciens et agents de maîtrise et 1 000 cadres, répartis dans trois collèges correspondants. Aux dernières élections des comités sociaux et économiques français, le premier collège compte 14 élus titulaires : 7 du syndicat A, 5 du syndicat B et 2 du syndicat C, chacun ayant autant d’élus suppléants que de titulaires. Variante : l’Allemagne compte 1 501 salariés, pour un total de 5 001, les autres chiffres étant inchangés.",
+      "expected": "La France dispose de 6 sièges, l’Allemagne de 3 et l’Espagne de 1. Les sièges français reviennent pour 3 au premier collège, 1 au deuxième et 2 au troisième. Dans le premier collège, A obtient 2 sièges, B 1 et C aucun ; A et B désignent ces membres parmi leurs élus ou leurs représentants syndicaux. Les membres allemands et espagnols sont élus ou désignés selon les règles ou usages de ces États. Variante : l’Allemagne obtient 4 sièges, la France et l’Espagne conservent respectivement 6 et 1 sièges.",
+      "reasoning": "L. 2344-1 renvoie à un décret en Conseil d’État le nombre de sièges du comité institué en l’absence d’accord. R. 2344-1 l’attribue par État selon sa part de l’effectif total, par tranches de 10 % dont la borne supérieure est incluse. Avec 5 000 salariés, la France (60 %) relève de la tranche « de plus de 50 % à 60 % », l’Allemagne (30 %) de celle « de plus de 20 % à 30 % » et l’Espagne (10 %) de celle « jusqu’à 10 % ». Dans la variante, 1 501 salariés sur 5 001 représentent 30,01 % et font passer l’Allemagne à 4 sièges, alors que la France (59,99 %) et l’Espagne (9,998 %) restent dans leurs tranches. Pour la France, L. 2344-3 répartit les 6 sièges entre les collèges selon leur importance numérique ; les parts de 1/2, 1/6 et 1/3 donnent ici des nombres entiers, sans reste à départager. Dans le premier collège, la représentation proportionnelle au plus fort reste avec 14 élus et 3 sièges donne un quotient de 14/3. A obtient 1 siège avec un reste de 7 − 14/3 = 7/3, B 1 siège avec un reste de 1/3, C aucun siège avec un reste de 2. Le troisième siège revient au plus fort reste, celui de A. Compter aussi les suppléants double chaque nombre d’élus sans changer ce résultat. L. 2344-2 fait désigner les membres français par les organisations syndicales parmi leurs élus aux comités sociaux et économiques ou leurs représentants syndicaux, à partir des résultats des dernières élections. L. 2344-4 renvoie aux règles ou usages des autres États pour leurs membres."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035652830",
+        "LEGIARTI000025578820",
+        "LEGIARTI000035653178",
+        "LEGIARTI000006902154",
+        "LEGIARTI000019353569"
+      ],
+      "facts": "Premier cas : en 2026, le groupe Delta, dont l’entreprise dominante a son siège en France, met en place un groupe spécial de négociation ; un comité d’entreprise européen y est ensuite institué en l’absence d’accord. Aucune organisation syndicale n’existe dans ses entreprises françaises : aucune n’y a d’élu, de représentant syndical ni de section syndicale, et leurs comités sociaux et économiques ont été élus sur des candidatures libres au second tour. Second cas : en 2026, le groupe Epsilon, dont l’entreprise dominante a son siège en Allemagne, constitue un groupe spécial de négociation en vue d’un comité d’entreprise européen. Sa seule implantation en France est la filiale F, sans organisation syndicale, qui emploie depuis plus de trois ans exactement 50 salariés en contrat à durée indéterminée à temps plein, sans aucun autre salarié ni travailleur mis à disposition. Variante du second cas : la filiale F en emploie 49 dans les mêmes conditions.",
+      "expected": "Premier cas : les représentants des salariés français au groupe spécial de négociation, puis au comité d’entreprise européen, sont élus directement selon les règles applicables au comité social et économique. Second cas : la filiale F relève de L. 2344-6 et ses représentants au groupe spécial sont élus directement selon les mêmes règles. Variante à 49 salariés : L. 2344-6 ne s’applique pas. L. 2344-2 ne permet aucune désignation faute d’organisation syndicale, et les articles examinés ne prévoient pas d’autre mode de désignation pour cette filiale.",
+      "reasoning": "L. 2344-2 confie la désignation aux organisations syndicales, y compris pour les salariés français d’un groupe qui constitue le groupe spécial ou le comité dans un autre État. L. 2344-5 organise l’élection directe en l’absence d’organisation syndicale lorsque le siège social, ou celui de l’entreprise dominante, est en France. Il vise le groupe spécial « ou [le] comité social et économique européen » : aucune instance de ce nom n’existe dans le titre IV, dont l’instance européenne est le comité d’entreprise européen de L. 2341-4. L. 2344-6, qui rend L. 2344-5 applicable, vise d’ailleurs les entreprises « devant mettre en place un comité d’entreprise européen ». L’expression désigne donc ce comité. Pour un siège hors de France, L. 2344-6 étend l’élection directe à l’établissement ou à l’entreprise implanté en France « comprenant au moins cinquante salariés ». Selon le 1° de L. 1111-2, chacun des 50 salariés à temps plein en contrat à durée indéterminée compte pour un : la borne est atteinte. À 49, elle ne l’est pas. Cette conclusion négative se limite au chapitre IV du titre IV et aux articles réglementaires du titre présents dans le corpus ; elle ne tranche pas l’incidence d’un texte extérieur au corpus, notamment du droit allemand applicable au groupe spécial."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902202",
+        "LEGIARTI000022357055",
+        "LEGIARTI000025578952",
+        "LEGIARTI000025578983"
+      ],
+      "facts": "Le groupe Zeta a pour entreprise dominante la société Zeta SA, dont le siège est en France et qui détient la totalité du capital d’une filiale espagnole. Un comité d’entreprise européen y a été institué par accord le mercredi 15 juin 2016. Jusqu’au 31 décembre 2023, Zeta SA emploie 1 400 salariés en France et 220 dans son établissement allemand, et la filiale espagnole 80 salariés. Après la fermeture d’un site français, l’effectif français de Zeta SA est constamment, du lundi 1er janvier 2024 au mardi 8 décembre 2026, de 700 salariés dans la première variante et de 640 dans la seconde ; les autres effectifs ne changent pas. Le groupe n’emploie personne dans un autre État. Aucun accord de suppression n’est conclu et aucune autorisation administrative n’est délivrée.",
+      "expected": "Première variante : avec 1 000 salariés, dont plus de 150 dans chacun de deux États au sein de Zeta SA, le groupe remplit encore les conditions de seuils ; L. 2345-1 ne permet pas la suppression. Seconde variante : avec 940 salariés, le groupe ne remplit plus la condition d’au moins mille salariés. Le comité peut être supprimé par accord ou, à défaut, sur autorisation de l’autorité administrative désignée par R. 2345-1 en cas de réduction importante et durable ramenant l’effectif sous ce seuil. Faute d’accord et d’autorisation, il n’est pas supprimé au 8 décembre 2026.",
+      "reasoning": "L. 2341-1 exige au moins mille salariés dans les États membres et au moins un établissement d’au moins cent cinquante salariés dans au moins deux de ces États. L. 2341-2 applique ces conditions au groupe et exige au moins une entreprise employant au moins cent cinquante salariés dans au moins deux États. Zeta SA emploie à elle seule plus de cent cinquante salariés en France et 220 dans son établissement allemand : chacune de ces exigences est satisfaite, quelle qu’en soit la lecture. « Au moins mille » inclut 1 000, de sorte que la première variante reste dans le champ du titre IV. À 940, la condition d’effectif de L. 2341-1 n’est plus remplie, et elle ne l’est plus de façon constante depuis le 1er janvier 2024, ce qui rend indifférente la période de mesure. L. 2345-1 vise le comité « qu’il ait été institué ou non par accord ». Il n’opère aucune suppression automatique : il faut un accord ou, à défaut, l’autorisation que l’autorité administrative « peut » donner après avoir apprécié si la réduction est importante et durable. Le contrôle ne préjuge pas de cette appréciation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902214",
+        "LEGIARTI000006902215",
+        "LEGIARTI000018535056",
+        "LEGIARTI000018535062",
+        "LEGIARTI000006902211",
+        "LEGIARTI000019353569"
+      ],
+      "facts": "Le mardi 10 février 2026 est publié le projet de constitution, par voie de fusion, d’une société européenne qui aura son siège en France. Les sociétés participantes sont Alpha SA (France), société absorbante, et trois sociétés absorbées qui perdront leur existence juridique propre : A (Italie, 900 salariés), B (Italie, 600 salariés) et C (Belgique, 400 salariés). Les filiales et établissements concernés sont la filiale italienne E (1 000 salariés), l’établissement belge G d’Alpha SA (600 salariés) et la filiale allemande H (500 salariés). Les effectifs concernés, calculés selon L. 2351-7 pour la France, sont de 10 000 salariés : 6 000 en France, 2 500 en Italie, 1 000 en Belgique et 500 en Allemagne. Les membres du groupe spécial de négociation alloués à l’Italie sont tous salariés de E, et celui alloué à la Belgique est salarié de G. Les dirigeants fixent à deux le nombre de sièges supplémentaires ; dans une variante, ils envisagent d’en fixer trois.",
+      "expected": "Le groupe spécial compte 11 sièges au titre de L. 2352-3 : 6 pour la France, 3 pour l’Italie, 1 pour la Belgique et 1 pour l’Allemagne. Les deux sièges supplémentaires reviennent à A puis à C ; B n’en reçoit pas. Le groupe compte alors 13 membres. Dans la variante, un troisième siège supplémentaire excéderait le plafond légal.",
+      "reasoning": "R. 2352-5 applique au groupe spécial de la société européenne les mêmes tranches de 10 % par État, borne supérieure incluse : 60 % pour la France donne 6 sièges, 25 % pour l’Italie 3, 10 % pour la Belgique 1 et 5 % pour l’Allemagne 1. A, B et C perdent leur existence juridique propre et aucun de leurs salariés n’est membre du groupe spécial : L. 2352-4 ouvre des sièges supplémentaires, dont les dirigeants fixent le nombre selon D. 2352-3, sans excéder 20 % des 11 membres, soit 2,2 ; deux sièges au plus sont donc possibles, ce qui exclut la variante. Ces deux sièges sont moins nombreux que les trois sociétés en cause ; ils suivent l’ordre décroissant des effectifs (A 900, B 600, C 400). Le premier revient à A. B suit immédiatement A et a son siège dans le même État ; le siège suivant va donc à la société dont l’effectif est immédiatement inférieur dans un État différent, C. Si L. 2352-3 avait donné 10 sièges, le plafond serait exactement de 2 ; avec 15, il atteindrait 3."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L. 2351-2 dispose que, lorsqu’une société européenne mentionnée à L. 2351-1 est une entreprise ou un groupe d’entreprises de dimension communautaire, le titre IV relatif au comité d’entreprise européen ou à la procédure d’information et de consultation n’est applicable ni à la société européenne ni à ses filiales, sans réserve. Pour la société coopérative européenne, L. 2361-2 pose la même exclusion dans son premier alinéa, puis prévoit, par dérogation, que le même titre IV s’applique lorsque le groupe spécial de négociation décide de ne pas engager de négociation ou de clore les négociations engagées. Pour la société européenne, cette décision est celle du deuxième alinéa de L. 2352-13 : prise à la majorité des deux tiers des membres, issus d’au moins deux États membres et représentant au moins les deux tiers des salariés concernés, elle conduit à appliquer la réglementation relative à l’information et à la consultation dans les États membres où la société européenne emploie des salariés et rend le chapitre III inapplicable ; elle est exclue pour la société européenne constituée par transformation lorsque la société à transformer a un système de participation. Les autres alinéas de L. 2352-13 exigent pour les autres décisions la majorité absolue des membres, représentant aussi la majorité absolue des salariés, et soumettent à la même majorité des deux tiers la décision de réduire le niveau de participation lorsque celle-ci concerne au moins 25 % des salariés en cas de fusion ou au moins 50 % en cas de holding ou de filiale commune. L. 2354-3 permet ensuite de convoquer le groupe spécial à la demande écrite d’au moins 10 % des salariés ou de leurs représentants, au plus tôt deux ans après cette décision sauf accord pour rouvrir plus tôt les négociations, leur échec laissant le chapitre III inapplicable. Après une telle décision, une société européenne de dimension communautaire relève-t-elle de nouveau du titre IV, comme la société coopérative européenne, ou l’exclusion de L. 2351-2 demeure-t-elle entière, la voie de L. 2354-3 étant alors la seule ouverte ?",
+      "article_ids": [
+        "LEGIARTI000006902206",
+        "LEGIARTI000006902205",
+        "LEGIARTI000018050341",
+        "LEGIARTI000018050515",
+        "LEGIARTI000006902286"
+      ]
+    },
+    {
+      "question": "L. 2344-7 porte devant le juge judiciaire les contestations relatives à la désignation des membres du groupe spécial de négociation et des représentants au comité d’entreprise européen des salariés des établissements ou des entreprises implantés en France. R. 2344-3 les attribue au tribunal judiciaire du siège de l’entreprise ou de la filiale française dominante du groupe. Aucun de ces deux articles ne fixe de délai de recours. Pour la société européenne, L. 2352-8 porte devant le juge judiciaire les contestations relatives à la désignation des membres du groupe spécial et des représentants des salariés au comité de la société européenne dont le siège se situe en France, ainsi que des salariés des sociétés participantes, établissements ou filiales implantés en France. Pour la contestation de la désignation et de l’élection des membres du groupe spécial, R. 2352-18 désigne le tribunal judiciaire du ressort du siège de la société européenne, de la société, de la filiale ou de l’établissement concernés, renvoie pour la forme, l’instruction et le jugement aux modalités qu’il désigne, et fixe un délai de quinze jours courant de la notification de la désignation à l’employeur ou, pour les salariés, de la date à laquelle la désignation ou l’élection est portée à leur connaissance. Dans quel délai peut être contestée la désignation d’un membre français du groupe spécial de négociation ou du comité d’entreprise européen relevant du titre IV, et le délai de quinze jours de R. 2352-18 peut-il y être transposé ?",
+      "article_ids": [
+        "LEGIARTI000006902200",
+        "LEGIARTI000039347829",
+        "LEGIARTI000006902219",
+        "LEGIARTI000039347831"
+      ]
+    },
+    {
+      "question": "L. 2344-3 répartit les sièges français du groupe spécial de négociation et du comité d’entreprise européen entre les collèges « proportionnellement à l’importance numérique de chacun d’entre eux », puis les sièges de chaque collège entre les organisations syndicales à la représentation proportionnelle au plus fort reste, selon leur nombre d’élus dans ces collèges. Le troisième alinéa de L. 2352-5 pose la même règle pour le groupe spécial de la société européenne, et D. 2352-8 en fixe le calcul entre collèges : effectif cumulé des collèges, quotient égal à cet effectif divisé par le nombre de sièges revenant à la France, attribution des sièges entiers puis des sièges restants au plus fort reste et, à égalité de restes, au collège qui représente le plus grand nombre de salariés. D. 2352-9 fixe de même le calcul entre organisations syndicales et départage l’égalité de restes par le nombre de suffrages cumulés au premier tour. Aucun des articles réglementaires du titre IV présents dans le corpus (D. 2341-1, R. 2343-1, R. 2344-1, R. 2344-3 et R. 2345-1) ne fixe ce calcul. Pour 7 sièges français et des collèges de 2 000, 600 et 300 salariés, la méthode de D. 2352-8 donne 5, 1 et 1 sièges, alors qu’une répartition à la plus forte moyenne donnerait 6, 1 et 0. Pour le titre IV, la répartition entre collèges et le départage des égalités doivent-ils suivre la méthode de D. 2352-8 et D. 2352-9, ou une autre méthode proportionnelle reste-t-elle admissible ?",
+      "article_ids": [
+        "LEGIARTI000006902195",
+        "LEGIARTI000035653175",
+        "LEGIARTI000018535050",
+        "LEGIARTI000036483424",
+        "LEGIARTI000032397771",
+        "LEGIARTI000018535100",
+        "LEGIARTI000024740026",
+        "LEGIARTI000039347829",
+        "LEGIARTI000022357055"
+      ]
+    }
+  ]
+}
