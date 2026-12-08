@@ -1,0 +1,126 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033024484",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000054140187",
+        "LEGIARTI000030436635",
+        "LEGIARTI000030436639",
+        "LEGIARTI000031818244",
+        "LEGIARTI000031818248",
+        "LEGIARTI000031818253",
+        "LEGIARTI000043128728",
+        "LEGIARTI000054140190",
+        "LEGIARTI000033012983",
+        "LEGIARTI000006901301",
+        "LEGIARTI000018537382"
+      ],
+      "facts": "L’entreprise Sigma, dont le portage salarial est l’activité exclusive (L. 1254-24), a son siège à Nantes. Le lundi 1er juin 2026, une banque lui consent un engagement de caution constituant la garantie financière prévue aux I et II de l’article L. 1254-26, d’un montant au moins égal au minimum applicable (donnée du cas). Sigma n’adresse aucune déclaration à aucune inspection du travail, ni avant ni après cette date. Le mercredi 3 juin 2026, elle conclut son premier contrat de travail en portage salarial et commence ainsi son activité. Le lundi 7 septembre 2026, elle ouvre une agence à Rennes, toujours sans déclaration. Aucun exemplaire visé ne lui a jamais été retourné. Tous ces faits sont postérieurs au jeudi 28 mai 2026.",
+      "reading_a": "L’article L. 1254-27, dans sa version LEGIARTI000054140187 en vigueur depuis le 28 mai 2026, sans note ni terme, subordonne l’exercice de l’activité d’entrepreneur de portage salarial à la seule « obtention de la garantie financière ». Sigma l’a obtenue le 1er juin, avant d’entrer en activité le 3 juin. L’article R. 1254-3 ne crée pas lui-même l’obligation de déclarer : il fixe les mentions de « la déclaration préalable d’entreprise de portage salarial prévue à l’article L. 1254-27 », et les articles R. 1254-4 et R. 1254-5 règlent la forme, l’envoi, le visa et l’effet sur l’entrée en activité de cette même déclaration. Or L. 1254-27 n’en prévoit plus aucune. Aucun autre texte examiné ne l’exige pour le portage : les articles L. 1254-1 à L. 1254-31 n’en parlent pas ; R. 1254-2 ne rend applicables que les règles de garantie financière du travail temporaire ; le 13° de L. 1255-14 est abrogé ; L. 1255-15 renvoie aux conditions requises « en application des articles L. 1254-24 à L. 1254-27 », soit l’exclusivité et la garantie. Le travail temporaire montre la même construction avec une base maintenue : R. 1251-4 vise la déclaration préalable « prévue à l’article L. 1251-45 », et cet article l’exige toujours. Dans cette lecture, l’entrée en activité du 3 juin et l’ouverture de l’agence le 7 septembre sont régulières.",
+      "reading_b": "Les articles R. 1254-3 (LEGIARTI000031818248), R. 1254-4 (LEGIARTI000031818253) et R. 1254-5 (LEGIARTI000043128728) restent en vigueur dans le corpus, sans abrogation, même différée, ni terme (valid_to_exclusive 2999-01-01). R. 1254-3 vise expressément la création d’une entreprise de portage salarial et l’ouverture d’une agence ; R. 1254-4 fait adresser la déclaration, datée et signée par le représentant légal, en deux exemplaires et sous pli recommandé avec accusé de réception, à l’inspection du travail du siège et à celle de l’agence ; le second alinéa de R. 1254-5 dispose que l’entrée en activité de l’entreprise ou de l’agence « ne peut précéder » la réception de l’exemplaire visé ou l’expiration du délai de quinze jours courant de la réception de la déclaration. Dans cette lecture, la nouvelle rédaction de L. 1254-27 laisse subsister ces règles tant qu’elles ne sont pas abrogées. Sigma n’ayant rien déclaré, aucun des deux événements n’est survenu : l’entrée en activité du 3 juin et l’ouverture de l’agence le 7 septembre sont irrégulières.",
+      "consequence": "Pour les mêmes faits, la lecture A tient l’activité de Sigma pour régulière dès le 3 juin 2026 et l’agence de Rennes dès le 7 septembre. La lecture B les tient pour irrégulières : Sigma ne peut régulariser qu’en adressant les déclarations, puis en attendant le retour de l’exemplaire visé ou l’expiration des quinze jours. La lecture B maintient aussi l’obligation de déclarer un déplacement du siège ou une cessation d’activité (1° de R. 1254-3) et d’informer l’inspection du travail des modifications de sa situation (dernier alinéa de R. 1254-4) ; la lecture A les écarte. Dans le périmètre examiné, aucune des deux lectures n’attache de peine au défaut de déclaration : le 13° de L. 1255-14 est abrogé et les contraventions des articles R. 1255-1 à R. 1255-9 ne visent pas cette déclaration. Aucune note de L. 1254-27 ni des articles R. 1254-3 à R. 1254-5 ne règle la question. La fiche de simplification acceptée du lot lot-000018537212 pose déjà, en piste inter-lots, la question de l’objet de ces articles ; ce constat en donne un cas reproductible. Abroger les articles R. 1254-3 à R. 1254-5 retirerait une obligation à l’entreprise de portage ; rétablir une base législative la maintiendrait. Ce choix relève d’un arbitrage. Sources : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054140187 ; https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043128728.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000031087497",
+        "LEGIARTI000030442369",
+        "LEGIARTI000031087504",
+        "LEGIARTI000030436220",
+        "LEGIARTI000054140190"
+      ],
+      "facts": "Une entreprise de portage salarial conclut avec un salarié porté un contrat de travail en portage salarial à durée déterminée à terme précis, du mercredi 1er avril 2026 au mercredi 30 septembre 2026, pour une prestation ponctuelle exigeant une expertise dont le client ne dispose pas. Le contrat stipule une clause de deux renouvellements de six mois chacun. Il est renouvelé jusqu’au mercredi 31 mars 2027, puis jusqu’au jeudi 30 septembre 2027, date à laquelle la prestation chez le client prend fin. Le mercredi 15 septembre 2027, l’entreprise de portage et le salarié porté conviennent par écrit de reporter le terme pour permettre au salarié de prospecter de nouveaux clients. Variante 1 : report au vendredi 31 décembre 2027. Variante 2 : report au samedi 1er janvier 2028. Variante 3 : aucun report, mais un troisième renouvellement de trois mois, jusqu’au 31 décembre 2027, pour prolonger la prestation chez le même client.",
+      "expected": "Le contrat initial et ses deux renouvellements atteignent exactement dix-huit mois (548 jours, du 1er avril 2026 au 30 septembre 2027 inclus) : la durée maximale est respectée. Variante 1 : le report couvre exactement trois mois (1er octobre au 31 décembre 2027) et reste régulier. Variante 2 : trois mois et un jour dépassent la limite ; l’entreprise de portage encourt l’amende de 3 750 € du 4° de L. 1255-14. Variante 3 : le troisième renouvellement est exclu et porte la durée totale à vingt et un mois sans la finalité de prospection ; même exposition au 4°.",
+      "reasoning": "L. 1254-12 fixe à dix-huit mois la durée totale du contrat, renouvellements compris. L. 1254-17 permet deux renouvellements dont la durée, ajoutée à celle du contrat initial, ne dépasse pas ce maximum, « sous réserve de la dérogation prévue à l’article L. 1254-13 » ; les conditions de renouvellement sont ici stipulées dans le contrat, comme le permettent L. 1254-17 et le a du 1° de L. 1254-15. L. 1254-13 permet, par accord entre l’entreprise de portage et le salarié porté, et pour lui permettre de prospecter de nouveaux clients, de reporter le terme de trois mois au plus. Ce report, distinct d’un renouvellement, est le seul dépassement admis ; il ne couvre pas la poursuite de la prestation chez le même client. Le 4° de L. 1255-14 punit la méconnaissance des durées maximales de L. 1254-12, L. 1254-13 et L. 1254-17. Les notes de L. 1254-12 et L. 1254-17 (dispositions applicables aux contrats en cours) ne changent rien pour un contrat conclu en 2026. Le contrôle ne tranche pas les effets civils du dépassement, L. 1254-18 écartant le titre IV du livre II hors les articles qu’il énumère."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030436235",
+        "LEGIARTI000030436629",
+        "LEGIARTI000030436206",
+        "LEGIARTI000054140190",
+        "LEGIARTI000033012985"
+      ],
+      "facts": "Le lundi 5 octobre 2026, une entreprise de portage salarial et un salarié porté signent un contrat écrit portant la mention « contrat de travail en portage salarial à durée déterminée ». La prestation chez l’entreprise cliente commence le lundi 12 octobre 2026. Aucun jour férié ne tombe entre le 5 et le 15 octobre 2026. Version 1 : le contrat de travail est remis au salarié porté le mercredi 7 octobre ; le contrat commercial de prestation de portage salarial est conclu avec l’entreprise cliente le mercredi 14 octobre et sa copie est adressée par courriel au salarié porté le même jour. Version 2 : le contrat de travail est remis le jeudi 8 octobre ; le contrat commercial est conclu le jeudi 15 octobre et sa copie est adressée le même jour.",
+      "expected": "Version 1 : les deux délais sont respectés. Version 2 : les deux sont dépassés ; l’entreprise de portage encourt l’amende de 3 750 € au titre des 7° et 8° de L. 1255-14, et l’entreprise cliente celle du 3° de L. 1255-16 pour la conclusion tardive du contrat commercial.",
+      "reasoning": "Les deux délais n’ont pas le même point de départ. L. 1254-16 fait courir celui de la transmission du contrat de travail de sa conclusion : mardi 6 et mercredi 7 octobre sont les deux jours ouvrables qui suivent le lundi 5 ; le jeudi 8 est tardif. L. 1254-22 fait courir celui de la conclusion du contrat commercial, et de l’envoi de sa copie au salarié porté, du début de la prestation : mardi 13 et mercredi 14 octobre suivent le lundi 12 ; le jeudi 15 est tardif. Aucune échéance ne tombe un dimanche ou un jour férié et aucune prorogation n’est en cause. L. 1254-16 figure dans la sous-section du contrat à durée déterminée, et L. 1254-18 écarte L. 1242-13, dont le délai court de l’embauche. Les 7° et 8° de L. 1255-14 renvoient à L. 1254-16 et à L. 1254-22 ; le 3° de L. 1255-16 vise l’entreprise cliente qui ne conclut pas le contrat commercial dans le délai de L. 1254-22."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030442292",
+        "LEGIARTI000030436220",
+        "LEGIARTI000030436459",
+        "LEGIARTI000006901204",
+        "LEGIARTI000031087497"
+      ],
+      "facts": "Le lundi 2 février 2026, une entreprise de portage salarial conclut avec un salarié porté un contrat de travail en portage salarial à durée déterminée sans terme précis, pour la migration du système informatique d’un client, dont la date d’achèvement n’est pas connue à la conclusion. Le contrat mentionne une durée minimale, l’événement qui mettra fin à la relation (la recette définitive de la migration) et une période d’essai. Aucun usage ni aucune stipulation conventionnelle ne prévoit de durée d’essai moindre (donnée du cas). Version 1 : durée minimale de six mois, du 2 février au 1er août 2026 inclus (181 jours) ; essai stipulé de trois semaines. Version 2 : durée minimale de six mois et un jour, jusqu’au 2 août 2026 inclus (182 jours, soit 26 semaines) ; essai stipulé de 26 jours.",
+      "expected": "Version 1 : l’essai ne peut excéder deux semaines ; la clause de trois semaines dépasse le maximum. Version 2 : l’essai de 26 jours est admis ; il égale un jour par semaine de la durée minimale et reste sous la limite d’un mois.",
+      "reasoning": "L. 1254-11 permet un contrat sans terme précis lorsque le terme de l’objet n’est pas connu ; il est alors conclu pour une durée minimale et prend fin à la réalisation de son objet. Le d du 2° de L. 1254-15 impose la mention de cette durée minimale et de l’événement qui détermine la fin de la relation, le e du 1° celle de la durée d’essai. L. 1254-18 maintient L. 1242-10 parmi les articles du titre IV applicables : l’essai ne peut excéder un jour par semaine, dans la limite de deux semaines si la durée initialement prévue est au plus égale à six mois et d’un mois dans les autres cas, et se calcule sur la durée minimale lorsque le contrat n’a pas de terme précis. Version 1 : six mois exactement relèvent de la limite de deux semaines, que les 25 semaines et six jours soient arrondis ou non. Version 2 : six mois et un jour relèvent de la limite d’un mois ; 26 semaines donnent 26 jours, en deçà d’un mois. Le maximum de dix-huit mois de L. 1254-12 vaut aussi pour ce contrat mais n’est pas en cause ici."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030436516",
+        "LEGIARTI000030436518",
+        "LEGIARTI000030436520",
+        "LEGIARTI000030436629",
+        "LEGIARTI000030436631",
+        "LEGIARTI000030436643",
+        "LEGIARTI000043909039",
+        "LEGIARTI000054140190",
+        "LEGIARTI000033012985"
+      ],
+      "facts": "Le lundi 2 novembre 2026, l’entreprise de portage salarial Oméga conclut avec une ingénieure un contrat écrit portant la mention « contrat de travail en portage salarial à durée indéterminée » et comportant toutes les clauses du I de L. 1254-21. Sa première prestation se déroule dans l’usine de la société cliente Delta à partir du lundi 9 novembre 2026. Le mardi 10 novembre, Oméga et Delta concluent le contrat commercial de prestation de portage salarial, dont Oméga adresse le même jour une copie à l’ingénieure. Ce contrat comporte toutes les mentions de L. 1254-23, sauf la responsabilité de Delta relative aux conditions d’exécution du travail (6°). Aucun des deux contrats ne désigne qui organise le suivi de l’état de santé de l’ingénieure.",
+      "expected": "Oméga, et non Delta, doit organiser le suivi individuel de l’état de santé de l’ingénieure, dont la visite d’information et de prévention après l’embauche. Au regard de L. 1254-20 et du I de L. 1254-21, le contrat de travail à durée indéterminée n’avait pas à mentionner la responsabilité du client. Son absence dans le contrat commercial expose Oméga à l’amende de 3 750 € du 9° de L. 1255-14 et Delta à celle du 4° de L. 1255-16. Le contrat commercial du mardi 10 novembre est conclu dans le délai.",
+      "reasoning": "L. 1254-28 met les obligations relatives à la médecine du travail à la charge de l’entreprise de portage salarial, sans réserve pour la prestation exécutée chez le client ; L. 4624-1 prévoit le suivi individuel et la visite d’information et de prévention effectuée après l’embauche. L. 1254-19 applique au CDI de portage les titres Ier à III du livre II, sous réserve de sa sous-section ; L. 1254-20 impose la mention écrite et le I de L. 1254-21 énumère les seules clauses relatives à la relation entre l’entreprise de portage et le salarié porté. La responsabilité du client pour la santé, la sécurité et la durée du travail figure au 6° de L. 1254-23, dans le contrat commercial ; pour un contrat à durée déterminée, le f du 2° de L. 1254-15 l’exigerait aussi dans le contrat de travail. Le délai de L. 1254-22 court du début de la prestation, le lundi 9 novembre ; le mardi 10 est le premier jour ouvrable suivant. Le contrôle ne tranche pas la sanction d’un défaut de visite."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030434991",
+        "LEGIARTI000006901267",
+        "LEGIARTI000006901268",
+        "LEGIARTI000031814244"
+      ],
+      "facts": "Une entreprise de travail temporaire met un salarié temporaire à la disposition d’une entreprise utilisatrice le lundi 7 décembre 2026, pour une mission d’un mois assortie d’une période d’essai de deux jours. Aucun jour férié ne tombe entre le 7 et le 10 décembre 2026. L’entreprise n’a jamais été condamnée. Version 1 : le contrat de mission écrit est transmis au salarié le mercredi 9 décembre ; il comporte toutes les mentions de L. 1251-16 sauf la durée de la période d’essai (4°). Version 2 : transmis le mercredi 9 décembre, il comporte toutes les mentions sauf les modalités de la rémunération, y compris celles de l’indemnité de fin de mission (3°). Version 3 : complet, il n’est transmis que le jeudi 10 décembre.",
+      "expected": "Version 1 : contravention de la troisième classe de R. 1255-1, et non le délit de L. 1255-2. Versions 2 et 3 : délit puni de 3 750 € d’amende par le 1° de L. 1255-2 ; la peine de récidive (six mois d’emprisonnement et 7 500 €) n’est pas encourue, faute de condamnation antérieure.",
+      "reasoning": "Le 1° de L. 1255-2 punit l’entrepreneur de travail temporaire qui recrute un salarié temporaire par un contrat ne comportant pas les mentions des 1° et 3° de L. 1251-16, ou les comportant de manière volontairement inexacte, ou sans lui avoir transmis le contrat écrit dans le délai de L. 1251-17. R. 1255-1 réprime d’une contravention de la troisième classe l’absence des mentions des 2°, 4° et 5°. La durée d’essai relève du 4°, les modalités de rémunération du 3°. L. 1251-17 impose la transmission au plus tard dans les deux jours ouvrables suivant la mise à disposition : mardi 8 et mercredi 9 décembre suivent le lundi 7 ; le jeudi 10 est tardif, sans prorogation en cause. L’absence des mentions des 6° et 7° n’entre dans aucun de ces deux textes ; la conclusion se limite à eux."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L. 1255-1, lorsque l’interdiction d’exercer qu’il permet entraîne le licenciement du personnel permanent, et L. 1251-47, lorsque la fermeture judiciaire qu’il permet entraîne ce licenciement, accordent à ce personnel, outre les indemnités de préavis et de licenciement, « les indemnités prévues aux articles L. 1235-2, L. 1235-3 ou L. 1235-5 ». Or L. 1235-5, dans sa version en vigueur depuis le 24 septembre 2017 et applicable aux licenciements prononcés après la publication de l’ordonnance du 22 septembre 2017, ne prévoit aucune indemnité : il écarte seulement le remboursement des indemnités de chômage, en cas de méconnaissance des articles L. 1235-3 et L. 1235-11, pour le licenciement d’un salarié de moins de deux ans d’ancienneté et pour celui opéré dans une entreprise employant habituellement moins de onze salariés. Le renvoi à L. 1235-5 ajoute-t-il une indemnité à celles de L. 1235-2 et L. 1235-3, et les deux phrases identiques de L. 1255-1 et L. 1251-47 peuvent-elles être rédigées en commun ?",
+      "article_ids": [
+        "LEGIARTI000030434983",
+        "LEGIARTI000041396015",
+        "LEGIARTI000036261950",
+        "LEGIARTI000036762052",
+        "LEGIARTI000035643474",
+        "LEGIARTI000035643497"
+      ]
+    },
+    {
+      "question": "L. 1254-31, L. 1251-56 et L. 1251-58-7 règlent, « pour l’application » du 1° de l’article L. 6322-63, la durée minimum de présence en totalisant, respectivement, les périodes de prestations de portage salarial effectuées dans le cadre de contrats conclus avec l’entreprise de portage, les périodes couvertes par des contrats de mission et, pour l’intérimaire en CDI, les périodes avec ou sans mission. Le corpus ne contient aucun article L. 6322-63, ni aucun article législatif numéroté L. 6322-…, alors que R. 6322-70 fixe à trois mois la durée minimum de présence pour le congé de formation des salariés de vingt-cinq ans et moins et que R. 6322-73 vise le 3° de L. 6322-63. Ces trois renvois gardent-ils un objet ; s’ils n’en ont plus, peuvent-ils être supprimés ensemble, et s’ils en gardent un, regroupés ?",
+      "article_ids": [
+        "LEGIARTI000030436649",
+        "LEGIARTI000006901312",
+        "LEGIARTI000037379982",
+        "LEGIARTI000018523079",
+        "LEGIARTI000018523073"
+      ]
+    },
+    {
+      "question": "Pour calculer les effectifs, L. 1251-54 compte les salariés permanents déterminés selon L. 1111-2 et les salariés temporaires « liés à cette entreprise par des contrats de mission pendant une durée totale d’au moins trois mois au cours de la dernière année civile » ; L. 1254-29 compte les salariés permanents fonctionnels déterminés selon L. 1111-2 et les salariés portés « qui ont effectué des prestations de portage salarial dans le cadre de contrats de travail conclus avec cette entreprise pendant une durée d’au moins trois mois au cours de la dernière année civile ». Pour un salarié porté lié par un CDI pendant toute l’année civile précédente mais qui n’a effectué de prestations que pendant deux mois, les autres périodes n’étant pas rémunérées selon le II de L. 1254-21, les trois mois s’apprécient-ils sur la durée du contrat ou sur celle des prestations, comme pour l’ancienneté que L. 1254-30 calcule en totalisant les périodes de prestations ?",
+      "article_ids": [
+        "LEGIARTI000030436645",
+        "LEGIARTI000030436647",
+        "LEGIARTI000030436520",
+        "LEGIARTI000006901310",
+        "LEGIARTI000019353569"
+      ]
+    }
+  ]
+}
