@@ -4,7 +4,9 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -245,7 +247,9 @@ def render_pdf(path, source, rewrites, date, incomplete):
     return doc.page, doc.canv._manuscript_lines
 
 
-def build(root, output):
+def build(root, output, *, source_commit=None, generated_at=None):
+    if source_commit is not None and not re.fullmatch(r"[a-f0-9]{40}", source_commit):
+        raise ValueError("Révision de publication invalide")
     manifest, source = load_corpus(root)
     rewrites = get_contributions(root, "simplify", source)
     audits = get_contributions(root, "red-team", source)
@@ -272,6 +276,9 @@ def build(root, output):
             "policy_questions": sum(f["disposition"] == "arbitrage-requis" for f in findings),
             "manuscript_url": "data/manuscrit.pdf",
         }
+        if source_commit is not None:
+            metrics["source_commit"] = source_commit
+            metrics["generated_at"] = generated_at or datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
         (dest / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         manuscript.replace(output / manuscript.name)
         (dest / "metrics.json").replace(output / "metrics.json")
@@ -282,5 +289,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--source-commit", help="Commit exact du corpus et de l’outillage publiés")
     args = parser.parse_args()
-    print(json.dumps(build(args.root, args.output or args.root / "dist/data"), ensure_ascii=False))
+    checked_out = subprocess.check_output(
+        ["git", "-C", str(args.root), "rev-parse", "--verify", "HEAD"], text=True).strip()
+    if args.source_commit and args.source_commit != checked_out:
+        parser.error("La révision annoncée ne correspond pas au commit extrait")
+    commit = args.source_commit or checked_out
+    print(json.dumps(build(args.root, args.output or args.root / "dist/data", source_commit=commit), ensure_ascii=False))

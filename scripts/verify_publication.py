@@ -6,9 +6,10 @@ import hashlib
 import json
 import re
 import time
+from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 
@@ -56,6 +57,19 @@ def integer(record, key, minimum=0):
     return value
 
 
+def validate_provenance(metrics):
+    commit = metrics.get("source_commit")
+    require(isinstance(commit, str) and re.fullmatch(r"[a-f0-9]{40}", commit),
+            "Révision de publication absente ou invalide")
+    stamp = metrics.get("generated_at")
+    require(isinstance(stamp, str) and stamp.endswith("Z"), "Date de publication absente ou invalide")
+    try:
+        generated = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise ValueError("Date de publication invalide") from error
+    require(generated.utcoffset() == timezone.utc.utcoffset(generated), "Date de publication hors UTC")
+
+
 def validate_artifacts(assets):
     page = PageStructure()
     page.feed(assets["index.html"].decode("utf-8"))
@@ -65,6 +79,7 @@ def validate_artifacts(assets):
             "Lecture du corpus ou suivi du manuscrit absent")
     manifest, units, search, metrics = (json.loads(assets[f"data/{name}.json"])
                                         for name in ("manifest", "units", "search", "metrics"))
+    validate_provenance(metrics)
     count = integer(manifest, "article_count", 1)
     require(len(units) == integer(manifest, "unit_count", 1), "Nombre de lots discordant")
     require(len({unit["id"] for unit in units}) == len(units), "Lot en double")
@@ -107,8 +122,9 @@ def artifact_identity(content):
 
 def create_proof(directory):
     assets = {path: (directory / path).read_bytes() for path in PATHS}
-    validate_artifacts(assets)
-    return {"schema": 1, "files": {path: artifact_identity(content) for path, content in assets.items()}}
+    metrics = validate_artifacts(assets)
+    return {"schema": 1, "metrics": metrics,
+            "files": {path: artifact_identity(content) for path, content in assets.items()}}
 
 
 def fetch(url):
@@ -120,16 +136,41 @@ def fetch(url):
 def verify_url(url, proof, read=fetch):
     require(urlsplit(url).scheme == "https" and urlsplit(url).netloc, "URL de publication invalide")
     files = proof.get("files", {})
-    require(proof.get("schema") == 1 and set(files) == set(PATHS), "Preuve de publication incomplète")
+    expected = proof.get("metrics")
+    require(proof.get("schema") == 1 and set(files) == set(PATHS) and isinstance(expected, dict),
+            "Preuve de publication incomplète")
+    validate_provenance(expected)
+    query = "?" + urlencode({"revision": expected["source_commit"]})
     assets = {}
     for path in PATHS:
         identity = files[path]
         require(isinstance(identity, dict) and re.fullmatch(r"[a-f0-9]{64}", identity.get("sha256", ""))
                 and type(identity.get("bytes")) is int and identity["bytes"] > 0,
                 f"Preuve invalide : {path}")
-        assets[path] = read(urljoin(url.rstrip("/") + "/", path))
+        assets[path] = read(urljoin(url.rstrip("/") + "/", path) + query)
         require(artifact_identity(assets[path]) == identity, f"Publication différente du build : {path}")
     return validate_artifacts(assets)
+
+
+def verify_edition_url(url, proof, read=fetch):
+    """Check the separate public frontend's edition, without coupling its HTML to Pages."""
+    parsed = urlsplit(url)
+    require(parsed.scheme == "https" and parsed.netloc and not parsed.query and not parsed.fragment,
+            "URL de publication invalide")
+    files = proof.get("files", {})
+    expected = proof.get("metrics")
+    require(proof.get("schema") == 1 and set(files) == set(PATHS) and isinstance(expected, dict),
+            "Preuve de publication incomplète")
+    validate_provenance(expected)
+    root = url.rstrip("/") + "/"
+    query = "?" + urlencode({"revision": expected["source_commit"]})
+    metrics = json.loads(read(urljoin(root, "data/metrics.json") + query))
+    require(json.dumps(metrics, sort_keys=True) == json.dumps(expected, sort_keys=True),
+            "Mesures du domaine public différentes du build")
+    pdf = read(urljoin(root, "data/manuscrit.pdf") + query)
+    require(artifact_identity(pdf) == files["data/manuscrit.pdf"],
+            "Manuscrit du domaine public différent du build")
+    return metrics
 
 
 def main():
@@ -137,20 +178,24 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--directory", type=Path, help="Créer la preuve du build local")
     mode.add_argument("--site-url", help="Vérifier la publication contre la preuve")
+    mode.add_argument("--edition-url", help="Vérifier métriques et PDF sur le domaine public distinct")
     parser.add_argument("--proof", type=Path, required=True)
     args = parser.parse_args()
     if args.directory:
         args.proof.write_text(json.dumps(create_proof(args.directory), indent=2) + "\n")
         return
     proof = json.loads(args.proof.read_text())
-    for attempt in range(6):
+    url = args.edition_url or args.site_url
+    verifier = verify_edition_url if args.edition_url else verify_url
+    for attempt in range(13):
         try:
-            metrics = verify_url(args.site_url, proof)
-            print(f'{args.site_url} — {metrics["manuscript_pages"]} pages, '
-                  f'{metrics["covered_articles"]}/{metrics["source_articles"]} articles réécrits; build vérifié.')
+            metrics = verifier(url, proof)
+            print(f'{url} — {metrics["manuscript_pages"]} pages, '
+                  f'{metrics["covered_articles"]}/{metrics["source_articles"]} articles réécrits; '
+                  f'build {metrics["source_commit"]} vérifié, généré le {metrics["generated_at"]}.')
             return
         except (OSError, ValueError, KeyError, TypeError, IndexError):
-            if attempt == 5:
+            if attempt == 12:
                 raise
             time.sleep(5)
 
