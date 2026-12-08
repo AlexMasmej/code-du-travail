@@ -1,8 +1,6 @@
 name: Contrôles techniques du mainteneur
-run-name: maintenance ${{ format('#{0} {1} {2}', inputs.pr || github.event.pull_request.number, inputs.head || github.event.pull_request.head.sha, github.sha) }}
+run-name: maintenance ${{ format('#{0} {1} {2}', inputs.pr, inputs.head, github.sha) }}
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, edited, ready_for_review]
   workflow_dispatch:
     inputs:
       pr:
@@ -22,11 +20,7 @@ jobs:
   perimetre:
     if: >-
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      (github.event_name == 'workflow_dispatch' ||
-      (!github.event.pull_request.draft &&
-      github.event.pull_request.base.ref == github.event.repository.default_branch &&
-      github.event.pull_request.user.id == github.event.repository.owner.id &&
-      github.event.pull_request.head.repo.id == github.event.repository.id))
+      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -108,3 +102,31 @@ jobs:
             --mount "type=bind,src=$RUNNER_TEMP/base/tests,dst=/source/tests,readonly" \
             cdt-tests "${run_tests[@]}" test_admin_ci.py test_review.py test_review_sweep.py \
             test_cross_check.py test_merge_approved.py
+
+  notifier-revue:
+    # Delivery is best-effort; the sweep also reconciles the technical result.
+    continue-on-error: true
+    needs: [perimetre, tests-techniques]
+    if: >-
+      always() && needs.perimetre.result == 'success' && needs.perimetre.outputs.head != '' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Demander la relecture du résultat pour les versions testées
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ inputs.pr }}
+          TESTED_HEAD: ${{ needs.perimetre.outputs.head }}
+        run: |
+          gh workflow run review.yml --repo "$REPO" --ref "$BRANCH" \
+            -f pr="$PR_NUMBER" -f tested_head="$TESTED_HEAD" -f tested_base="$GITHUB_SHA" \
+            -f technical_run="$GITHUB_RUN_ID" -f technical_attempt="$GITHUB_RUN_ATTEMPT" || {
+              echo "::warning::Notification de fin non confirmée. La file réexaminera le statut."
+              exit 1
+            }

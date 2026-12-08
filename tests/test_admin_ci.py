@@ -36,6 +36,22 @@ class AdminCITest(unittest.TestCase):
         self.scope.return_value = False
         self.assertIsNone(self.head_for())
 
+    @patch("admin_ci.explicit_tooling_route")
+    def test_explicit_route_checks_classification_and_current_ancestry(self, route):
+        self.scope.return_value = False
+        for disposition, expected in (("classification", None), ("technical", self.head)):
+            with self.subTest(disposition=disposition):
+                route.return_value = disposition
+                self.assertEqual(self.head_for(), expected)
+                route.assert_called_with(self.api, "owner/project", 12, "owner", "owner/project",
+                                         self.head, self.base, 2)
+        self.api.request.return_value = {"merge_base_commit": {"sha": "c" * 40}}
+        self.assertIsNone(self.head_for())
+        route.reset_mock()
+        self.pr["head"]["sha"] = "d" * 40
+        self.assertIsNone(self.head_for())
+        route.assert_not_called()
+
     def test_stale_or_unverifiable_ancestry_blocks_candidate_execution(self):
         for comparison in ({"merge_base_commit": {"sha": "c" * 40}}, {}):
             with self.subTest(comparison=comparison):

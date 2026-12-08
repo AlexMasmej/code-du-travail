@@ -21,7 +21,12 @@ jobs:
       - run: python -m pip install -r scripts/requirements-print.txt
       - run: python -m unittest discover -s tests
       - run: python scripts/prepare_site.py
-      - run: python scripts/measure.py
+      - run: python scripts/measure.py --source-commit "$GITHUB_SHA"
+      - run: python scripts/verify_publication.py --directory dist --proof publication-proof.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publication-proof
+          path: publication-proof.json
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
@@ -29,39 +34,26 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: publication-proof
+          path: publication-proof
       - id: deployment
         uses: actions/deploy-pages@v4
       - name: Vérifier le site public et les données du manuscrit
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          import time
-          import urllib.request
-          from urllib.parse import urljoin
-
-          url = os.environ["SITE_URL"].rstrip("/") + "/"
-          for attempt in range(6):
-              try:
-                  with urllib.request.urlopen(url, timeout=12) as response:
-                      assert b"Code du travail 2.0" in response.read(), "Titre absent"
-                  with urllib.request.urlopen(urljoin(url, "data/metrics.json"), timeout=12) as response:
-                      metrics = json.load(response)
-                  assert metrics["source_articles"] == 11601
-                  assert metrics["baseline_pages"] > 99
-                  assert metrics["covered_articles"] <= metrics["source_articles"]
-                  print(f'{url} — {metrics["baseline_pages"]} pages de référence, {metrics["covered_articles"]} articles réécrits.')
-                  break
-              except (OSError, ValueError, AssertionError):
-                  if attempt == 5:
-                      raise
-                  time.sleep(5)
-          PY
+        run: python3 scripts/verify_publication.py --site-url "$SITE_URL" --proof publication-proof/publication-proof.json
+      - name: Vérifier l’édition servie aux visiteurs du domaine public
+        run: python3 scripts/verify_publication.py --edition-url https://www.codedutravail.tech/ --proof publication-proof/publication-proof.json
