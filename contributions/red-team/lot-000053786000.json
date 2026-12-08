@@ -1,0 +1,119 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000053786000",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000053786000",
+        "LEGIARTI000030680423",
+        "LEGIARTI000033769354",
+        "LEGIARTI000021490913",
+        "LEGIARTI000018530781"
+      ],
+      "facts": "Dans le laboratoire d’une raffinerie, un technicien manipule du benzène hors système clos, un tel système n’étant pas réalisable. Il est posé en fait que ce benzène répond aux critères de classification cancérogène de catégorie 1A de l’annexe I du règlement (CE) n° 1272/2008, texte hors corpus. Le mardi 10 novembre 2026, l’organisme accrédité mesure, par un prélèvement individuel dans la zone de respiration du technicien et selon les méthodes fixées en application de l’article R. 4412-151, une exposition moyenne pondérée sur 8 heures de 0,45 ppm. Variante : la même mesure donne exactement 0,2 ppm.",
+      "expected": "À 0,45 ppm, la valeur limite sur 8 heures de 0,2 ppm est dépassée. La valeur transitoire de 0,5 ppm, qui aurait été respectée, ne s’applique plus depuis le 5 avril 2026. L’employeur doit arrêter le travail au poste concerné jusqu’à la mise en œuvre des mesures propres à assurer la protection des travailleurs (R. 4412-77). À exactement 0,2 ppm, la valeur n’est pas dépassée et R. 4412-77 n’impose pas l’arrêt ; l’employeur reste tenu de réduire l’exposition au niveau le plus bas techniquement possible (R. 4412-69).",
+      "reasoning": "La version LEGIARTI000053786000 de R. 4412-149, en vigueur depuis le vendredi 10 avril 2026, fixe pour le benzène 0,66 mg/m3 et 0,2 ppm sur 8 heures. Sa colonne des mesures transitoires ne maintient 1 ppm que jusqu’au 5 avril 2024, puis 0,5 ppm « jusqu’au 5 avril 2026 » : le 10 novembre 2026, seule la valeur de 0,2 ppm s’applique. La note (3) rattache cette valeur à une moyenne pondérée sur 8 heures. Le benzène relève du 1° de R. 4412-60. R. 4412-59 soustrait alors l’activité à la section 1, sauf sept catégories de dispositions qui n’incluent pas la sous-section 5 où figure R. 4412-28. R. 4412-77 vise une valeur « contraignante prévue à l’article R. 4412-149 ». R. 4412-149 n’emploie pas ce mot, mais il rend toutes ses valeurs impératives (« ne doivent pas dépasser »). Il ne désigne aucune de ses lignes comme indicative, alors que R. 4412-150 réserve ce qualificatif aux valeurs fixées par arrêté, « constituant des objectifs de prévention », que vise R. 4412-78. Une concentration égale à la valeur ne la dépasse pas, d’où l’issue de la variante ; R. 4412-69 s’applique dans les deux cas puisque le système clos n’est pas réalisable."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000053786000",
+        "LEGIARTI000018530948",
+        "LEGIARTI000021490881",
+        "LEGIARTI000030680423",
+        "LEGIARTI000033769354",
+        "LEGIARTI000021490913"
+      ],
+      "facts": "Dans un atelier de peinture, un peintre emploie un diluant au toluène ; aucun autre agent chimique n’est en cause. Il est posé en fait que ce toluène ne répond aux critères d’aucune catégorie 1A ou 1B de l’annexe I du règlement (CE) n° 1272/2008 et qu’aucun arrêté pris en application du 2° de R. 4412-60 ne vise cette substance ou ce procédé. Le jeudi 12 novembre 2026, l’organisme accrédité mesure dans la zone de respiration du peintre, selon les méthodes fixées en application de R. 4412-151, une moyenne pondérée sur 8 heures de 15 ppm et, sur les quinze minutes du nettoyage du pistolet, 120 ppm. Variante : le prélèvement de quinze minutes donne exactement 100 ppm.",
+      "expected": "La valeur sur 8 heures de 20 ppm est respectée, mais la valeur court terme de 100 ppm est dépassée. L’employeur doit prendre immédiatement les mesures de prévention et de protection propres à assurer la protection des travailleurs (R. 4412-28). R. 4412-77 et l’arrêt du travail qu’il prévoit ne s’appliquent pas à ce toluène. Dans la variante, aucune des deux valeurs n’est dépassée et R. 4412-28 n’est pas déclenché.",
+      "reasoning": "R. 4412-4, 5°, définit la valeur limite comme la limite d’une moyenne pondérée sur une période de référence, « sauf indication contraire ». La note (4) du tableau de R. 4412-149 apporte cette indication pour la colonne court terme : il ne doit pas y avoir d’exposition au-dessus de la valeur, rapportée à quinze minutes sauf indication contraire, et la ligne du toluène n’en prévoit aucune. Le respect de la moyenne sur 8 heures (20 ppm, 76,8 mg/m3) ne compense donc pas le dépassement de la valeur court terme (100 ppm, 384 mg/m3). Les mentions « Peau (7) » et « Bruit (8) » signalent la pénétration cutanée et la co-exposition au bruit sans modifier les valeurs chiffrées. Le toluène ne relevant pas de R. 4412-60, R. 4412-59 n’écarte pas la section 1 et R. 4412-28 s’applique ; R. 4412-77 appartient à la section 2, dont R. 4412-59 limite le champ aux agents de R. 4412-60."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000053786000",
+        "LEGIARTI000030680423",
+        "LEGIARTI000033769354",
+        "LEGIARTI000021490913"
+      ],
+      "facts": "Dans un atelier d’usinage d’alliages cuivre-béryllium, il est posé en fait que les composés de béryllium en cause répondent aux critères de classification cancérogène de catégorie 1B de l’annexe I du règlement (CE) n° 1272/2008. Pour le même opérateur, au même poste et sans changement de procédé, l’organisme accrédité mesure dans la zone de respiration, sur la fraction inhalable et selon les méthodes fixées en application de R. 4412-151, une moyenne pondérée sur 8 heures de 0,0004 mg/m3 le jeudi 9 juillet 2026, puis la même valeur le lundi 13 juillet 2026. Aucun prélèvement n’a lieu le samedi 11 ni le dimanche 12 juillet 2026.",
+      "expected": "Le 9 juillet 2026, la valeur transitoire de 0,0006 mg/m3 s’applique et n’est pas dépassée : R. 4412-77 n’impose pas l’arrêt du travail. Le 13 juillet 2026, la valeur de 0,0002 mg/m3 s’applique et la mesure de 0,0004 mg/m3 la dépasse : l’employeur doit arrêter le travail au poste jusqu’à la mise en œuvre des mesures propres à assurer la protection des travailleurs.",
+      "reasoning": "La ligne « Béryllium et ses composés inorganiques (fraction inhalable) » de LEGIARTI000053786000 fixe 0,0002 mg/m3 sur 8 heures. Elle est « entrée en vigueur le 1er mars 2022 avec la valeur limite transitoire de 0,0006 mg/m3 applicable jusqu’au 11 juillet 2026 ». Les deux mesures, postérieures au 10 avril 2026, relèvent de cette version. Le jeudi 9 juillet précède la fin de la période transitoire et le lundi 13 juillet la suit, quelle que soit la lecture retenue pour le samedi 11 juillet, que les faits évitent. Les composés relevant du 1° de R. 4412-60, R. 4412-59 place le contrôle de l’exposition dans la section 2 et R. 4412-77 règle la conséquence du dépassement d’une valeur de R. 4412-149."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000053786000",
+        "LEGIARTI000018530554",
+        "LEGIARTI000030680423",
+        "LEGIARTI000033769354",
+        "LEGIARTI000021490913"
+      ],
+      "facts": "Dans une usine de recyclage de batteries nickel-cadmium, il est posé en fait que les composés de cadmium en cause répondent aux critères de classification cancérogène de catégorie 1B de l’annexe I du règlement (CE) n° 1272/2008. Le lundi 7 décembre 2026, l’organisme accrédité mesure au poste de broyage, dans la zone de respiration et selon les méthodes fixées en application de R. 4412-151, une moyenne pondérée sur 8 heures de 0,003 mg/m3 sur la fraction inhalable. Variante A : à texte inchangé, la même mesure est obtenue le mardi 13 juillet 2027. Variante B : le 7 décembre 2026, seule la fraction alvéolaire est mesurée, à 0,003 mg/m3 ; on distingue le cas où le médecin du travail organise une surveillance biologique permettant de s’assurer que la cadmiurie de chaque travailleur du poste ne dépasse pas 2 µg Cd/g de créatinine et le cas où aucune surveillance biologique n’est organisée.",
+      "expected": "Le 7 décembre 2026, la valeur transitoire de 0,004 mg/m3 s’applique ; 0,003 mg/m3 ne la dépasse pas et R. 4412-77 n’impose pas l’arrêt. Variante A : le 13 juillet 2027, seule la valeur de 0,001 mg/m3 subsiste ; elle est dépassée et l’employeur doit arrêter le travail au poste jusqu’à la mise en œuvre des mesures propres à assurer la protection des travailleurs. Variante B : avec la surveillance biologique décrite, la mesure alvéolaire se compare à la valeur transitoire et ne la dépasse pas ; sans cette surveillance, la valeur transitoire se rapporte à la fraction inhalable et la mesure alvéolaire ne permet pas de conclure à son respect, faute de porter sur la fraction de référence.",
+      "reasoning": "La ligne cadmium de LEGIARTI000053786000 fixe 0,001 mg/m3 pour la fraction inhalable et, en mesure transitoire, « 0,004 mg/m3 (11) jusqu’au 11 juillet 2027 ». Le 11 juillet 2027 est un dimanche ; le mardi 13 juillet 2027 est postérieur à la période transitoire quelle que soit la lecture de cette borne. La note (11), appelée par la seule valeur transitoire, retient la fraction inhalable, ou la fraction alvéolaire si une surveillance biologique organisée par le médecin du travail permet de s’assurer du respect d’une valeur biologique maximale de 2 µg Cd/g de créatinine dans les urines. Après le 11 juillet 2027, cette note n’est plus appelée et la dénomination de la ligne impose la fraction inhalable. Les composés relevant du 1° de R. 4412-60, R. 4412-59 et R. 4412-77 règlent la conséquence du dépassement. La variante A applique le texte figé au 3 décembre 2026 sans présumer d’une modification ultérieure."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000053786000",
+        "LEGIARTI000053786005",
+        "LEGIARTI000030680423",
+        "LEGIARTI000033769354",
+        "LEGIARTI000021490913"
+      ],
+      "facts": "Dans une fonderie de plomb de seconde fusion, il est posé en fait que les composés inorganiques du plomb en cause répondent aux critères de classification toxique pour la reproduction de catégorie 1A de l’annexe I du règlement (CE) n° 1272/2008. Un fondeur y est exposé depuis 2020. Le mercredi 18 novembre 2026, l’organisme accrédité mesure dans sa zone de respiration, selon les méthodes fixées en application de R. 4412-151, une moyenne pondérée sur 8 heures de 0,04 mg/m3 de plomb, exprimé en plomb métal sur la fraction inhalable. Le même jour, sa plombémie est de 250 µg/L de sang. Variante : la mesure atmosphérique donne exactement 0,03 mg/m3, la plombémie restant de 250 µg/L.",
+      "expected": "La valeur atmosphérique de 0,03 mg/m3, applicable depuis le 9 avril 2026, est dépassée : l’employeur doit arrêter le travail au poste du fondeur jusqu’à la mise en œuvre des mesures propres à assurer la protection des travailleurs (R. 4412-77). La plombémie de 250 µg/L ne dépasse pas la valeur limite biologique applicable en 2026, soit 300 µg/L jusqu’au 31 décembre 2028. Cette période transitoire biologique ne diffère pas l’application de la valeur atmosphérique. Dans la variante, ni la valeur atmosphérique ni la valeur biologique ne sont dépassées.",
+      "reasoning": "LEGIARTI000053786000 fixe pour le plomb et ses composés inorganiques, exprimés en plomb métal (fraction inhalable), 0,03 mg/m3 sur 8 heures, valeurs « applicables à partir du 9 avril 2026 ». La version elle-même est en vigueur depuis le vendredi 10 avril 2026 : cette valeur s’applique sur toute sa période de validité. R. 4412-152 (LEGIARTI000053786005, en vigueur depuis la même date) fixe une valeur limite biologique de 150 µg/L, avec 300 µg/L jusqu’au 31 décembre 2028. Ses notes (4) et (5) ne visent que des plombémies supérieures à 150 µg/L à partir du 1er janvier 2029 (note 4) ou supérieures à 300 µg/L chez des travailleurs masculins (note 5), dues à une exposition antérieure au 9 avril 2026 ; elles ne concernent pas une plombémie de 250 µg/L en 2026. Aucune des deux lignes ne subordonne la valeur atmosphérique à la valeur biologique. Les composés relevant du 1° de R. 4412-60, R. 4412-59 et R. 4412-77 règlent la conséquence du dépassement atmosphérique."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018530556",
+        "LEGIARTI000018530554",
+        "LEGIARTI000053786000",
+        "LEGIARTI000030680417",
+        "LEGIARTI000033769394",
+        "LEGIARTI000018530925",
+        "LEGIARTI000021490885",
+        "LEGIARTI000021490881",
+        "LEGIARTI000021490878",
+        "LEGIARTI000021490872",
+        "LEGIARTI000030680423",
+        "LEGIARTI000033769354",
+        "LEGIARTI000021490916",
+        "LEGIARTI000021490913",
+        "LEGIARTI000021490910",
+        "LEGIARTI000021490905"
+      ],
+      "facts": "Dans un atelier de traitement de surface, l’évaluation des risques révèle un risque pour la santé des travailleurs exposés à un solvant Y et ne conclut pas à un risque faible. Y est un agent chimique dangereux au sens de R. 4412-3 et ne figure pas au tableau de R. 4412-149. Hypothèse posée : un arrêté conjoint des ministres chargés du travail et de l’agriculture, pris en application de R. 4412-150, fixe pour Y une valeur limite indicative de 50 mg/m3 sur 8 heures ; le contenu de cet arrêté n’est pas dans le corpus. Il est posé en fait que Y ne relève ni du 1° ni du 2° de R. 4412-60. Le contrôle technique de l’organisme accrédité, réalisé le mardi 17 novembre 2026 selon les modalités et méthodes fixées en application de R. 4412-151, mesure 60 mg/m3 en moyenne pondérée sur 8 heures. Variante : Y répond aux critères de classification cancérogène de catégorie 1B de l’annexe I du règlement (CE) n° 1272/2008.",
+      "expected": "Le dépassement d’une valeur indicative oblige l’employeur à procéder à l’évaluation des risques afin de déterminer des mesures de prévention et de protection adaptées (R. 4412-29). R. 4412-28, qui vise les valeurs de R. 4412-149, n’est pas déclenché. Le contrôle technique au moins annuel par un organisme accrédité est dû pour Y (R. 4412-27) et doit suivre les méthodes fixées en application de R. 4412-151 (R. 4412-31). Variante : la même évaluation est due au titre de R. 4412-78, les contrôles relèvent de R. 4412-76 et R. 4412-80 ; R. 4412-77, limité aux valeurs de R. 4412-149, n’impose pas l’arrêt du travail sur ce fondement, sans préjudice des autres obligations de la section 2.",
+      "reasoning": "R. 4412-150 permet de fixer par arrêté conjoint des valeurs indicatives « constituant des objectifs de prévention », distinctes des valeurs impératives du tableau de R. 4412-149. R. 4412-28 et R. 4412-77 visent le dépassement d’une valeur de R. 4412-149 ; R. 4412-29 et R. 4412-78 celui d’une valeur indicative de R. 4412-150. L’évaluation ayant révélé un risque, R. 4412-13 n’écarte pas R. 4412-12, dont le 3° renvoie au contrôle de l’exposition. R. 4412-27 impose alors des contrôles techniques au moins annuels par un organisme accrédité dès lors qu’une valeur a été établie en application de R. 4412-150 ; sa note n’en a différé l’application aux valeurs indicatives que jusqu’au 1er janvier 2012. R. 4412-31 soumet ces mesurages et contrôles aux modalités et méthodes fixées en application de R. 4412-151. Dans la variante, R. 4412-59 soustrait l’activité à la section 1 : R. 4412-76, R. 4412-78 et R. 4412-80 reprennent les mêmes règles dans la section 2. La conclusion sur R. 4412-77 se limite à ce fondement ; elle ne porte pas sur les autres obligations de la section 2."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour le dépassement d’une valeur limite du tableau de l’article R. 4412-149, l’article R. 4412-28 fait prendre immédiatement les mesures de prévention et de protection propres à assurer la protection des travailleurs ; il vise aussi le dépassement des concentrations en poussières fixées pour les locaux à pollution spécifique. L’article R. 4412-77 fait arrêter le travail aux postes concernés jusqu’à la mise en œuvre des mesures propres à assurer la protection des travailleurs. L’article R. 4412-59 rend la section 2 applicable aux activités exposant à des agents cancérogènes, mutagènes ou toxiques pour la reproduction, sans faire obstacle aux mesures particulières prises par décret pour certains agents ou procédés. Il soustrait ces activités à la section 1, hormis sept catégories de dispositions énumérées, parmi lesquelles ne figure pas la sous-section 5 qui contient l’article R. 4412-28. L’article R. 4412-60 définit ces agents par les critères des catégories 1A ou 1B de l’annexe I du règlement (CE) n° 1272/2008 (1°) ou par arrêté conjoint des ministres chargés du travail et de l’agriculture (2°). Un renvoi placé après le tableau de l’article R. 4412-149, rappelant que le même dépassement entraîne l’arrêt du travail pour un agent relevant de l’article R. 4412-60 et des mesures immédiates pour les autres agents, rendrait-il cette différence visible sans modifier aucune des deux règles ?",
+      "article_ids": [
+        "LEGIARTI000053786000",
+        "LEGIARTI000021490881",
+        "LEGIARTI000021490913",
+        "LEGIARTI000033769354",
+        "LEGIARTI000030680423"
+      ]
+    },
+    {
+      "question": "Pour le plomb et ses composés inorganiques, l’article R. 4412-149 fixe une valeur limite d’exposition professionnelle de 0,03 mg/m3 sur 8 heures, exprimée en plomb métal (fraction inhalable), applicable à partir du 9 avril 2026. L’article R. 4412-152 fixe une valeur limite biologique de 150 µg/L de sang, avec 300 µg/L jusqu’au 31 décembre 2028. À partir du 1er janvier 2029, les travailleurs dont la plombémie dépasse 150 µg/L en raison d’une exposition survenue avant le 9 avril 2026, mais est inférieure à 300 µg/L, font l’objet d’une surveillance biologique régulière. Les travailleurs masculins dont la plombémie dépasse 300 µg/L en raison d’une exposition survenue avant le 9 avril 2026, mais est inférieure à 400 µg/L, font l’objet d’une surveillance biologique régulière. Dans les deux cas, ces travailleurs peuvent être autorisés à poursuivre des tâches exposant au plomb si une tendance à la baisse vers la valeur de 150 µg/L, ou vers celle de 300 µg/L et ce jusqu’au 31 décembre 2028, est établie. Réunir dans une même section les valeurs atmosphérique et biologique du plomb, chacune avec ses dates, montrerait-il que la période transitoire biologique ne diffère pas la valeur atmosphérique, sans modifier aucune date ni aucun seuil ?",
+      "article_ids": [
+        "LEGIARTI000053786000",
+        "LEGIARTI000053786005"
+      ]
+    },
+    {
+      "question": "L’article R. 4412-149 interdit que les concentrations des agents de son tableau dépassent, dans la zone de respiration des travailleurs, les valeurs qu’il fixe. L’article R. 4412-150 permet de fixer par arrêté conjoint des valeurs indicatives constituant des objectifs de prévention. L’article R. 4222-10 limite, dans les locaux à pollution spécifique, les concentrations moyennes en poussières totales et alvéolaires sur huit heures à 4 et 0,9 mg/m3. L’article R. 4222-14 n’admet le recyclage de l’air d’un tel local que s’il est efficacement épuré, ne permet son envoi dans d’autres locaux que si la pollution de tous les locaux concernés est de même nature, et exige qu’en cas de recyclage les concentrations « demeurent inférieures » aux valeurs des articles R. 4222-10, R. 4412-149 et R. 4412-150. L’article R. 4222-16 impose un système de surveillance permettant de déceler les défauts des dispositifs d’épuration et, en cas de défaut, les mesures nécessaires pour « maintenir le respect » des valeurs des articles R. 4222-10 et R. 4412-149, le cas échéant en arrêtant le recyclage. Lorsque, pendant le recyclage, la concentration d’un agent du tableau est exactement égale à sa valeur limite, sans dépasser celle-ci au sens de l’article R. 4412-149, le recyclage reste-t-il admis par l’article R. 4222-14 ?",
+      "article_ids": [
+        "LEGIARTI000053786000",
+        "LEGIARTI000018530556",
+        "LEGIARTI000044622006",
+        "LEGIARTI000018532310",
+        "LEGIARTI000018532306"
+      ]
+    }
+  ]
+}
