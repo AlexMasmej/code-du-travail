@@ -9301,7 +9301,8 @@
       "web_ticket": "428896bda3785ddd80b9937c70468077",
       "notified": "active",
       "checked_head": "508425c006e0849b060f3cec7f158a8a95c35771",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-09T00:06:29Z"
     },
     "1317": {
       "owner": "AlexMasmej",
@@ -9436,12 +9437,14 @@
       "unit": "lot-000035652370",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
+      "status": "released",
       "pr": null,
       "assigned_at": "2026-12-06T18:05:42Z",
       "expires_at": "2026-12-08T18:05:42Z",
       "web_ticket": "ebd591ff127057a8ac4434e656ec09eb",
-      "notified": "active"
+      "notified": "active",
+      "reason": "délai de remise écoulé",
+      "finished_at": "2026-12-08T18:06:29Z"
     },
     "1333": {
       "owner": "AlexMasmej",
@@ -15963,9 +15966,20 @@
       "expires_at": "2026-12-10T18:04:09Z",
       "web_ticket": "b2ccbc06d84748fdaa60c4d9adcd602b",
       "notified": "active"
+    },
+    "2287": {
+      "owner": "AlexMasmej",
+      "unit": "lot-000018532300",
+      "mission": "red-team",
+      "basis": "source",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-08T18:06:29Z",
+      "expires_at": "2026-12-10T18:06:29Z",
+      "web_ticket": "c78c74cbbd9743eab4a4a66b802739f5"
     }
   },
-  "updated_at": "2026-12-08T18:05:59Z",
+  "updated_at": "2026-12-08T18:06:49Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -21253,7 +21267,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "1333": {
       "evidence": "self-declared",
@@ -25006,11 +25020,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "2287": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-08T18:05:19Z",
+    "observed_at": "2026-12-08T18:06:29Z",
     "complete": true,
     "entries": [
       {
