@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-49f3541eceb8880f245848e6ba60e797926434531314e0a92e95d6fbcc74b07a",
+  "conclusion": "regrouper",
+  "text": "Le « montant minimum » est de 300 000 euros : c’est le seul montant que R. 1271-13 fixe « au moins ». La contre-valeur des titres en circulation n’est pas un minimum, mais une seconde obligation, posée par la phrase précédente, qui s’impose aussi à l’émetteur ayant plusieurs comptes. Lorsqu’elle dépasse 300 000 euros, elle est donc seule déterminante en pratique. Rédaction proposée au deuxième alinéa de R. 1271-13 : « sous réserve que leur solde cumulé soit à tout moment supérieur à 300 000 euros et garantisse la contre-valeur des titres spéciaux de paiement en circulation ». Le mot « supérieur » est conservé. L. 1271-17, qui renvoie aux décrets, est inchangé.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000038681530",
+      "analysis": "R. 1271-13 (version du 22 juin 2019) pose deux exigences : un montant égal à la contre-valeur des titres en circulation, pour garantir leur remboursement, et un encours de 300 000 euros au moins. Permettre plusieurs comptes ne change que leur nombre : leur solde se cumule, et la garantie doit rester entière."
+    },
+    {
+      "article_id": "LEGIARTI000048590014",
+      "analysis": "L. 1271-17 (version du 20 décembre 2023) confie à des décrets le fonctionnement du compte prévu par L. 1271-11, où sont versés jusqu’à leur remboursement les fonds reçus en contrepartie des titres. Il ne fixe pas de montant. La garantie du remboursement découle de la loi, que le décret applique."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000038681530", "LEGIARTI000048590014"],
+      "facts": "Un émetteur habilité a des titres en circulation pour 900 000 euros. Ses deux comptes spécifiques portent 500 000 et 400 000 euros.",
+      "source_outcome": "Le solde cumulé de 900 000 euros dépasse le minimum de 300 000 euros et égale la contre-valeur des titres. Les règles prises en application de L. 1271-17 sont respectées.",
+      "draft_outcome": "Le solde dépasse 300 000 euros et garantit la contre-valeur des titres. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000038681530", "LEGIARTI000048590014"],
+      "facts": "Le même émetteur, dont les titres en circulation valent toujours 900 000 euros, ne laisse que 350 000 euros sur l’ensemble de ses comptes spécifiques, sans placement temporaire ni incident d’expédition.",
+      "source_outcome": "Le minimum de 300 000 euros est dépassé, mais le montant n’est pas égal à la contre-valeur des titres. L’émetteur méconnaît R. 1271-13.",
+      "draft_outcome": "Le solde ne garantit pas la contre-valeur des titres. L’émetteur est en infraction avec la règle. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000038681530", "LEGIARTI000048590014"],
+      "facts": "Un nouvel émetteur habilité n’a que 100 000 euros de titres en circulation. Ses deux comptes portent ensemble 250 000 euros.",
+      "source_outcome": "La contre-valeur des titres est couverte, mais le solde cumulé est inférieur au minimum de 300 000 euros. L’émetteur méconnaît R. 1271-13.",
+      "draft_outcome": "Le solde n’est pas supérieur à 300 000 euros. L’émetteur est en infraction avec la règle. Le résultat est le même."
+    }
+  ]
+}
