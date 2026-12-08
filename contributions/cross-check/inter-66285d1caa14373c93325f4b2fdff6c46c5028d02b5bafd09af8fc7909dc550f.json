@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-66285d1caa14373c93325f4b2fdff6c46c5028d02b5bafd09af8fc7909dc550f",
+  "conclusion": "regrouper",
+  "text": "Oui. Dans l’article L. 5421-2, la phrase introductive forme le premier alinéa et le 1° le deuxième. Ce 1° est aussi le seul élément qui nomme l’allocation d’assurance, objet de l’article L. 5424-30. Rédaction proposée du début de l’article L. 5424-30 : « Les conditions d’attribution et les modalités de calcul et de paiement de l’allocation d’assurance mentionnée au 1° de l’article L. 5421-2 tiennent compte (…) », le reste étant inchangé. L’allocation visée ne change pas : ni les allocations de solidarité du 2°, ni celles du 3° ne sont atteintes.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000037388221",
+      "analysis": "L. 5421-2 (version du 1er janvier 2019) énumère trois formes du revenu de remplacement : allocation d’assurance (1°), allocations de solidarité (2°), allocation des travailleurs indépendants et régimes particuliers (3°). Le décompte des alinéas et le contenu conduisent tous deux au 1°."
+    },
+    {
+      "article_id": "LEGIARTI000046449481",
+      "analysis": "L. 5424-30 (version du 1er décembre 2024) fait tenir compte du contrat d’emploi pénitentiaire pour « l’allocation d’assurance chômage mentionnée au deuxième alinéa de l’article L. 5421-2 » et diffère son versement à la libération ou à l’aménagement de peine. Sa note règle l’application aux contrats en cours ; elle n’affecte pas le renvoi."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000037388221", "LEGIARTI000046449481"],
+      "facts": "Une personne libérée demande l’allocation d’assurance après un contrat d’emploi pénitentiaire.",
+      "source_outcome": "Son travail en détention est pris en compte pour l’allocation d’assurance.",
+      "draft_outcome": "Il est pris en compte pour l’allocation du 1°, qui est la même. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000037388221", "LEGIARTI000046449481"],
+      "facts": "Elle demande, sur le même fondement, une allocation de solidarité.",
+      "source_outcome": "Cette allocation relève du 2°, hors du renvoi : l’article L. 5424-30 ne joue pas.",
+      "draft_outcome": "Le 1° l’exclut aussi : l’article ne joue pas. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000037388221", "LEGIARTI000046449481"],
+      "facts": "La personne est encore détenue, sans aménagement de peine, et remplit les conditions de durée de travail.",
+      "source_outcome": "L’allocation d’assurance n’est pas versée avant la libération ou l’aménagement de peine.",
+      "draft_outcome": "La règle de versement est inchangée : pas de versement. Le résultat est le même."
+    }
+  ]
+}
