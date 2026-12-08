@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-66501288a53b79ef99707cb59320291221945312931ef1556ced8b1949b62e9b",
+  "conclusion": "garder-distinct",
+  "text": "Oui : une mention de lecture est utile sous L. 7343-54, par exemple « Répartition des sièges en l’absence d’accord de secteur homologué : articles D. 7343-96 à D. 7343-98 ». Elle doit rappeler que ces articles sont supplétifs. Rédaction commune testée pour L. 7343-54 : « Les sièges du collège des plateformes sont répartis à parts égales entre leurs organisations et, si le partage est impossible, les sièges restants vont à celles ayant la plus forte audience. » Elle est rejetée : placée dans la loi sans réserve, la règle s’imposerait aussi à l’accord de secteur, que L. 7343-54 fait prévaloir.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000045524571",
+      "analysis": "L. 7343-54 (version du 8 avril 2022) fait mettre en place la commission de négociation par accord de secteur. Le décret ne définit les collèges, le nombre de sièges et leur répartition qu’en l’absence d’accord homologué."
+    },
+    {
+      "article_id": "LEGIARTI000046322345",
+      "analysis": "D. 7343-98 (version du 24 septembre 2022) donne au collège des plateformes autant de sièges qu’à celui des travailleurs, où chaque organisation en a deux (D. 7343-97). Il les partage à parts égales, puis attribue les restants aux organisations de plus forte audience, un par organisation."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000045524571", "LEGIARTI000046322345"],
+      "facts": "Dans un secteur sans accord homologué, deux organisations de travailleurs et trois organisations de plateformes sont représentatives.",
+      "source_outcome": "Le décret s’applique (L. 7343-54). Les travailleurs ont quatre sièges, donc les plateformes aussi : un pour chaque organisation, et le quatrième pour celle de plus forte audience (D. 7343-98).",
+      "draft_outcome": "Le partage des quatre sièges donne un siège à chacune et le dernier à la plus forte audience. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000045524571", "LEGIARTI000046322345"],
+      "facts": "Dans un autre secteur, un accord homologué répartit les sièges du collège des plateformes en proportion de l’audience de chaque organisation.",
+      "source_outcome": "L’accord de secteur homologué prévaut (L. 7343-54). D. 7343-98 ne s’applique pas et la répartition proportionnelle est valable.",
+      "draft_outcome": "La loi imposerait le partage à parts égales. La clause de l’accord y serait contraire. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000045524571", "LEGIARTI000046322345"],
+      "facts": "Dans un troisième secteur sans accord homologué, trois organisations de travailleurs et deux organisations de plateformes, d’audiences très inégales, sont représentatives.",
+      "source_outcome": "Le collège des plateformes a six sièges, soit trois pour chaque organisation. Le partage tombant juste, l’audience ne joue pas (D. 7343-98).",
+      "draft_outcome": "Les six sièges sont partagés à parts égales, trois pour chacune. Le résultat est le même."
+    }
+  ]
+}
