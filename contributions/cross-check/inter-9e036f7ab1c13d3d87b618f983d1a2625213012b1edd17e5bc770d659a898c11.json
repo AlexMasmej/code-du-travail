@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-9e036f7ab1c13d3d87b618f983d1a2625213012b1edd17e5bc770d659a898c11",
+  "conclusion": "regrouper",
+  "text": "Oui. L’article R. 5123-5 vise les mesures temporaires de formation du 1° de l’article R. 5111-2, lesquelles sont conclues dans le cadre des conventions de coopération de l’article R. 5111-1. Les conventions de formation des articles R. 5123-5 à R. 5123-7 entrent donc parmi celles de l’article R. 5111-1, et le 6° de l’article R. 5123-7 renvoie lui-même à l’article R. 6341-10. Rédaction proposée de l’article R. 6341-10 : « Les conventions mentionnées à l’article R. 5111-1, y compris les conventions de formation régies par les articles R. 5123-5 à R. 5123-7, qui prévoient le financement d’une action de formation ou d’adaptation valent agrément de cette action par l’État au titre de la rémunération des stagiaires ». La condition de financement et les autres conventions restent inchangées.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018522519",
+      "analysis": "R. 6341-10 (version du 1er mai 2008) attache l’agrément de l’État aux conventions de l’article R. 5111-1, à condition qu’elles prévoient le financement d’une action de formation ou d’adaptation. Il ne cite pas les conventions de formation, sans les exclure."
+    },
+    {
+      "article_id": "LEGIARTI000018527024",
+      "analysis": "R. 5123-7 (version du 1er mai 2008) fixe le contenu des conventions de formation, définies à l’article R. 5123-5 par renvoi à l’article R. 5111-2. Son 6° traite de la rémunération prise en charge par l’État « conformément » à l’article R. 6341-10 : le texte suppose que l’agrément de cet article s’applique à ces conventions."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000018522519", "LEGIARTI000018527024"],
+      "facts": "Une convention de formation finance des stages d’adaptation dans une entreprise en reconversion.",
+      "source_outcome": "Conclue dans le cadre de l’article R. 5111-1, elle vaut agrément des stages pour la rémunération.",
+      "draft_outcome": "La convention de formation, nommée, vaut agrément. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018522519", "LEGIARTI000018527024"],
+      "facts": "Une convention organise un stage mais ne prévoit aucun financement de l’action.",
+      "source_outcome": "La condition de financement manque : pas d’agrément automatique.",
+      "draft_outcome": "La condition est conservée : pas d’agrément automatique. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000018522519", "LEGIARTI000018527024"],
+      "facts": "Une convention de coopération de l’article R. 5111-1 finance une formation sans être une convention de formation des articles R. 5123-5 à R. 5123-7.",
+      "source_outcome": "L’article R. 6341-10 la vise directement : elle vaut agrément.",
+      "draft_outcome": "Les mots « y compris » n’excluent pas les autres conventions : elle vaut agrément. Le résultat est le même."
+    }
+  ]
+}
