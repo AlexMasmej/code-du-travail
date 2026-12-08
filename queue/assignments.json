@@ -11563,12 +11563,14 @@
       "unit": "inter-464a8d2056d97300ba74b2ae0514bdccb34c9001ebda0f70fd866126e25d03f7",
       "mission": "cross-check",
       "basis": "cross-inter-464a8d2056d97300ba74b2ae0514bdccb34c9001ebda0f70fd866126e25d03f7",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1714,
       "assigned_at": "2026-12-08T00:33:14Z",
       "expires_at": "2026-12-10T00:33:14Z",
       "web_ticket": "81179c34c6eb45a0b6178e2dd02d6f26",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "4bd81b1f648d5f53cdd0c88ed24a0803035517f0",
+      "file_matches": true
     },
     "1711": {
       "owner": "AlexMasmej",
@@ -11593,9 +11595,20 @@
       "expires_at": "2026-12-10T00:35:28Z",
       "web_ticket": "14ee2750e93444b6a5938d40f364b163",
       "notified": "active"
+    },
+    "1715": {
+      "owner": "AlexMasmej",
+      "unit": "inter-344a9456ca84abb0fd0302a699bba2f4bc47718a9502f7d2318367685bd11efe",
+      "mission": "cross-check",
+      "basis": "cross-inter-344a9456ca84abb0fd0302a699bba2f4bc47718a9502f7d2318367685bd11efe",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-08T00:39:17Z",
+      "expires_at": "2026-12-10T00:39:17Z",
+      "web_ticket": "d0f83d3294cf4b3fa8b4ab62eb20e198"
     }
   },
-  "updated_at": "2026-12-08T00:36:29Z",
+  "updated_at": "2026-12-08T00:39:38Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -18363,7 +18376,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "1711": {
       "evidence": "self-declared",
@@ -18380,11 +18393,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "1715": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-08T00:36:18Z",
+    "observed_at": "2026-12-08T00:39:17Z",
     "complete": true,
     "entries": [
       {
@@ -22033,6 +22054,13 @@
         "owner": "tguillemaud",
         "mission": "red-team",
         "unit": "lot-000006902372"
+      },
+      {
+        "pr": 1714,
+        "head": "4bd81b1f648d5f53cdd0c88ed24a0803035517f0",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-464a8d2056d97300ba74b2ae0514bdccb34c9001ebda0f70fd866126e25d03f7"
       }
     ],
     "file_cache": {
