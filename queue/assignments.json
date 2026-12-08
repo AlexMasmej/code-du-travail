@@ -11372,11 +11372,13 @@
       "unit": "lot-000047591191",
       "mission": "red-team",
       "basis": "draft-6e698f76c9ce850c0e8a47c0fffa54c0a7fddca0f48e4a45b8487b336044680f",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 1698,
       "assigned_at": "2026-12-08T00:12:26Z",
       "expires_at": "2026-12-10T00:12:26Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "3d495eeb337072ca182f7a49e1e59faeaa6e265a",
+      "file_matches": true
     },
     "1680": {
       "owner": "YourFriendPollux",
@@ -11472,9 +11474,19 @@
       "expires_at": "2026-12-10T00:12:26Z",
       "web_ticket": "e9e1a1ae3c9f4d99b9a3a972cd65ffdf",
       "notified": "active"
+    },
+    "1699": {
+      "owner": "tguillemaud",
+      "unit": "lot-000006902372",
+      "mission": "red-team",
+      "basis": "draft-6e7161f3945bee4fc7f9b0235fd07a0ba49658f014e697e46f01976d583b378c",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-08T00:16:35Z",
+      "expires_at": "2026-12-10T00:16:35Z"
     }
   },
-  "updated_at": "2026-12-08T00:13:59Z",
+  "updated_at": "2026-12-08T00:16:55Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -18118,11 +18130,11 @@
     },
     "1679": {
       "evidence": "self-declared",
-      "fork_write": "undeclared",
-      "mode": "undeclared",
-      "until": null,
-      "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-10T00:17:04Z",
+      "status": "declared",
+      "next_action": "follow-current-pr"
     },
     "1680": {
       "evidence": "self-declared",
@@ -18187,11 +18199,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "1699": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-08T00:12:26Z",
+    "observed_at": "2026-12-08T00:16:35Z",
     "complete": true,
     "entries": [
       {
@@ -21791,6 +21811,13 @@
         "owner": "maxmej",
         "mission": "cross-check",
         "unit": "inter-5f992952e11b66d8ee05491956e98426b48f865b3bffc430aaec980a874caeca"
+      },
+      {
+        "pr": 1698,
+        "head": "3d495eeb337072ca182f7a49e1e59faeaa6e265a",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000047591191"
       }
     ],
     "file_cache": {
