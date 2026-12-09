@@ -29,6 +29,27 @@
       "facts": "Un salarié titulaire d'un CDI est embauché le 1er janvier 2024. Son contrat est suspendu pendant 4 mois (du 1er mai au 31 août 2024) au titre d'un congé sans solde contractuel (sans relever de l'article L. 3142-88 relatif aux élus locaux). Il est licencié pour cause réelle et sérieuse (sans faute grave) le 15 octobre 2024, soit après 9 mois et demi de présence contractuelle dont 5 mois et demi de travail effectif hors suspension.",
       "expected": "La suspension ne rompt pas l'ancienneté, mais n'entre pas dans le calcul de la durée d'ancienneté exigée : ne totalisant que 5 mois et demi d'ancienneté prise en compte, le salarié n'atteint pas les 8 mois requis pour l'indemnité légale de licenciement ni les 6 mois requis pour le préavis légal d'un mois.",
       "reasoning": "Aux termes des articles L. 1234-8 et L. 1234-11, les circonstances entraînant la suspension du contrat de travail ne rompent pas l'ancienneté mais, à l'exception de la période de suspension des élus locaux mentionnés au premier alinéa de l'article L. 3142-88, n'entrent pas en compte pour déterminer la durée d'ancienneté exigée au titre de l'article L. 1234-1 (2° et 3°) et de l'article L. 1234-9 (8 mois ininterrompus)."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036261982",
+        "LEGIARTI000042683528"
+      ],
+      "facts": "Un salarié bénéficie d'un congé de reclassement dont le terme initial est le 31 octobre 2026 et qui excède son préavis initial. Il travaille 21 jours en septembre auprès d'une société au titre d'un CDD relevant de L. 1242-3. Le CDD se termine avant le 31 octobre. Dans un premier scénario, l'employeur d'origine ne décide aucun report du congé. Dans la variante, il le reporte de 21 jours.",
+      "expected": "Le congé est suspendu pendant le CDD et reprend à son terme. Le congé et le préavis prennent fin le 31 octobre dans le premier scénario et le 21 novembre dans la variante.",
+      "reasoning": "Le corpus figé et la réécriture de L. 1233-72-1 prévoient tous deux la suspension suivie d'une reprise et laissent à l'employeur la faculté de reporter le terme du congé d'autant de jours que la période travaillée. L. 1233-72 rattache ensuite le terme du préavis à celui du congé lorsqu'il dépasse le préavis initial."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901112",
+        "LEGIARTI000053153317",
+        "LEGIARTI000053153313",
+        "LEGIARTI000035644154",
+        "LEGIARTI000053152418"
+      ],
+      "facts": "En novembre 2026, une salariée en CDI est licenciée sans faute grave par le même employeur après 18 mois de services effectifs et 8 mois de suspension régulière du contrat pour exercer un premier mandat de maire, en supposant les autres conditions du licenciement réunies et l'absence de disposition plus favorable. Pour la variante, les huit mois correspondent à un congé sans solde contractuel sans assimilation à du travail effectif.",
+      "expected": "Le préavis légal est de deux mois pour la maire (26 mois retenus), contre un mois pour le congé sans solde (18 mois retenus). Le droit à l'indemnité légale de licenciement est ouvert dans les deux scénarios.",
+      "reasoning": "Le corpus figé et la réécriture de L. 1234-8 et L. 1234-11 maintiennent l'ancienneté acquise dans les deux cas. La durée de suspension pendant le mandat de maire s'ajoute en vertu de L. 3142-88, dans sa limite de deux mandats consécutifs. La suspension pour congé sans solde est exclue du décompte. Le seuil de deux ans de L. 1234-1 est atteint dans le premier scénario et celui de huit mois de L. 1234-9 est atteint dans les deux."
     }
   ]
 }
