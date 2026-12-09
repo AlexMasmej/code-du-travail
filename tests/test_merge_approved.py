@@ -1,7 +1,9 @@
 """Regression coverage for automated merges of accepted legal contributions."""
+import ast
 import base64
 import hashlib
 import json
+import re
 import sys
 import unittest
 from contextlib import redirect_stdout
@@ -67,6 +69,84 @@ class MergeTests(unittest.TestCase):
         with patch("merge_approved.review_pages", return_value=[api.ready]), \
              patch("merge_approved.evaluate", return_value=("success", "ok")):
             return merge_candidate(api, REPO, "main", "Owner", Path.cwd(), 8, **kwargs)
+
+    def test_worker_queued_before_another_merge_relays_only_the_original_intent(self):
+        api = API()
+        api.tip = MERGED
+        api.pr["changed_files"] = 1
+        filing = {"filename": "contributions/simplify/B.json", "status": "added"}
+        paths = []
+        original = api.request
+
+        def read(path):
+            paths.append(path)
+            return [filing] if path == "pulls/8/files?per_page=2" else original(path)
+
+        with TemporaryDirectory() as temp, patch.object(api, "request", side_effect=read), \
+                patch("merge_approved.evaluate") as evaluate:
+            output = Path(temp) / "outputs"
+            self.assertIsNone(run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE,
+                                         publication_output=output))
+            self.assertTrue(output.exists())
+            self.assertEqual(output.read_text(), "stale_merge=true\n")
+            self.assertEqual(paths, ["pulls/8", "git/ref/heads/main", "pulls/8/files?per_page=2"])
+            evaluate.assert_not_called()
+            self.assertFalse(api.writes)
+
+    def test_worker_relay_requires_open_legal_target_unchanged_head_and_moved_ref(self):
+        filing = {"filename": "contributions/simplify/B.json", "status": "added"}
+        for tip, fields, files in [
+            (BASE, {}, [filing]), (MERGED, {"head": {"sha": BASE}}, [filing]),
+            (MERGED, {"state": "closed"}, [filing]), (MERGED, {"draft": True}, [filing]),
+            (MERGED, {"draft": None}, [filing]), (MERGED, {"base": {"ref": "other", "sha": BASE}}, [filing]),
+            (MERGED, {"base": {"ref": "main", "repo": {"full_name": "other/repo"}}}, [filing]),
+            (MERGED, {"number": 9}, [filing]), (MERGED, {"changed_files": 2}, [filing]),
+            (MERGED, {"changed_files": None}, [filing]), (MERGED, {}, []), (MERGED, {}, [filing, filing]),
+            (MERGED, {}, [dict(filing, filename="scripts/merge_approved.py")]),
+            (MERGED, {}, [dict(filing, status="removed")]),
+        ]:
+            with self.subTest(tip=tip, fields=fields, files=files), TemporaryDirectory() as temp:
+                api = API()
+                api.tip = tip
+                api.pr.update({"changed_files": 1, **fields})
+                output = Path(temp) / "outputs"
+                original = api.request
+                def read(path):
+                    return files if path == "pulls/8/files?per_page=2" else original(path)
+
+                with patch.object(api, "request", side_effect=read), \
+                        patch("merge_approved.evaluate", return_value=("pending", "pending")):
+                    self.assertIsNone(run_target(api, REPO, "main", "Owner", Path.cwd(), 8, HEAD, BASE,
+                                                 publication_output=output))
+                self.assertFalse(output.exists())
+                self.assertFalse(api.writes)
+
+    def test_stale_worker_only_redispatches_original_pair_to_existing_inspector(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/merge-approved.yml").read_text()
+        self.assertIn("stale_merge: ${{ steps.merge.outputs.stale_merge }}", workflow)
+        job = workflow.split("  recheck:")[1].split("  publish:")[0]
+        self.assertIn("needs.merge.result == 'success' && needs.merge.outputs.stale_merge == 'true'", job)
+        relay = job.split("- name: Relayer")[1]
+        for value in ("inputs.pr", "inputs.head", "inputs.base", "inputs[mode]=merge",
+                      "actions/workflows/review-sweep.yml/dispatches"):
+            self.assertIn(value, relay)
+        self.assertEqual(relay.count("gh api"), 1)
+        self.assertNotIn("merge-approved.yml", relay)
+
+    def test_confirmed_merge_reuses_publication_wake_to_retire_its_worklist_entry(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/merge-approved.yml").read_text()
+        self.assertIn("merged_pr: ${{ steps.merge.outputs.merged_pr }}", workflow)
+        job = workflow.split("  publish:")[1]
+        self.assertIn("needs.merge.outputs.merged_pr != ''", job)
+        wake = job.split("      - name: ")[1]
+        for value in ("PR_NUMBER: ${{ needs.merge.outputs.merged_pr }}", "HEAD_SHA: ${{ inputs.head }}",
+                      "BASE_SHA: ${{ inputs.base }}", "inputs[mode]=merge", "inputs[pr]=${PR_NUMBER}",
+                      "inputs[head]=${HEAD_SHA}", "inputs[base]=${BASE_SHA}", "ref=${BRANCH}",
+                      "actions/workflows/review-sweep.yml/dispatches"):
+            self.assertIn(value, wake)
+        self.assertEqual(wake.count("gh api"), 1)
+        self.assertEqual(job.count("actions/workflows/review-sweep.yml/dispatches"), 1)
+        self.assertNotIn("gh workflow run review-sweep.yml", job)
 
     def test_normal_merge_binds_head_and_verifies_parentage(self):
         api = API()
@@ -312,6 +392,176 @@ class GateCompletionRoutingTests(unittest.TestCase):
                 self.assertEqual(candidate.call_count, 2)
                 self.assertTrue(all(call.args[0] is api for call in candidate.call_args_list))
                 self.assertEqual(api.writes, [])
+
+
+class SweepAdmissionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/review-sweep.yml").read_text()
+        cls.admission = cls.workflow.split("\nconcurrency:\n", 1)[1].split("\npermissions:", 1)[0]
+        cls.group = cls.folded(cls.admission, "  group")
+        cls.run_name = cls.folded(cls.workflow, "run-name")
+
+    @staticmethod
+    def folded(text, key):
+        indent = len(key) - len(key.lstrip()) + 2
+        match = re.search(r"^" + re.escape(key) + r": >-\n((?: {" + str(indent) + r"}.+\n)+)", text, re.M)
+        if match is None:
+            raise AssertionError(f"Missing folded expression: {key}")
+        return " ".join(line.strip() for line in match[1].splitlines())
+
+    @staticmethod
+    def expression(source, context):
+        """Evaluate only the expression subset used here, without eval or getattr."""
+        if not (source.startswith("${{") and source.endswith("}}")):
+            raise AssertionError("Expected a GitHub expression")
+        source = source[3:-2].strip().replace("&&", " and ").replace("||", " or ")
+
+        def value(node):
+            if isinstance(node, ast.Constant) and type(node.value) in (str, int, bool):
+                return node.value
+            if isinstance(node, ast.Name) and node.id in {"github", "inputs"}:
+                return context.get(node.id, {})
+            if isinstance(node, ast.Attribute):
+                parent = value(node.value)
+                return parent.get(node.attr, "") if isinstance(parent, dict) else ""
+            if isinstance(node, ast.BoolOp) and isinstance(node.op, (ast.And, ast.Or)):
+                result = value(node.values[0])
+                for child in node.values[1:]:
+                    if isinstance(node.op, ast.And) and not result or isinstance(node.op, ast.Or) and result:
+                        break
+                    result = value(child)
+                return result
+            if isinstance(node, ast.Compare) and len(node.ops) == 1 and isinstance(node.ops[0], (ast.Eq, ast.NotEq)):
+                left, right = value(node.left), value(node.comparators[0])
+                if isinstance(left, str) and isinstance(right, str):
+                    left, right = left.casefold(), right.casefold()
+                return (left == right) if isinstance(node.ops[0], ast.Eq) else (left != right)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "format" and not node.keywords:
+                template, *arguments = [value(arg) for arg in node.args]
+                return template.format(*arguments)
+            raise AssertionError(f"Unsupported expression node: {type(node).__name__}")
+
+        return value(ast.parse(source, mode="eval").body)
+
+    @staticmethod
+    def event(run_id, event="workflow_dispatch", *, inputs=None, ref="main", attempt=1):
+        return {"github": {"event_name": event, "ref_name": ref, "run_id": run_id, "run_attempt": attempt,
+                           "event": {"repository": {"default_branch": "main"}}}, "inputs": inputs or {}}
+
+    class Admission:
+        """GitHub's single-pending workflow admission, before the serialized job."""
+        def __init__(self, group):
+            self.group = group
+            self.active, self.pending, self.groups = {}, {}, {}
+            self.admitted, self.cancelled = [], []
+
+        def arrive(self, name, event):
+            group = self.groups[name] = self.group(event).casefold()
+            if group not in self.active:
+                self.active[group] = name
+                self.admitted.append(name)
+            else:
+                if group in self.pending:
+                    self.cancelled.append(self.pending[group])
+                self.pending[group] = name
+
+        def finish(self, name):
+            group = self.groups[name]
+            if self.active.pop(group) != name:
+                raise AssertionError("Only the active workflow can finish")
+            if group in self.pending:
+                promoted = self.pending.pop(group)
+                self.active[group] = promoted
+                self.admitted.append(promoted)
+
+    def admission_model(self):
+        self.assertIn("\n  queue: single\n", self.admission)
+        self.assertIn("\n  cancel-in-progress: false", self.admission)
+        return self.Admission(lambda event: self.expression(self.group, event))
+
+    def test_ordinary_burst_coalesces_before_writer_but_keeps_all_exact_targets(self):
+        model = self.admission_model()
+        model.arrive("ordinary-0", self.event(1, "schedule"))
+        targets = {8: "merge", 16: "recheck", 24: "filing"}
+        for index in range(1, 31):
+            model.arrive(f"ordinary-{index}", self.event(100 + index, ("push", "schedule", "workflow_dispatch")[index % 3]))
+            if index in targets:
+                mode = targets[index]
+                model.arrive(mode, self.event(200 + index, inputs={"mode": mode, "pr": str(index), "head": HEAD, "base": BASE}))
+        self.assertEqual(model.admitted, ["ordinary-0", "merge", "recheck", "filing"])
+        self.assertEqual(list(model.pending.values()), ["ordinary-30"])
+        self.assertEqual(model.cancelled, [f"ordinary-{index}" for index in range(1, 30)])
+        # Finishing the first broad wake admits only the newest broad, after the
+        # exact targets already waiting for the same single checkpoint writer.
+        model.finish("ordinary-0")
+        self.assertEqual(model.admitted, ["ordinary-0", "merge", "recheck", "filing", "ordinary-30"])
+        self.assertFalse(model.pending)
+
+    def test_fresh_heartbeat_cannot_replace_an_ordinary_recovery_wake(self):
+        model = self.admission_model()
+        model.arrive("ordinary-running", self.event(1, "push"))
+        model.arrive("ordinary-pending", self.event(2, "schedule"))
+        for number in range(3, 6):
+            model.arrive(f"heartbeat-{number}", self.event(number, inputs={"mode": "heartbeat"}))
+        self.assertEqual(model.admitted, ["ordinary-running", "heartbeat-3"])
+        self.assertEqual(set(model.pending.values()), {"ordinary-pending", "heartbeat-5"})
+        self.assertEqual(model.cancelled, ["heartbeat-4"])
+        model.finish("ordinary-running")
+        self.assertEqual(model.admitted[-1], "ordinary-pending")
+
+    def test_targets_partial_inputs_other_refs_and_relays_never_share_admission(self):
+        payloads = [{"mode": mode, "pr": "8", "head": HEAD, "base": BASE}
+                    for mode in ("merge", "recheck", "filing")]
+        payloads += [{"mode": mode} for mode in ("recheck", "filing")]
+        payloads += [{key: value} for key, value in (("pr", "8"), ("head", HEAD), ("base", BASE))]
+        payloads += [{"pr": "0"}, {"mode": "heartbeat", "head": "invalid"}, {"pr": "8", "base": BASE}]
+        events = [self.event(index + 1, inputs=payload) for index, payload in enumerate(payloads)]
+        events += [self.event(100, ref="other"), self.event(101, "workflow_run"), self.event(1, inputs=payloads[0], attempt=2)]
+        groups = [self.expression(self.group, event) for event in events]
+        self.assertEqual(len(set(groups)), len(events))
+        for event, group in zip(events, groups):
+            with self.subTest(event=event):
+                github = event["github"]
+                self.assertEqual(group, f"file-des-revues-signal-{github['run_id']}-{github['run_attempt']}")
+        for event in ("schedule", "push", "workflow_dispatch"):
+            self.assertEqual(self.expression(self.group, self.event(999, event)), "file-des-revues-admission-ordinary")
+        self.assertEqual(self.expression(self.group, self.event(999, inputs={"mode": "heartbeat"})),
+                         "file-des-revues-admission-heartbeat")
+        # These malformed targeted modes fail validation without inspecting.
+        # They must not replace the ordinary wake that would make progress.
+        model = self.admission_model()
+        model.arrive("ordinary-running", self.event(1000, "push"))
+        model.arrive("ordinary-pending", self.event(1001, "schedule"))
+        for number, mode in enumerate(("recheck", "filing"), 1002):
+            model.arrive(mode, self.event(number, inputs={"mode": mode}))
+        self.assertEqual(model.admitted, ["ordinary-running", "recheck", "filing"])
+        self.assertEqual(list(model.pending.values()), ["ordinary-pending"])
+        self.assertFalse(model.cancelled)
+
+    def test_run_name_exposes_each_target_mode_and_full_pair_without_claiming_partial_inputs(self):
+        for mode in ("merge", "recheck", "filing"):
+            event = self.event(1, inputs={"mode": mode, "pr": "8", "head": HEAD, "base": BASE})
+            self.assertEqual(self.expression(self.run_name, event), f"Inspection {mode} #8 {HEAD} {BASE}")
+        event = self.event(2, inputs={"pr": "8", "head": HEAD, "base": BASE})
+        self.assertEqual(self.expression(self.run_name, event), f"Inspection merge #8 {HEAD} {BASE}")
+        for inputs in ({}, {"pr": "8", "head": HEAD}, {"head": HEAD, "base": BASE}):
+            self.assertEqual(self.expression(self.run_name, self.event(3, inputs=inputs)), "File des revues")
+        self.assertEqual(self.expression(self.run_name, self.event(4, inputs={"mode": "heartbeat"})), "Inspection de secours")
+
+    def test_admission_preserves_the_single_checkpoint_writer_and_recovery_relay(self):
+        jobs = self.workflow.split("\njobs:\n", 1)[1]
+        self.assertEqual(re.findall(r"^  ([a-z_]+):$", jobs, re.M), ["relay", "inspect"])
+        relay, inspect = jobs.split("  relay:\n", 1)[1].split("\n  inspect:\n", 1)
+        self.assertIn("group: file-des-revues\n      queue: max\n      cancel-in-progress: false", inspect)
+        self.assertIn("group: file-des-revues-reveils\n      queue: single\n      cancel-in-progress: false", relay)
+        self.assertNotIn("github.event.workflow_run.conclusion", relay)
+        self.assertNotIn("actions/cache", relay)
+        self.assertEqual(self.workflow.count("SWEEP_CHECKPOINT:"), 1)
+        self.assertEqual(self.workflow.count("actions/cache/save@"), 1)
+        self.assertIn("--verify-checkpoint", inspect)
+        self.assertIn("SWEEP_STATE:", inspect)
+        self.assertIn("--min-interval 600", inspect)
 
 
 class OwnerMergeTests(unittest.TestCase):
@@ -1141,7 +1391,12 @@ class SyncedContributionTests(unittest.TestCase):
                                                                before_refresh=change))
                 self.assertEqual(self.update_attempts, [])
                 self.assertEqual(self.notice_writes, [])
-                self.assertFalse(output.exists())
+                if changed == "base":
+                    # Only return the routing hint. No sync pair, merge or
+                    # notice can proceed before the fresh acceptance check.
+                    self.assertEqual(output.read_text(), "stale_merge=true\n")
+                else:
+                    self.assertFalse(output.exists())
 
     def test_recent_legacy_notice_has_utc_cooldown_even_without_cache(self):
         now = 1800000000
@@ -1860,6 +2115,94 @@ class CarriedProtectedMergeTests(unittest.TestCase):
         self.assertIn("branches/main/protection", self.calls)
         self.assertIn("actions/runs/77/artifacts?per_page=100&page=1", self.calls)
         self.assertIn((self.source_base, BASE), self.history_base_reads)
+
+    def test_conditional_transport_saves_sync_budget_without_hiding_live_revocation(self):
+        from urllib.parse import urlparse
+        from orchestrator_gate import evaluate
+        reports = {}
+        for conditional, mutation in ((False, None), (True, None), (True, "artifact"), (True, "verdict")):
+            with self.subTest(conditional=conditional, mutation=mutation):
+                self.setUp()
+                events = []
+                charged = 0
+
+                def transport(request, timeout):
+                    nonlocal charged
+                    url, method = urlparse(request.full_url), request.get_method()
+                    self.assertEqual(url.netloc, "api.github.com")
+                    payload = json.loads(request.data) if request.data else None
+                    if url.path == "/graphql":
+                        data = self.rich_graphql(None, payload["query"], payload["variables"])
+                        endpoint, rest = "graphql", False
+                    else:
+                        prefix = f"/repos/{REPO}/"
+                        self.assertTrue(url.path.startswith(prefix))
+                        endpoint = url.path[len(prefix):] + ("?" + url.query if url.query else "")
+                        data = self.rich_transport(None, endpoint, payload, method=method)
+                        rest = True
+                    body = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+                    tag = '"' + hashlib.sha256(body).hexdigest() + '"'
+                    headers = {"X-RateLimit-Remaining": str(5000 - charged)}
+                    if conditional and rest and method == "GET":
+                        headers["ETag"] = tag
+                        if request.get_header("If-none-match") == tag:
+                            events.append((endpoint, 304))
+                            raise HTTPError(request.full_url, 304, "Not Modified", headers, BytesIO())
+                    charged += rest
+                    headers["X-RateLimit-Remaining"] = str(5000 - charged)
+                    events.append((endpoint, 200))
+                    response = BytesIO(body)
+                    response.headers = headers
+                    return response
+
+                with patch("orchestrator_gate.urlopen", side_effect=transport), patch(
+                    "orchestrator_gate.subprocess.check_output", side_effect=lambda *a, **k: self.checkout
+                ), redirect_stdout(StringIO()):
+                    source = {}
+                    state, message = evaluate(self.api, self.base_tree, self.pr, "Owner", for_merge=False,
+                                              authorization_snapshot=source)
+                    self.assertEqual(state, "success")
+                    self.hosted_gate(77, source, message)
+                    self.checkout = BASE
+                    self.routes["git/ref/heads/main"]["object"]["sha"] = BASE
+                    # REST metadata deliberately retains the opening base. Normalizing
+                    # live_pr's returned copy must never corrupt an ETag representation.
+                    self.api = ProtectedMergeAPI(REPO, "fixture-base", "main", fork_sync_token="fixture-fork")
+                    events.clear()
+                    charged = 0
+                    run_target(self.api, REPO, "main", "Owner", self.base_tree, 113, self.old, BASE,
+                               publication_output=self.base_tree / "recheck-output")
+                    self.assertEqual(self.writes, [("pulls/113/update-branch", {"expected_head_sha": self.old})])
+                    if mutation is None:
+                        reports[conditional] = (self.api.usage.calls["core"], charged,
+                                                self.api.usage.calls["not_modified"])
+                        continue
+                    carried = {}
+                    # evaluate expects the current normalized PR, as every real caller does.
+                    current = merge_approved.live_pr(self.api, 113, "main")
+                    state, message = evaluate(self.api, self.base_tree, current, "Owner", for_merge=False,
+                                              authorization_snapshot=carried)
+                    self.assertEqual(state, "success")
+                    self.pr["base"]["sha"] = BASE
+                    self.hosted_gate(99, carried, message)
+                    self.api = ProtectedMergeAPI(REPO, "fixture-base", "main")
+                    self.writes.clear()
+                    if mutation == "artifact":
+                        self.during_protection = lambda: self.artifacts[77].clear()
+                    else:
+                        def withdraw():
+                            self.comments[0]["body"] = self.comments[0]["body"].replace(
+                                "/orchestrateur accepter", "/orchestrateur corriger")
+                            self.comments[0]["updated_at"] = "2020-01-02T13:00:00Z"
+                        self.during_protection = withdraw
+                    with self.assertRaises(Invalid):
+                        merge_candidate(self.api, REPO, "main", "Owner", self.base_tree, 113)
+                    self.assertEqual(self.writes, [])
+                    self.assertGreater(self.api.usage.calls["not_modified"], 0)
+        self.assertEqual(reports[False][0], reports[True][0])  # Every live check still reaches the server.
+        self.assertEqual(reports[False][1], reports[False][0])
+        self.assertEqual(reports[True][1] + reports[True][2], reports[True][0])
+        self.assertLess(reports[True][1], reports[False][1] // 2)
 
     def finishing_duplicate_gate(self):
         # Reproduce #576: a completed signal gate is replaced by the exact
