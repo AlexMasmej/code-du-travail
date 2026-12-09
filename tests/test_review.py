@@ -24,6 +24,150 @@ from orchestrator_gate import (ADMIN_CLASSIFICATION, ADMIN_ROUTINE, OWNER_APPROV
                                project_admin_route, routine_owner_pagination, routine_page_edit)
 
 
+import os
+import orchestrator_gate as ev
+
+
+H, B = "a" * 40, "b" * 40
+AT = "2026-12-06T04:03:02Z"
+PR = {"number": 1, "head": {"sha": H, "repo": {"id": 22}, "ref": "contribution"},
+      "base": {"sha": B, "repo": {"id": 11}, "ref": "main"}}
+
+
+class Evidence(unittest.TestCase):
+    def setUp(self):
+        d = TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.f = Path(d.name) / "events"
+        env = patch.dict(os.environ, {"GITHUB_REPOSITORY": "AlexMasmej/code-du-travail", "GITHUB_RUN_ID": "17",
+                         "GITHUB_RUN_ATTEMPT": "2", "REVIEW_EVENTS_FILE": str(self.f), "GITHUB_OUTPUT": ""})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def rows(self):
+        return [json.loads(x) for x in self.f.read_text().splitlines()] if self.f.exists() else []
+
+    def test_signal_is_upper_bound_only(self):
+        run = {"name": "Signal de contribution", "id": 234, "event": "pull_request", "path": ".github/workflows/pr-signal.yml",
+               "created_at": AT, "head_sha": H, "head_branch": "contribution", "repository": {"id": 11},
+               "head_repository": {"id": 22}}
+        ev.observe_review_signal(PR, {"workflow_run": run})
+        for diff in ({"head_sha": B}, {"path": "untrusted"}, {"head_repository": {"id": 11}},
+                     {"repository": {"id": 22}}, {"head_branch": "other"}, {"event": "push"}):
+            ev.observe_review_signal(PR, {"workflow_run": dict(run, **diff)})
+        [row] = self.rows()
+        self.assertEqual((row["kind"], row["at"], row["head"]), ("head_observed", AT, H))
+        self.assertNotIn("base", row)
+
+    def test_active_gate_and_comment_time_have_separate_origins(self):
+        c = {"id": 56, "created_at": AT, "updated_at": AT,
+             "body": f"/orchestrateur corriger {H} {B}\n" + "Motif juridique établi. " * 3}
+        snapshot = {"contribution_path": "contributions/fr/test.json", "contribution_blob": H,
+                    "contribution_digest": ev.review_contribution_digest({"a": 1}), "selected": (c, H, B, "corriger")}
+        ev.observe_review_gate(PR, snapshot, {"created_at": "2026-12-06T04:03:05Z"})
+        ready, verdict = self.rows()
+        self.assertTrue(ready["external"])
+        self.assertEqual(ready["at"], "2026-12-06T04:03:05Z")
+        self.assertEqual((verdict["at"], verdict["decision"]), (AT, "corriger"))
+        self.assertTrue(verdict["evidence_url"].endswith("/pull/1#issuecomment-56"))
+        self.assertTrue(ready["evidence_url"].endswith("/actions/runs/17/attempts/2"))
+
+    def test_no_ready_without_ack_or_edited_verdict(self):
+        c = {"id": 56, "created_at": AT, "updated_at": AT[:-2] + "3Z"}
+        ev.observe_review_gate(PR, {"selected": (c, H, B, "accepter")}, {})
+        self.assertEqual(self.rows(), [])
+
+    def test_gate_hold_is_not_a_substantive_verdict(self):
+        comment = {"id": 56, "created_at": AT, "updated_at": AT,
+                   "body": f"/orchestrateur accepter {H} {B}\nPreuve incomplète."}
+        ev.observe_review_gate(PR, {"selected": (comment, H, B, "corriger")}, {})
+        self.assertEqual(self.rows(), [])
+
+    def test_rectification_requires_explicit_reviewer_admission_and_earlier_valid_verdict(self):
+        def row(n, action, login="reviewer"):
+            return {"id": n, "created_at": AT, "updated_at": AT, "user": {"login": login},
+                    "body": f"/orchestrateur {action} {H} {B}\n" + "Motif juridique établi. " * 3}
+        old, new = row(12, "corriger"), row(56, "accepter")
+        latest = (new, H, B, "accepter")
+        self.assertIsNone(ev.review_rectification([old, new], "reviewer", latest, ()))
+        new["body"] += "\n<!-- rectification-modele:12 -->"
+        self.assertEqual(12, ev.review_rectification([old, new], "reviewer", latest, ()))
+        # An admitted factual misreading can change the rationale while the
+        # correct overall outcome remains corriger (e.g. a second defect stands).
+        same = dict(new, body=new["body"].replace("accepter", "corriger"))
+        self.assertEqual(12, ev.review_rectification([old, same], "reviewer", (same, H, B, "corriger"), ()))
+        for variants in ([], [row(12, "corriger", "other")],
+                         [dict(old, updated_at=AT + "1")], [row(55, "corriger")]):
+            self.assertIsNone(ev.review_rectification(variants + [new], "reviewer", latest, ()))
+        # On a duplicate gate status only a fresh event for this exact current
+        # comment is retained; there is no second admission/status.
+        snapshot = {"selected": latest, "rectifies": 12}
+        self.assertTrue(ev.review_comment_is_current({"action": "created", "comment": {"id": 56}}, snapshot))
+        for e in ({"action": "edited", "comment": {"id": 56}}, {"action": "created", "comment": {"id": 55}}, {}):
+            self.assertFalse(ev.review_comment_is_current(e, snapshot))
+        ev.observe_review_gate(PR, snapshot, None)
+        _, event = self.rows()
+        self.assertEqual(event["kind"], "verdict_rectified")
+        self.assertEqual(event["reason"], "reviewer_misread")
+        self.assertTrue(event["supersedes_url"].endswith("/pull/1#issuecomment-12"))
+
+    def test_review_start_is_reported_by_the_reviewer_and_bound_to_verdict_pair(self):
+        start = "2020-07-20T11:12:13Z"
+        c = {"id": 56, "created_at": AT, "updated_at": AT, "user": {"login":"reviewer"},
+             "body": f"/orchestrateur accepter {H} {B}\n" + "Motif juridique vérifié. " * 3
+                     + f"\r\n<!-- debut-revue:{start} -->\r\n<!-- rectification-modele:12 -->"}
+        from verdict_proof import selected_verdict
+        for author in ("other", "reviewer"):
+            comment = dict(c, user={"login":author})
+            selected = selected_verdict([comment], "reviewer")
+            ev.observe_review_gate(PR, {"selected":selected}, {})
+        reported, decision = self.rows()
+        self.assertEqual((reported["kind"], reported["at"], reported["provenance"]),
+                         ("review_started", start, "reviewer.reported_start"))
+        self.assertEqual((reported["head"], reported["base"], reported["evidence_url"]),
+                         (H, B, decision["evidence_url"]))
+        self.assertEqual((decision["kind"], decision["at"]), ("verdict", AT))
+
+    def test_future_duplicate_malformed_or_quoted_start_never_supplies_a_measurement(self):
+        good = "<!-- debut-revue:2020-07-20T11:12:13Z -->"
+        for footer in (good + "\n" + good, good + "\n<!-- DEBUT-REVUE:x -->",
+                       good.replace("2020", "2120"), good.replace("07-20", "02-31"),
+                       good.replace("T", " "), good.replace("Z", "+00:00"), "> " + good,
+                       good + "\nFin de la citation.", "```\n" + good + "\n```", good.replace("-->", ""), "```text\n" + good):
+            with self.subTest(footer=footer):
+                c = {"id": 56, "created_at": AT, "updated_at": AT, "user":{"login":"reviewer"},
+                     "body": f"/orchestrateur accepter {H} {B}\n" + "Motif juridique vérifié. " * 3 + "\n" + footer}
+                self.assertIsNone(ev.reviewer_reported_start(c))
+                self.assertEqual(verdict([c], "reviewer", H, B), "accepter")
+
+    def test_metadata_only_never_validates_a_verdict_or_a_previous_rectification(self):
+        tag = "<!-- debut-revue:2020-07-20T11:12:13Z -->"
+        c = {"id": 12, "created_at": AT, "updated_at": AT, "user":{"login":"reviewer"},
+             "body": f"/orchestrateur accepter {H} {B}\nBref.\n" + tag}
+        self.assertEqual(verdict([c], "reviewer", H, B), "corriger")
+        ev.observe_review_gate(PR, {"selected":(c,H,B,"corriger")}, {})
+        self.assertEqual(self.rows(), [])
+        newer = dict(c, id=56, body=f"/orchestrateur corriger {H} {B}\n" + "Motif juridique vérifié. " * 3
+                     + "\n<!-- rectification-modele:12 -->")
+        self.assertIsNone(ev.review_rectification([c,newer], "reviewer", (newer,H,B,"corriger"), ()))
+        c["body"]=c["body"].replace(tag, "<!-- debut-revue:invalide " + "X" * 90 + " -->")
+        self.assertEqual(verdict([c], "reviewer", H, B), "corriger")
+
+    def test_invalid_and_missing_times_and_paths(self):
+        ev.record_review_event("head_observed", 2, H, provenance="test", evidence="https://evil.net")
+        ev.record_review_event("head_observed", 2, "invalid", provenance="test")
+        ev.record_review_event("head_observed", 2, H, provenance="test", at="2026-01-01")
+        ev.review_comment_event("review_requested", 2, H, B, {"id": 2})
+        self.assertEqual(self.rows(), [])
+        with patch.dict(os.environ, {"REVIEW_EVENTS_FILE": "/dev/null/junk"}):
+            ev.record_review_event("head_observed", 2, H, provenance="test")
+
+    def test_digest_whitespace_order_and_unicode(self):
+        self.assertEqual(ev.review_contribution_digest({"b": "é", "a": 1}), ev.review_contribution_digest({"a": 1, "b": "é"}))
+        self.assertNotEqual(ev.review_contribution_digest({"n": 3}), ev.review_contribution_digest({"n": 4}))
+        self.assertEqual(len(ev.review_contribution_digest({"bad": chr(0xd800)})), 64)
+
+
 class ReviewTests(unittest.TestCase):
     def test_shared_quota_deadlines_and_successful_dispatch_at_reserve(self):
         api = GitHub("owner/repo", "test")
@@ -996,8 +1140,8 @@ class ReviewTests(unittest.TestCase):
               "user": {"id": 8, "login": "author"}, "changed_files": 1,
               "head": {"sha": head, "repo": {"id": 10, "full_name": "author/repo"}},
               "base": {"sha": base, "ref": "main", "repo": repository}}
-        from orchestrator_gate import CORRECTED_REVIEW
-        for variant in ("current", "stale-head", "revoked", "corrected"):
+        from orchestrator_gate import CORRECTED_REVIEW, FIRST_REVIEW
+        for variant in ("current", "stale-head", "revoked", "corrected", "first", "unrelated"):
             with self.subTest(variant=variant), TemporaryDirectory() as folder:
                 path = Path(folder)
                 event = {"repository": repository, "inputs": {"pr": "42", "head": head, "base": base}}
@@ -1017,6 +1161,8 @@ class ReviewTests(unittest.TestCase):
                         patch("orchestrator_gate.project_admin_route", return_value=None), \
                         patch("orchestrator_gate.record_withdrawal", return_value=False), \
                         patch("orchestrator_gate.evaluate", return_value=(("pending", CORRECTED_REVIEW) if variant == "corrected"
+                                                                         else ("pending", FIRST_REVIEW) if variant == "first"
+                                                                         else ("pending", "Dossier conforme. Autre raison.") if variant == "unrelated"
                                                                          else ("success", "Dossier vérifié."))), \
                         patch("orchestrator_gate.authorization_current", return_value=variant != "revoked"), \
                         patch("orchestrator_gate.get_ledger", return_value={"assignments": {"12": {}}}), \
@@ -1027,13 +1173,13 @@ class ReviewTests(unittest.TestCase):
                     else:
                         main()
                 output = (path / "output").read_text()
-                expected = f"pr=42\nhead={head}\nbase={base}\n" if variant in ("current", "corrected") else ""
-                self.assertEqual(output, expected + ("mode=recheck\n" if variant == "corrected" else ""))
+                expected = f"pr=42\nhead={head}\nbase={base}\n" if variant in ("current", "corrected", "first") else ""
+                self.assertEqual(output, expected + ("mode=recheck\n" if variant in ("corrected", "first") else ""))
                 if variant == "stale-head":
                     api.status.assert_not_called()
                 else:
                     self.assertEqual(api.status.call_args.args[2], {"current": "success", "corrected": "pending",
-                                                                    "revoked": "failure"}[variant])
+                                                                    "first": "pending", "unrelated": "pending", "revoked": "failure"}[variant])
 
     def test_only_real_contribution_signals_and_verdict_events_notify(self):
         run = {"name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",
