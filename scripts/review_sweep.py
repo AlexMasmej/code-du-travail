@@ -346,6 +346,16 @@ def single_filing(pr):
             and bool(CONTRIBUTION_PATH.fullmatch(nodes[0].get("path") or "")))
 
 
+def known_filing_scope(pr):
+    """An incomplete file connection cannot erase a persisted acceptance hint."""
+    count = pr.get("changedFiles")
+    conn = pr.get("files") or {}
+    nodes = conn.get("nodes") or []
+    return (type(count) is int and (count != 1 or
+            (conn.get("pageInfo", {}).get("hasNextPage") is False and len(nodes) == 1
+             and isinstance(nodes[0], dict) and bool(nodes[0].get("path")) and bool(nodes[0].get("changeType")))))
+
+
 FILING = """query($owner:String!, $name:String!, $branch:String!, $number:Int!) {
   repository(owner:$owner, name:$name) {
     databaseId ref(qualifiedName:$branch) {target {oid}}
@@ -707,11 +717,28 @@ def observe_review(state, repository, pr, base, history, prior, decision, now, r
                     "last_verdict_at": verdict_at, "last_verdict": None if not prior else {
                         "decision": prior[3], "head": prior[1], "base": prior[2],
                         "body_sha256": hashlib.sha256(prior[0]["body"].encode()).hexdigest()},
-                    "gate_repair_required": bool(repair)}
+                    "gate_repair_required": bool(repair), "merge_state": pr.get("mergeStateStatus")}
+    if (previous.get("head") == head and previous.get("last_verdict_at") == verdict_at
+            and previous.get("last_verdict") == rows[number]["last_verdict"]
+            and "priority_checked_at" in previous):
+        rows[number]["priority_checked_at"] = previous["priority_checked_at"]
     if not prior:
         gate = filing_pending_gate(pr, repository)
         rows[number]["first_review_ready"] = bool(not repair and gate and gate["description"] == FIRST_REVIEW
                                                   and gate["targetUrl"].endswith("#base-" + base))
+
+
+def accepted_priority(state):
+    """Rotate persisted acceptance hints; only a fresh PR read can act on one.
+
+    A new verdict goes before historical hints awaiting their first check. This
+    prevents old merged observations from delaying a newly observed acceptance.
+    Once checked, even a blocked acceptance yields its place to the others.
+    """
+    rows = (row for row in state.get("substantive_reviews", {}).values()
+            if row.get("state", "").startswith("accepted_"))
+    return min(rows, key=lambda row: (row.get("priority_checked_at", 0),
+               -timestamp(row.get("last_verdict_at") or row["observed_at"]).timestamp(), row["pr"]), default=None)
 
 
 def review_worklist(state, now):
@@ -758,7 +785,13 @@ def review_worklist(state, now):
 def save_review_worklist(state, checkpoint, entries):
     now = datetime.now(timezone.utc)
     items, omitted = review_worklist(state, now)
-    state["substantive_reviews"] = {str(row["pr"]): row for row in items}
+    # The bounded artifact is a projection, not the lifetime of an acceptance.
+    # Keep its routing hint until a fresh read consumes or supersedes it, even
+    # when it falls outside the artifact's age or row limits.
+    retained = {number: row for number, row in state.get("substantive_reviews", {}).items()
+                if row.get("state", "").startswith("accepted_")}
+    retained.update({str(row["pr"]): row for row in items})
+    state["substantive_reviews"] = retained
     document = {"schema": 1, "generated_at": now.isoformat(), "main_sha": state.get("worklist_main_sha"),
                 "routing_only": True, "read_before_act": True, "complete": False,
                 "last_inspection_at": state.get("last_inspection_at"), "retry_at": state.get("retry_at"),
@@ -994,10 +1027,22 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             if critical_only and repair:
                 summary.append(f"- #{number} · réserve de fusion : contrôle actuel non admissible")
                 continue  # Never spend the admission band on gate repairs or review requests.
-            merge = (scheduled and not merge_sent and not repair and (route == "owner" or decision == "accepter") and gate
-                     and (gate["state"] == "SUCCESS" or
-                          (gate["state"] == "FAILURE" and
-                           gate["description"] == "Actualiser la branche de la PR depuis main.")))
+            merge_candidate = (scheduled and not repair and (route == "owner" or decision == "accepter") and gate
+                               and (gate["state"] == "SUCCESS" or
+                                    (gate["state"] == "FAILURE" and
+                                     gate["description"] == "Actualiser la branche de la PR depuis main.")))
+            if (merge_candidate and gate["state"] == "SUCCESS"
+                    and pr.get("mergeStateStatus") in ("BLOCKED", "DIRTY", "UNKNOWN")):
+                # This paid-for GitHub observation cannot authorize a merge, but
+                # it can spare the only admission from a known unavailable PR.
+                # A FAILURE asking for branch sync still goes to the worker;
+                # BEHIND and UNSTABLE also need its existing protected checks.
+                reason = "github_" + pr["mergeStateStatus"].lower()
+                if filing:
+                    state["substantive_reviews"][str(number)]["merge_deferred_reason"] = reason
+                summary.append(f"- #{number} · fusion différée ({reason}), acceptation conservée")
+                continue
+            merge = merge_candidate and not merge_sent
             # A merge signal for an older base retains its intent only for a
             # legal filing with a latest favorable decision. Offer the current
             # pair to review.yml. This never sends a substantive request: due
@@ -1264,10 +1309,11 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
     previous = checkpoint.read_text(encoding="utf8") if checkpoint.exists() else "{}"
     state = json.loads(previous)
     now = time.time()
-    if broad_wake and 0 <= now - state.get("last_broad_at", 0) < 60:
+    priority = accepted_priority(state)
+    if priority is None and broad_wake and 0 <= now - state.get("last_broad_at", 0) < 60:
         entries.append("Réveil général regroupé avec une inspection réussie depuis moins d’une minute.")
         return []
-    if heartbeat and 0 <= now - state.get("last_inspection_at", 0) < HEARTBEAT_MAX_AGE:
+    if priority is None and heartbeat and 0 <= now - state.get("last_inspection_at", 0) < HEARTBEAT_MAX_AGE:
         entries.append("Une inspection a déjà parcouru la file dans les cinq dernières minutes.")
         return []
     deferred = state.get("retry_at", 0) > now
@@ -1286,10 +1332,53 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
         state["quiet"] = {k: v for k, v in state["quiet"].items() if v["until"] > now}
     state["dispatches"] = {k: v for k, v in state.get("dispatches", {}).items() if v["expires"] > now}
     api.reserve = CRITICAL_RESERVE if deferred else QUOTA_RESERVE
+    priority_checked = None
     try:
         api.quota_preflight()
         base = base_tip(api, branch)
         state["worklist_main_sha"] = base
+        fetched = {}
+        unavailable = object()
+        read_failed = []
+        def read_pr(number):
+            if number not in fetched:
+                owner, name = repo.split("/")
+                try:
+                    data = api.graphql(ONE, {"owner": owner, "name": name, "number": number})
+                    fetched[number] = data["data"]["repository"]["pullRequest"]
+                except GitHubRateLimit:
+                    raise
+                except (HTTPError, URLError, RuntimeError) as error:
+                    if deferred or (isinstance(error, RuntimeError) and not str(error).startswith("Échec GraphQL :")):
+                        raise
+                    # A locked/transferred or temporarily unreadable priority
+                    # must not become a new head-of-line blocker. Keep its hint,
+                    # rotate it, and spend no second read on the same candidate.
+                    fetched[number] = unavailable
+                    read_failed.append(number)
+                    entries.append(f"- #{number} · lecture GitHub indisponible, priorité conservée")
+            return fetched[number]
+
+        priority_rows = []
+        unknown_scope = set()
+        if priority is not None and not deferred:
+            number = priority["pr"]
+            pr = read_pr(number)
+            priority_checked = number
+            if pr is unavailable:
+                pass
+            elif (not pr or pr["number"] != number or pr["state"] != "OPEN" or pr.get("isDraft") is not False
+                    or pr["baseRefName"] != branch or (known_filing_scope(pr) and not single_filing(pr))):
+                state.get("substantive_reviews", {}).pop(str(number), None)
+                entries.append(f"- #{number} · priorité acceptée terminée ou périmètre modifié")
+            elif not single_filing(pr):
+                unknown_scope.add(number)
+                entries.append(f"- #{number} · périmètre incomplet, priorité conservée")
+            else:
+                # The current head may be a worker sync whose exact wake never
+                # started. The persisted head is only a hint, never a constraint
+                # or a proof: sweep and the protected worker validate it again.
+                priority_rows.append(pr)
         if target is not None:
             number, head, expected_base = target
             exact = []
@@ -1297,14 +1386,18 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             if moved:
                 entries.append("La base a avancé depuis le contrôle.")
             if not moved or not deferred:
-                owner, name = repo.split("/")
-                data = api.graphql(ONE, {"owner": owner, "name": name, "number": number})
-                pr = data["data"]["repository"]["pullRequest"]
+                pr = read_pr(number)
                 # baseRefOid can retain the opening base. The live branch tip above
                 # and the worker's independent live reads bind this routing hint.
-                if (not pr or pr["number"] != number or pr["state"] != "OPEN" or pr["headRefOid"] != head
+                if pr is unavailable or number in unknown_scope:
+                    pass
+                elif (not pr or pr["number"] != number or pr["state"] != "OPEN" or pr["headRefOid"] != head
                         or pr["baseRefName"] != branch):
-                    state.get("substantive_reviews", {}).pop(str(number), None)
+                    # A superseded notification must not erase a still-open
+                    # acceptance, especially after a protected branch sync.
+                    if (not pr or pr["number"] != number or pr["state"] != "OPEN"
+                            or pr["baseRefName"] != branch):
+                        state.get("substantive_reviews", {}).pop(str(number), None)
                     entries.append("La PR a changé depuis le contrôle.")
                 elif moved and (pr.get("isDraft") is not False or not single_filing(pr)):
                     entries.append("Priorité du retour non conservée : contribution non confirmée.")
@@ -1315,7 +1408,9 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                     exact.append(pr)
             if filing_only and (not exact or exact[0].get("isDraft") is not False or not single_filing(exact[0])):
                 entries.append("Signal de fiche périmé ou périmètre non confirmé.")
-                return []
+                if not priority_rows:
+                    return []
+                exact = []
             if deferred:
                 if (not exact or pr.get("isDraft") or
                         not critical_target_gate(api, repo, branch, pr, head, base)):
@@ -1326,16 +1421,23 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                              merge_only=True, critical_only=True)
             # Target bursts can coalesce a pending broad pass. Every such wake
             # therefore advances the SAME fair cursor, including stale targets.
-            # One target + two creation-order rows stays below the four-row bound;
+            # One persisted priority + one target + two creation-order rows
+            # stays within the four-row bound. Reuse the read when they coincide;
             # one sweep also shares the quota reserve and single merge dispatch.
             target_numbers = {number} if exact else set()
-            fair = candidates(api, repo, branch, state, base, recent_limit=0, skip=target_numbers)
-            errors = sweep(api, repo, branch, account, chain(exact, fair), entries, state=state, base=base,
+            priority_numbers = {row["number"] for row in priority_rows}
+            selected = chain(priority_rows, (row for row in exact if row["number"] not in priority_numbers))
+            fair = candidates(api, repo, branch, state, base, recent_limit=0,
+                              skip=target_numbers | set(fetched))
+            errors = sweep(api, repo, branch, account, chain(selected, fair), entries, state=state, base=base,
                            merge_only_numbers=() if recheck else target_numbers,
-                           recheck_numbers=target_numbers if recheck else (), retarget_merge=moved and not recheck)
+                           recheck_numbers=target_numbers if recheck else (),
+                           retarget_merge=(moved or bool(priority_numbers & target_numbers)) and not recheck)
         else:
-            rows = candidates(api, repo, branch, state, base)
-            errors = sweep(api, repo, branch, account, rows, entries, state=state, base=base)
+            rows = candidates(api, repo, branch, state, base,
+                              recent_limit=RECENT_LIMIT - bool(fetched), skip=set(fetched))
+            errors = sweep(api, repo, branch, account, chain(priority_rows, rows), entries, state=state, base=base)
+        errors = read_failed + errors
         if not errors:
             state["last_inspection_at"] = time.time()
             if target is None:
@@ -1352,6 +1454,9 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
         entries.append(str(error))
         raise
     finally:
+        checked = state.get("substantive_reviews", {}).get(str(priority_checked))
+        if checked and checked.get("state", "").startswith("accepted_"):
+            checked["priority_checked_at"] = now
         save_review_worklist(state, checkpoint, entries)
         updated = json.dumps(state)
         if updated != previous:
