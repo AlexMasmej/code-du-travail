@@ -1,7 +1,22 @@
 {
   "mission": "red-team",
   "unit": "lot-000030435007",
-  "findings": [],
+  "findings": [
+    {
+      "target": "draft",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000038156571",
+        "LEGIARTI000046373840",
+        "LEGIARTI000038156584"
+      ],
+      "facts": "En novembre 2026, une entreprise utilisatrice belge fait travailler sur un chantier en France des intérimaires d'une agence également établie en Belgique. L'agence a déclaré le détachement et désigné un représentant. L'utilisatrice n'a pas informé l'agence, avant le détachement, du départ en France ni des règles applicables. L'administration examine seulement ce manquement de l'utilisatrice, hors régime du transport routier.",
+      "reading_a": "Dans le corpus figé, le IV de L. 1262-2-1 impose l'information préalable à l'entreprise utilisatrice étrangère. Le dernier alinéa de L. 1264-2 renvoie précisément à ce IV et rend son omission passible de l'amende administrative prévue par L. 1264-3, indépendamment des formalités déjà accomplies par l'agence.",
+      "reading_b": "Le passage intégré place cette obligation de l'utilisatrice au II et emploie le numéro IV pour le décret de dématérialisation provenant de L. 1262-2-2. Suivi à la lettre dans la réécriture, le renvoi au IV ne conduit plus à l'information préalable. Une lecture par objet peut retrouver l'obligation au II grâce aux textes officiels, mais doit s'écarter de la numérotation affichée.",
+      "consequence": "Sur les mêmes faits, le renvoi officiel permet d'identifier le fondement de l'amende, tandis que le renvoi suivi dans la réécriture pointe vers une règle sans rapport avec le manquement. Conserver la numérotation d'origine et la séparation de L. 1262-2-2 rétablit le lien sans changer la règle de fond.",
+      "disposition": "constat"
+    }
+  ],
   "checks": [
     {
       "article_ids": [
@@ -22,6 +37,16 @@
       "facts": "En 2026 une agence belge d’intérim détache deux salariés qui restent liés à elle par leur contrat de travail et travaillent habituellement hors de France. L’un est mis à disposition d’une entreprise établie en France. L’autre est mis à disposition d’une entreprise établie en Belgique qui réalise temporairement un chantier en France. Aucun ne relève du transport routier.",
       "expected": "Dans les deux cas l’agence doit déclarer préalablement le détachement et désigner un représentant. L’utilisateur français informe l’agence des règles de rémunération applicables. L’utilisateur belge doit informer préalablement l’agence du détachement et des règles applicables et justifier cette information sur demande des services de contrôle.",
       "reasoning": "Les deux cas relèvent respectivement des 1° et 2° de L. 1262-2. Les I et II de L. 1262-2-1 visent l’agence employeur dans les deux cas. Le IV vise l’utilisateur établi hors de France et le V celui établi en France. L’accomplissement des formalités de l’agence ne présume pas la régularité du détachement selon le III. Les faits se situent après le 30 juillet 2020, hors de la réserve des salariés roulants figurant dans la note d’application."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030435071",
+        "LEGIARTI000006901298",
+        "LEGIARTI000006901268"
+      ],
+      "facts": "Une mission commence un lundi en 2026, le mardi et le mercredi étant ouvrables. L'agence transmet au salarié son contrat de mission le mardi. L'agence et l'entreprise utilisatrice ne concluent le contrat écrit distinct de mise à disposition que le jeudi. Dans la variante, elles le concluent le mercredi et l'agence ne transmet au salarié son contrat de mission que le jeudi. Les éléments de rémunération sont complets et il n'y a pas de récidive.",
+      "expected": "Le premier scénario entre dans le 1° de L. 1255-10, qui prévoit une amende de 3 750 euros pour l'utilisateur. Dans la variante, le retard de transmission du contrat de mission ne relève pas de ce 1°.",
+      "reasoning": "L. 1251-42 fixe le délai de conclusion du contrat entre les deux entreprises au mercredi. Dans la source et la réécriture de L. 1255-10, ce contrat est celui visé par l'incrimination. Le délai de transmission au salarié fixé par L. 1251-17 porte sur un autre contrat et ne se substitue pas au délai de conclusion."
     }
   ]
 }
