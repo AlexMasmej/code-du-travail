@@ -524,6 +524,19 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
     require(pr["state"] == "open" and not pr["draft"] and pr["base"]["ref"] == branch
             and pr["base"]["repo"]["full_name"].casefold() == repository.casefold(), "PR indisponible.")
     require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions invalides.")
+    if (publication_output is not None and expected is not None and head == expected[0] and base != expected[1]
+            and pr["draft"] is False and pr.get("number") == number
+            and type(pr.get("changed_files")) is int and pr["changed_files"] == 1):
+        # A can merge while B waits in the serialized workflow queue. Relay
+        # B's original routing hint once to the inspector, which rereads B
+        # and deduplicates work on the current pair. Never export a synced
+        # pair, favorable gate or merge result on this path.
+        files = api.request(f"pulls/{number}/files?per_page=2")
+        if (isinstance(files, list) and len(files) == 1 and isinstance(files[0], dict)
+                and files[0].get("status") in ("added", "modified") and PATH.fullmatch(files[0].get("filename") or "")):
+            with open(publication_output, "a", encoding="utf-8") as destination:
+                print("stale_merge=true", file=destination)
+            print(f"PR #{number} · base passée de {expected[1]} à {base}, cible à réinspecter.")
     require(expected is None or (head, base) == expected, "La version demandée a changé.")
     route = owner_route(api, repository, pr)
     require(route in (None, "owner"), "Périmètre du projet ou révisions à vérifier.")
@@ -559,7 +572,10 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
         require(revision(live_pr(api, number, branch)) == revision(current),
                 "La PR a changé pendant la vérification finale du périmètre.")
 
+    merge_started_at = None
+
     def confirm_legal():
+        nonlocal merge_started_at
         # Protection discovery performs network reads. Bind the legal evidence
         # again after those reads, at the protected write boundary.
         current = live_pr(api, number, branch)
@@ -577,6 +593,8 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
                 "Les contrôles ont changé avant la fusion.")
         require(revision(live_pr(api, number, branch)) == revision(current),
                 "La PR a changé pendant la vérification finale de la preuve.")
+        if os.getenv("REVIEW_EVENTS_FILE"):
+            merge_started_at = datetime.now(timezone.utc).isoformat()
 
     if not owner:
         require(api.request(f"issues/{lease_number(latest.get('body'))}")["state"] == "open", "Attribution fermée.")
@@ -588,8 +606,14 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
     require(base_tip(api, branch) == base, "La branche de base a avancé.")
     # GitHub's ordinary merge operation enforces the expected head and applicable rules.
     # A strict up-to-date branch rule also enforces freshness of the base on the server.
-    result = api.request(f"pulls/{number}/merge", {"sha": head, "merge_method": "merge"}, method="PUT",
-                         before_merge=confirm_owner if owner else confirm_legal)
+    try:
+        result = api.request(f"pulls/{number}/merge", {"sha": head, "merge_method": "merge"}, method="PUT",
+                             before_merge=confirm_owner if owner else confirm_legal)
+    finally:
+        if merge_started_at is not None:
+            from orchestrator_gate import record_review_event
+            record_review_event("merge_started", number, head, base, at=merge_started_at,
+                   provenance="worker.protected_merge.started")
     if result.get("merged") is not True or not re.fullmatch(SHA, result.get("sha") or ""):
         raise RuntimeError("GitHub n’a pas confirmé la fusion demandée.")
     commit = api.request("git/commits/" + result["sha"])
@@ -597,6 +621,10 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
         raise RuntimeError(f"Fusion #{number} enregistrée mais parents différents des commits examinés.")
     # Only legal contributions refresh assignments. The workflow publishes the
     # edition after every confirmed merge, including changes to its generator.
+    if not owner and os.getenv("REVIEW_EVENTS_FILE"):
+        from orchestrator_gate import record_review_event
+        record_review_event("merged", number, head, base, provenance="worker.parents_verified",
+               merge_sha=result["sha"], parents=[base, head])
     if not owner and publication_output is not None:
         with open(publication_output, "a", encoding="utf-8") as output:
             print(f"pr={number}", file=output)
@@ -815,9 +843,15 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
               f"le {retry_time(retry['retry_at'])}.")
         return False
 
+    if os.getenv("REVIEW_EVENTS_FILE"):
+        from orchestrator_gate import record_review_event
+        record_review_event("sync_requested", number, expected_head, base, provenance="worker.update_branch.acknowledged")
     try:
         head, verified = verified_refresh(api, number, branch, expected_head, base, before)
         if verified:
+            if os.getenv("REVIEW_EVENTS_FILE"):
+                record_review_event("synchronized", number, head, base, provenance="worker.parents_and_diff_verified",
+                       previous_head=expected_head, contribution_blob=before[2])
             print(f"PR #{number} · parents Git de {head} confirmés : {expected_head} et {base}. "
                   f"Le différentiel complet et le blob {before[2]} sont identiques. Preuve du verdict à revalider.")
             if write_sync_recheck(api, repository, branch, number, head, base, recheck_output):
