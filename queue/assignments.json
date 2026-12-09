@@ -11673,7 +11673,8 @@
       "web_ticket": "d97b14f4a082439fa9424ad2b491d11c",
       "notified": "active",
       "checked_head": "23d7563061d84490031687104df02418444aebc3",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-09T23:24:04Z"
     },
     "1637": {
       "owner": "tguillemaud",
@@ -11701,7 +11702,8 @@
       "web_ticket": "a7b65978e585477087b84bd0e6f3da74",
       "notified": "active",
       "checked_head": "cdfbe8b27eb82c85726cbcd108b54d38905e4665",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-09T23:24:04Z"
     },
     "1639": {
       "owner": "AlexMasmej",
@@ -11715,7 +11717,8 @@
       "web_ticket": "15240f69639244b8b58f20884537649c",
       "notified": "active",
       "checked_head": "09a8e5ee825ff0a4afc88918e3298ada4a5a48a2",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-09T23:24:04Z"
     },
     "1640": {
       "owner": "AlexMasmej",
@@ -11729,7 +11732,8 @@
       "web_ticket": "bc1a06db2ecb483aae291dfd59ace1fc",
       "notified": "active",
       "checked_head": "dac8a50798544e47443b3fac489fd0e81e867536",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-09T23:24:04Z"
     },
     "1642": {
       "owner": "tguillemaud",
@@ -11771,7 +11775,8 @@
       "expires_at": "2026-12-09T15:53:21Z",
       "notified": "active",
       "checked_head": "c7b8729edcd2cbab54c0ed36bcec869beb7e7daf",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-09T23:24:04Z"
     },
     "1647": {
       "owner": "AlexMasmej",
@@ -17030,12 +17035,14 @@
       "unit": "lot-000006651050",
       "mission": "red-team",
       "basis": "source",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 2452,
       "assigned_at": "2026-12-08T22:12:15Z",
       "expires_at": "2026-12-10T22:12:15Z",
       "web_ticket": "b038892f6ebd4caa98881d3ede486b0b",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "e254c3d32cfe18cc7a7cd934bbf9ed6308219b6f",
+      "file_matches": true
     },
     "2410": {
       "owner": "AlexMasmej",
@@ -17304,9 +17311,20 @@
       "expires_at": "2026-12-11T17:22:10Z",
       "web_ticket": "7d96279861224479b9e6747be5b1b76e",
       "notified": "active"
+    },
+    "2453": {
+      "owner": "AlexMasmej",
+      "unit": "inter-2085255d6385966b986c02334c948e5c36450062c661d0c8bd3b29233f6b36b3",
+      "mission": "cross-check",
+      "basis": "cross-inter-2085255d6385966b986c02334c948e5c36450062c661d0c8bd3b29233f6b36b3",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-09T17:24:04Z",
+      "expires_at": "2026-12-11T17:24:04Z",
+      "web_ticket": "010387efb81e4431801b90a3998fa143"
     }
   },
-  "updated_at": "2026-12-09T17:22:39Z",
+  "updated_at": "2026-12-09T17:24:26Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -26842,7 +26860,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "2410": {
       "evidence": "self-declared",
@@ -27011,11 +27029,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "2453": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-09T17:22:10Z",
+    "observed_at": "2026-12-09T17:24:04Z",
     "complete": true,
     "entries": [
       {
@@ -32841,6 +32867,13 @@
         "owner": "AlexMasmej",
         "mission": "red-team",
         "unit": "lot-000037387398"
+      },
+      {
+        "pr": 2452,
+        "head": "e254c3d32cfe18cc7a7cd934bbf9ed6308219b6f",
+        "owner": "AlexMasmej",
+        "mission": "red-team",
+        "unit": "lot-000006651050"
       }
     ],
     "file_cache": {
