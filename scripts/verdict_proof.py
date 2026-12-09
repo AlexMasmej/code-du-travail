@@ -103,41 +103,67 @@ def references(value, number_ids):
         prefix, first, final_prefix, last = match.groups()
         left = tuple(int(part) for part in re.split(r"\s*-\s*", first))
         right = tuple(int(part) for part in re.split(r"\s*-\s*", last))
-        if final_prefix not in (None, prefix) or left > right:
+        # R. and D. articles share one numbering: « R. 3243-1 à D. 3243-8 » is an ordinary range.
+        prefixes = {prefix, final_prefix or prefix}
+        if (len(prefixes) > 1 and prefixes != {"R", "D"}) or left > right:
             refs.update(ref for values in number_ids.values() for ref in values)
             continue
         for number, values in number_ids.items():
-            if number.startswith(prefix) and re.fullmatch(r"[0-9]+(?:-[0-9]+)+", number[1:]):
+            if number[:1] in prefixes and re.fullmatch(r"[0-9]+(?:-[0-9]+)+", number[1:]):
                 if left <= tuple(int(part) for part in number[1:].split("-")) <= right:
                     refs.update(values)
     return refs
 
 
+HEADING_LEVELS = ("partie", "livre", "titre", "chapitre", "section", "sous-section", "paragraphe")
+
+
+def heading_level(part):
+    """Level of a corpus heading; « Partie législative » is the outer category, not a « partie »."""
+    text = part.casefold()
+    if re.match(r"\S+ partie\b", text):
+        return "partie"
+    return next((level for level in HEADING_LEVELS[1:] if text.startswith(level + " ")), None)
+
+
 def implicit_references(value, contexts, source):
-    """Resolve relative legal scopes from corpus hierarchy; ambiguity pins everything."""
+    """Resolve relative legal scopes from the corpus hierarchy.
+
+    Mentions of the whole Code (« présent code », « code du travail »), of named
+    external texts, of absolute structural headings and anaphoric wording
+    (« ci-dessus », « précité », « ce dernier »...) designate no article that
+    this closure can resolve. They remain bound through the complete frozen
+    corpus, sealed in every proof, and through the whole lots already in the
+    closure; on their own they no longer pin every accepted contribution.
+    A relative scope designates the article's own division of that level; when
+    the corpus omits that level for the article, its deepest higher heading.
+    An ambiguous or empty hierarchy still pins everything.
+    """
     text = prose(value).casefold()
     scopes = re.findall(r"\b(présent(?:e)?|même|précédent(?:e)?|suivant(?:e)?)\s+"
                         r"(sous-section|section|chapitre|titre|livre|partie|code)\b", text)
-    # Absolute structural references and named external Codes need legal judgment;
-    # their independence cannot be inferred by a lexical article-number matcher.
-    if re.search(r"\bcode\b|\b(?:livre|titre|chapitre|section|sous-section|partie)\s+(?:[ivxlcdm]+|[0-9]+)\b"
-                 r"|ci-dessus|ci-après|\b(?:précité|susvisé)\w*|présentes dispositions|ce dernier"
-                 r"|\bet\s+suivants?\b|\barticles?\s+(?:[0-9]|[ivxlcdm]+\b|suivants?\b)"
-                 r"|\b(?:cette|ces|cesdits|lesdits)\s+(?:section|chapitre|titre|livre|partie|article|disposition)"
-                 r"|\b(?:chapitres|sections|titres|livres|parties)\s+(?:précédents?|suivants?|présents?)", text):
-        return set(source)
     result = set()
     for relative, label in scopes:
-        if label == "code" or not contexts:
+        if label == "code":
+            # The whole Code is the frozen corpus, already sealed byte for byte.
+            continue
+        if not contexts:
             return set(source)
         for row in contexts:
             hierarchy = row.get("path")
             if not isinstance(hierarchy, list) or not all(isinstance(part, str) for part in hierarchy):
                 return set(source)
-            depths = [i for i, part in enumerate(hierarchy) if part.casefold().startswith(label + " ")]
-            if len(depths) != 1:
+            depths = [i for i, part in enumerate(hierarchy) if heading_level(part) == label]
+            if len(depths) > 1:
                 return set(source)
-            depth = depths[0] + (0 if relative.startswith(("précédent", "suivant")) else 1)
+            if depths:
+                depth = depths[0] + (0 if relative.startswith(("précédent", "suivant")) else 1)
+            else:
+                # The corpus omits this level for the article: the designated
+                # division lies inside the article's deepest higher heading.
+                higher = [i for i, part in enumerate(hierarchy)
+                          if heading_level(part) in HEADING_LEVELS[:HEADING_LEVELS.index(label)]]
+                depth = higher[-1] + 1 if higher else 0
             prefix = hierarchy[:depth]
             if not prefix:
                 return set(source)
@@ -312,14 +338,29 @@ def attested_external_sources(root, data, unknown, records):
 
 
 def legal_dependency_context(root, data, external_sources=()):
-    """Conservative transitive closure over source references and accepted leads.
+    """Accepted contributions on which the candidate's legal analysis depends.
 
-    All corpus bytes remain pinned. Every accepted contribution sharing a source,
-    cited article, numbered reference or cross-lot lead is pinned too. Unknown
-    structured source IDs and unknown contribution paths fail closed. Unknown
-    candidate prose IDs require the authorized reviewer's explicit evidence.
-    Already accepted prose is trusted base data: opaque IDs conservatively pin
-    every accepted file, and remain explicit in the proof's context.
+    All corpus bytes and protocol inputs remain pinned by proof_context. Each
+    fiche, candidate or accepted, has two article sets resolved on the frozen
+    corpus. Its own articles are its lot (simplify, red-team) and every
+    structured source or cross-lot lead (``article_id``, ``article_ids``...).
+    Its citations add every article that its prose, or the source texts of its
+    own articles, designate by identifier, number, range or resolvable
+    relative scope. An accepted fiche is pinned when it covers or cites one of
+    the candidate's own articles, or when the candidate cites one of its own
+    articles. Two fiches that merely cite a common third article are not
+    linked, and pinning is not transitive through other contributions, which
+    never change the frozen corpus. Unknown structured source IDs and unknown
+    contribution paths fail closed. Unknown candidate prose IDs require the
+    authorized reviewer's explicit evidence. A scope that cannot be resolved
+    pins every file.
+
+    An article ID outside the frozen corpus (an external text) cannot change in
+    this repository. In accepted prose it is resolved to the fiche's own and
+    cited corpus articles, and acts as a shared key: any accepted fiche citing
+    an external ID that the candidate cites is pinned as well. The external
+    IDs of every pinned fiche remain explicit in the proof's context. A fiche
+    whose only links are external IDs is pinned for every candidate.
     """
     from validate_contribution import read, require
     units = read(root / "corpus/units.json")
@@ -331,16 +372,33 @@ def legal_dependency_context(root, data, external_sources=()):
         for row in rows:
             source[row["id"]] = row
             number_ids.setdefault(row["number"], set()).add(row["id"])
+
+    def articles(payload):
+        """Own articles, then cited articles, of one fiche; external IDs apart."""
+        cited = references(payload, number_ids)
+        unknown = cited - owners.keys()
+        own = internal_references(payload)
+        if payload["mission"] != "cross-check":
+            own.update(ref for ref, owner in owners.items() if owner == payload["unit"])
+        cited = (cited & owners.keys()) | own
+        speaking = own or cited
+        cited.update(implicit_references(payload, [source[ref] for ref in speaking], source))
+        for ref in tuple(own):
+            if len(cited) == len(source):
+                break
+            cited.update(references(source[ref], number_ids) & owners.keys())
+            cited.update(implicit_references({key: source[ref].get(key, "") for key in ("text", "note")},
+                                             [source[ref]], source))
+        return own, cited, unknown
+
     require(internal_references(data) <= owners.keys(), "Référence interne absente du corpus figé.")
-    refs = references(data, number_ids)
-    external = attested_external_sources(root, data, refs - owners.keys(), external_sources)
-    refs.intersection_update(owners)
     if data["mission"] != "cross-check":
         require(data["unit"] in {u["id"] for u in units}, "Lot de preuve inconnu.")
-        refs.update(ref for ref, owner in owners.items() if owner == data["unit"])
-    require(refs and refs <= owners.keys(), "Dépendances juridiques ambiguës.")
-    refs.update(implicit_references(data, [source[ref] for ref in refs], source))
-    accepted, opaque = {}, {}
+    own, cited, keys = articles(data)
+    external = attested_external_sources(root, data, keys, external_sources)
+    require(own or cited, "Dépendances juridiques ambiguës.")
+    core = own or cited
+    selected, opaque = set(), {}
     for path in sorted((root / "contributions").rglob("*")):
         if not path.is_file():
             continue
@@ -349,49 +407,14 @@ def legal_dependency_context(root, data, external_sources=()):
                 "Fichier de contribution non classé.")
         payload = read(path)
         require(internal_references(payload) <= owners.keys(), "Référence interne acceptée absente du corpus figé.")
-        dependencies = references(payload, number_ids)
-        if payload["mission"] != "cross-check":
-            dependencies.update(ref for ref, owner in owners.items() if owner == payload["unit"])
-        unknown = dependencies - owners.keys()
+        other_own, other_cited, unknown = articles(payload)
         if unknown:
             opaque[relative] = sorted(unknown)
-            # The protected base already contains this reviewed text. Without
-            # its historical external attestation, infer no independence at all.
-            dependencies = set(source)
-        dependencies.update(implicit_references(payload, [source[ref] for ref in dependencies], source))
-        if len(dependencies) < len(source):
-            for ref in tuple(dependencies):
-                dependencies.update(implicit_references({key: source[ref].get(key, "") for key in ("text", "note")},
-                                                       [source[ref]], source))
-                if len(dependencies) == len(source):
-                    break
-        accepted[relative] = dependencies
-    def context(paths):
-        return {"paths": sorted(paths), "external_sources": external, "accepted_opaque_refs": opaque}
-
-    if external or opaque:
-        return context(accepted)
-    selected, expanded = set(), set()
-    while True:
-        if len(refs) == len(source):
-            return context(accepted)
-        previous = len(refs), len(selected)
-        # Whole source units are a conservative boundary for implicit local references.
-        lots = {owners[ref] for ref in refs}
-        refs.update(ref for ref, owner in owners.items() if owner in lots)
-        for ref in refs - expanded:
-            refs.update(references(source[ref], number_ids) & owners.keys())
-            refs.update(implicit_references({key: source[ref].get(key, "") for key in ("text", "note")},
-                                           [source[ref]], source))
-            expanded.add(ref)
-            if len(refs) == len(source):
-                return context(accepted)
-        for path, dependencies in accepted.items():
-            if refs & dependencies:
-                selected.add(path)
-                refs.update(dependencies)
-        if previous == (len(refs), len(selected)):
-            return context(selected)
+        if (len(cited) == len(source) or other_cited & core or other_own & cited or unknown & keys
+                or (unknown and not other_cited)):
+            selected.add(relative)
+    return {"paths": sorted(selected), "external_sources": external,
+            "accepted_opaque_refs": {name: opaque[name] for name in sorted(selected) if name in opaque}}
 
 
 def legal_dependencies(root, data, external_sources=()):
