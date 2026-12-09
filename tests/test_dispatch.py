@@ -1,10 +1,13 @@
 import copy
+import io
+import urllib.error
 import json
+import re
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from scripts import dispatch
 
 START = datetime(2026, 9, 1, 10, tzinfo=timezone.utc)
@@ -27,6 +30,45 @@ def apply(ledger, issues, pulls=(), tasks=(("simplify", "unit", "initial"),), no
 class DispatchTests(unittest.TestCase):
     def setUp(self):
         self.ledger = {"version": 1, "assignments": {}}
+
+    def test_follow_up_is_per_mission_unverified_and_never_caps_a_shared_account(self):
+        first, second = issue(1, owner="shared"), issue(2, owner="shared")
+        first["body"] = "Fork-Write: verified\nFollow-Up: durable\nFollow-Up-Until: 2026-09-03T12:00:00Z"
+        rows = apply(self.ledger, [first, second], tasks=(("simplify", "a", "initial"), ("simplify", "b", "initial")))
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(self.ledger["follow_up"]["1"]["status"], "declared")
+        self.assertEqual(self.ledger["follow_up"]["1"]["evidence"], "self-declared")
+        self.assertEqual(self.ledger["follow_up"]["2"]["status"], "needs-setup")
+        self.assertNotIn("follow_up", rows["1"])  # No change to sealed grant fields.
+        first["body"] = first["body"].replace("durable", "manual")
+        apply(self.ledger, [first, second])
+        self.assertEqual(self.ledger["follow_up"]["1"]["status"], "manual-handoff")
+        apply(self.ledger, [first, second], [pull(3, user={"login": "shared"})], now=START+timedelta(days=3))
+        self.assertEqual(rows["1"]["status"], "review")
+        self.assertEqual(self.ledger["follow_up"]["1"]["status"], "expired")
+        self.assertEqual(self.ledger["follow_up"]["1"]["next_action"], "follow-current-pr")
+
+    def test_follow_up_declaration_rejects_arbitrary_values_and_terminal_loop_is_explicit(self):
+        request = issue(1)
+        request["body"] = "Fork-Write: secret-token\nFollow-Up: https://private.example/task\nFollow-Up-Until: 2026-99-99T00:00:00Z"
+        apply(self.ledger, [request])
+        declaration = self.ledger["follow_up"]["1"]
+        self.assertEqual(declaration["status"], "needs-setup")
+        self.assertNotIn("secret", json.dumps(declaration))
+        self.assertNotIn("https", json.dumps(declaration))
+        apply(self.ledger, [], [pull(4, state="closed", merged_at="2026-09-01T11:00:00Z")])
+        self.assertEqual(self.ledger["assignments"]["1"]["status"], "done")
+        self.assertEqual(self.ledger["follow_up"]["1"]["next_action"], "stop-follow-up-and-request-next-if-capable")
+
+    def test_closed_issue_does_not_keep_a_follow_up_declaration_active_after_expiry(self):
+        request = issue(1)
+        request["body"] = "Fork-Write: verified\nFollow-Up: durable\nFollow-Up-Until: 2026-09-03T12:00:00Z"
+        apply(self.ledger, [request])
+        self.assertEqual(self.ledger["follow_up"]["1"]["status"], "declared")
+        apply(self.ledger, [], now=START+timedelta(days=3))
+        self.assertEqual(self.ledger["follow_up"]["1"]["status"], "expired")
+        self.assertEqual(self.ledger["follow_up"]["1"]["mode"], "durable")
+        self.assertEqual(self.ledger["follow_up"]["1"]["next_action"], "stop-follow-up-and-resolve-or-request-next")
 
     def test_one_hundred_agents_no_duplicate_claims_and_replay(self):
         requests = [issue(i, owner="shared" if i % 2 else None) for i in range(1, 101)]
@@ -74,11 +116,70 @@ class DispatchTests(unittest.TestCase):
         api = dispatch.GitHub("test/test", "unused")
         old = pull(4, state="closed")
         record = {"status": "review", "pr": 4, "assigned_at": dispatch.utc_string(START)}
-        with patch.object(api, "pages", side_effect=[[], [old]]) as listing, patch.object(api, "call", return_value=old) as get:
+        with patch.object(api, "pull_pages", side_effect=[[], [old]]) as listing, patch.object(api, "pinned_pulls", return_value=[old]) as get:
             result = list(api.relevant_pulls({"1": record}, START + timedelta(days=30)))
         self.assertEqual(result, [old])
         self.assertEqual(listing.call_count, 2)
-        get.assert_called_once_with("pulls/4")
+        get.assert_called_once_with({4})
+
+    def test_graph_inventory_batches_file_evidence_and_pins_without_rest(self):
+        api = dispatch.GitHub("o/r", "unused")
+        record = {"mission": "simplify", "unit": "u"}
+        def row(n):
+            return {"number": n, "body": "Closes #1", "state": "MERGED", "createdAt": "a", "updatedAt": "b",
+                    "mergedAt": "b", "headRefOid": "1"*40, "baseRefName": "main",
+                    "author": {"login": "agent", "__typename": "Bot"}, "changedFiles": 1,
+                    "files": {"pageInfo": {"hasNextPage": False},
+                              "nodes": [{"path": "contributions/simplify/u.json", "changeType": "MODIFIED"}]}}
+        with patch.object(api, "call", side_effect=AssertionError("REST")), patch.object(api, "graph") as graph:
+            graph.side_effect = [{"pullRequests": {"nodes": [row(1)], "pageInfo": {"hasNextPage": True, "endCursor": "c"}}},
+                                 {"pullRequests": {"nodes": [row(2)], "pageInfo": {"hasNextPage": False}}}]
+            results = list(api.pull_pages(["CLOSED", "MERGED"]))
+            self.assertEqual([r["number"] for r in results], [1, 2])
+            self.assertEqual(graph.call_args.kwargs["after"], "c")
+            self.assertEqual(results[0]["user"]["login"], "agent[bot]")
+            self.assertTrue(api.file_matches(results[0], record))
+            graph.reset_mock()
+            graph.side_effect = [{f"p{n}":row(n) for n in range(1,31)}, {"p31":row(31)}]
+            self.assertEqual(len(list(api.pinned_pulls(range(1,32)))), 31)
+            self.assertEqual(graph.call_count, 2)
+        pr = results[0]
+        pr["files"]["nodes"][0]["changeType"] = "RENAMED"
+        self.assertFalse(api.file_matches(pr, record))
+        pr["changed_files"] = 2
+        self.assertFalse(api.file_matches(pr, record))
+        pr["changed_files"], pr["files"]["nodes"] = 1, []
+        with self.assertRaises(ValueError):
+            api.file_matches(pr, record)
+
+    def test_usage_counts_attempted_requests_including_failures_without_reporting_input(self):
+        api = dispatch.GitHub("o/r", "unused")
+        response = io.BytesIO(b"{}")
+        response.headers = {"X-RateLimit-Remaining": "350"}
+        failure = urllib.error.HTTPError("unused", 403, "denied", {"X-RateLimit-Remaining": "78"}, None)
+        with patch("urllib.request.urlopen", side_effect=[response, failure]):
+            api.call("pulls/91")
+            with self.assertRaises(urllib.error.HTTPError):
+                api.graph("private query")
+        self.assertEqual(api.usage.calls, {"core": 1, "graphql": 1})
+        self.assertEqual(api.usage.remaining, {"core": "350", "graphql": "78"})
+        with patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": ""}), patch("builtins.print") as output:
+            api.usage.report()
+            self.assertIn("REST 1 · GraphQL 1", output.call_args.args[0])
+            self.assertNotIn("private", output.call_args.args[0])
+
+    def test_assignment_reserve_prevents_work_even_with_spare_graphql(self):
+        api = dispatch.GitHub("o/r", "unused")
+        with patch.object(api, "send", return_value={"resources": {"core": {"remaining": 150, "reset": 42},
+                                                                  "graphql": {"remaining": 4900, "reset": 42}}}):
+            with self.assertRaises(dispatch.AssignmentBudgetLow):
+                api.check_budget()
+
+    def test_graphql_partial_error_never_becomes_an_empty_inventory(self):
+        api = dispatch.GitHub("o/r", "unused")
+        with patch.object(api, "send", return_value={"errors": [{"type": "RATE_LIMITED"}], "data": {"repository": {}}}):
+            with self.assertRaises(RuntimeError):
+                list(api.pull_pages(["OPEN"]))
 
     def test_unrelated_pr_cannot_hold_slot_in_review(self):
         apply(self.ledger, [issue(1)])
@@ -94,13 +195,99 @@ class DispatchTests(unittest.TestCase):
         t = START + timedelta(days=4)
         entry = {"context": "orchestrateur/revue", "state": "failure", "updated_at": dispatch.utc_string(START),
                  "creator": {"login": "github-actions[bot]"}}
-        with patch.object(api, "call", return_value={"statuses": [entry]}):
+        with patch.object(api, "call", return_value=[entry]):
             self.assertTrue(api.failed_review_expired(pr, t))
             entry["state"] = "pending"
             self.assertFalse(api.failed_review_expired(pr, t))
             entry["state"] = "failure"
             pr["updated_at"] = dispatch.utc_string(t)
             self.assertFalse(api.failed_review_expired(pr, t))
+
+    def test_reclaim_reads_creator_from_status_list_not_combined_view(self):
+        # Issue #1696: the combined /status view has no `creator` key and crashed reconcile.
+        api = dispatch.GitHub("test/test", "unused")
+        pr, t = pull(7, updated_at=dispatch.utc_string(START)), START + timedelta(days=4)
+        old = dispatch.utc_string(START)
+        combined = {"context": "orchestrateur/revue", "state": "failure", "updated_at": old}
+        bot = dict(combined, creator={"login": "github-actions[bot]"})
+        cases = [([combined], False), ([dict(combined, creator=None)], False),
+                 ([dict(combined, creator={"login": "someone"})], False), ([bot], True),
+                 ([dict(bot, state="success", updated_at=dispatch.utc_string(t)), bot], False),
+                 ([{"context": "autre", "state": "success", "updated_at": old}, bot], True)]
+        for statuses, expected in cases:
+            with patch.object(api, "call", return_value=statuses) as call:
+                self.assertIs(api.failed_review_expired(pr, t), expected)
+            call.assert_called_once_with(f"commits/{'a' * 40}/statuses?per_page=100")
+
+    def test_reclaim_check_keeps_ledger_consistent_and_idempotent(self):
+        api = dispatch.GitHub("test/test", "unused")
+        tasks = (("simplify", "unit", "initial"), ("simplify", "other", "initial"))
+        run = lambda ledger, issues, pulls, now: dispatch.reconcile(
+            ledger, issues, pulls, tasks, now, "main", lambda pr, record: True, api.failed_review_expired)
+        failure = {"context": "orchestrateur/revue", "state": "failure", "updated_at": dispatch.utc_string(START)}
+        for creator, expected in ((None, "review"), ({"login": "github-actions[bot]"}, "released")):
+            ledger = {"version": 1, "assignments": {}}
+            run(ledger, [issue(1)], [], START)
+            pr = pull(7, updated_at=dispatch.utc_string(START + timedelta(hours=1)))
+            run(ledger, [issue(1)], [pr], START + timedelta(hours=2))
+            later = START + timedelta(days=4)
+            entry = dict(failure) if creator is None else dict(failure, creator=creator)
+            with patch.object(api, "call", return_value=[entry]):
+                run(ledger, [issue(1), issue(2)], [pr], later)
+                rows = ledger["assignments"]
+                self.assertEqual(rows["1"]["status"], expected)
+                if expected == "review":
+                    self.assertEqual(rows["1"]["pr"], 7)  # A valid assignment is never lost.
+                before = copy.deepcopy(ledger)
+                run(ledger, [issue(1), issue(2)], [pr], later)
+                self.assertEqual(ledger, before)  # Re-running is a no-op.
+            live = [(r["mission"], r["unit"]) for r in rows.values() if r["status"] in ("active", "review")]
+            self.assertEqual(len(live), len(set(live)))  # Never assigned twice.
+
+    def test_reclaim_keeps_the_lot_when_updated_at_is_missing_empty_or_invalid(self):
+        api = dispatch.GitHub("test/test", "unused")
+        old = dispatch.utc_string(START)
+        bot = {"context": "orchestrateur/revue", "state": "failure", "updated_at": old,
+               "creator": {"login": "github-actions[bot]"}}
+        bad = [None, "", "hier", "2026-13-40T00:00:00Z", "2026-09-01 10:00:00", "2026-09-01T10:00:00+00:00"]
+        t = START + timedelta(days=4)
+        with patch.object(api, "call", return_value=[bot]):
+            self.assertTrue(api.failed_review_expired(pull(7, updated_at=old), t))
+        missing = dict(bot)
+        del missing["updated_at"]
+        for statuses in ([[dict(bot, updated_at=v)] for v in bad] + [[missing]]):
+            with patch.object(api, "call", return_value=statuses):
+                self.assertFalse(api.failed_review_expired(pull(7, updated_at=old), t), statuses)
+        for value in bad:
+            # Bad date on the PR itself, valid old failure status.
+            pr = pull(7)
+            if value is None:
+                del pr["updated_at"]
+            else:
+                pr["updated_at"] = value
+            with patch.object(api, "call", return_value=[bot]):
+                self.assertFalse(api.failed_review_expired(pr, t), value)
+
+    def test_reconcile_keeps_review_lot_when_pr_updated_at_is_unreadable(self):
+        api = dispatch.GitHub("test/test", "unused")
+        tasks = (("simplify", "unit", "initial"),)
+        run = lambda ledger, issues, pulls, now: dispatch.reconcile(
+            ledger, issues, pulls, tasks, now, "main", lambda pr, record: True, api.failed_review_expired)
+        bot = {"context": "orchestrateur/revue", "state": "failure", "updated_at": dispatch.utc_string(START),
+               "creator": {"login": "github-actions[bot]"}}
+        for value in (None, "", "invalide"):
+            ledger = {"version": 1, "assignments": {}}
+            run(ledger, [issue(1)], [], START)
+            pr = pull(7, updated_at=dispatch.utc_string(START + timedelta(hours=1)))
+            run(ledger, [issue(1)], [pr], START + timedelta(hours=2))
+            if value is None:
+                del pr["updated_at"]
+            else:
+                pr["updated_at"] = value
+            with patch.object(api, "call", return_value=[bot]):
+                run(ledger, [issue(1)], [pr], START + timedelta(days=4))
+            rows = ledger["assignments"]
+            self.assertEqual((rows["1"]["status"], rows["1"]["pr"]), ("review", 7), value)
 
     def test_red_team_review_released_if_the_reviewed_draft_changes(self):
         initial = [("red-team", "unit", "draft-a")]
@@ -128,6 +315,9 @@ class DispatchTests(unittest.TestCase):
                 self.ledger = copy.deepcopy(ledger)
                 self.writes += 1
                 return str(self.writes)
+
+            def pull_pages(self, states):
+                return []
 
             def pages(self, path):
                 if path.startswith("issues?"):
@@ -206,6 +396,436 @@ class DispatchTests(unittest.TestCase):
             rows = apply(self.ledger, [issue(i, "simplify") for i in range(1, 4)], tasks=tasks)
             self.assertEqual(len(rows), 2)
             self.assertEqual(len({r["unit"] for r in rows.values()}), 2)
+
+
+class OpenContributionTests(unittest.TestCase):
+    def setUp(self):
+        self.api = dispatch.GitHub("o/r", "unused")
+        self.ledger = {"version": 1, "assignments": {}}
+
+    @staticmethod
+    def contribution(number=4, path="contributions/simplify/unit.json", **overrides):
+        return pull(number, changed_files=1, files={"nodes": [{"path": path, "changeType": "ADDED"}],
+                                                   "pageInfo": {"hasNextPage": False}}, **overrides)
+
+    def reconcile(self, requests, pulls, now=START, tasks=(("simplify", "unit", "initial"),), failed=None):
+        index = self.api.open_contributions(pulls, "main", self.ledger.get("open_contributions"), now)
+        dispatch.reconcile(self.ledger, requests, pulls, tasks, now, "main", self.api.file_matches,
+                           failed or (lambda pr, now: False), open_contributions=index)
+        return self.ledger["assignments"]
+
+    def test_unregistered_open_path_blocks_assignment_without_creating_or_restoring_grants(self):
+        pr = self.contribution(body="A contribution without a Closes line")
+        rows = self.reconcile([issue(2)], [pr])
+        self.assertEqual(rows, {})
+        self.assertEqual(self.ledger["open_contributions"]["entries"], [
+            {"pr": 4, "head": "a" * 40, "owner": "agent1", "mission": "simplify", "unit": "unit"}])
+        apply(self.ledger, [issue(1)])
+        self.ledger["assignments"]["1"].update(status="released", reason="demande fermée")
+        previous = copy.deepcopy(self.ledger["assignments"])
+        rows = self.reconcile([issue(2)], [pr])
+        self.assertEqual(rows, previous)  # No new authority from a changed file alone.
+        self.reconcile([issue(2)], [dict(pr, state="closed")])
+        self.assertEqual(rows["2"]["status"], "active")
+        self.assertEqual(self.ledger["open_contributions"]["entries"], [])
+
+    def test_expired_holder_with_wrong_closes_or_pregrant_pr_is_preserved_without_review_promotion(self):
+        cases = [self.contribution(body=""),
+                 self.contribution(body="Closes #999"),
+                 self.contribution(created_at=dispatch.utc_string(START - timedelta(seconds=3)))]
+        for pr in cases:
+            with self.subTest(body=pr["body"], created=pr["created_at"]):
+                self.ledger = {"version": 1, "assignments": {}}
+                apply(self.ledger, [issue(1)])
+                original = copy.deepcopy(self.ledger["assignments"]["1"])
+                rows = self.reconcile([issue(1), issue(2)], [pr], now=START + timedelta(days=3))
+                self.assertEqual(rows, {"1": original})
+                self.assertIsNone(rows["1"]["pr"])
+
+    def test_other_authors_open_pr_blocks_reassignment_but_does_not_extend_holder_grant(self):
+        apply(self.ledger, [issue(1)])
+        rows = self.reconcile([issue(1), issue(2)], [self.contribution(user={"login": "other"})],
+                              now=START + timedelta(days=3))
+        self.assertEqual(rows["1"]["status"], "released")
+        self.assertNotIn("2", rows)
+
+    def test_existing_web_receipt_attaches_only_for_its_open_pr_owner_without_displacing_a_grant(self):
+        task = ("cross-check", "inter-a", "cross-inter-a")
+        pr = self.contribution(path="contributions/cross-check/inter-a.json", body="")
+        index = self.api.open_contributions([pr], "main", None, START)
+        first, second = issue(1, owner="agent1"), issue(2, owner="agent1")
+        first["body"], second["body"] = "Mission-Web: " + "a" * 32, "Mission-Web: " + "b" * 32
+        for owner, result, granted in (("other", task, False), ("agent1", None, False), ("agent1", task, True)):
+            with self.subTest(owner=owner, valid=result is not None):
+                ledger = {"version": 1, "assignments": {}}
+                request = copy.deepcopy(first)
+                request["user"]["login"] = owner
+                lookup = Mock(return_value=result)
+                dispatch.reconcile(ledger, [request, second], [pr], [task], START, "main", self.api.file_matches,
+                                   lambda *_: False, lookup, open_contributions=index)
+                if granted:
+                    lookup.assert_called_once_with("a" * 32, "next", True)
+                    self.assertEqual(list(ledger["assignments"]), ["1"])
+                    self.assertEqual(ledger["assignments"]["1"]["status"], "active")
+                    self.assertIsNone(ledger["assignments"]["1"]["pr"])
+                elif result is None:
+                    self.assertEqual(ledger["assignments"], {})
+                else:
+                    self.assertNotIn("1", ledger["assignments"])
+                    self.assertEqual(ledger["assignments"]["2"]["owner"], "agent1")
+        # A legitimate existing holder always wins, even if an unassigned PR has a receipt.
+        self.ledger = {"version": 1, "assignments": {}}
+        dispatch.reconcile(self.ledger, [issue(3, owner="holder")], [], [task], START, "main",
+                           self.api.file_matches, lambda *_: False, lambda *_: task)
+        lookup = Mock(return_value=task)
+        dispatch.reconcile(self.ledger, [issue(3, owner="holder"), first], [pr], [task], START, "main",
+                           self.api.file_matches, lambda *_: False, lookup, open_contributions=index)
+        self.assertEqual(list(self.ledger["assignments"]), ["3"])
+        lookup.assert_not_called()
+
+    def test_valid_submission_still_enters_review_and_failed_review_policy_stays_unchanged(self):
+        apply(self.ledger, [issue(1)])
+        pr = self.contribution()
+        rows = self.reconcile([issue(1), issue(2)], [pr], now=START + timedelta(hours=2))
+        self.assertEqual((rows["1"]["status"], rows["1"]["pr"]), ("review", 4))
+        failed = Mock(return_value=True)
+        self.reconcile([issue(1), issue(2)], [pr], now=START + timedelta(days=3), failed=failed)
+        failed.assert_called_once()
+        self.assertEqual(rows["1"]["status"], "released")
+        self.assertEqual(rows["1"]["reason"], "correction demandée et délai de réponse écoulé")
+        self.assertNotIn("2", rows)  # The legal policy releases; the still-open PR holds allocation.
+
+    def test_copied_ticket_cannot_overtake_a_prior_request_blocked_by_the_copiers_pr(self):
+        task = ("cross-check", "inter-a", "cross-inter-a")
+        victim, copier = issue(1, owner="victim"), issue(2, owner="copier")
+        victim["body"] = copier["body"] = "Mission-Web: " + "a" * 32
+        pr = self.contribution(path="contributions/cross-check/inter-a.json", user={"login": "copier"}, body="")
+        index = self.api.open_contributions([pr], "main", None, START)
+        lookup = Mock(return_value=task)
+        dispatch.reconcile(self.ledger, [copier, victim], [pr], [task], START, "main", self.api.file_matches,
+                           lambda *_: False, lookup, open_contributions=index)
+        self.assertEqual(self.ledger["assignments"], {})
+        lookup.assert_not_called()
+
+    def test_two_requests_get_distinct_free_tasks_and_skip_occupied_path(self):
+        tasks = [("simplify", unit, "initial") for unit in ("occupied", "a", "b")]
+        rows = self.reconcile([issue(2), issue(1)],
+                              [self.contribution(path="contributions/simplify/occupied.json", body="")], tasks=tasks)
+        self.assertEqual({row["unit"] for row in rows.values()}, {"a", "b"})
+        self.assertEqual(len(rows), 2)
+
+    def test_titles_do_not_hold_unmodified_paths_and_other_base_prs_are_ignored(self):
+        rows = self.reconcile([issue(1)], [self.contribution(path="README.md", body="contributions/simplify/unit.json"),
+                                          self.contribution(5, base={"ref": "unrelated"})])
+        self.assertEqual(rows["1"]["unit"], "unit")
+        self.assertEqual(self.ledger["open_contributions"]["entries"], [])
+
+    def test_multifile_hidden_contribution_and_rename_use_head_and_actual_base_cache(self):
+        base, other_base = "b" * 40, "c" * 40
+        pr = self.contribution(path="README.md")
+        pr["changed_files"] = 2
+        pr["files"]["pageInfo"]["hasNextPage"] = True
+        comparison = {"base_commit": {"sha": base}, "merge_base_commit": {"sha": "d" * 40}, "files": [
+            {"filename": "README.md", "status": "modified", "patch": "not persisted"},
+            {"filename": "contributions/cross-check/new.json", "previous_filename": "contributions/cross-check/old.json",
+             "status": "renamed"}]}
+        with patch.object(self.api, "call", side_effect=[{"object": {"sha": base}}, comparison]) as calls:
+            index = self.api.open_contributions([pr], "main", None, START)
+        self.assertEqual([entry["unit"] for entry in index["entries"]], ["new", "old"])
+        self.assertEqual(calls.call_args_list[-1].args, (f"compare/{base}...{'a' * 40}?per_page=1",))
+        self.assertNotIn("patch", json.dumps(index))
+        with patch.object(self.api, "call", return_value={"object": {"sha": base}}) as calls:
+            self.assertEqual(self.api.open_contributions([pr], "main", index, START), index)
+            calls.assert_called_once_with("git/ref/heads/main")
+        for new_head, new_base in (("a" * 40, other_base), ("e" * 40, base)):
+            with self.subTest(head=new_head, base=new_base):
+                current = copy.deepcopy(pr)
+                current["head"]["sha"] = new_head
+                changed = dict(comparison, base_commit={"sha": new_base})
+                with patch.object(self.api, "call", side_effect=[{"object": {"sha": new_base}}, changed]) as calls:
+                    result = self.api.open_contributions([current], "main", index, START)
+                self.assertEqual(calls.call_count, 2)
+                self.assertEqual(result["file_cache"]["4"]["head"], new_head)
+                self.assertEqual(result["file_cache"]["4"]["base"], new_base)
+
+    def test_incomplete_diff_never_replaces_the_previous_complete_index(self):
+        old = self.api.open_contributions([self.contribution()], "main", None, START)
+        before = copy.deepcopy(old)
+        cases = [dict(self.contribution(), changed_files=301),
+                 self.contribution(path="contributions/simplify/../unit.json")]
+        for pr in cases:
+            with self.subTest(pr=pr), self.assertRaises(ValueError):
+                self.api.open_contributions([pr], "main", old, START)
+            self.assertEqual(old, before)
+        pr = self.contribution(path="README.md")
+        pr["changed_files"], pr["files"]["pageInfo"]["hasNextPage"] = 2, True
+        for files in ([], [{"filename": "README.md", "status": "modified"}]):
+            with self.subTest(files=files), patch.object(self.api, "call", side_effect=[
+                    {"object": {"sha": "b" * 40}}, {"base_commit": {"sha": "b" * 40},
+                     "merge_base_commit": {"sha": "c" * 40}, "files": files}]), self.assertRaises(ValueError):
+                self.api.open_contributions([pr], "main", old, START)
+            self.assertEqual(old, before)
+
+    def test_empty_ledger_still_scans_all_open_prs_without_closed_history(self):
+        with patch.object(self.api, "pull_pages", return_value=[self.contribution()]) as listing:
+            self.assertEqual(len(list(self.api.relevant_pulls({}, START))), 1)
+            listing.assert_called_once_with(["OPEN"])
+
+    def test_open_inventory_uses_stable_order_and_rejects_count_change_or_omission(self):
+        def page(numbers, total, more):
+            return {"pullRequests": {"nodes": [{"number": n} for n in numbers], "totalCount": total,
+                                     "pageInfo": {"hasNextPage": more, "endCursor": "cursor"}}}
+        with patch("scripts.dispatch.pull_record", side_effect=lambda row: row), patch.object(self.api, "graph") as graph:
+            graph.side_effect = [page([1], 2, True), page([2], 2, False)]
+            self.assertEqual(list(self.api.pull_pages(["OPEN"])), [{"number": 1}, {"number": 2}])
+            self.assertEqual(graph.call_args.kwargs["order"], {"field": "CREATED_AT", "direction": "ASC"})
+            for pages in ([page([1], 2, False)], [page([1], 2, True), page([2], 3, False)],
+                          [page([1], 2, True), page([1], 2, False)]):
+                graph.side_effect = pages
+                with self.assertRaises(ValueError):
+                    list(self.api.pull_pages(["OPEN"]))
+
+    def test_partial_inventory_stops_before_reconciliation_or_any_ledger_save(self):
+        apply(self.ledger, [issue(1)])
+        before = copy.deepcopy(self.ledger)
+        def incomplete():
+            yield self.contribution()
+            raise RuntimeError("partial inventory")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "corpus").mkdir()
+            (root / "corpus/units.json").write_text('[{"id":"unit"}]')
+            with patch.object(self.api, "ensure_branch"), patch.object(self.api, "load", return_value=(self.ledger, "sha")), \
+                    patch.object(self.api, "pages", return_value=[issue(1), issue(2)]), \
+                    patch.object(self.api, "relevant_pulls", return_value=incomplete()), \
+                    patch.object(self.api, "save") as save, patch.object(self.api, "notify") as notify:
+                with self.assertRaises(RuntimeError):
+                    dispatch.run_once(self.api, "main", root)
+        save.assert_not_called()
+        notify.assert_not_called()
+        self.assertEqual(self.ledger, before)
+
+
+class AssignmentBackoffTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.checkpoint = Path(folder.name) / "state.json"
+        self.output = Path(folder.name) / "output"
+        self.env = patch.dict("os.environ", {"DISPATCH_STATE": str(self.checkpoint),
+                                            "GITHUB_OUTPUT": str(self.output),
+                                            "GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "unused",
+                                            "DEFAULT_BRANCH": "main", "GITHUB_STEP_SUMMARY": ""})
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        for name in ("builtins.print", "scripts.dispatch.ApiUsage.report_at_exit"):
+            handle = patch(name)
+            handle.start()
+            self.addCleanup(handle.stop)
+        self.clock = patch("scripts.dispatch.time.time", return_value=1000)
+        self.now = self.clock.start()
+        self.addCleanup(self.clock.stop)
+
+    @staticmethod
+    def response(data, headers=None):
+        result = io.BytesIO(json.dumps(data).encode())
+        result.headers = headers or {}
+        return result
+
+    def state(self):
+        return json.loads(self.checkpoint.read_text())
+
+    def test_confirmed_limits_stop_after_one_attempt_and_honor_provider_deadlines(self):
+        cases = [
+            (429, {}, b"", 1060),
+            (403, {}, b'{"message":"You have exceeded a secondary rate limit."}', 1060),
+            (403, {"Retry-After": "300"}, b"", 1300),
+            (429, {"Retry-After": "Thu, 01 Jan 1970 00:23:20 GMT"}, b"", 1400),
+            (403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1600"}, b"", 1600),
+            (429, {"Retry-After": "90", "X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1700"}, b"", 1700),
+            (429, {"Retry-After": "invalid", "X-RateLimit-Remaining": "4000", "X-RateLimit-Reset": "4000"}, b"", 1060),
+        ]
+        for code, headers, body, deadline in cases:
+            with self.subTest(code=code, headers=headers):
+                api = dispatch.GitHub("o/r", "unused")
+                error = urllib.error.HTTPError("unused", code, "limited", headers, io.BytesIO(body))
+                with patch("urllib.request.urlopen", side_effect=error) as request:
+                    with self.assertRaises(dispatch.AssignmentRateLimit) as caught:
+                        api.call("issues")
+                    self.assertEqual(caught.exception.retry_at, deadline)
+                    with self.assertRaises(dispatch.AssignmentRateLimit):
+                        api.check_budget()
+                    self.assertEqual(request.call_count, 1)
+                    self.assertEqual(api.usage.calls, {"core": 1})
+
+    def test_graphql_limit_uses_headers_and_never_returns_partial_inventory(self):
+        for error in ({"type": "RATE_LIMITED"}, {"message": "API rate limit exceeded"}):
+            with self.subTest(error=error):
+                api = dispatch.GitHub("o/r", "unused")
+                reply = self.response({"errors": [error], "data": {"repository": {"pullRequests": []}}},
+                                      {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1900"})
+                with patch("urllib.request.urlopen", return_value=reply):
+                    with self.assertRaises(dispatch.AssignmentRateLimit) as caught:
+                        list(api.pull_pages(["OPEN"]))
+                self.assertEqual(caught.exception.retry_at, 1900)
+
+    def test_secondary_pause_survives_runs_without_sleep_or_a_second_quota_probe(self):
+        api = dispatch.GitHub("o/r", "unused")
+        error = urllib.error.HTTPError("unused", 429, "limited", {"Retry-After": "300"}, io.BytesIO(b""))
+        with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                patch("scripts.dispatch.run_once", side_effect=lambda *_: api.call("issues")) as work, \
+                patch("urllib.request.urlopen", side_effect=error) as request, \
+                patch("scripts.dispatch.time.sleep") as sleep:
+            dispatch.run()
+        self.assertEqual(self.state(), {"version": 1, "retry_at": 1300, "throttle_count": 1})
+        self.assertEqual(request.call_count, 1)
+        self.assertEqual(work.call_count, 1)
+        sleep.assert_not_called()
+        self.assertEqual(self.output.read_text(), "checkpoint=changed\n")
+        saved = self.checkpoint.read_text()
+        self.now.return_value = 1299
+        with patch("scripts.dispatch.GitHub") as construct, patch("urllib.request.urlopen") as request:
+            dispatch.run()
+        construct.assert_not_called()
+        request.assert_not_called()
+        self.assertEqual(self.checkpoint.read_text(), saved)
+        self.assertEqual(self.output.read_text(), "checkpoint=changed\n")
+
+    def test_repeated_secondary_limits_back_off_exponentially_and_success_clears_episode(self):
+        for count, now, deadline in ((1, 1000, 1060), (2, 1061, 1181), (7, 5000, 8600)):
+            self.now.return_value = now
+            if count == 7:
+                self.checkpoint.write_text(json.dumps({"version": 1, "retry_at": 4000, "throttle_count": 7}))
+            api = dispatch.GitHub("o/r", "unused")
+            error = urllib.error.HTTPError("unused", 429, "limited", {}, io.BytesIO(b""))
+            with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                    patch("scripts.dispatch.run_once", side_effect=lambda *_: api.call("issues")), \
+                    patch("urllib.request.urlopen", side_effect=error):
+                dispatch.run()
+            self.assertEqual(self.state(), {"version": 1, "retry_at": deadline, "throttle_count": count})
+        self.now.return_value = 8600
+        api = dispatch.GitHub("o/r", "unused")
+        with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                patch("scripts.dispatch.run_once") as work:
+            dispatch.run()
+        work.assert_called_once()
+        self.assertEqual(self.state(), {"version": 1})
+
+    def test_primary_reserve_checks_both_pools_and_persists_the_latest_reset(self):
+        pools = {"core": {"remaining": 150, "reset": 2200}, "graphql": {"remaining": 120, "reset": 2300}}
+        with patch("urllib.request.urlopen", return_value=self.response({"resources": pools})) as request, \
+                patch("scripts.dispatch.run_once") as work:
+            dispatch.run()
+        self.assertEqual(request.call_count, 1)
+        work.assert_not_called()
+        self.assertEqual(self.state(), {"version": 1, "retry_at": 2300})
+
+    def test_final_acknowledged_write_preserves_its_receipt_and_reserve_pause(self):
+        api = dispatch.GitHub("o/r", "unused")
+        receipts = []
+        reply = self.response({"sha": "saved"}, {"X-RateLimit-Remaining": "150", "X-RateLimit-Reset": "2500"})
+        with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                patch("scripts.dispatch.run_once", side_effect=lambda *_: receipts.append(api.call("ledger", "PUT", {}))), \
+                patch("urllib.request.urlopen", return_value=reply) as request:
+            dispatch.run()
+        self.assertEqual(receipts, [{"sha": "saved"}])
+        self.assertEqual(request.call_count, 1)
+        self.assertEqual(self.state(), {"version": 1, "retry_at": 2500})
+
+    def test_permission_denial_remains_fatal_without_a_shared_pause(self):
+        api = dispatch.GitHub("o/r", "unused")
+        error = urllib.error.HTTPError("unused", 403, "denied", {"X-RateLimit-Remaining": "4000"},
+                                       io.BytesIO(b'{"message":"Resource not accessible by integration"}'))
+        with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                patch("scripts.dispatch.run_once", side_effect=lambda *_: api.call("issues")), \
+                patch("urllib.request.urlopen", side_effect=error), patch("scripts.dispatch.time.sleep") as sleep:
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                dispatch.run()
+        self.assertEqual(caught.exception.code, 403)
+        self.assertIn(b"Resource not accessible", caught.exception.read())
+        sleep.assert_not_called()
+        self.assertFalse(self.checkpoint.exists())
+
+    def test_conflicts_and_server_errors_restart_from_the_committed_ledger(self):
+        api = dispatch.GitHub("o/r", "unused")
+        errors = [urllib.error.HTTPError("unused", code, "transient", {}, None) for code in (409, 502)]
+        with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                patch("scripts.dispatch.run_once", side_effect=lambda *_: api.call("ledger")) as work, \
+                patch("urllib.request.urlopen", side_effect=errors + [self.response({})]), \
+                patch("scripts.dispatch.time.sleep") as sleep:
+            dispatch.run()
+        self.assertEqual(work.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [2, 4])
+        self.assertEqual(self.state(), {"version": 1})
+
+    def test_healthy_runs_create_one_clear_checkpoint_and_do_not_rewrite_it(self):
+        for _ in range(2):
+            api = dispatch.GitHub("o/r", "unused")
+            with patch("scripts.dispatch.GitHub", return_value=api), patch.object(api, "check_budget"), \
+                    patch("scripts.dispatch.run_once"):
+                dispatch.run()
+        self.assertEqual(self.state(), {"version": 1})
+        self.assertEqual(self.output.read_text(), "checkpoint=changed\n")
+
+    def test_relay_checks_backoff_without_credentials_requests_or_mutation(self):
+        self.checkpoint.write_text(json.dumps({"version": 1, "retry_at": 1200, "throttle_count": 1}))
+        saved = self.checkpoint.read_text()
+        with patch.dict("os.environ", {"DISPATCH_STATE": str(self.checkpoint), "GITHUB_OUTPUT": str(self.output)}, clear=True), \
+                patch("scripts.dispatch.GitHub") as construct, patch("urllib.request.urlopen") as request:
+            self.assertFalse(dispatch.check_backoff())
+            self.now.return_value = 1200
+            self.assertTrue(dispatch.check_backoff())
+        construct.assert_not_called()
+        request.assert_not_called()
+        self.assertEqual(self.checkpoint.read_text(), saved)
+        self.assertEqual(self.output.read_text(), "ready=false\nready=true\n")
+
+    def test_invalid_checkpoint_blocks_both_worker_and_relay_before_any_api(self):
+        invalid = [[], {"version": 2}, {"version": True}, {"version": 1, "retry_at": True},
+                   {"version": 1, "retry_at": float("nan")}, {"version": 1, "retry_at": -1},
+                   {"version": 1, "throttle_count": 8}]
+        for state in invalid:
+            with self.subTest(state=state), patch("scripts.dispatch.GitHub") as construct:
+                self.checkpoint.write_text(json.dumps(state))
+                with self.assertRaises(ValueError):
+                    dispatch.run()
+                with self.assertRaises(ValueError):
+                    dispatch.check_backoff()
+                construct.assert_not_called()
+
+    def test_workflow_uses_one_trusted_cache_writer_and_verifies_without_rest(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/dispatch.yml").read_text()
+        parts = re.split(r"^  ([a-z_]+):\n", workflow.split("jobs:\n", 1)[1], flags=re.M)
+        jobs = dict(zip(parts[1::2], parts[2::2]))
+        relay, worker = jobs["relay"], jobs["reconcile"]
+        self.assertIn("github.event_name == 'issues'", relay)
+        self.assertIn("github.event.issue.id != 6804947235", relay)
+        self.assertIn("github.event.workflow_run.event == 'pull_request'", relay)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/pr-signal.yml'", relay)
+        self.assertIn("github.event.workflow_run.repository.id == github.event.repository.id", relay)
+        self.assertIn("--check-backoff", relay)
+        self.assertIn("steps.readiness.outputs.ready == 'true'", relay)
+        self.assertNotIn("actions/cache/save@", relay)
+        self.assertNotIn("contents: write", relay)
+        self.assertNotIn("issues: write", relay)
+        worker_guard = worker.split("runs-on:", 1)[0]
+        self.assertIn('fromJSON(\'["push","schedule","workflow_dispatch"]\')', worker_guard)
+        for block in (relay, worker):
+            self.assertIn("github.ref == format('refs/heads/{0}', github.event.repository.default_branch)", block)
+            self.assertIn("github.event.repository.id == 1483092486", block)
+            self.assertIn("github.event.repository.owner.id == 26338480", block)
+            self.assertIn("ref: refs/heads/${{ github.event.repository.default_branch", block)
+            self.assertIn("persist-credentials: false", block)
+        self.assertEqual(workflow.count("group: public-agent-dispatch\n"), 1)
+        self.assertNotIn("actions: write", worker)
+        after_save = worker.split("uses: actions/cache/save@", 1)[1]
+        exact_lookup = after_save.split("uses: actions/cache/restore@", 1)[1]
+        self.assertIn("lookup-only: true", exact_lookup)
+        self.assertIn("fail-on-cache-miss: true", exact_lookup)
+        self.assertNotIn("restore-keys:", exact_lookup)
+        self.assertIn('test "$CACHE_HIT" = true', exact_lookup)
+        self.assertIn('test "$CACHE_MATCHED_KEY" = "$EXPECTED_KEY"', exact_lookup)
+        self.assertNotIn("gh ", after_save)
 
 
 if __name__ == "__main__":
