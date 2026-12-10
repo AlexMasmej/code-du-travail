@@ -1216,6 +1216,12 @@ def run_event(api, repo, branch, account, checkpoint, entries, event_name, event
             if (type(source.get("id")) is not int or source["id"] != repository["id"]
                     or source.get("full_name", "").casefold() != repo.casefold()):
                 raise ValueError("Dépôt du contrôle non vérifiable.")
+        run_id = run.get("id")
+        if type(run_id) is int and run_id > 0 and run.get("conclusion") == "success":
+            # The direct gate owns exact notifications. A missed notification is
+            # recovered by the scheduled sweep, not a new scan for every success.
+            entries.append("Contrôle direct réussi · pas de réveil général en double.")
+            return []
         # A relay is background work too. It has no trusted checkpoint, so
         # consult the free quota endpoint before spending a dispatch request.
         api.reserve = QUOTA_RESERVE
