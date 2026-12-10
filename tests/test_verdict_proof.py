@@ -883,6 +883,35 @@ class ProofTests(unittest.TestCase):
             "sections": [{"article_ids": ["LEGIARTI2"], "text": "Règle b."}]})
         self.assertIsNone(self.resolve())
 
+    def test_indirect_source_condition_keeps_the_cited_contribution_bound(self):
+        self.add_lot_c()
+        self.units.append({"id": "lot-d", "article_ids": ["LEGIARTI4"]})
+        self.set_everywhere("corpus/units.json", self.units)
+        self.set_everywhere("corpus/articles/lot-d.json", [{"id": "LEGIARTI4", "number": "L4-1",
+            "text": "Règle indépendante.", "path": ["Partie législative", "Titre lot-d"]}])
+        self.set_everywhere("corpus/articles/lot-a.json", [{"id": "LEGIARTI1", "number": "L1-1",
+            "text": "Dans les conditions de l’article L. 2-1.", "path": ["Partie législative", "Titre lot-a"]}])
+        self.set_everywhere("corpus/articles/lot-b.json", [{"id": "LEGIARTI2", "number": "L2-1",
+            "text": "Sous réserve de l’article L. 3-1.", "path": ["Partie législative", "Titre lot-b"]}])
+        original = self.merged_after_seal("contributions/simplify/lot-d.json", {
+            "mission": "simplify", "unit": "lot-d", "sections": [
+                {"article_ids": ["LEGIARTI4"], "text": "Réécriture indépendante du délai."}]})
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+        self.add_to_base("contributions/simplify/lot-c.json", {
+            "mission": "simplify", "unit": "lot-c", "sections": [
+                {"article_ids": ["LEGIARTI3"], "text": "Exception décisive au délai."}]})
+        self.assertIsNone(self.resolve())
+
+    def test_unresolved_normative_reservation_fails_closed(self):
+        self.add_lot_c()
+        self.set_everywhere("corpus/articles/lot-a.json", [{"id": "LEGIARTI1", "number": "L1-1",
+            "text": "L’autorisation est acquise, sous réserve des exceptions du titre II.",
+            "path": ["Partie législative", "Titre lot-a"]}])
+        self.merged_after_seal("contributions/simplify/lot-b.json", {
+            "mission": "simplify", "unit": "lot-b", "sections": [
+                {"article_ids": ["LEGIARTI2"], "text": "Exception à l’autorisation."}]})
+        self.assertIsNone(self.resolve())
+
     def test_merge_of_a_covering_cross_check_or_red_team_invalidates(self):
         for path, value in (
                 ("contributions/cross-check/inter-ab.json", {

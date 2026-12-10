@@ -137,9 +137,17 @@ def implicit_references(value, contexts, source):
     closure; on their own they no longer pin every accepted contribution.
     A relative scope designates the article's own division of that level; when
     the corpus omits that level for the article, its deepest higher heading.
-    An ambiguous or empty hierarchy still pins everything.
+    An ambiguous or empty hierarchy, or an unidentified scope governing a legal
+    reservation, still pins everything.
     """
     text = prose(value).casefold()
+    # Do not interpret an unidentified title, chapter or whole-Code scope
+    # as a harmless mention when a legal exception is expressly tied to it.
+    if re.search(r"\b(?:sous réserve|par dérogation|sans préjudice|à l['’]exception)"
+                 r"[^;\n]{0,100}\b(?:(?:présent code|code du travail)\b|"
+                 r"(?:livre|titre|chapitre|section|sous-section|partie)\s+"
+                 r"(?:[ivxlcdm]+(?:er|e)?|[0-9]+)\b)", text):
+        return set(source)
     scopes = re.findall(r"\b(présent(?:e)?|même|précédent(?:e)?|suivant(?:e)?)\s+"
                         r"(sous-section|section|chapitre|titre|livre|partie|code)\b", text)
     result = set()
@@ -397,7 +405,20 @@ def legal_dependency_context(root, data, external_sources=()):
     own, cited, keys = articles(data)
     external = attested_external_sources(root, data, keys, external_sources)
     require(own or cited, "Dépendances juridiques ambiguës.")
+    # Follow the frozen legal chain, not a graph of incidental co-citations
+    # between contributions. An exception in A→B→C can change the outcome.
+    expanded = set(own)
+    queued = set(cited) - expanded
+    while queued and len(cited) < len(source):
+        ref = queued.pop()
+        expanded.add(ref)
+        row = source[ref]
+        scope = {key: row.get(key, "") for key in ("text", "note")}
+        further = (references(scope, number_ids) & owners.keys()) | implicit_references(scope, [row], source)
+        queued.update(further - cited - expanded)
+        cited.update(further)
     core = own or cited
+    all_pinned = len(cited) == len(source)
     selected, opaque = set(), {}
     for path in sorted((root / "contributions").rglob("*")):
         if not path.is_file():
@@ -407,12 +428,18 @@ def legal_dependency_context(root, data, external_sources=()):
                 "Fichier de contribution non classé.")
         payload = read(path)
         require(internal_references(payload) <= owners.keys(), "Référence interne acceptée absente du corpus figé.")
-        other_own, other_cited, unknown = articles(payload)
+        if all_pinned:
+            # The outcome is already conservative. Still validate each fiche
+            # and account for its opaque references, but skip source expansion.
+            unknown = references(payload, number_ids) - owners.keys()
+            selected.add(relative)
+        else:
+            other_own, other_cited, unknown = articles(payload)
+            if (other_cited & core or other_own & cited or unknown & keys
+                    or (unknown and not other_cited)):
+                selected.add(relative)
         if unknown:
             opaque[relative] = sorted(unknown)
-        if (len(cited) == len(source) or other_cited & core or other_own & cited or unknown & keys
-                or (unknown and not other_cited)):
-            selected.add(relative)
     return {"paths": sorted(selected), "external_sources": external,
             "accepted_opaque_refs": {name: opaque[name] for name in sorted(selected) if name in opaque}}
 
