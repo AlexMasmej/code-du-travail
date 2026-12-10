@@ -13974,7 +13974,8 @@
       "web_ticket": "c630fc66905a45ccb3e59d3859fa4336",
       "notified": "active",
       "checked_head": "2674045201199793c3974f7eb659429b138a6582",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-10T15:48:11Z"
     },
     "1947": {
       "owner": "maxmej",
@@ -19980,12 +19981,14 @@
       "unit": "inter-1f7f675681c80b5f4584e14dc44dd4139f45003b7281e733d9ecc36f46272065",
       "mission": "cross-check",
       "basis": "cross-inter-1f7f675681c80b5f4584e14dc44dd4139f45003b7281e733d9ecc36f46272065",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 2853,
       "assigned_at": "2026-12-10T09:35:23Z",
       "expires_at": "2026-12-12T09:35:23Z",
       "web_ticket": "40b6360567a54b55bd92a0f6e0c9aeb3",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "a3d543d6097b5a1336e7d9a111f548f61022434f",
+      "file_matches": true
     },
     "2839": {
       "owner": "AlexMasmej",
@@ -20042,12 +20045,14 @@
       "unit": "lot-000035627344",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 2852,
       "assigned_at": "2026-12-10T09:41:17Z",
       "expires_at": "2026-12-12T09:41:17Z",
       "web_ticket": "684a5e09c7294e019d607a27d60063d3",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "6e7d3762581f556322550788ca004d959b592c8e",
+      "file_matches": true
     },
     "2849": {
       "owner": "AlexMasmej",
@@ -20060,9 +20065,20 @@
       "expires_at": "2026-12-12T09:46:57Z",
       "web_ticket": "b733c90e1cce4342b5ddc88e2039dfad",
       "notified": "active"
+    },
+    "2851": {
+      "owner": "Maeelk",
+      "unit": "inter-703d2dccb994c5ac5c4198be60329e74276a85c49e198d885b3ba94f633dd207",
+      "mission": "cross-check",
+      "basis": "cross-inter-703d2dccb994c5ac5c4198be60329e74276a85c49e198d885b3ba94f633dd207",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-10T09:48:11Z",
+      "expires_at": "2026-12-12T09:48:11Z",
+      "web_ticket": "1737d866076b4915b3f30ce04da5edd5"
     }
   },
-  "updated_at": "2026-12-10T09:47:38Z",
+  "updated_at": "2026-12-10T09:48:46Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -31238,7 +31254,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "2839": {
       "evidence": "self-declared",
@@ -31278,9 +31294,17 @@
       "mode": "durable",
       "until": "2026-12-12T09:39:27Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "2849": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "2851": {
       "evidence": "self-declared",
       "fork_write": "undeclared",
       "mode": "undeclared",
@@ -31291,7 +31315,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-10T09:46:57Z",
+    "observed_at": "2026-12-10T09:48:11Z",
     "complete": true,
     "entries": [
       {
@@ -38034,6 +38058,27 @@
         "owner": "AlexMasmej",
         "mission": "simplify",
         "unit": "lot-000036483030"
+      },
+      {
+        "pr": 2852,
+        "head": "6e7d3762581f556322550788ca004d959b592c8e",
+        "owner": "AlexMasmej",
+        "mission": "simplify",
+        "unit": "lot-000035627344"
+      },
+      {
+        "pr": 2853,
+        "head": "a3d543d6097b5a1336e7d9a111f548f61022434f",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-1f7f675681c80b5f4584e14dc44dd4139f45003b7281e733d9ecc36f46272065"
+      },
+      {
+        "pr": 2854,
+        "head": "259897784684e8f4f6e76bc6da6068ac045e3c37",
+        "owner": "Maeelk",
+        "mission": "cross-check",
+        "unit": "inter-703d2dccb994c5ac5c4198be60329e74276a85c49e198d885b3ba94f633dd207"
       }
     ],
     "file_cache": {
