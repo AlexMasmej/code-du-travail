@@ -590,12 +590,12 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(writes, [])
 
     @staticmethod
-    def recovery_event():
+    def recovery_event(conclusion="failure"):
         repository = {"id": 9, "full_name": "o/r", "default_branch": "main"}
         workflow = {"name": "Orchestrateur des contributions", "path": ".github/workflows/review.yml", "id": 12}
         return {"action": "completed", "repository": repository, "workflow": workflow, "workflow_run": {
                     "name": "revue #signal", "path": workflow["path"], "workflow_id": workflow["id"],
-                    "event": "workflow_run", "status": "completed", "conclusion": "success",
+                    "event": "workflow_run", "status": "completed", "conclusion": conclusion,
                     "head_branch": "main", "head_repository": dict(repository), "repository": dict(repository)},
                 "inputs": {"pr": "999", "head": HEAD, "base": BASE},
                 "artifacts": [{"name": "untrusted-checkpoint", "cursor": "skip-the-queue"}]}
@@ -617,6 +617,15 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(api.reserve, 150)
         inspect.assert_not_called()
         self.assertIn("inspection persistante demandée", entries[0])
+
+    @patch("review_sweep.reconcile")
+    def test_successful_direct_gate_spends_no_quota_on_a_second_inspection(self, inspect):
+        api, entries = Mock(), []
+        self.assertEqual(run_event(api, "o/r", "main", "owner", None, entries,
+                                   "workflow_run", self.recovery_event("success")), [])
+        self.assertEqual(api.mock_calls, [])
+        inspect.assert_not_called()
+        self.assertIn("pas de réveil général en double", entries[0])
 
     @patch("review_sweep.time.time", return_value=NOW.timestamp())
     @patch("review_sweep.reconcile")
@@ -956,7 +965,12 @@ class ReviewSweepTests(unittest.TestCase):
         relay, inspect = workflow.split("\n  relay:\n", 1)[1].split("\n  inspect:\n", 1)
         self.assertIn("github.event.workflow_run.event == 'workflow_run'", relay)
         self.assertIn("github.event.workflow_run.path == '.github/workflows/review.yml'", relay)
-        self.assertNotIn("github.event.workflow_run.conclusion", relay)
+        self.assertIn("github.event.workflow_run.conclusion != 'success'", relay)
+        self.assertIn("cron: '2-59/5 * * * *'", workflow)
+        direct = (Path(__file__).resolve().parents[1] / ".github/workflows/review.yml").read_text()
+        self.assertIn("inputs[pr]=${PR_NUMBER}", direct)
+        self.assertIn("inputs[head]=${HEAD_SHA}", direct)
+        self.assertIn("inputs[base]=${BASE_SHA}", direct)
         self.assertNotIn("actions/cache", relay)
         self.assertNotIn("pull-requests:", relay)
         self.assertIn('["schedule","push","workflow_dispatch"]', inspect)
