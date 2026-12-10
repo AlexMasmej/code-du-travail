@@ -7596,7 +7596,7 @@
       "expires_at": "2026-12-08T14:31:27Z",
       "web_ticket": "e6db1075f42b4d65ae82f24e9dca0981",
       "notified": "active",
-      "checked_head": "0c7de2abef811b89a4176808396f2d7497bf388f",
+      "checked_head": "835f17decd4dcf34e940189fbce2b129e9017b7e",
       "file_matches": true,
       "next_status_check": "2026-12-09T21:28:29Z"
     },
@@ -20416,12 +20416,14 @@
       "unit": "lot-000018524898",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 2900,
       "assigned_at": "2026-12-10T14:40:16Z",
       "expires_at": "2026-12-12T14:40:16Z",
       "web_ticket": "54ed34ced4ec46fc85a7b3a6fe965201",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "5288b6d001d1ecf3d8abef039a12dbfdccc5e5f2",
+      "file_matches": true
     },
     "2895": {
       "owner": "AlexMasmej",
@@ -20471,7 +20473,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-10T14:45:45Z",
+  "updated_at": "2026-12-10T14:47:07Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -31863,7 +31865,7 @@
       "mode": "durable",
       "until": "2026-12-12T14:39:13Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "2895": {
       "evidence": "self-declared",
@@ -31900,7 +31902,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-10T14:45:09Z",
+    "observed_at": "2026-12-10T14:46:44Z",
     "complete": true,
     "entries": [
       {
@@ -33102,7 +33104,7 @@
       },
       {
         "pr": 1103,
-        "head": "0c7de2abef811b89a4176808396f2d7497bf388f",
+        "head": "835f17decd4dcf34e940189fbce2b129e9017b7e",
         "owner": "yilas",
         "mission": "cross-check",
         "unit": "inter-6a52751beeaa8099b33ef32ce494aea12965a1baba8a36a1424a7ca7e6381359"
@@ -38636,6 +38638,13 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-75afaaad1b5d745269c466a8377bcdb1ec165d1cac8744d1779101e0287f5897"
+      },
+      {
+        "pr": 2900,
+        "head": "5288b6d001d1ecf3d8abef039a12dbfdccc5e5f2",
+        "owner": "AlexMasmej",
+        "mission": "simplify",
+        "unit": "lot-000018524898"
       }
     ],
     "file_cache": {
