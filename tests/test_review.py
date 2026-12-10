@@ -42,7 +42,7 @@ class CheckoutBlobTests(unittest.TestCase):
         sha = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw, usedforsecurity=False).hexdigest()
         expected = [subprocess.CompletedProcess([], 0, str(len(raw)).encode()), subprocess.CompletedProcess([], 0, raw)]
         with patch.dict(os.environ, {"GITHUB_WORKSPACE": "/checkout"}), patch(
-                "orchestrator_gate.subprocess.run", side_effect=expected) as git:
+                "orchestrator_gate.run_checkout_git", side_effect=expected) as git:
             api = GitHub("o/r", "unused")
             api._request = Mock(return_value={"object": {"sha": H}})
             self.assertEqual(api.blob(sha), raw.decode())
@@ -62,7 +62,7 @@ class CheckoutBlobTests(unittest.TestCase):
                 (subprocess.CompletedProcess([], 0, b"4\n"), subprocess.CompletedProcess([], 0, b"fake")),
                 (subprocess.CompletedProcess([], 0, b"999999999\n"), None),
             ]:
-                with self.subTest(fake_size=fake_size), patch("orchestrator_gate.subprocess.run",
+                with self.subTest(fake_size=fake_size), patch("orchestrator_gate.run_checkout_git",
                         side_effect=[fake_size] + ([fake_blob] if fake_blob else [])):
                     api = GitHub("o/r", "unused")
                     api._request = Mock(return_value={"encoding": "base64", "content": "dHJ1ZQ=="})
