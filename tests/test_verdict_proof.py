@@ -374,6 +374,201 @@ class ProofTests(unittest.TestCase):
         self.advance(sync=False)
         self.assertEqual(self.resolve().fingerprint, original.fingerprint)
 
+    def independent_fixture(self, *, enabled=True, mock_records=True):
+        # A future independent addition in lot-b. B is the reviewed lot-a
+        # candidate. A third historical fiche has opaque external references.
+        ref, unit = "LEGIARTI3", "lot-c"
+        self.units.append(dict(id=unit, article_ids=[ref]))
+        self.write("corpus/units.json", self.units)
+        self.write("corpus/articles/lot-c.json", [dict(id=ref, number="L3-1", text="Règle distincte.")])
+        opaque = "contributions/simplify/lot-c.json"
+        self.write(opaque, dict(mission="simplify", unit=unit,
+                                sections=[dict(article_ids=[ref], text=self.external_record()["url"])]))
+        for tree in self.trees.values():
+            tree.update(self.tree())
+        payload = dict(mission="simplify", unit="lot-b",
+                       sections=[dict(article_ids=["LEGIARTI2"], text="Règle indépendante.")])
+        raw = json.dumps(payload).encode()
+        blob = hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+        self.proposed = dict(path="contributions/simplify/lot-b.json", raw=raw, blob=blob,
+                             scope_a=["lot-b"], scope_b=["lot-a"], candidate_blob="f"*40)
+        self.hist = {opaque: dict(scope=["lot-c"], sources=[self.external_record()])}
+        if not mock_records:
+            return opaque
+        # Independent tests authenticate these two inputs. Here we isolate
+        # the normalization and its effect on the full durable seal.
+        p = patch("verdict_proof.reviewer_independence_pair", return_value=self.proposed, create=True)
+        self.policy = p.start()
+        self.addCleanup(p.stop)
+        h = patch("verdict_proof.reviewer_historical_sources", return_value=self.hist, create=True)
+        self.external = h.start()
+        self.addCleanup(h.stop)
+        if enabled:
+            self.comment["body"] += "\n<!-- integration-prevue:v1\n{}\n-->"
+        return opaque
+
+    def add_independent(self, sync=True, raw=None):
+        item = self.proposed
+        raw = raw if raw is not None else item["raw"]
+        self.write(item["path"], raw.decode())
+        actual = hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+        for sha in (self.base, self.head):
+            self.trees[sha][item["path"]] = dict(type="blob",mode="100644",sha=actual)
+        self.advance(sync=sync)
+
+    def test_planned_addition_with_historical_scope_consumes_same_durable_seal(self):
+        # Exercise the actual attestations, complete tree checks, durable history,
+        # initial trusted seal + artifact and both successor states together.
+        opaque = self.independent_fixture(mock_records=False)
+        def git_blob(raw):
+            return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+
+        historical_blob = git_blob((self.root / opaque).read_bytes())
+        candidate_blob = git_blob(json.dumps(self.data).encode())
+        for tree in self.trees.values():
+            tree[opaque]["sha"] = historical_blob
+            if self.path in tree:
+                tree[self.path]["sha"] = candidate_blob
+        number, peer_head = 43, "7" * 40
+        path, raw = self.proposed["path"], self.proposed["raw"]
+        self.trees[peer_head] = dict(self.trees[self.old_base], **{path: dict(
+            mode="100644", type="blob", sha=self.proposed["blob"])})
+        self.common[self.old_base, peer_head] = self.old_base
+        other = dict(number=number, base=deepcopy(self.pr["base"]), head={"sha": peer_head},
+                     state="open", draft=False, merged=False)
+        parents = [{"sha": self.old_base}, {"sha": peer_head}]
+
+        def request(route, *args):
+            if route == f"pulls/{number}":
+                return deepcopy(other)
+            if route == f"git/commits/{self.base}":
+                return {"sha": self.base, "parents": parents}
+            return self.request(route, *args)
+
+        self.api.request = request
+        self.api.blob = {self.proposed["blob"]: raw.decode()}.__getitem__
+        history = dict(self.hist[opaque], path=opaque, blob=historical_blob,
+                       reason="La règle externe du lot C ne régit ni le lot A ni le lot B.")
+        pair = {k: v for k, v in self.proposed.items() if k != "raw"}
+        pair.update(pr=number, head=peer_head, candidate_blob=candidate_blob,
+                    analysis_a="L’ajout régit seulement le cas local du deuxième lot.",
+                    analysis_b="La règle du premier lot reste identique dans les cas testés.",
+                    independence="Aucune condition du deuxième lot ne modifie celle du premier.")
+        self.comment["body"] += (f"\n<!-- sources-historiques:v1\n{json.dumps([history])}\n-->\n"
+                                 f"<!-- integration-prevue:v1\n{json.dumps(pair)}\n-->\n"
+                                 "<!-- debut-revue:2026-12-01T10:57:03Z -->")
+        initial = self.seal()
+        self.assertEqual(initial.snapshot["schema"], 4)
+        self.assertEqual(initial.snapshot["inputs"][path][2], git_blob(raw))
+        self.assertEqual(initial.snapshot["prospective"]["historical"][opaque]["blob"], historical_blob)
+        self.add_independent(sync=False)
+        self.assertIsNone(self.resolve())  # only a confirmed integration may carry the seal
+        other.update(state="closed", merged=True, merge_commit_sha=self.base,
+                     merged_by={"login": "github-actions[bot]", "type": "Bot"})
+        self.assertEqual(self.resolve(), initial)
+        self.advance(sync=True)
+        self.assertEqual(self.resolve(), initial)
+        self.assertEqual(len(self.comments), 1)
+        parents.reverse()
+        self.assertIsNone(self.resolve())
+        parents.reverse()
+        self.artifacts.clear()
+        self.assertIsNone(self.resolve())
+
+    def test_reproduction_unqualified_opaque_reference_rejects_independent_merge(self):
+        opaque = self.independent_fixture(enabled=False)
+        initial = self.seal()
+        self.policy.assert_not_called()
+        self.assertIn(opaque, initial.snapshot["inputs"])
+        self.add_independent()
+        self.assertIsNone(self.resolve())  # newly pinned path in inputs
+
+    def test_projection_pins_every_existing_file_and_exact_future_addition_across_merge_and_sync(self):
+        opaque = self.independent_fixture()
+        first = self.seal()
+        self.assertEqual(first.snapshot["schema"], 4)
+        self.assertIn(opaque, first.snapshot["inputs"])
+        self.assertIn(opaque, first.snapshot["accepted_opaque_refs"])
+        self.assertIn(opaque, first.snapshot["prospective"]["historical"])
+        self.assertEqual(first.snapshot["inputs"][self.proposed["path"]][2], self.proposed["blob"])
+        self.add_independent(sync=False)
+        self.assertEqual(self.resolve().snapshot, first.snapshot)
+        self.advance(sync=True)
+        self.assertEqual(self.resolve().fingerprint, first.fingerprint)
+        self.assertEqual(len(self.comments), 1)
+        self.statuses.clear()
+        self.assertIsNone(self.resolve())  # never mints a new source seal after main moves
+
+    def test_fallback_on_incomplete_or_invalid_optional_proof_is_still_valid_for_exact_pair(self):
+        opaque = self.independent_fixture()
+        for bad in (None, {}, {opaque: {"scope":["lot-b"]}},
+                    {opaque: {"scope":["lot-a","lot-b","lot-c"]}}):
+            with self.subTest(bad=bad):
+                self.external.return_value = bad
+                snapshot = self.resolve().snapshot
+                self.assertEqual(snapshot["schema"], 3)
+                self.assertIn(opaque, snapshot["inputs"])
+                self.assertNotIn(self.proposed["path"], snapshot["inputs"])
+        self.external.return_value = None
+        self.seal()
+        self.add_independent()
+        self.assertIsNone(self.resolve())
+
+    def test_projection_rejects_modification_of_presumed_independent_blob(self):
+        self.independent_fixture()
+        self.seal()
+        self.add_independent(raw=self.proposed["raw"] + b" ")
+        self.assertIsNone(self.resolve())
+
+    def test_projection_rejects_extra_insertions_changed_source_and_protocol(self):
+        self.independent_fixture()
+        self.seal()
+        self.add_independent()
+        for path in ("docs/review.md", "corpus/articles/lot-b.json", "scripts/verdict_proof.py",
+                     "contributions/red-team/lot-c.json"):
+            with self.subTest(path=path):
+                saved = self.trees[self.base].get(path)
+                for sha in (self.base, self.head):
+                    self.trees[sha][path] = dict(type="blob", mode="100644", sha="9"*40)
+                admin_tree.cache_clear()
+                self.assertIsNone(self.resolve())
+                for sha in (self.base, self.head):
+                    if saved:
+                        self.trees[sha][path] = saved
+                    else:
+                        self.trees[sha].pop(path)
+
+    def test_projection_still_requires_unchanged_verdict_assignment_and_history(self):
+        self.independent_fixture()
+        self.seal()
+        self.add_independent()
+        self.assignment["basis"] = "changed"
+        self.assertIsNone(self.resolve())
+        self.assignment["basis"] = "initial"
+        self.comment["body"] += " "
+        self.assertIsNone(self.resolve())
+
+    def test_projection_rejects_overlapping_or_incomplete_scope_including_notes(self):
+        self.independent_fixture()
+        self.policy.return_value = dict(self.proposed, scope_a=["lot-a","lot-b"])
+        self.assertEqual(self.resolve().snapshot["schema"], 3)
+        self.policy.return_value = self.proposed
+        self.write("corpus/articles/lot-b.json",
+                   [dict(id="LEGIARTI2", number="L2-1", text="Règle locale.", note="Voir L. 1-1.")])
+        from verdict_proof import minimum_pair_scope
+        self.assertEqual(minimum_pair_scope(self.root, json.loads(self.proposed["raw"])), ["lot-a", "lot-b"])
+        self.assertEqual(self.resolve().snapshot["schema"], 3)
+
+    def test_projection_not_available_for_prospective_external_source_or_sharing_source(self):
+        self.independent_fixture()
+        for ref in ("LEGIARTI1","LEGIARTI9"):
+            obj = json.loads(self.proposed["raw"])
+            obj["cases"] = [{"explanation":ref}]
+            raw = json.dumps(obj).encode()
+            sha = hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+            self.policy.return_value = dict(self.proposed,raw=raw,blob=sha)
+            self.assertEqual(self.resolve().snapshot["schema"], 3)
+
     def test_numeric_reference_ranges_include_interior_articles_across_lot_boundaries(self):
         index = {"L1233-1": {"LEGIARTI1"}, "L1233-20": {"LEGIARTI2"}, "L1233-50": {"LEGIARTI3"}}
         self.assertEqual(references({"text": "Articles L. 1233-1\nà L. 1233-50"}, index),
@@ -405,6 +600,62 @@ class ProofTests(unittest.TestCase):
         for tree in self.trees.values():
             tree[path] = deepcopy(item)
         return path
+
+    def historical_fixture(self):
+        source = self.external_record()
+        path = self.add_accepted(ref=source["url"])
+        raw = (self.root / path).read_bytes()
+        blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        record = {"path": path, "blob": blob, "scope": ["lot-b"], "sources": [source],
+                  "reason": "Le renvoi ne porte que sur la prestation du lot B et ne régit pas la règle A."}
+        return record, {path: dict(self.tree()[path], sha=blob)}, {path: ["LEGIARTI9"]}
+
+    def test_historical_document_attestation_checks_blob_sources_and_scope(self):
+        from verdict_proof import reviewer_historical_sources
+        record, tree, expected = self.historical_fixture()
+        def read(rows):
+            body = self.comment["body"] + "\n<!-- sources-historiques:v1\n" + json.dumps(rows) + "\n-->"
+            return reviewer_historical_sources(self.root, {"body": body}, tree, expected)
+        valid = read([record])[record["path"]]
+        self.assertEqual(valid["scope"], ["lot-b"])
+        self.assertEqual(valid["sources"][0]["version_start"], "1994-03-01")
+        self.assertIn("evidence_sha256", valid["sources"][0])
+        for changes in ({"blob": "d"*40}, {"scope": ["lot-a"]}, {"scope": ["lot-b", "outside"]},
+                        {"scope": ["lot-b", "lot-b"]}, {"sources": []}, {"reason": "oui"},
+                        {"path": "../elsewhere"}, {"sources": [self.external_record("LEGIARTI404")]},
+                        {"sources": [dict(self.external_record(), version_start="2100-01-01")]},
+                        {"sources": [dict(self.external_record(), document_id="LEGITEXT1")]},
+                        {"sources": [dict(self.external_record(), url="https://example.org/LEGIARTI9")]}):
+            with self.subTest(changes=changes):
+                self.assertIsNone(read([dict(record, **changes)]))
+        self.assertIsNone(read([record, record]))
+        (self.root / record["path"]).write_text("{}", encoding="utf-8")
+        self.assertIsNone(read([record]))
+
+    def test_historical_sources_require_one_explicit_marker_on_selected_verdict(self):
+        from verdict_proof import reviewer_historical_sources
+        record, tree, expected = self.historical_fixture()
+        marker = "\n<!-- sources-historiques:v1\n" + json.dumps([record]) + "\n-->"
+        fake = dict(self.comment, id=8, user={"login": "author"}, body=self.comment["body"] + marker)
+        selected, *_ = selected_verdict([self.comment, fake], "reviewer")
+        self.assertIsNone(reviewer_historical_sources(self.root, selected, tree, expected))
+        for suffix in ("", marker * 2, "\n~~~" + marker + "\n~~~", marker[:-2],
+                       marker.replace(":v1", ":v2"), marker.replace('"scope":', '"scope":[],"scope":')):
+            with self.subTest(suffix=suffix[:45]):
+                self.assertIsNone(reviewer_historical_sources(
+                    self.root, dict(self.comment, body=self.comment["body"] + suffix), tree, expected))
+
+    def test_optional_attestations_never_substitute_for_substantive_review(self):
+        record, *_ = self.historical_fixture()
+        header = self.comment["body"].splitlines()[0]
+        for kind in ("sources-historiques", "integration-prevue"):
+            marker = f"\n<!-- {kind}:v1\n" + json.dumps([record]) + "\n-->"
+            self.assertEqual(selected_verdict([dict(self.comment, body=header + marker)], "reviewer")[3], "corriger")
+            rubrics = ("\nCas indépendant : un exemple de vingt caractères."
+                       "\nIssue selon les sources : référence LEGIARTI9 conservée."
+                       "\nIssue selon la proposition : même résultat pour les deux parties.")
+            forged = dict(self.comment, body=self.comment["body"] + marker[:-3] + rubrics + "\n-->")
+            self.assertEqual(selected_verdict([forged], "reviewer", ["LEGIARTI9"])[3], "corriger")
 
     def test_external_evidence_from_selected_reviewer_seals_and_carries_identical_sync(self):
         records = self.external_candidate()
@@ -741,6 +992,190 @@ class ReviewNotesTests(unittest.TestCase):
         self.assertEqual(packet["safety_holds"], ["instruction-antérieure"])
         self.assertEqual(packet["blocking"], [])
         self.assertNotIn("verdict", packet)
+
+
+class PairPlanningTests(unittest.TestCase):
+    """Offline preflight never publishes or manufactures a durable authorization."""
+
+    def setUp(self):
+        import base64
+        from verdict_proof import pair_offline_preflight
+        self.preflight = pair_offline_preflight
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.base, self.merge = 'b'*40, 'c'*40
+        self.heads = ['1'*40, '2'*40]
+        units = ['lot-a', 'lot-b']
+        ids = ['LEGIARTI1', 'LEGIARTI2']
+        self.paths = [f'contributions/simplify/{unit}.json' for unit in units]
+
+        def entry(name, raw):
+            sha = hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+            return dict(path=name, sha=sha, type='blob', mode='100644')
+
+        tree = []
+        def write(name, obj):
+            raw = json.dumps(obj).encode()
+            dest = self.root / name
+            dest.parent.mkdir(exist_ok=True, parents=True)
+            dest.write_bytes(raw)
+            tree.append(entry(name, raw))
+
+        write('corpus/units.json', [dict(id=u, article_ids=[i]) for u, i in zip(units,ids)])
+        write('corpus/manifest.json', {'code_id':'LEGITEXT1','as_of':'2026-12-03'})
+        for name in REVIEW_INPUTS:
+            write(name, 'Document de confiance.')
+        for n, unit in enumerate(units):
+            write(f'corpus/articles/{unit}.json', [dict(id=ids[n], number=f'L{n+1}-1', text='Règle locale.',
+                  path=['Partie législative', f'Titre {unit}', 'Chapitre I'])])
+        def tree_route(sha):
+            return f'git/trees/{sha}?recursive=1'
+        self.tree_route = tree_route
+        responses = {'git/ref/heads/main':{'object':{'sha':self.base}},
+                     tree_route(self.base):dict(truncated=False,tree=tree)}
+        self.blobs=[]
+        for n, unit in enumerate(units):
+            doc = dict(mission='simplify',unit=unit,sections=[dict(article_ids=[ids[n]],text='Règle locale.')])
+            raw = json.dumps(doc).encode()
+            row = entry(self.paths[n],raw)
+            self.blobs.append(row['sha'])
+            head = self.heads[n]
+            responses[f"git/blobs/{row['sha']}"] = dict(encoding='base64',content=base64.b64encode(raw).decode())
+            responses[tree_route(head)] = dict(truncated=False,tree=tree+[row])
+            responses[f'compare/{self.base}...{head}?per_page=1'] = dict(status='ahead',merge_base_commit=dict(sha=self.base))
+            responses[f'pulls/{n+1}'] = dict(number=n+1,draft=False,state='open',merged=False,body=f'Closes #{n+11}',
+                  head={'sha':head},base={'sha':self.base,'ref':'main','repo':{'id':99}})
+        self.links=[]
+        proposals=[]
+        for n in range(2):
+            peer=1-n
+            reason="Attribution distincte et règle locale dans le cas voisin."
+            item=dict(pr=peer+1, head=self.heads[peer], path=self.paths[peer],blob=self.blobs[peer],
+                  candidate_blob=self.blobs[n],scope_a=[units[peer]],scope_b=[units[n]],
+                  analysis_a=reason,analysis_b=reason,independence=reason)
+            self.links.append(item)
+            proposals.append({'pr':n+1,'body':self.body(n,item)})
+        self.packet=dict(proposals=proposals,pending=[],inventory_complete=True,responses=responses)
+        self.responses=responses
+
+    def body(self, n, item):
+        return (f'/orchestrateur accepter {self.heads[n]} {self.base}\n'
+                'Examen des cas et de la contre-épreuve indépendante.\n'
+                '<!-- integration-prevue:v1\n'+json.dumps(item)+'\n-->\n'
+                '<!-- debut-revue:2026-12-06T10:00:00Z -->')
+
+    def plan(self):
+        return self.preflight(self.root,self.packet)
+
+    def test_preflight_is_reciprocal_read_only_and_capped(self):
+        before=deepcopy(self.packet)
+        result=self.plan()
+        self.assertTrue(result['routing_only'])
+        self.assertEqual(result['next']['pr'],1)
+        self.assertEqual(self.packet,before)
+        for pending in (result['pair'], [result['pair'][1]], [dict(result['pair'][0],head='d'*40)]):
+            self.packet['pending']=pending
+            self.assertIsNone(self.plan()['pair'])
+        self.packet['pending']=result['pair'][:1]
+        self.assertEqual(self.plan()['next']['pr'],2)
+        self.packet['inventory_complete']=False
+        self.assertIsNone(self.plan()['pair'])
+
+    def test_no_pair_if_uncertain_inventory_candidate_or_tree(self):
+        initial=deepcopy(self.packet)
+        for field, val in [('state','closed'), ('draft',True), ('body','Closes #11'), ('head',{'sha':'f'*40})]:
+            with self.subTest(field=field):
+                self.packet=deepcopy(initial)
+                self.packet['responses']['pulls/2'][field]=val
+                self.assertIsNone(self.plan()['pair'])
+        self.packet=deepcopy(initial)
+        self.packet['responses'][self.tree_route(self.heads[0])]['tree'].append(
+            dict(path='surplus',type='blob',mode='100644',sha='f'*40))
+        self.assertIsNone(self.plan()['pair'])
+        self.packet=deepcopy(initial)
+        del self.packet['responses']['pulls/1']
+        self.assertEqual(self.plan(),dict(pair=None,missing_read='pulls/1'))
+        self.packet=deepcopy(initial)
+        (self.root/'corpus/units.json').write_text('[]')
+        self.assertIsNone(self.plan()['pair'])
+
+    def test_quoted_ambiguous_or_contradictory_stanza_does_not_route(self):
+        from verdict_proof import pair_declaration
+        item=self.links[0]
+        body=self.body(0,item)
+        self.assertEqual(pair_declaration(body+'\n<!-- rectification-modele:17 -->'),item)
+        for text in (body+body,body.replace('integration-prevue:v1','integration-prevue:v2'),
+                     body.replace('<!-- integration','> <!-- integration'), '~~~\n'+body,
+                     body.replace('"pr":', '"pr": 9, "pr":'),self.body(0,dict(item,scope_b=item['scope_a'])),
+                     self.body(0,dict(item,pr=True)),self.body(0,dict(item,independence='indépendant'))):
+            self.assertIsNone(pair_declaration(text))
+        self.packet['proposals'][0]['body']=self.body(0,dict(item,scope_b=['lot-z']))
+        self.assertIsNone(self.plan()['pair'])
+
+    def test_transfer_requires_exact_other_protected_merge(self):
+        from orchestrator_gate import decode
+        from verdict_proof import reviewer_independence_pair
+        packet=self.responses
+        head=self.heads[0]
+        packet[self.tree_route(self.merge)]=packet[self.tree_route(head)]
+        packet[f'compare/{self.base}...{self.merge}?per_page=1']=dict(status='ahead',merge_base_commit=dict(sha=self.base))
+        commit=dict(sha=self.merge,parents=[dict(sha=self.base),dict(sha=head)])
+        packet[f'git/commits/{self.merge}']=commit
+        other=packet['pulls/1']
+        other.update(state='closed',merged=True,merged_by={'type':'Bot','login':'github-actions[bot]'},merge_commit_sha=self.merge)
+        pr=packet['pulls/2']
+        pr['base']['sha']=self.merge
+        selected=(dict(body=self.packet['proposals'][1]['body']),self.heads[1],self.base,'accepter')
+        class Reader:
+            def request(_, endpoint):
+                return packet[endpoint]
+            def blob(_, sha):
+                return decode(packet[f'git/blobs/{sha}'])
+        def check():
+            return reviewer_independence_pair(Reader(),pr,selected,self.paths[1],self.blobs[1])
+        self.assertEqual(check()['path'],self.paths[0])
+        for field,value in (('merged_by',dict(type='User',login='owner')),('merge_commit_sha','f'*40),('merged',False)):
+            initial=other[field]
+            other[field]=value
+            self.assertIsNone(check())
+            other[field]=initial
+        commit['parents'].reverse()
+        self.assertIsNone(check())
+        commit['parents'].reverse()
+        packet[f'git/blobs/{self.blobs[0]}']['content']='Zg=='
+        self.assertIsNone(check())
+
+
+
+
+class PairArchiveTests(unittest.TestCase):
+    def test_cache_is_data_only_and_full_current_tree_wins(self):
+        import hashlib, io, tarfile, tempfile, verdict_proof
+        from pathlib import Path
+        from unittest.mock import patch
+        def oid(b): return hashlib.sha1(b"blob " + str(len(b)).encode() + b"\0" + b).hexdigest()
+        files = {"corpus/units.json": b"[]", "corpus/manifest.json": b"{}"}
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:xz") as tf:
+            for path, data in {**files, "../outside":b"x", "scripts/not-trusted.py":b"x"}.items():
+                member = tarfile.TarInfo(path)
+                member.size = len(data)
+                tf.addfile(member, io.BytesIO(data))
+        archive = buf.getvalue()
+        files["corpus/manifest.json"] = b"new"
+        tree = dict(truncated=False, tree=[dict(path=p,type="blob",mode="100644",sha=oid(d)) for p,d in files.items()])
+        with tempfile.TemporaryDirectory() as tmp, patch.object(verdict_proof, "PAIR_ARCHIVE_BLOB", oid(archive)):
+            out = Path(tmp)/"out"; out.mkdir()
+            def prepare(**kw): return verdict_proof.prepare_pair_tree(out,tree,archive,kw)
+            self.assertEqual(prepare(), ["corpus/manifest.json"])
+            with self.assertRaises(ValueError): prepare(**{oid(b"new"):b"wrong"})
+            self.assertEqual(list(out.iterdir()), [])
+            self.assertEqual(prepare(**{oid(b"new"):b"new"}), [])
+            self.assertEqual((out/"corpus/manifest.json").read_bytes(), b"new")
+            self.assertFalse((out/"scripts").exists())
+            self.assertFalse((out.parent/"outside").exists())
+            with self.assertRaises(ValueError): prepare(**{oid(b"new"):b"new"})
 
 
 if __name__ == "__main__":
