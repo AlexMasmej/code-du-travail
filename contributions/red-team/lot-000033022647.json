@@ -1,0 +1,26 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033022647",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000037385958",
+        "LEGIARTI000006902787",
+        "LEGIARTI000006902788"
+      ],
+      "facts": "En juin 2026, un apprenti de dix-sept ans suit ses cours professionnels obligatoires au centre de formation de 8 h à 11 h. L’atelier se trouve sur le même site. Il commence son activité en atelier à 11 h, sans interruption. Dans le premier horaire, il prend sa seule pause de 12 h 30 à 13 h, puis travaille jusqu’à 16 h. Dans la variante, sa seule pause a lieu de 12 h 45 à 13 h 15, puis il travaille également jusqu’à 16 h. Les autres limites journalières, hebdomadaires et de repos sont respectées.",
+      "expected": "Dans les deux horaires, la journée totalise sept heures trente de travail effectif. Le premier horaire respecte les règles de pause avec quatre heures trente de travail effectif avant trente minutes consécutives d’arrêt. La variante les méconnaît avec quatre heures quarante-cinq de travail ininterrompu. La source et la réécriture donnent la même issue.",
+      "reasoning": "L. 3162-2 compte les cours comme temps de travail effectif. Sans interruption, ils se cumulent avec le premier temps en atelier pour le plafond de quatre heures trente de L. 3162-3. Les deux pauses durent trente minutes, mais seule la première intervient avant que la durée maximale d’un bloc soit dépassée. Les sept heures trente restent sous le plafond journalier de L. 3162-1."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035653247",
+        "LEGIARTI000006902808"
+      ],
+      "facts": "En 2026, trois salariés d’un même service travaillent selon des horaires différents. La pointeuse automatique produit bien un relevé de durée par salarié, mais le responsable peut changer les heures de sortie sans trace et les relevés ne décomptent ni les repos compensateurs acquis ni leur prise. Un salarié produit un relevé quotidien et conteste ses heures devant le juge. Variante : l’employeur ajoute un registre individuel exact des repos, sans modifier le fonctionnement de la pointeuse.",
+      "expected": "Le registre des repos comble l’omission relative aux repos dans la variante. La pointeuse modifiable sans trace ne satisfait dans aucun des deux cas à l’exigence de fiabilité et d’infalsifiabilité. Le juge apprécie les horaires au vu des éléments des deux parties et peut ordonner une mesure d’instruction. La source et la réécriture donnent la même issue.",
+      "reasoning": "L. 3171-2 impose le décompte individuel de la durée et des repos compensateurs acquis et effectivement pris. Ce contenu est distinct de l’exigence de L. 3171-4 portant sur le système automatique lui-même. En cas de litige, cet article prévoit la confrontation des éléments produits par les deux parties."
+    }
+  ]
+}
