@@ -618,6 +618,17 @@ class ReviewSweepTests(unittest.TestCase):
         inspect.assert_not_called()
         self.assertIn("inspection persistante demandée", entries[0])
 
+    @patch("review_sweep.reconcile")
+    def test_successful_direct_gate_spends_no_quota_on_a_second_inspection(self, inspect):
+        api, entries = Mock(), []
+        event = self.recovery_event()
+        event["workflow_run"]["id"] = 9761
+        self.assertEqual(run_event(api, "o/r", "main", "owner", None, entries,
+                                   "workflow_run", event), [])
+        self.assertEqual(api.mock_calls, [])
+        inspect.assert_not_called()
+        self.assertIn("pas de réveil général en double", entries[0])
+
     @patch("review_sweep.time.time", return_value=NOW.timestamp())
     @patch("review_sweep.reconcile")
     def test_relay_respects_either_quota_floor_before_any_paid_request_or_dispatch(self, inspect, tick):
@@ -673,7 +684,7 @@ class ReviewSweepTests(unittest.TestCase):
         for conclusion in ("failure", "skipped", "cancelled", "timed_out", "action_required"):
             with self.subTest(conclusion=conclusion):
                 api, event = Mock(), self.recovery_event()
-                event["workflow_run"]["conclusion"] = conclusion
+                event["workflow_run"].update(id=9761, conclusion=conclusion)
                 self.assertEqual(run_event(api, "o/r", "main", "owner", None, [], "workflow_run", event), [])
                 api.request.assert_called_once_with("actions/workflows/review-sweep.yml/dispatches",
                                                     {"ref": "main", "inputs": {}})
@@ -957,6 +968,11 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertIn("github.event.workflow_run.event == 'workflow_run'", relay)
         self.assertIn("github.event.workflow_run.path == '.github/workflows/review.yml'", relay)
         self.assertNotIn("github.event.workflow_run.conclusion", relay)
+        self.assertIn("cron: '2-59/5 * * * *'", workflow)
+        direct = (Path(__file__).resolve().parents[1] / ".github/workflows/review.yml").read_text()
+        self.assertIn("inputs[pr]=${PR_NUMBER}", direct)
+        self.assertIn("inputs[head]=${HEAD_SHA}", direct)
+        self.assertIn("inputs[base]=${BASE_SHA}", direct)
         self.assertNotIn("actions/cache", relay)
         self.assertNotIn("pull-requests:", relay)
         self.assertIn('["schedule","push","workflow_dispatch"]', inspect)
