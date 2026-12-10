@@ -1,6 +1,7 @@
 """Expose the pinned corpus to the public reader and build its article number index."""
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -12,7 +13,9 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def prepare(root=ROOT):
+def prepare(root=ROOT, *, source_commit=None):
+    if source_commit is not None and not re.fullmatch(r"[a-f0-9]{40}", source_commit):
+        raise ValueError("Révision de publication invalide")
     corpus = root / "corpus"
     output = root / "dist/data"
     output.mkdir(parents=True, exist_ok=True)
@@ -47,8 +50,15 @@ def prepare(root=ROOT):
         (directory / f"{key}.json").write_text(json.dumps(packet, ensure_ascii=False))
     candidates = [dict(mission=m, unit=u, basis=b) for m,u,b in unit_tasks(units, root, dossiers) if web_task((m,u,b))]
     (output / "web-missions.json").write_text(json.dumps(candidates, separators=(",", ":")))
+    inventory = {"schema": 1, "source_commit": source_commit,
+                 "units": [unit["id"] for unit in units],
+                 "integrated_simplify": [unit["id"] for unit in units
+                     if (root / "contributions/simplify" / (unit["id"] + ".json")).is_file()]}
+    (output / "assignment-inventory.json").write_text(json.dumps(inventory, separators=(",", ":")))
     print(f"{len(index)} articles de référence dans {len(units)} lots.")
 
 
 if __name__ == "__main__":
-    prepare()
+    import subprocess
+    commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+    prepare(source_commit=commit)

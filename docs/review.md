@@ -231,3 +231,47 @@ Une décision favorable sur la paire exacte peut produire une empreinte de la fi
 Le contrôleur lit directement les événements durables `CommentDeletedEvent` et les métadonnées des modifications de commentaires de l’API GraphQL. Il ne dépend pas de l’ordre de livraison des notifications. Une suppression de commentaire du réviseur depuis le verdict, une modification même restaurée, un auteur inconnu, une pagination incomplète ou un désaccord entre l’historique et les commentaires courants bloque la reprise. Une suppression dans la même seconde que le verdict est ambiguë et bloque aussi. Un nouveau verdict postérieur aux événements établit une nouvelle référence. Les [événements de suppression](https://docs.github.com/en/graphql/reference/issues#commentdeletedevent) et l’[historique de la PR](https://docs.github.com/en/graphql/reference/pulls#pullrequesttimelineitems) sont relus avant les écritures de confiance.
 
 Le statut `orchestrateur/revue` reste lié à la tête et à la base courantes. La file ne fait que router ; l’unique worker relit la preuve, l’attribution, le ticket, les révisions et les contrôles après la découverte des protections, avant la fusion ordinaire protégée. Une base concurrente est aussi bloquée par la protection stricte GitHub. Les marqueurs de retrait observés sont paginés et durables ; ils ne valent jamais autorisation. Aucun commentaire de décision n’est produit par la reprise automatique.
+
+### Sources externes dans les fiches déjà intégrées
+
+Pour préparer la reprise de B après A, le réviseur de B relève dans la base
+chaque fiche intégrée qui cite dans sa prose un identifiant d’article extérieur
+au corpus. Une pièce ancienne peut étayer la vérification de la source. Le
+réviseur vérifie le fichier exact, le document officiel, la version applicable
+à la date du corpus, les effets du renvoi et la portée des dépendances entre
+lots pour cette paire. Les anciens verdicts mentionnant les sources externes
+ne précisent pas nécessairement cette portée. La fusion ancienne ne la
+démontre pas. En cas de doute, conserver le traitement ordinaire. La voie
+ADMIN ne produit aucune attestation juridique.
+
+Si la portée est établie pour toutes ces fiches, le réviseur peut joindre
+à son verdict motivé de B un bloc `sources-historiques:v1` en plus de la
+déclaration `integration-prevue:v1`. La première ligne est
+`<!-- sources-historiques:v1`, suivie d’un tableau JSON strict sur une
+seule ligne et de `-->` sur sa propre ligne. Ne pas entourer ce bloc
+de balises de code. Le tableau contient un objet par fiche historique
+concernée, sans doublon ni ajout. Chaque objet contient exactement cinq
+champs.
+
+| Champ | Ce que le réviseur atteste |
+| --- | --- |
+| `path` | Chemin complet de la fiche intégrée dans la base de B. |
+| `blob` | SHA Git du contenu exact de cette fiche. |
+| `sources` | Tableau des seules références extérieures de la fiche, au format de `sources-externes:v1` avec `article_id`, `document_id`, `url`, `version_start` et `evidence`. |
+| `scope` | Ensemble des identifiants de lots du corpus nécessaires pour délimiter les effets juridiques du renvoi. Inclure les dépendances indirectes pertinentes. La liste minimale calculée automatiquement sert à vérifier la couverture des références détectables. |
+| `reason` | Motif précis, de 40 à 4 096 caractères, justifiant cette portée et l’absence d’interaction matérielle entre A et B par cette fiche. |
+
+Le bloc tient dans 32 768 caractères de JSON, pour au plus 16 fiches
+et 256 lots par fiche. Le contrôleur vérifie les octets contre le blob,
+les références structurées du corpus, les identifiants externes, leur URL
+officielle effectivement citée et la cohérence des versions. Il se fonde
+sur la vérification juridique explicite du réviseur identifié par le
+verdict autorisé de B. Il ne consulte pas Légifrance lui-même. La
+déclaration est liée à cette paire et au verdict contrôlé. La question,
+les cas et le motif restent dans le texte visible du commentaire.
+
+Aucune pièce historique facultative ne dispense d’attester les sources
+propres du candidat lorsqu’elles l’exigent. Une pièce manquante ou
+contradictoire empêche la reprise anticipée. Une première revue ordinaire
+valable peut toujours réussir sur la paire courante. Une autre fusion
+indépendante exigera sa propre vérification.
