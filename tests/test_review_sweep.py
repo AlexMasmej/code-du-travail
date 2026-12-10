@@ -590,12 +590,12 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(writes, [])
 
     @staticmethod
-    def recovery_event(conclusion="failure"):
+    def recovery_event():
         repository = {"id": 9, "full_name": "o/r", "default_branch": "main"}
         workflow = {"name": "Orchestrateur des contributions", "path": ".github/workflows/review.yml", "id": 12}
         return {"action": "completed", "repository": repository, "workflow": workflow, "workflow_run": {
                     "name": "revue #signal", "path": workflow["path"], "workflow_id": workflow["id"],
-                    "event": "workflow_run", "status": "completed", "conclusion": conclusion,
+                    "event": "workflow_run", "status": "completed", "conclusion": "success",
                     "head_branch": "main", "head_repository": dict(repository), "repository": dict(repository)},
                 "inputs": {"pr": "999", "head": HEAD, "base": BASE},
                 "artifacts": [{"name": "untrusted-checkpoint", "cursor": "skip-the-queue"}]}
@@ -621,8 +621,10 @@ class ReviewSweepTests(unittest.TestCase):
     @patch("review_sweep.reconcile")
     def test_successful_direct_gate_spends_no_quota_on_a_second_inspection(self, inspect):
         api, entries = Mock(), []
+        event = self.recovery_event()
+        event["workflow_run"]["id"] = 9761
         self.assertEqual(run_event(api, "o/r", "main", "owner", None, entries,
-                                   "workflow_run", self.recovery_event("success")), [])
+                                   "workflow_run", event), [])
         self.assertEqual(api.mock_calls, [])
         inspect.assert_not_called()
         self.assertIn("pas de réveil général en double", entries[0])
@@ -682,7 +684,7 @@ class ReviewSweepTests(unittest.TestCase):
         for conclusion in ("failure", "skipped", "cancelled", "timed_out", "action_required"):
             with self.subTest(conclusion=conclusion):
                 api, event = Mock(), self.recovery_event()
-                event["workflow_run"]["conclusion"] = conclusion
+                event["workflow_run"].update(id=9761, conclusion=conclusion)
                 self.assertEqual(run_event(api, "o/r", "main", "owner", None, [], "workflow_run", event), [])
                 api.request.assert_called_once_with("actions/workflows/review-sweep.yml/dispatches",
                                                     {"ref": "main", "inputs": {}})
@@ -965,7 +967,7 @@ class ReviewSweepTests(unittest.TestCase):
         relay, inspect = workflow.split("\n  relay:\n", 1)[1].split("\n  inspect:\n", 1)
         self.assertIn("github.event.workflow_run.event == 'workflow_run'", relay)
         self.assertIn("github.event.workflow_run.path == '.github/workflows/review.yml'", relay)
-        self.assertIn("github.event.workflow_run.conclusion != 'success'", relay)
+        self.assertNotIn("github.event.workflow_run.conclusion", relay)
         self.assertIn("cron: '2-59/5 * * * *'", workflow)
         direct = (Path(__file__).resolve().parents[1] / ".github/workflows/review.yml").read_text()
         self.assertIn("inputs[pr]=${PR_NUMBER}", direct)

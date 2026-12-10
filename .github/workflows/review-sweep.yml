@@ -4,8 +4,8 @@ run-name: >-
       format('Inspection {0} #{1} {2} {3}', inputs.mode || 'merge', inputs.pr, inputs.head, inputs.base) ||
       (inputs.mode == 'heartbeat' && 'Inspection de secours' || 'File des revues') }}
 on:
-  # Immediate recovery for direct gates that did not complete successfully.
-  # Successful gates use their existing exact notification and the periodic safety net.
+  # Wait for the direct gate to finish before looking for missing statuses.
+  # The relay job filters out gates dispatched by inspections.
   workflow_run:
     workflows: ["Orchestrateur des contributions"]
     types: [completed]
@@ -46,7 +46,7 @@ concurrency:
 permissions: {}
 jobs:
   relay:
-    # Do not duplicate the normal exact notification with a second broad wake.
+    # Keep recovery after failed and skipped gates, including missed notifications.
     concurrency:
       group: file-des-revues-reveils
       queue: single
@@ -55,7 +55,6 @@ jobs:
       github.ref_name == github.event.repository.default_branch &&
       github.event_name == 'workflow_run' &&
       github.event.workflow_run.event == 'workflow_run' &&
-      github.event.workflow_run.conclusion != 'success' &&
       github.event.workflow_run.path == '.github/workflows/review.yml' &&
       github.event.workflow_run.head_branch == github.event.repository.default_branch &&
       github.event.workflow_run.repository.id == github.event.repository.id &&
