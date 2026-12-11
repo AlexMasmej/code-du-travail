@@ -3,6 +3,7 @@ import base64
 from collections import OrderedDict
 from copy import deepcopy
 import json
+import hashlib
 import os
 import re
 import subprocess
@@ -13,6 +14,7 @@ from email.utils import parsedate_to_datetime
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
+from subprocess import run as run_checkout_git
 from urllib.error import HTTPError
 from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
@@ -104,6 +106,7 @@ class GitHub:
         resources = self._send("https://api.github.com/rate_limit", None, "GET", "rate_limit")["resources"]
         for name in ("core", "graphql"):
             pool = resources[name]
+            self.usage.remaining[name] = str(pool["remaining"])
             if pool["remaining"] <= self.reserve:
                 raise GitHubRateLimit(f"Réserve GitHub atteinte ({name}).",
                                       {"X-RateLimit-Reset": str(pool["reset"])})
@@ -185,11 +188,40 @@ class GitHub:
 
     def status(self, sha, base, state, message):
         run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
-        self.request(f"statuses/{sha}", {"state": state, "context": CHECK, "description": message[:140],
+        return self.request(f"statuses/{sha}", {"state": state, "context": CHECK, "description": message[:140],
                                          "target_url": f"{run_url}#base-{base}"})
+
+    @lru_cache(maxsize=64)
+    def _checkout_blob(self, sha):
+        # Only use Git objects already present in the trusted Actions checkout.
+        # No network, ref resolution, working-tree content or Git replacements.
+        workspace = os.environ.get("GITHUB_WORKSPACE")
+        if not workspace:
+            return None
+        try:
+            options = dict(cwd=workspace, capture_output=True, check=False, timeout=3,
+                           env={**os.environ, "GIT_NO_LAZY_FETCH": "1"})
+            command = ["git", "--no-replace-objects", "cat-file"]
+            size = run_checkout_git([*command, "-s", sha], **options)
+            if size.returncode != 0 or not size.stdout.strip().isdigit() or int(size.stdout) > MAX_BYTES:
+                return None
+            result = run_checkout_git([*command, "blob", sha], **options)
+            raw = result.stdout
+            if result.returncode != 0 or len(raw) != int(size.stdout):
+                return None
+            header = f"blob {len(raw)}\0".encode("ascii")
+            if hashlib.sha1(header + raw, usedforsecurity=False).hexdigest() != sha:
+                return None
+            return raw.decode("utf-8")
+        except (OSError, subprocess.TimeoutExpired, UnicodeDecodeError):
+            return None
 
     def blob(self, sha):
         require(re.fullmatch(SHA, sha), "Blob Git invalide.")
+        local = self._checkout_blob(sha)
+        if local is not None:
+            self.usage.calls["checkout_blob"] += 1
+            return local
         return decode(self.request(f"git/blobs/{sha}"))
 
 
@@ -723,7 +755,180 @@ def admin_status(api, repository, branch, number, head, base, notified_attempt=N
     return "success", ADMIN_ROUTINE if routine else ADMIN_APPROVED
 
 
-def candidate_file(api, pr):
+EVENT_SHA = re.compile(r"[a-f0-9]{40}\Z")
+
+
+def record_review_event(kind, pr, head, base=None, *, provenance, at=None, evidence=None, **fields):
+    path = os.getenv("REVIEW_EVENTS_FILE")
+    if not path:
+        return
+    try:
+        repo = os.environ["GITHUB_REPOSITORY"]
+        run, attempt = os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"]
+        if (not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or
+                not run.isdecimal() or not attempt.isdecimal() or type(pr) is not int or pr < 1 or
+                not EVENT_SHA.fullmatch(head) or base is not None and not EVENT_SHA.fullmatch(base)):
+            return
+        dt = datetime.now(timezone.utc) if at is None else datetime.fromisoformat(at.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            return
+        evidence = evidence or f"actions/runs/{run}/attempts/{attempt}"
+        if not re.fullmatch(r"(?:actions/runs/[0-9]+(?:/attempts/[0-9]+)?|pull/[0-9]+#issuecomment-[0-9]+|commit/[0-9a-f]{40})", evidence):
+            return
+        obj = dict(schema=1, kind=kind, pr=pr, head=head, provenance=provenance,
+                   at=dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+                   evidence_url=f"https://github.com/{repo}/{evidence}", **fields)
+        if base is not None:
+            obj["base"] = base
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(obj, separators=(",", ":"), sort_keys=True) + "\n")
+        if os.getenv("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                f.write("latency_events=true\n")
+    except (KeyError, ValueError, TypeError, AttributeError, OSError):
+        # Missing optional evidence must never suppress a protection or change a result.
+        return
+
+
+def review_comment_event(kind, number, head, base, comment, **fields):
+    if (isinstance(comment, dict) and type(comment.get("id")) is int and
+            comment["id"] > 0 and isinstance(comment.get("created_at"), str)):
+        record_review_event(kind, number, head, base, at=comment["created_at"],
+               evidence=f"pull/{number}#issuecomment-{comment['id']}",
+               provenance="github.issue_comment.created_at", **fields)
+
+
+def observe_review_signal(pr, event):
+    run = event.get("workflow_run") or {}
+    hs, bs = pr["head"], pr["base"]
+    if (run.get("name") == "Signal de contribution" and run.get("path") == ".github/workflows/pr-signal.yml" and run.get("event") == "pull_request"
+            and type(run.get("id")) is int and run["id"] > 0 and isinstance(run.get("created_at"), str)
+            and type((bs.get("repo") or {}).get("id")) is int and type((hs.get("repo") or {}).get("id")) is int
+            and (run.get("repository") or {}).get("id") == bs["repo"]["id"]
+            and (run.get("head_repository") or {}).get("id") == hs["repo"]["id"]
+            and run.get("head_branch") == hs["ref"] and run.get("head_sha") == hs["sha"]):
+        record_review_event("head_observed", pr["number"], hs["sha"], at=run["created_at"],
+               evidence=f"actions/runs/{run['id']}", provenance="github.workflow_run.created_at")
+
+
+def review_contribution_digest(data):
+    return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=True,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
+START_OPEN = re.compile(r"<!--\s*debut-revue\b", re.I)
+START_BLOCK = re.compile(r"<!--\s*debut-revue\b.*?(?:-->|\Z)", re.I | re.S)
+START_LINE = re.compile(r"<!-- debut-revue:([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z) -->")
+RECTIFICATION_LINE = re.compile(r"<!-- rectification-modele:[1-9][0-9]{0,18} -->")
+
+
+def review_reason_lines(lines):
+    """Optional metadata, including malformed measurements, cannot supply legal reasons."""
+    body = START_BLOCK.sub("", "\n".join(lines))
+    body = re.sub(r"<!--[\s\S]*?(?:-->|\Z)", "", body)
+    return [line for line in body.splitlines() if not RECTIFICATION_LINE.fullmatch(line)]
+
+
+def reviewer_reported_start(comment):
+    """Accept one footer in an already selected, unedited, authorized verdict only."""
+    body = (comment.get("body") or "").replace("\r\n", "\n")
+    if len(START_OPEN.findall(body)) != 1:
+        return None
+    # In the metadata footer, outside quoted examples and fenced code blocks.
+    lines = body.splitlines()
+    for i in range(len(lines) - 1, -1, -1):
+        line = lines[i]
+        if not line.strip() or RECTIFICATION_LINE.fullmatch(line):
+            continue
+        fence = None
+        for earlier in lines[:i]:
+            marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", earlier)
+            if marker:
+                token, tail = marker.groups()
+                if fence is None:
+                    fence = token
+                elif token[0] == fence[0] and len(token) >= len(fence) and not tail.strip():
+                    fence = None
+        if fence:
+            return None
+        match = START_LINE.fullmatch(line)
+        if not match:
+            return None
+        start = github_time(match[1])
+        created = github_time(comment.get("created_at"))
+        if (start is not None and created is not None and start <= created
+                and start <= datetime.now(timezone.utc) and comment.get("created_at") == comment.get("updated_at")):
+            return match[1]
+        break
+    return None
+
+
+def review_rectification(history, reviewer, latest, refs):
+    """Validate an explicit admission against this PR's already-read comment history."""
+    from verdict_proof import selected_verdict
+    if not latest:
+        return None
+    current = latest[0]
+    body = current.get("body") or ""
+    tags = re.findall(r"^<!-- rectification-modele:([1-9][0-9]{0,18}) -->$", body, re.M)
+    if len(tags) != 1 or type(current.get("id")) is not int:
+        return None
+    prior_id = int(tags[0])
+    if prior_id >= current["id"]:
+        return None
+    prior = next((c for c in history if c.get("id") == prior_id), None)
+    previous = selected_verdict([prior], reviewer, refs) if prior else None
+    if not previous or not prior.get("created_at") or prior.get("created_at") != prior.get("updated_at"):
+        return None
+    lines = (prior.get("body") or "").strip().splitlines()
+    parsed = DECISION.fullmatch(lines[0]) if lines else None
+    if (parsed and parsed.groups() == (previous[3], previous[1], previous[2]) and
+            len(" ".join(review_reason_lines(lines[1:])).strip()) >= 40):
+        return prior_id
+    return None
+
+
+def review_comment_is_current(event, snapshot):
+    current = snapshot.get("selected")
+    ident = (event.get("comment") or {}).get("id")
+    return bool(current and event.get("action") == "created" and type(ident) is int
+                and current[0].get("id") == ident)
+
+
+def observe_review_gate(pr, snapshot, ack):
+    hs, bs = pr["head"], pr["base"]
+    external = (hs.get("repo") or {}).get("id") != (bs.get("repo") or {}).get("id")
+    if isinstance(ack, dict) and isinstance(ack.get("created_at"), str) and "contribution_digest" in snapshot:
+        record_review_event("structurally_ready", pr["number"], hs["sha"], bs["sha"], at=ack["created_at"],
+               provenance="trusted_gate.status.created_at", external=external,
+               contribution_digest=snapshot["contribution_digest"], contribution_blob=snapshot.get("contribution_blob"),
+               contribution_path=snapshot["contribution_path"])
+    latest = snapshot.get("selected")
+    if latest:
+        comment, head, base, decision = latest
+        lines = (comment.get("body") or "").strip().splitlines()
+        # A malformed command can hold the gate on corriger without constituting
+        # a published substantive rejection by the reviewer.
+        parsed = DECISION.fullmatch(lines[0]) if lines else None
+        reasons = review_reason_lines(lines[1:])
+        if (parsed and parsed.groups() == (decision, head, base) and
+                len(" ".join(reasons).strip()) >= 40 and
+                comment.get("updated_at") == comment.get("created_at")):
+            reported = reviewer_reported_start(comment)
+            if reported and type(comment.get("id")) is int and comment["id"] > 0:
+                record_review_event("review_started", pr["number"], head, base, at=reported,
+                                    evidence=f"pull/{pr['number']}#issuecomment-{comment['id']}",
+                                    provenance="reviewer.reported_start", external=external)
+            review_comment_event("verdict", pr["number"], head, base, comment, decision=decision, external=external)
+            if snapshot.get("rectifies"):
+                supersedes = (f"https://github.com/{os.getenv('GITHUB_REPOSITORY')}/pull/"
+                              f"{pr['number']}#issuecomment-{snapshot['rectifies']}")
+                review_comment_event("verdict_rectified", pr["number"], head, base, comment,
+                                     supersedes_url=supersedes, reason="reviewer_misread",
+                                     decision=decision, external=external)
+
+
+def candidate_file(api, pr, *, observed=None):
     require(pr["changed_files"] == 1, "La PR doit modifier exactement une fiche de mission.")
     files = api.request(f"pulls/{pr['number']}/files?per_page=2")
     require(len(files) == 1, "Liste de fichiers incohérente.")
@@ -746,6 +951,8 @@ def candidate_file(api, pr):
     require(entry["mode"] == "100644" and entry["type"] == "blob" and entry["sha"] == file["sha"],
             "La contribution doit être un fichier texte ordinaire.")
     require(0 < entry["size"] <= MAX_BYTES, "Fiche vide ou supérieure à 512 Kio.")
+    if observed is not None:
+        observed["contribution_blob"] = entry["sha"]
     return path, load_json(api.blob(entry["sha"]))
 
 
@@ -824,10 +1031,11 @@ def verdict(comments, reviewer, head, base, cross_refs=()):
         match = DECISION.fullmatch(lines[0])
         if match and match.groups()[1:] == (head, base):
             # A malformed new decision cannot fall back to a previous pass.
-            valid = len(" ".join(lines[1:]).strip()) >= 40
+            reasons = review_reason_lines(lines[1:])
+            valid = len(" ".join(reasons).strip()) >= 40
             if cross_refs and match[1] == "accepter":
-                body = "\n".join(lines[1:])
-                source_lines = [line for line in lines[1:] if line.startswith("Issue selon les sources : ")]
+                body = "\n".join(reasons)
+                source_lines = [line for line in reasons if line.startswith("Issue selon les sources : ")]
                 cited = set(re.findall(r"\bLEGIARTI[0-9]+\b", " ".join(source_lines)))
                 valid = valid and set(cross_refs) <= cited and all(
                     re.search(r"^" + label + r" : (?=.{16,}$)\S", body, re.M)
@@ -865,6 +1073,7 @@ def live_pr(api, number, branch):
     return pr
 
 
+FIRST_REVIEW = "Dossier conforme. Revue sémantique de Codex attendue pour ces deux commits."
 CORRECTED_REVIEW = "Dossier conforme. Nouvelle tête après correction, revue sémantique attendue."
 
 
@@ -878,7 +1087,7 @@ class StaleBranch(Invalid):
 
 
 def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assignment_snapshot=None,
-             authorization_snapshot=None):
+             authorization_snapshot=None, event_snapshot=None):
     from verdict_proof import assignment_authority, resolve_authorization, selected_verdict
     head, base = pr["head"]["sha"], pr["base"]["sha"]
     tree_base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
@@ -888,7 +1097,7 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assign
         comparison = api.request(f"compare/{base}...{head}?per_page=1")
         behind = comparison["merge_base_commit"]["sha"] != base
     history = list(all_comments(api, pr["number"]))
-    path, data = candidate_file(api, pr)
+    path, data = candidate_file(api, pr) if event_snapshot is None else candidate_file(api, pr, observed=event_snapshot)
     summary = validate(root, path, data)
     ledger = get_ledger(api)
     issue_number = check_assignment(ledger, pr, data, datetime.now(timezone.utc))
@@ -906,6 +1115,9 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assign
     if cross_refs is not None:
         cross_refs.extend(refs)
     latest = selected_verdict(history, reviewer, refs)
+    if event_snapshot is not None:
+        event_snapshot.update(contribution_digest=review_contribution_digest(data), contribution_path=path,
+                              selected=latest, rectifies=review_rectification(history, reviewer, latest, refs))
     decision = latest[3] if latest else None
     exact = latest is not None and latest[1:3] == (head, base)
     authorization = None
@@ -930,7 +1142,7 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assign
         return "pending", CORRECTED_REVIEW
     if decision in ("corriger", "hors-mandat"):
         return "failure", f"Décision de l’orchestrateur : {decision}. Voir sa revue sur la PR."
-    return "pending", "Dossier conforme. Revue sémantique de Codex attendue pour ces deux commits."
+    return "pending", FIRST_REVIEW
 
 
 def authorization_current(api, root, pr, reviewer, snapshot, cross_refs=()):
@@ -1134,6 +1346,7 @@ def main():
             return
         notified_attempt = (pr_number(inputs.get("technical_run")), pr_number(inputs.get("technical_attempt")))
     legal = False
+    telemetry = {} if os.getenv("REVIEW_EVENTS_FILE") else None
     route = None
     try:
         source = pr["head"].get("repo") or {}
@@ -1169,7 +1382,8 @@ def main():
             refs, assigned, authorization = [], {}, {}
             withdrawal = record_withdrawal(api, os.getenv("GITHUB_EVENT_NAME"), event, pr, reviewer, base)
             state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False,
-                                      cross_refs=refs, assignment_snapshot=assigned, authorization_snapshot=authorization)
+                                      cross_refs=refs, assignment_snapshot=assigned, authorization_snapshot=authorization,
+                                      **({"event_snapshot": telemetry} if telemetry is not None else {}))
             if withdrawal:
                 state, message = "failure", "La revue a été modifiée ou retirée. Nouveau verdict requis."
             if state == "success":
@@ -1219,15 +1433,26 @@ def main():
         except (HTTPError, OSError, ValueError, KeyError, TypeError):
             state, message, duplicate = "error", "Preuve de revue indisponible avant publication.", False
     print(f"Contrôle {state} : {message}")
+    observe = legal and telemetry is not None and revision(latest) == revision(pr)
+    if observe:
+        observe_review_signal(pr, event)
+    admissible = (state == "success" or state == "pending" and message in (FIRST_REVIEW, CORRECTED_REVIEW) or
+                  state == "failure" and message.startswith("Décision de l’orchestrateur :"))
+    if observe and duplicate and admissible and review_comment_is_current(event, telemetry):
+        # A newly published revision of the rationale can retain the original
+        # decision and gate status. Record the comment once without a new status.
+        observe_review_gate(pr, telemetry, None)
     if not duplicate:
-        api.status(head, base, state, message)
-        corrected = legal and state == "pending" and message == CORRECTED_REVIEW
+        ack = api.status(head, base, state, message)
+        if observe and admissible:
+            observe_review_gate(pr, telemetry, ack)
+        review_due = legal and state == "pending" and message in (FIRST_REVIEW, CORRECTED_REVIEW)
         if (route == "owner" and state == "success" or
-                legal and (state == "success" or corrected) and direct_review_event(os.getenv("GITHUB_EVENT_NAME"), event)):
+                legal and (state == "success" or review_due) and direct_review_event(os.getenv("GITHUB_EVENT_NAME"), event)):
             require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions de notification invalides.")
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                 print(f"pr={number}\nhead={head}\nbase={base}", file=output)
-                if corrected:
+                if review_due:
                     print("mode=recheck", file=output)
     if legal and state == "success" and authorization.get("proof"):
         from verdict_proof import artifact_name, digest
