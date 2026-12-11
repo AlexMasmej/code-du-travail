@@ -4733,7 +4733,7 @@
       "assigned_at": "2026-12-06T04:05:28Z",
       "expires_at": "2026-12-08T04:05:28Z",
       "notified": "active",
-      "checked_head": "33797a31c114a3d2eb2f12c475f7b2b6a5ab93df",
+      "checked_head": "75ee88e54730ecf57822ddc6b790b73de5a62671",
       "file_matches": true,
       "next_status_check": "2026-12-11T22:59:31Z"
     },
@@ -5329,14 +5329,15 @@
       "unit": "lot-000018526342",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "done",
       "pr": 822,
       "assigned_at": "2026-12-06T06:59:38Z",
       "expires_at": "2026-12-08T06:59:38Z",
       "notified": "active",
       "checked_head": "a92c39d7d8ab63c30d233427d87df4dbc50377e1",
       "file_matches": true,
-      "next_status_check": "2026-12-11T23:04:51Z"
+      "next_status_check": "2026-12-11T23:04:51Z",
+      "finished_at": "2026-12-11T17:23:03Z"
     },
     "816": {
       "owner": "AlexMasmej",
@@ -24369,9 +24370,20 @@
       "expires_at": "2026-12-13T17:11:35Z",
       "web_ticket": "94e725af9891422798619db5ad27bd90",
       "notified": "active"
+    },
+    "3422": {
+      "owner": "AlexMasmej",
+      "unit": "inter-1b619623263084417c16ee75d2be8c9e50271955a545765b34cc41c12073ed8b",
+      "mission": "cross-check",
+      "basis": "cross-inter-1b619623263084417c16ee75d2be8c9e50271955a545765b34cc41c12073ed8b",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T17:23:03Z",
+      "expires_at": "2026-12-13T17:23:03Z",
+      "web_ticket": "4936838f9af04ffca5ebf5a2326110a8"
     }
   },
-  "updated_at": "2026-12-11T17:22:32Z",
+  "updated_at": "2026-12-11T17:23:26Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -27347,7 +27359,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "816": {
       "evidence": "self-declared",
@@ -37860,11 +37872,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "3422": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T17:22:05Z",
+    "observed_at": "2026-12-11T17:23:03Z",
     "complete": true,
     "entries": [
       {
@@ -38184,7 +38204,7 @@
       },
       {
         "pr": 744,
-        "head": "33797a31c114a3d2eb2f12c475f7b2b6a5ab93df",
+        "head": "75ee88e54730ecf57822ddc6b790b73de5a62671",
         "owner": "AlexMasmej",
         "mission": "simplify",
         "unit": "lot-000018529829"
@@ -38258,13 +38278,6 @@
         "owner": "AlexMasmej",
         "mission": "simplify",
         "unit": "lot-000021338159"
-      },
-      {
-        "pr": 822,
-        "head": "a92c39d7d8ab63c30d233427d87df4dbc50377e1",
-        "owner": "AlexMasmej",
-        "mission": "simplify",
-        "unit": "lot-000018526342"
       },
       {
         "pr": 825,
@@ -45326,7 +45339,7 @@
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "0f5023a6cdac5a77671f67d14a1a257014ebda95",
+        "base": "937c2766642c696bba477139ae426b14050d4d78",
         "changed_files": 6,
         "files": [
           {
@@ -45357,7 +45370,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "0f5023a6cdac5a77671f67d14a1a257014ebda95",
+        "base": "937c2766642c696bba477139ae426b14050d4d78",
         "changed_files": 4,
         "files": [
           {
@@ -45380,7 +45393,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "0f5023a6cdac5a77671f67d14a1a257014ebda95",
+        "base": "937c2766642c696bba477139ae426b14050d4d78",
         "changed_files": 3,
         "files": [
           {
@@ -45399,7 +45412,7 @@
       },
       "3334": {
         "head": "56f89f6842f922e577fddab0ef3ddecedaec1e75",
-        "base": "0f5023a6cdac5a77671f67d14a1a257014ebda95",
+        "base": "937c2766642c696bba477139ae426b14050d4d78",
         "changed_files": 4,
         "files": [
           {
