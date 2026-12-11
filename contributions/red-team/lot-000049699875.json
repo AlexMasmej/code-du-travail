@@ -1,0 +1,35 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000049699875",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000035902606"
+      ],
+      "facts": "Une allocataire de l’ASS à Mayotte remplit les conditions d’indemnisation pour le 31 mars et le 1er avril 2026. Les deux journées sont réglées ensemble en mai. France Travail applique le montant journalier en vigueur à la date du paiement aux deux journées.",
+      "expected": "Le taux journalier est de 9,67 euros pour le 31 mars et de 9,75 euros pour le 1er avril, soit 19,42 euros pour les deux jours. Le paiement en mai ne fait pas passer la journée du 31 mars au nouveau taux.",
+      "reasoning": "L. 5524-4 maintient la fixation du taux par décret. L’article 1 du décret n° 2025-312 fixe 9,67 euros à compter du 1er avril 2025 et l’article 1 du décret n° 2026-218 fixe 9,75 euros à compter du 1er avril 2026. La date d’effet s’applique aux journées indemnisées."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037388518",
+        "LEGIARTI000037388454",
+        "LEGIARTI000037388451"
+      ],
+      "facts": "Les organisations représentatives signent un accord spécifique d’assurance chômage pour Mayotte. L’accord est transmis pour agrément, qui n’a pas encore été délivré. Un employeur hors des organisations signataires, mais compris dans le champ professionnel et territorial de l’accord, se voit opposer une règle nouvelle sur le seul fondement de la signature.",
+      "expected": "La signature seule ne rend pas cette règle obligatoire pour l’ensemble du champ, dont l’employeur en cause. L’agrément est nécessaire à cet effet général.",
+      "reasoning": "L. 5524-3 conserve le renvoi à L. 5422-20 pour la conclusion des accords spécifiques. La dérogation pour cette partie du régime n’écarte pas L. 5422-21, qui confère à l’agrément l’effet obligatoire à l’échelle du champ professionnel et territorial."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049699875",
+        "LEGIARTI000048590536",
+        "LEGIARTI000049699871"
+      ],
+      "facts": "À Mayotte, une convention confie à la caisse gestionnaire du régime des prestations familiales les décisions d’orientation des bénéficiaires du RSA. La caisse désigne France Travail comme référent d’une personne. Après avoir contrôlé ses engagements, France Travail propose au président du conseil départemental de suspendre son RSA. Celui-ci prononce la mesure sans intervention du directeur de la caisse.",
+      "expected": "France Travail est compétent pour contrôler cette personne en tant que référent. La mesure de suspension incombe au directeur de la caisse sur proposition de France Travail, indépendamment de la délégation d’orientation.",
+      "reasoning": "L. 5523-10 régit la délégation des décisions d’orientation. Pour un contrôle par France Travail en qualité de référent au titre du troisième alinéa du I de L. 5426-1, le 2° de L. 5523-11 renvoie aux directeurs identifiés au 1°. À Mayotte, il s’agit du directeur de la caisse gestionnaire du régime familial. La rédaction auditée conserve ces renvois."
+    }
+  ]
+}
