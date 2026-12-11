@@ -2,7 +2,7 @@
   "mission": "cross-check",
   "unit": "inter-cabe8905ba15d5e66ee7e15484f151253b252b6ab93bfa545f1c5f04299b5b86",
   "conclusion": "regrouper",
-  "text": "Oui. Le 5° de l’article L. 7345-1 annonce des « conditions fixées par décret » sans dire que la collecte se limite à des données agrégées. Rédaction proposée du 5° : après « dans des conditions fixées par décret », ajouter « (D. 7345-25 : données statistiques agrégées, dont la liste est fixée par arrêté des ministres chargés du travail et des transports) ». La parenthèse oriente le lecteur et laisse la limite à son rang réglementaire. Les autres règles de l’article D. 7345-25 (note méthodologique, périodicité annuelle, confidentialité) y restent.",
+  "text": "Oui. Le 5° de l’article L. 7345-1 annonce des « conditions fixées par décret » sans dire que la collecte se limite à des données agrégées. Rédaction proposée du 5° : après « dans des conditions fixées par décret », ajouter « (D. 7345-25 : pour les plateformes mentionnées à l’article L. 7343-1, données statistiques agrégées, dont la liste est fixée par arrêté des ministres chargés du travail et des transports) ». La parenthèse oriente le lecteur et laisse la limite à son rang réglementaire. Les autres règles de l’article D. 7345-25 (notamment format du fichier, note méthodologique et méthodes de calcul, périodicité annuelle, confidentialité) y restent.",
   "sources": [
     {
       "article_id": "LEGIARTI000045525930",
@@ -10,15 +10,15 @@
     },
     {
       "article_id": "LEGIARTI000049482365",
-      "analysis": "D. 7345-25 (version du 28 avril 2024) est pris « pour l’application du 5° ». Son II réserve la communication obligatoire à une liste fixée par arrêté et qualifie ces données d’agrégées : moyennes, indicateurs ou répartitions. C’est la limite utile au lecteur."
+      "analysis": "D. 7345-25 (version du 28 avril 2024) est pris « pour l’application du 5° » et n’oblige que la plateforme mentionnée à L. 7343-1 : plateforme de L. 7342-1 qui détermine la prestation et fixe son prix, dans le transport de personnes ou la livraison au moyen d’un véhicule à deux ou trois roues. Son II réserve la communication obligatoire, annuelle, à une liste fixée par arrêté et qualifie ces données d’agrégées, notamment moyennes, indicateurs ou répartitions. C’est la limite utile au lecteur."
     }
   ],
   "cases": [
     {
       "kind": "nominal",
       "article_ids": ["LEGIARTI000045525930", "LEGIARTI000049482365"],
-      "facts": "L’Autorité demande le revenu moyen des livreurs, inscrit sur la liste de l’arrêté.",
-      "source_outcome": "La plateforme communique cette moyenne chaque année.",
+      "facts": "Une plateforme de livraison à vélo et en scooter, qui détermine la prestation et fixe son prix, relève de L. 7342-1 et de L. 7343-1. Le revenu moyen de ses livreurs figure sur la liste de l’arrêté.",
+      "source_outcome": "La plateforme communique chaque année cette moyenne à l’Autorité (D. 7345-25), sans attendre de demande.",
       "draft_outcome": "Donnée agrégée et listée : elle est communiquée. Le résultat est le même."
     },
     {
@@ -34,6 +34,13 @@
       "facts": "L’Autorité mène une enquête sur l’usage des algorithmes, au titre du 9°.",
       "source_outcome": "L’article D. 7345-25 n’applique que le 5° : il ne règle pas cette enquête.",
       "draft_outcome": "La parenthèse ne figure qu’au 5° : l’enquête n’est pas touchée. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000045525930", "LEGIARTI000049482365"],
+      "facts": "Une plateforme de L. 7342-1 met en relation des clients et des aides ménagères indépendantes et fixe le prix. Le revenu moyen figure sur la liste de l’arrêté ; elle ne le transmet pas.",
+      "source_outcome": "D. 7345-25 n’organise la collecte que pour les plateformes de L. 7343-1 (transport de personnes, livraison à deux ou trois roues), et le 5° de L. 7345-1 ne crée par lui-même aucune obligation de transmission. Aucune obligation annuelle ne pèse sur cette plateforme.",
+      "draft_outcome": "La parenthèse renvoie au décret sans le modifier et rappelle son champ. Aucune obligation annuelle. Le résultat est le même."
     }
   ]
 }
