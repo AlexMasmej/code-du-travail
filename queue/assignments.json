@@ -23419,9 +23419,20 @@
       "assigned_at": "2026-12-11T13:35:48Z",
       "expires_at": "2026-12-13T13:35:48Z",
       "notified": "active"
+    },
+    "3285": {
+      "owner": "AlexMasmej",
+      "unit": "inter-0c6f704b0fe44f5cb312c78fd85d2b2e6f12b0b35c53294c689b482ce80985c7",
+      "mission": "cross-check",
+      "basis": "cross-inter-0c6f704b0fe44f5cb312c78fd85d2b2e6f12b0b35c53294c689b482ce80985c7",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T13:37:58Z",
+      "expires_at": "2026-12-13T13:37:58Z",
+      "web_ticket": "091373955a344f7ea81eab8478d97df7"
     }
   },
-  "updated_at": "2026-12-11T13:36:48Z",
+  "updated_at": "2026-12-11T13:38:24Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -36374,11 +36385,19 @@
       "until": "2026-12-15T13:55:00Z",
       "status": "declared",
       "next_action": "submit-and-follow"
+    },
+    "3285": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T13:35:48Z",
+    "observed_at": "2026-12-11T13:37:58Z",
     "complete": true,
     "entries": [
       {
@@ -43570,6 +43589,29 @@
         "files": [
           {
             "filename": "docs/administration.md",
+            "status": "modified"
+          },
+          {
+            "filename": "scripts/review_sweep.py",
+            "status": "modified"
+          },
+          {
+            "filename": "tests/test_review_sweep.py",
+            "status": "modified"
+          }
+        ]
+      },
+      "3284": {
+        "head": "88530571899610f464fda3f96370a63c89159376",
+        "base": "111bd5d591a9e84d4756b97e3b5a0ce8354bc312",
+        "changed_files": 4,
+        "files": [
+          {
+            "filename": "docs/administration.md",
+            "status": "modified"
+          },
+          {
+            "filename": "scripts/orchestrator_gate.py",
             "status": "modified"
           },
           {
