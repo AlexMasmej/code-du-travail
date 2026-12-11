@@ -14,6 +14,7 @@ from email.utils import parsedate_to_datetime
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
+from subprocess import run as run_checkout_git
 from urllib.error import HTTPError
 from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
@@ -189,8 +190,37 @@ class GitHub:
         return self.request(f"statuses/{sha}", {"state": state, "context": CHECK, "description": message[:140],
                                          "target_url": f"{run_url}#base-{base}"})
 
+    @lru_cache(maxsize=64)
+    def _checkout_blob(self, sha):
+        # Only use Git objects already present in the trusted Actions checkout.
+        # No network, ref resolution, working-tree content or Git replacements.
+        workspace = os.environ.get("GITHUB_WORKSPACE")
+        if not workspace:
+            return None
+        try:
+            options = dict(cwd=workspace, capture_output=True, check=False, timeout=3,
+                           env={**os.environ, "GIT_NO_LAZY_FETCH": "1"})
+            command = ["git", "--no-replace-objects", "cat-file"]
+            size = run_checkout_git([*command, "-s", sha], **options)
+            if size.returncode != 0 or not size.stdout.strip().isdigit() or int(size.stdout) > MAX_BYTES:
+                return None
+            result = run_checkout_git([*command, "blob", sha], **options)
+            raw = result.stdout
+            if result.returncode != 0 or len(raw) != int(size.stdout):
+                return None
+            header = f"blob {len(raw)}\0".encode("ascii")
+            if hashlib.sha1(header + raw, usedforsecurity=False).hexdigest() != sha:
+                return None
+            return raw.decode("utf-8")
+        except (OSError, subprocess.TimeoutExpired, UnicodeDecodeError):
+            return None
+
     def blob(self, sha):
         require(re.fullmatch(SHA, sha), "Blob Git invalide.")
+        local = self._checkout_blob(sha)
+        if local is not None:
+            self.usage.calls["checkout_blob"] += 1
+            return local
         return decode(self.request(f"git/blobs/{sha}"))
 
 
@@ -794,6 +824,7 @@ RECTIFICATION_LINE = re.compile(r"<!-- rectification-modele:[1-9][0-9]{0,18} -->
 def review_reason_lines(lines):
     """Optional metadata, including malformed measurements, cannot supply legal reasons."""
     body = START_BLOCK.sub("", "\n".join(lines))
+    body = re.sub(r"<!--[\s\S]*?(?:-->|\Z)", "", body)
     return [line for line in body.splitlines() if not RECTIFICATION_LINE.fullmatch(line)]
 
 
@@ -999,10 +1030,11 @@ def verdict(comments, reviewer, head, base, cross_refs=()):
         match = DECISION.fullmatch(lines[0])
         if match and match.groups()[1:] == (head, base):
             # A malformed new decision cannot fall back to a previous pass.
-            valid = len(" ".join(review_reason_lines(lines[1:])).strip()) >= 40
+            reasons = review_reason_lines(lines[1:])
+            valid = len(" ".join(reasons).strip()) >= 40
             if cross_refs and match[1] == "accepter":
-                body = "\n".join(lines[1:])
-                source_lines = [line for line in lines[1:] if line.startswith("Issue selon les sources : ")]
+                body = "\n".join(reasons)
+                source_lines = [line for line in reasons if line.startswith("Issue selon les sources : ")]
                 cited = set(re.findall(r"\bLEGIARTI[0-9]+\b", " ".join(source_lines)))
                 valid = valid and set(cross_refs) <= cited and all(
                     re.search(r"^" + label + r" : (?=.{16,}$)\S", body, re.M)

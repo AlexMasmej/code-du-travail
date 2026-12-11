@@ -524,6 +524,19 @@ def merge_candidate(api, repository, branch, reviewer, root, number, *, expected
     require(pr["state"] == "open" and not pr["draft"] and pr["base"]["ref"] == branch
             and pr["base"]["repo"]["full_name"].casefold() == repository.casefold(), "PR indisponible.")
     require(re.fullmatch(SHA, head) and re.fullmatch(SHA, base), "Révisions invalides.")
+    if (publication_output is not None and expected is not None and head == expected[0] and base != expected[1]
+            and pr["draft"] is False and pr.get("number") == number
+            and type(pr.get("changed_files")) is int and pr["changed_files"] == 1):
+        # A can merge while B waits in the serialized workflow queue. Relay
+        # B's original routing hint once to the inspector, which rereads B
+        # and deduplicates work on the current pair. Never export a synced
+        # pair, favorable gate or merge result on this path.
+        files = api.request(f"pulls/{number}/files?per_page=2")
+        if (isinstance(files, list) and len(files) == 1 and isinstance(files[0], dict)
+                and files[0].get("status") in ("added", "modified") and PATH.fullmatch(files[0].get("filename") or "")):
+            with open(publication_output, "a", encoding="utf-8") as destination:
+                print("stale_merge=true", file=destination)
+            print(f"PR #{number} · base passée de {expected[1]} à {base}, cible à réinspecter.")
     require(expected is None or (head, base) == expected, "La version demandée a changé.")
     route = owner_route(api, repository, pr)
     require(route in (None, "owner"), "Périmètre du projet ou révisions à vérifier.")
