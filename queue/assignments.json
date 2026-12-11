@@ -24789,14 +24789,26 @@
       "unit": "lot-000047452269",
       "mission": "red-team",
       "basis": "draft-918367c71ddb1d955c2037db2cf1011ef0bf3a2427e2fa05ee691b3412c1b84e",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3474,
       "assigned_at": "2026-12-11T18:29:14Z",
       "expires_at": "2026-12-13T18:29:14Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "f0a94a598e9c138eb39e0fc74d4925dde2295baf",
+      "file_matches": true
+    },
+    "3475": {
+      "owner": "tguillemaud",
+      "unit": "lot-000048600483",
+      "mission": "red-team",
+      "basis": "draft-06ea9f9f69cb8d6672c4ccf76870fa1f6f080b4d9e06fff2597dce01c55afc79",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T18:31:57Z",
+      "expires_at": "2026-12-13T18:31:57Z"
     }
   },
-  "updated_at": "2026-12-11T18:30:52Z",
+  "updated_at": "2026-12-11T18:32:23Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -38508,12 +38520,20 @@
       "mode": "durable",
       "until": "2026-12-15T18:55:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "3475": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-15T18:55:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T18:30:19Z",
+    "observed_at": "2026-12-11T18:31:57Z",
     "complete": true,
     "entries": [
       {
@@ -45928,6 +45948,13 @@
         "owner": "tguillemaud",
         "mission": "red-team",
         "unit": "lot-000047666673"
+      },
+      {
+        "pr": 3474,
+        "head": "f0a94a598e9c138eb39e0fc74d4925dde2295baf",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000047452269"
       }
     ],
     "file_cache": {
