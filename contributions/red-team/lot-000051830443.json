@@ -1,0 +1,31 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000051830443",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000054320698"
+      ],
+      "facts": "Sous le texte du corpus supposé inchangé, un organisme comptabilise en novembre 2029 des fonds destinés à des actions de formation, dans un exercice clos le 30 juin 2030. En 2028, il manque à l’obligation de transmettre le bilan pédagogique et financier. En 2029, il manque à l’obligation d’établir un règlement intérieur. Dans une variante, le second manquement survient en février 2030. Aucun autre manquement ni autre motif de prolongation n’est retenu. L’administration exerce la reprise le 1er février 2034.",
+      "expected": "Dans les deux rédactions, la reprise du 1er février 2034 est possible dans le premier scénario, dont le délai court jusqu’au 31 décembre 2040. Dans la variante, elle intervient hors délai après le 31 décembre 2033.",
+      "reasoning": "Le point de départ est l’année de clôture, 2030. Le 1° du deuxième alinéa exige deux obligations méconnues au cours de la période formée par les deux années précédentes, 2028 et 2029. Il suffit qu’elles aient été méconnues au cours de cette période, même dans deux années distinctes. Le manquement de février 2030 sort de la période, même s’il précède le jour de la clôture."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048600358"
+      ],
+      "facts": "Un même contrôle porte sur une activité de conseil en évolution professionnelle effectivement financée par France compétences et sur une action de formation financée par un employeur. Les deux financements et les constats qui s’y rapportent sont distincts. France Travail n’a financé aucune activité contrôlée.",
+      "expected": "Dans les deux rédactions, l’autorité administrative informe France compétences des constats relatifs au conseil qu’elle finance et l’employeur des constats relatifs à son action. Cet article ne commande aucune transmission à France Travail dans ce cas.",
+      "reasoning": "L’obligation couvre les actions de formation et le conseil en évolution professionnelle. La liste fixe les catégories de financeurs admissibles, puis le financement de l’activité contrôlée détermine le destinataire et les constats à lui communiquer."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000054317768"
+      ],
+      "facts": "Après le 27 juin 2026, une procédure contradictoire précède une décision d’annulation fondée sur le 3° de l’article L. 6351-4. Pendant cette procédure, l’organisme est informé qu’une publicité de douze mois est envisagée, mais aucune modalité de publication ne lui est communiquée avant la décision. Après la décision, les services ministériels lui indiquent que la publication aura lieu sur le site spécifique. Les autres conditions réglementaires sont supposées satisfaites.",
+      "expected": "Dans les deux rédactions, la durée envisagée respecte le plafond d’un an, mais l’information donnée après la décision ne satisfait pas à la condition procédurale de publicité.",
+      "reasoning": "La durée et les modalités doivent toutes deux être portées à la connaissance de l’organisme pendant la procédure contradictoire préalable. L’annulation au titre du 3° et le respect du plafond ne remplacent pas cette information."
+    }
+  ]
+}
