@@ -1,0 +1,35 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000043709709",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000043709709",
+        "LEGIARTI000043701735",
+        "LEGIARTI000037312980"
+      ],
+      "facts": "Une entreprise de tourisme emploie pendant la même période un salarié en CDD sur un emploi à caractère saisonnier au sens du 3° de L. 1242-2 et un salarié en CDD pour remplacer une personne absente à un poste administratif permanent. La rémunération assujettie aux cotisations est de 6 000 euros pour chacun. Le CDD de remplacement ne relève d’aucune exemption liée à la formation.",
+      "expected": "La contribution dédiée au CPF est de 60 euros pour le CDD de remplacement. Le CDD saisonnier ne donne pas lieu à cette contribution.",
+      "reasoning": "Le 4° du I de L. 6131-1 conserve le renvoi à L. 6331-6, qui fixe le taux de 1 % et écarte les contrats visant un emploi à caractère saisonnier. La nature touristique de l’entreprise ne fait pas du second poste un emploi saisonnier."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048711113"
+      ],
+      "facts": "Hors restructuration de branche, une partie dénonce la convention de recouvrement d’une contribution conventionnelle. Il reste trente mois avant son terme. Les autres conditions sont remplies, mais la partie ne propose que douze mois de préavis au motif que c’est le minimum mentionné par les textes.",
+      "expected": "Le préavis doit atteindre au moins quinze mois dans ce cas. Les douze mois ne couvrent pas la moitié du temps restant.",
+      "reasoning": "Le d du 1° du II de L. 6131-3 impose simultanément la moitié de la durée restante et douze mois. L’article 8 du modèle réglementaire de convention de l’arrêté du 27 juin 2025 reprend ce double minimum. La réécriture conserve la portée cumulative des seuils."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043697517",
+        "LEGIARTI000043701705",
+        "LEGIARTI000043701830"
+      ],
+      "facts": "Une entreprise redevable du solde de la taxe d’apprentissage donne directement à un CFA des équipements conformes aux besoins de ses formations. Elle lui fait aussi un don en espèces du même montant. Les autres conditions d’imputation sont réunies pour les équipements. Elle demande que les deux versements soient traités comme des subventions directes imputables sur le solde.",
+      "expected": "Seuls les équipements relèvent des subventions directes imputables dans ce cas. Le don en espèces ne diminue pas à ce titre le solde reversé à la Caisse des dépôts.",
+      "reasoning": "L. 6131-4 maintient le renvoi au 2° du II de L. 6241-2. Le 2° de L. 6241-4 limite les subventions en cause aux équipements et matériels conformes aux besoins des formations dispensées. L’exception de reversement ne vise donc pas ce don en espèces."
+    }
+  ]
+}
