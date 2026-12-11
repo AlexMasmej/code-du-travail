@@ -23685,14 +23685,16 @@
       "unit": "lot-000037378686",
       "mission": "red-team",
       "basis": "draft-178a4404aa8ccf38f7be04aaa2d047ee058520f2e2d8f53e97d2a43a56fce7e8",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3323,
       "assigned_at": "2026-12-11T14:42:30Z",
       "expires_at": "2026-12-13T14:42:30Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "2ff659d80dcca4487d6ba20bae80d930231073d2",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-11T14:44:57Z",
+  "updated_at": "2026-12-11T14:46:01Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -36796,12 +36798,12 @@
       "mode": "durable",
       "until": "2026-12-15T14:55:00Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T14:44:33Z",
+    "observed_at": "2026-12-11T14:45:32Z",
     "complete": true,
     "entries": [
       {
@@ -44013,12 +44015,19 @@
         "owner": "tguillemaud",
         "mission": "red-team",
         "unit": "lot-000006903699"
+      },
+      {
+        "pr": 3323,
+        "head": "2ff659d80dcca4487d6ba20bae80d930231073d2",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000037378686"
       }
     ],
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "962715f1d50d39e3e3af61c6280a640908816970",
+        "base": "ca343a3600318dbf669925bb600a7da0914a5906",
         "changed_files": 6,
         "files": [
           {
@@ -44049,7 +44058,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "962715f1d50d39e3e3af61c6280a640908816970",
+        "base": "ca343a3600318dbf669925bb600a7da0914a5906",
         "changed_files": 4,
         "files": [
           {
@@ -44072,26 +44081,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "962715f1d50d39e3e3af61c6280a640908816970",
-        "changed_files": 3,
-        "files": [
-          {
-            "filename": "docs/administration.md",
-            "status": "modified"
-          },
-          {
-            "filename": "scripts/review_sweep.py",
-            "status": "modified"
-          },
-          {
-            "filename": "tests/test_review_sweep.py",
-            "status": "modified"
-          }
-        ]
-      },
-      "3310": {
-        "head": "18811e77fd1f77efe7f6c8bdfb23b7fd811b504d",
-        "base": "962715f1d50d39e3e3af61c6280a640908816970",
+        "base": "ca343a3600318dbf669925bb600a7da0914a5906",
         "changed_files": 3,
         "files": [
           {
