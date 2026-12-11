@@ -1,0 +1,33 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000043701735",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000043701735"
+      ],
+      "facts": "En 2026, une entreprise verse 9 400 euros de rémunération assujettie pour un CDD ordinaire de remplacement. Ce contrat est immédiatement suivi d’un CDI avec la même entreprise. La rémunération du CDI s’élève à 3 200 euros. Le CDD est sans caractère saisonnier et ne figure pas parmi les contrats énumérés à l’article D. 6331-72.",
+      "expected": "La contribution CPF-CDD est de 94 euros dans les deux versions. La rémunération du CDI est hors de l’assiette.",
+      "reasoning": "Le taux de 1 % s’applique aux 9 400 euros versés sous CDD. La liste réglementaire applicable depuis le 1er janvier 2022 ne prévoit plus d’exclusion liée à la poursuite du CDD en CDI. La proposition conserve le champ et l’assiette."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000044056633",
+        "LEGIARTI000044981893"
+      ],
+      "facts": "Une personne relevant de l’article L. 613-7 du code de la sécurité sociale dépose sa demande le 12 janvier 2026. Elle a déclaré des recettes nulles de décembre 2024 à juin 2025 et d’août à décembre 2025. Elle a déclaré 35 euros en juillet 2025.",
+      "expected": "Dans les deux versions, la condition de douze mois civils consécutifs précédant la demande avec des recettes nulles n’est pas remplie. Le cas ne décide pas de la prise en charge à un autre titre.",
+      "reasoning": "Les douze mois civils qui précèdent le dépôt vont de janvier à décembre 2025 et incluent juillet. Les mois nuls de part et d’autre ne peuvent être cumulés. L’issue ne dépend pas de la lecture retenue pour le renvoi au sixième alinéa."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000044056633",
+        "LEGIARTI000048849210"
+      ],
+      "facts": "Un artisan immatriculé au RNE en tant qu’entreprise du secteur des métiers et de l’artisanat relève du 2° de l’article L. 6331-48 et ne relève pas du régime de l’article L. 613-7. Le plafond annuel de la sécurité sociale retenu pour ce cas vaut 48 000 euros. Le plafond annuel de reversement à France compétences de la contribution du 2° est atteint.",
+      "expected": "Dans les deux versions, l’artisan doit 139,20 euros. La limite affecte le reversement à France compétences.",
+      "reasoning": "La contribution de l’artisan est assise sur le plafond annuel de la sécurité sociale à 0,29 %, soit 139,20 euros. Le plafond de l’article L. 6331-50 porte sur le reversement par les organismes de recouvrement. Les deux textes conservent des objets distincts pour ces plafonds."
+    }
+  ]
+}
