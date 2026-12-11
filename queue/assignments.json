@@ -9990,14 +9990,16 @@
       "unit": "lot-000035627459",
       "mission": "red-team",
       "basis": "source",
-      "status": "review",
+      "status": "released",
       "pr": 1372,
       "assigned_at": "2026-12-06T18:30:21Z",
       "expires_at": "2026-12-08T18:30:21Z",
       "notified": "active",
       "checked_head": "4c4319572d4d5042a759544247c6bc85c857f2f6",
       "file_matches": true,
-      "next_status_check": "2026-12-11T23:54:52Z"
+      "next_status_check": "2026-12-11T23:54:52Z",
+      "reason": "correction demandée et délai de réponse écoulé",
+      "finished_at": "2026-12-11T23:55:48Z"
     },
     "1373": {
       "owner": "tguillemaud",
@@ -12908,7 +12910,8 @@
       "web_ticket": "f0ed55c5000041f08e1bdf3b6187c513",
       "notified": "active",
       "checked_head": "4bf247968a24b8b3f81c27222a2497b6430b9214",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-12T05:55:48Z"
     },
     "1763": {
       "owner": "AlexMasmej",
@@ -25993,9 +25996,20 @@
       "expires_at": "2026-12-13T23:53:23Z",
       "web_ticket": "41fd77bf411a4007ad3da7ba35433239",
       "notified": "active"
+    },
+    "3634": {
+      "owner": "AlexMasmej",
+      "unit": "inter-18c83fb9f7e6940b7a651065aad886d68243307ae11f02c0d12752c0c8926577",
+      "mission": "cross-check",
+      "basis": "cross-inter-18c83fb9f7e6940b7a651065aad886d68243307ae11f02c0d12752c0c8926577",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T23:55:48Z",
+      "expires_at": "2026-12-13T23:55:48Z",
+      "web_ticket": "8172bf99b2d540c0ba20e064a678fd59"
     }
   },
-  "updated_at": "2026-12-11T23:55:10Z",
+  "updated_at": "2026-12-11T23:56:17Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -31419,7 +31433,7 @@
       "mode": "none",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "1373": {
       "evidence": "self-declared",
@@ -40332,11 +40346,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "3634": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T23:54:44Z",
+    "observed_at": "2026-12-11T23:55:48Z",
     "complete": true,
     "entries": [
       {
