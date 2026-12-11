@@ -1,6 +1,8 @@
 """Regression tests for legal-evidence intake and exact-revision review."""
 import base64
+import hashlib
 import json
+import subprocess
 import sys
 import unittest
 from copy import deepcopy
@@ -32,6 +34,40 @@ H, B = "a" * 40, "b" * 40
 AT = "2026-12-06T04:03:02Z"
 PR = {"number": 1, "head": {"sha": H, "repo": {"id": 22}, "ref": "contribution"},
       "base": {"sha": B, "repo": {"id": 11}, "ref": "main"}}
+
+
+class CheckoutBlobTests(unittest.TestCase):
+    def test_local_objects_by_sha_save_rest_without_caching_mutable_refs(self):
+        raw = "Corpus vérifié".encode()
+        sha = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw, usedforsecurity=False).hexdigest()
+        expected = [subprocess.CompletedProcess([], 0, str(len(raw)).encode()), subprocess.CompletedProcess([], 0, raw)]
+        with patch.dict(os.environ, {"GITHUB_WORKSPACE": "/checkout"}), patch(
+                "orchestrator_gate.run_checkout_git", side_effect=expected) as git:
+            api = GitHub("o/r", "unused")
+            api._request = Mock(return_value={"object": {"sha": H}})
+            self.assertEqual(api.blob(sha), raw.decode())
+            self.assertEqual(api.blob(sha), raw.decode())
+            api._request.assert_not_called()
+            self.assertEqual(api.usage.calls["checkout_blob"], 2)
+            self.assertEqual(git.call_count, 2)
+            self.assertEqual(git.call_args.args[0], ["git", "--no-replace-objects", "cat-file", "blob", sha])
+            api.request("git/ref/heads/main")
+            api.request("git/ref/heads/main")
+            self.assertEqual(api._request.call_count, 2)
+
+    def test_missing_or_wrong_object_falls_back_to_rest(self):
+        with patch.dict(os.environ, {"GITHUB_WORKSPACE": "/checkout"}):
+            for fake_size, fake_blob in [
+                (subprocess.CompletedProcess([], 1, b""), None),
+                (subprocess.CompletedProcess([], 0, b"4\n"), subprocess.CompletedProcess([], 0, b"fake")),
+                (subprocess.CompletedProcess([], 0, b"999999999\n"), None),
+            ]:
+                with self.subTest(fake_size=fake_size), patch("orchestrator_gate.run_checkout_git",
+                        side_effect=[fake_size] + ([fake_blob] if fake_blob else [])):
+                    api = GitHub("o/r", "unused")
+                    api._request = Mock(return_value={"encoding": "base64", "content": "dHJ1ZQ=="})
+                    self.assertEqual(api.blob(H), "true")
+                    api._request.assert_called_once_with(f"git/blobs/{H}", None, "GET")
 
 
 class Evidence(unittest.TestCase):
@@ -110,6 +146,48 @@ class Evidence(unittest.TestCase):
         self.assertEqual(event["kind"], "verdict_rectified")
         self.assertEqual(event["reason"], "reviewer_misread")
         self.assertTrue(event["supersedes_url"].endswith("/pull/1#issuecomment-12"))
+
+    def test_review_start_is_reported_by_the_reviewer_and_bound_to_verdict_pair(self):
+        start = "2020-07-20T11:12:13Z"
+        c = {"id": 56, "created_at": AT, "updated_at": AT, "user": {"login":"reviewer"},
+             "body": f"/orchestrateur accepter {H} {B}\n" + "Motif juridique vérifié. " * 3
+                     + f"\r\n<!-- debut-revue:{start} -->\r\n<!-- rectification-modele:12 -->"}
+        from verdict_proof import selected_verdict
+        for author in ("other", "reviewer"):
+            comment = dict(c, user={"login":author})
+            selected = selected_verdict([comment], "reviewer")
+            ev.observe_review_gate(PR, {"selected":selected}, {})
+        reported, decision = self.rows()
+        self.assertEqual((reported["kind"], reported["at"], reported["provenance"]),
+                         ("review_started", start, "reviewer.reported_start"))
+        self.assertEqual((reported["head"], reported["base"], reported["evidence_url"]),
+                         (H, B, decision["evidence_url"]))
+        self.assertEqual((decision["kind"], decision["at"]), ("verdict", AT))
+
+    def test_future_duplicate_malformed_or_quoted_start_never_supplies_a_measurement(self):
+        good = "<!-- debut-revue:2020-07-20T11:12:13Z -->"
+        for footer in (good + "\n" + good, good + "\n<!-- DEBUT-REVUE:x -->",
+                       good.replace("2020", "2120"), good.replace("07-20", "02-31"),
+                       good.replace("T", " "), good.replace("Z", "+00:00"), "> " + good,
+                       good + "\nFin de la citation.", "```\n" + good + "\n```", good.replace("-->", ""), "```text\n" + good):
+            with self.subTest(footer=footer):
+                c = {"id": 56, "created_at": AT, "updated_at": AT, "user":{"login":"reviewer"},
+                     "body": f"/orchestrateur accepter {H} {B}\n" + "Motif juridique vérifié. " * 3 + "\n" + footer}
+                self.assertIsNone(ev.reviewer_reported_start(c))
+                self.assertEqual(verdict([c], "reviewer", H, B), "accepter")
+
+    def test_metadata_only_never_validates_a_verdict_or_a_previous_rectification(self):
+        tag = "<!-- debut-revue:2020-07-20T11:12:13Z -->"
+        c = {"id": 12, "created_at": AT, "updated_at": AT, "user":{"login":"reviewer"},
+             "body": f"/orchestrateur accepter {H} {B}\nBref.\n" + tag}
+        self.assertEqual(verdict([c], "reviewer", H, B), "corriger")
+        ev.observe_review_gate(PR, {"selected":(c,H,B,"corriger")}, {})
+        self.assertEqual(self.rows(), [])
+        newer = dict(c, id=56, body=f"/orchestrateur corriger {H} {B}\n" + "Motif juridique vérifié. " * 3
+                     + "\n<!-- rectification-modele:12 -->")
+        self.assertIsNone(ev.review_rectification([c,newer], "reviewer", (newer,H,B,"corriger"), ()))
+        c["body"]=c["body"].replace(tag, "<!-- debut-revue:invalide " + "X" * 90 + " -->")
+        self.assertEqual(verdict([c], "reviewer", H, B), "corriger")
 
     def test_invalid_and_missing_times_and_paths(self):
         ev.record_review_event("head_observed", 2, H, provenance="test", evidence="https://evil.net")
