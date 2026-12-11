@@ -4923,14 +4923,15 @@
       "unit": "lot-000048724849",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "done",
       "pr": 764,
       "assigned_at": "2026-12-06T04:57:42Z",
       "expires_at": "2026-12-08T04:57:42Z",
       "notified": "active",
       "checked_head": "17907317f03a3b8dac9621189113e167eabc2fd1",
       "file_matches": true,
-      "next_status_check": "2026-12-09T18:27:52Z"
+      "next_status_check": "2026-12-09T18:27:52Z",
+      "finished_at": "2026-12-11T06:25:26Z"
     },
     "763": {
       "owner": "AlexMasmej",
@@ -9390,7 +9391,7 @@
       "expires_at": "2026-12-08T17:42:05Z",
       "web_ticket": "8b0712c659ce577cad8af6bd3f2a31de",
       "notified": "active",
-      "checked_head": "9a0806c097f3569b281e33272a60290495c8f261",
+      "checked_head": "62e9aa6036f1ea9b5d4ab67b876a490229e9b565",
       "file_matches": true,
       "next_status_check": "2026-12-09T23:17:22Z"
     },
@@ -22336,12 +22337,14 @@
       "unit": "inter-457845777847dfb37fa27cb014a4722010ed0017f785bef0e9ddfab89ca528b8",
       "mission": "cross-check",
       "basis": "cross-inter-457845777847dfb37fa27cb014a4722010ed0017f785bef0e9ddfab89ca528b8",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3141,
       "assigned_at": "2026-12-11T06:10:09Z",
       "expires_at": "2026-12-13T06:10:09Z",
       "web_ticket": "77e5647e8a1b4ddf965e5f4a61580efe",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "9511ec857aa4d6d92d7183a2fb1ea77b8391468c",
+      "file_matches": true
     },
     "3138": {
       "owner": "AlexMasmej",
@@ -22366,9 +22369,20 @@
       "expires_at": "2026-12-13T06:23:41Z",
       "web_ticket": "5ddbb6b5fd424e3e8b9aa59cc4bb2900",
       "notified": "active"
+    },
+    "3142": {
+      "owner": "AlexMasmej",
+      "unit": "inter-baa67f64b8af01f77d09ce816deaa2f24266259202bd1b5b9fb14da1e0862090",
+      "mission": "cross-check",
+      "basis": "cross-inter-baa67f64b8af01f77d09ce816deaa2f24266259202bd1b5b9fb14da1e0862090",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T06:25:26Z",
+      "expires_at": "2026-12-13T06:25:26Z",
+      "web_ticket": "12e5bfab3f8148b8a7f0885431686086"
     }
   },
-  "updated_at": "2026-12-11T06:24:16Z",
+  "updated_at": "2026-12-11T06:26:05Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -25128,7 +25142,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "763": {
       "evidence": "self-declared",
@@ -34720,7 +34734,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "3138": {
       "evidence": "self-declared",
@@ -34737,11 +34751,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "3142": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T06:23:41Z",
+    "observed_at": "2026-12-11T06:25:26Z",
     "complete": true,
     "entries": [
       {
@@ -35142,13 +35164,6 @@
         "owner": "AlexMasmej",
         "mission": "simplify",
         "unit": "lot-000036483775"
-      },
-      {
-        "pr": 764,
-        "head": "17907317f03a3b8dac9621189113e167eabc2fd1",
-        "owner": "AlexMasmej",
-        "mission": "simplify",
-        "unit": "lot-000048724849"
       },
       {
         "pr": 766,
@@ -35908,7 +35923,7 @@
       },
       {
         "pr": 1322,
-        "head": "9a0806c097f3569b281e33272a60290495c8f261",
+        "head": "62e9aa6036f1ea9b5d4ab67b876a490229e9b565",
         "owner": "AlexMasmej",
         "mission": "simplify",
         "unit": "lot-000043128700"
@@ -41624,12 +41639,19 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-7a0f9302cdb350ebaa22ec9f48d1fb8e3281c7616643ea4dd76ff4fb1b412eef"
+      },
+      {
+        "pr": 3141,
+        "head": "9511ec857aa4d6d92d7183a2fb1ea77b8391468c",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-457845777847dfb37fa27cb014a4722010ed0017f785bef0e9ddfab89ca528b8"
       }
     ],
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "65867a65ef536b3146e557160d47f975fbf035d0",
+        "base": "1f39d14fa7bf7d8fa1ad22dd67238e3821deceb8",
         "changed_files": 6,
         "files": [
           {
@@ -41660,7 +41682,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "65867a65ef536b3146e557160d47f975fbf035d0",
+        "base": "1f39d14fa7bf7d8fa1ad22dd67238e3821deceb8",
         "changed_files": 4,
         "files": [
           {
@@ -41683,7 +41705,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "65867a65ef536b3146e557160d47f975fbf035d0",
+        "base": "1f39d14fa7bf7d8fa1ad22dd67238e3821deceb8",
         "changed_files": 3,
         "files": [
           {
