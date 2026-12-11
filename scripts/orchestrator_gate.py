@@ -14,6 +14,7 @@ from email.utils import parsedate_to_datetime
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
+from subprocess import run as run_checkout_git
 from urllib.error import HTTPError
 from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
@@ -105,6 +106,7 @@ class GitHub:
         resources = self._send("https://api.github.com/rate_limit", None, "GET", "rate_limit")["resources"]
         for name in ("core", "graphql"):
             pool = resources[name]
+            self.usage.remaining[name] = str(pool["remaining"])
             if pool["remaining"] <= self.reserve:
                 raise GitHubRateLimit(f"Réserve GitHub atteinte ({name}).",
                                       {"X-RateLimit-Reset": str(pool["reset"])})
@@ -189,8 +191,37 @@ class GitHub:
         return self.request(f"statuses/{sha}", {"state": state, "context": CHECK, "description": message[:140],
                                          "target_url": f"{run_url}#base-{base}"})
 
+    @lru_cache(maxsize=64)
+    def _checkout_blob(self, sha):
+        # Only use Git objects already present in the trusted Actions checkout.
+        # No network, ref resolution, working-tree content or Git replacements.
+        workspace = os.environ.get("GITHUB_WORKSPACE")
+        if not workspace:
+            return None
+        try:
+            options = dict(cwd=workspace, capture_output=True, check=False, timeout=3,
+                           env={**os.environ, "GIT_NO_LAZY_FETCH": "1"})
+            command = ["git", "--no-replace-objects", "cat-file"]
+            size = run_checkout_git([*command, "-s", sha], **options)
+            if size.returncode != 0 or not size.stdout.strip().isdigit() or int(size.stdout) > MAX_BYTES:
+                return None
+            result = run_checkout_git([*command, "blob", sha], **options)
+            raw = result.stdout
+            if result.returncode != 0 or len(raw) != int(size.stdout):
+                return None
+            header = f"blob {len(raw)}\0".encode("ascii")
+            if hashlib.sha1(header + raw, usedforsecurity=False).hexdigest() != sha:
+                return None
+            return raw.decode("utf-8")
+        except (OSError, subprocess.TimeoutExpired, UnicodeDecodeError):
+            return None
+
     def blob(self, sha):
         require(re.fullmatch(SHA, sha), "Blob Git invalide.")
+        local = self._checkout_blob(sha)
+        if local is not None:
+            self.usage.calls["checkout_blob"] += 1
+            return local
         return decode(self.request(f"git/blobs/{sha}"))
 
 
