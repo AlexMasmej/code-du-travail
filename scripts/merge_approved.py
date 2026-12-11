@@ -9,9 +9,9 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 
-from orchestrator_gate import (CHECK, OWNER_APPROVED, GitHub, GitHubRateLimit, SHA, StaleBranch, admin_title, all_comments,
-                               authorization_current, base_tip, bound_gate_run, evaluate, lease_number, live_pr, pr_number, project_admin_route,
-                               revision, verdict)
+from orchestrator_gate import (CHECK, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, GitHub, GitHubRateLimit, SHA,
+                               StaleBranch, admin_title, all_comments, authorization_current, base_tip, bound_gate_run,
+                               evaluate, lease_number, live_pr, pr_number, project_admin_route, revision, verdict)
 from review_sweep import BOT, login
 from validate_contribution import Invalid, PATH, require
 
@@ -96,6 +96,20 @@ def sync_retry_record(state, number, head, comments):
 
 def retry_time(epoch):
     return datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def branch_update_refusal(detail):
+    """Tell a missing workflow scope from an ordinary permission denial.
+
+    A rate-limit body is not classified here; the caller still treats it as shared
+    quota. Anything else stays an error so an unexpected 403 cannot become a skip.
+    """
+    text = " ".join((detail or "").lower().split())
+    if "workflow" in text and "scope" in text:
+        return "workflow"
+    if any(phrase in text for phrase in ("write access", "resource not accessible", "permission")):
+        return "permission"
+    return None
 
 
 def sync_deferred(api, repository, branch, state, number, head, capability):
@@ -826,21 +840,38 @@ def refresh_candidate(api, repository, branch, reviewer, root, number, expected_
         api.request(f"pulls/{number}/update-branch", {"expected_head_sha": expected_head}, method="PUT",
                     fork_sync=fork, before_sync=still_accepted)
     except HTTPError as error:
-        if not fork or error.code != 403:
+        if error.code != 403:
             raise
-        detail = error.read(4096).decode("utf-8", errors="replace").lower()
+        try:
+            detail = error.read(4096).decode("utf-8", errors="replace")
+        except (OSError, AttributeError):
+            detail = ""
+        lowered = detail.lower()
         headers = {key.lower(): value for key, value in (error.headers or {}).items()}
-        if ("rate limit" in detail or "retry-after" in headers or headers.get("x-ratelimit-remaining") == "0"
-                or not any(reason in detail for reason in ("write access", "resource not accessible", "permission"))):
+        if ("rate limit" in lowered or "retry-after" in headers or headers.get("x-ratelimit-remaining") == "0"):
+            raise
+        refusal = branch_update_refusal(detail)
+        # A same-repo permission denial is not a fork-access cooldown. A missing
+        # workflow scope is, on either kind of PR: defer this head and let the
+        # queue continue. Never retry the write with the other token.
+        if refusal is None or (refusal == "permission" and not fork):
             raise
         retry["reason"] = "permission"
-        notice = ("GitHub refuse l’actualisation du fork à l’identité d’actualisation (HTTP 403). "
-                  f"Prochaine tentative au plus tôt le {retry_time(retry['retry_at'])}. " + instruction)
-        # One existing notice stores the latest bounded delay, including after
-        # cache eviction. A failed write raises; it is never reported as durable.
-        sync_notice(api, number, marker, notice, retry=retry, before_update=still_accepted)
-        print(f"PR #{number} · accès au fork refusé (HTTP 403) ; reprise au plus tôt "
-              f"le {retry_time(retry['retry_at'])}.")
+        when = retry_time(retry["retry_at"])
+        if refusal == "workflow":
+            identity = "FORK_SYNC_TOKEN" if fork and getattr(api, "_fork_sync_token", "") else "GH_TOKEN"
+            notice = ("GitHub refuse l’actualisation de la branche : le jeton n’a pas le périmètre "
+                      f"workflow (HTTP 403, {identity}). Prochaine tentative au plus tôt le {when}. " + instruction)
+            # Logged only after the notice write succeeds. A failed write raises
+            # and is never reported as a durable deferral.
+            sync_notice(api, number, marker, notice, retry=retry, before_update=still_accepted)
+            print(f"PR #{number} · actualisation refusée (HTTP 403, périmètre workflow manquant, {identity}) ; "
+                  f"reprise au plus tôt le {when}.")
+        else:
+            notice = ("GitHub refuse l’actualisation du fork à l’identité d’actualisation (HTTP 403). "
+                      f"Prochaine tentative au plus tôt le {when}. " + instruction)
+            sync_notice(api, number, marker, notice, retry=retry, before_update=still_accepted)
+            print(f"PR #{number} · accès au fork refusé (HTTP 403) ; reprise au plus tôt le {when}.")
         return False
 
     if os.getenv("REVIEW_EVENTS_FILE"):
@@ -1004,6 +1035,8 @@ QUEUE_DRY_LIMIT = 3
 QUEUE_DRY_PAUSE = 15 * 60
 QUEUE_SCAN_LIMIT = 6
 QUEUE_SCAN_PAUSE = 10 * 60
+QUEUE_SETTLE_LIMIT = 8
+UPDATE_BRANCH_STATUS = "Actualiser la branche de la PR depuis main."
 QUEUE_KEYS = {"version", "cursor", "resume_at", "dry_runs", "last_mutation_at", "scan_runs", "pending", "skips"}
 GATE_ACTIVE = {"queued", "in_progress", "waiting", "pending", "requested"}
 GATE_RETRY = {"cancelled", "failure", "timed_out", "startup_failure"}
@@ -1015,6 +1048,7 @@ QUEUE_QUERY = """query($owner:String!,$name:String!,$branch:String!,$after:Strin
         number isDraft headRefOid changedFiles
         files(first:2){nodes{path}}
         comments(last:20){pageInfo{hasPreviousPage} nodes{author{login} body}}
+        commits(last:1){nodes{commit{oid status{context(name:"orchestrateur/revue"){state description creator{login __typename}}}}}}
       }}
     }
   }
@@ -1129,6 +1163,47 @@ def queue_page(api, repository, branch, after):
     return edges, page
 
 
+def commit_gate(node):
+    """The trusted status already returned with the page, or None when it is absent."""
+    commits = node.get("commits") or {}
+    nodes = commits.get("nodes") if isinstance(commits, dict) else None
+    if not isinstance(nodes, list) or len(nodes) != 1 or not isinstance(nodes[0], dict):
+        return None
+    commit = nodes[0].get("commit") or {}
+    if not isinstance(commit, dict) or commit.get("oid") != node.get("headRefOid"):
+        return None
+    status = commit.get("status") or {}
+    gate = status.get("context") if isinstance(status, dict) else None
+    if not isinstance(gate, dict) or login(gate.get("creator")) != BOT:
+        return None
+    return gate
+
+
+def defer_pending_review(node):
+    """A published semantic wait is not a transferable acceptance.
+
+    The exact gate text is the one review.yml writes. Any other pending state
+    still goes through evaluate, which remains the only merge authority.
+    """
+    gate = commit_gate(node)
+    return bool(gate and gate.get("state") == "PENDING"
+                and (gate.get("description") or "") in (FIRST_REVIEW, CORRECTED_REVIEW))
+
+
+def favorable_gate(node):
+    """Prefer a head whose current trusted status can already be acted on.
+
+    This only orders the passage. evaluate and the protected merge still decide.
+    """
+    gate = commit_gate(node)
+    if not gate:
+        return False
+    description = gate.get("description") or ""
+    if gate.get("state") == "SUCCESS" and description.startswith("Dossier conforme."):
+        return True
+    return gate.get("state") == "FAILURE" and description == UPDATE_BRANCH_STATUS
+
+
 def page_kind(node, reviewer, skips, now):
     number, head = node.get("number"), node.get("headRefOid") or ""
     if node.get("isDraft") is True or type(number) is not int or number <= 0 or not re.fullmatch(SHA, head):
@@ -1189,6 +1264,10 @@ def settle_pair(api, repository, branch, reviewer, root, number, capability, syn
     if merged:
         print(f"PR #{number} intégrée par la file.")
         return {"action": "merged", "merged": (number, head, base)}
+    # A workflow-scope or permission refusal records its own deadline. Do not
+    # camp on that head or ask for a gate; the passage can read the next PR.
+    if sync_deferred(api, repository, branch, sync_state, number, head, capability):
+        return {"action": "hold", "head": head, "until": sync_state["sync"][str(number)]["retry_at"]}
     current = live_pr(api, number, branch)
     new_head, new_base = current["head"]["sha"], current["base"]["sha"]
     if current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch:
@@ -1226,6 +1305,7 @@ def remember_skip(state, number, head, until):
 
 
 def apply_queue_result(state, result, now):
+    """Record one PR. True means this passage found work to finish before reading further."""
     action = result["action"]
     state["pending"] = result.get("pending")
     if action in ("gate", "merged"):
@@ -1235,19 +1315,17 @@ def apply_queue_result(state, result, now):
         state["resume_at"] = 0
         return True
     if action == "wait":
+        state["dry_runs"] = 0
+        state["scan_runs"] = 0
         return True
     if action == "gone":
         state["pending"] = None
-        return True
+        return False
     if action == "hold":
+        state["pending"] = None
         if result.get("head") and result.get("number"):
             remember_skip(state, result["number"], result["head"], result.get("until") or now + result.get("hours", 1) * 3600)
-        state["dry_runs"] += 1
-        if state["dry_runs"] >= QUEUE_DRY_LIMIT:
-            state["resume_at"] = now + QUEUE_DRY_PAUSE
-            state["dry_runs"] = 0
-            return False
-        return True
+        return False
     return False
 
 
@@ -1267,54 +1345,118 @@ def run_queue(api, repository, branch, reviewer, root, cursor_path, sync_path, *
         sync_state, sync_previous = load_merge_checkpoint(sync_path)
         api.reserve = 150
         api.quota_preflight()
+        acted = False
         if state["pending"]:
             outcome = settle_pair(api, repository, branch, reviewer, root, state["pending"]["pr"], capability,
                                   sync_state, state["pending"]["attempts"])
             outcome.setdefault("number", state["pending"]["pr"])
-            result["continue"] = apply_queue_result(state, outcome, now)
-            result["gate"] = outcome.get("gate")
-            result["merged"] = outcome.get("merged")
-        else:
-            cursor, found, pages, wrapped = state["cursor"], None, 0, False
-            while pages < QUEUE_PAGE_LIMIT and found is None:
+            acted = apply_queue_result(state, outcome, now)
+            if acted:
+                result["continue"] = True
+                result["gate"] = outcome.get("gate")
+                result["merged"] = outcome.get("merged")
+            else:
+                print(f"PR #{outcome['number']} non actionnable ; la file poursuit sans s’y arrêter.")
+        if not acted:
+            incoming = state["cursor"]
+            cursor, pages, wrapped = incoming, 0, False
+            steps, candidates, settled, deferred = [], [], 0, 0
+            while pages < QUEUE_PAGE_LIMIT and not api._reserve_stop:
                 edges, page = queue_page(api, repository, branch, cursor)
                 pages += 1
                 if not edges:
                     wrapped = not page["hasNextPage"]
                     cursor = None if wrapped else page.get("endCursor")
+                    if isinstance(cursor, str) and cursor:
+                        steps.append(("done", cursor))
                     break
                 for edge in edges:
                     cursor = edge.get("cursor") or cursor
-                    kind = page_kind(edge.get("node") or {}, reviewer, state["skips"], now)
+                    node = edge.get("node") or {}
+                    kind = page_kind(node, reviewer, state["skips"], now)
                     if kind == "skip":
-                        node = edge["node"]
                         remember_skip(state, node["number"], node["headRefOid"], now + 6 * 3600)
+                        steps.append(("done", cursor))
+                        deferred += 1
+                        continue
+                    if kind == "candidate" and defer_pending_review(node):
+                        remember_skip(state, node["number"], node["headRefOid"], now + 6 * 3600)
+                        steps.append(("done", cursor))
+                        deferred += 1
+                        print(f"PR #{node['number']} · acceptation non transférable "
+                              "(revue sémantique encore en attente) ; poursuite de la file.")
                         continue
                     if kind == "candidate":
-                        found = edge["node"]["number"]
-                        break
+                        steps.append(("candidate", len(candidates), cursor))
+                        candidates.append(node)
+                        continue
+                    steps.append(("done", cursor))
                 else:
                     if not page["hasNextPage"] or not isinstance(page.get("endCursor"), str):
                         wrapped, cursor = True, None
                         break
                     cursor = page["endCursor"]
-            state["cursor"] = cursor if isinstance(cursor, str) and cursor else None
-            if found is None:
-                state["scan_runs"] = 0 if wrapped else state["scan_runs"] + 1
-                if not wrapped and state["scan_runs"] < QUEUE_SCAN_LIMIT:
+                    continue
+            handled = set()
+            ordered = sorted(range(len(candidates)), key=lambda index: (0 if favorable_gate(candidates[index]) else 1, index))
+            for index in ordered:
+                if acted or settled >= QUEUE_SETTLE_LIMIT or api._reserve_stop:
+                    break
+                node = candidates[index]
+                settled += 1
+                outcome = settle_pair(api, repository, branch, reviewer, root, node["number"], capability, sync_state, 0)
+                outcome.setdefault("number", node["number"])
+                handled.add(index)
+                if apply_queue_result(state, outcome, now):
+                    acted = True
                     result["continue"] = True
-                elif not wrapped:
+                    result["gate"] = outcome.get("gate")
+                    result["merged"] = outcome.get("merged")
+                    print(f"PR #{node['number']} retenue pour ce passage.")
+                else:
+                    print(f"PR #{node['number']} non actionnable ; la file poursuit sans s’y arrêter.")
+            resume, unhandled = incoming, False
+            for kind, *rest in steps:
+                if kind == "done":
+                    resume = rest[0]
+                    continue
+                index, edge_cursor = rest
+                if index in handled:
+                    resume = edge_cursor
+                    continue
+                unhandled = True
+                break
+            else:
+                if wrapped:
+                    resume = None
+            state["cursor"] = resume if isinstance(resume, str) and resume else None
+            if acted:
+                # One merge, sync or exact gate is enough for this passage. Chain the next.
+                result["continue"] = True
+            elif unhandled or ((deferred or candidates) and not wrapped):
+                # Non-transferable PRs do not spend the dry-run pause. Keep reading.
+                state["scan_runs"] = 0
+                result["continue"] = True
+            elif not wrapped:
+                state["scan_runs"] += 1
+                if state["scan_runs"] < QUEUE_SCAN_LIMIT:
+                    result["continue"] = True
+                else:
                     state["resume_at"] = now + QUEUE_SCAN_PAUSE
                     state["scan_runs"] = 0
-                print("Aucun dossier accepté dans cette page." if not wrapped else "Fin de la file ouverte.")
+                print("Aucun dossier accepté dans cette page.")
+            elif deferred or candidates:
+                state["scan_runs"] = 0
+                state["resume_at"] = now + QUEUE_DRY_PAUSE
+                result["continue"] = False
+                print("File parcourue sans fusion ni contrôle à demander ; pause courte.")
             else:
-                outcome = settle_pair(api, repository, branch, reviewer, root, found, capability, sync_state, 0)
-                outcome.setdefault("number", found)
-                result["continue"] = apply_queue_result(state, outcome, now)
-                result["gate"] = outcome.get("gate")
-                result["merged"] = outcome.get("merged")
-                if state["resume_at"] > now:
-                    result["continue"] = False
+                state["scan_runs"] = 0
+                print("Fin de la file ouverte.")
+            if api._reserve_stop is not None:
+                state["resume_at"] = max(state["resume_at"], int(api._reserve_stop.retry_at))
+            if state["resume_at"] > now:
+                result["continue"] = False
     except GitHubRateLimit as error:
         print(str(error))
         state["resume_at"] = max(state["resume_at"], int(error.retry_at))
