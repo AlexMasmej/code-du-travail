@@ -1,0 +1,33 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000035627459",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000022926962",
+        "LEGIARTI000006901677"
+      ],
+      "facts": "Pour un accord de branche intercatégoriel conclu en 2026, les syndicats signataires totalisent 300 voix sur les 1 000 exprimées en faveur des organisations reconnues représentatives à ce niveau. Les autres conditions sont satisfaites. Aucune opposition n’est formée dans les quinze jours suivant la notification régulière.",
+      "expected": "Le seuil de signature est atteint à exactement 30 %. Avec 299 voix sur 1 000, l’absence d’opposition ne suffirait pas à valider l’accord.",
+      "reasoning": "L. 2232-6 exige au moins 30 % et, séparément, l’absence d’opposition majoritaire. L. 2231-8 précise la forme de l’opposition. Son absence ne peut suppléer un nombre insuffisant de signatures."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035652760"
+      ],
+      "facts": "Pour un accord d’entreprise ordinaire sur les salaires en 2026, l’employeur et un syndicat signent. Ce syndicat a réuni 300 des 1 000 voix exprimées en faveur des organisations représentatives au premier tour des dernières élections des titulaires au CSE. Il est le seul signataire salarié. Dans la variante, il a obtenu 301 voix.",
+      "expected": "À 300 voix, l’accord n’est pas majoritaire et la procédure de consultation de L. 2232-12 ne s’ouvre pas. À 301 voix, le syndicat peut demander cette consultation dans le mois de la signature. L’accord n’est pas encore validé par ce seul franchissement.",
+      "reasoning": "La signature majoritaire exige plus de 50 %. La voie subsidiaire de consultation exige plus de 30 %, soit au moins 301 voix sur 1 000 ici. En l’absence de signatures majoritaires supplémentaires, la validation par consultation exige ensuite une majorité des suffrages exprimés des salariés habilités à participer."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036761872",
+        "LEGIARTI000036761866"
+      ],
+      "facts": "Dans une entreprise dont l’effectif habituel est de neuf salariés, sans délégué syndical, l’employeur a communiqué un projet d’accord ordinaire à chacun. La consultation est régulière et le délai minimum de quinze jours est écoulé. Sur six votants, cinq approuvent le projet. Dans la variante, les six votants l’approuvent.",
+      "expected": "Avec cinq approbations sur neuf salariés, le projet n’est pas validé, malgré une majorité des votants. Avec six approbations sur neuf, il atteint les deux tiers du personnel et devient un accord d’entreprise valide.",
+      "reasoning": "Dans cette voie propre aux entreprises de moins de onze salariés dépourvues de délégué syndical, L. 2232-22 compte l’ensemble du personnel. Les trois abstentions ne réduisent pas le dénominateur."
+    }
+  ]
+}
