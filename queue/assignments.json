@@ -23665,12 +23665,14 @@
       "unit": "inter-1e5179a20843f2f54d5ded95e43ff6cb1f90ca0abc34d86f60bf4362e789544e",
       "mission": "cross-check",
       "basis": "cross-inter-1e5179a20843f2f54d5ded95e43ff6cb1f90ca0abc34d86f60bf4362e789544e",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3336,
       "assigned_at": "2026-12-11T14:40:45Z",
       "expires_at": "2026-12-13T14:40:45Z",
       "web_ticket": "430af94fff944a868e309a30b079763b",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "d75534e65cc7d068d076af57db2e2a00b5477c23",
+      "file_matches": true
     },
     "3321": {
       "owner": "AlexMasmej",
@@ -23761,9 +23763,20 @@
       "expires_at": "2026-12-13T14:57:08Z",
       "web_ticket": "c52327f2c5ec4495ade4180043ca49a1",
       "notified": "active"
+    },
+    "3337": {
+      "owner": "AlexMasmej",
+      "unit": "inter-4bf4f3cd1e9d87a4b644ab9e056ce1109cffcc9d0304f084e1f701f9e6ecf1c1",
+      "mission": "cross-check",
+      "basis": "cross-inter-4bf4f3cd1e9d87a4b644ab9e056ce1109cffcc9d0304f084e1f701f9e6ecf1c1",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T15:02:10Z",
+      "expires_at": "2026-12-13T15:02:10Z",
+      "web_ticket": "4d11febfebee45e39123b02a2ffcedfc"
     }
   },
-  "updated_at": "2026-12-11T14:58:28Z",
+  "updated_at": "2026-12-11T15:02:43Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -33426,7 +33439,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-11T15:00:00Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "follow-current-pr"
     },
     "2443": {
@@ -36851,7 +36864,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "3321": {
       "evidence": "self-declared",
@@ -36908,11 +36921,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "3337": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T14:58:07Z",
+    "observed_at": "2026-12-11T15:02:10Z",
     "complete": true,
     "entries": [
       {
@@ -44166,12 +44187,19 @@
         "owner": "xterLeVrai",
         "mission": "cross-check",
         "unit": "inter-0bef0bb11f1f143899b473087a4c253d679753f0aebd53b931b932bc2811a3a2"
+      },
+      {
+        "pr": 3336,
+        "head": "d75534e65cc7d068d076af57db2e2a00b5477c23",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-1e5179a20843f2f54d5ded95e43ff6cb1f90ca0abc34d86f60bf4362e789544e"
       }
     ],
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "ca343a3600318dbf669925bb600a7da0914a5906",
+        "base": "2925caedb00e6fd6cb6d13f9d824f778df8eca86",
         "changed_files": 6,
         "files": [
           {
@@ -44202,7 +44230,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "ca343a3600318dbf669925bb600a7da0914a5906",
+        "base": "2925caedb00e6fd6cb6d13f9d824f778df8eca86",
         "changed_files": 4,
         "files": [
           {
@@ -44225,7 +44253,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "ca343a3600318dbf669925bb600a7da0914a5906",
+        "base": "2925caedb00e6fd6cb6d13f9d824f778df8eca86",
         "changed_files": 3,
         "files": [
           {
@@ -44242,32 +44270,9 @@
           }
         ]
       },
-      "3330": {
-        "head": "db1fe18d1b0c1e8a9933f6f23b36eeaab5ff0d74",
-        "base": "ca343a3600318dbf669925bb600a7da0914a5906",
-        "changed_files": 4,
-        "files": [
-          {
-            "filename": ".github/workflows/pr-signal.yml",
-            "status": "modified"
-          },
-          {
-            "filename": "docs/administration.md",
-            "status": "modified"
-          },
-          {
-            "filename": "tests/test_review_sweep.py",
-            "status": "modified"
-          },
-          {
-            "filename": "tests/test_web_reservation.py",
-            "status": "modified"
-          }
-        ]
-      },
       "3334": {
         "head": "56f89f6842f922e577fddab0ef3ddecedaec1e75",
-        "base": "ca343a3600318dbf669925bb600a7da0914a5906",
+        "base": "2925caedb00e6fd6cb6d13f9d824f778df8eca86",
         "changed_files": 4,
         "files": [
           {
