@@ -23638,12 +23638,14 @@
       "unit": "inter-e17c9acef2ea75d87364250a7899bcaff1cf0a293c21ea15c80f993d8b4c8414",
       "mission": "cross-check",
       "basis": "cross-inter-e17c9acef2ea75d87364250a7899bcaff1cf0a293c21ea15c80f993d8b4c8414",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3331,
       "assigned_at": "2026-12-11T14:38:41Z",
       "expires_at": "2026-12-13T14:38:41Z",
       "web_ticket": "d91431c9672743eb9130cd05d758b2b3",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "6ab0a99467c4f6aca6ba98912f0d5805450cf139",
+      "file_matches": true
     },
     "3317": {
       "owner": "tguillemaud",
@@ -23719,7 +23721,7 @@
       "expires_at": "2026-12-13T14:48:38Z",
       "web_ticket": "e5486d79fae84065b9d2ce165c0d3c2a",
       "notified": "active",
-      "checked_head": "6b469e4a27a21c6f098737dee721844957c5684c",
+      "checked_head": "8685fce5acf24c1885e9305b08e9447cb4f4dd77",
       "file_matches": true
     },
     "3328": {
@@ -23733,9 +23735,20 @@
       "expires_at": "2026-12-13T14:51:38Z",
       "web_ticket": "d2f6809857f341aa94248a14a0fd301b",
       "notified": "active"
+    },
+    "3332": {
+      "owner": "xterLeVrai",
+      "unit": "inter-0bef0bb11f1f143899b473087a4c253d679753f0aebd53b931b932bc2811a3a2",
+      "mission": "cross-check",
+      "basis": "cross-inter-0bef0bb11f1f143899b473087a4c253d679753f0aebd53b931b932bc2811a3a2",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T14:56:05Z",
+      "expires_at": "2026-12-13T14:56:05Z",
+      "web_ticket": "06d3673b5f8a439bb954335de32fa1f3"
     }
   },
-  "updated_at": "2026-12-11T14:53:56Z",
+  "updated_at": "2026-12-11T14:56:28Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -36807,7 +36820,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "3317": {
       "evidence": "self-declared",
@@ -36864,11 +36877,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "3332": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "none",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T14:53:35Z",
+    "observed_at": "2026-12-11T14:56:05Z",
     "complete": true,
     "entries": [
       {
@@ -44104,10 +44125,17 @@
       },
       {
         "pr": 3329,
-        "head": "6b469e4a27a21c6f098737dee721844957c5684c",
+        "head": "8685fce5acf24c1885e9305b08e9447cb4f4dd77",
         "owner": "kevnicolle-png",
         "mission": "cross-check",
         "unit": "inter-3f9442c393e0a122f9eed6ac92cd838a8f0d94f74518a8ad5ad62b1603889eb2"
+      },
+      {
+        "pr": 3331,
+        "head": "6ab0a99467c4f6aca6ba98912f0d5805450cf139",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-e17c9acef2ea75d87364250a7899bcaff1cf0a293c21ea15c80f993d8b4c8414"
       }
     ],
     "file_cache": {
@@ -44180,6 +44208,29 @@
           },
           {
             "filename": "tests/test_review_sweep.py",
+            "status": "modified"
+          }
+        ]
+      },
+      "3330": {
+        "head": "db1fe18d1b0c1e8a9933f6f23b36eeaab5ff0d74",
+        "base": "ca343a3600318dbf669925bb600a7da0914a5906",
+        "changed_files": 4,
+        "files": [
+          {
+            "filename": ".github/workflows/pr-signal.yml",
+            "status": "modified"
+          },
+          {
+            "filename": "docs/administration.md",
+            "status": "modified"
+          },
+          {
+            "filename": "tests/test_review_sweep.py",
+            "status": "modified"
+          },
+          {
+            "filename": "tests/test_web_reservation.py",
             "status": "modified"
           }
         ]
