@@ -24764,11 +24764,13 @@
       "unit": "lot-000047666673",
       "mission": "red-team",
       "basis": "draft-5c822c077b10d85b567d0e46f72403bc78b4bce16a6affb44845fdd0062ce8cd",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3472,
       "assigned_at": "2026-12-11T18:26:24Z",
       "expires_at": "2026-12-13T18:26:24Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "f7980737625cff8e600501aaf8c8072f869810d5",
+      "file_matches": true
     },
     "3471": {
       "owner": "AlexMasmej",
@@ -24781,9 +24783,19 @@
       "expires_at": "2026-12-13T18:27:28Z",
       "web_ticket": "fec1ef7450484187b1e26df0f73bbd87",
       "notified": "active"
+    },
+    "3473": {
+      "owner": "tguillemaud",
+      "unit": "lot-000047452269",
+      "mission": "red-team",
+      "basis": "draft-918367c71ddb1d955c2037db2cf1011ef0bf3a2427e2fa05ee691b3412c1b84e",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T18:29:14Z",
+      "expires_at": "2026-12-13T18:29:14Z"
     }
   },
-  "updated_at": "2026-12-11T18:27:54Z",
+  "updated_at": "2026-12-11T18:29:34Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -38479,7 +38491,7 @@
       "mode": "durable",
       "until": "2026-12-15T18:55:00Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "3471": {
       "evidence": "self-declared",
@@ -38488,11 +38500,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "3473": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-15T18:55:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T18:27:28Z",
+    "observed_at": "2026-12-11T18:29:14Z",
     "complete": true,
     "entries": [
       {
@@ -45900,6 +45920,13 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-4366e7c57205f4f98d9a8917ce5498f8e2e07dedc0e5c97fb37ffde2c8754f88"
+      },
+      {
+        "pr": 3472,
+        "head": "f7980737625cff8e600501aaf8c8072f869810d5",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000047666673"
       }
     ],
     "file_cache": {
