@@ -8287,7 +8287,7 @@
       "unit": "lot-000049180128",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "done",
       "pr": 1189,
       "assigned_at": "2026-12-06T15:34:27Z",
       "expires_at": "2026-12-08T15:34:27Z",
@@ -8295,7 +8295,8 @@
       "notified": "active",
       "checked_head": "a17022168b3257a9d6c1168fe505aa59354075d2",
       "file_matches": true,
-      "next_status_check": "2026-12-11T21:46:14Z"
+      "next_status_check": "2026-12-11T21:46:14Z",
+      "finished_at": "2026-12-11T18:25:15Z"
     },
     "1166": {
       "owner": "AlexMasmej",
@@ -24743,9 +24744,20 @@
       "expires_at": "2026-12-13T18:23:03Z",
       "web_ticket": "37790e93faa64ef7b764a7c984a663c1",
       "notified": "active"
+    },
+    "3468": {
+      "owner": "AlexMasmej",
+      "unit": "inter-390c233938c7e13001df873fffc9d55e7ff224368c91267ebc1ee3c46a0ad548",
+      "mission": "cross-check",
+      "basis": "cross-inter-390c233938c7e13001df873fffc9d55e7ff224368c91267ebc1ee3c46a0ad548",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T18:25:15Z",
+      "expires_at": "2026-12-13T18:25:15Z",
+      "web_ticket": "89e04a6237f64b7fab00ad99587ed862"
     }
   },
-  "updated_at": "2026-12-11T18:24:30Z",
+  "updated_at": "2026-12-11T18:25:42Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -29297,7 +29309,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "1166": {
       "evidence": "self-declared",
@@ -38426,11 +38438,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "3468": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T18:24:03Z",
+    "observed_at": "2026-12-11T18:25:15Z",
     "complete": true,
     "entries": [
       {
@@ -38992,13 +39012,6 @@
         "owner": "AlexMasmej",
         "mission": "simplify",
         "unit": "lot-000019761430"
-      },
-      {
-        "pr": 1189,
-        "head": "a17022168b3257a9d6c1168fe505aa59354075d2",
-        "owner": "AlexMasmej",
-        "mission": "simplify",
-        "unit": "lot-000049180128"
       },
       {
         "pr": 1201,
