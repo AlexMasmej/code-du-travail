@@ -6624,7 +6624,7 @@
       "assigned_at": "2026-12-06T12:52:35Z",
       "expires_at": "2026-12-08T12:52:35Z",
       "notified": "active",
-      "checked_head": "1dd41c4d825792eac988ae106281b2f3c89b8d7b",
+      "checked_head": "e1383025230d35767e347b959d220dfce70c8140",
       "file_matches": true,
       "next_status_check": "2026-12-11T21:55:09Z"
     },
@@ -9945,7 +9945,7 @@
       "notified": "active",
       "checked_head": "4c4319572d4d5042a759544247c6bc85c857f2f6",
       "file_matches": true,
-      "next_status_check": "2026-12-09T19:16:26Z"
+      "next_status_check": "2026-12-11T23:54:52Z"
     },
     "1373": {
       "owner": "tguillemaud",
@@ -24612,9 +24612,20 @@
       "expires_at": "2026-12-13T17:52:58Z",
       "web_ticket": "5d749be807524134b4f552af56b132a1",
       "notified": "active"
+    },
+    "3453": {
+      "owner": "AlexMasmej",
+      "unit": "inter-75687aad9752f84775d0144c43960f157110c98ccd2a30abf51606653ce1f41e",
+      "mission": "cross-check",
+      "basis": "cross-inter-75687aad9752f84775d0144c43960f157110c98ccd2a30abf51606653ce1f41e",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T17:54:52Z",
+      "expires_at": "2026-12-13T17:54:52Z",
+      "web_ticket": "0fc0d0fb1b0f4a578dd8921776483f97"
     }
   },
-  "updated_at": "2026-12-11T17:54:22Z",
+  "updated_at": "2026-12-11T17:55:13Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -38231,11 +38242,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "3453": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T17:53:59Z",
+    "observed_at": "2026-12-11T17:54:52Z",
     "complete": true,
     "entries": [
       {
@@ -38674,7 +38693,7 @@
       },
       {
         "pr": 1019,
-        "head": "1dd41c4d825792eac988ae106281b2f3c89b8d7b",
+        "head": "e1383025230d35767e347b959d220dfce70c8140",
         "owner": "AlexMasmej",
         "mission": "simplify",
         "unit": "lot-000018521025"
@@ -45757,29 +45776,6 @@
           },
           {
             "filename": "tests/test_review_sweep.py",
-            "status": "modified"
-          }
-        ]
-      },
-      "3334": {
-        "head": "56f89f6842f922e577fddab0ef3ddecedaec1e75",
-        "base": "d69a4089bcea43ea4630a77f8ef61e58de056132",
-        "changed_files": 4,
-        "files": [
-          {
-            "filename": ".github/workflows/pr-signal.yml",
-            "status": "modified"
-          },
-          {
-            "filename": "docs/administration.md",
-            "status": "modified"
-          },
-          {
-            "filename": "tests/test_review_sweep.py",
-            "status": "modified"
-          },
-          {
-            "filename": "tests/test_web_reservation.py",
             "status": "modified"
           }
         ]
