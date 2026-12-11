@@ -23879,14 +23879,27 @@
       "unit": "lot-000054315137",
       "mission": "red-team",
       "basis": "draft-c78e02b79683150450f93f0b2bc3f7b048be5782bccc4f004ee9a13f909ac696",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3354,
       "assigned_at": "2026-12-11T15:30:44Z",
       "expires_at": "2026-12-13T15:30:44Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "baefa1ee6bdfa3a68e2947d4f471ba447c829d04",
+      "file_matches": true
+    },
+    "3353": {
+      "owner": "FlyingPatFR",
+      "unit": "inter-e3100a022543d543b8cf44b8a7cc6de3e13001c5d54292ec088c104857f66e7a",
+      "mission": "cross-check",
+      "basis": "cross-inter-e3100a022543d543b8cf44b8a7cc6de3e13001c5d54292ec088c104857f66e7a",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T15:33:48Z",
+      "expires_at": "2026-12-13T15:33:48Z",
+      "web_ticket": "725489fa73594630862bb8f1ba3cb3bd"
     }
   },
-  "updated_at": "2026-12-11T15:32:59Z",
+  "updated_at": "2026-12-11T15:34:17Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -37102,12 +37115,20 @@
       "mode": "durable",
       "until": "2026-12-15T15:55:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "3353": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T15:32:37Z",
+    "observed_at": "2026-12-11T15:33:48Z",
     "complete": true,
     "entries": [
       {
@@ -44410,6 +44431,13 @@
         "owner": "tguillemaud",
         "mission": "red-team",
         "unit": "lot-000053606086"
+      },
+      {
+        "pr": 3354,
+        "head": "baefa1ee6bdfa3a68e2947d4f471ba447c829d04",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000054315137"
       }
     ],
     "file_cache": {
