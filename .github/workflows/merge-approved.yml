@@ -143,7 +143,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.repository.default_branch }}
-        run: gh workflow run review-sweep.yml --repo "$REPO" --ref "$BRANCH"
+          PR_NUMBER: ${{ needs.merge.outputs.merged_pr }}
+          HEAD_SHA: ${{ inputs.head }}
+          BASE_SHA: ${{ inputs.base }}
+        # Reuse this wake to retire the observed acceptance after a fresh PR
+        # read. The inspector still advances its ordinary creation-order cursor.
+        run: |
+          gh api --method POST "repos/${REPO}/actions/workflows/review-sweep.yml/dispatches" \
+            -f "ref=${BRANCH}" -f "inputs[mode]=merge" -f "inputs[pr]=${PR_NUMBER}" \
+            -f "inputs[head]=${HEAD_SHA}" -f "inputs[base]=${BASE_SHA}"
       - name: Actualiser les attributions après une contribution juridique
         if: ${{ !cancelled() && needs.merge.outputs.pr != '' }}
         env:

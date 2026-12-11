@@ -30,11 +30,23 @@ REGISTRY_FILE = "queue/assignments.json"
 MISSIONS = ("simplify", "red-team", "cross-check")
 REQUEST_TITLE = re.compile(r"^\[agent\]\s+(next|simplify|red-team|cross-check)$", re.I)
 ISSUE_LINK = re.compile(r"^Closes #([1-9][0-9]*)[ \t]*\r?$", re.I | re.M)
+CONTRIBUTION_FILE = re.compile(r"contributions/(simplify|red-team|cross-check)/([A-Za-z0-9_-]+)\.json")
 LEASE = timedelta(hours=48)
 
 
 def utc_string(value):
     return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def valid_utc(value):
+    """GitHub timestamps are YYYY-MM-DDTHH:MM:SSZ; anything else is not a usable date."""
+    if not isinstance(value, str) or re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", value) is None:
+        return False
+    try:
+        datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return False
+    return True
 
 
 def digest(value):
@@ -140,13 +152,21 @@ def follow_up_declaration(issue, now):
             "until": utc_string(until) if until else None, "status": status}
 
 
-def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, failed_review_expired, reserve=None):
+def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, failed_review_expired, reserve=None,
+              *, open_contributions=None):
     """A complete scan of outstanding requests also recovers coalesced workflow events."""
     records = ledger["assignments"]
     current = utc_string(now)
     open_issues = {str(issue["number"]): issue for issue in issues if "pull_request" not in issue}
     linked = match_prs(pulls, default_branch)
     task_versions = set(tasks)
+    # This is occupancy evidence, never a grant or a legal-review decision.
+    holds = (open_contributions or {}).get("entries", [])
+    occupied_prs = {(r["mission"], r["unit"]) for r in holds}
+    owned_prs = {(r["mission"], r["unit"], r["owner"].casefold()) for r in holds}
+    pr_owners = {}
+    for r in holds:
+        pr_owners.setdefault((r["mission"], r["unit"]), set()).add(r["owner"].casefold())
     for issue, record in records.items():
         if record["status"] not in ("active", "review"):
             continue
@@ -159,12 +179,20 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         if record["pr"] is not None:
             eligible = [pr for pr in eligible if pr["number"] == record["pr"]]
         pr = min(eligible, key=lambda item: item["number"], default=None)
+        protected_active = (record["status"] == "active" and
+                            (record["mission"], record["unit"], record["owner"].casefold()) in owned_prs)
         if pr and pr.get("merged_at") and file_matches(pr, record):
             record.update(status="done", pr=pr["number"], finished_at=current)
+        elif protected_active and (not pr or pr["state"] != "open" or issue not in open_issues):
+            # A missing Closes line or submission just before the bot's receipt must
+            # not make an existing holder's open contribution available to others.
+            # Keep the original grant; only the ordinary eligibility path can bind it.
+            continue
         elif (record["basis"].startswith(("draft-", "shorten-", "findings-", "cross-")) and
               (record["mission"], record["unit"], record["basis"]) not in task_versions):
-            record.update(status="released", reason="texte ou constats modifiés depuis l'attribution",
-                          finished_at=current)
+            if not protected_active:
+                record.update(status="released", reason="texte ou constats modifiés depuis l'attribution",
+                              finished_at=current)
         elif issue not in open_issues:
             record.update(status="released", reason="demande fermée", finished_at=current)
         elif pr and pr["state"] == "open":
@@ -172,14 +200,18 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             if record.get("checked_head") != head:
                 record.update(checked_head=head, file_matches=file_matches(pr, record))
             if not record["file_matches"]:
-                if current >= record["expires_at"]:
+                if protected_active:
+                    continue
+                elif current >= record["expires_at"]:
                     record.update(status="released", reason="fiche attendue absente de la PR", finished_at=current)
                 else:
                     record.update(status="active", pr=None)
             else:
                 # Review time is unlimited until a failing verdict is left unanswered.
                 record.update(status="review", pr=pr["number"])
-                if pr["updated_at"] <= utc_string(now - LEASE) and record.get("next_status_check", "") <= current:
+                # An unreadable PR date never counts as 48 h of inactivity: keep the lot.
+                if (valid_utc(pr.get("updated_at")) and pr["updated_at"] <= utc_string(now - LEASE)
+                        and record.get("next_status_check", "") <= current):
                     if failed_review_expired(pr, now):
                         record.update(status="released", reason="correction demandée et délai de réponse écoulé",
                                       finished_at=current)
@@ -190,7 +222,8 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         elif current >= record["expires_at"]:
             record.update(status="released", reason="délai de remise écoulé", finished_at=current)
 
-    occupied = {(r["mission"], r["unit"]) for r in records.values() if r["status"] in ("active", "review")}
+    assigned_units = {(r["mission"], r["unit"]) for r in records.values() if r["status"] in ("active", "review")}
+    occupied = assigned_units | occupied_prs
     completed = {(r["mission"], r["unit"], r["basis"]) for r in records.values() if r["status"] == "done"}
     available = {mission: [] for mission in MISSIONS}
     for task in tasks:
@@ -198,6 +231,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             available[task[0]].append(task)
     load = {m: sum(r["status"] != "released" and r["mission"] == m for r in records.values()) for m in MISSIONS}
     used_tickets = {r["web_ticket"] for r in records.values() if "web_ticket" in r}
+    requested_tickets = set()
     for number, issue in sorted(open_issues.items(), key=lambda pair: int(pair[0])):
         if number in records:
             continue
@@ -205,14 +239,27 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         if not request:
             continue
         requested = request.group(1).lower()
-        options = [m for m in MISSIONS if available[m] and requested in (m, "next")]
-        if not options:
-            continue
         ticket_match = WEB_TICKET.search(issue.get("body") or "")
         ticket = ticket_match.group(1) if ticket_match else None
-        if ticket and ticket in used_tickets:
+        if ticket and (ticket in used_tickets or ticket in requested_tickets):
             continue
-        native = {m: [t for t in available[m] if not web_task(t)] for m in options}
+        if ticket:
+            # Preserve the first request's priority even when an unrelated open PR
+            # blocks it. A later author must not win by copying its public receipt.
+            requested_tickets.add(ticket)
+        choices = available
+        if ticket_match and reserve:
+            # A pre-existing Web receipt can still be attached to its own author's
+            # open contribution. The trusted lookup, not the PR, authorizes this
+            # ordinary grant; never displace another holder or revive a used ticket.
+            owner = issue["user"]["login"].casefold()
+            own = [task for task in tasks if pr_owners.get(task[:2]) == {owner}
+                   and task[:2] not in assigned_units and task not in completed]
+            choices = {m: available[m] + [t for t in own if t[0] == m] for m in MISSIONS}
+        options = [m for m in MISSIONS if choices[m] and requested in (m, "next")]
+        if not options:
+            continue
+        native = {m: [t for t in choices[m] if not web_task(t)] for m in options}
         eligible = [m for m in options if native[m]]
         preferred_cross = (requested == "next" and "cross-check" in options and reserve and
                            all(load["cross-check"] <= load[m] for m in eligible))
@@ -232,7 +279,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             # Ordinary GitHub agents can also use the web pool once their queue is empty.
             ticket = ticket or uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
             choice = reserve(ticket, requested, bool(ticket_match))
-            if not choice or choice[0] not in options or choice not in available[choice[0]] or not web_task(choice):
+            if not choice or choice[0] not in options or choice not in choices[choice[0]] or not web_task(choice):
                 continue
             mission, unit, basis = choice
         else:
@@ -240,6 +287,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             _, unit, basis = native[mission][0]
         # Repair and shortening may both be eligible for an already covered unit.
         available[mission] = [task for task in available[mission] if task[1] != unit]
+        assigned_units.add((mission, unit))
         load[mission] += 1
         records[number] = dict(owner=issue["user"]["login"], unit=unit, mission=mission, basis=basis,
                                status="active", pr=None, assigned_at=current, expires_at=utc_string(now + LEASE))
@@ -258,6 +306,8 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
                                  "done": "stop-follow-up-and-request-next-if-capable",
                                  "released": "stop-follow-up-and-resolve-or-request-next"}[record["status"]]
         follow_up[number] = detail
+    if open_contributions is not None:
+        ledger["open_contributions"] = open_contributions
 
 
 # Tally only calls actually issued by this process. Installation-wide deltas would
@@ -317,6 +367,8 @@ class ApiUsage:
                 .format(self.calls["core"], self.calls["graphql"], self.calls["rate_limit"]))
         if self.calls["not_modified"]:
             line += f" · réponses 304 revalidées {self.calls['not_modified']}"
+        if self.calls["checkout_blob"]:
+            line += f" · blobs Git locaux {self.calls['checkout_blob']}"
         for pool in ("core", "graphql"):
             if pool in self.remaining:
                 line += f" · {pool} restant {self.remaining[pool]}"
@@ -329,9 +381,11 @@ class ApiUsage:
 PULL_FIELDS = """number body state createdAt updatedAt mergedAt
     baseRefName headRefOid author { login __typename }
     changedFiles files(first:1) { nodes { path changeType } pageInfo { hasNextPage } }"""
-PULL_PAGE = """query($owner:String!, $name:String!, $states:[PullRequestState!]!, $after:String) {
+PULL_PAGE = """query($owner:String!, $name:String!, $states:[PullRequestState!]!, $after:String,
+    $order:IssueOrder!) {
   repository(owner:$owner,name:$name) {
-    pullRequests(first:50,after:$after,states:$states,orderBy:{field:UPDATED_AT,direction:DESC}) {
+    pullRequests(first:50,after:$after,states:$states,orderBy:$order) {
+      totalCount
       nodes { """ + PULL_FIELDS + """ } pageInfo { hasNextPage endCursor }
     }
   }
@@ -413,12 +467,25 @@ class GitHub:
         return result["data"]["repository"]
 
     def pull_pages(self, states):
-        after, seen = None, set()
+        after, seen, numbers, total = None, set(), set(), None
+        open_scan = states == ["OPEN"]
+        order = {"field": "CREATED_AT", "direction": "ASC"} if open_scan else {"field": "UPDATED_AT", "direction": "DESC"}
         while True:
-            page = self.graph(PULL_PAGE, states=states, after=after)["pullRequests"]
-            yield from map(pull_record, page["nodes"])
+            page = self.graph(PULL_PAGE, states=states, after=after, order=order)["pullRequests"]
+            if open_scan:
+                count = page.get("totalCount")
+                if type(count) is not int or count < 0 or (total is not None and count != total):
+                    raise ValueError("Inventaire des PR ouvertes modifié pendant la lecture. Registre conservé.")
+                total = count
+            for row in page["nodes"]:
+                if row["number"] in numbers:
+                    raise ValueError("PR répétée dans l'inventaire. Registre conservé.")
+                numbers.add(row["number"])
+                yield pull_record(row)
             info = page["pageInfo"]
             if info["hasNextPage"] is False:
+                if open_scan and len(numbers) != total:
+                    raise ValueError("Inventaire des PR ouvertes incomplet. Registre conservé.")
                 return
             after = info["endCursor"]
             if info["hasNextPage"] is not True or not after or after in seen:
@@ -484,12 +551,12 @@ class GitHub:
 
     def relevant_pulls(self, records, now):
         pending = [r for r in records.values() if r["status"] in ("active", "review")]
-        if not pending:
-            return
         pinned = {r["pr"] for r in pending if r["pr"] is not None}
         for pr in self.pull_pages(["OPEN"]):
             pinned.discard(pr["number"])
             yield pr
+        if not pending:
+            return
         # A closed PR can arrive between two sweeps before its number is pinned. Scan back to
         # the oldest unsubmitted assignment, without replaying the history of long-running reviews.
         cutoff = min([utc_string(now - timedelta(hours=1))] + [r["assigned_at"] for r in pending if not r["pr"]])
@@ -499,6 +566,77 @@ class GitHub:
             pinned.discard(pr["number"])
             yield pr
         yield from self.pinned_pulls(pinned)
+
+    def open_contributions(self, pulls, default_branch, previous, now):
+        """Publish complete open-PR occupancy separately from assignment authority.
+
+        Ordinary one-file submissions use the file evidence already read by the
+        paginated inventory. Only larger/renamed diffs need an immutable comparison,
+        cached by both head and the actual base tip. An incomplete read aborts the
+        pass before any assignment or ledger write.
+        """
+        entries, cache, base = [], {}, None
+        previous_cache = (previous.get("file_cache", {}) if isinstance(previous, dict)
+                          and previous.get("schema") == 1 and previous.get("complete") is True else {})
+        if not isinstance(previous_cache, dict):
+            previous_cache = {}
+        seen = set()
+        for pr in pulls:
+            if pr["state"] != "open" or pr["base"]["ref"] != default_branch:
+                continue
+            number, head, owner = pr["number"], pr["head"]["sha"], pr["user"]["login"]
+            if (type(number) is not int or number <= 0 or number in seen
+                    or not isinstance(head, str) or not re.fullmatch(r"[a-f0-9]{40}", head)
+                    or not isinstance(owner, str) or not owner):
+                raise ValueError("Inventaire des PR ouvertes ambigu. Registre conservé.")
+            seen.add(number)
+            files, count = pr.get("files"), pr.get("changed_files")
+            if (type(count) is not int or not 0 <= count <= 300 or not isinstance(files, dict)
+                    or not isinstance(files.get("nodes"), list)
+                    or type(files.get("pageInfo", {}).get("hasNextPage")) is not bool):
+                raise ValueError("Diff des PR ouvertes incomplet. Registre conservé.")
+            nodes, more = files["nodes"], files["pageInfo"]["hasNextPage"]
+            if (len(nodes) > count or len(nodes) > 1 or (not more and len(nodes) != count)
+                    or (more and len(nodes) >= count)
+                    or any(not isinstance(n, dict) or not isinstance(n.get("path"), str)
+                           or not isinstance(n.get("changeType"), str) for n in nodes)):
+                raise ValueError("Diff des PR ouvertes incohérent. Registre conservé.")
+            if more or any(n["changeType"] == "RENAMED" for n in nodes):
+                if base is None:
+                    base = self.call("git/ref/heads/" + urllib.parse.quote(default_branch, safe=""))["object"]["sha"]
+                    if not isinstance(base, str) or not re.fullmatch(r"[a-f0-9]{40}", base):
+                        raise ValueError("Base de l'inventaire invalide. Registre conservé.")
+                saved = previous_cache.get(str(number))
+                if (isinstance(saved, dict) and saved.get("head") == head and saved.get("base") == base
+                        and saved.get("changed_files") == count and isinstance(saved.get("files"), list)):
+                    full = saved["files"]
+                else:
+                    comparison = self.call(f"compare/{base}...{head}?per_page=1")
+                    if (comparison.get("base_commit", {}).get("sha") != base
+                            or not re.fullmatch(r"[a-f0-9]{40}", comparison.get("merge_base_commit", {}).get("sha", ""))):
+                        raise ValueError("Comparaison des PR ouvertes non liée. Registre conservé.")
+                    full = comparison.get("files")
+                if (not isinstance(full, list) or len(full) != count
+                        or any(not isinstance(row, dict) or not isinstance(row.get("filename"), str)
+                               or row.get("status") not in ("added", "modified", "removed", "renamed", "copied", "changed", "unchanged")
+                               or (row.get("status") == "renamed" and not isinstance(row.get("previous_filename"), str))
+                               for row in full)
+                        or len({row["filename"] for row in full}) != count):
+                    raise ValueError("Comparaison des PR ouvertes tronquée. Registre conservé.")
+                # Persist only paths and bindings, not patches or executable data.
+                clean = [{k: row[k] for k in ("filename", "status", "previous_filename") if k in row} for row in full]
+                cache[str(number)] = {"head": head, "base": base, "changed_files": count, "files": clean}
+                paths = {path for row in clean for path in (row["filename"], row.get("previous_filename")) if path is not None}
+            else:
+                paths = {n["path"] for n in nodes}
+            if any(not path or any(part in ("", ".", "..") for part in path.split("/")) for path in paths):
+                raise ValueError("Chemin de PR ouverte invalide. Registre conservé.")
+            for path in sorted(paths):
+                match = CONTRIBUTION_FILE.fullmatch(path)
+                if match:
+                    entries.append(dict(pr=number, head=head, owner=owner, mission=match[1], unit=match[2]))
+        return {"schema": 1, "observed_at": utc_string(now), "complete": True,
+                "entries": sorted(entries, key=lambda r: (r["pr"], r["mission"], r["unit"])), "file_cache": cache}
 
     def file_matches(self, pr, record):
         expected = f"contributions/{record['mission']}/{record['unit']}.json"
@@ -517,14 +655,15 @@ class GitHub:
 
     def failed_review_expired(self, pr, now):
         cutoff = utc_string(now - LEASE)
-        if pr["updated_at"] > cutoff:
+        if not valid_utc(pr.get("updated_at")) or pr["updated_at"] > cutoff:
             return False
         # A slow first review must never forfeit a timely submission. Reclaim only after a failure
         # issued by the project's gate, followed by two full days with no update or new verdict.
-        combined = self.call(f"commits/{pr['head']['sha']}/status")
-        return any(status["context"] == "orchestrateur/revue" and status["state"] == "failure"
-                   and status["updated_at"] <= cutoff and status["creator"]["login"] == "github-actions[bot]"
-                   for status in combined["statuses"])
+        # The combined /status view omits `creator`; /statuses lists it, newest first (issue #1696).
+        statuses = self.call(f"commits/{pr['head']['sha']}/statuses?per_page=100")
+        latest = next((s for s in statuses if s.get("context") == "orchestrateur/revue"), None)
+        return bool(latest and latest.get("state") == "failure" and valid_utc(latest.get("updated_at")) and latest["updated_at"] <= cutoff
+                    and (latest.get("creator") or {}).get("login") == "github-actions[bot]")
 
     def notify(self, number, record, follow_up=None):
         marker = f"<!-- assignment:{number}:{record['status']} -->"
@@ -583,8 +722,10 @@ def run_once(api, default_branch, root):
             if direct["state"] == "open":
                 issues.append(direct)
     now = datetime.now(timezone.utc)
-    reconcile(ledger, issues, api.relevant_pulls(ledger["assignments"], now), tasks, now, default_branch,
-              api.file_matches, api.failed_review_expired, web_reservation)
+    pulls = list(api.relevant_pulls(ledger["assignments"], now))
+    open_contributions = api.open_contributions(pulls, default_branch, ledger.get("open_contributions"), now)
+    reconcile(ledger, issues, pulls, tasks, now, default_branch,
+              api.file_matches, api.failed_review_expired, web_reservation, open_contributions=open_contributions)
     # Commit assignments before notifying anyone. If the action fails, the next run resumes here.
     if ledger != before or sha is None:
         sha = api.save(ledger, sha, "Synchroniser les lots de travail")
