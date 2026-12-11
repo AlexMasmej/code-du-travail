@@ -53,6 +53,13 @@ SIGNAL_LIFETIME = timedelta(seconds=120)
 SIGNAL_DELIVERY = timedelta(seconds=15)
 HEARTBEAT_MAX_AGE = 5 * 60
 QUOTA_RESERVE = 150
+# Leave 250 REST requests above the hard process floor for attribution and
+# already accepted work. Admission (including the downstream gate) is paced
+# across serialized inspection runs, not just within one invocation.
+BACKGROUND_REST_FLOOR = QUOTA_RESERVE + 250
+BACKGROUND_REPAIR_INTERVAL = 30
+FAIR_SLICE_INTERVAL = 60
+PENDING_RECHECK_LIMIT = 256
 # Background reconciliation leaves this smaller band for admitting one already
 # accepted exact pair. The existing worker still verifies proof and protection.
 CRITICAL_RESERVE = 100
@@ -452,6 +459,40 @@ def dispatch(api, workflow, branch, inputs, *, legacy_repository=None):
 def admitted(state, workflow, number, pair, now):
     prior = state.get("dispatches", {}).get(f"{workflow}:{number}")
     return bool(prior and prior["pair"] == pair and prior["expires"] > now)
+
+
+def background_rest(api):
+    remaining = getattr(getattr(api, "usage", None), "remaining", None)
+    raw = remaining.get("core") if isinstance(remaining, dict) else None
+    return int(raw) if isinstance(raw, str) and raw.isdecimal() else None
+
+
+def background_repair_ready(api, state, now):
+    remaining = background_rest(api)
+    if remaining is not None and remaining <= BACKGROUND_REST_FLOOR:
+        return False
+    # Slow down before the floor, rather than spend the rest of the budget at
+    # the same rate. Unknown balance still gets the conservative cadence.
+    interval = BACKGROUND_REPAIR_INTERVAL if remaining is not None and remaining > 1000 else 60
+    last = state.get("last_background_repair_at")
+    return last is None or now - last >= interval
+
+
+def same_repair_in_flight(state, number, head, cause, now):
+    lease = state.get("dispatches", {}).get(f"review.yml:{number}", {})
+    pair = lease.get("pair", [])
+    return len(pair) == 3 and pair[0] == head and pair[2] == cause and lease.get("expires", 0) > now
+
+
+def remember_recheck(state, number, head, now):
+    pending = state.setdefault("pending_rechecks", {})
+    key = str(number)
+    old = pending.get(key)
+    if old and old["head"] == head:
+        return
+    # Keep the oldest work; the bounded ordinary cursor recovers overflow.
+    if old or len(pending) < PENDING_RECHECK_LIMIT:
+        pending[key] = {"head": head, "since": old["since"] if old else now}
 
 
 def failed_gate_dispatch(runs, repository, branch, number, head, base, prior, now):
@@ -1058,6 +1099,20 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     and (gate.get("description") or "").startswith("Dossier conforme.")):
                 state.setdefault("quiet", {})[str(number)] = {
                     "revision": observation(pr, base), "until": now.timestamp() + 300}
+            if scheduled and filing and repair and not critical_only:
+                tick = now.timestamp()
+                key = str(number)
+                favorable = prior and prior[3] == "accepter"
+                active = same_repair_in_flight(state, number, head, cause, tick)
+                # Exact-pair failure recovery above still uses the exact lease.
+                # An older base must not trigger a second running gate for the
+                # same head and same verdict. A changed verdict is fresh work.
+                if active or (not favorable and not background_repair_ready(api, state, tick)):
+                    remember_recheck(state, number, head, tick)
+                    summary.append(f"- #{number} · contrôle différé (en cours ou budget de fond)")
+                    continue
+            if scheduled and filing and not repair:
+                state.get("pending_rechecks", {}).pop(str(number), None)
             if repair or merge or (due and reminders < MAX_REMINDERS):
                 want_review = due and reminders < MAX_REMINDERS
                 merge_key = ([gate["state"], gate["description"], decision_version] if merge else None)
@@ -1135,6 +1190,10 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     elif dispatch_once(api, state, repository, "review.yml", branch, number, head, base,
                                        cause, datetime.now(timezone.utc).timestamp()):
                         first_repair_sent = first_repair_sent or first_repair
+                        if filing:
+                            state.get("pending_rechecks", {}).pop(str(number), None)
+                            if not (prior and prior[3] == "accepter"):
+                                state["last_background_repair_at"] = datetime.now(timezone.utc).timestamp()
                         note += " · contrôle technique relancé"
                 elif merge and dispatch_once(api, state, repository, "merge-approved.yml", branch, number, head, base,
                                              gate["targetUrl"], now.timestamp(), conclusion=gate["state"].lower(),
@@ -1216,6 +1275,12 @@ def run_event(api, repo, branch, account, checkpoint, entries, event_name, event
             if (type(source.get("id")) is not int or source["id"] != repository["id"]
                     or source.get("full_name", "").casefold() != repo.casefold()):
                 raise ValueError("Dépôt du contrôle non vérifiable.")
+        run_id = run.get("id")
+        if type(run_id) is int and run_id > 0 and run.get("conclusion") == "success":
+            # The direct gate owns exact notifications. A missed notification is
+            # recovered by the scheduled sweep, not a new scan for every success.
+            entries.append("Contrôle direct réussi · pas de réveil général en double.")
+            return []
         # A relay is background work too. It has no trusted checkpoint, so
         # consult the free quota endpoint before spending a dispatch request.
         api.reserve = QUOTA_RESERVE
@@ -1382,6 +1447,15 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
         if target is not None:
             number, head, expected_base = target
             exact = []
+            rest = background_rest(api)
+            known = state.get("substantive_reviews", {}).get(str(number), {})
+            if (recheck and not deferred and not priority_rows and rest is not None
+                    and rest <= BACKGROUND_REST_FLOOR
+                    and not known.get("state", "").startswith("accepted_")
+                    and type(number) is int and number > 0 and re.fullmatch(SHA, head or "")):
+                remember_recheck(state, number, head, now)
+                entries.append(f"- #{number} · recontrôle différé ; réserve REST protégée")
+                return []
             moved = expected_base != base
             if moved:
                 entries.append("La base a avancé depuis le contrôle.")
@@ -1419,24 +1493,50 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                 entries.append("Réserve de fusion : une cible exacte seulement, réconciliation générale différée.")
                 return sweep(api, repo, branch, account, exact, entries, state=state, base=base,
                              merge_only=True, critical_only=True)
-            # Target bursts can coalesce a pending broad pass. Every such wake
-            # therefore advances the SAME fair cursor, including stale targets.
-            # One persisted priority + one target + two creation-order rows
-            # stays within the four-row bound. Reuse the read when they coincide;
-            # one sweep also shares the quota reserve and single merge dispatch.
+            # A burst shares the persistent fair cursor, but may advance it
+            # only once per cadence. Scheduled/recovery wakes still make progress.
             target_numbers = {number} if exact else set()
             priority_numbers = {row["number"] for row in priority_rows}
             selected = chain(priority_rows, (row for row in exact if row["number"] not in priority_numbers))
-            fair = candidates(api, repo, branch, state, base, recent_limit=0,
-                              skip=target_numbers | set(fetched))
+            rest = background_rest(api)
+            last_fair = state.get("last_target_fair_at")
+            allow_fair = ((rest is None or rest > BACKGROUND_REST_FLOOR)
+                          and (last_fair is None or now - last_fair >= FAIR_SLICE_INTERVAL))
+            if allow_fair:
+                fair = candidates(api, repo, branch, state, base, recent_limit=0,
+                                  skip=target_numbers | set(fetched))
+                state["last_target_fair_at"] = now
+            else:
+                fair = ()
             errors = sweep(api, repo, branch, account, chain(selected, fair), entries, state=state, base=base,
                            merge_only_numbers=() if recheck else target_numbers,
                            recheck_numbers=target_numbers if recheck else (),
                            retarget_merge=(moved or bool(priority_numbers & target_numbers)) and not recheck)
         else:
-            rows = candidates(api, repo, branch, state, base,
-                              recent_limit=RECENT_LIMIT - bool(fetched), skip=set(fetched))
-            errors = sweep(api, repo, branch, account, chain(priority_rows, rows), entries, state=state, base=base)
+            pending_rows = []
+            pending = state.get("pending_rechecks", {})
+            rest = background_rest(api)
+            if pending and background_repair_ready(api, state, now):
+                # Reconstruct from live metadata; the stored head is a routing
+                # hint and the old base is deliberately not persisted.
+                for key in sorted(pending, key=lambda k: (pending[k]["since"], int(k))):
+                    if int(key) in fetched:
+                        continue
+                    if state["dispatches"].get(f"review.yml:{key}", {}).get("pair", [])[:1] == [pending[key]["head"]]:
+                        continue
+                    row = read_pr(int(key))
+                    if row is unavailable:
+                        break
+                    if not row or row.get("state") != "OPEN" or row.get("isDraft") or not single_filing(row):
+                        pending.pop(key, None)
+                    else:
+                        pending_rows.append(row)
+                    break
+            rows = (candidates(api, repo, branch, state, base,
+                               recent_limit=max(0, RECENT_LIMIT - len(fetched)), skip=set(fetched))
+                    if rest is None or rest > BACKGROUND_REST_FLOOR else ())
+            errors = sweep(api, repo, branch, account, chain(priority_rows, pending_rows, rows), entries,
+                           state=state, base=base)
         errors = read_failed + errors
         if not errors:
             state["last_inspection_at"] = time.time()
