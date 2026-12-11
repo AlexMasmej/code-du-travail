@@ -1,0 +1,50 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-650db50341760f9ea107857981fdc3ec3793c2e0b945a4df8dd5b1bb9733ead5",
+  "conclusion": "garder-distinct",
+  "text": "Non : l’autorisation tacite naît du seul silence. Le premier alinéa de l’article R. 4154-5 la dit acquise si aucune réponse n’est notifiée dans le mois, sans exiger que l’enquête et l’avis de l’article D. 4154-4 aient eu lieu. Cette vérification reste un devoir de l’administration pour toute décision ; D. 4154-6 permet seulement de retirer l’autorisation lorsque les conditions ne sont plus réunies. Le même article organise un second silence : le recours de l’employeur contre un rejet est adressé au directeur régional, dont le silence pendant un mois vaut acceptation. Le mot « exceptionnellement », à l’article L. 4154-1, guide l’administration sans écarter cette règle. Rédaction commune testée : « L’autorisation n’est acquise par le silence que si les mesures de prévention ont été vérifiées ». Elle est rejetée : elle ajoute une condition et prive l’employeur d’une décision certaine. Si elle visait aussi le silence gardé sur le recours, l’issue de celui-ci deviendrait incertaine lorsque les mesures ont été examinées mais jugées insuffisantes.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006903189",
+      "analysis": "L. 4154-1 (version du 1er mai 2008) interdit de confier des travaux particulièrement dangereux aux salariés en contrat à durée déterminée ou temporaires, sauf dérogation accordée exceptionnellement « dans des conditions déterminées par voie réglementaire ». Il laisse donc le règlement fixer l’effet du silence."
+    },
+    {
+      "article_id": "LEGIARTI000022357096",
+      "analysis": "R. 4154-5 (version du 15 février 2010) attache l’autorisation à l’absence de réponse notifiée dans le mois : la condition est purement temporelle. Ses deuxième et troisième alinéas ouvrent à l’employeur un recours contre toute décision de rejet, par lettre recommandée au directeur régional, dont le silence pendant un mois à compter de la réception vaut acceptation. Ses notes portent sur la mise en place des directions régionales."
+    },
+    {
+      "article_id": "LEGIARTI000043128586",
+      "analysis": "D. 4154-4 (version du 13 février 2021) impose au directeur régional, dans ce même mois, une enquête et un avis médical « permettant de vérifier » les mesures de prévention. L’obligation pèse sur l’administration ; elle ne suspend pas le délai."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006903189", "LEGIARTI000022357096", "LEGIARTI000043128586"],
+      "facts": "L’enquête conclut à des mesures efficaces et le directeur régional autorise dans le mois.",
+      "source_outcome": "L’employeur dispose d’une autorisation expresse.",
+      "draft_outcome": "L’autorisation expresse est valable. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006903189", "LEGIARTI000022357096", "LEGIARTI000043128586"],
+      "facts": "Un mois passe sans enquête ni réponse.",
+      "source_outcome": "L’autorisation est réputée acquise.",
+      "draft_outcome": "Faute de vérification, elle ne le serait pas. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006903189", "LEGIARTI000022357096", "LEGIARTI000043128586"],
+      "facts": "Le directeur régional notifie un refus le vingtième jour, faute de formation à la sécurité.",
+      "source_outcome": "Une réponse est notifiée dans le mois : aucune autorisation tacite.",
+      "draft_outcome": "Une réponse est notifiée dans le mois : aucune autorisation tacite au titre du premier alinéa. Le recours des deuxième et troisième alinéas reste ouvert. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006903189", "LEGIARTI000022357096", "LEGIARTI000043128586"],
+      "facts": "Une entreprise demande à employer deux salariés en contrat à durée déterminée au retrait d’un flocage amianté. Sa lettre recommandée, avec les avis requis, est présentée le lundi 2 mars 2026. Après enquête, le refus est notifié le vendredi 20 mars, faute de formation à la sécurité suffisante. Le recours de l’employeur, par lettre recommandée, est reçu le vendredi 27 mars ; au lundi 4 mai 2026, aucune décision n’a été notifiée.",
+      "source_outcome": "Le refus initial écarte l’autorisation tacite du premier alinéa de R. 4154-5, mais le silence gardé plus d’un mois sur le recours vaut acceptation (troisième alinéa) : l’autorisation est acquise.",
+      "draft_outcome": "Si la rédaction testée vise ce second silence, l’issue devient incertaine : les mesures ont été examinées mais jugées insuffisantes, et « vérifiées » peut désigner la seule diligence ou un constat d’efficacité. Le résultat n’est plus certainement celui des sources."
+    }
+  ]
+}
