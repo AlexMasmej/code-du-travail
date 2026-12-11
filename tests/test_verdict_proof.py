@@ -376,14 +376,16 @@ class ProofTests(unittest.TestCase):
 
     def independent_fixture(self, *, enabled=True, mock_records=True):
         # A future independent addition in lot-b. B is the reviewed lot-a
-        # candidate. A third historical fiche has opaque external references.
+        # candidate. A third historical fiche cites lot-a and has opaque
+        # external references, so it stays a legal dependency of the candidate.
         ref, unit = "LEGIARTI3", "lot-c"
         self.units.append(dict(id=unit, article_ids=[ref]))
         self.write("corpus/units.json", self.units)
         self.write("corpus/articles/lot-c.json", [dict(id=ref, number="L3-1", text="Règle distincte.")])
         opaque = "contributions/simplify/lot-c.json"
         self.write(opaque, dict(mission="simplify", unit=unit,
-                                sections=[dict(article_ids=[ref], text=self.external_record()["url"])]))
+                                sections=[dict(article_ids=[ref],
+                                               text="Renvoi à L. 1-1 : " + self.external_record()["url"])]))
         for tree in self.trees.values():
             tree.update(self.tree())
         payload = dict(mission="simplify", unit="lot-b",
@@ -392,7 +394,7 @@ class ProofTests(unittest.TestCase):
         blob = hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
         self.proposed = dict(path="contributions/simplify/lot-b.json", raw=raw, blob=blob,
                              scope_a=["lot-b"], scope_b=["lot-a"], candidate_blob="f"*40)
-        self.hist = {opaque: dict(scope=["lot-c"], sources=[self.external_record()])}
+        self.hist = {opaque: dict(scope=["lot-a", "lot-c"], sources=[self.external_record()])}
         if not mock_records:
             return opaque
         # Independent tests authenticate these two inputs. Here we isolate
@@ -475,13 +477,17 @@ class ProofTests(unittest.TestCase):
         self.artifacts.clear()
         self.assertIsNone(self.resolve())
 
-    def test_reproduction_unqualified_opaque_reference_rejects_independent_merge(self):
+    def test_unqualified_opaque_reference_no_longer_blocks_independent_merge(self):
+        # The historical fiche cites lot-a: it stays pinned with its external IDs.
+        # Its opaque IDs no longer pin the unrelated lot-b addition.
         opaque = self.independent_fixture(enabled=False)
         initial = self.seal()
         self.policy.assert_not_called()
         self.assertIn(opaque, initial.snapshot["inputs"])
+        self.assertEqual(initial.snapshot["accepted_opaque_refs"], {opaque: ["LEGIARTI9"]})
         self.add_independent()
-        self.assertIsNone(self.resolve())  # newly pinned path in inputs
+        self.assertNotIn(self.proposed["path"], self.resolve().snapshot["inputs"])
+        self.assertEqual(self.resolve().fingerprint, initial.fingerprint)
 
     def test_projection_pins_every_existing_file_and_exact_future_addition_across_merge_and_sync(self):
         opaque = self.independent_fixture()
@@ -510,9 +516,10 @@ class ProofTests(unittest.TestCase):
                 self.assertIn(opaque, snapshot["inputs"])
                 self.assertNotIn(self.proposed["path"], snapshot["inputs"])
         self.external.return_value = None
-        self.seal()
+        initial = self.seal()
         self.add_independent()
-        self.assertIsNone(self.resolve())
+        # Without any optional projection, the unrelated addition carries the exact seal.
+        self.assertEqual(self.resolve().fingerprint, initial.fingerprint)
 
     def test_projection_rejects_modification_of_presumed_independent_blob(self):
         self.independent_fixture()
@@ -748,28 +755,43 @@ class ProofTests(unittest.TestCase):
         self.external_verdict([statute, code])
         self.assertIsNone(self.resolve())
 
-    def test_candidate_external_sources_pin_new_accepted_files(self):
-        self.external_candidate()
-        self.seal()
-        path = "contributions/simplify/lot-b.json"
-        self.write(path, {"mission": "simplify", "unit": "lot-b", "sections": [
-            {"article_ids": ["LEGIARTI2"], "text": "Règle locale sans renvoi."}]})
+    def add_to_base(self, path, value):
+        """Merge one more accepted file into main after the seal (base and synced head)."""
+        self.write(path, value)
+        item = self.tree()[path]
         for sha in (self.base, self.head):
-            self.trees[sha][path] = self.tree()[path]
+            self.trees[sha][path] = deepcopy(item)
+        admin_tree.cache_clear()
+        changed_tree_paths.cache_clear()
+        return path
+
+    def test_candidate_external_sources_pin_only_fiches_sharing_them(self):
+        self.external_candidate()
+        original = self.seal()
         self.advance()
+        self.add_to_base("contributions/simplify/lot-b.json", {"mission": "simplify", "unit": "lot-b", "sections": [
+            {"article_ids": ["LEGIARTI2"], "text": "Règle locale sans renvoi."}]})
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+        self.add_to_base("contributions/red-team/lot-b.json", {"mission": "red-team", "unit": "lot-b", "sections": [
+            {"article_ids": ["LEGIARTI2"], "text": "Même texte externe : " + self.external_record()["url"]}]})
         self.assertIsNone(self.resolve())
 
-    def test_accepted_opaque_prose_is_explicit_pins_all_and_changed_ids_block_reuse(self):
+    def test_accepted_opaque_prose_is_resolved_to_its_own_sources_and_changed_ids_block_reuse(self):
         path = self.add_accepted()
+        original = self.seal()
+        self.assertEqual(original.snapshot["accepted_opaque_refs"], {})
+        self.assertNotIn(path, original.snapshot["inputs"])
+        self.assertEqual(legal_dependencies(self.root, self.data), [])
+        # The same historical fiche citing lot-a is a dependency, external IDs explicit.
+        self.set_everywhere(path, {"mission": "simplify", "unit": "lot-b", "sections": [
+            {"article_ids": ["LEGIARTI2"], "text": "Renvoi historique LEGIARTI9 et L. 1-1."}]})
         original = self.seal()
         self.assertEqual(original.snapshot["accepted_opaque_refs"], {path: ["LEGIARTI9"]})
         self.assertIn(path, original.snapshot["inputs"])
         self.advance()
         self.assertEqual(self.resolve().fingerprint, original.fingerprint)
-        self.write(path, {"mission": "simplify", "unit": "lot-b", "sections": [
-            {"article_ids": ["LEGIARTI2"], "text": "Renvoi historique LEGIARTI8."}]})
-        for sha in (self.base, self.head):
-            self.trees[sha][path] = self.tree()[path]
+        self.add_to_base(path, {"mission": "simplify", "unit": "lot-b", "sections": [
+            {"article_ids": ["LEGIARTI2"], "text": "Renvoi historique LEGIARTI8 et L. 1-1."}]})
         self.assertIsNone(self.resolve())
 
     def test_accepted_structured_internal_reference_still_fails_even_if_attested(self):
@@ -780,13 +802,188 @@ class ProofTests(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "interne acceptée absente"):
             self.resolve()
 
-    def test_related_and_reverse_implicit_scope_dependencies_are_pinned(self):
-        self.write("contributions/simplify/lot-b.json", {"mission": "simplify", "unit": "lot-b", "sections": [
+    def test_related_and_reverse_scope_dependencies_are_pinned_but_not_the_whole_code(self):
+        path = "contributions/simplify/lot-b.json"
+        # The whole Code is the frozen corpus, sealed byte for byte in every proof.
+        self.write(path, {"mission": "simplify", "unit": "lot-b", "sections": [
             {"article_ids": ["LEGIARTI2"], "text": "Le présent code impose une autre condition."}]})
-        self.assertIn("contributions/simplify/lot-b.json", legal_dependencies(self.root, self.data))
-        self.write("contributions/simplify/lot-b.json", {"mission": "simplify", "unit": "lot-b", "sections": [
+        self.assertNotIn(path, legal_dependencies(self.root, self.data))
+        # Reverse: the accepted fiche cites the candidate's article.
+        self.write(path, {"mission": "simplify", "unit": "lot-b", "sections": [
             {"article_ids": ["LEGIARTI2"], "text": "Le délai de L. 1-1 demeure applicable."}]})
-        self.assertIn("contributions/simplify/lot-b.json", legal_dependencies(self.root, self.data))
+        self.assertIn(path, legal_dependencies(self.root, self.data))
+        # Cross-lot lead on the candidate's article.
+        self.write(path, {"mission": "simplify", "unit": "lot-b", "sections": [
+            {"article_ids": ["LEGIARTI2"], "text": "Règle b."}],
+            "cross_lot": [{"question": "Même délai ?", "article_ids": ["LEGIARTI1", "LEGIARTI2"]}]})
+        self.assertIn(path, legal_dependencies(self.root, self.data))
+        # Forward: the candidate's source article cites lot-b.
+        self.write(path, {"mission": "simplify", "unit": "lot-b", "sections": [
+            {"article_ids": ["LEGIARTI2"], "text": "Règle b."}]})
+        self.assertNotIn(path, legal_dependencies(self.root, self.data))
+        self.write("corpus/articles/lot-a.json", [{"id": "LEGIARTI1", "number": "L1-1", "text": "Sous réserve de L. 2-1.",
+                                                   "path": ["Partie législative", "Titre lot-a", "Chapitre I"]}])
+        self.assertIn(path, legal_dependencies(self.root, self.data))
+        # Relative scope: « présent titre » covers every article of the same title.
+        self.write("corpus/articles/lot-a.json", [{"id": "LEGIARTI1", "number": "L1-1", "text": "Règle locale.",
+                                                   "path": ["Partie législative", "Titre Ier : Commun", "Chapitre I"]}])
+        self.write("corpus/articles/lot-b.json", [{"id": "LEGIARTI2", "number": "L2-1",
+                                                   "text": "Les règles du présent titre s’appliquent.",
+                                                   "path": ["Partie législative", "Titre Ier : Commun", "Chapitre II"]}])
+        self.assertIn(path, legal_dependencies(self.root, self.data))
+
+    # Real legal dependencies: an unrelated merge keeps the proof, a related one does not.
+
+    def set_everywhere(self, path, value):
+        """Change a file in the reviewed state and in every tree before the seal."""
+        self.write(path, value)
+        item = self.tree()[path]
+        for tree in self.trees.values():
+            tree[path] = deepcopy(item)
+        admin_tree.cache_clear()
+        changed_tree_paths.cache_clear()
+
+    def add_lot_c(self, text="Règle distincte."):
+        self.units.append({"id": "lot-c", "article_ids": ["LEGIARTI3"]})
+        self.set_everywhere("corpus/units.json", self.units)
+        self.set_everywhere("corpus/articles/lot-c.json", [{"id": "LEGIARTI3", "number": "L3-1", "text": text,
+                                                             "path": ["Partie législative", "Titre lot-c", "Chapitre I"]}])
+
+    def merged_after_seal(self, path, value):
+        original = self.seal()
+        self.advance()
+        self.add_to_base(path, value)
+        return original
+
+    def test_unrelated_merges_keep_the_proof_even_with_global_or_external_wording(self):
+        self.add_lot_c()
+        original = self.merged_after_seal("contributions/simplify/lot-b.json", {
+            "mission": "simplify", "unit": "lot-b", "sections": [{"article_ids": ["LEGIARTI2"], "text":
+                "Le présent code, le code pénal, les dispositions ci-dessus, le titre II et l’article 76 "
+                "du code de procédure pénale s’appliquent."}]})
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+        self.add_to_base("contributions/cross-check/inter-bc.json", {
+            "mission": "cross-check", "unit": "inter-bc", "conclusion": "garder-distinct", "text": "Deux règles.",
+            "sources": [{"article_id": "LEGIARTI2", "analysis": "B."}, {"article_id": "LEGIARTI3", "analysis": "C."}],
+            "cases": [{"kind": "nominal", "article_ids": ["LEGIARTI2", "LEGIARTI3"], "facts": "F",
+                       "source_outcome": "X", "draft_outcome": "X"}]})
+        self.add_to_base("contributions/red-team/lot-c.json", {"mission": "red-team", "unit": "lot-c", "sections": [
+            {"article_ids": ["LEGIARTI3"], "text": "Cas limite du lot C, voir " + self.external_record()["url"]}]})
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+
+    def test_merge_of_an_accepted_fiche_citing_the_candidate_invalidates(self):
+        self.merged_after_seal("contributions/simplify/lot-b.json", {"mission": "simplify", "unit": "lot-b",
+            "sections": [{"article_ids": ["LEGIARTI2"], "text": "Le délai de l’article L. 1-1 s’applique."}]})
+        self.assertIsNone(self.resolve())
+
+    def test_merge_on_an_article_the_candidate_cites_invalidates(self):
+        self.set_everywhere("corpus/articles/lot-a.json", [{"id": "LEGIARTI1", "number": "L1-1",
+            "text": "Dans les conditions de l’article L. 2-1.", "path": ["Partie législative", "Titre lot-a", "Chapitre I"]}])
+        self.merged_after_seal("contributions/simplify/lot-b.json", {"mission": "simplify", "unit": "lot-b",
+            "sections": [{"article_ids": ["LEGIARTI2"], "text": "Règle b."}]})
+        self.assertIsNone(self.resolve())
+
+    def test_indirect_source_condition_keeps_the_cited_contribution_bound(self):
+        self.add_lot_c()
+        self.units.append({"id": "lot-d", "article_ids": ["LEGIARTI4"]})
+        self.set_everywhere("corpus/units.json", self.units)
+        self.set_everywhere("corpus/articles/lot-d.json", [{"id": "LEGIARTI4", "number": "L4-1",
+            "text": "Règle indépendante.", "path": ["Partie législative", "Titre lot-d"]}])
+        self.set_everywhere("corpus/articles/lot-a.json", [{"id": "LEGIARTI1", "number": "L1-1",
+            "text": "Dans les conditions de l’article L. 2-1.", "path": ["Partie législative", "Titre lot-a"]}])
+        self.set_everywhere("corpus/articles/lot-b.json", [{"id": "LEGIARTI2", "number": "L2-1",
+            "text": "Sous réserve de l’article L. 3-1.", "path": ["Partie législative", "Titre lot-b"]}])
+        original = self.merged_after_seal("contributions/simplify/lot-d.json", {
+            "mission": "simplify", "unit": "lot-d", "sections": [
+                {"article_ids": ["LEGIARTI4"], "text": "Réécriture indépendante du délai."}]})
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+        self.add_to_base("contributions/simplify/lot-c.json", {
+            "mission": "simplify", "unit": "lot-c", "sections": [
+                {"article_ids": ["LEGIARTI3"], "text": "Exception décisive au délai."}]})
+        self.assertIsNone(self.resolve())
+
+    def test_unresolved_normative_reservation_fails_closed(self):
+        self.add_lot_c()
+        self.set_everywhere("corpus/articles/lot-a.json", [{"id": "LEGIARTI1", "number": "L1-1",
+            "text": "L’autorisation est acquise, sous réserve des exceptions du titre II.",
+            "path": ["Partie législative", "Titre lot-a"]}])
+        self.merged_after_seal("contributions/simplify/lot-b.json", {
+            "mission": "simplify", "unit": "lot-b", "sections": [
+                {"article_ids": ["LEGIARTI2"], "text": "Exception à l’autorisation."}]})
+        self.assertIsNone(self.resolve())
+
+    def test_merge_of_a_covering_cross_check_or_red_team_invalidates(self):
+        for path, value in (
+                ("contributions/cross-check/inter-ab.json", {
+                    "mission": "cross-check", "unit": "inter-ab", "conclusion": "regrouper", "text": "Règle commune.",
+                    "sources": [{"article_id": "LEGIARTI1", "analysis": "A."}, {"article_id": "LEGIARTI2", "analysis": "B."}],
+                    "cases": [{"kind": "nominal", "article_ids": ["LEGIARTI1", "LEGIARTI2"], "facts": "F",
+                               "source_outcome": "X", "draft_outcome": "X"}]}),
+                ("contributions/red-team/lot-a.json", {"mission": "red-team", "unit": "lot-a", "sections": [
+                    {"article_ids": ["LEGIARTI1"], "text": "Faille du lot A."}]})):
+            with self.subTest(path=path):
+                self.merged_after_seal(path, value)
+                self.assertIsNone(self.resolve())
+                for tree in self.trees.values():
+                    tree.pop(path, None)
+                (self.root / path).unlink()
+                self.pr["base"]["sha"], self.pr["head"]["sha"] = self.old_base, self.old_head
+                admin_tree.cache_clear()
+                changed_tree_paths.cache_clear()
+
+    def test_corpus_and_review_inputs_still_invalidate_every_proof(self):
+        for path in ("corpus/articles/lot-a.json", "corpus/articles/lot-b.json", "corpus/units.json",
+                     "docs/review.md", "scripts/verdict_proof.py"):
+            with self.subTest(path=path):
+                self.seal()
+                self.advance()
+                saved = self.trees[self.base][path]
+                for sha in (self.base, self.head):
+                    self.trees[sha][path] = dict(saved, sha="9" * 40)
+                admin_tree.cache_clear()
+                self.assertIsNone(self.resolve())
+                for sha in (self.base, self.head):
+                    self.trees[sha][path] = saved
+                self.pr["base"]["sha"], self.pr["head"]["sha"] = self.old_base, self.old_head
+                admin_tree.cache_clear()
+                changed_tree_paths.cache_clear()
+
+    def test_citing_a_common_third_article_does_not_link_two_lots(self):
+        self.add_lot_c()
+        self.set_everywhere("corpus/articles/lot-a.json", [{"id": "LEGIARTI1", "number": "L1-1",
+            "text": "Selon l’article L. 3-1.", "path": ["Partie législative", "Titre lot-a", "Chapitre I"]}])
+        original = self.merged_after_seal("contributions/simplify/lot-b.json", {"mission": "simplify", "unit": "lot-b",
+            "sections": [{"article_ids": ["LEGIARTI2"], "text": "Selon l’article L. 3-1."}]})
+        self.assertEqual(self.resolve().fingerprint, original.fingerprint)
+        self.add_to_base("contributions/simplify/lot-c.json", {"mission": "simplify", "unit": "lot-c",
+            "sections": [{"article_ids": ["LEGIARTI3"], "text": "Règle c réécrite."}]})
+        self.assertIsNone(self.resolve())
+
+    def test_relative_scope_levels_follow_the_corpus_hierarchy(self):
+        from verdict_proof import implicit_references
+        part = ["Partie réglementaire", "Quatrième partie : Santé", "Livre III : Équipements", "Chapitre II : Règles"]
+        other = ["Partie réglementaire", "Cinquième partie : Emploi", "Livre Ier : Dispositifs", "Chapitre II : Règles"]
+        sibling = ["Partie réglementaire", "Quatrième partie : Santé", "Livre IV : Risques", "Chapitre Ier : Champ"]
+        source = {"A": {"path": part}, "B": {"path": other}, "C": {"path": sibling}}
+        # « présente partie » designates the numbered part, not the whole Partie réglementaire.
+        self.assertEqual(implicit_references({"text": "la présente partie"}, [source["A"]], source), {"A", "C"})
+        # A level absent from the article's hierarchy: its deepest higher heading.
+        self.assertEqual(implicit_references({"text": "la présente section"}, [source["A"]], source), {"A"})
+        self.assertEqual(implicit_references({"text": "le présent titre"}, [source["A"]], source), {"A"})
+        self.assertEqual(implicit_references({"text": "le présent code ; le code pénal ; ci-dessus"},
+                                             [source["A"]], source), set())
+        # An ambiguous or empty hierarchy still pins everything.
+        self.assertEqual(implicit_references({"text": "le présent livre"}, [{"path": None}], source), set(source))
+        self.assertEqual(implicit_references({"text": "le présent livre"}, [{"path": ["Partie réglementaire"]}],
+                                             source), set(source))
+
+    def test_shared_regulatory_numbering_ranges_are_resolved(self):
+        index = {"R3243-1": {"R1"}, "D3243-2": {"D2"}, "R3243-9": {"R9"}, "L3243-3": {"L3"}, "D3243-8": {"D8"}}
+        self.assertEqual(references({"text": "articles R. 3243-1 à D. 3243-8"}, index), {"R1", "D2", "D8"})
+        # A range mixing law and regulation numbers, or reversed bounds, stays fail-closed.
+        everything = {ref for refs in index.values() for ref in refs}
+        self.assertEqual(references({"text": "articles L. 3243-1 à R. 3243-9"}, index), everything)
+        self.assertEqual(references({"text": "articles R. 3243-9 à R. 3243-1"}, index), everything)
 
     def test_deleted_latest_verdict_tombstone_survives_status_pagination(self):
         row = {"context": "orchestrateur/retrait-42", "description": WITHDRAWAL_PREFIX + "9",
