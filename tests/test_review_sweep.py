@@ -820,19 +820,21 @@ class ReviewSweepTests(unittest.TestCase):
         candidate = (workflows/"pr-signal.yml").read_text()
         gate = (workflows/"review.yml").read_text()
         trigger = candidate.split("\npermissions:")[0]
-        signal = candidate.split("\n  signal:\n")[1].split("\n  tests-projet:\n")[0]
+        jobs = candidate.split("\njobs:\n", 1)[1]
+        self.assertTrue(jobs.startswith("  signal:\n"))
         self.assertIn("\n  pull_request:\n", trigger)
         self.assertNotIn("paths:", trigger)
         self.assertNotIn("paths-ignore:", trigger)
         self.assertIn("synchronize", trigger)
         self.assertIn("permissions: {}", candidate)
-        self.assertNotIn("uses:", signal)
-        self.assertNotIn("GH_TOKEN", signal)
+        self.assertNotIn("uses:", jobs)
+        self.assertNotIn("GH_TOKEN", jobs)
+        self.assertNotIn("tests-projet:", candidate)
+        self.assertNotIn("github.event.pull_request.head.sha", candidate)
+        self.assertNotIn("actions/checkout@", candidate)
         self.assertNotIn("pull_request_target:", worker)
         self.assertNotIn("filing-wake:", worker)
         self.assertNotIn("pull_request_target:", candidate)
-        self.assertIn("if: startsWith(github.event.pull_request.title, '[ADMIN] ')", candidate)
-        self.assertIn("ref: ${{ github.event.pull_request.head.sha }}", candidate)
         self.assertIn('workflows: ["Signal de contribution", "Contrôles techniques du mainteneur"]', gate)
         self.assertIn("github.event.workflow_run.event == 'pull_request'", gate)
         self.assertIn("ref: ${{ github.sha }}", gate)
@@ -2560,6 +2562,20 @@ class SweepAdmissionTests(unittest.TestCase):
         self.inspect()
         self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9", "10", "9"])
         self.assertTrue(all(path == DISPATCH for path, _ in self.writes))
+
+    def test_recheck_wake_does_not_replay_semantic_waits_after_main_advances(self):
+        # A gate that is still waiting for review wakes the queue. That wake must
+        # not re-run the next open filing merely because its status names the
+        # previous main: doing so walks every open PR and exhausts the hourly budget.
+        first, gate = self.pending_first_review()
+        second = dict(deepcopy(first), number=10)
+        self.rows.append(second)
+        self.inspect(refresh_base_drift=False)
+        self.assertEqual(self.writes, [])
+        gate["state"] = "ERROR"
+        gate["description"] = "Contrôle indisponible."
+        self.inspect(refresh_base_drift=False, recheck_numbers=(9,))
+        self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9"])
 
     def test_first_review_deferral_never_hides_changed_head_error_untrusted_status_or_correction(self):
         for change in ("new-head", "missing-request", "error", "transient", "untrusted", "actor-type", "foreign-run",
