@@ -106,6 +106,7 @@ class GitHub:
         resources = self._send("https://api.github.com/rate_limit", None, "GET", "rate_limit")["resources"]
         for name in ("core", "graphql"):
             pool = resources[name]
+            self.usage.remaining[name] = str(pool["remaining"])
             if pool["remaining"] <= self.reserve:
                 raise GitHubRateLimit(f"Réserve GitHub atteinte ({name}).",
                                       {"X-RateLimit-Reset": str(pool["reset"])})
