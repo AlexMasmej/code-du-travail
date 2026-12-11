@@ -62,6 +62,14 @@ Le client de revue et de fusion revalide ses lectures REST répétées avec l’
 
 Le signal de contribution n’exécute pas la suite de tests du projet, ne publie aucun verdict juridique et ne conserve ni jeton d’écriture ni identifiants Git. Les tests de la procédure historique restent le job `tests-techniques`. La fusion continue d’utiliser exclusivement le worker protégé existant.
 
+### File de fusion continue
+
+Le même workflow sérialisé exécute aussi un passage borné, sur le calendrier `3-59/5` et lorsqu’il s’enchaîne lui-même par `workflow_dispatch`. Le groupe `fusion-des-contributions` reste unique : ce passage et une fusion demandée par l’inspection ne s’exécutent pas en parallèle. Chaque passage ne traite qu’une pull request. Il relit la décision et les révisions courantes, puis s’arrête si la réserve d’API est atteinte. Il ne rebalaye pas toute la file à chaque avancée de `main` et ne réveille pas l’inspection générale pour chaque dossier.
+
+Le passage ne publie pas de verdict et n’assouplit pas le sceau. Il ne fusionne que lorsque le contrôle existant accepte déjà la paire courante : soit le commentaire vise exactement ces deux SHA, soit le sceau antérieur se reporte parce que l’ascendance, la fiche, le corpus, les dépendances, l’attribution et le protocole sont inchangés. Un contexte de preuve différent, même si le texte de loi est identique, reste en revue humaine. Un contrôle `review.yml` annulé ou en échec technique sur la paire exacte est relancé au plus deux fois ; ce n’est pas une acceptation.
+
+La fusion reste le `PUT` protégé du worker. Elle n’utilise ni `--admin` ni une poussée directe sur `main`. Après une fusion confirmée par ce passage, la publication et un seul réveil ciblé partent comme pour les autres fusions. Les événements créés avec `GITHUB_TOKEN` ne réveillent pas les workflows `on: push` ou `on: pull_request` : le passage demande explicitement le contrôle, le passage suivant et la publication. Lorsque cette file est active sur `main`, un bouclage externe qui republierait `/orchestrateur accepter` n’a plus lieu d’être : il sortirait du groupe sérialisé et pourrait fusionner en même temps que le worker.
+
 ### Reprendre une actualisation de fork refusée
 
 Un ancien avis d’actualisation n’annule pas une décision juridique et n’interdit pas toutes les tentatives futures sur la même tête. Le worker conserve un délai par PR et par tête : 30 minutes après le premier refus de permission, puis 1, 2, 4 et au plus 8 heures. Une avancée de `main` ne remet pas ce délai à zéro. L’autorisation du contributeur, les révisions, la preuve juridique et les protections sont toujours relues avant l’actualisation.

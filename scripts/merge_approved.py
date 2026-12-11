@@ -6,7 +6,7 @@ import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 
 from orchestrator_gate import (CHECK, OWNER_APPROVED, GitHub, GitHubRateLimit, SHA, StaleBranch, admin_title, all_comments,
@@ -921,9 +921,8 @@ def run(api, repository, branch, reviewer, root, queue):
     return None
 
 
-def checkpointed_target(api, repository, branch, reviewer, root, target, checkpoint, *, publication_output=None,
-                        capability=""):
-    """Persist scheduling hints; none of them authorize a branch update or merge."""
+def load_merge_checkpoint(checkpoint):
+    """Read fork-sync hints. A corrupt file fails before any GitHub call."""
     checkpoint = Path(checkpoint)
     previous = checkpoint.read_text(encoding="utf-8") if checkpoint.exists() else "{}"
     try:
@@ -940,6 +939,31 @@ def checkpointed_target(api, repository, branch, reviewer, root, target, checkpo
     for number, record in state["sync"].items():
         require(re.fullmatch(r"[1-9][0-9]*", number), "Numéro de PR invalide dans le checkpoint de reprise.")
         valid_sync_record(record)
+    return state, previous
+
+
+def save_merge_checkpoint(checkpoint, state, previous, output, now):
+    recent = [(number, row) for number, row in state["sync"].items()
+              if row["retry_at"] > now or row["attempted_at"] >= now - SYNC_RETENTION]
+    state["sync"] = dict(sorted(recent, key=lambda item: item[1]["attempted_at"], reverse=True)[:SYNC_RECORD_LIMIT])
+    updated = json.dumps(state, sort_keys=True, separators=(",", ":"))
+    if updated == previous:
+        return False
+    checkpoint = Path(checkpoint)
+    checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    temporary = checkpoint.with_suffix(".tmp")
+    temporary.write_text(updated, encoding="utf-8")
+    temporary.replace(checkpoint)
+    if output is not None:
+        with open(output, "a", encoding="utf-8") as handle:
+            print("checkpoint=changed", file=handle)
+    return True
+
+
+def checkpointed_target(api, repository, branch, reviewer, root, target, checkpoint, *, publication_output=None,
+                        capability=""):
+    """Persist scheduling hints; none of them authorize a branch update or merge."""
+    state, previous = load_merge_checkpoint(checkpoint)
     now = int(time.time())
     if state["retry_at"] > now:
         print(f"Fusion différée jusqu’au {retry_time(state['retry_at'])} ; aucun appel GitHub effectué.")
@@ -971,18 +995,336 @@ def checkpointed_target(api, repository, branch, reviewer, root, target, checkpo
         state["retry_at"] = max(state["retry_at"], error.retry_at)
         raise
     finally:
-        recent = [(number, row) for number, row in state["sync"].items()
-                  if row["retry_at"] > now or row["attempted_at"] >= now - SYNC_RETENTION]
-        state["sync"] = dict(sorted(recent, key=lambda item: item[1]["attempted_at"], reverse=True)[:SYNC_RECORD_LIMIT])
-        updated = json.dumps(state, sort_keys=True, separators=(",", ":"))
-        if updated != previous:
-            checkpoint.parent.mkdir(parents=True, exist_ok=True)
-            temporary = checkpoint.with_suffix(".tmp")
-            temporary.write_text(updated, encoding="utf-8")
-            temporary.replace(checkpoint)
-            if publication_output is not None:
-                with open(publication_output, "a", encoding="utf-8") as output:
-                    print("checkpoint=changed", file=output)
+        save_merge_checkpoint(checkpoint, state, previous, publication_output, now)
+
+
+PAIR_MARKER = "<!-- integration-prevue:"
+QUEUE_PAGE_LIMIT = 4
+QUEUE_DRY_LIMIT = 3
+QUEUE_DRY_PAUSE = 15 * 60
+QUEUE_SCAN_LIMIT = 6
+QUEUE_SCAN_PAUSE = 10 * 60
+QUEUE_KEYS = {"version", "cursor", "resume_at", "dry_runs", "last_mutation_at", "scan_runs", "pending", "skips"}
+GATE_ACTIVE = {"queued", "in_progress", "waiting", "pending", "requested"}
+GATE_RETRY = {"cancelled", "failure", "timed_out", "startup_failure"}
+QUEUE_QUERY = """query($owner:String!,$name:String!,$branch:String!,$after:String){
+  repository(owner:$owner,name:$name){
+    pullRequests(states:OPEN,baseRefName:$branch,first:10,after:$after,orderBy:{field:UPDATED_AT,direction:ASC}){
+      pageInfo{hasNextPage endCursor}
+      edges{cursor node{
+        number isDraft headRefOid changedFiles
+        files(first:2){nodes{path}}
+        comments(last:20){pageInfo{hasPreviousPage} nodes{author{login} body}}
+      }}
+    }
+  }
+}"""
+
+
+def load_queue_state(path):
+    path = Path(path)
+    if not path.exists():
+        return {"version": 1, "cursor": None, "resume_at": 0, "dry_runs": 0, "last_mutation_at": 0,
+                "scan_runs": 0, "pending": None, "skips": {}}, ""
+    raw = path.read_text(encoding="utf-8")
+    try:
+        state = json.loads(raw)
+    except (ValueError, TypeError):
+        print("Curseur de file illisible ; reprise depuis le début, sans appel de fusion.")
+        state = None
+    if not isinstance(state, dict) or set(state) != QUEUE_KEYS or state.get("version") != 1:
+        state = {"version": 1, "cursor": None, "resume_at": 0, "dry_runs": 0, "last_mutation_at": 0,
+                 "scan_runs": 0, "pending": None, "skips": {}}
+        raw = ""
+    if state["cursor"] is not None and (not isinstance(state["cursor"], str) or not state["cursor"] or len(state["cursor"]) > 512):
+        state["cursor"] = None
+    for name in ("resume_at", "dry_runs", "last_mutation_at", "scan_runs"):
+        if type(state[name]) is not int or state[name] < 0:
+            state[name] = 0
+    pending = state["pending"]
+    if pending is not None and not (isinstance(pending, dict) and type(pending.get("pr")) is int and pending["pr"] > 0
+                                    and re.fullmatch(SHA, pending.get("head") or "") and re.fullmatch(SHA, pending.get("base") or "")
+                                    and type(pending.get("attempts")) is int and 0 <= pending["attempts"] <= 2):
+        state["pending"] = None
+    skips = state["skips"] if isinstance(state["skips"], dict) else {}
+    state["skips"] = {number: row for number, row in skips.items()
+                      if re.fullmatch(r"[1-9][0-9]*", number) and isinstance(row, dict)
+                      and re.fullmatch(SHA, row.get("head") or "") and type(row.get("until")) is int}
+    return state, raw
+
+
+def save_queue_state(path, state, previous, output):
+    updated = json.dumps(state, sort_keys=True, separators=(",", ":"))
+    if updated == previous:
+        return False
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(updated, encoding="utf-8")
+    temporary.replace(path)
+    if output is not None:
+        with open(output, "a", encoding="utf-8") as handle:
+            print("cursor=changed", file=handle)
+    return True
+
+
+def write_queue_result(output, result):
+    if output is None:
+        return
+    with open(output, "a", encoding="utf-8") as handle:
+        print(f"continue={'true' if result.get('continue') else 'false'}", file=handle)
+        gate = result.get("gate")
+        if gate:
+            print(f"gate_pr={gate[0]}\ngate_head={gate[1]}\ngate_base={gate[2]}", file=handle)
+        merged = result.get("merged")
+        if merged:
+            print(f"merged_pr={merged[0]}\nmerged_head={merged[1]}\nmerged_base={merged[2]}", file=handle)
+
+
+def gate_green(api, head, base):
+    rows = api.request(f"commits/{head}/statuses?per_page=100")
+    if not isinstance(rows, list):
+        return False
+    for row in rows:
+        if row.get("context") != CHECK:
+            continue
+        actor = row.get("creator") or {}
+        return (row.get("state") == "success" and (row.get("target_url") or "").endswith("#base-" + base)
+                and str(row.get("description") or "").startswith("Dossier conforme.")
+                and (actor.get("type"), actor.get("login")) == ("Bot", "github-actions[bot]"))
+    return False
+
+
+def gate_activity(api, branch, number, head, base):
+    payload = api.request("actions/workflows/review.yml/runs?per_page=30")
+    title = f"revue #{number} {head} {base}"
+    runs = [run for run in (payload or {}).get("workflow_runs") or []
+            if run.get("display_title") == title and run.get("head_sha") == base and run.get("head_branch") == branch
+            and run.get("path") == ".github/workflows/review.yml"]
+    if any(run.get("status") in GATE_ACTIVE for run in runs):
+        return "active"
+    if any(run.get("status") == "completed" and run.get("conclusion") == "success" for run in runs):
+        return "success"
+    if any(run.get("status") == "completed" and run.get("conclusion") in GATE_RETRY for run in runs):
+        return "failed"
+    return "none"
+
+
+def wants_gate(activity, attempts):
+    if activity in ("active", "success"):
+        return False
+    if activity == "failed":
+        return attempts < 2
+    return attempts < 1
+
+
+def queue_page(api, repository, branch, after):
+    owner, name = repository.split("/")
+    response = api.graphql(QUEUE_QUERY, {"owner": owner, "name": name, "branch": branch, "after": after})
+    require(isinstance(response, dict) and not response.get("errors"), "Lecture de la file impossible.")
+    connection = response["data"]["repository"]["pullRequests"]
+    page, edges = connection["pageInfo"], connection["edges"]
+    require(isinstance(edges, list) and len(edges) <= 10 and type(page.get("hasNextPage")) is bool,
+            "Page de file invalide.")
+    return edges, page
+
+
+def page_kind(node, reviewer, skips, now):
+    number, head = node.get("number"), node.get("headRefOid") or ""
+    if node.get("isDraft") is True or type(number) is not int or number <= 0 or not re.fullmatch(SHA, head):
+        return "ignore"
+    remembered = skips.get(str(number))
+    if remembered and remembered.get("head") == head and remembered.get("until", 0) > now:
+        return "ignore"
+    files = ((node.get("files") or {}).get("nodes")) or []
+    if node.get("changedFiles") != 1 or len(files) != 1 or not PATH.fullmatch(files[0].get("path") or ""):
+        return "ignore"
+    comments = ((node.get("comments") or {}).get("nodes")) or []
+    if any(PAIR_MARKER in (item.get("body") or "") for item in comments):
+        return "skip"
+    verdict = None
+    for item in comments:
+        if ((item.get("author") or {}).get("login") or "").casefold() != reviewer.casefold():
+            continue
+        body = (item.get("body") or "").strip()
+        line = body.splitlines()[0] if body else ""
+        if line.startswith("/orchestrateur"):
+            verdict = "accepter" if line.startswith("/orchestrateur accepter ") else "other"
+    if verdict == "other":
+        return "skip"
+    if verdict != "accepter" and not ((node.get("comments") or {}).get("pageInfo") or {}).get("hasPreviousPage"):
+        return "ignore"
+    return "candidate"
+
+
+def settle_pair(api, repository, branch, reviewer, root, number, capability, sync_state, attempts):
+    """One accepted PR: sync, ask for the exact gate, or merge. Never posts a verdict."""
+    pr = live_pr(api, number, branch)
+    if pr["state"] != "open" or pr["draft"] or pr.get("changed_files") != 1 or pr["base"]["ref"] != branch:
+        return {"action": "gone"}
+    head, base = pr["head"]["sha"], pr["base"]["sha"]
+    comments = [item for item in all_comments(api, number) if item.get("user")]
+    if any(PAIR_MARKER in (item.get("body") or "") for item in comments):
+        return {"action": "hold", "head": head, "hours": 6}
+    from verdict_proof import selected_verdict
+    selected = selected_verdict(comments, reviewer)
+    if not selected or selected[3] != "accepter":
+        return {"action": "hold", "head": head, "hours": 6}
+    if sync_deferred(api, repository, branch, sync_state, number, head, capability):
+        return {"action": "hold", "head": head, "until": sync_state["sync"][str(number)]["retry_at"]}
+    try:
+        status, _reason = evaluate(api, root, pr, reviewer, for_merge=False)
+    except Invalid as error:
+        print(f"PR #{number} · dossier non repris · {error}")
+        return {"action": "hold", "head": head, "hours": 6}
+    if status != "success":
+        print(f"PR #{number} · acceptation non transférable ({status}).")
+        return {"action": "hold", "head": head, "hours": 6}
+    try:
+        merged = run_target(api, repository, branch, reviewer, root, number, head, base,
+                            retry_state=sync_state, capability=capability)
+    except (HTTPError, URLError) as error:
+        print(f"PR #{number} · fusion interrompue · {getattr(error, 'code', type(error).__name__)}")
+        return {"action": "hold", "head": head, "hours": 1}
+    if merged:
+        print(f"PR #{number} intégrée par la file.")
+        return {"action": "merged", "merged": (number, head, base)}
+    current = live_pr(api, number, branch)
+    new_head, new_base = current["head"]["sha"], current["base"]["sha"]
+    if current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch:
+        return {"action": "gone"}
+    if new_head != head:
+        parents = [item.get("sha") for item in (api.request(f"git/commits/{new_head}").get("parents") or [])]
+        proven = sorted(parents) == sorted([head, new_base]) and len(parents) == 2 and base_tip(api, branch) == new_base
+        pending = {"pr": number, "head": new_head, "base": new_base, "attempts": 1 if proven else attempts}
+        if not proven:
+            print(f"PR #{number} · synchronisation non prouvée ; pas de recontrôle.")
+            return {"action": "wait", "pending": pending}
+        print(f"PR #{number} · tête {new_head} synchronisée, contrôle exact à demander.")
+        return {"action": "gate", "pending": pending, "gate": (number, new_head, new_base)}
+    if gate_green(api, new_head, new_base):
+        if attempts >= 2:
+            print(f"PR #{number} · contrôle vert mais fusion différée ; pause d’une heure.")
+            return {"action": "hold", "head": new_head, "hours": 1}
+        return {"action": "wait", "pending": {"pr": number, "head": new_head, "base": new_base, "attempts": attempts + 1}}
+    activity = gate_activity(api, branch, number, new_head, new_base)
+    pending = {"pr": number, "head": new_head, "base": new_base, "attempts": attempts}
+    if wants_gate(activity, attempts):
+        pending["attempts"] = attempts + 1
+        print(f"PR #{number} · contrôle {new_head} sur {new_base} à relancer ({activity}, tentative {pending['attempts']}).")
+        return {"action": "gate", "pending": pending, "gate": (number, new_head, new_base)}
+    print(f"PR #{number} · contrôle {activity} ; la file attend.")
+    return {"action": "wait", "pending": pending}
+
+
+def remember_skip(state, number, head, until):
+    state["skips"][str(number)] = {"head": head, "until": int(until)}
+    if len(state["skips"]) > 200:
+        oldest = sorted(state["skips"], key=lambda key: state["skips"][key]["until"])
+        for key in oldest[:len(state["skips"]) - 200]:
+            del state["skips"][key]
+
+
+def apply_queue_result(state, result, now):
+    action = result["action"]
+    state["pending"] = result.get("pending")
+    if action in ("gate", "merged"):
+        state["dry_runs"] = 0
+        state["scan_runs"] = 0
+        state["last_mutation_at"] = now
+        state["resume_at"] = 0
+        return True
+    if action == "wait":
+        return True
+    if action == "gone":
+        state["pending"] = None
+        return True
+    if action == "hold":
+        if result.get("head") and result.get("number"):
+            remember_skip(state, result["number"], result["head"], result.get("until") or now + result.get("hours", 1) * 3600)
+        state["dry_runs"] += 1
+        if state["dry_runs"] >= QUEUE_DRY_LIMIT:
+            state["resume_at"] = now + QUEUE_DRY_PAUSE
+            state["dry_runs"] = 0
+            return False
+        return True
+    return False
+
+
+def run_queue(api, repository, branch, reviewer, root, cursor_path, sync_path, *, event_name, capability="", output=None):
+    """Advance one accepted contribution. Scheduling state never authorizes a merge."""
+    state, previous = load_queue_state(cursor_path)
+    now = int(time.time())
+    result = {"continue": False}
+    if state["resume_at"] > now or (event_name == "schedule" and now - state["last_mutation_at"] < 90):
+        print("File de fusion déjà en cours ou en pause ; aucun appel GitHub.")
+        write_queue_result(output, result)
+        return result
+    if state["dry_runs"] >= QUEUE_DRY_LIMIT:
+        state["dry_runs"] = 0
+    sync_state = sync_previous = None
+    try:
+        sync_state, sync_previous = load_merge_checkpoint(sync_path)
+        api.reserve = 150
+        api.quota_preflight()
+        if state["pending"]:
+            outcome = settle_pair(api, repository, branch, reviewer, root, state["pending"]["pr"], capability,
+                                  sync_state, state["pending"]["attempts"])
+            outcome.setdefault("number", state["pending"]["pr"])
+            result["continue"] = apply_queue_result(state, outcome, now)
+            result["gate"] = outcome.get("gate")
+            result["merged"] = outcome.get("merged")
+        else:
+            cursor, found, pages, wrapped = state["cursor"], None, 0, False
+            while pages < QUEUE_PAGE_LIMIT and found is None:
+                edges, page = queue_page(api, repository, branch, cursor)
+                pages += 1
+                if not edges:
+                    wrapped = not page["hasNextPage"]
+                    cursor = None if wrapped else page.get("endCursor")
+                    break
+                for edge in edges:
+                    cursor = edge.get("cursor") or cursor
+                    kind = page_kind(edge.get("node") or {}, reviewer, state["skips"], now)
+                    if kind == "skip":
+                        node = edge["node"]
+                        remember_skip(state, node["number"], node["headRefOid"], now + 6 * 3600)
+                        continue
+                    if kind == "candidate":
+                        found = edge["node"]["number"]
+                        break
+                else:
+                    if not page["hasNextPage"] or not isinstance(page.get("endCursor"), str):
+                        wrapped, cursor = True, None
+                        break
+                    cursor = page["endCursor"]
+            state["cursor"] = cursor if isinstance(cursor, str) and cursor else None
+            if found is None:
+                state["scan_runs"] = 0 if wrapped else state["scan_runs"] + 1
+                if not wrapped and state["scan_runs"] < QUEUE_SCAN_LIMIT:
+                    result["continue"] = True
+                elif not wrapped:
+                    state["resume_at"] = now + QUEUE_SCAN_PAUSE
+                    state["scan_runs"] = 0
+                print("Aucun dossier accepté dans cette page." if not wrapped else "Fin de la file ouverte.")
+            else:
+                outcome = settle_pair(api, repository, branch, reviewer, root, found, capability, sync_state, 0)
+                outcome.setdefault("number", found)
+                result["continue"] = apply_queue_result(state, outcome, now)
+                result["gate"] = outcome.get("gate")
+                result["merged"] = outcome.get("merged")
+                if state["resume_at"] > now:
+                    result["continue"] = False
+    except GitHubRateLimit as error:
+        print(str(error))
+        state["resume_at"] = max(state["resume_at"], int(error.retry_at))
+        result = {"continue": False}
+    finally:
+        if sync_state is not None:
+            save_merge_checkpoint(sync_path, sync_state, sync_previous, output, now)
+        save_queue_state(cursor_path, state, previous, output)
+        write_queue_result(output, result)
+    return result
 
 
 if __name__ == "__main__":
@@ -995,9 +1337,17 @@ if __name__ == "__main__":
                             fork_sync_token=os.environ.pop("FORK_SYNC_TOKEN", ""))
     api.usage.report_at_exit()
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
-    require(os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
-            and os.environ["GITHUB_REF"] == f"refs/heads/{default}", "Déclencheur de fusion invalide.")
-    target = event["inputs"]
-    checkpointed_target(api, repo, default, account, Path.cwd(), target, os.environ["MERGE_CHECKPOINT"],
-                         publication_output=os.environ["GITHUB_OUTPUT"],
-                         capability=os.environ.get("FORK_SYNC_CAPABILITY_VERSION", ""))
+    event_name = os.environ["GITHUB_EVENT_NAME"]
+    require(os.environ["GITHUB_REF"] == f"refs/heads/{default}", "Déclencheur de fusion invalide.")
+    mode = (event.get("inputs") or {}).get("mode") or ""
+    if event_name == "schedule" or mode == "queue":
+        require(event_name in ("schedule", "workflow_dispatch"), "Déclencheur de file invalide.")
+        run_queue(api, repo, default, account, Path.cwd(), os.environ["QUEUE_CHECKPOINT"], os.environ["MERGE_CHECKPOINT"],
+                  event_name=event_name, capability=os.environ.get("FORK_SYNC_CAPABILITY_VERSION", ""),
+                  output=os.environ.get("GITHUB_OUTPUT"))
+    else:
+        require(event_name == "workflow_dispatch", "Déclencheur de fusion invalide.")
+        target = event["inputs"]
+        checkpointed_target(api, repo, default, account, Path.cwd(), target, os.environ["MERGE_CHECKPOINT"],
+                            publication_output=os.environ["GITHUB_OUTPUT"],
+                            capability=os.environ.get("FORK_SYNC_CAPABILITY_VERSION", ""))
