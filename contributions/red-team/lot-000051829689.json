@@ -1,0 +1,32 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000051829689",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000048600376"
+      ],
+      "facts": "En novembre 2026, une région responsable de la gestion de la rémunération finance les rémunérations d’Alice et de Béatrice, qui suivent la même formation. Alice seule figure sur la liste de l’article L. 5411-1. Chloé suit la même formation et figure sur la liste, mais la région finance uniquement son coût pédagogique et un autre organisme finance sa rémunération.",
+      "expected": "Dans les deux rédactions, l’obligation mensuelle de la région envers France Travail vise les données d’Alice parmi ces trois stagiaires.",
+      "reasoning": "L’inscription sur la liste et le financement de la rémunération par la collectivité sont cumulatifs. Le renvoi raccourci au premier alinéa désigne les mêmes collectivités. La transmission aux services de l’État prévue par cet alinéa demeure distincte."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006904379",
+        "LEGIARTI000042195119"
+      ],
+      "facts": "Un stagiaire affilié au régime agricole avant son stage de formation professionnelle continue reçoit sa rémunération de la région, qui finance également l’action. Il n’est pas reconnu travailleur handicapé, n’est pas rémunéré par France Travail et aucune exception réglementaire d’affiliation ne lui est applicable.",
+      "expected": "Dans les deux rédactions, il reste affilié au régime agricole. La région prend intégralement en charge les cotisations calculées selon les taux forfaitaires applicables.",
+      "reasoning": "Le régime d’affiliation dépend de l’affiliation avant le stage. Le financement intégral et le mode de calcul des cotisations relèvent séparément de l’article L. 6342-3. Le versement régional ne vaut pas affiliation au régime général."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000054336979"
+      ],
+      "facts": "Sous les textes du corpus supposés inchangés, un organisme dépose sa déclaration d’activité le 30 juin 2031. Son dirigeant de fait, distinct de la dirigeante de droit, a fait l’objet le 1er juillet 2026 d’une décision de rejet et de versement rendue à la suite d’un contrôle entrant dans le champ du 7°. Il justifie avoir réglé 9 000 euros sur les 12 000 euros intégralement exigibles. Dans la variante, il justifie le règlement intégral avant le dépôt. Aucune autre cause de refus n’est invoquée.",
+      "expected": "À faits identiques dans les deux rédactions, le 7° permet un refus motivé avec indication des modalités de recours dans le premier cas. Le règlement intégral écarte ce motif dans la variante.",
+      "reasoning": "La décision est intervenue dans les cinq années précédant le dépôt et le texte vise le dirigeant de fait. Un paiement partiel ne justifie pas le règlement du montant exigible. Le refus reste facultatif et soumis aux mêmes garanties."
+    }
+  ]
+}
