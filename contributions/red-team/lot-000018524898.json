@@ -1,0 +1,73 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018524898",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "contradiction",
+      "article_ids": [
+        "LEGIARTI000018524838",
+        "LEGIARTI000018524918"
+      ],
+      "facts": "Un ouvrier employé en régie par l'État sur un chantier de travaux publics a perçu, au cours de l'année civile 2026, 20 indemnités journalières d'intempéries directement versées par l'État, puis 37 par la caisse de congés payés de son employeur privé. Un nouvel arrêt pour intempéries survient en décembre.",
+      "reading_a": "D. 5424-48 dispose que les journées indemnisées par l'État entrent en compte « pour le calcul du maximum de soixante jours prévus à l'article D. 5424-14 » : le plafond applicable est de soixante ; avec 57 journées, le salarié peut encore être indemnisé trois jours.",
+      "reading_b": "D. 5424-14, auquel D. 5424-48 renvoie, fixe le nombre maximum d'indemnités journalières par année civile à « cinquante-cinq ». Le chiffre de soixante est une mention périmée et le plafond est atteint : aucune indemnité supplémentaire n'est due.",
+      "consequence": "Pour les mêmes faits, trois indemnités journalières dues selon A, aucune selon B ; le remboursement par la caisse et la charge mutualisée suivent. La lettre du renvoi désigne D. 5424-14, qui fixe seul le plafond (habilitation de L. 5424-12, 2°) : la lecture B paraît devoir l'emporter, mais le texte de D. 5424-48 doit être corrigé pour supprimer la contradiction.",
+      "disposition": "constat"
+    },
+    {
+      "target": "source",
+      "kind": "ambiguite",
+      "article_ids": [
+        "LEGIARTI000049854210",
+        "LEGIARTI000018524890",
+        "LEGIARTI000053198220"
+      ],
+      "facts": "Entreprise de maçonnerie de 12 salariés, dont aucun ne perçoit un salaire annuel supérieur à 40 000 euros ; l'arrêté annuel fixe l'abattement au plancher de 8 000 fois le SMIC horaire, soit environ 95 000 euros.",
+      "reading_a": "Lettre de D. 5424-36 : les cotisations sont assises sur l'ensemble des salaires, « déduction faite pour chacun d'eux d'un abattement ». Appliqué salaire par salaire, l'abattement de 95 000 euros annule chaque assiette individuelle : l'entreprise ne cotise pas, et le coefficient de D. 5424-25 (salaires après abattement / salaires avant abattement) vaut zéro, si bien qu'elle n'est plus remboursée des indemnités versées.",
+      "reading_b": "L'abattement est déduit une fois de la masse salariale de l'entreprise : c'est ce que suppose D. 5424-26, qui compare « la masse salariale » à « trois fois le montant de l'abattement ». L'entreprise cotise sur environ 480 000 − 95 000 euros et son remboursement est réduit dans la même proportion.",
+      "consequence": "Cotisation nulle et remboursement nul selon A ; cotisation et remboursement proportionnels selon B. La comparaison de D. 5424-26 et l'ordre de grandeur du plancher (supérieur à la plupart des salaires individuels) rendent la lecture A absurde ; « chacun d'eux » vise vraisemblablement chaque entreprise ou chaque déclaration. Une réécriture devrait préciser que l'abattement est appliqué à la masse salariale de l'entreprise, sous réserve de vérification de la pratique des caisses.",
+      "disposition": "constat"
+    },
+    {
+      "target": "source",
+      "kind": "ambiguite",
+      "article_ids": [
+        "LEGIARTI000053198220",
+        "LEGIARTI000018524886",
+        "LEGIARTI000018524922"
+      ],
+      "facts": "Une entreprise de 20 salariés (masse salariale supérieure à trois fois l'abattement) indemnise un salarié pour 10 heures perdues au cours d'un même arrêt ; la première heure est l'heure de carence de D. 5424-12. Le montant calculé selon D. 5424-25 est de 120 euros pour les 9 heures indemnisées, soit 13,33 euros par heure.",
+      "reading_a": "D. 5424-27 est une règle spéciale qui remplace D. 5424-26 pour les six premières heures indemnisées : l'employeur reçoit 10 % pour ces six heures (8 euros) et 85 % pour les trois suivantes (34 euros), soit 42 euros.",
+      "reading_b": "D. 5424-27 s'ajoute au taux de D. 5424-26 : l'employeur reçoit 85 % sur l'ensemble (102 euros) et, en sus, 10 % pour les six premières heures (8 euros), soit 110 euros.",
+      "consequence": "Remboursement de 42 euros selon A, de 110 euros selon B, pour les mêmes heures ; l'écart se répercute sur l'équilibre du régime mutualisé. Le texte ne précise ni « par dérogation » ni « en outre » ; le choix relève d'un arbitrage ou d'une vérification de la pratique des caisses avant toute réécriture.",
+      "disposition": "arbitrage-requis"
+    },
+    {
+      "target": "source",
+      "kind": "ambiguite",
+      "article_ids": [
+        "LEGIARTI000018524852",
+        "LEGIARTI000006903896"
+      ],
+      "facts": "Cotisations dues le jeudi 15 janvier 2026, non payées. La caisse adresse une mise en demeure reçue par l'employeur le dimanche 15 mars 2026 ; l'employeur paie le mercredi 25 mars 2026. Convention de décompte retenue pour les deux lectures : le premier jour de retard est le lendemain du point de départ, le dernier est le jour du paiement inclus.",
+      "reading_a": "La majoration de 1 % par jour court depuis l'échéance ; la mise en demeure n'est qu'une condition pour l'appliquer (L. 5424-17 vise les « cotisations échues et non payées »). Jours de retard : du 16 janvier au 25 mars 2026 inclus, soit 16 + 28 + 25 = 69 jours (2026 n'étant pas bissextile), donc 69 % des cotisations.",
+      "reading_b": "La majoration « ne peut être appliquée qu'après mise en demeure » : elle ne court qu'à compter de la réception de la mise en demeure. Jours de retard : du 16 au 25 mars 2026 inclus, soit 10 jours, donc 10 % des cotisations.",
+      "consequence": "Majoration de 69 % selon A, de 10 % selon B, pour les mêmes faits datés. Le texte ne fixe ni point de départ ni mode de décompte ni plafond, si bien qu'une majoration journalière peut dépasser le montant des cotisations (au-delà de cent jours selon A). L. 5424-17, qui renvoie au décret « le taux et les conditions », ne départage pas.",
+      "disposition": "constat"
+    },
+    {
+      "target": "source",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000022357299",
+        "LEGIARTI000018524936"
+      ],
+      "facts": "Une organisation d'employeurs conteste, au nom de l'ensemble des entreprises de travaux publics de trois régions, l'application des taux de cotisation fixés pour 2026.",
+      "reading_a": "La commission paritaire de conciliation siège sous la présidence « du directeur régional des entreprises, de la concurrence, de la consommation, du travail et de l'emploi ». Ce service a été remplacé ; et pour une contestation collective interrégionale, aucun texte ne désigne quel directeur régional préside : la commission ne peut être régulièrement constituée.",
+      "reading_b": "Le directeur régional du service successeur exerce la présidence en vertu des clauses générales de substitution des décrets de réorganisation (à vérifier) ; pour une contestation interrégionale, l'usage ou la désignation par le ministre comblerait la lacune.",
+      "consequence": "Selon A, la contestation interrégionale n'a pas de président désigné et la régularité de la procédure peut être contestée ; selon B, elle suit son cours. La clause de substitution et la règle de compétence territoriale n'ont pas pu être vérifiées dans le corpus : le réviseur devrait les confirmer.",
+      "disposition": "constat"
+    }
+  ]
+}
