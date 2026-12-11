@@ -1,0 +1,115 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000037583894",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000037583894",
+        "LEGIARTI000037583896",
+        "LEGIARTI000037583890",
+        "LEGIARTI000053731270"
+      ],
+      "facts": "Une vendeuse réside et travaille à Mayotte. Son contrat à durée déterminée auprès d’un commerce de Mamoudzou prend fin à son terme le 30 septembre 2026. Elle s’inscrit comme demandeuse d’emploi à Mayotte et demande l’allocation d’assurance. Elle n’a jamais été indemnisée auparavant, n’a donc aucun droit non épuisé, et n’a bénéficié d’aucun contrat de sécurisation professionnelle. Les autres conditions d’attribution ne sont pas discutées : la question est de savoir si R. 5524-4 lui garantit une durée minimale. Le décompte de son affiliation, non contesté, est une donnée du cas. Variante A : 182 jours et 800 heures, tous accomplis entre le 1er janvier 2025 et le 30 septembre 2026. Variante B : 170 jours et 1 014 heures sur la même période. Variante C : 181 jours et 1 013 heures sur la même période. Variante D : 182 jours au total, dont 60 accomplis en 2023 et 122 entre le 1er janvier 2025 et le 30 septembre 2026, avec 700 heures sur cette dernière période.",
+      "expected": "Variantes A et B : la condition d’affiliation est remplie par l’une de ses deux branches (182 jours dans A, 1 014 heures dans B). L’allocation ne peut pas lui être accordée pour moins de 182 jours ; une notification limitée à 170 jours méconnaîtrait ce plancher. Variante C : aucune des deux branches n’est atteinte (181 jours, 1 013 heures) ; R. 5524-4 ne lui garantit aucune durée minimale. Variante D : seuls 122 jours et 700 heures se situent dans les vingt-quatre mois précédant la fin du contrat ; la condition n’est pas remplie et R. 5524-4 ne garantit pas non plus de durée minimale. Dans C et D, le cas ne conclut ni sur l’existence d’un droit ni sur sa durée, que R. 5524-4 ne règle pas.",
+      "reasoning": "R. 5524-3 écarte à Mayotte R. 5422-1 : ni son plancher de 182 jours calendaires ni sa durée dérogatoire de 152 jours calendaires ne s’y appliquent, et la durée minimale résulte du seul R. 5524-4. Cet article réserve le plancher de 182 jours aux salariés qui justifient d’une affiliation de 182 jours ou de 1 014 heures : les deux seuils sont alternatifs et chacun est atteint à sa valeur exacte. L’affiliation se compte « au cours des vingt-quatre mois précédant la fin de contrat de travail » ; la fin du contrat étant le 30 septembre 2026, les jours accomplis en 2023 sont hors de cette période, quelle que soit la façon d’en compter le premier jour, et ceux accomplis depuis le 1er janvier 2025 y sont. R. 5524-5 n’entre pas en jeu : il n’y a ni droit antérieur non épuisé ni contrat de sécurisation professionnelle."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037583890",
+        "LEGIARTI000037583894",
+        "LEGIARTI000037583896",
+        "LEGIARTI000038893018",
+        "LEGIARTI000027550383"
+      ],
+      "facts": "Un magasinier réside et travaille à Mayotte. Son contrat à durée indéterminée est rompu par un licenciement pour motif économique le 31 août 2026 ; il n’adhère pas au contrat de sécurisation professionnelle et s’inscrit comme demandeur d’emploi à Mayotte le 7 septembre 2026. Il lui reste 100 jours non versés d’un droit à l’allocation d’aide au retour à l’emploi ouvert en 2025, et France Travail constate qu’il remplit aussi les conditions d’une nouvelle ouverture de droits au titre de l’emploi perdu. Données du cas, non contestées : pour le droit ancien, salaire journalier de référence de 70 € et allocation journalière de 35 €, soit un reliquat de 100 × 35 = 3 500 € ; pour le droit nouveau calculé seul, salaire journalier de référence de 50 € et allocation journalière de 25 € pendant 182 jours, soit 4 550 €. Variante : il adhère au contrat de sécurisation professionnelle proposé dans la même procédure, son contrat de travail est rompu le 31 août 2026 par cette adhésion, il bénéficie de ce contrat de sécurisation pendant 60 jours, du 1er septembre au 30 octobre 2026, puis s’inscrit le 2 novembre 2026 ; les données chiffrées sont les mêmes.",
+      "expected": "Sans contrat de sécurisation professionnelle : la durée d’indemnisation n’est ni celle du reliquat (100 jours) ni celle du droit nouveau (182 jours). Elle est établie pour permettre de verser le montant global le plus élevé, 4 550 €, au taux journalier calculé sur le salaire de référence le plus élevé, 35 € : 4 550 / 35 = 130 jours exactement. Cette durée, inférieure à 182 jours, n’est pas contraire à R. 5524-4, auquel R. 5524-5 déroge. Variante : la durée est diminuée des 60 jours de contrat de sécurisation professionnelle, soit 70 jours. R. 5524-5 renvoie les modalités à l’accord prévu à L. 5524-3 ; le cas n’applique pas cet accord et s’en tient au résultat que l’article impose, le quotient étant entier.",
+      "reasoning": "R. 5524-3 écarte à Mayotte R. 5422-2 : ni la reprise du reliquat suivie de droits nouveaux à son épuisement (I) ni les options de ses II et III ne s’y appliquent. L. 5422-2-1 prévoit que les droits non épuisés sont pris en compte, en tout ou partie, dans les conditions des accords d’assurance chômage. R. 5524-5 fixe pour Mayotte le résultat à atteindre lorsque l’intéressé n’a pas épuisé ses droits et remplit les conditions d’une nouvelle ouverture : la durée doit permettre le versement du montant global de droits le plus élevé (4 550 € contre 3 500 €) et de l’allocation calculée sur le salaire journalier de référence le plus élevé (70 € contre 50 €, soit 35 € par jour). Il s’applique « par dérogation à l’article R. 5524-4 » : le plancher de 182 jours ne s’impose pas à la durée ainsi établie. Son second alinéa diminue les durées de celle du contrat de sécurisation professionnelle dont l’intéressé a bénéficié à la fin du même contrat de travail : du 1er septembre au 30 octobre 2026, 30 + 30 = 60 jours ; 130 − 60 = 70."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037583888",
+        "LEGIARTI000037583884",
+        "LEGIARTI000037405838",
+        "LEGIARTI000038893080",
+        "LEGIARTI000037388444",
+        "LEGIARTI000037388518"
+      ],
+      "facts": "En 2026, un accord d’assurance chômage spécifique à Mayotte, conclu en application de L. 5422-20 et négocié au niveau national et interprofessionnel, est signé par deux organisations d’employeurs et trois organisations de salariés représentatives à ce niveau. Une organisation d’employeurs et deux organisations de salariés, également représentatives à ce niveau et toutes trois représentées à la Commission nationale de la négociation collective, de l’emploi et de la formation professionnelle, ne le signent pas. Les signataires en demandent l’agrément. La commission émet un avis motivé favorable. Variante A : les deux organisations de salariés non signataires expriment chacune une opposition écrite et motivée. Variante B : seules l’organisation d’employeurs non signataire et l’une des deux organisations de salariés non signataires expriment une opposition écrite et motivée.",
+      "expected": "Dans les deux variantes, l’agrément relève du Premier ministre, après avis de la commission. Variante A : l’avis favorable n’a pas été émis sans l’opposition de deux organisations de salariés ; la condition du premier alinéa de R. 5422-17 n’est pas remplie. Le Premier ministre peut consulter de nouveau la commission à partir d’un rapport précisant la portée des dispositions en cause et les conséquences de l’agrément, puis délivrer l’agrément au vu du nouvel avis, par une décision motivée. Variante B : l’opposition émane d’une seule organisation d’employeurs et d’une seule organisation de salariés ; ni le seuil de deux organisations d’employeurs ni celui de deux organisations de salariés n’est atteint. La condition du premier alinéa est remplie et, sur ce point, le Premier ministre peut procéder à l’agrément au vu du premier avis ; le cas ne conclut pas sur les autres conditions de l’agrément.",
+      "reasoning": "R. 5524-6 fait lire R. 5422-16 comme visant les accords mentionnés à L. 5524-3 : l’agrément de l’accord propre à Mayotte est délivré par le Premier ministre après avis de la commission. R. 5524-7 fait lire R. 5422-17 comme s’ouvrant par « Dans le cas prévu à l’article L. 5524-3 ». L. 5524-3 désigne des accords spécifiques conclus en application de L. 5422-20 ; L. 5422-23 vise l’accord prévu à L. 5422-20 qui n’a pas été signé par la totalité des organisations représentatives et renvoie à un décret en Conseil d’État la procédure d’agrément et les conditions de l’opposition. L’accord étant ici à la fois propre à Mayotte et incomplètement signé, R. 5422-17 s’applique quelle que soit la portée donnée à la référence substituée. Son premier alinéa exige un avis favorable émis sans l’opposition écrite et motivée « soit de deux organisations d’employeurs, soit de deux organisations de salariés » représentées à la commission : il faut deux organisations de la même catégorie, ce qui sépare les variantes A et B. Ses deuxième et troisième alinéas règlent la suite en cas d’opposition."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037583942",
+        "LEGIARTI000037583940",
+        "LEGIARTI000049816588",
+        "LEGIARTI000018524948",
+        "LEGIARTI000018524946",
+        "LEGIARTI000038951954",
+        "LEGIARTI000048600589"
+      ],
+      "facts": "Un travailleur de Mayotte perd involontairement son emploi le 30 septembre 2026, au terme d’un contrat à durée déterminée. La période retenue pour l’application de L. 5422-2, donnée non contestée, va du 1er octobre 2024 au 30 septembre 2026. Pendant cette période, il n’a eu que deux employeurs, tous deux à Mayotte et toujours à temps complet : une société privée affiliée au régime d’assurance applicable à Mayotte, et une commune de Mayotte qui l’a employé comme agent non titulaire, n’a pas adhéré au régime d’assurance et assure elle-même la charge de l’allocation. Situation de base : la société du 1er octobre 2024 au 30 novembre 2025 (426 jours), puis la commune du 1er décembre 2025 au 30 septembre 2026 (304 jours). Variante B : la société du 1er octobre 2024 au 30 septembre 2025 (365 jours), puis la commune du 1er octobre 2025 au 30 septembre 2026 (365 jours). Variante C : la commune du 1er octobre 2024 au 30 septembre 2025 (365 jours), puis la société du 1er octobre 2025 au 30 septembre 2026 (365 jours).",
+      "expected": "Situation de base : l’emploi pour le compte de l’employeur affilié au régime d’assurance applicable à Mayotte (426 jours) a été plus long que l’emploi pour la commune (304 jours) ; la charge de l’indemnisation incombe à France Travail, pour le compte de l’organisme gestionnaire que R. 5424-2 désigne, bien que le dernier employeur soit la commune. Variante B : les durées sont égales et le dernier contrat liait l’intéressé à la commune ; la charge incombe à la commune. Variante C : les durées sont égales et le dernier employeur est affilié au régime ; la charge incombe au régime d’assurance applicable à Mayotte.",
+      "reasoning": "L’agent non titulaire d’une commune relève du 2° de L. 5424-1 ; la commune, qui n’a pas usé de la faculté d’adhésion ouverte par le 1° de L. 5424-2, assure la charge de l’allocation. R. 5524-8 fait lire R. 5424-2 comme comparant la durée totale d’emploi pour des employeurs « affiliés au régime d’assurance applicable à Mayotte » à l’ensemble des périodes accomplies pour des employeurs relevant de L. 5424-1 : si la première a été plus longue, la charge incombe à France Travail ; dans le cas contraire, à l’employeur public. Le correctif de R. 5424-4 ne joue pas : il n’est appliqué que lorsque la durée hebdomadaire est inférieure à la moitié de la durée légale ou conventionnelle, et tous les emplois sont à temps complet. À égalité, R. 5424-3, lu avec R. 5524-9, retient le dernier contrat : l’employeur relevant de L. 5424-1 si le dernier contrat liait l’intéressé à un tel employeur (1°), le régime d’assurance applicable à Mayotte si le dernier employeur est affilié à ce régime (2°). Décompte : du 1er octobre 2024 au 30 novembre 2025, 426 jours ; du 1er décembre 2025 au 30 septembre 2026, 304 jours ; chacune des deux périodes du 1er octobre au 30 septembre compte 365 jours."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045456007",
+        "LEGIARTI000045456002",
+        "LEGIARTI000045455999",
+        "LEGIARTI000038876686",
+        "LEGIARTI000037388324",
+        "LEGIARTI000045180455"
+      ],
+      "facts": "Un artisan réside à Mayotte et y exerce la même activité non salariée, au titre d’une seule entreprise et sans interruption, depuis le 1er mars 2021 ; il fait partie des personnes regardées comme travailleurs indépendants par L. 5424-24. Le 15 juin 2026, son entreprise fait l’objet d’un jugement d’ouverture de liquidation judiciaire, hors des cas prévus à l’article L. 640-3 du code de commerce. Il s’inscrit comme demandeur d’emploi à Mayotte le 1er juillet 2026, recherche effectivement un emploi et dépose sa demande d’allocation des travailleurs indépendants le 6 juillet 2026. Il ne relève d’aucun des régimes particuliers que les alinéas 2 à 5 du I de R. 5424-71 traitent à part ; les revenus qu’il a déclarés à l’administration fiscale au titre de l’impôt sur le revenu pour cette activité sont de 7 500 € pour 2024 et de 6 200 € pour 2025, et ces deux dernières déclarations correspondent à deux années complètes d’activité. Le montant forfaitaire mensuel mentionné à l’article L. 262-2 du code de l’action sociale et des familles pour un foyer composé d’une personne seule est une donnée du cas, notée M ; le cas n’applique pas le texte qui le fixe. Le douzième du total de ses autres ressources, au sens de R. 5424-72, perçues de juillet 2025 à juin 2026 est de 0,70 M. Variante B : ce douzième est exactement de 0,75 M. Variante C : le revenu déclaré pour 2024 est de 7 499 €, celui de 2025 reste de 6 200 € et les autres ressources restent à 0,70 M.",
+      "expected": "Situation de base : les deux conditions adaptées pour Mayotte sont remplies. L’année civile aux revenus les plus élevés est 2024, avec 7 500 €, montant égal au seuil fixé pour Mayotte ; les autres ressources, 0,70 M, sont inférieures à 75 % de M. Avec l’activité ininterrompue de plus de deux ans jusqu’au jugement et la recherche effective d’emploi, les quatre conditions de R. 5424-70 sont réunies ; le cas ne calcule pas le montant de l’allocation et ne conclut pas sur les autres règles de la section. Variante B : 0,75 M n’est pas inférieur à 75 % de M ; la condition de ressources n’est pas remplie. Variante C : 7 499 € est inférieur à 7 500 € ; la condition de revenus antérieurs n’est pas remplie.",
+      "reasoning": "R. 5524-11 rend la section 4 applicable à Mayotte sous deux adaptations. Son 1° fixe à 7 500 € le montant des revenus antérieurs d’activité du 3° de R. 5424-70 ; ce 3° garde ses autres termes : des revenus « égaux ou supérieurs » au montant, calculés sur la période définie au II de R. 5424-71. Les deux dernières déclarations fiscales correspondant à deux années complètes d’activité, le 1° de ce II retient l’année civile aux revenus les plus élevés. Son 2° remplace, au 4°, « inférieures au montant forfaitaire mensuel » par « inférieures à 75 % du montant forfaitaire mensuel » : la comparaison reste stricte. R. 5424-72 retient le douzième du total des ressources perçues pendant les douze mois précédant celui de la demande, soit, pour une demande de juillet 2026, de juillet 2025 à juin 2026. Le jugement de liquidation judiciaire est le fait générateur du 1° de L. 5424-25. La demande, déposée en 2026 pour un droit ouvert en 2026, relève de la version en vigueur depuis le 1er avril 2022 (note de R. 5524-11). Hors de Mayotte, les mêmes chiffres donneraient l’inverse sur chaque seuil : 7 500 € n’atteint pas les 10 000 € du 3° non adapté, et 0,75 M est inférieur à M."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037583938",
+        "LEGIARTI000045456007",
+        "LEGIARTI000018524830",
+        "LEGIARTI000034763556",
+        "LEGIARTI000034763564",
+        "LEGIARTI000048600585",
+        "LEGIARTI000037388518"
+      ],
+      "facts": "Un technicien du spectacle réside à Mayotte et n’a travaillé que pour des employeurs du spectacle établis à Mayotte, par contrats à durée déterminée successifs dont le dernier a pris fin le 30 juin 2026. Ses droits à l’allocation d’assurance, ouverts et servis à Mayotte, sont épuisés le 31 août 2026 et il ne remplit pas de nouveau les conditions de cette allocation. Il justifie de 507 heures de travail au cours des douze mois précédant le 30 juin 2026. Inscrit comme demandeur d’emploi à Mayotte, il demande à France Travail, le 7 septembre 2026, l’allocation de professionnalisation et de solidarité et, à défaut, l’allocation de fin de droits, en invoquant D. 5424-51 et D. 5424-53.",
+      "expected": "France Travail ne peut accueillir aucune des deux demandes sur le fondement des D. 5424-50, D. 5424-51 et D. 5424-53 : ces articles appartiennent à la section 3 réglementaire, que R. 5524-10 rend inapplicable à Mayotte, et les 507 heures sont sans effet à ce titre. Le cas ne conclut ni sur les règles propres aux intermittents que l’accord spécifique à Mayotte peut prévoir, ni sur l’allocation de solidarité spécifique de droit commun.",
+      "reasoning": "R. 5524-10 écarte à Mayotte « les dispositions de la section 3 du chapitre IV du titre II du livre IV de la cinquième partie du code du travail (partie réglementaire) », sans distinguer entre ses sous-sections. En font partie D. 5424-50, qui donne aux allocations spécifiques de L. 5424-21 la forme d’une allocation de professionnalisation et de solidarité ou d’une allocation de fin de droits, D. 5424-51, qui subordonne la première à 507 heures de travail sur une période qu’il fixe, et D. 5424-53, qui régit la seconde. L. 5424-21 renvoie à un décret ses modalités d’application ; ce sont ces articles, que R. 5524-10 écarte. L. 5524-3 prévoit que les accords spécifiques à Mayotte peuvent comporter des règles propres aux artistes et techniciens intermittents du spectacle, en vue d’un alignement progressif. Par contraste, R. 5524-11 rend la section 4 voisine applicable à Mayotte sous adaptations : le même décret traite différemment les deux sections."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L. 5423-3 ouvre l’allocation de solidarité spécifique aux artistes non salariés qui ne peuvent prétendre à l’allocation d’assurance, selon des conditions d’âge et d’activité antérieure. Ces conditions figurent dans la section 3 réglementaire : D. 5424-62 vise, dans les conditions et selon les modalités de droit commun auxquelles il renvoie, 1° les artistes auteurs d’œuvres et 2° les artistes du spectacle non réputés salariés, à condition de justifier d’un exercice professionnel et d’en avoir retiré des moyens d’existence réguliers pendant au moins trois ans, cette condition étant réputée satisfaite pour les artistes auteurs qui justifient de leur affiliation au régime général de la sécurité sociale ; D. 5424-63 exige dix-huit ans au moins ; D. 5424-64 limite l’attribution à 274 jours, de nouveaux droits pouvant être ouverts si les conditions sont de nouveau remplies. R. 5524-10 rend toute cette section inapplicable à Mayotte. Quelles conditions d’âge et d’activité antérieure s’appliquent alors à un artiste non salarié de Mayotte qui invoque L. 5423-3, et la réponse relève-t-elle d’un renvoi explicite ou d’un arbitrage ?",
+      "article_ids": [
+        "LEGIARTI000037583938",
+        "LEGIARTI000006903849",
+        "LEGIARTI000018524804",
+        "LEGIARTI000018524802",
+        "LEGIARTI000018524800"
+      ]
+    },
+    {
+      "question": "R. 5524-7 remplace, pour Mayotte, la référence à L. 5422-23 par la référence à L. 5524-3 dans R. 5422-17, qui s’ouvre alors par « Dans le cas prévu à l’article L. 5524-3 ». L. 5422-23 décrit un cas précis : l’accord prévu à L. 5422-20 qui n’a pas été signé par la totalité des organisations représentatives d’employeurs et de salariés, et que le Premier ministre peut agréer selon une procédure déterminée par décret en Conseil d’État, en l’absence d’opposition exprimée dans les conditions prévues par ce décret. L. 5524-3 prévoit que Mayotte peut faire l’objet d’accords spécifiques conclus en application de L. 5422-20, dans les conditions fixées par les deux articles qu’il désigne, écarte pour ces accords la section 3 législative du chapitre sur les régimes particuliers et leur permet, dans les mêmes conditions, des règles propres aux artistes et techniciens intermittents du spectacle en vue d’un alignement progressif avec celles des autres territoires qu’il énumère. La référence substituée désigne-t-elle encore le seul accord incomplètement signé, ou tout accord spécifique à Mayotte ?",
+      "article_ids": [
+        "LEGIARTI000037583884",
+        "LEGIARTI000038893080",
+        "LEGIARTI000037388444",
+        "LEGIARTI000037388518",
+        "LEGIARTI000037388454"
+      ]
+    },
+    {
+      "question": "Pour l’allocation des travailleurs indépendants à Mayotte, les montants figurent dans l’article de droit commun : le II de D. 5424-74 fixe le montant forfaitaire et le montant minimum à 19,73 € et 13,15 € par jour, contre 26,30 € et 19,73 € au I pour la métropole, la Guadeloupe, la Guyane, la Martinique, La Réunion, Saint-Barthélemy, Saint-Martin et Saint-Pierre-et-Miquelon. Les conditions adaptées sont ailleurs : R. 5524-11 rend la section 4 applicable à Mayotte en fixant à 7 500 € le montant des revenus antérieurs d’activité du 3° de R. 5424-70 (10 000 € dans cet article), calculés sur la période définie au II de R. 5424-71, et en remplaçant, au 4°, des autres ressources « inférieures au montant forfaitaire mensuel » par des ressources « inférieures à 75 % du montant forfaitaire mensuel » ; il n’adapte ni le 1° (deux ans d’activité non salariée ininterrompue au titre d’une seule et même entreprise jusqu’au fait générateur, condition réputée remplie par deux ans d’affiliation au régime général pour les personnes de l’article L. 382-1 du code de la sécurité sociale) ni le 2° (recherche effective d’emploi). Un renvoi de R. 5424-70 vers R. 5524-11, ou la mention des deux seuils de Mayotte dans R. 5424-70 comme à D. 5424-74, permettrait-il de les trouver au même endroit sans modifier aucun seuil ?",
+      "article_ids": [
+        "LEGIARTI000045456007",
+        "LEGIARTI000045456002",
+        "LEGIARTI000045455999",
+        "LEGIARTI000045455997"
+      ]
+    }
+  ]
+}
