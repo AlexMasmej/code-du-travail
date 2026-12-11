@@ -1,0 +1,40 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006901133",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000036762052"
+      ],
+      "facts": "En 2024, deux salariés d'une entreprise employant habituellement 6 salariés (moins de 11 salariés) sont licenciés sans cause réelle et sérieuse (hors tout cas de nullité de l'article L. 1235-3-1) et l'employeur refuse leur réintégration. Le premier justifie de 10 années complètes d'ancienneté et le second de 11 années complètes d'ancienneté.",
+      "expected": "Pour le salarié à 10 années complètes, l'indemnité est comprise entre un minimum dérogatoire de 2,5 mois et un maximum de 10 mois de salaire brut. Pour le salarié à 11 années complètes, le second tableau ne prévoyant pas de dérogation au-delà de 10 ans, le minimum général de 3 mois s'applique avec un maximum de 10,5 mois de salaire brut.",
+      "reasoning": "L'article L. 1235-3 ne prévoit de montants minimaux dérogatoires pour les entreprises employant habituellement moins de onze salariés que jusqu'à 10 années complètes d'ancienneté (2,5 mois à 10 ans) ; au-delà de 10 ans, aucune dérogation ne figurant au second tableau, les bornes du tableau général s'appliquent (soit 3 mois minimum et 10,5 mois maximum à 11 ans)."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000019071122"
+      ],
+      "facts": "Lors de la rupture de son contrat de travail, un salarié signe un reçu pour solde de tout compte le 10 janvier 2024 mentionnant précisément le montant de son indemnité compensatrice de congés payés. Il dénonce ce reçu le 25 août 2024 pour contester ce montant.",
+      "expected": "La dénonciation est tardive : le reçu pour solde de tout compte a acquis un effet libératoire pour l'employeur concernant cette somme.",
+      "reasoning": "Aux termes de l'article L. 1234-20, le reçu pour solde de tout compte ne peut être dénoncé que dans les six mois qui suivent sa signature (soit jusqu'au 10 juillet 2024) ; au-delà de ce délai, il devient libératoire pour l'employeur pour les sommes qui y sont mentionnées."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036762026"
+      ],
+      "facts": "En 2024, un salarié comptant 1 an d'ancienneté dans une entreprise de 8 salariés est licencié en raison de faits de harcèlement moral dans les conditions de l'article L. 1152-3. Il ne demande pas sa réintégration.",
+      "expected": "Le barème de l'article L. 1235-3 est écarté et le juge octroie au salarié une indemnité qui ne peut être inférieure aux salaires des six derniers mois.",
+      "reasoning": "L'article L. 1235-3-1 écarte l'application de l'article L. 1235-3 en cas de nullité afférente à des faits de harcèlement moral (2°) et garantit, sans condition d'ancienneté ni d'effectif, une indemnité plancher au moins égale aux salaires des six derniers mois lorsque le salarié ne demande pas sa réintégration."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048600688",
+        "LEGIARTI000035643474"
+      ],
+      "facts": "Un salarié comptant 18 mois d'ancienneté dans une entreprise de 40 salariés est licencié sans cause réelle et sérieuse en 2024 (application de l'article L. 1235-3, hors nullité).",
+      "expected": "Le juge ne peut pas ordonner à l'employeur le remboursement des indemnités de chômage à France Travail au titre de l'article L. 1235-4.",
+      "reasoning": "En application de l'article L. 1235-5, les dispositions de l'article L. 1235-4 relatives au remboursement des indemnités de chômage en cas de méconnaissance de l'article L. 1235-3 ne sont pas applicables au licenciement d'un salarié ayant moins de deux ans d'ancienneté dans l'entreprise."
+    }
+  ]
+}

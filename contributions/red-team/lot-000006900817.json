@@ -1,0 +1,59 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006900817",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000026268420",
+        "LEGIARTI000045391810",
+        "LEGIARTI000045391805"
+      ],
+      "facts": "Après le 1er septembre 2022, un employeur inflige un blâme disciplinaire à un salarié en représailles de son témoignage de bonne foi sur des faits de harcèlement sexuel (mesure de l'article L. 1121-2 protégée par l'article L. 1153-2). Des poursuites correctionnelles sont engagées sur le fondement de l'article L. 1155-2, dont le texte vise toujours les articles L. 1152-2, L. 1153-2 et L. 1153-3.",
+      "reading_a": "L'article L. 1155-2 vise « les faits de discriminations commis à la suite d'un harcèlement moral ou sexuel définis aux articles L. 1152-2, L. 1153-2 et L. 1153-3 ». Si le renvoi à l'article L. 1153-3 (abrogé au 1er septembre 2022) est caduc, le renvoi direct à l'article L. 1153-2 demeure en vigueur ; toutefois, l'article L. 1153-2 renvoie aux mesures de l'article L. 1121-2 sans définir de « discriminations », ce qui laisse incertaine la qualification pénale d'un blâme disciplinaire au regard du texte d'incrimination.",
+      "reading_b": "Le renvoi direct de l'article L. 1155-2 à l'article L. 1153-2 en vigueur suffit à maintenir le fondement légal de l'incrimination pour les mesures protégées envers le témoin de bonne foi (indépendamment de la caducité du renvoi à l'article L. 1153-3), la caractérisation d'un « fait de discrimination » résultant alors de l'appréciation factuelle de la mesure (par exemple un blâme ou un retrait de prime) par le juge.",
+      "consequence": "La seule caducité du renvoi à l'article L. 1153-3 n'emporte pas relaxe automatique dès lors que le renvoi direct à l'article L. 1153-2 subsiste ; l'incertitude porte sur la qualification de « fait de discrimination » appliquée à la mesure de représailles (blâme disciplinaire). L'affichage et l'insertion de la décision restent une peine complémentaire facultative, distincte de la peine d'un an d'emprisonnement et 3 750 € d'amende.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000043893894",
+        "LEGIARTI000045391805",
+        "LEGIARTI000045391801"
+      ],
+      "facts": "Un salarié refuse de subir un propos isolé (non répété) à connotation sexiste et humiliante et fait l'objet d'une sanction disciplinaire en représailles.",
+      "expected": "La sanction disciplinaire est nulle bien que le propos n'ait pas été répété.",
+      "reasoning": "L'article L. 1153-2 étend expressément la protection contre les mesures de l'article L. 1121-2 au cas du 1° de l'article L. 1153-1 même lorsque les propos ou comportements n'ont pas été répétés, et l'article L. 1153-4 frappe de nullité tout acte contraire à l'article L. 1153-2."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006900817",
+        "LEGIARTI000006900818"
+      ],
+      "facts": "Un agent contractuel d'un établissement public employé dans les conditions du droit privé subit des agissements répétés de harcèlement moral dégradant ses conditions de travail.",
+      "expected": "Les dispositions du titre V (dont l'article L. 1152-1) lui sont applicables.",
+      "reasoning": "L'article L. 1151-1 rend expressément les dispositions du titre V applicables au personnel des personnes publiques employé dans les conditions du droit privé, sans réserve statutaire particulière."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006900832",
+        "LEGIARTI000033019902"
+      ],
+      "facts": "Deux victimes des mêmes faits de harcèlement sexuel donnent chacune leur accord écrit à un syndicat représentatif dans l'entreprise pour agir en justice en leur faveur : l'une est salariée de l'entreprise, l'autre est une candidate externe à un emploi jamais embauchée.",
+      "expected": "Les deux victimes bénéficient de l'aménagement probatoire de l'article L. 1154-1, mais l'action syndicale de substitution de l'article L. 1154-2 n'est ouverte qu'en faveur de la salariée de l'entreprise.",
+      "reasoning": "L'article L. 1154-2 subordonne expressément l'action de substitution à la qualité de « salarié de l'entreprise » (avec accord écrit), le renvoi à l'article L. 1154-1 régissant les conditions de preuve et non l'extension des bénéficiaires de la substitution à une candidate externe."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000026268420",
+        "LEGIARTI000045391805"
+      ],
+      "facts": "Après le 1er septembre 2022, un employeur inflige à un salarié un retrait de prime dont le caractère discriminatoire en raison de son témoignage de bonne foi sur des faits de harcèlement sexuel est établi.",
+      "expected": "Bien que le renvoi de l'article L. 1155-2 à l'article L. 1153-3 soit caduc depuis l'abrogation de ce dernier, le renvoi direct à l'article L. 1153-2 subsiste et fonde les poursuites dès lors que le caractère discriminatoire du retrait de prime est établi.",
+      "reasoning": "L'article L. 1155-2 vise directement l'article L. 1153-2 en vigueur, lequel protège le témoin de bonne foi contre les mesures de l'article L. 1121-2 ; la caducité du renvoi à l'article L. 1153-3 ne fait pas obstacle à l'application de l'article L. 1155-2 lorsque la mesure constitue un fait de discrimination établi."
+    }
+  ]
+}
