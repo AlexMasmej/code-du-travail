@@ -24243,14 +24243,27 @@
       "unit": "lot-000037387739",
       "mission": "red-team",
       "basis": "draft-eea3051f471cb60151f62f7d37729d1e4011d21016d050d1d4e370c289420f46",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3406,
       "assigned_at": "2026-12-11T16:45:01Z",
       "expires_at": "2026-12-13T16:45:01Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "ce7f785e38d848c190bcd49eace488786799e7b9",
+      "file_matches": true
+    },
+    "3405": {
+      "owner": "AlexMasmej",
+      "unit": "inter-8665551403974cdb24d13e5aa009e7c60be36db865d326617578fb604a19bc3b",
+      "mission": "cross-check",
+      "basis": "cross-inter-8665551403974cdb24d13e5aa009e7c60be36db865d326617578fb604a19bc3b",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T16:47:27Z",
+      "expires_at": "2026-12-13T16:47:27Z",
+      "web_ticket": "05978ea3706844b19ab5ed8115f95824"
     }
   },
-  "updated_at": "2026-12-11T16:46:52Z",
+  "updated_at": "2026-12-11T16:47:53Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -37674,12 +37687,20 @@
       "mode": "durable",
       "until": "2026-12-15T16:55:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "3405": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T16:46:20Z",
+    "observed_at": "2026-12-11T16:47:27Z",
     "complete": true,
     "entries": [
       {
@@ -45129,6 +45150,13 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-9fec47d8d95f56d423524aa0cfe7c70f90bb170bc2dff23077de2a21dc6456b2"
+      },
+      {
+        "pr": 3406,
+        "head": "ce7f785e38d848c190bcd49eace488786799e7b9",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000037387739"
       }
     ],
     "file_cache": {
