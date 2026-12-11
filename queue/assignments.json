@@ -23741,15 +23741,28 @@
       "unit": "inter-0bef0bb11f1f143899b473087a4c253d679753f0aebd53b931b932bc2811a3a2",
       "mission": "cross-check",
       "basis": "cross-inter-0bef0bb11f1f143899b473087a4c253d679753f0aebd53b931b932bc2811a3a2",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3335,
       "assigned_at": "2026-12-11T14:56:05Z",
       "expires_at": "2026-12-13T14:56:05Z",
       "web_ticket": "06d3673b5f8a439bb954335de32fa1f3",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "aaf28485b5c25e12e70a2bfc7850716c528fd75c",
+      "file_matches": true
+    },
+    "3333": {
+      "owner": "AlexMasmej",
+      "unit": "inter-c9f93544d504db7bc19572754b4ca8ee380b25d9147735b3994c0d93de745b92",
+      "mission": "cross-check",
+      "basis": "cross-inter-c9f93544d504db7bc19572754b4ca8ee380b25d9147735b3994c0d93de745b92",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-11T14:57:08Z",
+      "expires_at": "2026-12-13T14:57:08Z",
+      "web_ticket": "c52327f2c5ec4495ade4180043ca49a1"
     }
   },
-  "updated_at": "2026-12-11T14:56:32Z",
+  "updated_at": "2026-12-11T14:57:33Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -36885,12 +36898,20 @@
       "mode": "none",
       "until": null,
       "status": "needs-setup",
+      "next_action": "follow-current-pr"
+    },
+    "3333": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T14:56:05Z",
+    "observed_at": "2026-12-11T14:57:08Z",
     "complete": true,
     "entries": [
       {
@@ -44137,6 +44158,13 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-e17c9acef2ea75d87364250a7899bcaff1cf0a293c21ea15c80f993d8b4c8414"
+      },
+      {
+        "pr": 3335,
+        "head": "aaf28485b5c25e12e70a2bfc7850716c528fd75c",
+        "owner": "xterLeVrai",
+        "mission": "cross-check",
+        "unit": "inter-0bef0bb11f1f143899b473087a4c253d679753f0aebd53b931b932bc2811a3a2"
       }
     ],
     "file_cache": {
@@ -44215,6 +44243,29 @@
       },
       "3330": {
         "head": "db1fe18d1b0c1e8a9933f6f23b36eeaab5ff0d74",
+        "base": "ca343a3600318dbf669925bb600a7da0914a5906",
+        "changed_files": 4,
+        "files": [
+          {
+            "filename": ".github/workflows/pr-signal.yml",
+            "status": "modified"
+          },
+          {
+            "filename": "docs/administration.md",
+            "status": "modified"
+          },
+          {
+            "filename": "tests/test_review_sweep.py",
+            "status": "modified"
+          },
+          {
+            "filename": "tests/test_web_reservation.py",
+            "status": "modified"
+          }
+        ]
+      },
+      "3334": {
+        "head": "56f89f6842f922e577fddab0ef3ddecedaec1e75",
         "base": "ca343a3600318dbf669925bb600a7da0914a5906",
         "changed_files": 4,
         "files": [
