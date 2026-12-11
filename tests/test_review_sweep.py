@@ -16,9 +16,9 @@ from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from review_sweep import filing_signal, direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing, observe_review, review_worklist, save_review_worklist
-from review_sweep import reviewer_lease_transition, reviewer_lease_json, REVIEWER_LEASE_MAX_GENERATION
+from review_sweep import reviewer_lease_transition, reviewer_lease_json, reviewer_lease_confirm, reviewer_verdict_preflight, REVIEWER_LEASE_MAX_GENERATION
 from orchestrator_gate import (GitHub, GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
-                               ADMIN_WAITING_TESTS, CORRECTED_REVIEW, OWNER_APPROVED, WEBSITE_STATUS)
+                               ADMIN_WAITING_TESTS, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, WEBSITE_STATUS)
 
 
 HEAD, BASE = "1" * 40, "2" * 40
@@ -183,6 +183,163 @@ class ReviewerLeaseTests(unittest.TestCase):
         self.assertEqual(result["path"], "queue/reviewer-lease.json")
         self.assertFalse(result["can_publish"])
 
+    def confirmation(self):
+        plan = self.plan("acquire")
+        return {"state": plan["state"], "content": plan["content"],
+                "expected_sha": self.blob(plan["state"]), "sha": self.blob(plan["state"]),
+                "expected_ref": "c" * 40, "ref": "c" * 40, "now": self.stamp()}
+
+    def test_confirmation_ignores_nested_key_order_without_granting_publication(self):
+        request = self.confirmation()
+        observed = json.loads(request["content"])
+        request["state"] = dict(reversed(list(observed.items())))
+        request["state"]["holder"] = dict(reversed(list(observed["holder"].items())))
+        self.assertNotEqual(json.dumps(request["state"]), json.dumps(observed))
+        before = deepcopy(request)
+        with patch("review_sweep.GitHub", side_effect=AssertionError("network access")), \
+             patch("review_sweep.subprocess.check_output", side_effect=AssertionError("CLI access")):
+            self.assertEqual(reviewer_lease_confirm(request),
+                             {"confirmed": True, "generation": 1, "can_publish": False})
+        self.assertEqual(request, before)
+
+    def test_confirmation_requires_both_blob_and_pinned_commit_bindings(self):
+        request = self.confirmation()
+        for field in ("expected_sha", "sha", "expected_ref", "ref"):
+            for value in ("d" * 40, "main", "", True, None):
+                with self.subTest(field=field, value=value):
+                    result = reviewer_lease_confirm(dict(request, **{field: value}))
+                    self.assertFalse(result["confirmed"])
+                    self.assertFalse(result["can_publish"])
+        historical = reviewer_lease_confirm(request)
+        self.assertTrue(historical["confirmed"])
+        # A successful historical read cannot confirm a different current blob.
+        current = dict(request, expected_ref="d" * 40, ref="d" * 40, sha="e" * 40)
+        self.assertFalse(reviewer_lease_confirm(current)["confirmed"])
+
+    def test_confirmation_rejects_real_state_changes_and_unknown_fields(self):
+        original = self.confirmation()
+        states = []
+        for field, value in (("generation", 2), ("schema", True), ("generation", True),
+                             ("generation", 1.0), ("unknown", None), ("updated_at", self.stamp(1))):
+            states.append(dict(original["state"], **{field: value}))
+        for field, value in (("nonce", "2" * 32), ("run_id", "other-run"),
+                             ("expires_at", self.stamp(1199)), ("renewed_at", self.stamp(1)),
+                             ("acquired_at", self.stamp(-1)), ("unknown", None)):
+            changed = deepcopy(original["state"])
+            changed["holder"][field] = value
+            states.append(changed)
+        states.append({k: v for k, v in original["state"].items() if k != "updated_at"})
+        for state in states:
+            with self.subTest(state=state):
+                result = reviewer_lease_confirm(dict(original, content=json.dumps(state)))
+                self.assertFalse(result["confirmed"])
+                self.assertFalse(result["can_publish"])
+        # Validate both sides: Python equality alone treats True and 1 as equal.
+        for field, value in (("schema", True), ("generation", True), ("generation", 1.0)):
+            expected = dict(original["state"], **{field: value})
+            self.assertFalse(reviewer_lease_confirm(dict(original, state=expected))["confirmed"])
+
+    def test_confirmation_rejects_ambiguous_json_and_incomplete_requests(self):
+        request = self.confirmation()
+        for raw in ('{"schema":1,' + request["content"].lstrip()[1:],
+                    request["content"].replace('"generation": 1', '"generation": NaN'),
+                    request["content"].replace('"generation": 1', '"generation": Infinity'),
+                    request["content"].replace('"holder": {', '"holder": {"nonce":"' + "2" * 32 + '",'),
+                    "[]", "null", "not json", " " * 16385):
+            with self.subTest(raw=raw[:80]):
+                self.assertFalse(reviewer_lease_confirm(dict(request, content=raw))["confirmed"])
+        for malformed in (None, {}, dict(request, unknown=True),
+                          {k: v for k, v in request.items() if k != "ref"},
+                          dict(request, now="2026-99-04T00:00:00Z")):
+            self.assertFalse(reviewer_lease_confirm(malformed)["confirmed"])
+
+    def test_confirmation_does_not_replace_expiry_or_own_identity_check(self):
+        request = self.confirmation()
+        self.cas(self.plan("acquire"))
+        for seconds, actor, nonce, reason in ((1200, "hourly", "1" * 32, "expired-or-uncertain"),
+                                             (0, "foreign", "1" * 32, "not-holder"),
+                                             (0, "hourly", "2" * 32, "not-holder")):
+            confirmation = reviewer_lease_confirm(dict(request, now=self.stamp(seconds)))
+            self.assertTrue(confirmation["confirmed"])
+            self.assertFalse(confirmation["can_publish"])
+            result = self.plan("check", seconds, actor, nonce,
+                               expected_generation=confirmation["generation"])
+            self.assertEqual(result["reason"], reason)
+            self.assertFalse(result["can_publish"])
+
+
+class ReviewerVerdictPreflightTests(unittest.TestCase):
+    def setUp(self):
+        self.contribution = {"mission": "cross-check", "sources": [
+            {"article_id": "LEGIARTI1"}, {"article_id": "LEGIARTI2"}]}
+        self.body = (f"/orchestrateur accepter {HEAD} {BASE}\n"
+                     "Cas indépendant : faits distincts et vérifiés sur les deux lots.\n"
+                     "Issue selon les sources : LEGIARTI1 et LEGIARTI2 produisent la même issue.\n"
+                     "Issue selon la proposition : même résultat pour ces faits précis.")
+
+    def preflight(self, body=None, contribution=None, **changes):
+        return reviewer_verdict_preflight(self.body if body is None else body,
+            self.contribution if contribution is None else contribution,
+            head=changes.get("head", HEAD), base=changes.get("base", BASE))
+
+    def test_cross_check_1406_requires_exact_source_line_and_every_identifier(self):
+        self.assertTrue(self.preflight()["valid"])
+        malformed = [self.body.replace("Issue selon les sources : ", "Sources : "),
+                     self.body.replace("LEGIARTI2", "article 2"),
+                     self.body.replace("LEGIARTI2", "article 2") + "\nLEGIARTI2 cité ailleurs.",
+                     self.body.replace("Cas indépendant : ", "Mon cas : "),
+                     self.body.replace("Issue selon la proposition : ", "Proposition : ")]
+        for body in malformed:
+            with self.subTest(body=body):
+                result = self.preflight(body)
+                self.assertFalse(result["valid"])
+                self.assertEqual(result["reason"], "invalid-verdict-format")
+                self.assertFalse(result["can_publish"])
+
+    def test_preflight_rejects_malformed_corriger_even_when_gate_falls_back_to_it(self):
+        from orchestrator_gate import verdict
+        for decision in ("accepter", "corriger", "hors-mandat"):
+            for reasons in ("Bref.", "<!-- " + "x" * 80 + " -->",
+                            "<!-- debut-revue:2026-12-07T10:00:00Z -->"):
+                body = f"/orchestrateur {decision} {HEAD} {BASE}\n{reasons}"
+                with self.subTest(decision=decision, reasons=reasons):
+                    self.assertEqual(verdict([{"user": {"login": "r"}, "body": body}],
+                                             "r", HEAD, BASE), "corriger")
+                    result = self.preflight(body)
+                    self.assertFalse(result["valid"])
+                    self.assertEqual(result["reason"], "insufficient-reasons")
+
+    def test_preflight_keeps_single_verdict_parser_behavior_without_authority(self):
+        before = deepcopy(self.contribution)
+        for mission in ("simplify", "red-team", "cross-check"):
+            for decision in ("accepter", "corriger", "hors-mandat"):
+                contribution = dict(self.contribution, mission=mission)
+                with self.subTest(mission=mission, decision=decision), \
+                     patch("review_sweep.GitHub", side_effect=AssertionError("network access")), \
+                     patch("review_sweep.subprocess.check_output", side_effect=AssertionError("CLI access")):
+                    result = self.preflight(self.body.replace("accepter", decision), contribution)
+                    self.assertEqual(result, {"valid": True, "decision": decision,
+                                              "reason": None, "can_publish": False})
+        self.assertEqual(self.contribution, before)
+        # Ordinary reviews retain the gate's existing rationale-only format.
+        body = f"/orchestrateur accepter {HEAD} {BASE}\n" + "Motif juridique développé. " * 3
+        self.assertTrue(self.preflight(body, {"mission": "simplify"})["valid"])
+
+    def test_preflight_requires_actual_pair_and_cross_check_sources(self):
+        for field in ("head", "base"):
+            for value in ("c" * 40, "main", None, True):
+                self.assertFalse(self.preflight(**{field: value})["valid"])
+        for body in ("", self.body.replace("/orchestrateur", "/autre"),
+                     "Citation du verdict :\n" + self.body):
+            self.assertFalse(self.preflight(body)["valid"])
+        for contribution in ({}, {"mission": "unknown"}, {"mission": "cross-check"},
+                             {"mission": "cross-check", "sources": []},
+                             {"mission": "cross-check", "sources": [{}]},
+                             {"mission": "cross-check", "sources": [{"article_id": True}]},
+                             {"mission": "cross-check", "sources": [{"article_id": "LEGIARTI1"}] * 2},
+                             {"mission": "cross-check", "sources": [{"article_id": "LEGIARTI3"}]}):
+            self.assertFalse(self.preflight(contribution=contribution)["valid"])
+
 
 def item(number=1, state="PENDING", age=15):
     return {"number": number, "isDraft": False, "headRefOid": HEAD, "baseRefOid": BASE,
@@ -190,7 +347,7 @@ def item(number=1, state="PENDING", age=15):
             "commits": {"nodes": [{"commit": {"oid": HEAD, "status": {"context": {
                 "targetUrl": f"https://github.com/o/r/actions/runs/1#base-{BASE}",
                 "state": state, "updatedAt": (NOW - timedelta(minutes=age)).isoformat(),
-                "description": "Dossier conforme. Revue attendue.",
+                "description": FIRST_REVIEW,
                 "creator": {"login": "github-actions", "__typename": "Bot"}}}}}]}}
 
 
@@ -461,6 +618,17 @@ class ReviewSweepTests(unittest.TestCase):
         inspect.assert_not_called()
         self.assertIn("inspection persistante demandée", entries[0])
 
+    @patch("review_sweep.reconcile")
+    def test_successful_direct_gate_spends_no_quota_on_a_second_inspection(self, inspect):
+        api, entries = Mock(), []
+        event = self.recovery_event()
+        event["workflow_run"]["id"] = 9761
+        self.assertEqual(run_event(api, "o/r", "main", "owner", None, entries,
+                                   "workflow_run", event), [])
+        self.assertEqual(api.mock_calls, [])
+        inspect.assert_not_called()
+        self.assertIn("pas de réveil général en double", entries[0])
+
     @patch("review_sweep.time.time", return_value=NOW.timestamp())
     @patch("review_sweep.reconcile")
     def test_relay_respects_either_quota_floor_before_any_paid_request_or_dispatch(self, inspect, tick):
@@ -516,7 +684,7 @@ class ReviewSweepTests(unittest.TestCase):
         for conclusion in ("failure", "skipped", "cancelled", "timed_out", "action_required"):
             with self.subTest(conclusion=conclusion):
                 api, event = Mock(), self.recovery_event()
-                event["workflow_run"]["conclusion"] = conclusion
+                event["workflow_run"].update(id=9761, conclusion=conclusion)
                 self.assertEqual(run_event(api, "o/r", "main", "owner", None, [], "workflow_run", event), [])
                 api.request.assert_called_once_with("actions/workflows/review-sweep.yml/dispatches",
                                                     {"ref": "main", "inputs": {}})
@@ -652,19 +820,21 @@ class ReviewSweepTests(unittest.TestCase):
         candidate = (workflows/"pr-signal.yml").read_text()
         gate = (workflows/"review.yml").read_text()
         trigger = candidate.split("\npermissions:")[0]
-        signal = candidate.split("\n  signal:\n")[1].split("\n  tests-projet:\n")[0]
+        jobs = candidate.split("\njobs:\n", 1)[1]
+        self.assertTrue(jobs.startswith("  signal:\n"))
         self.assertIn("\n  pull_request:\n", trigger)
         self.assertNotIn("paths:", trigger)
         self.assertNotIn("paths-ignore:", trigger)
         self.assertIn("synchronize", trigger)
         self.assertIn("permissions: {}", candidate)
-        self.assertNotIn("uses:", signal)
-        self.assertNotIn("GH_TOKEN", signal)
+        self.assertNotIn("uses:", jobs)
+        self.assertNotIn("GH_TOKEN", jobs)
+        self.assertNotIn("tests-projet:", candidate)
+        self.assertNotIn("github.event.pull_request.head.sha", candidate)
+        self.assertNotIn("actions/checkout@", candidate)
         self.assertNotIn("pull_request_target:", worker)
         self.assertNotIn("filing-wake:", worker)
         self.assertNotIn("pull_request_target:", candidate)
-        self.assertIn("if: startsWith(github.event.pull_request.title, '[ADMIN] ')", candidate)
-        self.assertIn("ref: ${{ github.event.pull_request.head.sha }}", candidate)
         self.assertIn('workflows: ["Signal de contribution", "Contrôles techniques du mainteneur"]', gate)
         self.assertIn("github.event.workflow_run.event == 'pull_request'", gate)
         self.assertIn("ref: ${{ github.sha }}", gate)
@@ -800,11 +970,18 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertIn("github.event.workflow_run.event == 'workflow_run'", relay)
         self.assertIn("github.event.workflow_run.path == '.github/workflows/review.yml'", relay)
         self.assertNotIn("github.event.workflow_run.conclusion", relay)
+        self.assertIn("cron: '2-59/5 * * * *'", workflow)
+        direct = (Path(__file__).resolve().parents[1] / ".github/workflows/review.yml").read_text()
+        self.assertIn("inputs[pr]=${PR_NUMBER}", direct)
+        self.assertIn("inputs[head]=${HEAD_SHA}", direct)
+        self.assertIn("inputs[base]=${BASE_SHA}", direct)
         self.assertNotIn("actions/cache", relay)
         self.assertNotIn("pull-requests:", relay)
         self.assertIn('["schedule","push","workflow_dispatch"]', inspect)
         self.assertNotIn("cache-mode: write", workflow)
-        self.assertNotIn("\nconcurrency:\n", workflow)
+        admission = workflow.split("\njobs:\n", 1)[0].split("\nconcurrency:\n", 1)[1]
+        self.assertNotIn("group: file-des-revues\n", admission)
+        self.assertIn("queue: single", admission)
         self.assertIn("concurrency:\n      group: file-des-revues-reveils\n      queue: single\n      cancel-in-progress: false", relay)
         self.assertIn("concurrency:\n      group: file-des-revues\n      queue: max\n      cancel-in-progress: false", inspect)
         self.assertNotIn("queue: max", relay)
@@ -1046,6 +1223,24 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(len(rows), 200)
         self.assertEqual(omitted, 1)
         self.assertNotIn(1, [row["pr"] for row in rows])
+
+    @patch("review_sweep.datetime", wraps=datetime)
+    def test_acceptance_recovery_survives_worklist_age_and_size_projection(self, clock):
+        clock.now.return_value = NOW
+        state = {}
+        prior = (comment("owner", f"/orchestrateur accepter {HEAD} {BASE}\nMotif juridique vérifié."),
+                 HEAD, BASE, "accepter")
+        for number in range(1, 204):
+            observe_review(state, "o/r", item(number), BASE, [], prior, "accepter", NOW, False)
+        state["substantive_reviews"]["1"]["observed_at"] = (NOW - timedelta(hours=25)).isoformat()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            save_review_worklist(state, path, [])
+            document = json.loads(path.with_name("review-worklist.json").read_text())
+        self.assertEqual(len(document["items"]), 200)
+        self.assertFalse(document["complete"])
+        self.assertNotIn(1, [row["pr"] for row in document["items"]])
+        self.assertEqual(set(state["substantive_reviews"]), {str(n) for n in range(1, 204)})
 
     def test_worklist_delivery_uses_the_existing_inspection_without_another_scheduler(self):
         workflow = (Path(__file__).resolve().parents[1]/".github/workflows/review-sweep.yml").read_text()
@@ -1646,7 +1841,7 @@ class ReviewSweepTests(unittest.TestCase):
         exact = [call for call in api.graphql.call_args_list if "number" in call.args[1]]
         fair = [call for call in api.graphql.call_args_list if "order" in call.args[1]]
         self.assertEqual(len(exact), 3)  # Stale merge intent is re-read before scope classification.
-        self.assertEqual(len(fair), 3)  # Even the stale-base dispatch advances fairness.
+        self.assertEqual(len(fair), 1)  # A wake burst pays for only one fair slice.
         self.assertTrue(all(call.args[1]["order"] == {"field": "CREATED_AT", "direction": "ASC"}
                             and call.args[1]["limit"] == 2 for call in fair))
         self.assertEqual(sent, [("actions/workflows/merge-approved.yml/dispatches",
@@ -1689,16 +1884,17 @@ class ReviewSweepTests(unittest.TestCase):
                 api.graphql.side_effect = query
                 api.request.side_effect = request
                 path = Path(folder) / "state.json"
-                for expected_cursor in ("2", "4", None):
+                for tick, expected_cursor in ((0, "2"), (1, "2"), (61, "4")):
                     summary = []
                     expected_base = "c" * 40 if scenario == "changed-base" else BASE
-                    self.assertEqual(reconcile(api, "o/r", "main", "owner", path, summary,
-                                               target=(99, HEAD, expected_base)), [])
+                    with patch("review_sweep.time.time", return_value=NOW.timestamp() + tick):
+                        self.assertEqual(reconcile(api, "o/r", "main", "owner", path, summary,
+                                                   target=(99, HEAD, expected_base)), [])
                     self.assertEqual(json.loads(path.read_text())["cursor"], expected_cursor)
                     count = int(summary[0].split()[0])
-                    self.assertEqual(count, 3 if scenario == "current" else 2)
+                    self.assertEqual(count, (1 if scenario == "current" else 0) + (0 if tick == 1 else 2))
                     self.assertLessEqual(count, 4)
-                self.assertEqual(scans, [1, 2, 3, 4, 5, 6])
+                self.assertEqual(scans, [1, 2, 3, 4])
                 self.assertEqual(api.reserve, 150)
                 self.assertEqual(api.quota_preflight.call_count, 3)
 
@@ -1739,6 +1935,399 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(writes, [("actions/workflows/merge-approved.yml/dispatches",
                                   {"ref": "main", "inputs": {"pr": "1", "head": HEAD, "base": BASE}})])
         trusted.assert_called_once()
+
+
+class MergeAdmissionTests(unittest.TestCase):
+    def setUp(self):
+        self.api, self.state = Mock(), {}
+        self.rows, self.reads, self.writes = [], [], []
+        self.api.request.side_effect = self.request
+        self.clock = self.enterContext(patch("review_sweep.datetime", wraps=datetime))
+        self.clock.now.return_value = NOW
+        self.enterContext(patch("review_sweep.owner_website_change", return_value=False))
+        self.enterContext(patch("review_sweep.project_admin_route", return_value=None))
+        self.enterContext(patch("merge_approved.trusted_run", return_value=True))
+
+    def accepted(self, number, merge_state="CLEAN", gate_state="SUCCESS"):
+        row = dict(item(number, state=gate_state), state="OPEN", baseRefName="main",
+                   mergeStateStatus=merge_state, createdAt=NOW.isoformat(), changedFiles=1,
+                   author={"login": "author"}, headRepository={"nameWithOwner": "author/r"},
+                   files={"nodes": [{"path": f"contributions/simplify/lot-{number:012d}.json", "changeType": "ADDED"}],
+                          "pageInfo": {"hasNextPage": False}})
+        gate = row["commits"]["nodes"][0]["commit"]["status"]["context"]
+        gate["updatedAt"] = (NOW - timedelta(seconds=1)).isoformat()
+        if gate_state == "FAILURE":
+            gate["description"] = "Actualiser la branche de la PR depuis main."
+        row["comments"]["nodes"] = [{"author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur accepter {HEAD} {BASE}\nLe seuil et toutes ses exceptions sont conservés dans le cas indépendant.",
+            "createdAt": (NOW - timedelta(seconds=2)).isoformat(),
+            "updatedAt": (NOW - timedelta(seconds=2)).isoformat()}]
+        self.rows.append(row)
+        return row
+
+    def request(self, path, payload=None):
+        if payload is not None:
+            self.assertEqual(path, "actions/workflows/merge-approved.yml/dispatches")
+            self.writes.append(payload["inputs"])
+            return
+        self.reads.append(path)
+        if path == "git/ref/heads/main":
+            return {"object": {"sha": BASE}}
+        if path.startswith("pulls/"):
+            return {"state": "open", "draft": False, "head": {"sha": HEAD}, "base": {"ref": "main"}}
+        self.fail(path)
+
+    def inspect(self, seconds=0, **options):
+        self.clock.now.return_value = NOW + timedelta(seconds=seconds)
+        self.summary = []
+        self.assertEqual(sweep(self.api, "o/r", "main", "owner", self.rows, self.summary,
+                               state=self.state, base=BASE, **options), [])
+
+    def test_blocked_a_yields_to_b_then_resumes_once_without_losing_acceptance(self):
+        for merge_state in ("BLOCKED", "DIRTY", "UNKNOWN"):
+            with self.subTest(merge_state=merge_state):
+                self.rows, self.state, self.writes, self.reads = [], {}, [], []
+                a = self.accepted(1, merge_state)
+                self.accepted(2)
+                self.inspect()
+                self.assertEqual(self.writes, [{"pr": "2", "head": HEAD, "base": BASE}])
+                retained = self.state["substantive_reviews"]["1"]
+                self.assertEqual(retained["state"], "accepted_waiting_merge")
+                self.assertEqual(retained["merge_state"], merge_state)
+                self.assertEqual(retained["merge_deferred_reason"], "github_" + merge_state.lower())
+                self.assertEqual(retained["observed_at"], NOW.isoformat())
+                self.assertNotIn("merge-approved.yml:1", self.state["dispatches"])
+                self.assertFalse(any(path.startswith("pulls/1") for path in self.reads))
+                a["mergeStateStatus"] = "CLEAN"
+                self.inspect(1)
+                self.assertEqual([row["pr"] for row in self.writes], ["2", "1"])
+                self.assertNotIn("merge_deferred_reason", self.state["substantive_reviews"]["1"])
+                self.inspect(2)
+                self.assertEqual([row["pr"] for row in self.writes], ["2", "1"])
+                self.assertFalse(any(path.startswith("actions/runs?") for path in self.reads))
+
+    def test_existing_sync_and_optional_check_routes_still_reach_the_worker(self):
+        for merge_state, gate_state in (("BLOCKED", "FAILURE"), ("BEHIND", "FAILURE"),
+                                        ("BEHIND", "SUCCESS"), ("UNSTABLE", "SUCCESS")):
+            with self.subTest(merge_state=merge_state, gate_state=gate_state):
+                self.rows, self.state, self.writes = [], {}, []
+                self.accepted(1, merge_state, gate_state)
+                self.inspect()
+                self.assertEqual(self.writes, [{"pr": "1", "head": HEAD, "base": BASE}])
+
+    def test_blocked_target_does_not_consume_the_fair_slice_admission(self):
+        self.accepted(1, "BLOCKED")
+        self.accepted(2)
+        self.inspect(merge_only_numbers=(1,))
+        self.assertEqual(self.writes, [{"pr": "2", "head": HEAD, "base": BASE}])
+
+    def test_blocked_state_does_not_suppress_repair_of_a_stale_gate(self):
+        a = self.accepted(1, "BLOCKED")
+        a["commits"]["nodes"][0]["commit"]["status"]["context"]["targetUrl"] = (
+            "https://github.com/o/r/actions/runs/1#base-" + "f" * 40)
+        writes = []
+        def request(path, payload=None):
+            if payload is not None:
+                writes.append((path, payload))
+                return
+            return self.request(path)
+        self.api.request.side_effect = request
+        self.inspect()
+        self.assertEqual(writes, [("actions/workflows/review.yml/dispatches",
+                                   {"ref": "main", "inputs": {"pr": "1", "head": HEAD, "base": BASE}})])
+        self.assertNotIn("merge_deferred_reason", self.state["substantive_reviews"]["1"])
+
+    def test_existing_dispatch_lease_is_unchanged_when_ci_blocks_then_recovers(self):
+        a = self.accepted(1)
+        self.inspect()
+        lease = deepcopy(self.state["dispatches"]["merge-approved.yml:1"])
+        a["mergeStateStatus"] = "BLOCKED"
+        self.reads = []
+        self.inspect(5)
+        self.assertEqual(self.state["dispatches"]["merge-approved.yml:1"], lease)
+        a["mergeStateStatus"] = "CLEAN"
+        self.inspect(10)
+        self.assertEqual(self.state["dispatches"]["merge-approved.yml:1"], lease)
+        self.assertEqual(self.writes, [{"pr": "1", "head": HEAD, "base": BASE}])
+        self.assertEqual(self.reads, [])  # No probe of an incomplete run inventory or extra dispatch.
+
+    def test_post_merge_wake_purges_terminal_acceptance_and_keeps_fair_cursor_and_backoff(self):
+        old_base = "a" * 40
+        event = {"inputs": {"mode": "merge", "pr": "99", "head": HEAD, "base": old_base}}
+        for backoff in (None, "soft", "hard"):
+            with self.subTest(backoff=backoff), tempfile.TemporaryDirectory() as folder:
+                self.rows, self.state, self.writes, self.reads = [], {}, [], []
+                self.api.reset_mock()
+                target = self.accepted(99)
+                history = [comment("owner", target["comments"]["nodes"][0]["body"].replace(BASE, old_base))]
+                observe_review(self.state, "o/r", target, old_base, history,
+                               (history[0], HEAD, old_base, "accepter"), "accepter", NOW, False)
+                self.state["cursor"] = "7"
+                if backoff:
+                    self.state.update(retry_at=NOW.timestamp() + 3600, retry_kind=backoff)
+                target["state"] = "MERGED"
+                def query(text, variables):
+                    if "number" in variables:
+                        self.assertEqual(variables["number"], 99)
+                        return {"data": {"repository": {"pullRequest": target}}}
+                    self.assertEqual(variables["order"], {"field": "CREATED_AT", "direction": "ASC"})
+                    self.assertEqual((variables["after"], variables["limit"]), ("7", 2))
+                    edges = []
+                    for number in (8, 9):
+                        row = dict(item(number), state="OPEN", baseRefName="main")
+                        row["comments"]["nodes"] = [{"author": {"login": BOT, "__typename": "User"},
+                            "body": NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base=BASE),
+                            "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()}]
+                        edges.append({"cursor": str(number), "node": row})
+                    return {"data": {"repository": {"pullRequests": {
+                        "edges": edges, "pageInfo": {"hasNextPage": True}}}}}
+                self.api.graphql.side_effect = query
+                path = Path(folder) / "state.json"
+                path.write_text(json.dumps(self.state))
+                with patch("review_sweep.time.time", return_value=NOW.timestamp()):
+                    result = run_event(self.api, "o/r", "main", "owner", path, [], "workflow_dispatch", event)
+                saved = json.loads(path.read_text())
+                self.assertEqual(result, ["quota"] if backoff else [])
+                self.assertEqual(self.writes, [])
+                self.assertEqual(self.api.graphql.call_count, 0 if backoff else 2)
+                self.assertEqual(saved["cursor"], "7" if backoff else "9")
+                if backoff:
+                    self.assertIn("99", saved["substantive_reviews"])
+                    self.assertEqual(saved["retry_at"], NOW.timestamp() + 3600)
+                    self.assertEqual(self.reads, [] if backoff == "hard" else ["git/ref/heads/main"])
+                else:
+                    self.assertNotIn("99", saved["substantive_reviews"])
+                    worklist = json.loads(path.with_name("review-worklist.json").read_text())
+                    self.assertNotIn(99, [row["pr"] for row in worklist["items"]])
+
+    def remember_acceptance(self, row, seconds=0):
+        verdict = row["comments"]["nodes"][0]
+        history = [{"body": verdict["body"], "user": {"login": "owner"},
+                    "created_at": verdict["createdAt"], "updated_at": verdict["updatedAt"]}]
+        observe_review(self.state, "o/r", row, BASE, history,
+                       (history[0], HEAD, BASE, "accepter"), "accepter", NOW + timedelta(seconds=seconds), False)
+
+    def prepare_persisted_queue(self):
+        self.priority_prs = {row["number"]: row for row in self.rows}
+        self.priority_queries, self.priority_dispatches = [], []
+        def query(text, variables):
+            self.priority_queries.append(dict(variables))
+            if "number" in variables:
+                row = self.priority_prs.get(variables["number"])
+                if isinstance(row, Exception):
+                    raise row
+                return {"data": {"repository": {"pullRequest": row}}}
+            if variables["order"]["field"] == "UPDATED_AT":
+                return {"data": {"repository": {"pullRequests": {
+                    "edges": [], "pageInfo": {"hasNextPage": False}}}}}
+            after = int(variables["after"] or 0)
+            self.assertEqual(variables["limit"], 2)
+            edges = []
+            for offset in (after + 1, after + 2):
+                row = dict(item(1000 + offset), state="OPEN", baseRefName="main")
+                row["comments"]["nodes"] = [{"author": {"login": BOT, "__typename": "User"},
+                    "body": NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base=BASE),
+                    "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()}]
+                edges.append({"cursor": str(offset), "node": row})
+            return {"data": {"repository": {"pullRequests": {
+                "edges": edges, "pageInfo": {"hasNextPage": True}}}}}
+        def request(path, payload=None):
+            if payload is not None:
+                self.assertIn(path, ("actions/workflows/merge-approved.yml/dispatches",
+                                     "actions/workflows/review.yml/dispatches"))
+                self.priority_dispatches.append((path, payload["inputs"]))
+                return
+            if path.startswith("pulls/"):
+                row = self.priority_prs[int(path.split("/")[1])]
+                return {"state": "open", "draft": False, "head": {"sha": row["headRefOid"]},
+                        "base": {"ref": "main", "sha": BASE}}
+            return self.request(path)
+        self.api.graphql.side_effect = query
+        self.api.request.side_effect = request
+
+    def reconcile_persisted(self, path, seconds=0, **options):
+        self.clock.now.return_value = NOW + timedelta(seconds=seconds)
+        self.summary = []
+        with patch("review_sweep.time.time", return_value=NOW.timestamp() + seconds):
+            result = reconcile(self.api, "o/r", "main", "owner", path, self.summary, **options)
+        self.state = json.loads(path.read_text())
+        return result
+
+    def test_next_broad_or_heartbeat_serves_new_acceptance_before_historical_hints_once(self):
+        for mode in ({"broad_wake": True}, {"heartbeat": True}):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as folder:
+                self.rows, self.state = [], {}
+                for number in range(1, 36):
+                    old = self.accepted(number)
+                    self.remember_acceptance(old)
+                    self.state["substantive_reviews"][str(number)]["last_verdict_at"] = (
+                        NOW - timedelta(hours=3)).isoformat()
+                    old["state"] = "MERGED"
+                fresh = self.accepted(99)
+                self.remember_acceptance(fresh)
+                self.state.update(last_broad_at=NOW.timestamp()-1, last_inspection_at=NOW.timestamp()-1)
+                self.prepare_persisted_queue()
+                path = Path(folder) / "state.json"
+                path.write_text(json.dumps(self.state))
+                self.assertEqual(self.reconcile_persisted(path, **mode), [])
+                self.assertEqual(self.priority_queries[0]["number"], 99)
+                self.assertEqual(self.state["cursor"], "2")
+                self.assertEqual(self.priority_dispatches, [("actions/workflows/merge-approved.yml/dispatches",
+                    {"pr": "99", "head": HEAD, "base": BASE})])
+                # The delayed exact wake now only confirms the same dispatch;
+                # an old terminal hint is removed without delaying this target.
+                self.assertEqual(self.reconcile_persisted(path, 1, target=(99, HEAD, BASE)), [])
+                self.assertEqual(len(self.priority_dispatches), 1)
+                self.assertEqual(self.state["cursor"], "4")
+                self.assertNotIn("1", self.state["substantive_reviews"])
+
+    def test_persisted_blocked_a_yields_to_target_b_and_resumes_once_with_fair_budget(self):
+        a = self.accepted(1, "BLOCKED")
+        self.remember_acceptance(a)
+        self.accepted(2)
+        self.prepare_persisted_queue()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps(self.state))
+            self.assertEqual(self.reconcile_persisted(path, target=(2, HEAD, BASE)), [])
+            self.assertEqual(self.summary[0].split()[0], "4")
+            self.assertEqual(self.state["cursor"], "2")
+            self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["2"])
+            self.assertEqual(self.state["substantive_reviews"]["1"]["merge_deferred_reason"], "github_blocked")
+            a["mergeStateStatus"] = "CLEAN"
+            # B gets its rotation turn; the following writer recovers A. No
+            # new exact signal for A is needed and the cursor never stops.
+            for second in (1, 2, 3):
+                self.assertEqual(self.reconcile_persisted(path, second), [])
+            self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["2", "1"])
+            self.assertEqual(self.state["cursor"], "8")
+            self.assertEqual(self.api.reserve, 150)
+
+    def test_lost_sync_recheck_recovers_current_head_despite_old_active_dispatch(self):
+        from verdict_proof import PROOF_PREFIX
+        pr = self.accepted(9)
+        self.inspect()  # The old-head worker was admitted before synchronizing.
+        new_head = "a" * 40
+        pr["headRefOid"] = new_head
+        pr["commits"]["nodes"][0]["commit"].update(oid=new_head, status=None)
+        self.prepare_persisted_queue()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps(self.state))
+            self.assertEqual(self.reconcile_persisted(path), [])
+            self.assertEqual(self.priority_dispatches, [("actions/workflows/review.yml/dispatches",
+                {"pr": "9", "head": new_head, "base": BASE})])
+            gate = deepcopy(item(9, state="SUCCESS")["commits"]["nodes"][0]["commit"]["status"])
+            gate["context"].update(description=PROOF_PREFIX + "f" * 64, updatedAt=NOW.isoformat())
+            pr["commits"]["nodes"][0]["commit"]["status"] = gate
+            self.assertEqual(self.reconcile_persisted(path, 1), [])
+            self.assertEqual(self.reconcile_persisted(path, 2, target=(9, HEAD, BASE)), [])
+            self.assertEqual(self.priority_dispatches, [
+                ("actions/workflows/review.yml/dispatches", {"pr": "9", "head": new_head, "base": BASE}),
+                ("actions/workflows/merge-approved.yml/dispatches", {"pr": "9", "head": new_head, "base": BASE})])
+            self.assertEqual(self.state["cursor"], "6")
+            self.assertEqual(self.state["substantive_reviews"]["9"]["head"], new_head)
+
+    def test_background_rest_reserve_keeps_accepted_merge_lane_running(self):
+        from types import SimpleNamespace
+        accepted = self.accepted(9)
+        self.remember_acceptance(accepted)
+        self.prepare_persisted_queue()
+        self.api.usage = SimpleNamespace(remaining={"core": "380"})
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps(self.state))
+            self.assertEqual(self.reconcile_persisted(path, broad_wake=True), [])
+            self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["9"])
+            self.assertFalse(any("order" in query for query in self.priority_queries))
+
+    def test_same_target_and_priority_reuses_read_and_repairs_acceptance_without_waiting_for_broad(self):
+        pr = self.accepted(9)
+        self.remember_acceptance(pr)
+        pr["commits"]["nodes"][0]["commit"]["status"] = None
+        self.prepare_persisted_queue()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps(self.state))
+            self.assertEqual(self.reconcile_persisted(path, target=(9, HEAD, BASE)), [])
+            self.assertEqual(len([v for v in self.priority_queries if "number" in v]), 1)
+            self.assertEqual(self.priority_dispatches, [("actions/workflows/review.yml/dispatches",
+                {"pr": "9", "head": HEAD, "base": BASE})])
+            self.assertEqual(self.state["cursor"], "2")
+
+    def test_unreadable_priority_keeps_intent_and_allows_b_then_recovers_once(self):
+        for error in (HTTPError("https://api.github.com/graphql", 403, "locked", {}, None),
+                      RuntimeError("Échec GraphQL : NOT_FOUND")):
+            with self.subTest(error=type(error).__name__), tempfile.TemporaryDirectory() as folder:
+                self.rows, self.state = [], {}
+                a = self.accepted(1)
+                self.remember_acceptance(a)
+                self.accepted(2)
+                self.prepare_persisted_queue()
+                self.priority_prs[1] = error
+                path = Path(folder) / "state.json"
+                path.write_text(json.dumps(self.state))
+                self.assertEqual(self.reconcile_persisted(path, target=(2, HEAD, BASE)), [1])
+                self.assertEqual(self.state["cursor"], "2")
+                self.assertEqual(self.state["substantive_reviews"]["1"]["priority_checked_at"], NOW.timestamp())
+                self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["2"])
+                self.priority_prs[1] = a
+                for second in (1, 2, 3):
+                    self.assertEqual(self.reconcile_persisted(path, second), [])
+                self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["2", "1"])
+
+    def test_incomplete_priority_scope_is_retained_and_terminal_or_changed_scope_is_purged(self):
+        for change in ("partial", "closed", "draft", "other-file", "corriger"):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as folder:
+                self.rows, self.state = [], {}
+                pr = self.accepted(9)
+                self.remember_acceptance(pr)
+                if change == "partial":
+                    pr["files"]["pageInfo"]["hasNextPage"] = True
+                elif change == "closed":
+                    pr["state"] = "MERGED"
+                elif change == "draft":
+                    pr["isDraft"] = True
+                elif change == "other-file":
+                    pr["files"]["nodes"][0]["path"] = "scripts/dispatch.py"
+                else:
+                    pr["comments"]["nodes"][0]["body"] = pr["comments"]["nodes"][0]["body"].replace("accepter", "corriger")
+                    gate = pr["commits"]["nodes"][0]["commit"]["status"]["context"]
+                    gate.update(state="FAILURE", description="Décision de l’orchestrateur : corriger. Voir sa revue sur la PR.")
+                self.prepare_persisted_queue()
+                path = Path(folder) / "state.json"
+                path.write_text(json.dumps(self.state))
+                self.assertEqual(self.reconcile_persisted(path), [])
+                saved = self.state["substantive_reviews"].get("9", {})
+                self.assertEqual(saved.get("state", "").startswith("accepted_"), change == "partial")
+                self.assertEqual(self.priority_dispatches, [])
+                self.assertEqual(self.state["cursor"], "2")
+
+    def test_priority_never_spends_background_backoff_or_advances_after_quota_read_failure(self):
+        self.remember_acceptance(self.accepted(9))
+        self.prepare_persisted_queue()
+        for kind in ("soft", "hard"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "state.json"
+                self.state.update(cursor="17", retry_at=NOW.timestamp()+3600, retry_kind=kind)
+                path.write_text(json.dumps(self.state))
+                before = path.read_text()
+                self.assertEqual(self.reconcile_persisted(path, broad_wake=True), ["quota"])
+                self.assertEqual(path.read_text(), before)
+                self.assertEqual(self.priority_queries, [])
+        self.state.pop("retry_at")
+        self.state.pop("retry_kind")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps(self.state))
+            self.priority_prs[9] = GitHubRateLimit("quota")
+            with self.assertRaises(GitHubRateLimit):
+                self.reconcile_persisted(path)
+            saved = json.loads(path.read_text())
+            self.assertEqual(saved["cursor"], "17")
+            self.assertNotIn("priority_checked_at", saved["substantive_reviews"]["9"])
+            self.assertEqual(saved["retry_kind"], "hard")
+            self.assertEqual(self.priority_dispatches, [])
 
 
 REPO = {"id": 1, "full_name": "owner/project"}
@@ -1905,8 +2494,12 @@ class SweepAdmissionTests(unittest.TestCase):
             body=NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base="a"*40))
         return pr, gate
 
-    def test_ten_main_advances_do_not_repeat_gate_for_unchanged_first_review_but_actual_verdict_does(self):
+    def test_first_review_repair_is_immediate_then_coalesced_across_main_advances(self):
         pr, gate = self.pending_first_review()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "9", "head": HEAD, "base": BASE}})])
+        self.reads.clear()
         for number in range(2, 12):
             base = f"{number:040x}"
             self.clock.now.return_value = NOW + timedelta(minutes=number)
@@ -1917,9 +2510,11 @@ class SweepAdmissionTests(unittest.TestCase):
             self.assertEqual(work["state"], "review_overdue")
             self.assertEqual(work["waiting_since"], stamp(-5400))
             self.assertTrue(work["gate_repair_required"])
-            self.assertEqual(work["gate_repair_deferred"], "first_verdict_pending")
+            self.assertEqual(work["gate_repair_deferred"], "repair_in_flight")
+            self.assertFalse(work["first_review_ready"])
         self.assertEqual(self.reads, [])
-        self.assertEqual(self.writes, [])
+        self.assertEqual(len(self.writes), 1)
+        self.writes.clear()
         # A real decision cannot inherit the old pending status. Its exact
         # current pair must go through the trusted gate before any merge.
         pr["comments"]["nodes"].append({"author": {"login": "owner", "__typename": "User"},
@@ -1929,6 +2524,58 @@ class SweepAdmissionTests(unittest.TestCase):
         self.assertEqual(self.inspect(), [])
         self.assertEqual([path for path, _ in self.writes], [DISPATCH])
         self.assertNotIn("gate_repair_deferred", self.state["substantive_reviews"]["9"])
+
+    def test_blocked_oldest_yields_to_ready_filing_and_resumes_at_original_age(self):
+        first, gate = self.pending_first_review()
+        second = deepcopy(first)
+        second["number"] = 10
+        second["comments"]["nodes"][0]["createdAt"] = stamp(-3600)
+        second["commits"]["nodes"][0]["commit"]["status"]["context"]["targetUrl"] = (
+            f"https://github.com/{REPO['full_name']}/actions/runs/2#base-{BASE}")
+        self.rows.append(second)
+        def order():
+            return [r["pr"] for r in review_worklist(self.state, NOW)[0]]
+        self.inspect()
+        self.inspect()
+        self.assertEqual(order(), [10, 9])
+        self.assertTrue(self.state["substantive_reviews"]["10"]["first_review_ready"])
+        self.assertFalse(self.state["substantive_reviews"]["9"]["first_review_ready"])
+        gate["targetUrl"] = f"https://github.com/{REPO['full_name']}/actions/runs/3#base-{BASE}"
+        self.inspect()
+        self.assertEqual(order(), [9, 10])
+        self.assertTrue(self.state["substantive_reviews"]["9"]["first_review_ready"])
+        self.assertEqual(self.state["substantive_reviews"]["9"]["waiting_since"], stamp(-5400))
+        self.assertIsNone(self.state["substantive_reviews"]["9"]["last_verdict"])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+
+    def test_one_old_gate_repair_per_pass_and_lost_dispatch_retries_after_expiry(self):
+        first, _ = self.pending_first_review()
+        self.rows.append(dict(deepcopy(first), number=10))
+        self.inspect()
+        self.assertEqual(self.state["substantive_reviews"]["10"]["gate_repair_deferred"], "repair_budget")
+        self.inspect()
+        self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9"])
+        self.clock.now.return_value = NOW + timedelta(seconds=61)
+        self.inspect()
+        self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9", "10"])
+        self.clock.now.return_value = NOW + timedelta(minutes=31)
+        self.inspect()
+        self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9", "10", "9"])
+        self.assertTrue(all(path == DISPATCH for path, _ in self.writes))
+
+    def test_recheck_wake_does_not_replay_semantic_waits_after_main_advances(self):
+        # A gate that is still waiting for review wakes the queue. That wake must
+        # not re-run the next open filing merely because its status names the
+        # previous main: doing so walks every open PR and exhausts the hourly budget.
+        first, gate = self.pending_first_review()
+        second = dict(deepcopy(first), number=10)
+        self.rows.append(second)
+        self.inspect(refresh_base_drift=False)
+        self.assertEqual(self.writes, [])
+        gate["state"] = "ERROR"
+        gate["description"] = "Contrôle indisponible."
+        self.inspect(refresh_base_drift=False, recheck_numbers=(9,))
+        self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9"])
 
     def test_first_review_deferral_never_hides_changed_head_error_untrusted_status_or_correction(self):
         for change in ("new-head", "missing-request", "error", "transient", "untrusted", "actor-type", "foreign-run",
@@ -2065,18 +2712,52 @@ class SweepAdmissionTests(unittest.TestCase):
         self.recheck_queue(pr)
         with tempfile.TemporaryDirectory() as folder:
             checkpoint = Path(folder) / "checkpoint.json"
-            for cursor in ("2", "4"):
+            for cursor, scanned in (("2", 3), ("2", 1)):
                 summary = []
                 self.assertEqual(reconcile(self.api, REPO["full_name"], "main", "owner", checkpoint,
                                            summary, target=(9, HEAD, "a"*40), recheck=True), [])
                 state = json.loads(checkpoint.read_text())
                 self.assertEqual(state["cursor"], cursor)
-                self.assertTrue(any("3 PR ouvertes examinées" in line for line in summary))
+                self.assertTrue(any(f"{scanned} PR ouvertes examinées" in line for line in summary))
                 self.assertEqual(state["dispatches"]["review.yml:9"]["pair"][:2], [HEAD, BASE])
         self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
             "pr": "9", "head": HEAD, "base": BASE}})])
         self.assertEqual(self.api.reserve, 150)
         self.assertEqual(self.api.quota_preflight.call_count, 2)
+
+    def test_recheck_burst_keeps_only_one_pending_and_uses_live_base(self):
+        from types import SimpleNamespace
+        pr, _ = self.pending_first_review()
+        self.api.usage = SimpleNamespace(remaining={"core": "380"})
+        self.api.graphql.side_effect = lambda *a: {"data": {"repository": {
+            "pullRequest": pr, "pullRequests": {"edges": [], "pageInfo": {"hasNextPage": False}}}}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            for i in range(12):
+                latest = f"{i + 20:040x}"
+                self.clock.now.return_value = NOW + timedelta(seconds=i)
+                with patch("review_sweep.time.time", return_value=NOW.timestamp()+i), patch(
+                        "review_sweep.base_tip", return_value=latest):
+                    self.assertEqual(reconcile(self.api, REPO["full_name"], "main", "owner", path, [],
+                                               target=(9, HEAD, "a"*40), recheck=True), [])
+            state = json.loads(path.read_text())
+            self.assertEqual(list(state["pending_rechecks"]), ["9"])
+            self.assertEqual(self.writes, [])
+            # The next paid admission uses the tip observed now, not any of
+            # the twelve event bases. A protected revalidation is still needed.
+            self.api.usage.remaining["core"] = "1200"
+            latest = "e"*40
+            live = {"state": "open", "draft": False, "head": {"sha": HEAD},
+                    "base": {"ref": "main", "sha": latest}, "title": pr.get("title")}
+            self.clock.now.return_value = NOW + timedelta(seconds=70)
+            with patch("review_sweep.time.time", return_value=NOW.timestamp()+70), patch(
+                    "review_sweep.base_tip", return_value=latest), patch(
+                    "review_sweep.live_pr", return_value=live):
+                self.assertEqual(reconcile(self.api, REPO["full_name"], "main", "owner", path, [],
+                                           target=(9, HEAD, "a"*40), recheck=True), [])
+            self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+                "pr": "9", "head": HEAD, "base": latest}})])
+            self.assertEqual(json.loads(path.read_text())["pending_rechecks"], {})
 
     @patch("review_sweep.time.time", return_value=NOW.timestamp())
     def test_stale_recheck_preserves_scope_revision_backoff_and_merge_admission_guards(self, tick):
@@ -2152,26 +2833,25 @@ class SweepAdmissionTests(unittest.TestCase):
         target = {"ref": "main", "inputs": {"pr": "9", "head": HEAD, "base": BASE}}
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "state.json"
-            # PR 9 is outside the first four cursor slices. Both repeated
-            # notifications still describe the previous base.
-            for cursor in ("2", "4", "6", "8"):
-                if cursor == "6":
+            # Duplicate old-base wakes do not spend extra fair slices.
+            for step in range(4):
+                if step == 2:
                     gate["targetUrl"] = f"https://github.com/{REPO['full_name']}/actions/runs/2#base-{BASE}"
                 reads_before = len(self.reads)
                 self.assertEqual(run_event(self.api, REPO["full_name"], "main", "owner",
                                            path, [], "workflow_dispatch", event), [])
-                self.assertEqual(json.loads(path.read_text())["cursor"], cursor)
-                if cursor in ("2", "4"):
+                self.assertEqual(json.loads(path.read_text())["cursor"], "2")
+                if step < 2:
                     self.assertEqual(self.writes, [(DISPATCH, target)])
                     self.assertNotIn("actions/runs/2", self.reads)
                 else:
                     self.assertEqual(self.writes, [(DISPATCH, target),
                         ("actions/workflows/merge-approved.yml/dispatches", target)])
-                if cursor in ("4", "8"):
+                if step in (1, 3):
                     self.assertEqual(self.reads[reads_before:], ["git/ref/heads/main"])
         self.assertEqual(self.reads.count("actions/runs/2"), 1)
         self.assertEqual(len(self.reads), 9)
-        self.assertEqual(self.api.graphql.call_count, 8)
+        self.assertEqual(self.api.graphql.call_count, 5)
         self.assertEqual(self.api.reserve, 150)
         self.assertEqual(self.api.quota_preflight.call_count, 4)
 
