@@ -1,6 +1,8 @@
 """Regression tests for legal-evidence intake and exact-revision review."""
 import base64
+import hashlib
 import json
+import subprocess
 import sys
 import unittest
 from copy import deepcopy
@@ -32,6 +34,40 @@ H, B = "a" * 40, "b" * 40
 AT = "2026-12-06T04:03:02Z"
 PR = {"number": 1, "head": {"sha": H, "repo": {"id": 22}, "ref": "contribution"},
       "base": {"sha": B, "repo": {"id": 11}, "ref": "main"}}
+
+
+class CheckoutBlobTests(unittest.TestCase):
+    def test_local_objects_by_sha_save_rest_without_caching_mutable_refs(self):
+        raw = "Corpus vérifié".encode()
+        sha = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw, usedforsecurity=False).hexdigest()
+        expected = [subprocess.CompletedProcess([], 0, str(len(raw)).encode()), subprocess.CompletedProcess([], 0, raw)]
+        with patch.dict(os.environ, {"GITHUB_WORKSPACE": "/checkout"}), patch(
+                "orchestrator_gate.run_checkout_git", side_effect=expected) as git:
+            api = GitHub("o/r", "unused")
+            api._request = Mock(return_value={"object": {"sha": H}})
+            self.assertEqual(api.blob(sha), raw.decode())
+            self.assertEqual(api.blob(sha), raw.decode())
+            api._request.assert_not_called()
+            self.assertEqual(api.usage.calls["checkout_blob"], 2)
+            self.assertEqual(git.call_count, 2)
+            self.assertEqual(git.call_args.args[0], ["git", "--no-replace-objects", "cat-file", "blob", sha])
+            api.request("git/ref/heads/main")
+            api.request("git/ref/heads/main")
+            self.assertEqual(api._request.call_count, 2)
+
+    def test_missing_or_wrong_object_falls_back_to_rest(self):
+        with patch.dict(os.environ, {"GITHUB_WORKSPACE": "/checkout"}):
+            for fake_size, fake_blob in [
+                (subprocess.CompletedProcess([], 1, b""), None),
+                (subprocess.CompletedProcess([], 0, b"4\n"), subprocess.CompletedProcess([], 0, b"fake")),
+                (subprocess.CompletedProcess([], 0, b"999999999\n"), None),
+            ]:
+                with self.subTest(fake_size=fake_size), patch("orchestrator_gate.run_checkout_git",
+                        side_effect=[fake_size] + ([fake_blob] if fake_blob else [])):
+                    api = GitHub("o/r", "unused")
+                    api._request = Mock(return_value={"encoding": "base64", "content": "dHJ1ZQ=="})
+                    self.assertEqual(api.blob(H), "true")
+                    api._request.assert_called_once_with(f"git/blobs/{H}", None, "GET")
 
 
 class Evidence(unittest.TestCase):
