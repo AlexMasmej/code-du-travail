@@ -1921,7 +1921,8 @@ class CarriedProtectedMergeTests(unittest.TestCase):
         self.ready["commits"]["nodes"][0]["commit"].update(oid=self.old)
         rollup = self.ready["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
         rollup["contexts"] = {"nodes": [dict(GATE_CONTEXT)], "pageInfo": {"hasNextPage": False, "endCursor": None}}
-        self.dependency_path = "contributions/simplify/lot-000035652491.json"
+        # A genuine legal dependency of the candidate: the red-team audit of its own lot.
+        self.dependency_path = "contributions/red-team/lot-000036261982.json"
         repository = Path(__file__).resolve().parents[1]
         dependency = self.base_tree / self.dependency_path
         dependency.parent.mkdir(parents=True, exist_ok=True)
