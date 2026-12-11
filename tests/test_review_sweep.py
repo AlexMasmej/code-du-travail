@@ -2561,6 +2561,20 @@ class SweepAdmissionTests(unittest.TestCase):
         self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9", "10", "9"])
         self.assertTrue(all(path == DISPATCH for path, _ in self.writes))
 
+    def test_recheck_wake_does_not_replay_semantic_waits_after_main_advances(self):
+        # A gate that is still waiting for review wakes the queue. That wake must
+        # not re-run the next open filing merely because its status names the
+        # previous main: doing so walks every open PR and exhausts the hourly budget.
+        first, gate = self.pending_first_review()
+        second = dict(deepcopy(first), number=10)
+        self.rows.append(second)
+        self.inspect(refresh_base_drift=False)
+        self.assertEqual(self.writes, [])
+        gate["state"] = "ERROR"
+        gate["description"] = "Contrôle indisponible."
+        self.inspect(refresh_base_drift=False, recheck_numbers=(9,))
+        self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9"])
+
     def test_first_review_deferral_never_hides_changed_head_error_untrusted_status_or_correction(self):
         for change in ("new-head", "missing-request", "error", "transient", "untrusted", "actor-type", "foreign-run",
                        "wrong-commit", "corriger", "ambiguous", "explicit-recheck"):

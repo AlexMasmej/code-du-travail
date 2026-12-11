@@ -851,6 +851,31 @@ def save_review_worklist(state, checkpoint, entries):
             output.write("worklist=written\n")
 
 
+def _status_on_head(pr):
+    nodes = pr.get("commits", {}).get("nodes") or []
+    if not nodes or nodes[0].get("commit", {}).get("oid") != pr.get("headRefOid"):
+        return None
+    status = (nodes[0]["commit"].get("status") or {}).get("context") or {}
+    if login(status.get("creator")) != BOT:
+        return None
+    return status
+
+
+def same_repository_base_drift(pr, base, repository, *, states):
+    """True when this head's trusted status only names an older base of this repo."""
+    status = _status_on_head(pr)
+    if not status or status.get("state") not in states:
+        return False
+    if status.get("description") in (OWNER_APPROVED, WEBSITE_STATUS):
+        return False
+    if status.get("state") == "PENDING" and not str(status.get("description") or "").startswith("Dossier conforme."):
+        return False
+    url = status.get("targetUrl") or ""
+    if not url.startswith(f"https://github.com/{repository}/actions/runs/"):
+        return False
+    return "#base-" in url and not url.endswith(f"#base-{base}")
+
+
 def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_result=None):
     nodes = pr["commits"]["nodes"]
     if not nodes or nodes[0]["commit"]["oid"] != pr["headRefOid"]:
@@ -915,12 +940,14 @@ def start_missing_admin_tests(api, repository, branch, number, head, base, *, ex
 
 
 def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=None, merge_only=False,
-          merge_only_numbers=(), critical_only=False, recheck_numbers=(), retarget_merge=False):
+          merge_only_numbers=(), critical_only=False, recheck_numbers=(), retarget_merge=False,
+          refresh_base_drift=True):
     scheduled = state is not None
     reminders = 0
     scanned = 0
     merge_sent = False
     first_repair_sent = False
+    base_drift_refresh = False
     runs = None
     overlaps = set()
     failed = []
@@ -1084,6 +1111,20 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 summary.append(f"- #{number} · fusion différée ({reason}), acceptation conservée")
                 continue
             merge = merge_candidate and not merge_sent
+            # Each semantic-wait gate wakes a recheck. Replaying the next open
+            # PR there, only because its status still names the previous main,
+            # walks all 1 000 filings and exhausts the hourly REST budget.
+            # A broad pass still refreshes one acceptance. The explicit target
+            # keeps its own repair. A wrong commit, foreign run or failed
+            # status is not this drift and still repairs.
+            drift_states = ("SUCCESS",) if refresh_base_drift else ("SUCCESS", "PENDING")
+            if (repair and not website and not targeted and number not in recheck_numbers
+                    and same_repository_base_drift(pr, base, repository, states=drift_states)):
+                if (refresh_base_drift and decision == "accepter" and not base_drift_refresh
+                        and same_repository_base_drift(pr, base, repository, states=("SUCCESS",))):
+                    base_drift_refresh = True
+                else:
+                    repair = False
             # A merge signal for an older base retains its intent only for a
             # legal filing with a latest favorable decision. Offer the current
             # pair to review.yml. This never sends a substantive request: due
@@ -1511,7 +1552,8 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             errors = sweep(api, repo, branch, account, chain(selected, fair), entries, state=state, base=base,
                            merge_only_numbers=() if recheck else target_numbers,
                            recheck_numbers=target_numbers if recheck else (),
-                           retarget_merge=(moved or bool(priority_numbers & target_numbers)) and not recheck)
+                           retarget_merge=(moved or bool(priority_numbers & target_numbers)) and not recheck,
+                           refresh_base_drift=False)
         else:
             pending_rows = []
             pending = state.get("pending_rechecks", {})
