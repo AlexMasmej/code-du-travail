@@ -25542,12 +25542,14 @@
       "unit": "inter-fe815e5e773ca38fca7df7739a5493dcc8cb44bd9b6c600cd85151791972d73d",
       "mission": "cross-check",
       "basis": "cross-inter-fe815e5e773ca38fca7df7739a5493dcc8cb44bd9b6c600cd85151791972d73d",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3580,
       "assigned_at": "2026-12-11T21:25:12Z",
       "expires_at": "2026-12-13T21:25:12Z",
       "web_ticket": "84d52963871c4ba3a323fe22480e95dc",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "dec552f7661d658bc63a923552d37076e5a55725",
+      "file_matches": true
     },
     "3574": {
       "owner": "AlexMasmej",
@@ -25588,7 +25590,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-11T21:36:42Z",
+  "updated_at": "2026-12-11T21:37:36Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -39692,7 +39694,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "3574": {
       "evidence": "self-declared",
@@ -39721,7 +39723,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-11T21:36:11Z",
+    "observed_at": "2026-12-11T21:37:12Z",
     "complete": true,
     "entries": [
       {
@@ -47297,12 +47299,19 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-735b24157b18edd3c481942235837a9656fd60751491fae89f795743227a0eab"
+      },
+      {
+        "pr": 3580,
+        "head": "dec552f7661d658bc63a923552d37076e5a55725",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-fe815e5e773ca38fca7df7739a5493dcc8cb44bd9b6c600cd85151791972d73d"
       }
     ],
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "d05cbec7087bf5fc48b03df027400d64f087625e",
+        "base": "8b854c1d8d89f19af62f7797d856d6676f395938",
         "changed_files": 6,
         "files": [
           {
@@ -47333,7 +47342,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "d05cbec7087bf5fc48b03df027400d64f087625e",
+        "base": "8b854c1d8d89f19af62f7797d856d6676f395938",
         "changed_files": 4,
         "files": [
           {
@@ -47356,7 +47365,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "d05cbec7087bf5fc48b03df027400d64f087625e",
+        "base": "8b854c1d8d89f19af62f7797d856d6676f395938",
         "changed_files": 3,
         "files": [
           {
@@ -47369,29 +47378,6 @@
           },
           {
             "filename": "tests/test_review_sweep.py",
-            "status": "modified"
-          }
-        ]
-      },
-      "3578": {
-        "head": "ff481aae45b3110fd67554531649a5d66431e7f4",
-        "base": "d05cbec7087bf5fc48b03df027400d64f087625e",
-        "changed_files": 4,
-        "files": [
-          {
-            "filename": ".github/workflows/merge-approved.yml",
-            "status": "modified"
-          },
-          {
-            "filename": "docs/administration.md",
-            "status": "modified"
-          },
-          {
-            "filename": "scripts/merge_approved.py",
-            "status": "modified"
-          },
-          {
-            "filename": "tests/test_merge_approved.py",
             "status": "modified"
           }
         ]
