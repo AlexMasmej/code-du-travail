@@ -38,6 +38,7 @@ jobs:
       synced_pr: ${{ steps.merge.outputs.synced_pr }}
       synced_head: ${{ steps.merge.outputs.synced_head }}
       synced_base: ${{ steps.merge.outputs.synced_base }}
+      stale_merge: ${{ steps.merge.outputs.stale_merge }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -52,6 +53,7 @@ jobs:
       - id: merge
         name: Vérifier la décision, le lot et le dernier état GitHub
         env:
+          REVIEW_EVENTS_FILE: ${{ runner.temp }}/review-events.jsonl
           GH_TOKEN: ${{ github.token }}
           # Optional identity with actual write access to the contributor's fork.
           # Trusted code restricts it to one verified update-branch PUT.
@@ -85,15 +87,26 @@ jobs:
           CACHE_MATCHED_KEY: ${{ steps.persisted.outputs.cache-matched-key }}
           EXPECTED_KEY: fusion-reprises-v1-${{ github.run_id }}-${{ github.run_attempt }}
         run: test "$CACHE_HIT" = true && test "$CACHE_MATCHED_KEY" = "$EXPECTED_KEY"
+      - name: Conserver les faits de délai de cette tentative
+        if: ${{ !cancelled() && steps.merge.outputs.latency_events == 'true' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: review-latency-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/review-events.jsonl
+          retention-days: 30
+          if-no-files-found: error
+
   recheck:
     needs: merge
-    if: ${{ !cancelled() && needs.merge.outputs.synced_pr != '' && needs.merge.outputs.synced_head != '' && needs.merge.outputs.synced_base != '' }}
+    if: ${{ !cancelled() && ((needs.merge.outputs.synced_pr != '' && needs.merge.outputs.synced_head != '' && needs.merge.outputs.synced_base != '') || (needs.merge.result == 'success' && needs.merge.outputs.stale_merge == 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
       actions: write
     steps:
       - name: Recontrôler les versions exactes après la synchronisation prouvée
+        if: ${{ needs.merge.outputs.stale_merge == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -104,6 +117,19 @@ jobs:
         run: |
           gh api --method POST "repos/${REPO}/actions/workflows/review-sweep.yml/dispatches" \
             -f "ref=${BRANCH}" -f "inputs[mode]=recheck" -f "inputs[pr]=${PR_NUMBER}" \
+            -f "inputs[head]=${HEAD_SHA}" -f "inputs[base]=${BASE_SHA}"
+      - name: Relayer la cible dont la base a changé pendant l’attente
+        if: ${{ needs.merge.result == 'success' && needs.merge.outputs.stale_merge == 'true' && needs.merge.outputs.synced_pr == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ inputs.pr }}
+          HEAD_SHA: ${{ inputs.head }}
+          BASE_SHA: ${{ inputs.base }}
+        run: |
+          gh api --method POST "repos/${REPO}/actions/workflows/review-sweep.yml/dispatches" \
+            -f "ref=${BRANCH}" -f "inputs[mode]=merge" -f "inputs[pr]=${PR_NUMBER}" \
             -f "inputs[head]=${HEAD_SHA}" -f "inputs[base]=${BASE_SHA}"
   publish:
     needs: merge
@@ -117,7 +143,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.repository.default_branch }}
-        run: gh workflow run review-sweep.yml --repo "$REPO" --ref "$BRANCH"
+          PR_NUMBER: ${{ needs.merge.outputs.merged_pr }}
+          HEAD_SHA: ${{ inputs.head }}
+          BASE_SHA: ${{ inputs.base }}
+        # Reuse this wake to retire the observed acceptance after a fresh PR
+        # read. The inspector still advances its ordinary creation-order cursor.
+        run: |
+          gh api --method POST "repos/${REPO}/actions/workflows/review-sweep.yml/dispatches" \
+            -f "ref=${BRANCH}" -f "inputs[mode]=merge" -f "inputs[pr]=${PR_NUMBER}" \
+            -f "inputs[head]=${HEAD_SHA}" -f "inputs[base]=${BASE_SHA}"
       - name: Actualiser les attributions après une contribution juridique
         if: ${{ !cancelled() && needs.merge.outputs.pr != '' }}
         env:
