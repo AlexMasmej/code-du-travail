@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a14dedff3ecb9043c76be9f891f9d65ded853fff857ef34511d0e7d50c01c9ef",
+ "conclusion": "regrouper",
+ "text": "Première question : oui. L. 8271-6-4 fait communiquer les procès-verbaux de travail illégal aux organismes de recouvrement (URSSAF, CGSS, MSA) ; L. 8323-1-2 ajoute, pour Mayotte, la caisse de sécurité sociale de Mayotte (organisme de l'article 22 de l'ordonnance du 20 décembre 1996). Un lecteur de L. 8271-6-4 qui ignore l'adaptation omettrait le seul organisme compétent localement. Seconde question : oui. La citation de L. 8323-1-2 comporte une virgule absente du texte adapté (« ... du code de la sécurité sociale et à l'article L. 723-3 »), mais le point d'insertion est sans ambiguïté : après le renvoi au code de la sécurité sociale, donc entre celui-ci et le renvoi au code rural. Le texte se lit ainsi, à Mayotte : « aux organismes de recouvrement mentionnés aux articles L. 213-1 et L. 752-1 du code de la sécurité sociale, à l'article 22 de l'ordonnance n° 96-1122 [...] et à l'article L. 723-3 du code rural et de la pêche maritime ». La discordance de ponctuation est une imperfection de citation sans portée. Proposition : aligner la citation sur le texte (supprimer la virgule) et signaler l'adaptation au lecteur de L. 8271-6-4. Note : L. 8323-1-2 cesse d'être en vigueur le 1er janvier 2028.",
+ "sources": [
+  {"article_id": "LEGIARTI000033687374", "analysis": "L8271-6-4 fait transmettre par les agents de contrôle leurs procès-verbaux de travail illégal aux organismes de recouvrement des articles L. 213-1 et L. 752-1 du code de la sécurité sociale et L. 723-3 du code rural, sans virgule entre les deux renvois. Il ne mentionne pas la caisse de Mayotte."},
+  {"article_id": "LEGIARTI000035885668", "analysis": "L8323-1-2 insère, pour Mayotte, la mention de l'organisme de l'article 22 de l'ordonnance de 1996 (caisse de sécurité sociale de Mayotte) après le renvoi au code de la sécurité sociale, cité avec une virgule. Le point d'insertion reste identifiable malgré la discordance."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033687374"], "facts": "En métropole, un inspecteur relève un travail dissimulé.", "source_outcome": "Procès-verbal transmis à l'URSSAF (et à la MSA s'il s'agit d'une activité agricole).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033687374", "LEGIARTI000035885668"], "facts": "À Mayotte, un contrôleur relève un travail dissimulé dans le commerce.", "source_outcome": "Procès-verbal transmis à la caisse de sécurité sociale de Mayotte, ajoutée par L. 8323-1-2.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035885668"], "facts": "Un employeur mahorais soutient que l'insertion est inapplicable faute de virgule dans le texte adapté.", "source_outcome": "Argument écarté : le point d'insertion est identifiable ; la discordance de ponctuation est sans portée.", "draft_outcome": "Même solution."}
+ ]
+}
