@@ -1,0 +1,60 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000037379363",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000037379363",
+        "LEGIARTI000035609353",
+        "LEGIARTI000019353569",
+        "LEGIARTI000031565369"
+      ],
+      "facts": "Une entreprise de droit privé sans CSE emploie dix salariés en CDI à temps plein. Un onzième salarié est lui aussi en CDI à temps plein, en contrat initiative-emploi avec aide financière pendant les douze mois considérés. Ces onze emplois sont maintenus pendant les douze mois consécutifs. Dans une variante, le onzième poste est occupé par un apprenti pendant toute la période.",
+      "expected": "Le seuil applicable au CSE est atteint pendant douze mois dans le premier cas et la mise en place devient obligatoire. Dans la variante, l’effectif retenu pour ce seuil reste de dix et ne déclenche pas cette obligation.",
+      "reasoning": "L’article L. 2311-2 fixe le seuil et la durée et renvoie au calcul de L. 1111-2. L’article L. 2301-1 réintègre, pour ce livre, le contrat initiative-emploi visé au 2° de L. 1111-3. Le CDI à temps plein compte alors intégralement. Le 1° de L. 1111-3, qui exclut l’apprenti, ne figure pas dans la dérogation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036262407",
+        "LEGIARTI000035650754",
+        "LEGIARTI000051559706"
+      ],
+      "facts": "Une entreprise a déjà un CSE quand elle atteint cinquante salariés. Les douze premiers mois consécutifs au seuil sont achevés le 1er juillet 2025 et l’effectif reste à cinquante. Au terme du délai supplémentaire de douze mois, le 1er juillet 2026, il reste exactement un an de mandat. Dans une variante, le mandat prend fin le 1er décembre 2026 et le CSE est renouvelé à cette date.",
+      "expected": "Avec exactement un an de mandat restant, les attributions récurrentes de la section 3 prennent effet à l’expiration du délai supplémentaire, le 1er juillet 2026. Dans la variante, le délai supplémentaire de douze mois court à partir du renouvellement du 1er décembre 2026, de sorte que ces attributions prennent effet à son expiration, le 1er décembre 2027.",
+      "reasoning": "Le premier alinéa de L. 2312-2 régit le franchissement du seuil dans une entreprise déjà pourvue d’un CSE. Sa dérogation exige un mandat restant strictement inférieur à un an à l’expiration du délai supplémentaire, ce qui exclut un an exactement. La règle porte sur les attributions récurrentes d’information et de consultation, dont les matières sont définies par L. 2312-17."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036262407",
+        "LEGIARTI000035650745",
+        "LEGIARTI000035650742",
+        "LEGIARTI000043893930"
+      ],
+      "facts": "Le CSE détient les attributions de la section 3 lorsque l’effectif passe à quarante-huit salariés. Il reste à quarante-huit pendant chacun des douze mois qui précèdent le renouvellement. Un accord collectif toujours en vigueur accorde expressément au CSE une consultation trimestrielle sur l’organisation du travail, même si l’effectif est inférieur à cinquante.",
+      "expected": "La baisse ne retire pas immédiatement les attributions légales de la section 3. Au renouvellement, le comité relève pour ses attributions légales de la section 2. La consultation trimestrielle prévue par l’accord reste due.",
+      "reasoning": "L’article L. 2312-3 situe le changement des attributions légales au renouvellement lorsque l’effectif est resté sous le seuil pendant la période considérée. Les missions de la section 2, dont celles prévues à L. 2312-5, continuent. L’article L. 2312-4 préserve les attributions conventionnelles plus favorables, dont la consultation spécifiquement prévue par l’accord."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043893930",
+        "LEGIARTI000035650730"
+      ],
+      "facts": "Dans une entreprise utilisatrice de trente salariés, une salariée d’un prestataire travaille sans subordination directe à cette entreprise. Elle demande à la délégation du CSE de présenter une réclamation sur une plage d’accès aux locaux décidée par le chef d’établissement utilisateur. Elle lui demande aussi de présenter une réclamation sur une prime interne décidée et versée par son prestataire, dont le chef de l’établissement utilisateur ne fixe pas les règles.",
+      "expected": "La délégation du CSE de l’entreprise utilisatrice peut présenter la réclamation sur l’accès aux locaux au titre du 2° de L. 2312-6. La prime interne ne relève pas de cette extension d’attributions.",
+      "reasoning": "La mission générale de présentation des réclamations est définie à L. 2312-5. Pour la salariée du prestataire sans subordination directe à l’entreprise utilisatrice, le 2° de L. 2312-6 vise les conditions d’exécution du travail qui relèvent du chef de l’établissement utilisateur. La plage d’accès répond à ce critère. La prime reste du ressort de son employeur."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038791194",
+        "LEGIARTI000035609780",
+        "LEGIARTI000045680873",
+        "LEGIARTI000036411558",
+        "LEGIARTI000036262407"
+      ],
+      "facts": "Dans une entreprise de 80 salariés, une consultation se déroule au seul niveau du CSE d’entreprise, qui exerce les attributions de la section 3. Aucun accord ni texte spécial ne fixe son délai. L’employeur a communiqué les informations légalement requises et le CSE n’a pas rendu d’avis après six semaines. Il n’y a ni saisine du juge ni prolongation. Dans une variante, un expert intervient régulièrement dans cette même consultation, toujours au seul niveau de ce CSE.",
+      "expected": "Sans expert, au bout de six semaines, le comité est réputé avoir été consulté et avoir rendu un avis négatif. Dans la variante, le délai de deux mois court encore, donc la présomption ne s’applique pas à ce stade.",
+      "reasoning": "L’article L. 2312-1 rattache les attributions de ce CSE à la section 3. L’article L. 2312-16 attache la présomption négative à l’expiration du délai. L’article R. 2312-5 fait partir ici le délai de la communication des informations. L’article R. 2312-6 fixe un mois sans expertise et deux mois avec expertise à ce seul niveau. Le délai de trois mois a des conditions supplémentaires qui ne sont pas réunies."
+    }
+  ]
+}
