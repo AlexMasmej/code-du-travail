@@ -18996,7 +18996,7 @@
       "expires_at": "2026-12-11T23:21:34Z",
       "web_ticket": "a8fee9fe6dfb411b9406b94912bf7cc2",
       "notified": "active",
-      "checked_head": "8655d3ce7fa3f43fa848699a577a662bb2011f3b",
+      "checked_head": "549dcf8d31b1cecb94b3e4cb49b7bde27ec8825c",
       "file_matches": true,
       "next_status_check": "2026-12-12T14:53:37Z"
     },
@@ -19335,7 +19335,7 @@
       "notified": "active",
       "checked_head": "05fb2be5a6e819debc81e47d75281dd2f409295c",
       "file_matches": true,
-      "next_status_check": "2026-12-12T15:56:14Z"
+      "next_status_check": "2026-12-12T21:56:21Z"
     },
     "2636": {
       "owner": "AlexMasmej",
@@ -19542,7 +19542,7 @@
       "notified": "active",
       "checked_head": "ba61a210f8bd6c4e7c5bf140eec3c1d8855e5fc3",
       "file_matches": true,
-      "next_status_check": "2026-12-12T15:56:14Z"
+      "next_status_check": "2026-12-12T21:56:21Z"
     },
     "2664": {
       "owner": "AlexMasmej",
@@ -29432,12 +29432,14 @@
       "unit": "inter-4939abef749d40f48c695c93123f98dd5e7d8150c7f32697b4b7e1c6810c3038",
       "mission": "cross-check",
       "basis": "cross-inter-4939abef749d40f48c695c93123f98dd5e7d8150c7f32697b4b7e1c6810c3038",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4124,
       "assigned_at": "2026-12-12T15:43:54Z",
       "expires_at": "2026-12-14T15:43:54Z",
       "web_ticket": "e0005e1bbb2d402899034ba965d483c4",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "2f8424dc888e9dd390496ee3358644d5608e70ab",
+      "file_matches": true
     },
     "4107": {
       "owner": "tibtibo12",
@@ -29540,9 +29542,31 @@
       "expires_at": "2026-12-14T15:53:53Z",
       "web_ticket": "ee79492d1c224319a831bf6dc4a3b3c8",
       "notified": "active"
+    },
+    "4122": {
+      "owner": "MatthieuGariel",
+      "unit": "inter-98869a65bc519043bd52d93196274882624a3a84c7bcac75957da3a3eb6a00b3",
+      "mission": "cross-check",
+      "basis": "cross-inter-98869a65bc519043bd52d93196274882624a3a84c7bcac75957da3a3eb6a00b3",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T15:56:21Z",
+      "expires_at": "2026-12-14T15:56:21Z",
+      "web_ticket": "dadd08174ba747cdb3cbd0322fb74e2b"
+    },
+    "4125": {
+      "owner": "MatthieuGariel",
+      "unit": "inter-88c82b84d0be8f901897c3c4f632561b91dc12cde03b0e73bebda72a54a486ec",
+      "mission": "cross-check",
+      "basis": "cross-inter-88c82b84d0be8f901897c3c4f632561b91dc12cde03b0e73bebda72a54a486ec",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T15:56:21Z",
+      "expires_at": "2026-12-14T15:56:21Z",
+      "web_ticket": "5189fbc41adf400eb624f882a602b486"
     }
   },
-  "updated_at": "2026-12-12T15:54:35Z",
+  "updated_at": "2026-12-12T15:57:00Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -45774,7 +45798,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "4107": {
       "evidence": "self-declared",
@@ -45839,11 +45863,27 @@
       "until": "2026-12-14T15:30:00Z",
       "status": "declared",
       "next_action": "submit-and-follow"
+    },
+    "4122": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-14T15:30:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
+    },
+    "4125": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-14T15:30:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T15:53:53Z",
+    "observed_at": "2026-12-12T15:56:21Z",
     "complete": true,
     "entries": [
       {
@@ -50209,7 +50249,7 @@
       },
       {
         "pr": 2595,
-        "head": "8655d3ce7fa3f43fa848699a577a662bb2011f3b",
+        "head": "549dcf8d31b1cecb94b3e4cb49b7bde27ec8825c",
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-90cf4dac07ce6d3d75608199c7a2f7ed1c5989c5fed72d0fd20c65feb811cbd8"
@@ -55113,6 +55153,27 @@
         "owner": "MatthieuGariel",
         "mission": "cross-check",
         "unit": "inter-3410217023e833ee7781462b24c340f50d97827032e049684bfe3ed612fa93ed"
+      },
+      {
+        "pr": 4123,
+        "head": "ceae79e28d5cfc9f2673d16766bc56ed5b7e38b2",
+        "owner": "MatthieuGariel",
+        "mission": "cross-check",
+        "unit": "inter-98869a65bc519043bd52d93196274882624a3a84c7bcac75957da3a3eb6a00b3"
+      },
+      {
+        "pr": 4124,
+        "head": "2f8424dc888e9dd390496ee3358644d5608e70ab",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-4939abef749d40f48c695c93123f98dd5e7d8150c7f32697b4b7e1c6810c3038"
+      },
+      {
+        "pr": 4126,
+        "head": "21279b4a3f1a05d90837c10c791e084d93bc6bd4",
+        "owner": "MatthieuGariel",
+        "mission": "cross-check",
+        "unit": "inter-88c82b84d0be8f901897c3c4f632561b91dc12cde03b0e73bebda72a54a486ec"
       }
     ],
     "file_cache": {
