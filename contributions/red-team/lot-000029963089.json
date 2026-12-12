@@ -1,0 +1,49 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000029963089",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006904843",
+        "LEGIARTI000030422298",
+        "LEGIARTI000018520666"
+      ],
+      "facts": "Un syndicat représentatif envoie le 2 novembre 2026 une lettre annonçant une action pour marchandage en faveur d’une salariée, sans mandat. La lettre, complète au regard de D. 8233-1, est reçue le 9 novembre, date certaine. L’opposition de la salariée parvient au syndicat le 20 novembre. Peut-il agir le 30 novembre en invoquant le silence pendant les quinze jours suivant l’envoi ?",
+      "expected": "Non dans les deux versions. L’opposition intervient 18 jours après l’envoi mais seulement 11 jours après réception. Elle empêche cette action sans mandat.",
+      "reasoning": "L. 8233-1 maintient le renvoi aux conditions réglementaires de l’avertissement. Le 1° de D. 8233-1 précise que les quinze jours courent à réception. D. 8233-2 renvoie à un 4° absent de D. 8233-1, qui ne comporte que trois rubriques. Cette anomalie ne permet pas de tenir pour tacitement acquise une acceptation malgré une opposition dans le délai expressément prévu au 1°. La suppression des mots « des dispositions » dans la première phrase ne modifie pas ce calcul."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006904843",
+        "LEGIARTI000030422298",
+        "LEGIARTI000006904848",
+        "LEGIARTI000031356460"
+      ],
+      "facts": "Un syndicat représentatif envisage deux demandes distinctes en faveur du même salarié, l’une pour marchandage et l’autre pour prêt illicite de main-d’œuvre. Deux lettres conformes, chacune limitée à une action, sont reçues à date certaine les 2 et 16 novembre 2026 respectivement. Le salarié ne répond pas. Le syndicat peut-il exercer les deux actions sans mandat le 23 novembre ?",
+      "expected": "À cette date, seule l’action pour marchandage remplit la condition de délai. La source et la réécriture donnent la même réponse, sans préjuger du bien-fondé des demandes.",
+      "reasoning": "Le titre III reste le périmètre de L. 8233-1. Au 23 novembre, 21 jours se sont écoulés depuis la réception de la première information, contre 7 pour la seconde. L. 8242-1 régit séparément le titre IV. D. 8233-1 et R. 8242-1 exigent que la nature et l’objet de l’action soient précisés. Le silence sur la première lettre ne dispense donc pas d’attendre le terme du second délai de quinze jours."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006904840",
+        "LEGIARTI000006904841",
+        "LEGIARTI000006904842"
+      ],
+      "facts": "Un entrepreneur sans fonds de commerce ni fonds artisanal recrute lui-même ses salariés pour un travail de confection. Il est défaillant et doit à une salariée 1 800 € de salaire et 180 € de congés payés exigibles. Le contrat exclut toute substitution. La salariée peut-elle réclamer les deux sommes directement au chef d’entreprise pour lequel elle a travaillé, dans une dépendance de celui-ci ou, en variante, comme travailleuse à domicile ?",
+      "expected": "Dans les deux lieux et les deux rédactions, l’action directe porte sur les 1 980 € impayés. La clause contraire ne fait pas obstacle à la substitution.",
+      "reasoning": "Les conditions relatives au contrat, au recrutement et à l’absence de propriété d’un fonds sont réunies. Lire la mention des salariés sur site de L. 8232-1 comme excluant tout travail à domicile de L. 8232-2 priverait son 2° de portée. Le 1° couvre la dépendance et le 2° vise expressément le domicile. Leurs listes diffèrent pour les obligations sociales mais comprennent toutes deux salaires et congés payés. L. 8232-3 ouvre l’action directe à la salariée lésée en cas de défaillance."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quand un syndicat notifie séparément une action pour marchandage et une action pour prêt illicite de main-d’œuvre au même salarié, à quelle date peut-il agir sans mandat pour chacune ?",
+      "article_ids": [
+        "LEGIARTI000006904843",
+        "LEGIARTI000030422298",
+        "LEGIARTI000006904848",
+        "LEGIARTI000031356460"
+      ]
+    }
+  ]
+}
