@@ -10362,7 +10362,8 @@
       "expires_at": "2026-12-09T09:56:26Z",
       "notified": "active",
       "checked_head": "bf48eb145f1061f9c8d1b0f656bdd48c15d5e2ca",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-12T18:51:00Z"
     },
     "1405": {
       "owner": "charlesduvert",
@@ -28175,15 +28176,28 @@
       "unit": "inter-dd735bacc400538eca101ee0ea21b77c97f3dfca5579b4660c6916b133caa929",
       "mission": "cross-check",
       "basis": "cross-inter-dd735bacc400538eca101ee0ea21b77c97f3dfca5579b4660c6916b133caa929",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3917,
       "assigned_at": "2026-12-12T12:48:23Z",
       "expires_at": "2026-12-14T12:48:23Z",
       "web_ticket": "7e8f3888a68a4e229e159113bacf052f",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "deed094ad2efa15a041963683c63b5c20471db7f",
+      "file_matches": true
+    },
+    "3918": {
+      "owner": "Morghot42",
+      "unit": "inter-407a2ea7f0f4200138339ad4a93f764266ceeaae52d93e7ea9afa82c09ea341d",
+      "mission": "cross-check",
+      "basis": "cross-inter-407a2ea7f0f4200138339ad4a93f764266ceeaae52d93e7ea9afa82c09ea341d",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T12:51:00Z",
+      "expires_at": "2026-12-14T12:51:00Z",
+      "web_ticket": "f584de3895935af0af5c9fdea26730b9"
     }
   },
-  "updated_at": "2026-12-12T12:49:00Z",
+  "updated_at": "2026-12-12T12:51:26Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -43663,12 +43677,20 @@
       "mode": "durable",
       "until": "2026-12-14T13:00:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "3918": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T12:48:23Z",
+    "observed_at": "2026-12-12T12:51:00Z",
     "complete": true,
     "entries": [
       {
@@ -52280,6 +52302,13 @@
         "owner": "MrZaow",
         "mission": "cross-check",
         "unit": "inter-0138e4ffd4ff60201a47883b3e9e6a57beff2aefa984391fcb9df069d3ac0ab7"
+      },
+      {
+        "pr": 3917,
+        "head": "deed094ad2efa15a041963683c63b5c20471db7f",
+        "owner": "Interne52105110",
+        "mission": "cross-check",
+        "unit": "inter-dd735bacc400538eca101ee0ea21b77c97f3dfca5579b4660c6916b133caa929"
       }
     ],
     "file_cache": {
