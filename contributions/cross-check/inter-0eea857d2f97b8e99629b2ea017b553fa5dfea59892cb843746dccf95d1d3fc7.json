@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0eea857d2f97b8e99629b2ea017b553fa5dfea59892cb843746dccf95d1d3fc7",
+ "conclusion": "regrouper",
+ "text": "Oui, en l'état des textes. L. 5316-2 fait conclure les conventions pluriannuelles d'objectifs et de moyens « avec l'État » ; D. 5316-1 désigne le représentant de l'État compétent : le préfet de « la région où l'organisme souhaite exercer son activité conventionnée ». Le préfet de région n'a compétence que dans sa circonscription ; il ne peut conventionner une activité exercée dans une autre région. Un organisme qui veut exercer dans deux régions conclut donc une convention avec chacun des deux préfets, chacune portant sur l'activité exercée dans la région concernée, sur la base du même cahier des charges national. Le texte ne prévoit ni préfet coordonnateur ni convention unique interrégionale. Les deux articles se lisent ensemble ; si une convention unique était souhaitée pour les organismes à implantation multirégionale, il faudrait l'écrire (par exemple désignation d'un préfet coordonnateur).",
+ "sources": [
+  {"article_id": "LEGIARTI000048587809", "analysis": "L5316-2 soumet les organismes de repérage et d'accompagnement des personnes éloignées de l'emploi à un cahier des charges national et leur fait conclure avec l'État des conventions pluriannuelles d'objectifs et de moyens, précisant l'évaluation. L'État n'est pas déterminé localement."},
+  {"article_id": "LEGIARTI000049776762", "analysis": "D5316-1 fait conclure la convention avec le préfet de la région où l'organisme souhaite exercer son activité conventionnée. La compétence territoriale du préfet impose une convention par région d'activité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048587809", "LEGIARTI000049776762"], "facts": "Une association souhaite exercer en Occitanie uniquement.", "source_outcome": "Convention avec le préfet de la région Occitanie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049776762"], "facts": "Un organisme veut exercer en Bretagne et en Normandie.", "source_outcome": "Deux conventions, une avec chaque préfet de région, chacune pour l'activité dans sa région.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048587809", "LEGIARTI000049776762"], "facts": "Un organisme conventionné par le préfet de Bretagne étend son action à un département normand sans nouvelle convention.", "source_outcome": "L'activité normande n'est pas conventionnée : la convention bretonne ne la couvre pas.", "draft_outcome": "Même solution."}
+ ]
+}
