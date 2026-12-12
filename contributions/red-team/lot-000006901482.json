@@ -1,0 +1,38 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006901482",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000032345293",
+        "LEGIARTI000036262121"
+      ],
+      "facts": "Une salariée de nationalité française, qui remplit les conditions d’activité, de droits civiques, de casier et de rattachement, fête ses 21 ans le lendemain de l’ouverture du dépôt des candidatures. Elle dépose sa candidature après son anniversaire, avant la clôture.",
+      "expected": "Sa candidature ne satisfait pas à la condition d’âge. Si son vingt et unième anniversaire avait été le jour de l’ouverture, elle aurait satisfait à cette condition.",
+      "reasoning": "L. 1441-7, 3°, exige 21 ans révolus. L. 1441-8 apprécie ce critère au jour de l’ouverture du dépôt. Ni la date du dépôt individuel ni la date de nomination ne permettent de régulariser l’âge."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000032345293",
+        "LEGIARTI000036262121"
+      ],
+      "facts": "Une salariée âgée de 30 ans justifie à l’ouverture de cinq années d’activité récente et du rattachement requis. Ses droits civiques et son casier satisfont aux conditions légales. Elle acquiert la nationalité française après la clôture du dépôt mais avant la nomination envisagée.",
+      "expected": "Elle satisfait au critère de nationalité à la date pertinente. Si l’acquisition ne prenait effet que le lendemain de la nomination, ce même critère ferait obstacle à sa nomination.",
+      "reasoning": "L. 1441-8 renvoie les 1° et 2° de L. 1441-7 à la date de nomination. L’appréciation à l’ouverture concerne notamment l’âge et l’activité. Appliquer cette dernière date à la nationalité écarterait ici une candidature pour un motif que ces textes ne prévoient pas."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000032345142",
+        "LEGIARTI000032345138",
+        "LEGIARTI000032345135",
+        "LEGIARTI000032345132",
+        "LEGIARTI000032345126",
+        "LEGIARTI000032345123"
+      ],
+      "facts": "Pendant un mandat, une organisation a trois sièges attribués dans une même section du même conseil. Deux sont occupés. Lors de la désignation complémentaire pour le seul siège vacant, son mandataire maintient jusqu’à la clôture une liste de deux candidats pour ce poste.",
+      "expected": "L’administration ne peut enregistrer la déclaration. Une liste ramenée à un candidat avant la clôture respecterait le plafond numérique, sous réserve des autres conditions. Le conseiller nommé le serait pour le reste du mandat.",
+      "reasoning": "L. 1441-25 et L. 1441-26 régissent la vacance en cours de mandat. L. 1441-27 écarte notamment L. 1441-20 et L. 1441-21 pour cette désignation. Les règles spéciales de L. 1441-28 à L. 1441-31 prennent le relais. L. 1441-30 compte les postes restant à pourvoir et L. 1441-31 impose le contrôle à la clôture."
+    }
+  ]
+}

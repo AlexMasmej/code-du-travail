@@ -1,0 +1,44 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018050487",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000019121839",
+        "LEGIARTI000019121832"
+      ],
+      "facts": "En 2026, une société coopérative européenne est constituée par fusion. Avant la fusion, l’entité où la participation est la plus élevée réserve un tiers des sièges de surveillance aux salariés. Le groupe spécial de négociation envisage une proportion d’un quart. Sept des douze membres votent pour, représentant 180 des 300 salariés des participants, filiales et établissements concernés. Il est admis que 50 des 200 salariés des personnes participantes sont couverts par la participation avant la fusion. Variante : seuls 49 de ces 200 salariés sont couverts, toutes les autres données étant inchangées.",
+      "expected": "Dans les deux rédactions, à 50 sur 200, le vote ne permet pas au groupe d’approuver la baisse. À 49 sur 200, il atteint la majorité ordinaire sur ce point. À défaut d’accord et de décision de renoncer aux négociations, la condition de seuil visée au 2° de L. 2363-8 est remplie dans le premier cas et ne l’est pas dans le second.",
+      "reasoning": "Le seuil de fusion de L. 2362-7 se calcule sur les salariés des seules personnes participantes. Il est atteint à 25 %, et non à 24,5 %. Les 300 salariés, qui comprennent les filiales et établissements concernés, constituent ici la base de vérification de la majorité représentée : 180 sur 300 suffisent à la majorité absolue mais pas aux deux tiers, pas plus que sept membres sur douze. L. 2363-8 reprend le seuil de participation préalable sans substituer à son dénominateur celui du vote. La réécriture conserve ces deux dénominateurs et ce renvoi."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000019121839",
+        "LEGIARTI000018050462",
+        "LEGIARTI000019121832"
+      ],
+      "facts": "En 2026, une coopérative est transformée en société coopérative européenne. Tous ses salariés bénéficient du système de participation existant, qui leur réserve trois des neuf sièges au conseil de surveillance. Le groupe spécial de négociation approuve à l’unanimité un accord donnant deux sièges sur neuf aux salariés, avec information et consultation inchangées. Variante : l’accord conserve trois sièges sur neuf et laisse les autres droits inchangés.",
+      "expected": "Le corpus et la réécriture donnent la même issue. L’accord qui abaisse la participation est nul malgré le vote unanime. Le régime en l’absence d’accord s’applique et préserve un niveau de participation au moins équivalent à l’existant. Dans la variante, l’accord ne méconnaît pas l’exigence d’équivalence sur ces faits.",
+      "reasoning": "Le mécanisme de majorité de L. 2362-7 pour fixer un niveau inférieur réserve le cas traité au premier alinéa de L. 2362-12. La transformation impose un niveau au moins équivalent et le deuxième alinéa sanctionne l’accord contraire par la nullité avec application du chapitre III. L. 2363-8, 1°, maintient alors l’équivalence des droits de participation. La réécriture conserve l’exception au vote renforcé comme la sanction et le régime qui en découle."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000025578798",
+        "LEGIARTI000018050432"
+      ],
+      "facts": "Une société coopérative européenne est constituée en 2025 par cinq personnes physiques qui emploient ensemble 49 salariés, 48 en France et un en Belgique. Après immatriculation, les effectifs demeurent à 49 pendant une année, puis un salarié supplémentaire est recruté en France. Aucun salarié ne demande d’ouvrir des négociations. Variante : l’établissement belge n’emploie plus ce salarié au moment du recrutement et l’effectif, passé auparavant à 49 personnes en France, atteint 50 exclusivement en France.",
+      "expected": "Dans le corpus et la réécriture, le régime dérogatoire s’applique à la constitution. Le passage après immatriculation à 49 salariés en France et un en Belgique déclenche la constitution du groupe spécial et l’ouverture d’une négociation, même sans demande. Dans la variante, le seul seuil numérique de 50 ne déclenche pas ces mesures.",
+      "reasoning": "L. 2363-11 couvre des fondateurs exclusivement personnes physiques employant moins de cinquante salariés. Après immatriculation, L. 2363-13 prévoit deux voies alternatives. Sans demande d’au moins un tiers des salariés employés dans au moins deux États, l’atteinte de cinquante salariés employés dans au moins deux États membres suffit. Les rédactions conservent le seuil inclusif, le critère géographique et le caractère alternatif de la demande."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018050397",
+        "LEGIARTI000006902248"
+      ],
+      "facts": "Après l’échec de la négociation, une société coopérative européenne est dotée de son comité légal. Son dirigeant lance une offre publique d’acquisition dans un dossier relevant de la compétence de ce comité. Il choisit de ne le prévenir qu’après publication de l’offre, le 1er juin 2026. Il réunit le comité et lui transmet les informations écrites et précises sur l’offre et ses conséquences éventuelles sur l’emploi le 5 juin. Variante : même réunion et mêmes informations le 15 juin.",
+      "expected": "Dans les deux rédactions le report de l’information jusqu’à la publication est permis. La réunion du 5 juin respecte le délai du texte auquel le lot renvoie. La réunion du 15 juin intervient hors délai.",
+      "reasoning": "L. 2363-3 renvoie à l’ensemble des articles L. 2353-3 à L. 2353-6, y compris le dernier. L. 2353-6 permet, pour une offre publique d’acquisition, une information après publication et impose alors de réunir le comité dans les huit jours qui suivent. Le 5 juin tombe dans ce délai et le 15 juin au-delà. La suppression de la formule « dispositions des » laisse intacte l’inclusion de L. 2353-6 dans le renvoi."
+    }
+  ]
+}

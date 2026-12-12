@@ -367,6 +367,8 @@ class ApiUsage:
                 .format(self.calls["core"], self.calls["graphql"], self.calls["rate_limit"]))
         if self.calls["not_modified"]:
             line += f" · réponses 304 revalidées {self.calls['not_modified']}"
+        if self.calls["checkout_blob"]:
+            line += f" · blobs Git locaux {self.calls['checkout_blob']}"
         for pool in ("core", "graphql"):
             if pool in self.remaining:
                 line += f" · {pool} restant {self.remaining[pool]}"
