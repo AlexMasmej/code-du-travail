@@ -1,0 +1,34 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000052437327",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000052437311",
+        "LEGIARTI000052437277"
+      ],
+      "facts": "Un salarié a 3 000 euros de droits sur son CPF. Pour une reconversion interne, il accepte de mobiliser 1 500 euros pour une formation éligible. Le prestataire exige en outre un versement personnel de 150 euros, qu’il promet de restituer à la fin du parcours, comme condition d’inscription.",
+      "expected": "La mobilisation consentie de 1 500 euros respecte la limite prévue pour la reconversion interne. Le prestataire ne peut conditionner l’inscription au versement distinct de 150 euros, même annoncé comme remboursable.",
+      "reasoning": "L. 6324-10 exige l’accord du salarié et plafonne la mobilisation interne à la moitié du solde. L. 6324-6 ne prévoit d’exception à l’interdiction d’exiger une contribution financière que pour cette mobilisation du CPF."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000028689282",
+        "LEGIARTI000018523013",
+        "LEGIARTI000037813430"
+      ],
+      "facts": "Un salarié volontaire et qualifié encadre déjà deux apprentis et un salarié en contrat de professionnalisation dans son entreprise. L’employeur ordinaire veut lui confier simultanément un second contrat de professionnalisation. Il se fonde sur le fait que le maximum propre à l’accueil des apprentis n’est pas dépassé. Il ne s’agit pas d’une mise à disposition auprès d’une entreprise utilisatrice.",
+      "expected": "Ce salarié ne peut encadrer simultanément une quatrième personne dans les conditions du cas. Le respect du plafond propre aux apprentis ne satisfait pas le plafond global applicable à ce tuteur salarié.",
+      "reasoning": "L. 6325-3-1 impose la désignation d’un tuteur dans les conditions du décret. D. 6325-9 compte ensemble les bénéficiaires des contrats de professionnalisation et d’apprentissage pour le plafond de trois du tuteur salarié. R. 6223-6 fixe en outre le plafond distinct des apprentis."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000024410644"
+      ],
+      "facts": "Deux employeurs concluent conjointement un CDD de professionnalisation pour une activité saisonnière, avec une convention tripartite régulière et une clause d’essai conforme. Le salarié effectue une première période de travail chez A, puis chez B, puis revient chez A. A estime pouvoir lui imposer un nouvel essai lors de ce retour.",
+      "expected": "A ne peut pas faire repartir l’essai lors du retour. Le dispositif se rattache à la première période de travail effectif auprès de chacun des employeurs.",
+      "reasoning": "L. 6325-4-1 conserve le point de départ propre à chaque employeur. Le retour auprès d’un employeur chez lequel le titulaire a déjà travaillé n’est pas une première période de travail chez lui."
+    }
+  ]
+}
