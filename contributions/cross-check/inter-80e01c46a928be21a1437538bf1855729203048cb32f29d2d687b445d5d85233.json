@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-80e01c46a928be21a1437538bf1855729203048cb32f29d2d687b445d5d85233",
+  "conclusion": "arbitrage-requis",
+  "text": "Le texte ne le dit pas. L’article D. 3324-39 fait cesser le régime fiscal « à compter du septième mois suivant le décès », sans règle de calcul, et l’article R. 3324-23 ne l’éclaire pas : il permet de demander la liquidation à tout moment, sans traiter de l’impôt. Lecture A, en mois civils : le premier mois est le mois civil qui suit celui du décès, et le régime cesse le premier jour du septième. Lecture B, de date à date : le septième mois commence six mois après le décès. Pour un décès le 10 janvier, le régime cesse le 1er août (A) ou le 10 juillet (B). L’enjeu est fiscal pour les ayants droit ; l’autorité réglementaire doit préciser le calcul.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018533204",
+      "analysis": "D. 3324-39 (version du 1er mai 2008) fixe la fin du régime fiscal par un rang de mois, « le septième mois suivant le décès », et non par une durée, « sept mois après ». Cette forme s’accommode des deux calculs. Elle ne limite pas le droit à liquidation."
+    },
+    {
+      "article_id": "LEGIARTI000049905608",
+      "analysis": "R. 3324-23 (version du 7 juillet 2024) range le décès parmi les cas où la demande est possible à tout moment. Il règle le délai de la demande, pas le régime fiscal. Sa note d’application aux demandes postérieures est sans effet ici."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000018533204", "LEGIARTI000049905608"],
+      "facts": "Un salarié décède le 10 janvier et ses ayants droit demandent la liquidation le 15 mars.",
+      "source_outcome": "La demande est recevable et le régime fiscal reste attaché aux droits.",
+      "draft_outcome": "Les lectures A et B donnent le même résultat."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018533204", "LEGIARTI000049905608"],
+      "facts": "Après le même décès, la liquidation intervient le 20 juillet.",
+      "source_outcome": "La demande est recevable, mais le texte ne dit pas si le septième mois a commencé.",
+      "draft_outcome": "Lecture A : le régime fiscal s’applique encore jusqu’au 31 juillet. Lecture B : il a cessé le 10 juillet."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000018533204", "LEGIARTI000049905608"],
+      "facts": "Les ayants droit ne demandent la liquidation que deux ans après le décès.",
+      "source_outcome": "L’article R. 3324-23 les admet à agir à tout moment, mais le régime fiscal a cessé.",
+      "draft_outcome": "Les deux lectures donnent le même résultat."
+    }
+  ]
+}
