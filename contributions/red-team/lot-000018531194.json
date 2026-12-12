@@ -1,0 +1,93 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018531194",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018531194",
+        "LEGIARTI000018531192",
+        "LEGIARTI000018531190",
+        "LEGIARTI000018531188",
+        "LEGIARTI000018531186"
+      ],
+      "facts": "Le lundi 2 mars 2026, dans une carrière, deux chargeuses sur pneus automotrices sont conduites chacune par un salarié assis à son poste. Il est établi qu’aucune n’était soumise à des règles de conception lors de sa première mise sur le marché. Sur les pistes et au pied du front de taille où elles travaillent, même avec une vitesse limitée à 10 km/h et des pistes aménagées, le risque de renversement ne peut pas être complètement évité, pas plus que celui d’une chute de pierres sur le poste de conduite. Aucune n’est stabilisée pendant l’emploi ni conçue de façon que le renversement soit impossible. Chaque châssis comporte les points d’ancrage permettant de recevoir une structure de protection. L’évaluation des risques établit qu’en cas de renversement un conducteur non retenu peut être écrasé entre des parties de l’engin et le sol. Un système de retenue sur le siège existe pour ces modèles, et ni l’état de la technique ni les conditions effectives d’utilisation n’en interdisent le montage. La chargeuse A a une cabine intégrant une structure qui l’empêche de se renverser de plus d’un quart de tour ; cette cabine ne comporte ni structure de protection contre la chute d’objets ni système de retenue. La chargeuse B n’a aucune structure de protection ; l’employeur s’en tient à la limitation de vitesse et à l’aménagement des pistes.",
+      "expected": "Chargeuse A : l’exigence de R. 4324-31 est satisfaite par la structure intégrée à la cabine. L’engin doit encore recevoir une structure de protection contre la chute d’objets, qui peut elle aussi être intégrée à la cabine, et un système de retenue du conducteur sur son siège. Chargeuse B : l’engin doit être muni d’une structure de protection contre le renversement, que la limitation de vitesse et l’aménagement des pistes ne remplacent pas. Il doit aussi recevoir la structure contre la chute d’objets et le système de retenue.",
+      "reasoning": "R. 4324-31 s’applique dès lors que le risque de retournement ou de renversement ne peut pas être complètement évité. Ses seules dispenses visent l’équipement stabilisé pendant l’emploi et le renversement rendu impossible par la conception, toutes deux exclues par les faits. Sa première branche admet une structure empêchant le renversement au-delà d’un quart de tour, et R. 4324-33 permet de l’intégrer dans une cabine. R. 4324-34 prévoit des mesures telles que la limitation de l’utilisation, de la vitesse et l’aménagement des zones de circulation et de travail seulement pour l’équipement qui n’est pas muni des points d’ancrage permettant de recevoir une structure de protection. Les deux chargeuses en sont munies : cet article n’offre donc aucune alternative à la chargeuse B. R. 4324-32 vise un risque distinct, la chute d’objets, auquel la structure contre le renversement de la chargeuse A ne répond pas selon les faits. R. 4324-35 est déclenché par le risque d’écrasement entre des parties de l’engin et le sol. Son exception suppose que l’état de la technique et les conditions effectives d’utilisation interdisent le système de retenue. Les faits excluent l’une et l’autre interdiction, de sorte que l’issue ne dépend pas d’une lecture cumulative ou alternative de ces deux conditions. Les faits fixent l’absence de règles de conception lors de la première mise sur le marché, en cohérence avec l’intitulé du chapitre IV. Ce contrôle ne tranche pas le cas d’un engin dépourvu de points d’ancrage."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018531178",
+        "LEGIARTI000018531172"
+      ],
+      "facts": "En 2026, une plateforme logistique utilise un tracteur de manutention automoteur, conduit par un salarié assis à son poste, qui tire un train de remorques sans moteur. Il est établi que le tracteur n’était soumis à aucune règle de conception lors de sa première mise sur le marché. Lorsque les remorques sont chargées, elles masquent au conducteur toute vue directe vers l’arrière pendant les manœuvres de recul. Le tracteur n’a ni rétroviseur, ni caméra, ni autre dispositif auxiliaire de visibilité. Il circule chaque nuit entre minuit et 5 heures dans une cour extérieure éclairée par des lampadaires, et il n’a aucun dispositif d’éclairage. Il démarre par un simple bouton que toute personne montée sur le poste peut actionner. Les remorques n’ont ni moteur, ni éclairage, ni dispositif contre la mise en marche.",
+      "expected": "Le tracteur doit être muni d’un dispositif auxiliaire améliorant la visibilité, d’un dispositif d’éclairage adapté au travail à réaliser et d’un dispositif empêchant sa mise en marche par des personnes non habilitées. R. 4324-39 et R. 4324-42 n’imposent pas ces dispositifs aux remorques sans moteur ; ce contrôle ne se prononce pas sur les autres règles qui pourraient les viser.",
+      "reasoning": "R. 4324-39 et R. 4324-42 visent les équipements de travail mobiles automoteurs ; des remorques sans moteur n’en sont pas. Le premier alinéa de R. 4324-42 est déclenché par l’insuffisance du champ de vision direct du conducteur, établie pendant le recul. Le second alinéa comporte deux déclencheurs alternatifs, l’utilisation de nuit ou dans des lieux obscurs. L’utilisation entre minuit et 5 heures suffit, quel que soit l’éclairage de la cour. Un bouton que quiconque peut actionner n’empêche pas la mise en marche par des personnes non habilitées, comme l’exige R. 4324-39."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018531170",
+        "LEGIARTI000018531168"
+      ],
+      "facts": "En 2026, un employeur utilise plusieurs équipements de travail mobiles automoteurs ; il est établi qu’aucun n’était soumis à des règles de conception lors de sa première mise sur le marché. Un robot de démolition est commandé à distance par un opérateur à pied ; il ne s’arrête pas automatiquement lorsqu’il sort du champ de contrôle. Un chariot filoguidé fonctionne sans conducteur et sans télécommande dans des allées où travaillent des préparateurs à pied. Le robot et le chariot peuvent heurter des travailleurs. Aucun n’est équipé de dispositifs de protection ou de protecteurs contre ce risque, et aucun autre dispositif n’est en place pour contrôler le risque de heurt. Deux chariots transbordeurs automoteurs roulent sur la même voie ferrée intérieure et peuvent se déplacer en même temps. Variante : un verrouillage rend impossible tout mouvement de l’un des transbordeurs pendant que l’autre se déplace.",
+      "expected": "Le robot doit être muni d’un dispositif d’arrêt automatique lorsqu’il sort du champ de contrôle et équipé de dispositifs de protection ou de protecteurs contre le heurt. Le chariot sans conducteur doit être équipé contre le heurt ; l’obligation d’arrêt automatique hors du champ de contrôle ne le vise pas. Les transbordeurs pouvant se déplacer simultanément doivent être munis de moyens réduisant les conséquences d’une collision éventuelle. Dans la variante, R. 4324-44 n’impose pas ces moyens.",
+      "reasoning": "La première phrase de R. 4324-43 vise les équipements automoteurs commandés à distance, sans exception. La seconde vise ces équipements « ou ceux fonctionnant sans conducteur », s’ils peuvent heurter des travailleurs. Elle n’en dispense que si d’autres dispositifs appropriés sont en place pour contrôler le risque de heurt, ce que les faits excluent. Le chariot filoguidé n’étant pas commandé à distance, seule la seconde phrase lui est applicable. R. 4324-44 est déclenché par le mouvement simultané de plusieurs équipements automoteurs roulant sur rails ; le verrouillage de la variante rend ce mouvement impossible. La question de savoir si des mesures d’organisation constituent d’autres dispositifs appropriés est renvoyée à une piste inter-lots."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018531166"
+      ],
+      "facts": "En 2026, un chariot élévateur automoteur à moteur thermique, conduit par un salarié porté, transporte des fûts de solvant inflammable. Il est établi qu’il n’était soumis à aucune règle de conception lors de sa première mise sur le marché. Du fait de ce chargement, il présente un risque d’incendie. Il n’a aucun dispositif embarqué de lutte contre l’incendie. Il travaille dans un entrepôt où des extincteurs appropriés à ce risque sont installés à des endroits suffisamment rapprochés de tous les points de son parcours. Certains jours, il dessert aussi un parc de stockage extérieur où aucun dispositif de lutte contre l’incendie n’est installé.",
+      "expected": "Pour l’utilisation limitée à l’entrepôt, R. 4324-45 n’exige pas de dispositif embarqué. Pour desservir le parc extérieur, le chariot doit être muni de dispositifs de lutte contre l’incendie.",
+      "reasoning": "R. 4324-45 vise les équipements automoteurs qui présentent un risque d’incendie par eux-mêmes ou du fait de leurs remorques ou de leur chargement ; le chargement de solvant suffit. L’exception porte sur « le lieu d’utilisation » équipé à des endroits suffisamment rapprochés. Elle s’apprécie donc pour chaque lieu où l’équipement est utilisé. L’entrepôt la remplit selon les faits ; le parc extérieur, dépourvu de tout dispositif, ne la remplit pas. La question des dispositifs qu’un lieu doit comporter pour être « équipé » au sens de cet article est renvoyée à une piste inter-lots."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000019940030",
+        "LEGIARTI000019940028",
+        "LEGIARTI000019940022",
+        "LEGIARTI000019940015",
+        "LEGIARTI000019940011",
+        "LEGIARTI000019940006"
+      ],
+      "facts": "En 2026, un entrepôt exploite quatre équipements desservant des niveaux définis à l’aide d’un habitacle le long d’une course guidée sensiblement verticale. Il est établi qu’aucun n’est soumis aux règles techniques de l’annexe I prévue par l’article R. 4312-1 et qu’aucun n’est un ascenseur de chantier. Le premier est un monte-charge dont l’habitacle, de 60 cm de côté et 80 cm de haut, est inaccessible aux personnes compte tenu de ses dimensions. Le deuxième est un monte-charge exclusivement destiné à transporter des objets, dont l’habitacle est accessible pour le chargement et le déchargement ; son seul organe de commande est situé à l’extérieur de l’habitacle et ne peut être actionné de l’intérieur. Le troisième est un élévateur de personnes dont la vitesse est de 0,15 mètre par seconde. Le quatrième est un élévateur de personnes dont la vitesse est de 0,16 mètre par seconde.",
+      "expected": "Les trois premiers relèvent de la section ouverte par R. 4324-46, au titre de ses 1°, 2° et 3°. Pour chacun d’eux, R. 4324-50 impose notamment des protecteurs empêchant la chute de personnes dans la gaine. Le dispositif de secours de R. 4324-53 est exigé pour le deuxième et le troisième, dont l’habitacle est accessible, non pour le premier. R. 4324-47 s’applique au troisième, prévu pour le déplacement de personnes, et au deuxième, prévu pour leur accès lors du chargement et du déchargement. Il est interdit aux personnes d’utiliser le deuxième, et cette interdiction y est rappelée de manière apparente. Le quatrième excède la vitesse du 3° et ne relève d’aucune catégorie de R. 4324-46 ; la section ouverte par R. 4323-107 lui reste applicable, comme aux trois autres.",
+      "reasoning": "R. 4324-46 délimite la section par quatre catégories et par l’absence de soumission aux règles techniques de l’annexe I ; les faits établissent cette condition. Le 3° vise les élévateurs de personnes « n’excédant pas » 0,15 mètre par seconde : la valeur exacte est incluse et 0,16 l’excède. Le quatrième n’est ni un monte-charge des 1° et 2° ni un ascenseur de chantier du 4°. R. 4324-50 vise « les équipements » de la section, sans distinguer selon l’accessibilité de l’habitacle. R. 4324-53 est subordonné à l’accessibilité de l’habitacle aux personnes. Le 2° de R. 4324-47 vise expressément l’accès à l’équipement pour le chargement ou le déchargement, ce qui range le deuxième monte-charge parmi les équipements prévus pour l’accès de personnes. R. 4323-109 interdit aux personnes d’utiliser l’appareil exclusivement destiné aux objets et fait rappeler l’interdiction lorsque l’habitacle est accessible ; le 2° de R. 4324-46 range pourtant ce monte-charge parmi ceux accessibles pour le chargement et le déchargement, accès que l’interdiction n’exclut donc pas. R. 4323-107 vise tous les équipements de travail desservant des niveaux définis à l’aide d’un habitacle le long d’une telle course, sans seuil de vitesse."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000019940030",
+        "LEGIARTI000019940024",
+        "LEGIARTI000019940017",
+        "LEGIARTI000019940113"
+      ],
+      "facts": "Le jeudi 15 janvier 2026, sur un chantier de bâtiment, une entreprise utilise un ascenseur de chantier monté pour la durée des travaux et démonté à leur fin. Il est établi qu’il n’est pas soumis aux règles techniques de l’annexe I prévue par l’article R. 4312-1. Ce jour-là, un technicien de l’entreprise de location intervient sur le toit de l’habitacle pour une vérification. Le dispositif antichute en place arrête l’habitacle en chute libre avec une décélération dangereuse pour les personnes transportées comme pour une personne se trouvant sur le toit. Aucun espace libre ni refuge ne permet au technicien de se maintenir en sécurité au-dessus de l’habitacle. L’entreprise utilisatrice soutient que la section ouverte par R. 4324-46 ne vise pas un ascenseur qui n’est pas installé à demeure, et que la limite de décélération ne protège que les personnes effectuant les opérations de l’article R. 4543-1.",
+      "expected": "La section ouverte par R. 4324-46 s’applique à cet ascenseur de chantier. Le dispositif antichute méconnaît R. 4324-52, car sa décélération est dangereuse pour les personnes, technicien compris. Le technicien doit disposer au-dessus de l’habitacle d’un espace libre ou d’un refuge, conformément à R. 4324-49.",
+      "reasoning": "Le 4° de R. 4324-46 vise les ascenseurs de chantier sans condition d’installation à demeure ; la seule autre condition, l’absence de soumission à l’annexe I, est établie. La condition « installés à demeure » figure à R. 4543-1, qui délimite seulement le champ des sections 2 à 6 de son propre chapitre, consacrées aux interventions et travaux sur ces équipements. Dans R. 4324-52, le renvoi à R. 4543-1 est introduit par « y compris » : il étend aux personnes effectuant ces opérations la protection contre une décélération dangereuse, sans restreindre celle due à toute personne. Si la vérification relève de R. 4543-1, le technicien est protégé à ce titre ; si elle n’en relève pas, faute d’installation à demeure, la décélération dangereuse pour les personnes transportées suffit à méconnaître R. 4324-52. R. 4324-49 exige un espace libre ou un refuge pour le personnel intervenant au-dessous ou au-dessus de l’habitacle."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L’article R. 4324-45 dispense un équipement de travail mobile automoteur présentant un risque d’incendie de dispositifs embarqués de lutte contre l’incendie si le lieu d’utilisation « en est équipé à des endroits suffisamment rapprochés ». L’article R. 4227-29 impose des extincteurs en nombre suffisant et maintenus en bon état, au moins un extincteur portatif à eau pulvérisée d’une capacité minimale de 6 litres pour 200 mètres carrés de plancher, au moins un appareil par niveau et, dans les locaux présentant des risques d’incendie particuliers, notamment électriques, des extincteurs dont le nombre et le type sont appropriés aux risques. Un entrepôt qui respecte seulement les minima d’extincteurs à eau pulvérisée de cet article est-il « équipé » au sens de l’article R. 4324-45 pour un chariot dont le chargement présente un risque d’incendie propre, ou le type de dispositif doit-il être approprié au risque de l’équipement ?",
+      "article_ids": [
+        "LEGIARTI000018531166",
+        "LEGIARTI000018532079"
+      ]
+    },
+    {
+      "question": "Le premier alinéa de l’article R. 4324-42 impose des dispositifs auxiliaires améliorant la visibilité lorsque le champ de vision direct du conducteur est insuffisant, et le second un dispositif d’éclairage adapté au travail à réaliser aux équipements de travail mobiles automoteurs utilisés de nuit ou dans des lieux obscurs. L’article R. 4223-1 vise les locaux de travail et leurs dépendances, les espaces extérieurs où sont accomplis des travaux permanents et les zones et voies de circulation extérieures empruntées de façon habituelle pendant les heures de travail. Pendant la présence des travailleurs dans ces lieux, l’article R. 4223-4 fixe des niveaux minimaux d’éclairement mesurés au plan de travail ou, à défaut, au sol : 40 lux pour les voies de circulation intérieures, 60 lux pour les escaliers et entrepôts, 120 lux pour les locaux de travail, vestiaires et sanitaires, 200 lux pour les locaux aveugles affectés à un travail permanent, 10 lux pour les zones et voies de circulation extérieures et 40 lux pour les espaces extérieurs où sont effectués des travaux à caractère permanent. Un entrepôt éclairé à 60 lux, où un chariot automoteur circule de jour, est-il un « lieu obscur » au sens de l’article R. 4324-42 ?",
+      "article_ids": [
+        "LEGIARTI000018531172",
+        "LEGIARTI000018532265",
+        "LEGIARTI000018532271"
+      ]
+    },
+    {
+      "question": "La première phrase de l’article R. 4324-43 impose l’arrêt automatique des équipements de travail mobiles automoteurs commandés à distance qui sortent du champ de contrôle. La seconde équipe ces équipements, ou ceux fonctionnant sans conducteur, de dispositifs de protection ou de protecteurs contre le heurt de travailleurs, sauf si d’autres dispositifs appropriés sont en place pour contrôler ce risque. L’article R. 4323-52 impose des mesures d’organisation pour éviter que des travailleurs à pied se trouvent dans la zone d’évolution des équipements de travail mobiles et, lorsque leur présence y est néanmoins requise, des mesures pour éviter qu’ils soient blessés. Une interdiction d’accès à la zone d’évolution d’un chariot sans conducteur, matérialisée par un marquage au sol et une consigne, constitue-t-elle un « autre dispositif approprié » dispensant de protecteurs au sens de l’article R. 4324-43 ?",
+      "article_ids": [
+        "LEGIARTI000018531170",
+        "LEGIARTI000018531415"
+      ]
+    }
+  ]
+}
