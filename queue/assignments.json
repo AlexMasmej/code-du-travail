@@ -31175,15 +31175,27 @@
       "unit": "inter-b49810a3cc6515199b4b14b93aed0fe544cecc01329c672d62596d877ed24c28",
       "mission": "cross-check",
       "basis": "cross-inter-b49810a3cc6515199b4b14b93aed0fe544cecc01329c672d62596d877ed24c28",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4353,
       "assigned_at": "2026-12-12T22:24:15Z",
       "expires_at": "2026-12-14T22:24:15Z",
       "web_ticket": "deb134a40544428ca65968e870b8caa0",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "2d9905a44a600d4aef62e719d07660dae884b470",
+      "file_matches": true
+    },
+    "4354": {
+      "owner": "tguillemaud",
+      "unit": "lot-000036483206",
+      "mission": "red-team",
+      "basis": "draft-263683f8184c7acbea73533f4a6af4f22475bbb05feb427f47789d08befff743",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T22:26:40Z",
+      "expires_at": "2026-12-14T22:26:40Z"
     }
   },
-  "updated_at": "2026-12-12T22:24:51Z",
+  "updated_at": "2026-12-12T22:27:15Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -48407,12 +48419,20 @@
       "mode": "manual",
       "until": null,
       "status": "needs-setup",
+      "next_action": "follow-current-pr"
+    },
+    "4354": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-18T00:00:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T22:24:15Z",
+    "observed_at": "2026-12-12T22:26:40Z",
     "complete": true,
     "entries": [
       {
@@ -58452,6 +58472,13 @@
         "owner": "JackyFlip",
         "mission": "cross-check",
         "unit": "inter-77f5188fef2aa0bbc7826b1cc77bfda60fd957007e6b5c1fbb225ffb80aeee8f"
+      },
+      {
+        "pr": 4353,
+        "head": "2d9905a44a600d4aef62e719d07660dae884b470",
+        "owner": "JackyFlip",
+        "mission": "cross-check",
+        "unit": "inter-b49810a3cc6515199b4b14b93aed0fe544cecc01329c672d62596d877ed24c28"
       }
     ],
     "file_cache": {
