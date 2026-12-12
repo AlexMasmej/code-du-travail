@@ -1,0 +1,46 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-9d615b7cc158d9c1e97ccad76b38e224c71b341e3871b008476c89ba9f8c5a11",
+  "conclusion": "garder-distinct",
+  "text": "Oui : l’augmentation se calcule sur la largeur exigée pour l’effectif du seul sous-sol. R. 4227-11 impose de dissocier, au niveau de l’évacuation sur l’extérieur, l’escalier des étages de celui du sous-sol. Un escalier en apparence unique comprend donc deux volées réglementaires, qui ne servent pas aux mêmes personnes. R. 4227-12 n’élargit que la volée « desservant les sous-sols ». Rédaction commune testée : « Les largeurs minimales fixées à l’article R. 4227-5 sont augmentées de la moitié pour tout escalier desservant à la fois des étages et un sous-sol, d’après l’effectif total des locaux desservis. » Elle ne remplacerait R. 4227-12 que pour l’escalier mixte : R. 4227-12 resterait applicable à l’escalier qui ne dessert que le sous-sol, et R. 4227-11 serait maintenu. Elle est rejetée : elle additionne des effectifs que la dissociation sépare et élargit aussi l’escalier des étages. Un texte commun rendrait en outre indéterminé le renvoi de R. 4216-6, qui applique R. 4227-11 mais exclut R. 4227-12 par leurs numéros pour les bâtiments relevant du chapitre VI. Les cas supposent un bâtiment qui n’est ni un immeuble de grande hauteur, ni un établissement recevant du public, ni un bâtiment d’habitation, où aucun public n’est admis, auquel le chapitre VI n’a pas été appliqué, de sorte que R. 4227-2 est sans effet, et pour lequel aucune dispense n’a été accordée.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018532121",
+      "analysis": "R. 4227-12 (version du 1er mai 2008) augmente de la moitié les largeurs de R. 4227-5, fixées selon l’effectif, « pour les escaliers desservant les sous-sols ». Le texte ne motive pas la majoration. Elle ne s’étend ni aux étages ni aux personnes qui en descendent."
+    },
+    {
+      "article_id": "LEGIARTI000018532123",
+      "analysis": "R. 4227-11 (version du 1er mai 2008) dissocie les escaliers des étages de ceux des sous-sols au niveau de l’évacuation, ce qui sépare les deux flux. Chaque escalier se dimensionne donc séparément."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000018532121", "LEGIARTI000018532123"],
+      "facts": "Dans un bâtiment de bureaux qui n’est ni un immeuble de grande hauteur, ni un établissement recevant du public, ni un bâtiment d’habitation, sans public admis, sans application du chapitre VI et sans dispense : le bâtiment n’a pas d’étage. Son sous-sol, où travaillent cinquante personnes, est desservi par un seul escalier.",
+      "source_outcome": "R. 4227-5 exige 1,50 mètre pour cinquante personnes. R. 4227-12 porte la largeur à 2,25 mètres. R. 4227-11 est sans objet faute d’étage.",
+      "draft_outcome": "L’escalier ne dessert pas à la fois des étages et un sous-sol : R. 4227-12, maintenu pour l’escalier du seul sous-sol, donne 2,25 mètres. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018532121", "LEGIARTI000018532123"],
+      "facts": "Dans un bâtiment de bureaux qui n’est ni un immeuble de grande hauteur, ni un établissement recevant du public, ni un bâtiment d’habitation, sans public admis, sans application du chapitre VI et sans dispense : dans une même cage, un escalier dessert un étage où travaillent quarante personnes et se prolonge vers un sous-sol où en travaillent quarante-cinq. Les deux volées sont dissociées au rez-de-chaussée, au niveau de l’évacuation.",
+      "source_outcome": "Pour le sous-sol, la largeur de 1,50 mètre due pour quarante-cinq personnes est portée à 2,25 mètres (R. 4227-12). La volée de l’étage, dissociée (R. 4227-11), reste à 1,50 mètre.",
+      "draft_outcome": "L’effectif total est de quatre-vingt-cinq personnes. La largeur de 2,25 mètres s’imposerait à tout l’escalier, étage compris. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000018532121", "LEGIARTI000018532123"],
+      "facts": "Dans un bâtiment de bureaux qui n’est ni un immeuble de grande hauteur, ni un établissement recevant du public, ni un bâtiment d’habitation, sans public admis, sans application du chapitre VI et sans dispense : le bâtiment n’a pas de sous-sol. Son étage, où travaillent cinquante personnes, est desservi par un escalier.",
+      "source_outcome": "La largeur est de 1,50 mètre. R. 4227-12 ne s’applique pas à un escalier qui ne dessert que l’étage, et R. 4227-11 est sans objet.",
+      "draft_outcome": "L’escalier ne dessert pas de sous-sol. La largeur reste de 1,50 mètre. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018532121", "LEGIARTI000018532123"],
+      "facts": "Dans un bâtiment de bureaux qui n’est ni un immeuble de grande hauteur, ni un établissement recevant du public, ni un bâtiment d’habitation, sans public admis, sans application du chapitre VI et sans dispense : un escalier logé dans une même cage dessert le premier étage, où travaillent soixante personnes, et le sous-sol, où en travaillent soixante. Les deux volées sont dissociées au rez-de-chaussée, et aucun poste du rez-de-chaussée n’est desservi par cet escalier.",
+      "source_outcome": "La volée du sous-sol, dissociée (R. 4227-11), dessert soixante personnes : R. 4227-5 fixe 1,50 mètre, porté à 2,25 mètres par R. 4227-12. La volée de l’étage reste à 1,50 mètre.",
+      "draft_outcome": "L’effectif total de cent vingt personnes relève de la tranche de 101 à 300 personnes, avec deux dégagements et 2 mètres, portés à 3 mètres pour tout l’escalier. Les deux volées divergent des sources."
+    }
+  ]
+}
