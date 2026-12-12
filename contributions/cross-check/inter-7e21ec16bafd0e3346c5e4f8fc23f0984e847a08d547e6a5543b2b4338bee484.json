@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-7e21ec16bafd0e3346c5e4f8fc23f0984e847a08d547e6a5543b2b4338bee484",
+  "conclusion": "garder-distinct",
+  "text": "Oui : une mention de lecture est utile sous L. 6313-4, par exemple « L’employeur ne peut réaliser lui-même le bilan de ses salariés : article R. 6313-5 ». L’exigence du consentement pourrait sinon laisser croire qu’un salarié consentant peut être évalué par son employeur. Rédaction commune testée à L. 6313-4 : « Le bilan de compétences peut être réalisé par toute personne, y compris l’employeur, avec le consentement du travailleur. » Elle est rejetée : le consentement ne lève pas l’interdiction de R. 6313-5, qui n’a pas d’exception. Les deux règles se cumulent et doivent rester distinctes.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000037385673",
+      "analysis": "L. 6313-4 (version du 1er janvier 2019) définit l’objet du bilan, exige le consentement du travailleur, protège les informations recueillies et limite la durée à vingt-quatre heures. Il soumet les « personnes chargées de réaliser » le bilan au secret, sans dire qui peut l’être."
+    },
+    {
+      "article_id": "LEGIARTI000038014109",
+      "analysis": "R. 6313-5 (version du 1er janvier 2019) interdit aux employeurs de réaliser eux-mêmes des bilans de compétences « pour leurs salariés ». Il ne réserve pas le cas du consentement. Il n’empêche pas une entreprise qui est prestataire de bilans d’en réaliser pour d’autres personnes."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000037385673", "LEGIARTI000038014109"],
+      "facts": "Une salariée consent à un bilan de compétences de vingt heures. Il est réalisé par un organisme prestataire indépendant de son employeur.",
+      "source_outcome": "La salariée a consenti et la durée est respectée (L. 6313-4). L’employeur ne réalise pas le bilan (R. 6313-5). Le bilan peut avoir lieu.",
+      "draft_outcome": "La salariée a consenti. Le bilan peut avoir lieu. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000037385673", "LEGIARTI000038014109"],
+      "facts": "Le service des ressources humaines d’une entreprise propose à un salarié de réaliser lui-même son bilan de compétences. Le salarié y consent par écrit.",
+      "source_outcome": "Le consentement exigé par L. 6313-4 est donné, mais R. 6313-5 interdit à l’employeur de réaliser le bilan de son salarié. Le bilan ne peut pas avoir lieu ainsi.",
+      "draft_outcome": "Le salarié a consenti et l’employeur est admis à réaliser le bilan. Il peut avoir lieu. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000037385673", "LEGIARTI000038014109"],
+      "facts": "Un employeur commande à un prestataire extérieur le bilan de compétences d’une salariée, qui refuse d’y participer.",
+      "source_outcome": "R. 6313-5 est respecté, mais le bilan ne peut être réalisé sans consentement (L. 6313-4). Le refus n’est ni une faute ni un motif de licenciement.",
+      "draft_outcome": "Le consentement fait défaut. Le bilan ne peut pas être réalisé. Le résultat est le même."
+    }
+  ]
+}
