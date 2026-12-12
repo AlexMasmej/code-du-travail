@@ -1,0 +1,54 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000038137266",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000038137266",
+        "LEGIARTI000038026015",
+        "LEGIARTI000038026019"
+      ],
+      "facts": "En 2025, une entreprise indépendante retient 20 femmes et 80 hommes pour le calcul annuel. L’écart de rémunération vaut 40 points sur 40. Huit hommes et aucune femme reçoivent une hausse individuelle du salaire de base. En variante, deux autres hommes sont promus avec hausse individuelle du salaire de base. Il n’y a aucune autre augmentation.",
+      "expected": "Les deux versions donnent 35 points pour les augmentations avec huit bénéficiaires, puis 25 avec dix. S’en tenir aux seuls points de pourcentage donnerait à tort 15 puis 0.",
+      "reasoning": "Au 4.2 de l’annexe II, les hausses liées à une promotion comptent aussi. Dans le premier cas, 8/80 − 0/20 donne 10 points de pourcentage. Appliqué au plus petit groupe, 0,10 × 20 donne exactement 2 salariés, borne incluse dans le maximum. Avec 10/80, l’écart de 12,5 points correspond à 2,5 salariés. On retient chaque fois le plus favorable des deux résultats. La note maximale de rémunération exclut le mécanisme du 5.2."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038137266",
+        "LEGIARTI000038026015",
+        "LEGIARTI000038026019",
+        "LEGIARTI000045250047"
+      ],
+      "facts": "Une entreprise assujettie de longue date retient la seule année civile 2024, soit 366 jours. Elle emploie 55 hommes et 5 femmes dans une même catégorie et tranche d’âge. Une salariée est absente exactement 183 jours, puis 184 dans la variante. Les autres sont présents toute l’année. Il y a des augmentations individuelles, aucun retour de congé maternité et aucune autre exclusion.",
+      "expected": "Avec 183 jours, les cinq femmes comptent et l’index est calculable sur un maximum de 85 points ramené à 100. Avec 184 jours, seules quatre femmes comptent. L’index est indéterminable, mais les résultats disponibles et les raisons du calcul impossible doivent être communiqués au CSE et aux services ministériels.",
+      "reasoning": "Le renvoi raccourci du 5.1 au paragraphe 2 maintient une exclusion seulement au-delà de la moitié. Le minimum de cinq par sexe pour les augmentations cesse alors d’être atteint. Les quatre femmes restantes suffisent encore au 4.1 car le groupe unique compte au moins trois personnes de chaque sexe. Sans les 35 points des augmentations et les 15 de la maternité, il reste au maximum 40 + 10 = 50 points, moins que les 75 requis avant proratisation. D. 1142-5 maintient la transmission."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038137266",
+        "LEGIARTI000038026011",
+        "LEGIARTI000038026015",
+        "LEGIARTI000018538062",
+        "LEGIARTI000036482966",
+        "LEGIARTI000018538058",
+        "LEGIARTI000018538056"
+      ],
+      "facts": "Une société autonome de 250 salariés dotée d’un CSE veut conclure avec l’État une convention pour étudier sa situation et les mesures de rétablissement de l’égalité des chances. Le consultant facture 16 000 € HT. Comparer avec 251, 299 puis 300 salariés à coût identique et avec des frais de 15 000 € HT pour 299 salariés.",
+      "expected": "À 250, l’annexe II s’applique. À 251 et 299, l’entreprise passe à l’annexe I mais peut toujours conclure la convention après avis du CSE. Pour ces trois effectifs, l’aide ne dépasse pas 10 700 € pour 16 000 € HT. À 299 avec 15 000 € HT, elle est plafonnée à 10 500 €. À 300, R. 1143-1 ne permet plus cette convention.",
+      "reasoning": "La source et la réécriture distinguent la limite inclusive de 250 de D. 1142-2-1 du seuil strict de 300 de R. 1143-1. D. 1143-2 et D. 1143-3 imposent ici l’avis préalable et la fixation du montant dans la convention. D. 1143-4 cumule deux plafonds par convention. À 70 %, 11 200 € dépassent le plafond absolu tandis que 10 500 € restent en deçà. Il ne s’agit pas de montants garantis."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Le passage de 250 à 251 salariés change-t-il à la fois le barème de l’index et l’accès à la convention d’étude sur l’égalité professionnelle ?",
+      "article_ids": [
+        "LEGIARTI000038137266",
+        "LEGIARTI000038026015",
+        "LEGIARTI000038026011",
+        "LEGIARTI000018538062",
+        "LEGIARTI000018538056"
+      ]
+    }
+  ]
+}
