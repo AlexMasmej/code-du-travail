@@ -1,0 +1,28 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018050546",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018050546",
+        "LEGIARTI000024421365",
+        "LEGIARTI000006902918",
+        "LEGIARTI000018768863"
+      ],
+      "facts": "Deux salariés ont chacun une créance salariale garantie de 3 000 euros. Dans chaque procédure, 1 000 euros ont été payés sur les fonds disponibles et le relevé régulier des 2 000 euros impayés a été reçu le mercredi 2 septembre 2026 par l’institution de garantie française. Dans le premier cas, l’activité du salarié est habituellement exercée en France et la procédure étrangère relève du régime des articles L. 3253-18-1 et L. 3253-18-2. Dans le second cas, un redressement français a été ouvert et la créance appartient à la catégorie du 1° de L. 3253-19. Les deux versements de l’institution interviennent le mardi 8 septembre 2026, six jours après réception du relevé, directement au premier salarié et au mandataire judiciaire dans le second cas.",
+      "expected": "L’avance porte sur 2 000 euros dans chaque dossier. Le versement direct au premier salarié au sixième jour intervient dans le délai légal. Le versement au mandataire du deuxième dossier suit le circuit légal mais dépasse le délai de cinq jours. Dans ce dossier, le mandataire doit reverser les fonds immédiatement au salarié et informer le représentant des salariés. La source et la réécriture conduisent à ces mêmes résultats.",
+      "reasoning": "L. 3253-18-4 déclenche l’intervention en cas d’insuffisance, même partielle, des fonds pour la procédure étrangère. L. 3253-18-5 fixe le délai direct au salarié à huit jours après réception. Pour la catégorie du 1° de L. 3253-19, L. 3253-21 impose un versement au mandataire dans les cinq jours, suivi d’un reversement immédiat et de l’information du représentant des salariés."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000039785071",
+        "LEGIARTI000039785065",
+        "LEGIARTI000039785061"
+      ],
+      "facts": "L’émetteur de titres-mobilité est placé en liquidation judiciaire le 15 janvier 2027. Une salariée détient un titre acquis pour 80 euros, non utilisé et encore valable et échangeable au jour du jugement. Elle en réclame le remboursement sur le compte dédié, suffisamment approvisionné. Un réparateur agréé détient un autre titre que le salarié lui a remis avant la fin de sa période d’utilisation, le 31 décembre 2026. Il le présente au remboursement le 27 février 2027 ou, dans la variante, le 1er mars. Les éventuels prélèvements réglementaires sont réservés.",
+      "expected": "La salariée peut obtenir immédiatement, par priorité, le remboursement des 80 euros sur le compte dédié. La présentation du réparateur le 27 février évite la péremption prévue à L. 3261-9. Au 1er mars la présentation est tardive, et la contre-valeur du titre périmé relève de l’affectation aux activités sociales et culturelles prévue par cet article. La source et la réécriture donnent la même issue.",
+      "reasoning": "L. 3261-8 examine l’état du titre détenu par le salarié à la date du jugement, et désigne le compte de L. 3261-6 pour le paiement prioritaire. L. 3261-9 règle la péremption des titres présentés par un organisme. Le deuxième mois suivant l’expiration du 31 décembre 2026 est février 2027. Les deux dates testent des côtés opposés de cette limite. La présentation dans le délai ne préjuge pas du rang du réparateur dans la procédure."
+    }
+  ]
+}
