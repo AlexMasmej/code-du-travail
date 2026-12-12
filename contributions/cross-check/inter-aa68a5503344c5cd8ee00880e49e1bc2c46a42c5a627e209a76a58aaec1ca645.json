@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-aa68a5503344c5cd8ee00880e49e1bc2c46a42c5a627e209a76a58aaec1ca645",
+  "conclusion": "regrouper",
+  "text": "L’effectif s’apprécie à la date de publication du projet de constitution, tant que la composition du groupe spécial de négociation n’est pas modifiée. D. 2352-2 retient cette date pour les effectifs communiqués avec la répartition des sièges, et L. 2352-3 fait déterminer le nombre de salariés représentés « à l’issue de la répartition ainsi opérée ». L’effectif qui classe les sociétés pour l’attribution des sièges supplémentaires est donc aussi celui que représente le titulaire du siège. Mais L. 2352-7 impose de modifier la composition si, durant les négociations, une modification des effectifs est susceptible de changer la répartition des sièges d’un ou plusieurs États membres : la répartition est alors refaite sur les nouveaux effectifs, et l’effectif représenté suit cette nouvelle répartition. Rédaction proposée au deuxième alinéa de D. 2352-16 : « le titulaire de chaque siège supplémentaire représente un nombre de salariés égal à l’effectif, à la date de publication du projet de constitution ou, si la composition du groupe spécial de négociation est modifiée en application de l’article L. 2352-7, à la date des effectifs retenus pour cette modification, de la société à laquelle a été attribué ce siège ». Le reste de D. 2352-16, L. 2352-4 et L. 2352-7 sont inchangés. Limite : aucun texte ne donne ces dates à D. 2352-16 en termes exprès. L. 2362-3 et L. 2372-3, avec D. 2362-16 et D. 2372-16, appliquent la même règle à la société coopérative européenne et aux opérations transfrontalières ; la proposition ne les modifie pas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006902215",
+      "analysis": "L. 2352-4 (version du 1er mai 2008) attribue les sièges supplémentaires, en cas de fusion, selon l’ordre décroissant des effectifs, et confie au décret le nombre de salariés représentés. Ces deux opérations se suivent dans le même article et utilisent la même donnée."
+    },
+    {
+      "article_id": "LEGIARTI000018535032",
+      "analysis": "D. 2352-16 (version du 1er mai 2008) donne au titulaire d’un siège supplémentaire l’effectif de sa société et le retranche du total de l’État membre, pour ne compter aucun salarié deux fois. Cette soustraction suppose que les deux nombres soient pris à la même date."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006902215", "LEGIARTI000018535032"],
+      "facts": "Une société participant à une fusion, et appelée à disparaître, emploie quatre cents salariés à la publication du projet comme au jour du vote. Elle reçoit un siège supplémentaire.",
+      "source_outcome": "Le titulaire du siège attribué selon L. 2352-4 représente quatre cents salariés (D. 2352-16).",
+      "draft_outcome": "L’effectif à la publication est de quatre cents. Le titulaire représente quatre cents salariés. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006902215", "LEGIARTI000018535032"],
+      "facts": "La même société emploie quatre cents salariés à la publication du projet, mais trois cents seulement au jour du vote, cinq mois plus tard. Cette baisse, survenue pendant les négociations, ne modifie pas la répartition des sièges entre États membres : sa société reste la plus importante de son État parmi celles qui n’ont pas de membre.",
+      "source_outcome": "L. 2352-7 ne s’applique pas : la composition n’est pas modifiée. Le nombre de salariés représentés a été déterminé à l’issue de la répartition, sur les effectifs de la publication. Le titulaire représente quatre cents salariés.",
+      "draft_outcome": "La date de publication est retenue. Le titulaire représente quatre cents salariés. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006902215", "LEGIARTI000018535032"],
+      "facts": "Deux sociétés d’États différents, appelées à disparaître, se disputent un seul siège supplémentaire. À la publication du projet, la première a cinq cents salariés et la seconde quatre cents. Pendant les négociations, la seconde passe à sept cents salariés ; la première en compte toujours cinq cents.",
+      "source_outcome": "Le changement survient pendant les négociations et déplacerait le siège d’un État à l’autre : L. 2352-7 impose de modifier la composition. Selon L. 2352-4, le siège revient à la seconde société, et son titulaire représente l’effectif de cette société dans la nouvelle répartition, sept cents (D. 2352-16). Si l’inversion n’était intervenue qu’après la fin des négociations, la composition resterait inchangée et le titulaire de la première représenterait cinq cents salariés.",
+      "draft_outcome": "La composition modifiée en application de L. 2352-7 est réservée : le siège va à la seconde société et l’effectif retenu est celui de la modification, sept cents. Hors négociations, l’effectif de la publication, cinq cents, reste retenu pour la première. Le résultat est le même dans les deux hypothèses."
+    }
+  ]
+}
