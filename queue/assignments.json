@@ -28817,11 +28817,13 @@
       "unit": "lot-000049482369",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4012,
       "assigned_at": "2026-12-12T14:16:10Z",
       "expires_at": "2026-12-14T14:16:10Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "493d0a4c4d57fc7bb630f6a66e47119dd99e63b3",
+      "file_matches": true
     },
     "4007": {
       "owner": "AlexMasmej",
@@ -28852,15 +28854,17 @@
       "unit": "inter-d67dfecd1e650d67fe9cf4953c997bd5923c56910f3317067b039ae492e0f567",
       "mission": "cross-check",
       "basis": "cross-inter-d67dfecd1e650d67fe9cf4953c997bd5923c56910f3317067b039ae492e0f567",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4013,
       "assigned_at": "2026-12-12T14:18:28Z",
       "expires_at": "2026-12-14T14:18:28Z",
       "web_ticket": "12105b64d2494f5cbf58ca55fa5cbbf6",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "ea08a4eb7e0769a7baaefccda8dd7e09537dcd9b",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-12T14:18:58Z",
+  "updated_at": "2026-12-12T14:20:07Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -44724,7 +44728,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "4007": {
       "evidence": "self-declared",
@@ -44748,12 +44752,12 @@
       "mode": "manual",
       "until": "2026-12-14T14:18:21Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T14:18:28Z",
+    "observed_at": "2026-12-12T14:19:38Z",
     "complete": true,
     "entries": [
       {
@@ -53659,6 +53663,20 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-f5159ac8f39a5ba541c9812bb630f68dc6e575d3344cf0ba0fa652b605c14575"
+      },
+      {
+        "pr": 4012,
+        "head": "493d0a4c4d57fc7bb630f6a66e47119dd99e63b3",
+        "owner": "mickaben",
+        "mission": "simplify",
+        "unit": "lot-000049482369"
+      },
+      {
+        "pr": 4013,
+        "head": "ea08a4eb7e0769a7baaefccda8dd7e09537dcd9b",
+        "owner": "tibtibo12",
+        "mission": "cross-check",
+        "unit": "inter-d67dfecd1e650d67fe9cf4953c997bd5923c56910f3317067b039ae492e0f567"
       }
     ],
     "file_cache": {
