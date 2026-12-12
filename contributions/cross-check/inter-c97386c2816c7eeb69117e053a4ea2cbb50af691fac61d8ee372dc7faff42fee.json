@@ -1,0 +1,46 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-c97386c2816c7eeb69117e053a4ea2cbb50af691fac61d8ee372dc7faff42fee",
+  "conclusion": "regrouper",
+  "text": "Oui : le circuit qui réintroduit l’air recyclé dans un local y fait arriver de l’air. R. 4212-4 vise l’« arrivée d’air » sans la limiter à l’air neuf, alors que l’article suivant dit « air neuf » lorsqu’il ne veut viser que lui. La raison de la règle est la même : une paroi qui se dégrade contamine l’air envoyé aux travailleurs, et annulerait l’épuration exigée par R. 4222-14. Rédaction proposée à R. 4212-4 : « Les parois internes des circuits d’arrivée d’air, y compris ceux qui réintroduisent de l’air recyclé, ne comportent pas de matériaux qui peuvent se désagréger ou se décomposer en émettant des poussières ou des substances dangereuses pour la santé des travailleurs. » La précision inclut l’air recyclé sans rien exclure : l’air simplement conditionné, que le 2° de R. 4222-3 ne tient pas pour recyclé, et l’air pris près d’une source de pollution restent visés dès lors qu’ils arrivent dans le local. R. 4222-14 est inchangé. Le conduit qui extrait l’air pollué, en amont de l’épuration, n’est pas un circuit d’arrivée.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018532310",
+      "analysis": "R. 4222-14 (version du 1er mai 2008) n’admet le recyclage de l’air d’un local à pollution spécifique qu’après une épuration efficace et dans le respect des valeurs limites. L’air recyclé est, selon R. 4222-3, pris puis « réintroduit » dans un local : il y arrive. Cet article régit l’air, non le conduit."
+    },
+    {
+      "article_id": "LEGIARTI000018532557",
+      "analysis": "R. 4212-4 (version du 1er mai 2008) impose au maître d’ouvrage des parois internes stables pour les « circuits d’arrivée d’air ». R. 4212-3 montre que ce chapitre couvre aussi le recyclage. La règle exclut les seuls circuits qui n’apportent pas d’air au local."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000018532310", "LEGIARTI000018532557"],
+      "facts": "Un maître d’ouvrage prévoit, pour l’air neuf d’un atelier sans recyclage, un conduit dont le revêtement intérieur peut s’effriter en émettant des poussières.",
+      "source_outcome": "Le conduit est un circuit d’arrivée d’air : R. 4212-4 interdit ce revêtement. R. 4222-14 ne s’applique pas, faute de recyclage.",
+      "draft_outcome": "Le conduit amène de l’air neuf. Le revêtement est interdit. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018532310", "LEGIARTI000018532557"],
+      "facts": "Dans un autre atelier, à pollution spécifique, l’air est efficacement épuré puis renvoyé dans le même local. Le conduit situé après l’épurateur aurait le même revêtement.",
+      "source_outcome": "Le recyclage est admis (R. 4222-14), mais ce conduit fait arriver de l’air dans le local. R. 4212-4 interdit le revêtement.",
+      "draft_outcome": "Le conduit amène de l’air recyclé. Le revêtement est interdit. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000018532310", "LEGIARTI000018532557"],
+      "facts": "Dans ce second atelier, seul le conduit qui aspire l’air pollué et le conduit jusqu’à l’épurateur aurait ce revêtement.",
+      "source_outcome": "Ce conduit retire l’air du local : R. 4212-4 ne le vise pas. L’épuration doit rester efficace (R. 4222-14).",
+      "draft_outcome": "Le conduit n’est pas un circuit d’arrivée d’air. La règle ne s’y applique pas. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018532310", "LEGIARTI000018532557"],
+      "facts": "Dans un atelier à pollution spécifique, le maître d’ouvrage prévoit une centrale qui reprend l’air hors des points de captage, le réchauffe et le renvoie dans le même atelier, sans épuration. Le conduit de soufflage a un revêtement intérieur qui s’effrite en émettant des poussières.",
+      "source_outcome": "Selon le 2° de R. 4222-3, cet air n’est pas recyclé : R. 4222-14 n’exige aucune épuration. Le conduit amène de l’air dans le local : R. 4212-4 interdit le revêtement.",
+      "draft_outcome": "Le conduit est un circuit d’arrivée d’air ; la précision relative à l’air recyclé n’exclut rien. Le revêtement est interdit. Le résultat est le même."
+    }
+  ]
+}
