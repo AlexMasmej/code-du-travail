@@ -17766,7 +17766,7 @@
       "notified": "active",
       "checked_head": "c3fa07c8a75dc40fc9c419868a9dbc093f2b38f7",
       "file_matches": true,
-      "next_status_check": "2026-12-12T04:11:16Z"
+      "next_status_check": "2026-12-12T10:12:40Z"
     },
     "2417": {
       "owner": "tguillemaud",
@@ -17780,7 +17780,7 @@
       "notified": "active",
       "checked_head": "34df5f2ff6ad94b72e22c299acf71cc1c5b030e2",
       "file_matches": true,
-      "next_status_check": "2026-12-12T04:11:16Z"
+      "next_status_check": "2026-12-12T10:12:40Z"
     },
     "2419": {
       "owner": "tguillemaud",
@@ -17808,7 +17808,7 @@
       "notified": "active",
       "checked_head": "7b8f2f701e836590900bc5c7aec6e648e89b5530",
       "file_matches": true,
-      "next_status_check": "2026-12-12T04:11:16Z"
+      "next_status_check": "2026-12-12T10:12:40Z"
     },
     "2423": {
       "owner": "tguillemaud",
@@ -17822,7 +17822,7 @@
       "notified": "active",
       "checked_head": "755fe8067da53a32095b5af54009dec2838399f6",
       "file_matches": true,
-      "next_status_check": "2026-12-12T04:11:16Z"
+      "next_status_check": "2026-12-12T10:12:40Z"
     },
     "2425": {
       "owner": "tguillemaud",
@@ -17836,7 +17836,7 @@
       "notified": "active",
       "checked_head": "d803b0504494e9e4186f847ab13767bdeb898039",
       "file_matches": true,
-      "next_status_check": "2026-12-12T04:11:16Z"
+      "next_status_check": "2026-12-12T10:12:40Z"
     },
     "2427": {
       "owner": "tguillemaud",
@@ -26828,12 +26828,14 @@
       "unit": "inter-4a8487b68498ba7700a52b6a179d50e463bd5cbf3a1b84651f037a56253f6a6f",
       "mission": "cross-check",
       "basis": "cross-inter-4a8487b68498ba7700a52b6a179d50e463bd5cbf3a1b84651f037a56253f6a6f",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3741,
       "assigned_at": "2026-12-12T03:56:04Z",
       "expires_at": "2026-12-14T03:56:04Z",
       "web_ticket": "36c962cce5b84939a2baa7008ad11574",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "56127d636ff31c44222edd22695eda84ec126f7c",
+      "file_matches": true
     },
     "3736": {
       "owner": "AlexMasmej",
@@ -26872,9 +26874,20 @@
       "expires_at": "2026-12-14T04:11:02Z",
       "web_ticket": "25590ce0c41c4972a17ac400005a5644",
       "notified": "active"
+    },
+    "3742": {
+      "owner": "AlexMasmej",
+      "unit": "inter-72c6eeb92e327907a485fa32c5ed9cf4a58794e2908ec1bc38aef25f8950e50a",
+      "mission": "cross-check",
+      "basis": "cross-inter-72c6eeb92e327907a485fa32c5ed9cf4a58794e2908ec1bc38aef25f8950e50a",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T04:12:40Z",
+      "expires_at": "2026-12-14T04:12:40Z",
+      "web_ticket": "31986306715b4dda89f3851fe6716f08"
     }
   },
-  "updated_at": "2026-12-12T04:11:32Z",
+  "updated_at": "2026-12-12T04:13:04Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -41618,7 +41631,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "3736": {
       "evidence": "self-declared",
@@ -41643,11 +41656,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "3742": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T04:11:02Z",
+    "observed_at": "2026-12-12T04:12:40Z",
     "complete": true,
     "entries": [
       {
@@ -49755,6 +49776,13 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-9fa724531ddd3648db94e8990cb14a6390b93a4ab8683e7cdd85052addf0d7e7"
+      },
+      {
+        "pr": 3741,
+        "head": "56127d636ff31c44222edd22695eda84ec126f7c",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-4a8487b68498ba7700a52b6a179d50e463bd5cbf3a1b84651f037a56253f6a6f"
       }
     ],
     "file_cache": {
