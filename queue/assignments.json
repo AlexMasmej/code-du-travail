@@ -28260,15 +28260,28 @@
       "unit": "inter-22ae79d1605224d599f69b78aaccd42edd62fb4244b16a012e5ec9c6e7b6939d",
       "mission": "cross-check",
       "basis": "cross-inter-22ae79d1605224d599f69b78aaccd42edd62fb4244b16a012e5ec9c6e7b6939d",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3928,
       "assigned_at": "2026-12-12T13:17:29Z",
       "expires_at": "2026-12-14T13:17:29Z",
       "web_ticket": "0c7b0ee286c647fc93e9085ab4332388",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "a87a7c77cd81306dc1e98e4c1ea776478d8e48af",
+      "file_matches": true
+    },
+    "3929": {
+      "owner": "MatthieuGariel",
+      "unit": "inter-3c39b8f1ea5d91bf2ac5200b1f6346efc2c168093d78ba748be5304101d9beea",
+      "mission": "cross-check",
+      "basis": "cross-inter-3c39b8f1ea5d91bf2ac5200b1f6346efc2c168093d78ba748be5304101d9beea",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T13:20:32Z",
+      "expires_at": "2026-12-14T13:20:32Z",
+      "web_ticket": "912235d1c6584e46b861bb68cf23c89b"
     }
   },
-  "updated_at": "2026-12-12T13:18:06Z",
+  "updated_at": "2026-12-12T13:21:05Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -43796,12 +43809,20 @@
       "mode": "none",
       "until": null,
       "status": "needs-setup",
+      "next_action": "follow-current-pr"
+    },
+    "3929": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-14T13:00:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T13:17:29Z",
+    "observed_at": "2026-12-12T13:20:32Z",
     "complete": true,
     "entries": [
       {
@@ -52441,6 +52462,13 @@
         "owner": "rcpsftn-alt",
         "mission": "cross-check",
         "unit": "inter-d58d6ed5eada8f16599b7c94c7de55ff6a2ceb14f87bcff5d4dd08be9dbdd54d"
+      },
+      {
+        "pr": 3928,
+        "head": "a87a7c77cd81306dc1e98e4c1ea776478d8e48af",
+        "owner": "Timothee-Rolland",
+        "mission": "cross-check",
+        "unit": "inter-22ae79d1605224d599f69b78aaccd42edd62fb4244b16a012e5ec9c6e7b6939d"
       }
     ],
     "file_cache": {
