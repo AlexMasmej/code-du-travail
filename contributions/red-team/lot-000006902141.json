@@ -1,0 +1,88 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006902141",
+  "findings": [
+    {
+      "target": "draft",
+      "kind": "ambiguite",
+      "article_ids": [
+        "LEGIARTI000025578952",
+        "LEGIARTI000024694746"
+      ],
+      "facts": "La société Gamma, dont le siège social est à Lyon et qui n’appartient à aucun groupe, emploie 880 salariés dans son unique établissement français, à Lyon, et 160 salariés en Allemagne, répartis entre trois établissements : Hambourg (60), Cologne (50) et Munich (50). Elle n’emploie aucun autre salarié. Ces effectifs sont constants depuis le 1er janvier 2023 et calculés conformément à l’article L. 1111-2 en France et au droit allemand en Allemagne. Gamma n’a ni comité d’entreprise européen ni accord en tenant lieu. En 2026, la question est de savoir si l’employeur doit engager la procédure de constitution du groupe spécial de négociation.",
+      "reading_a": "Lecture littérale de L. 2341-1 : l’entreprise doit employer au moins mille salariés dans les États visés « et comporte[r] au moins un établissement employant au moins cent cinquante salariés dans au moins deux de ces Etats ». La condition porte sur l’établissement. Gamma emploie 1 040 salariés, mais elle n’a d’établissement d’au moins 150 salariés qu’en France : aucun de ses établissements allemands n’atteint ce seuil. Elle n’est pas une entreprise de dimension communautaire ; L. 2342-3 ne l’oblige pas à engager la procédure.",
+      "reading_b": "Lecture conforme à l’article 2, paragraphe 1, point a), de la directive 2009/38/CE (version anglaise consultée : « at least 150 employees in each of at least two Member States ») : la directive compte les salariés employés dans chaque État, quelle que soit leur répartition entre établissements. Gamma emploie 880 salariés en France et 160 en Allemagne, en moyenne sur 2024 et 2025 : elle est de dimension communautaire. L. 2342-3 oblige l’employeur à engager la procédure en 2026.",
+      "consequence": "Les mêmes effectifs conduisent, selon la lecture, à une absence d’obligation ou à l’obligation d’engager la procédure de constitution d’un groupe spécial de négociation (L. 2342-1, L. 2342-3). L. 2346-1 réprime l’entrave à la constitution de ce groupe, notamment par la méconnaissance de L. 2342-1 à L. 2342-7 : un risque pénal n’existe que dans la lecture B et suppose un acte d’entrave, qui n’est pas décrit ici ; la directive ne peut à elle seule fonder ni aggraver une responsabilité pénale. Le mot « établissement » désigne en droit français une unité déterminée. Retenir la lecture B suppose de lire « au moins cent cinquante salariés employés dans deux États » là où le texte exige un établissement de cette taille dans chacun d’eux. L’interprétation conforme trouve peut-être ici sa limite contra legem ; ce point n’est pas tranché dans le corpus. L. 2342-3 renvoie aux « effectifs mentionnés à l’article L. 2341-1 » et ne dit rien de leur répartition entre établissements. La réécriture acceptée reprend L. 2341-1 mot pour mot (« au moins un établissement employant au moins cent cinquante salariés dans au moins deux de ces États ») : elle ne crée pas la difficulté, mais la conserve, et les deux lectures s’appliquent à elle dans les mêmes termes. L. 2341-2, relatif aux groupes, et L. 2342-3, qui fixe la moyenne sur deux ans, ne prescrivent pas le cumul des établissements. Limite : la directive a été consultée dans sa version anglaise (https://www.legislation.gov.uk/eudr/2009/38/article/2) ; aucune jurisprudence n’a été vérifiée.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006902145",
+        "LEGIARTI000018535119",
+        "LEGIARTI000006902139"
+      ],
+      "facts": "En 2026, le comité de groupe d’un groupe dont l’entreprise dominante a son siège à Lyon comprend le chef de l’entreprise dominante, qui le préside, deux personnes de son choix ayant voix consultative et dix représentants du personnel. Lors de la première réunion, le président annonce qu’il choisit lui-même le secrétaire : selon lui, « il » à l’article L. 2334-1 désigne le chef de l’entreprise dominante. Les dix représentants votent ; six voix se portent sur une représentante du personnel, quatre sur un autre représentant.",
+      "expected": "Selon la source comme selon la réécriture, le secrétaire est désigné par le comité de groupe, à la majorité des voix, parmi ses membres. La représentante élue par six voix est secrétaire ; le choix unilatéral du président est sans effet. Les deux personnes qui assistent le président n’ont que voix consultative (L. 2333-1) et ne votent pas ; même si le président votait contre, six voix sur onze resteraient une majorité.",
+      "reasoning": "Source : L. 2334-1 dit que le comité « est présidé par le chef de l’entreprise dominante. Il désigne un secrétaire ». Le sujet de la phrase précédente est le comité, et R. 2333-1 lève toute hésitation : « Le secrétaire du comité de groupe est désigné à la majorité des voix parmi ses membres. » Réécriture : « Le comité désigne un secrétaire. » Elle explicite le pronom dans le sens que R. 2333-1 impose déjà, sans déplacer le pouvoir de désignation. L. 2333-1 fixe la composition du comité. L. 2333-1 donne aux deux personnes qui assistent le président une voix seulement consultative : elles ne prennent pas part au vote. Que le président vote ou non, six voix forment la majorité (six sur dix ou six sur onze)."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902142",
+        "LEGIARTI000006902144",
+        "LEGIARTI000035653181"
+      ],
+      "facts": "En 2026, dans un groupe dont la société dominante a son siège social à Lyon, avec des filiales à Lille et à Marseille, on compte pour l’ensemble des entreprises du groupe 21 élus au deuxième collège des comités sociaux et économiques et 22 au troisième. Hypothèse A : au deuxième collège, 10 élus ont été présentés sur des listes autres que syndicales. Hypothèse B : au troisième collège, 11 élus l’ont été. La plupart des élus du troisième collège travaillent à Lille. Dans l’hypothèse B, un représentant du troisième collège, dont le siège avait été attribué par l’autorité administrative, cesse ensuite ses fonctions.",
+      "expected": "Hypothèse A : 10 sur 21 est moins de la moitié ; les sièges du deuxième collège restent attribués selon L. 2333-2 et L. 2333-4, deuxième alinéa. Hypothèse B : 11 sur 22 atteint la moitié. L’autorité administrative dans le ressort de laquelle se trouve le siège de la société dominante, à Lyon, répartit les sièges du troisième collège, et non l’autorité du ressort de Lille. Elle désigne aussi le remplaçant pour la durée du mandat restant à courir. Issues identiques dans la source et dans la réécriture.",
+      "reasoning": "L. 2333-4, troisième alinéa : la règle joue lorsque « la moitié au moins » des élus d’un collège ont été présentés sur des listes autres que syndicales ; le seuil est inclusif, ce qui sépare 10/21 de 11/22. La source écrit « l’autorité administrative dans le ressort duquel se trouve le siège de la société dominante ». La réécriture corrige l’accord en « de laquelle ». Le seul antécédent possible du relatif est l’autorité administrative, qui a un ressort ; le critère de rattachement reste le siège de la société dominante, non le lieu de travail des élus. Le texte HTML du corpus confirme que la règle forme bien le troisième alinéa de L. 2333-4 : le renvoi de L. 2333-6 « au troisième alinéa de l’article L. 2333-4 » reste exact dans les deux versions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902153",
+        "LEGIARTI000035653178",
+        "LEGIARTI000025578820",
+        "LEGIARTI000035652830"
+      ],
+      "facts": "En 2026, un groupe d’entreprises dont il est admis qu’il est de dimension communautaire a pour entreprise dominante une société dont le siège social est à New York. Ses salariés situés dans les États mentionnés à l’article L. 2341-1 travaillent dans deux filiales : une à Lyon (600 salariés) et une à Francfort (400 salariés). Le groupe a désigné un représentant en Allemagne, et aucun en France, pour l’application des règles sur le comité d’entreprise européen. Un groupe spécial de négociation est en cours de constitution en Allemagne. Hypothèse 1 : des organisations syndicales ont des élus au comité social et économique de la filiale lyonnaise. Hypothèse 2 : il n’existe aucune organisation syndicale dans la filiale lyonnaise.",
+      "expected": "L. 2341-3, pris isolément, ne rend pas applicable le titre IV du livre III de la deuxième partie du code du travail. Le 1° ne joue pas, car le siège de l’entreprise dominante n’est pas en France. Le 2° non plus : le représentant n’est pas désigné en France. Le 3° est exclu, car un représentant a été désigné dans l’un de ces États, même si la filiale lyonnaise est la plus importante. Pour le groupe spécial de négociation constitué en Allemagne, les représentants des salariés de la filiale lyonnaise sont, dans l’hypothèse 1, désignés par les organisations syndicales parmi leurs élus ou représentants syndicaux (L. 2344-2, seconde phrase) ; dans l’hypothèse 2, la filiale comptant au moins cinquante salariés, ils sont élus directement selon les règles applicables au comité social et économique (L. 2344-6, renvoyant à L. 2344-5). Mêmes issues dans la réécriture.",
+      "reasoning": "Source : « Les dispositions du présent titre s’appliquent : » suivies de trois cas cumulatifs chacun. Réécriture : « Le présent titre s’applique : », mêmes 1° à 3°, mêmes conditions de siège, de désignation et de taille de l’établissement ; seule la formule d’introduction change, et le 2° remplace « pour l’application des dispositions du présent titre » par « pour l’application du présent titre », sans changer le rattachement. Le critère du 3° (« qui n’a pas procédé à la désignation d’un représentant dans aucun de ces Etats ») est inchangé ; il écarte le titre dès qu’un représentant existe dans un autre État. L. 2344-2 prévoit la désignation des représentants des établissements situés en France « pour la constitution d’un groupe spécial de négociation ou d’un comité d’entreprise européen dans un Etat autre que la France ». Le droit allemand applicable n’a pas été examiné. L. 2344-6 rend L. 2344-5 applicable, en l’absence d’organisation syndicale, à l’établissement ou à l’entreprise implanté en France comprenant au moins cinquante salariés, lorsque l’instance est mise en place dans un autre État."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000024694746",
+        "LEGIARTI000006902161",
+        "LEGIARTI000006902158"
+      ],
+      "facts": "La société Delta, dont le siège social est à Lyon et qui n’appartient à aucun groupe, a deux établissements : Lyon et Milan. Effectifs moyens annuels, calculés selon l’article L. 1111-2 en France et selon le droit italien en Italie : 2024, 900 salariés (720 à Lyon, 180 à Milan) ; 2025, 1 060 salariés (880 à Lyon, 180 à Milan) ; 2026, 1 100 salariés (920 à Lyon, 180 à Milan). Il est admis que les « deux années précédentes » s’entendent des deux années civiles précédant l’année considérée. Delta n’a ni comité d’entreprise européen ni accord en tenant lieu, et aucune procédure n’a été engagée auparavant. Delta ne prend aucune initiative. En mars 2026, puis de nouveau en mars 2027, 100 salariés (60 de Lyon, 40 de Milan) demandent par écrit la constitution du groupe spécial de négociation.",
+      "expected": "En 2026, la moyenne de 2024 et 2025 est de 980 salariés, sous le seuil de mille : Delta n’est pas de dimension communautaire au sens retenu, L. 2342-3 n’oblige pas l’employeur à engager la procédure et la demande écrite de mars 2026, même signée par cent salariés de deux États, ne la déclenche pas. En 2027, la moyenne de 2025 et 2026 est de 1 080 salariés, avec plus de 150 salariés en France et en Italie : l’employeur doit l’engager. À défaut, la demande écrite de mars 2027, signée par cent salariés de deux établissements situés dans deux États, engage la procédure (L. 2342-4). Mêmes issues dans la réécriture.",
+      "reasoning": "L. 2342-3 : l’employeur engage la procédure « lorsque les effectifs mentionnés à l’article L. 2341-1 sont atteints en moyenne sur l’ensemble des deux années précédentes ». L. 2342-4 ne fixe pas sa propre période de référence ; « à défaut d’initiative de l’employeur », il prévoit seulement qui peut déclencher la procédure. Mesurer le seuil sur la moyenne est conforme à l’article 2, paragraphe 2, de la directive 2009/38/CE (seuils « based on the average number of employees […] employed during the previous two years », version anglaise consultée). Les faits donnent des moyennes annuelles ; l’effectif au jour de chaque demande n’est pas connu et n’est pas retenu. L. 2341-1, pris isolément, ne fixe pas de période de référence ; le présent cas retient la moyenne sur le fondement de L. 2342-3 et de la directive. La réécriture remplace seulement « conformément aux dispositions de l’article L. 1111-2 » par « conformément à l’article L. 1111-2 » et reprend L. 2342-4 mot pour mot."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902155",
+        "LEGIARTI000006902131",
+        "LEGIARTI000006902153"
+      ],
+      "facts": "En 2026, la société Omega Inc., dont le siège social est à Boston, détient directement 100 % du capital et des droits de vote d’une SAS à Lyon (700 salariés) et d’une GmbH à Munich (400 salariés), et nomme tous les membres de leurs organes de direction ; il est admis qu’elle contrôle chacune d’elles au sens du I de l’article L. 233-3 du code de commerce. Il est admis que le groupe est de dimension communautaire. Omega a désigné la SAS lyonnaise comme son représentant en France pour l’application du titre sur le comité d’entreprise européen. La SAS soutient qu’Omega ne peut être une « entreprise dominante » au sens de L. 2341-5 : l’article L. 2331-1, I, vise une entreprise dominante « dont le siège social est situé sur le territoire français ».",
+      "expected": "Pour l’application du titre, Omega est l’entreprise dominante du groupe ; le titre s’applique au groupe en vertu de L. 2341-3, 2°. L’objection de la SAS est infondée : L. 2341-5 emprunte à L. 2331-1 les critères de la domination, pas la condition de siège en France propre au comité de groupe. Même issue dans la réécriture.",
+      "reasoning": "L. 2341-5 : « l’entreprise dominante s’entend au sens de l’article L. 2331-1 ». Le I de L. 2331-1 renvoie au contrôle au sens des articles L. 233-1, L. 233-3 et L. 233-16 du code de commerce ; Omega, qui détient directement 100 % des droits de vote de chaque filiale, les contrôle (fait admis). Le II, qui présume l’influence dominante, exige en outre des relations dont la permanence et l’importance établissent l’appartenance à un même ensemble économique ; le cas ne s’appuie pas sur lui. L. 2341-3, 2° et 3°, vise expressément l’entreprise dominante dont le siège « se trouve dans un Etat autre que ceux mentionnés à l’article L. 2341-1 ». Y appliquer la condition de siège en France du I de L. 2331-1 priverait ces deux cas de tout objet. La réécriture reprend L. 2341-5 mot pour mot et L. 2341-3 avec une seule formule d’introduction modifiée."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L’expert-comptable du comité de groupe intervient « pour l’exercice des missions prévues par l’article L. 2332-1 » (L. 2334-4). L. 2332-1, dernière phrase, prévoit la communication au comité de groupe des « avis rendus dans le cadre de la procédure fixée à l’article L. 2323-10 », article qui ne figure pas dans le corpus. Hypothèse non vérifiée : il s’agirait de l’ancienne consultation sur les orientations stratégiques, abrogée lors du passage au comité social et économique. Quel article en vigueur désigne aujourd’hui ces avis, et l’expert peut-il les examiner ?",
+      "article_ids": [
+        "LEGIARTI000006902149",
+        "LEGIARTI000031086154"
+      ]
+    },
+    {
+      "question": "L. 2341-2 définit le groupe de dimension communautaire comme « le groupe, au sens de l’article L. 2331-1 ». Or L. 2331-1, I, constitue ce groupe autour d’une entreprise dominante « dont le siège social est situé sur le territoire français », alors que L. 2341-3, 2° et 3°, vise des groupes dont l’entreprise dominante siège hors de l’Union et de l’Espace économique européen. Faut-il écrire que, pour le titre IV, seuls les critères de contrôle de L. 2331-1 sont repris, sans la condition de siège ?",
+      "article_ids": [
+        "LEGIARTI000025578983",
+        "LEGIARTI000006902131"
+      ]
+    }
+  ]
+}
