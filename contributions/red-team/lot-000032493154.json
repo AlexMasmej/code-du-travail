@@ -1,0 +1,121 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000032493154",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "contradiction",
+      "article_ids": [
+        "LEGIARTI000024280554",
+        "LEGIARTI000032493148",
+        "LEGIARTI000024280536",
+        "LEGIARTI000032493145",
+        "LEGIARTI000024280561",
+        "LEGIARTI000032493142",
+        "LEGIARTI000024280540",
+        "LEGIARTI000039347780",
+        "LEGIARTI000032493160"
+      ],
+      "facts": "Hypothèse d’un scrutin régional de mesure de l’audience dans les entreprises de moins de onze salariés tenu fin 2028, les textes étant supposés inchangés depuis la date du corpus (3 décembre 2026) : le vote électronique et le vote par correspondance sont ouverts du lundi 27 novembre au lundi 11 décembre 2028. Un vote électronique à distance est enregistré le jeudi 30 novembre 2028 sous les identifiants d’un électeur inscrit dans la région X, avec accusé de réception. Le vendredi 1er décembre 2028, cet électeur poste aussi son bulletin glissé dans l’enveloppe de retour officielle portant la mention « Vote par correspondance ». Le pli, cacheté, est remis au centre de traitement par le prestataire en charge de l’acheminement postal avant la date limite de réception fixée par arrêté. Lors du dépouillement, le centre constate que ce pli émane d’un électeur ayant déjà voté électroniquement. Dans le délai de contestation, l’électeur saisit le tribunal judiciaire compétent : il soutient n’avoir jamais voté électroniquement et demande que son bulletin soit produit.",
+      "reading_a": "R. 2122-86 (LEGIARTI000024280554, en vigueur depuis le 1er juillet 2011), 1°, régit la mise à jour de la liste d’émargement : lorsqu’il est constaté que l’électeur ayant envoyé un vote par correspondance a déjà voté électroniquement à distance, « son vote par correspondance est immédiatement détruit » et « cette opération est mentionnée au procès-verbal ». Le centre doit donc détruire sur-le-champ le vote, c’est-à-dire le bulletin qui sert à la fois à l’émargement et à l’expression du vote selon R. 2122-73, 2° ; seule la mention au procès-verbal en garde la trace.",
+      "reading_b": "R. 2122-87 (LEGIARTI000032493148, en vigueur depuis le 6 mai 2016), 2°, range « les plis des électeurs ayant déjà voté par vote électronique » parmi les plis qui « ne font pas l’objet d’un dépouillement et sont annexés au procès-verbal des opérations de vote ». Le pli, bulletin compris, doit donc être conservé sans être dépouillé et annexé à ce procès-verbal.",
+      "consequence": "Les deux lectures s’accordent sur le décompte : le vote par correspondance n’est pas compté, seul le vote électronique étant retenu (R. 2122-79). Elles imposent en revanche au centre deux obligations incompatibles sur le même bulletin : le détruire immédiatement (A) ou le conserver en annexe du procès-verbal (B). Devant le tribunal saisi en application de R. 2122-93, le bulletin ne peut plus être produit dans la lecture A, où seule subsiste la mention au procès-verbal, alors qu’il reste disponible dans la lecture B. Aucune disposition examinée ne départage les deux articles. R. 2122-79 ne règle que le vote retenu. R. 2122-89 n’annexe que les matériels écartés en application de R. 2122-88, qui ne vise pas le double vote. R. 2122-90 joint à la liste d’émargement les enveloppes de vote par correspondance, sans régler le sort du bulletin. Une lecture par étapes (R. 2122-87 avant l’ouverture du pli, R. 2122-86 pendant l’enregistrement) ne trouve pas d’appui : selon R. 2122-73, l’identification encodée de l’électeur figure sur le bulletin glissé dans l’enveloppe de retour, et aucun texte examiné ne permet d’identifier l’auteur d’un pli avant ce traitement. Lire « détruit » comme la seule suppression de données dans les traitements automatisés de R. 2122-80 supposerait que le bulletin a été traité, alors que R. 2122-87 exclut ce pli de tout dépouillement. Périmètre examiné : R. 2122-49 à R. 2122-99 et L. 2122-10-1 à L. 2122-10-11 ; les arrêtés d’application ne figurent pas au corpus. Choisir entre destruction et conservation relève d’un arbitrage.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000024280524",
+        "LEGIARTI000024280526",
+        "LEGIARTI000032493148",
+        "LEGIARTI000024280554",
+        "LEGIARTI000032493145",
+        "LEGIARTI000024280561"
+      ],
+      "facts": "Pendant le dépouillement du vote par correspondance de la région X, le centre de traitement examine cinq plis, tous parvenus avant la date limite de réception fixée par arrêté et émanant d’électeurs qui n’ont pas voté électroniquement. (a) Un pli officiel « Vote par correspondance », cacheté, est apporté au centre par l’employeur d’un électeur, qui ne travaille pas pour le prestataire en charge de l’acheminement postal. (b) Un pli officiel remis par ce prestataire arrive décacheté. (c) Un pli officiel remis par ce prestataire, cacheté, contient un bulletin blanc. (d) Un pli officiel remis par ce prestataire, cacheté, contient deux bulletins du modèle adressé aux électeurs, l’un pour la candidature A, l’autre pour la candidature B, toutes deux régulièrement publiées. (e) Un pli officiel remis par ce prestataire, cacheté, contient un seul bulletin du modèle adressé aux électeurs, sans mention manuscrite, injurieuse ni signe de reconnaissance, pour la candidature A, dont l’irrecevabilité n’a pas été constatée par le juge.",
+      "expected": "(a) Le pli n’est pas accepté comme vote ; il n’est pas dépouillé et il est conservé pour être annexé au procès-verbal. (b) Le pli n’est pas dépouillé et il est annexé au procès-verbal des opérations de vote. (c) et (d) Les bulletins n’entrent pas en compte dans le résultat ; ils sont annexés au procès-verbal, chacun avec la mention de la cause de l’annexion. (e) Après la mise à jour de la liste d’émargement et le contrôle de recevabilité, le vote est comptabilisé pour la candidature A.",
+      "reasoning": "R. 2122-75 fait remettre les plis au centre par le prestataire et R. 2122-76 n’admet comme votes que les plis officiels remis par lui. Le 1° de R. 2122-87 exclut du dépouillement le pli remis par une personne ne travaillant pas pour ce prestataire, quelle que soit sa qualité ; le procès-verbal auquel ce pli est annexé fait l’objet d’une piste inter-lots. Le 3° du même article vise le pli arrivé décacheté. Pour (c), (d) et (e), R. 2122-86, 2°, soumet le vote au contrôle de recevabilité défini à R. 2122-88 puis le fait comptabiliser. Le 2° de R. 2122-88 écarte le bulletin blanc et son 3° les bulletins multiples trouvés dans la même enveloppe en faveur de candidatures différentes ; R. 2122-89 annexe ces matériels au procès-verbal avec la cause de l’annexion. Le bulletin de (e) ne relève d’aucune des huit causes de R. 2122-88 : enveloppe non vide, bulletin non blanc et unique, candidature régulièrement publiée et non jugée irrecevable, modèle adressé aux électeurs sans mention manuscrite, ni signe de reconnaissance, ni mention injurieuse, et non un document de propagande. L’électeur n’ayant pas voté électroniquement, ni R. 2122-79 ni le 1° de R. 2122-86 ne l’écartent."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000039347780",
+        "LEGIARTI000024280579",
+        "LEGIARTI000042174903",
+        "LEGIARTI000039347776",
+        "LEGIARTI000042174898",
+        "LEGIARTI000024280587",
+        "LEGIARTI000032493137",
+        "LEGIARTI000032493206",
+        "LEGIARTI000022926939",
+        "LEGIARTI000022926919"
+      ],
+      "facts": "Hypothèse d’un scrutin régional de mesure de l’audience dans les entreprises de moins de onze salariés tenu fin 2028, les textes étant supposés inchangés depuis la date du corpus (3 décembre 2026) : le vote s’achève le lundi 11 décembre 2028. La commission régionale des opérations de vote de la région X, qui siège auprès du directeur régional dans la ville Y, affiche les résultats régionaux le jeudi 21 décembre 2028. Un électeur inscrit dans cette région, né le 2 mars 2011 et donc âgé de 17 ans, conteste le déroulement des opérations de dépouillement dans la région X. Sans autorisation de ses représentants légaux, il dépose le mardi 2 janvier 2029 une requête au tribunal judiciaire dans le ressort duquel se trouve Y, dans les conditions prévues aux articles 54 et 57 du code de procédure civile. Variante : la même requête a été déposée le lundi 4 décembre 2028, pendant la période de vote.",
+      "expected": "La requête du 2 janvier 2029 est recevable quant à son auteur, à son délai et à la juridiction saisie : l’électeur mineur n’a pas besoin de l’autorisation de son représentant légal. Le tribunal statue dans le délai d’un mois à compter de sa saisine, après avoir averti toutes les parties intéressées quinze jours à l’avance, sans frais ni forme de procédure. Sa décision, notifiée aux parties au plus tard dans les trois jours, n’est pas susceptible d’opposition et peut faire l’objet d’un pourvoi en cassation, avec dispense du ministère d’avocat au Conseil d’État et à la Cour de cassation. Dans la variante, la requête du 4 décembre 2028 est irrecevable.",
+      "reasoning": "L. 2122-10-11 attribue au juge judiciaire les contestations relatives au déroulement des opérations électorales. R. 2122-93 exige, à peine d’irrecevabilité, une contestation formée postérieurement au scrutin, dans les quinze jours de l’affichage mentionné à R. 2122-92, par « tout électeur ou tout mandataire d’une organisation candidate relevant de la région pour laquelle la contestation est formée » ; l’électeur, inscrit dans la région X, remplit cette condition quelle que soit la lecture de ce membre de phrase. Il désigne le tribunal du siège de la commission régionale, laquelle siège auprès du directeur régional selon R. 2122-46. Du jeudi 21 décembre 2028 au mardi 2 janvier 2029, douze jours s’écoulent. Le quinzième jour tombe le jeudi 4 ou le vendredi 5 janvier 2029, selon que l’on compte ou non le jour de l’affichage ; ce sont deux jours ouvrables. Le calcul et la prorogation que R. 2122-98 soumet aux articles 640 à 642 du code de procédure civile, texte externe non reproduit au corpus, ne modifient donc pas l’issue. Parmi ses conditions, L. 2122-10-2 fixe à seize ans révolus l’âge des électeurs ; l’électeur de 17 ans est inscrit, et R. 2122-94 le dispense, comme tout électeur mineur, de l’autorisation de son représentant légal. R. 2122-95 renvoie la forme de la requête aux articles 54 et 57 du même code ; R. 2122-96 et R. 2122-97 fixent l’instruction, la notification et les voies de recours. Le 4 décembre 2028 précède la fin du scrutin, le 11 décembre : la condition « postérieurement au scrutin » n’est pas remplie."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000026462321",
+        "LEGIARTI000039347780",
+        "LEGIARTI000024280587",
+        "LEGIARTI000019353527"
+      ],
+      "facts": "Hypothèse d’un scrutin régional de mesure de l’audience dans les entreprises de moins de onze salariés tenu fin 2028, les textes étant supposés inchangés depuis la date du corpus (3 décembre 2026) : la commission régionale de la région X affiche les résultats régionaux le jeudi 21 décembre 2028. Le jeudi 15 mars 2029, le mandataire de l’organisation syndicale A, candidate dans la région X, dépose au tribunal judiciaire du siège de cette commission une contestation du dépouillement régional. L’organisation entend aussi attaquer l’arrêté par lequel le ministre chargé du travail, après avis du Haut Conseil du dialogue social, arrête la liste des organisations syndicales reconnues représentatives dans une branche professionnelle en application de L. 2122-11.",
+      "expected": "La contestation du 15 mars 2029 est irrecevable comme tardive. Le recours contre l’arrêté ne relève pas de la procédure de R. 2122-93 devant le tribunal judiciaire : il est porté devant la juridiction désignée par l’article R. 311-2 du code de justice administrative.",
+      "reasoning": "Le 15 mars 2029 se situe 84 jours après l’affichage du 21 décembre 2028, bien au-delà de quinze jours, même si l’échéance était prorogée au jour ouvrable suivant en vertu de R. 2122-98, qui renvoie aux articles 640 à 642 du code de procédure civile. R. 2122-93 sanctionne ce dépassement par l’irrecevabilité. R. 2122-99 vise spécialement les recours dirigés contre les arrêtés pris en application de L. 2122-11 et les porte devant la juridiction désignée par R. 311-2 du code de justice administrative. Ce texte externe n’est pas reproduit au corpus : la fiche ne précise ni cette juridiction, ni le délai de ce recours, ni les moyens qui peuvent y être soulevés."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030190855",
+        "LEGIARTI000030190848",
+        "LEGIARTI000030190841",
+        "LEGIARTI000031533306",
+        "LEGIARTI000024039745"
+      ],
+      "facts": "Un syndicat professionnel de salariés constitué selon L. 2131-2, donc mentionné à L. 2135-1, clôt ses exercices le 31 décembre. Ses ressources calculées selon D. 2135-9 s’élèvent à 210 000 euros à la clôture de 2023 et à 245 000 euros à la clôture de 2024. Pour 2025, il perçoit 20 000 euros de subventions, 40 000 euros de produits liés à l’activité courante, 5 000 euros de produits financiers et 240 000 euros de cotisations, dont 75 000 euros reversés en vertu de ses statuts à sa fédération, union de syndicats mentionnée à L. 2135-1. Il veut établir ses comptes 2025 sous la forme simplifiée. Variante : ses produits financiers de 2025 s’élèvent à 5 001 euros, les autres données étant inchangées.",
+      "expected": "Ses ressources 2025 sont de 230 000 euros : les comptes 2025 peuvent être établis sous la forme d’un bilan, d’un compte de résultat et d’une annexe simplifiés, et n’enregistrer les créances et les dettes qu’à la clôture. Dans la variante, les ressources 2025 sont de 230 001 euros : la faculté de comptes simplifiés n’est plus applicable et les comptes 2025 comprennent un bilan, un compte de résultat et une annexe selon les modalités définies par règlement de l’Autorité des normes comptables.",
+      "reasoning": "D. 2135-1 soumet ces organisations au chapitre ; D. 2135-2 et D. 2135-3 mesurent les ressources au sens de D. 2135-9, qui retient subventions, produits de l’activité courante, produits financiers et cotisations, déduction faite des cotisations reversées en vertu des statuts à une organisation mentionnée à L. 2135-1 : 20 000 + 40 000 + 5 000 + 240 000 − 75 000 = 230 000 euros. Ce montant est « inférieur ou égal » à 230 000 euros (D. 2135-3, premier alinéa) et non « supérieur » (D. 2135-2). La condition de ressources n’a manqué qu’en 2024 : le second alinéa de D. 2135-3, qui exige deux exercices consécutifs, ne joue pas. Dans la variante, 230 001 euros dépassent le seuil pour le second exercice consécutif après 2024 : les comptes 2025, établis après la clôture de cet exercice, le sont alors que la condition a manqué deux exercices de suite ; D. 2135-3 cesse de s’appliquer et D. 2135-2 régit ces comptes. La forme des comptes 2024, premier exercice au-dessus du seuil, n’est pas tranchée ici et fait l’objet d’une piste inter-lots."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018535836",
+        "LEGIARTI000006901585"
+      ],
+      "facts": "Un syndicat professionnel de salariés est établi à Rennes, où ses fondateurs ont déposé ses statuts et les noms des personnes chargées de son administration et de sa direction. Le mardi 10 mars 2026, son assemblée générale modifie les statuts pour étendre le champ professionnel du syndicat ; sa direction et son siège restent inchangés.",
+      "expected": "Le dépôt doit être renouvelé. Les statuts modifiés sont déposés à la mairie de Rennes, localité où le syndicat est établi, et le maire les communique au procureur de la République.",
+      "reasoning": "L. 2131-3 impose le dépôt des statuts et des noms des personnes chargées, à un titre quelconque, de l’administration ou de la direction, et son renouvellement en cas de changement de la direction ou des statuts. R. 2131-1 fixe le lieu de dépôt des statuts, la mairie de la localité où le syndicat est établi, et charge le maire de communiquer ces statuts au procureur de la République ; il ne distingue pas entre le premier dépôt et son renouvellement. Le siège étant inchangé, la localité reste Rennes. R. 2131-1 ne vise que les statuts : la fiche ne tranche ni le lieu de dépôt des seuls noms, ni leur transmission au procureur, en cas de changement de direction sans modification des statuts."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Selon R. 2122-56, le procès-verbal des opérations de vote est rédigé par le secrétaire du bureau de vote « à la clôture du vote » et établi en deux exemplaires signés de tous les membres du bureau. R. 2122-84 place le dépouillement des votes par correspondance « après la fin du vote », en séance publique et en présence de la Commission nationale des opérations de vote, le bureau et cette commission pouvant faire inscrire leurs observations au procès-verbal. R. 2122-87 annexe pourtant « au procès-verbal des opérations de vote » les plis qui ne font pas l’objet d’un dépouillement : plis remis par une personne ne travaillant pas pour le prestataire en charge de l’acheminement postal, plis des électeurs ayant déjà voté par vote électronique, plis arrivés non cachetés ou décachetés. R. 2122-76 n’accepte comme votes que les plis officiels portant la mention « Vote par correspondance » remis par ce prestataire et conserve sans les ouvrir les plis d’une autre nature « en vue de leur annexion au procès-verbal de dépouillement du scrutin », que R. 2122-92 fait rédiger immédiatement après la fin du dépouillement par le secrétaire de cette commission, en deux exemplaires signés de tous ses membres, un exemplaire étant aussitôt transmis au ministre chargé du travail et au Haut Conseil du dialogue social. À quel procès-verbal est annexé le pli officiel apporté au centre de traitement par une personne étrangère au prestataire, et comment l’annexion au procès-verbal des opérations de vote s’articule-t-elle avec la rédaction de celui-ci à la clôture du vote ?",
+      "article_ids": [
+        "LEGIARTI000032493148",
+        "LEGIARTI000024280526",
+        "LEGIARTI000024280549",
+        "LEGIARTI000032493137",
+        "LEGIARTI000024280481"
+      ]
+    },
+    {
+      "question": "L. 2135-1 soumet les syndicats professionnels, leurs unions et les associations de salariés ou d’employeurs qu’il vise aux obligations comptables de l’article L. 123-12 du code de commerce ; il leur permet une présentation simplifiée, avec enregistrement des créances et des dettes à la seule clôture, lorsque leurs ressources annuelles n’excèdent pas un seuil fixé par décret, la tenue d’un livre chronologique lorsqu’elles n’excèdent pas un second seuil, et renvoie ses conditions d’application à un décret. D. 2135-2 impose un bilan, un compte de résultat et une annexe selon les règlements de l’Autorité des normes comptables aux organisations dont les ressources au sens de D. 2135-9 sont supérieures à 230 000 euros « à la clôture d’un exercice ». D. 2135-3 permet des comptes simplifiés et l’enregistrement des créances et des dettes à la seule clôture lorsque ces ressources sont inférieures ou égales à 230 000 euros « à la clôture de l’exercice », et cesse de s’appliquer lorsque cette condition n’est pas remplie pendant deux exercices consécutifs. Un syndicat dont les ressources au sens de D. 2135-9 sont de 210 000 euros à la clôture de 2023 et de 245 000 euros à la clôture de 2024 peut-il présenter ses comptes 2024 sous la forme simplifiée, ou doit-il appliquer D. 2135-2 dès ce premier exercice au-dessus du seuil ?",
+      "article_ids": [
+        "LEGIARTI000030190848",
+        "LEGIARTI000030190841",
+        "LEGIARTI000024039745",
+        "LEGIARTI000031533306"
+      ]
+    },
+    {
+      "question": "R. 2122-74 prévoit que l’électeur votant par correspondance adresse au centre de traitement son bulletin glissé dans l’enveloppe de retour, qu’il atteste par cet envoi sur l’honneur ne faire l’objet d’aucune interdiction, déchéance ou incapacité relative à ses droits civiques, et renvoie à un arrêté la date limite de réception des votes par correspondance ; R. 2122-72 ouvre ce vote à tout électeur ayant reçu le document d’identification, « selon les modalités prévues à l’article R. 2122-74 ». R. 2122-76 n’accepte comme votes que les plis officiels portant la mention « Vote par correspondance » remis par le prestataire en charge de l’acheminement postal et conserve sans les ouvrir les plis d’une autre nature pour leur annexion au procès-verbal de dépouillement. R. 2122-87 exclut du dépouillement les plis remis par une personne ne travaillant pas pour ce prestataire, ceux des électeurs ayant déjà voté par vote électronique et les plis non cachetés ou décachetés. R. 2122-88 écarte du résultat les enveloppes sans bulletin, les bulletins blancs, les bulletins multiples en faveur de candidatures différentes, les bulletins désignant une candidature non régulièrement publiée ou jugée irrecevable, les bulletins d’un autre modèle ou portant une mention manuscrite rendant le vote incertain, ceux qui portent des signes de reconnaissance ou des mentions injurieuses et les documents de propagande utilisés comme bulletin. Aucun de ces articles ne vise le pli officiel, cacheté, remis par ce prestataire après la date limite de réception. Quel sort réserver à ce pli (exclusion du dépouillement, conservation, annexion à l’un des procès-verbaux) et selon quel texte ?",
+      "article_ids": [
+        "LEGIARTI000032493154",
+        "LEGIARTI000032493163",
+        "LEGIARTI000024280526",
+        "LEGIARTI000032493148",
+        "LEGIARTI000032493145"
+      ]
+    }
+  ]
+}
