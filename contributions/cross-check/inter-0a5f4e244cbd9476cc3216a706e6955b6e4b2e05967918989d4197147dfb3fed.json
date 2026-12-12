@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0a5f4e244cbd9476cc3216a706e6955b6e4b2e05967918989d4197147dfb3fed",
+ "conclusion": "regrouper",
+ "text": "Oui. Le troisième alinéa de L. 7322-1 fait bénéficier « dans tous les cas » les gérants non salariés des avantages légaux accordés aux salariés en matière de congés payés. Le quatrième alinéa ne déroge aux articles L. 3141-1 et suivants que pour une hypothèse : le remplacement du congé, par accord, par une indemnité du douzième des rémunérations. Hors de cette hypothèse, quand le gérant prend effectivement son congé, la dérogation ne joue pas et le droit commun s'applique entièrement : indemnité égale au dixième de la rémunération brute de la période de référence, avec la garantie du maintien de rémunération (L. 3141-24 II). Le douzième n'est pas la règle de calcul du congé pris ; c'est le prix forfaitaire du congé non pris. Le retour au droit commun suppose d'adapter la « rémunération » aux commissions et remises perçues par le gérant. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018765053", "analysis": "L7322-1 rend applicables aux gérants non salariés de succursales alimentaires les avantages légaux des salariés en matière de congés payés « dans tous les cas », et, par dérogation, permet de remplacer le congé par une indemnité du douzième des rémunérations, en cas d'accord. La dérogation est limitée au congé remplacé."},
+  {"article_id": "LEGIARTI000049461568", "analysis": "L3141-24 fixe l'indemnité de congé au dixième de la rémunération brute totale de la période de référence, avec un plancher égal au salaire qu'aurait perçu le salarié s'il avait travaillé. C'est la règle applicable au congé effectivement pris par le gérant."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018765053", "LEGIARTI000049461568"], "facts": "Le gérant d'une supérette prend trois semaines de congé ; il a perçu 30 000 euros de commissions sur la période de référence.", "source_outcome": "Indemnité calculée selon L. 3141-24 : un dixième de la rémunération, proratisé à la durée du congé, ou le maintien de rémunération s'il est plus favorable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018765053"], "facts": "Le gérant et l'entreprise conviennent qu'il ne prendra pas de congé et percevra une indemnité.", "source_outcome": "Indemnité égale au douzième des rémunérations de la période de référence (dérogation de L. 7322-1).", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018765053", "LEGIARTI000049461568"], "facts": "L'entreprise applique d'office le douzième à un gérant qui prend son congé, sans accord de remplacement.", "source_outcome": "Calcul irrégulier : sans remplacement convenu, l'indemnité suit la règle du dixième.", "draft_outcome": "Même solution."}
+ ]
+}
