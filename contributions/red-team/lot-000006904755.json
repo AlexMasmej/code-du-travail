@@ -1,0 +1,42 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006904755",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006904768",
+        "LEGIARTI000006904772",
+        "LEGIARTI000006904773",
+        "LEGIARTI000006904776",
+        "LEGIARTI000006904778",
+        "LEGIARTI000018520969",
+        "LEGIARTI000018520967"
+      ],
+      "facts": "Un donneur d’ouvrage impose l’exécution intégrale d’une commande à domicile sur un seul samedi non férié. La personne travaille seule, sans autre commande. En l’absence d’accord collectif, le tableau préfectoral applicable donne huit heures, puis neuf et dix heures dans deux variantes. Les durées effectivement imposées coïncident avec ce tableau. Le salaire horaire applicable est de 20 € et les frais d’atelier fixés à 10 % du tarif normal. Aucun autre frais.",
+      "expected": "Dans la source et la réécriture, les minima pour la façon, la majoration et les frais d’atelier réunis sont respectivement de 176 €, 203 € et 230 €. À dix heures, les frais d’atelier sont de 20 €, et non de 21 €.",
+      "reasoning": "L. 7422-5 conserve le produit du taux par le temps. Le renvoi de L. 7422-9 à L. 7422-6, relatif au salaire, ne fournit pas le tableau des temps. R. 7422-10 précise ici le recours au tableau préfectoral de L. 7422-2. Le samedi compte selon R. 7422-11. Au-delà de huit heures, chacune des deux premières heures ajoute au minimum 25 % de 20 €, soit 5 €. Les bases de 160, 180 et 200 € donnent 16, 18 et 20 € de frais selon R. 7422-11, hors majoration. On ajoute donc respectivement 0, 5 et 10 € aux bases augmentées des frais."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006904771",
+        "LEGIARTI000006904772",
+        "LEGIARTI000006904779"
+      ],
+      "facts": "Pour une commande à domicile, le tarif minimum hors fournitures est de 120 €, tous frais et majorations applicables déjà comptés. La travailleuse doit acheter à un tiers pour 12 € de fournitures accessoires et présente la facture. Le donneur d’ouvrage, son employeur, propose 120 € tout compris. Variante où il lui impose de prendre ces fournitures chez lui et veut lui facturer 12 €.",
+      "expected": "Dans les deux textes, le premier cas impose de verser au minimum 120 € au titre du tarif et de rembourser 12 € séparément. Dans la variante, les fournitures sont remises gratuitement, avec au moins 120 € au titre du tarif et sans deuxième remboursement pour un achat inexistant.",
+      "reasoning": "L. 7422-12 distingue la valeur des fournitures à acquérir des composantes du tarif de L. 7422-5. Imputer 12 € sur les 120 € laisserait 108 € de tarif, ce que L. 7422-4 interdit puisque ce montant est inférieur au minimum. L’approvisionnement imposé chez l’employeur déclenche la règle spéciale de gratuité."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006904771",
+        "LEGIARTI000006904772",
+        "LEGIARTI000006904781",
+        "LEGIARTI000018520946"
+      ],
+      "facts": "Un travailleur à domicile membre d’un syndicat professionnel vient de percevoir 110 € de salaire pour une commande dont le minimum salarial établi est de 120 €. Les frais ont été intégralement payés à part. Averti du projet de son syndicat d’agir en sa faveur, il garde le silence. Variante où il déclare avant l’action s’y opposer.",
+      "expected": "Dans les deux versions, le syndicat peut dans le premier cas agir pour son membre sans justifier d’un mandat et celui-ci peut intervenir. La différence de salaire à réclamer est de 10 €. L’opposition expresse écarte cette faculté sans mandat en faveur du membre, sans effacer sa créance.",
+      "reasoning": "L. 7423-2 maintient la condition d’avertissement et l’absence d’opposition pour l’action individuelle exercée par le syndicat. La suppression de quelques mots dans le renvoi au livre ne modifie pas son champ. R. 7423-1 confie au conseil de prud’hommes le redressement des comptes sous le minimum de L. 7422-4 et L. 7422-5, soit 120 − 110 = 10 € indépendamment d’une éventuelle indemnité."
+    }
+  ]
+}
