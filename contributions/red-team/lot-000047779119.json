@@ -1,0 +1,46 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000047779119",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000029544357",
+        "LEGIARTI000006901138"
+      ],
+      "facts": "En 2026, une entreprise en activité remet à une salariée licenciée pour motif économique un certificat indiquant les dates d’entrée et de sortie, ses deux emplois et leurs périodes respectives. La salariée, déjà couverte par le régime collectif de frais de santé, remplit toutes les conditions de portabilité et justifie de sa prise en charge par l’assurance chômage. L’employeur invoque le mot « exclusivement » pour ne rien ajouter au certificat.",
+      "expected": "Dans les deux rédactions, le certificat doit aussi signaler le maintien des garanties. Informer seulement l’assureur ne suffit pas.",
+      "reasoning": "L. 1234-19 renvoie au règlement. D. 1234-6 conserve sa liste et la réécriture retire seulement deux rubriques abrogées. L’article L. 911-8, 6°, du code de la sécurité sociale (LEGIARTI000027549338, hors corpus) impose spécialement le signalement sur le certificat et l’information de l’assureur. La liste réglementaire ne peut écarter cette obligation législative. Le résultat ne dépend donc pas du retrait des 3° et 4°."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035644687",
+        "LEGIARTI000035644692",
+        "LEGIARTI000035644695",
+        "LEGIARTI000035644154"
+      ],
+      "facts": "Licenciement économique en 2026, CDI à temps plein sans interruption, ancienneté retenue à la fin du préavis de 10 ans, 6 mois et 10 jours. Sur les douze mois de référence, le salarié a perçu neuf mensualités brutes de 2 600 € puis trois de 3 000 €, plus une prime annuelle de 3 600 € versée le dernier mois. Aucun autre élément ni régime plus favorable.",
+      "expected": "Le minimum légal est de 8 800 € dans les deux textes. Intégrer la prime entière dans les trois mois ou appliquer un tiers de mois dès la première année majorerait à tort ce minimum.",
+      "reasoning": "Le droit de L. 1234-9 est ouvert. R. 1234-4 donne (9 × 2 600 + 3 × 3 000 + 3 600) / 12 = 3 000 € contre (9 000 + 3 600 × 3/12) / 3 = 3 300 €. La seconde formule prévaut. R. 1234-1 retient six mois complets sans les dix jours. R. 1234-2 donne 3 300 × (10/4 + 6/12 × 1/3) = 8 800 €. Les notes du décret de 2017 couvrent ce licenciement. Les trois règles restent identiques."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018537552",
+        "LEGIARTI000018537550",
+        "LEGIARTI000019071122"
+      ],
+      "facts": "À la rupture le 12 janvier 2026, un reçu détaillé est signé en double exemplaire, le précise et un exemplaire est remis au salarié. Il mentionne le salaire et les congés payés, sans aucune mention d’une prime de rendement. Le salarié dénonce explicitement le montant des congés par lettre recommandée expédiée et reçue en mai. Variante : il n’effectue aucune démarche avant septembre.",
+      "expected": "La dénonciation de mai intervient en temps utile. Dans la variante, en septembre le reçu a un effet libératoire pour les sommes inventoriées, sans s’étendre à la prime absente.",
+      "reasoning": "D. 1234-7 règle les exemplaires, D. 1234-8 la forme de la dénonciation. L. 1234-20 fait partir les six mois de la signature et limite l’effet libératoire aux sommes mentionnées. Ni le double exemplaire ni l’expiration du délai ne transforment le reçu en renonciation générale. Les deux rédactions laissent ouverte la question du droit à la prime."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter les mentions du certificat de travail avec le renvoi de L. 1234-19 au règlement sans masquer, pour les bénéficiaires de la portabilité, le signalement exigé par L. 911-8, 6°, du code de la sécurité sociale ?",
+      "article_ids": [
+        "LEGIARTI000029544357",
+        "LEGIARTI000006901138"
+      ]
+    }
+  ]
+}
