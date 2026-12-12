@@ -28408,15 +28408,28 @@
       "unit": "inter-682c538ff07171df8e2c076b341d300024655a83bc69d12ab8be393b493498ef",
       "mission": "cross-check",
       "basis": "cross-inter-682c538ff07171df8e2c076b341d300024655a83bc69d12ab8be393b493498ef",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3951,
       "assigned_at": "2026-12-12T13:39:54Z",
       "expires_at": "2026-12-14T13:39:54Z",
       "web_ticket": "70056129ee874b16afa61d8f16beab42",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "214ff1eb38718bd35cc8190ec9ce19145c3395c9",
+      "file_matches": true
+    },
+    "3952": {
+      "owner": "MrZaow",
+      "unit": "inter-3bee7e130aeb1702022698a1d9d4bcaf730b70333f4389cc3b4884e45f422599",
+      "mission": "cross-check",
+      "basis": "cross-inter-3bee7e130aeb1702022698a1d9d4bcaf730b70333f4389cc3b4884e45f422599",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T13:40:59Z",
+      "expires_at": "2026-12-14T13:40:59Z",
+      "web_ticket": "e1c46515b6e342649b9d57fac80884e1"
     }
   },
-  "updated_at": "2026-12-12T13:40:27Z",
+  "updated_at": "2026-12-12T13:41:25Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -44032,12 +44045,20 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
+      "next_action": "follow-current-pr"
+    },
+    "3952": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-12T18:00:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T13:39:54Z",
+    "observed_at": "2026-12-12T13:40:59Z",
     "complete": true,
     "entries": [
       {
@@ -52722,14 +52743,7 @@
       },
       {
         "pr": 3940,
-        "head": "bdb533c6841aaea82c2a1ce323ce83bcf0bbc4c3",
-        "owner": "vandriot",
-        "mission": "cross-check",
-        "unit": "inter-682c538ff07171df8e2c076b341d300024655a83bc69d12ab8be393b493498ef"
-      },
-      {
-        "pr": 3940,
-        "head": "bdb533c6841aaea82c2a1ce323ce83bcf0bbc4c3",
+        "head": "c75bff7b295cca40ed063a4d6faea76c63af7d0a",
         "owner": "vandriot",
         "mission": "cross-check",
         "unit": "inter-bb9e738c8ba2ed680fae9e38d07dde2736fd75fbfb73d82115b97a3a5fb55b9f"
@@ -52848,21 +52862,6 @@
           {
             "filename": "tests/test_review_sweep.py",
             "status": "modified"
-          }
-        ]
-      },
-      "3940": {
-        "head": "bdb533c6841aaea82c2a1ce323ce83bcf0bbc4c3",
-        "base": "4b368c3f7cf4edf045bf72bd542856518f8382b9",
-        "changed_files": 2,
-        "files": [
-          {
-            "filename": "contributions/cross-check/inter-682c538ff07171df8e2c076b341d300024655a83bc69d12ab8be393b493498ef.json",
-            "status": "added"
-          },
-          {
-            "filename": "contributions/cross-check/inter-bb9e738c8ba2ed680fae9e38d07dde2736fd75fbfb73d82115b97a3a5fb55b9f.json",
-            "status": "added"
           }
         ]
       }
