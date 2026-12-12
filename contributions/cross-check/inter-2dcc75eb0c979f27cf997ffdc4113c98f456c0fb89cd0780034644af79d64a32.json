@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-2dcc75eb0c979f27cf997ffdc4113c98f456c0fb89cd0780034644af79d64a32",
+  "conclusion": "garder-distinct",
+  "text": "Oui, le lecteur de L. 1233-57-9 doit être orienté vers R. 1233-15, qui définit à la fois l’établissement et sa fermeture. Une mention « Définitions : article R. 1233-15 » suffit. Rédaction commune testée, qui remplacerait les deux articles : « Lorsqu’elle envisage la cessation complète d’activité d’un établissement doté d’un comité social et économique d’établissement, qui aurait pour conséquence un projet de licenciement collectif, l’entreprise mentionnée à l’article L. 1233-71 réunit et informe le comité social et économique, au plus tard à l’ouverture de la procédure prévue à l’article L. 1233-30. » Elle est rejetée : elle remplace l’obligation de constituer un comité par son existence, perd la fusion et le transfert hors de la zone d’emploi, et donne rang de loi à des définitions réglementaires.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000035652904",
+      "analysis": "L. 1233-57-9 (version du 1er janvier 2018) oblige l’entreprise mentionnée à L. 1233-71 à réunir et informer le comité social et économique lorsqu’elle envisage la fermeture d’un établissement entraînant un projet de licenciement collectif, au plus tard à l’ouverture de la procédure de L. 1233-30. Il ne définit ni l’établissement ni la fermeture."
+    },
+    {
+      "article_id": "LEGIARTI000036483437",
+      "analysis": "R. 1233-15 (version du 1er janvier 2018) définit l’établissement comme une entité économique « assujettie à l’obligation » de constituer un comité social et économique d’établissement : le critère est l’obligation, non l’élection effective. Il définit la fermeture comme la cessation complète d’activité et y assimile la fusion ou le transfert hors de la zone d’emploi, à condition qu’ils entraînent un plan de sauvegarde de l’emploi emportant un projet de licenciement collectif."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000035652904", "LEGIARTI000036483437"],
+      "facts": "Une entreprise de deux mille salariés, relevant de L. 1233-71, envisage de cesser toute activité dans l’un de ses établissements. Cet établissement a un comité social et économique d’établissement élu. Le projet entraîne un plan de sauvegarde de l’emploi et un licenciement collectif.",
+      "source_outcome": "L’entité est assujettie à l’obligation de constituer un comité et sa cessation complète d’activité est une fermeture (R. 1233-15). L’entreprise doit réunir et informer le comité au plus tard à l’ouverture de la procédure de L. 1233-30 (L. 1233-57-9).",
+      "draft_outcome": "L’établissement est doté d’un comité et cesse toute activité. La même réunion est due à la même échéance. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000035652904", "LEGIARTI000036483437"],
+      "facts": "La même entreprise envisage de cesser toute activité dans un autre établissement, avec plan de sauvegarde de l’emploi et licenciement collectif. Cet établissement est tenu d’avoir un comité d’établissement, mais aucun n’y a été élu, faute de candidat. L’entreprise a un comité social et économique central.",
+      "source_outcome": "L’obligation de constituer un comité suffit à faire de l’entité un établissement au sens de R. 1233-15. Sa fermeture relève de L. 1233-57-9, et l’absence d’élu dans l’établissement n’en exempte pas l’entreprise, qui a un comité central.",
+      "draft_outcome": "L’établissement n’est pas doté d’un comité. La rédaction testée ne s’applique pas et l’information n’est pas due sur ce fondement. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000035652904", "LEGIARTI000036483437"],
+      "facts": "La même entreprise envisage de transférer un établissement, doté d’un comité élu, dans une autre zone d’emploi. L’activité continuerait sur le nouveau site. Le transfert entraîne un plan de sauvegarde de l’emploi et un licenciement collectif.",
+      "source_outcome": "Le transfert hors de la zone d’emploi est assimilé à une fermeture par R. 1233-15. L. 1233-57-9 s’applique.",
+      "draft_outcome": "L’activité ne cesse pas complètement. La rédaction testée, qui ne vise que cette cessation, ne s’applique pas. Le résultat diffère des sources."
+    }
+  ]
+}

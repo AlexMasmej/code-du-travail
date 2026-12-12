@@ -1,8 +1,11 @@
 """Regression coverage for automated merges of accepted legal contributions."""
+import ast
 import base64
 import hashlib
 import json
+import re
 import sys
+import time
 import unittest
 from contextlib import redirect_stdout
 from copy import deepcopy
@@ -15,7 +18,7 @@ from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import merge_approved
-from merge_approved import ProtectedMergeAPI, merge_candidate, merge_ready, run_target
+from merge_approved import ProtectedMergeAPI, merge_candidate, merge_ready, run_queue, run_target
 from validate_contribution import Invalid
 
 HEAD, BASE, MERGED = "1" * 40, "2" * 40, "3" * 40
@@ -130,6 +133,21 @@ class MergeTests(unittest.TestCase):
             self.assertIn(value, relay)
         self.assertEqual(relay.count("gh api"), 1)
         self.assertNotIn("merge-approved.yml", relay)
+
+    def test_confirmed_merge_reuses_publication_wake_to_retire_its_worklist_entry(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/merge-approved.yml").read_text()
+        self.assertIn("merged_pr: ${{ steps.merge.outputs.merged_pr }}", workflow)
+        job = workflow.split("  publish:")[1]
+        self.assertIn("needs.merge.outputs.merged_pr != ''", job)
+        wake = job.split("      - name: ")[1]
+        for value in ("PR_NUMBER: ${{ needs.merge.outputs.merged_pr }}", "HEAD_SHA: ${{ inputs.head }}",
+                      "BASE_SHA: ${{ inputs.base }}", "inputs[mode]=merge", "inputs[pr]=${PR_NUMBER}",
+                      "inputs[head]=${HEAD_SHA}", "inputs[base]=${BASE_SHA}", "ref=${BRANCH}",
+                      "actions/workflows/review-sweep.yml/dispatches"):
+            self.assertIn(value, wake)
+        self.assertEqual(wake.count("gh api"), 1)
+        self.assertEqual(job.count("actions/workflows/review-sweep.yml/dispatches"), 1)
+        self.assertNotIn("gh workflow run review-sweep.yml", job)
 
     def test_normal_merge_binds_head_and_verifies_parentage(self):
         api = API()
@@ -375,6 +393,176 @@ class GateCompletionRoutingTests(unittest.TestCase):
                 self.assertEqual(candidate.call_count, 2)
                 self.assertTrue(all(call.args[0] is api for call in candidate.call_args_list))
                 self.assertEqual(api.writes, [])
+
+
+class SweepAdmissionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/review-sweep.yml").read_text()
+        cls.admission = cls.workflow.split("\nconcurrency:\n", 1)[1].split("\npermissions:", 1)[0]
+        cls.group = cls.folded(cls.admission, "  group")
+        cls.run_name = cls.folded(cls.workflow, "run-name")
+
+    @staticmethod
+    def folded(text, key):
+        indent = len(key) - len(key.lstrip()) + 2
+        match = re.search(r"^" + re.escape(key) + r": >-\n((?: {" + str(indent) + r"}.+\n)+)", text, re.M)
+        if match is None:
+            raise AssertionError(f"Missing folded expression: {key}")
+        return " ".join(line.strip() for line in match[1].splitlines())
+
+    @staticmethod
+    def expression(source, context):
+        """Evaluate only the expression subset used here, without eval or getattr."""
+        if not (source.startswith("${{") and source.endswith("}}")):
+            raise AssertionError("Expected a GitHub expression")
+        source = source[3:-2].strip().replace("&&", " and ").replace("||", " or ")
+
+        def value(node):
+            if isinstance(node, ast.Constant) and type(node.value) in (str, int, bool):
+                return node.value
+            if isinstance(node, ast.Name) and node.id in {"github", "inputs"}:
+                return context.get(node.id, {})
+            if isinstance(node, ast.Attribute):
+                parent = value(node.value)
+                return parent.get(node.attr, "") if isinstance(parent, dict) else ""
+            if isinstance(node, ast.BoolOp) and isinstance(node.op, (ast.And, ast.Or)):
+                result = value(node.values[0])
+                for child in node.values[1:]:
+                    if isinstance(node.op, ast.And) and not result or isinstance(node.op, ast.Or) and result:
+                        break
+                    result = value(child)
+                return result
+            if isinstance(node, ast.Compare) and len(node.ops) == 1 and isinstance(node.ops[0], (ast.Eq, ast.NotEq)):
+                left, right = value(node.left), value(node.comparators[0])
+                if isinstance(left, str) and isinstance(right, str):
+                    left, right = left.casefold(), right.casefold()
+                return (left == right) if isinstance(node.ops[0], ast.Eq) else (left != right)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "format" and not node.keywords:
+                template, *arguments = [value(arg) for arg in node.args]
+                return template.format(*arguments)
+            raise AssertionError(f"Unsupported expression node: {type(node).__name__}")
+
+        return value(ast.parse(source, mode="eval").body)
+
+    @staticmethod
+    def event(run_id, event="workflow_dispatch", *, inputs=None, ref="main", attempt=1):
+        return {"github": {"event_name": event, "ref_name": ref, "run_id": run_id, "run_attempt": attempt,
+                           "event": {"repository": {"default_branch": "main"}}}, "inputs": inputs or {}}
+
+    class Admission:
+        """GitHub's single-pending workflow admission, before the serialized job."""
+        def __init__(self, group):
+            self.group = group
+            self.active, self.pending, self.groups = {}, {}, {}
+            self.admitted, self.cancelled = [], []
+
+        def arrive(self, name, event):
+            group = self.groups[name] = self.group(event).casefold()
+            if group not in self.active:
+                self.active[group] = name
+                self.admitted.append(name)
+            else:
+                if group in self.pending:
+                    self.cancelled.append(self.pending[group])
+                self.pending[group] = name
+
+        def finish(self, name):
+            group = self.groups[name]
+            if self.active.pop(group) != name:
+                raise AssertionError("Only the active workflow can finish")
+            if group in self.pending:
+                promoted = self.pending.pop(group)
+                self.active[group] = promoted
+                self.admitted.append(promoted)
+
+    def admission_model(self):
+        self.assertIn("\n  queue: single\n", self.admission)
+        self.assertIn("\n  cancel-in-progress: false", self.admission)
+        return self.Admission(lambda event: self.expression(self.group, event))
+
+    def test_ordinary_burst_coalesces_before_writer_but_keeps_all_exact_targets(self):
+        model = self.admission_model()
+        model.arrive("ordinary-0", self.event(1, "schedule"))
+        targets = {8: "merge", 16: "recheck", 24: "filing"}
+        for index in range(1, 31):
+            model.arrive(f"ordinary-{index}", self.event(100 + index, ("push", "schedule", "workflow_dispatch")[index % 3]))
+            if index in targets:
+                mode = targets[index]
+                model.arrive(mode, self.event(200 + index, inputs={"mode": mode, "pr": str(index), "head": HEAD, "base": BASE}))
+        self.assertEqual(model.admitted, ["ordinary-0", "merge", "recheck", "filing"])
+        self.assertEqual(list(model.pending.values()), ["ordinary-30"])
+        self.assertEqual(model.cancelled, [f"ordinary-{index}" for index in range(1, 30)])
+        # Finishing the first broad wake admits only the newest broad, after the
+        # exact targets already waiting for the same single checkpoint writer.
+        model.finish("ordinary-0")
+        self.assertEqual(model.admitted, ["ordinary-0", "merge", "recheck", "filing", "ordinary-30"])
+        self.assertFalse(model.pending)
+
+    def test_fresh_heartbeat_cannot_replace_an_ordinary_recovery_wake(self):
+        model = self.admission_model()
+        model.arrive("ordinary-running", self.event(1, "push"))
+        model.arrive("ordinary-pending", self.event(2, "schedule"))
+        for number in range(3, 6):
+            model.arrive(f"heartbeat-{number}", self.event(number, inputs={"mode": "heartbeat"}))
+        self.assertEqual(model.admitted, ["ordinary-running", "heartbeat-3"])
+        self.assertEqual(set(model.pending.values()), {"ordinary-pending", "heartbeat-5"})
+        self.assertEqual(model.cancelled, ["heartbeat-4"])
+        model.finish("ordinary-running")
+        self.assertEqual(model.admitted[-1], "ordinary-pending")
+
+    def test_targets_partial_inputs_other_refs_and_relays_never_share_admission(self):
+        payloads = [{"mode": mode, "pr": "8", "head": HEAD, "base": BASE}
+                    for mode in ("merge", "recheck", "filing")]
+        payloads += [{"mode": mode} for mode in ("recheck", "filing")]
+        payloads += [{key: value} for key, value in (("pr", "8"), ("head", HEAD), ("base", BASE))]
+        payloads += [{"pr": "0"}, {"mode": "heartbeat", "head": "invalid"}, {"pr": "8", "base": BASE}]
+        events = [self.event(index + 1, inputs=payload) for index, payload in enumerate(payloads)]
+        events += [self.event(100, ref="other"), self.event(101, "workflow_run"), self.event(1, inputs=payloads[0], attempt=2)]
+        groups = [self.expression(self.group, event) for event in events]
+        self.assertEqual(len(set(groups)), len(events))
+        for event, group in zip(events, groups):
+            with self.subTest(event=event):
+                github = event["github"]
+                self.assertEqual(group, f"file-des-revues-signal-{github['run_id']}-{github['run_attempt']}")
+        for event in ("schedule", "push", "workflow_dispatch"):
+            self.assertEqual(self.expression(self.group, self.event(999, event)), "file-des-revues-admission-ordinary")
+        self.assertEqual(self.expression(self.group, self.event(999, inputs={"mode": "heartbeat"})),
+                         "file-des-revues-admission-heartbeat")
+        # These malformed targeted modes fail validation without inspecting.
+        # They must not replace the ordinary wake that would make progress.
+        model = self.admission_model()
+        model.arrive("ordinary-running", self.event(1000, "push"))
+        model.arrive("ordinary-pending", self.event(1001, "schedule"))
+        for number, mode in enumerate(("recheck", "filing"), 1002):
+            model.arrive(mode, self.event(number, inputs={"mode": mode}))
+        self.assertEqual(model.admitted, ["ordinary-running", "recheck", "filing"])
+        self.assertEqual(list(model.pending.values()), ["ordinary-pending"])
+        self.assertFalse(model.cancelled)
+
+    def test_run_name_exposes_each_target_mode_and_full_pair_without_claiming_partial_inputs(self):
+        for mode in ("merge", "recheck", "filing"):
+            event = self.event(1, inputs={"mode": mode, "pr": "8", "head": HEAD, "base": BASE})
+            self.assertEqual(self.expression(self.run_name, event), f"Inspection {mode} #8 {HEAD} {BASE}")
+        event = self.event(2, inputs={"pr": "8", "head": HEAD, "base": BASE})
+        self.assertEqual(self.expression(self.run_name, event), f"Inspection merge #8 {HEAD} {BASE}")
+        for inputs in ({}, {"pr": "8", "head": HEAD}, {"head": HEAD, "base": BASE}):
+            self.assertEqual(self.expression(self.run_name, self.event(3, inputs=inputs)), "File des revues")
+        self.assertEqual(self.expression(self.run_name, self.event(4, inputs={"mode": "heartbeat"})), "Inspection de secours")
+
+    def test_admission_preserves_the_single_checkpoint_writer_and_recovery_relay(self):
+        jobs = self.workflow.split("\njobs:\n", 1)[1]
+        self.assertEqual(re.findall(r"^  ([a-z_]+):$", jobs, re.M), ["relay", "inspect"])
+        relay, inspect = jobs.split("  relay:\n", 1)[1].split("\n  inspect:\n", 1)
+        self.assertIn("group: file-des-revues\n      queue: max\n      cancel-in-progress: false", inspect)
+        self.assertIn("group: file-des-revues-reveils\n      queue: single\n      cancel-in-progress: false", relay)
+        self.assertNotIn("github.event.workflow_run.conclusion", relay)
+        self.assertNotIn("actions/cache", relay)
+        self.assertEqual(self.workflow.count("SWEEP_CHECKPOINT:"), 1)
+        self.assertEqual(self.workflow.count("actions/cache/save@"), 1)
+        self.assertIn("--verify-checkpoint", inspect)
+        self.assertIn("SWEEP_STATE:", inspect)
+        self.assertIn("--min-interval 600", inspect)
 
 
 class OwnerMergeTests(unittest.TestCase):
@@ -1224,6 +1412,41 @@ class SyncedContributionTests(unittest.TestCase):
                     self.refresh_with_recheck(None, initial_comments=[self.decision(self.old), notice], retry_state={})
         self.assertEqual(self.update_attempts, [])
 
+    def test_workflow_scope_denial_is_logged_and_deferred_for_fork_and_same_repo(self):
+        now = 1800000000
+        message = ("refusing to allow an OAuth App to create or update workflow "
+                   ".github/workflows/merge-approved.yml without `workflow` scope")
+        for same_repo in (False, True):
+            with self.subTest(same_repo=same_repo):
+                self.setUp()
+                self.api = ProtectedMergeAPI(REPO, "base-test-token", "main", fork_sync_token="fork-test-token")
+                if same_repo:
+                    self.pr["head"]["repo"]["full_name"] = REPO
+                state = {}
+                output = StringIO()
+                error = HTTPError("update-branch", 403, "Forbidden", {},
+                                  BytesIO(json.dumps({"message": message}).encode()))
+                with patch("merge_approved.time.time", return_value=now), redirect_stdout(output):
+                    self.assertFalse(self.refresh_with_recheck(None, update_error=error, retry_state=state))
+                self.assertEqual(state["sync"]["113"]["reason"], "permission")
+                self.assertEqual(state["sync"]["113"]["retry_at"], now + merge_approved.SYNC_DELAY)
+                self.assertEqual(len(self.update_attempts), 1)
+                text = output.getvalue()
+                self.assertIn("périmètre workflow manquant", text)
+                self.assertIn("GH_TOKEN" if same_repo else "FORK_SYNC_TOKEN", text)
+                self.assertNotIn("fork-test-token", text)
+                self.assertNotIn("base-test-token", text)
+                self.assertIn("périmètre", self.comments[-1]["body"])
+
+    def test_same_repo_permission_denial_is_not_converted_into_a_cooldown(self):
+        self.pr["head"]["repo"]["full_name"] = REPO
+        error = HTTPError("update-branch", 403, "Forbidden", {},
+                          BytesIO(b'{"message":"Resource not accessible by integration"}'))
+        with self.assertRaises(HTTPError) as caught:
+            self.refresh_with_recheck(None, update_error=error, retry_state={})
+        self.assertIs(caught.exception, error)
+        self.assertEqual(self.notice_writes, [])
+
     def test_permission_failures_back_off_durably_and_edit_only_one_notice(self):
         now = 1800000000
         state = {}
@@ -1734,7 +1957,8 @@ class CarriedProtectedMergeTests(unittest.TestCase):
         self.ready["commits"]["nodes"][0]["commit"].update(oid=self.old)
         rollup = self.ready["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
         rollup["contexts"] = {"nodes": [dict(GATE_CONTEXT)], "pageInfo": {"hasNextPage": False, "endCursor": None}}
-        self.dependency_path = "contributions/simplify/lot-000035652491.json"
+        # A genuine legal dependency of the candidate: the red-team audit of its own lot.
+        self.dependency_path = "contributions/red-team/lot-000036261982.json"
         repository = Path(__file__).resolve().parents[1]
         dependency = self.base_tree / self.dependency_path
         dependency.parent.mkdir(parents=True, exist_ok=True)
@@ -2183,3 +2407,317 @@ class CarriedProtectedMergeTests(unittest.TestCase):
                         merge_candidate(self.api, REPO, "main", "Owner", self.base_tree, 113)
                 self.assertIn("branches/main/protection", self.calls)
                 self.assertEqual(self.writes, [])
+
+
+class MergeQueueTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = Path(self.tmp.name)
+        self.cursor = root / "cursor.json"
+        self.sync = root / "sync.json"
+        self.output = root / "out"
+        self.api = Mock()
+        self.api.reserve = 0
+        self.api._reserve_stop = None
+        self.api.quota_preflight = Mock()
+
+    def node(self, number=8, head=HEAD, gate=None):
+        body = {
+            "number": number, "isDraft": False, "headRefOid": head, "changedFiles": 1,
+            "files": {"nodes": [{"path": "contributions/simplify/lot-a.json"}]},
+            "comments": {"pageInfo": {"hasPreviousPage": False}, "nodes": [{
+                "author": {"login": "Alex"},
+                "body": f"/orchestrateur accepter {head} {BASE}\n{REASON}",
+            }]},
+        }
+        if gate is not None:
+            body["commits"] = {"nodes": [{"commit": {"oid": head, "status": {"context": gate}}}]}
+        return body
+
+    def page(self, nodes, *, more=False):
+        edges = [{"cursor": f"c{node['number']}", "node": node} for node in nodes]
+        return {"data": {"repository": {"pullRequests": {
+            "pageInfo": {"hasNextPage": more, "endCursor": edges[-1]["cursor"] if edges else None},
+            "edges": edges}}}}
+
+    def execute(self, event_name="workflow_dispatch"):
+        return run_queue(self.api, REPO, "main", "Alex", Path("."), self.cursor, self.sync,
+                         event_name=event_name, output=self.output)
+
+    def test_schedule_does_not_duplicate_a_live_chain_or_spend_quota(self):
+        self.cursor.write_text(json.dumps({
+            "version": 1, "cursor": None, "resume_at": 0, "dry_runs": 0,
+            "last_mutation_at": int(time.time()), "scan_runs": 0, "pending": None, "skips": {}}))
+        result = self.execute("schedule")
+        self.assertFalse(result["continue"])
+        self.api.quota_preflight.assert_not_called()
+        self.api.graphql.assert_not_called()
+
+    def test_pause_and_one_sync_dispatch_a_single_exact_gate(self):
+        self.cursor.write_text(json.dumps({
+            "version": 1, "cursor": None, "resume_at": int(time.time()) + 600, "dry_runs": 0,
+            "last_mutation_at": 0, "scan_runs": 0, "pending": None, "skips": {}}))
+        self.assertFalse(self.execute()["continue"])
+        self.api.graphql.assert_not_called()
+        self.cursor.write_text(json.dumps({
+            "version": 1, "cursor": None, "resume_at": 0, "dry_runs": 0,
+            "last_mutation_at": 0, "scan_runs": 0, "pending": None, "skips": {}}))
+        self.api.graphql.return_value = self.page([self.node(8), self.node(9, head="5" * 40)])
+        current = {"state": "open", "draft": False, "changed_files": 1, "number": 8,
+                   "base": {"ref": "main", "sha": BASE}, "head": {"sha": HEAD, "ref": "simplify/lot-a"}}
+        synced = dict(current, head={"sha": "4" * 40, "ref": "simplify/lot-a"})
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+        calls = []
+
+        def request(endpoint, payload=None, **kwargs):
+            calls.append(endpoint)
+            if endpoint.startswith("git/commits/"):
+                return {"parents": [{"sha": HEAD}, {"sha": BASE}]}
+            return {}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.live_pr", side_effect=[current, synced]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("success", "Dossier conforme.")) as evaluate, \
+                patch("merge_approved.run_target", return_value=None), \
+                patch("merge_approved.base_tip", return_value=BASE):
+            result = self.execute()
+        self.assertEqual(result["gate"], (8, "4" * 40, BASE))
+        self.assertTrue(result["continue"])
+        self.assertEqual(evaluate.call_count, 1)
+        self.assertFalse(any("review-sweep" in call for call in calls))
+        text = self.output.read_text()
+        self.assertIn("gate_pr=8\n", text)
+        self.assertNotIn("merged_pr=", text)
+
+    def test_an_active_exact_gate_is_not_dispatched_again(self):
+        pending = {"pr": 8, "head": HEAD, "base": BASE, "attempts": 1}
+        self.cursor.write_text(json.dumps({
+            "version": 1, "cursor": None, "resume_at": 0, "dry_runs": 0,
+            "last_mutation_at": 0, "scan_runs": 0, "pending": pending, "skips": {}}))
+        current = {"state": "open", "draft": False, "changed_files": 1, "number": 8,
+                   "base": {"ref": "main", "sha": BASE}, "head": {"sha": HEAD, "ref": "simplify/lot-a"}}
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+
+        def request(endpoint, payload=None, **kwargs):
+            if endpoint.startswith("commits/"):
+                return []
+            if endpoint.startswith("actions/workflows/review.yml/runs"):
+                return {"workflow_runs": [{
+                    "display_title": f"revue #8 {HEAD} {BASE}", "head_sha": BASE, "head_branch": "main",
+                    "path": ".github/workflows/review.yml", "status": "in_progress", "conclusion": None}]}
+            return {}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.live_pr", return_value=current), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("success", "Dossier conforme.")), \
+                patch("merge_approved.run_target", return_value=None):
+            result = self.execute()
+        self.assertIsNone(result.get("gate"))
+        self.assertTrue(result["continue"])
+        self.api.graphql.assert_not_called()
+
+    def test_workflow_keeps_one_serialized_gate_and_does_not_loop(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/merge-approved.yml").read_text()
+        self.assertIn("group: fusion-des-contributions\n", workflow)
+        self.assertIn("cancel-in-progress: false\n", workflow)
+        passage = workflow.split("  passage:\n", 1)[1].split("  reveil:\n", 1)[0]
+        reveil = workflow.split("  reveil:\n", 1)[1].split("  publier-passage:\n", 1)[0]
+        merge = workflow.split("  merge:\n", 1)[1].split("  recheck:\n", 1)[0]
+        self.assertIn("inputs.mode == 'queue'", passage)
+        self.assertIn("github.event_name == 'schedule'", passage)
+        self.assertIn("inputs.mode != 'queue'", merge)
+        self.assertIn("inputs.pr != ''", merge)
+        self.assertEqual(reveil.count("workflows/review.yml/dispatches"), 1)
+        self.assertEqual(reveil.count("workflows/merge-approved.yml/dispatches"), 1)
+        self.assertNotIn("review-sweep", reveil)
+        self.assertNotIn("while ", reveil)
+        self.assertNotIn("for ", reveil)
+        post_sync = workflow.split("  recheck:\n", 1)[1].split("  publish:\n", 1)[0]
+        self.assertNotIn("workflows/review.yml/dispatches", post_sync)
+
+    def open_pr(self, number, head=HEAD):
+        return {"state": "open", "draft": False, "changed_files": 1, "number": number,
+                "base": {"ref": "main", "sha": BASE}, "head": {"sha": head, "ref": "simplify/lot-a"}}
+
+    def test_passage_skips_pending_semantic_reviews_and_reaches_the_favorable_one(self):
+        from orchestrator_gate import FIRST_REVIEW
+        pending = {"state": "PENDING", "description": FIRST_REVIEW,
+                   "creator": {"login": "github-actions", "__typename": "Bot"}}
+        favorable = {"state": "SUCCESS",
+                     "description": "Dossier conforme. Équivalence ou constat vérifié par l’orchestrateur.",
+                     "creator": {"login": "github-actions", "__typename": "Bot"}}
+        nodes = [self.node(number, gate=pending) for number in (1090, 1369, 1457)]
+        nodes.append(self.node(1417, gate=favorable))
+        self.api.graphql.return_value = self.page(nodes)
+        current, synced = self.open_pr(1417), self.open_pr(1417, "4" * 40)
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+
+        def request(endpoint, payload=None, **kwargs):
+            if endpoint.startswith("git/commits/"):
+                return {"parents": [{"sha": HEAD}, {"sha": BASE}]}
+            return {}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.live_pr", side_effect=[current, synced]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("success", "Dossier conforme.")) as evaluate, \
+                patch("merge_approved.run_target", return_value=None), \
+                patch("merge_approved.base_tip", return_value=BASE):
+            result = self.execute()
+        self.assertEqual(result["gate"], (1417, "4" * 40, BASE))
+        self.assertTrue(result["continue"])
+        self.assertEqual(evaluate.call_count, 1)
+        state = json.loads(self.cursor.read_text())
+        self.assertEqual(set(state["skips"]), {"1090", "1369", "1457"})
+        self.assertEqual(state["dry_runs"], 0)
+        self.assertEqual(state["resume_at"], 0)
+
+    def test_nontransferable_evaluations_do_not_pause_before_an_actionable_pr(self):
+        nodes = [self.node(number) for number in (1090, 1369, 1457, 1417)]
+        self.api.graphql.return_value = self.page(nodes)
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+        seen = []
+
+        def evaluate(api, root, pr, reviewer, for_merge=False):
+            seen.append(pr["number"])
+            if pr["number"] == 1417:
+                return ("success", "Dossier conforme.")
+            return ("pending", "pending")
+
+        def request(endpoint, payload=None, **kwargs):
+            if endpoint.startswith("git/commits/"):
+                return {"parents": [{"sha": HEAD}, {"sha": BASE}]}
+            return {}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.live_pr", side_effect=[
+                    self.open_pr(1090), self.open_pr(1369), self.open_pr(1457),
+                    self.open_pr(1417), self.open_pr(1417, "4" * 40)]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", side_effect=evaluate), \
+                patch("merge_approved.run_target", return_value=None) as target, \
+                patch("merge_approved.base_tip", return_value=BASE):
+            result = self.execute()
+        self.assertEqual(seen, [1090, 1369, 1457, 1417])
+        self.assertEqual(target.call_count, 1)
+        self.assertEqual(result["gate"], (1417, "4" * 40, BASE))
+        self.assertTrue(result["continue"])
+        state = json.loads(self.cursor.read_text())
+        self.assertEqual(state["dry_runs"], 0)
+        self.assertEqual(state["resume_at"], 0)
+        self.assertEqual(set(state["skips"]), {"1090", "1369", "1457"})
+
+    def test_favorable_status_still_requires_evaluate_before_any_gate(self):
+        favorable = {"state": "SUCCESS", "description": "Dossier conforme. Équivalence vérifiée.",
+                     "creator": {"login": "github-actions", "__typename": "Bot"}}
+        self.api.graphql.return_value = self.page([self.node(1090, gate=favorable), self.node(1417)])
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+
+        def evaluate(api, root, pr, reviewer, for_merge=False):
+            if pr["number"] == 1090:
+                return ("pending", "pending")
+            return ("success", "Dossier conforme.")
+
+        def request(endpoint, payload=None, **kwargs):
+            if endpoint.startswith("git/commits/"):
+                return {"parents": [{"sha": HEAD}, {"sha": BASE}]}
+            return {}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.live_pr", side_effect=[
+                    self.open_pr(1090), self.open_pr(1417), self.open_pr(1417, "4" * 40)]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", side_effect=evaluate) as evaluated, \
+                patch("merge_approved.run_target", return_value=None) as target, \
+                patch("merge_approved.base_tip", return_value=BASE):
+            result = self.execute()
+        self.assertEqual(evaluated.call_args_list[0].args[2]["number"], 1090)
+        self.assertEqual(target.call_count, 1)
+        self.assertEqual(result["gate"], (1417, "4" * 40, BASE))
+        self.assertNotIn("1090", json.loads(self.cursor.read_text())["pending"] or {})
+
+    def test_a_full_lap_of_nontransferable_prs_pauses_once_without_stopping_at_three(self):
+        numbers = (1090, 1369, 1457, 1500, 1600)
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+        self.api.graphql.return_value = self.page([self.node(number) for number in numbers])
+        with patch("merge_approved.live_pr", side_effect=[self.open_pr(number) for number in numbers]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("pending", "pending")) as evaluate:
+            result = self.execute()
+        state = json.loads(self.cursor.read_text())
+        self.assertEqual(evaluate.call_count, 5)
+        self.assertEqual(set(state["skips"]), {str(number) for number in numbers})
+        self.assertEqual(state["dry_runs"], 0)
+        self.assertFalse(result["continue"])
+        self.assertGreater(state["resume_at"], int(time.time()))
+
+    def test_settle_budget_chains_while_later_pages_remain(self):
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+        self.api.graphql.return_value = self.page([self.node(number) for number in range(20, 30)], more=True)
+        with patch("merge_approved.live_pr", side_effect=[self.open_pr(20 + index) for index in range(8)]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("pending", "pending")) as evaluate:
+            result = self.execute()
+        state = json.loads(self.cursor.read_text())
+        self.assertEqual(evaluate.call_count, merge_approved.QUEUE_SETTLE_LIMIT)
+        self.assertTrue(result["continue"])
+        self.assertEqual(state["resume_at"], 0)
+        self.assertEqual(state["dry_runs"], 0)
+        self.assertLessEqual(self.api.graphql.call_count, merge_approved.QUEUE_PAGE_LIMIT)
+
+    def test_sync_refusal_does_not_camp_ahead_of_the_next_pr(self):
+        self.api.graphql.return_value = self.page([self.node(1090), self.node(1417)])
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+
+        def target(*args, **kwargs):
+            number = args[5]
+            if number != 1090:
+                return None
+            now = int(time.time())
+            kwargs["retry_state"]["sync"][str(number)] = {
+                "head": args[6], "attempts": 1, "attempted_at": now, "retry_at": now + 1800,
+                "reason": "permission", "consent": True, "capability": ""}
+            return None
+
+        def request(endpoint, payload=None, **kwargs):
+            if endpoint.startswith("git/commits/"):
+                return {"parents": [{"sha": HEAD}, {"sha": BASE}]}
+            return {}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.live_pr", side_effect=[
+                    self.open_pr(1090), self.open_pr(1417), self.open_pr(1417, "4" * 40)]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("success", "Dossier conforme.")), \
+                patch("merge_approved.run_target", side_effect=target), \
+                patch("merge_approved.base_tip", return_value=BASE):
+            result = self.execute()
+        self.assertEqual(result["gate"], (1417, "4" * 40, BASE))
+        self.assertTrue(result["continue"])
+        self.assertIn("1090", json.loads(self.cursor.read_text())["skips"])
+
+    def test_issue_clock_wakes_the_merge_queue_without_reading_the_ticket(self):
+        clock = (Path(__file__).resolve().parents[1] / ".github/workflows/dispatch.yml").read_text().split(
+            "  heartbeat:")[1].split("  reconcile:")[0]
+        for guard in ("github.event.action == 'edited'", "github.event.issue.id == 6804947235",
+                      "github.event.repository.id == 1483092486", "github.event.sender.id == 26338480"):
+            self.assertIn(guard, clock)
+        self.assertIn("-f mode=heartbeat", clock)
+        self.assertIn('inputs[mode]=queue', clock)
+        self.assertIn('display_title=="File de fusion"', clock)
+        self.assertNotIn("github.event.issue.body", clock)
+        self.assertNotIn("inputs[pr]", clock)
+        self.assertNotIn("inputs[head]", clock)
+        self.assertNotIn("inputs[base]", clock)
+        self.assertNotIn("checkout@", clock)

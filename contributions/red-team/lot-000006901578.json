@@ -1,0 +1,100 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006901578",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000028689464",
+        "LEGIARTI000035652769"
+      ],
+      "facts": "Dans une entreprise B de 100 suffrages exprimés au premier tour des titulaires au CSE, un syndicat local S2, statutairement affilié à la confédération C, omet d'indiquer cette affiliation lors du dépôt de sa liste et obtient 12 suffrages (12 %), et la confédération C ne recueille aucun autre suffrage dans l'entreprise B.",
+      "expected": "Pour la mesure de l'audience prévue au 5° de l'article L. 2121-1 dans l'entreprise B, la confédération C ne recueille pas les 12 suffrages de S2 ; n'ayant aucun autre suffrage dans B, son audience dans B est de 0 %.",
+      "reasoning": "L'article L. 2122-3-1 prévoit qu'à défaut d'indication de l'affiliation lors du dépôt de la liste, l'organisation syndicale ne recueille pas les suffrages exprimés en faveur du syndicat qui lui est affilié pour cette mesure d'audience. Le contrôle est borné à l'entreprise B et ne tranche pas le niveau du groupe, pour lequel aucune règle propre d'attribution ne ressort du texte."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000019353553",
+        "LEGIARTI000035652769"
+      ],
+      "facts": "Deux organisations syndicales remplissant les critères de l'article L. 2121-1 présentent une liste commune au premier tour des élections des titulaires au CSE et obtiennent ensemble 19 % des suffrages exprimés, sans avoir indiqué de clé de répartition lors du dépôt de leur liste.",
+      "expected": "Aucune des deux organisations n'est représentative dans l'entreprise.",
+      "reasoning": "À défaut d'indication lors du dépôt de la liste commune, l'article L. 2122-3 impose une répartition des suffrages exprimés à part égale entre les organisations concernées, soit 9,5 % chacune. Ce score étant inférieur au seuil de 10 % exigé par l'article L. 2122-1, aucune des deux organisations n'atteint l'audience requise pour être représentative."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035652766",
+        "LEGIARTI000035652769"
+      ],
+      "facts": "Une organisation syndicale catégorielle affiliée à une confédération syndicale catégorielle interprofessionnelle nationale, remplissant les critères de l'article L. 2121-1 et ayant vocation statutaire à présenter des candidats dans le seul collège cadres, obtient 12 % des suffrages exprimés au premier tour des titulaires au CSE dans ce collège cadres, ce qui représente 4 % des suffrages exprimés tous collèges confondus.",
+      "expected": "L'organisation est représentative dans l'entreprise uniquement à l'égard des personnels relevant du collège cadres, et non tous collèges confondus.",
+      "reasoning": "En application de l'article L. 2122-2, le seuil de 10 % s'apprécie dans les seuls collèges électoraux dans lesquels ses règles statutaires lui donnent vocation à présenter des candidats (12 % >= 10 % dans le collège cadres), ce qui lui confère une représentativité limitée aux personnels de ce collège. En revanche, elle ne remplit pas le seuil de 10 % tous collèges confondus prévu à l'article L. 2122-1 (4 %)."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901581",
+        "LEGIARTI000019353505",
+        "LEGIARTI000019353527"
+      ],
+      "facts": "Un syndicat affilié à une organisation syndicale représentative au niveau national produit spontanément ses comptes certifiés et les justificatifs de ses autres critères de l'article L. 2121-1 en vue de l'arrêté ministériel de branche prévu à l'article L. 2122-11.",
+      "expected": "Le ministre chargé du travail apprécie le respect des critères de fond de l'article L. 2121-1 sans avoir à diligenter l'enquête spéciale de l'article L. 2121-2, laquelle ne vise que les syndicats non affiliés à une organisation représentative au niveau national.",
+      "reasoning": "L'article L. 2121-2 délimite une enquête administrative spéciale applicable aux organisations autres que celles affiliées au niveau national, distincte de l'exigence de fond des sept critères cumulatifs posée par l'article L. 2121-1 et appréciée pour l'arrêté de l'article L. 2122-11."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035902419",
+        "LEGIARTI000035653166"
+      ],
+      "facts": "Une organisation syndicale obtient des suffrages lors des élections aux commissions paritaires nationales des personnels mentionnés à l'article L. 123-2 du code de la sécurité sociale (article L. 2122-6-1).",
+      "expected": "Ces suffrages sont pris en compte pour le seuil de branche du 3° de l'article L. 2122-5, mais ne figurent pas dans l'énumération des suffrages additionnés au niveau national et interprofessionnel par le 3° de l'article L. 2122-9.",
+      "reasoning": "L'article L. 2122-6-1 renvoie expressément au seul seuil fixé au 3° de l'article L. 2122-5 (branche), tandis que le 3° de l'article L. 2122-9 n'additionne que les suffrages des CSE, du scrutin TPE (L. 2122-10-1 et suivants) et des chambres départementales d'agriculture (L. 2122-6)."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000028689464",
+        "LEGIARTI000035652769"
+      ],
+      "facts": "Dans une entreprise B de 100 suffrages exprimés au premier tour des titulaires au CSE, un syndicat local S2 affilié à la confédération C omet d'indiquer cette affiliation lors du dépôt de sa liste et obtient 12 suffrages, tandis qu'une autre liste S3 déclare son affiliation à C lors du dépôt et recueille 8 suffrages.",
+      "expected": "Pour la mesure de l'audience dans l'entreprise B, la confédération C est privée des 12 suffrages de S2 mais recueille les 8 suffrages de S3 (8 %).",
+      "reasoning": "L'article L. 2122-3-1 prive l'organisation syndicale des seuls suffrages exprimés en faveur du syndicat qui n'a pas indiqué son affiliation lors du dépôt de la liste (S2), sans la priver des suffrages d'une autre liste ayant régulièrement déclaré son affiliation (S3)."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033023181",
+        "LEGIARTI000035652769"
+      ],
+      "facts": "Deux entreprises A et B constituent le périmètre d’un accord de groupe négocié en septembre 2026. Les dernières élections des titulaires du CSE se sont tenues à des dates différentes. Au premier tour, le syndicat S a obtenu 20 suffrages sur 120 chez A et 12 sur 280 chez B. Lors des dernières élections du cycle précédent, il avait obtenu 28 sur 120 chez A et 16 sur 280 chez B. Les autres critères de représentativité sont satisfaits. Le seul accord conclu au cours du cycle précédent couvrait A, B et C. Dans la variante, il couvrait A et B seulement.",
+      "expected": "Dans les deux textes, S n’atteint pas le seuil dans le scénario principal, avec 32 sur 400 voix, soit 8 %. Dans la variante, il l’atteint avec 44 sur 400, soit 11 %.",
+      "reasoning": "Le périmètre a changé dans le scénario principal. La règle retient alors les dernières élections de A et B et additionne les suffrages avant le calcul du pourcentage. Dans la variante, le périmètre identique et les dates d’élection différentes conduisent aux dernières élections du cycle précédent. Le seuil de 10 % est conservé dans les deux rédactions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000022926939"
+      ],
+      "facts": "Pour un scrutin de l’année S dans une branche éligible, une salariée majeure et jouissant de ses droits civiques a été sous contrat du 2 au 15 décembre de l’année S − 1. L’employeur compte dix salariés au 31 décembre de S − 1 et douze à la date du scrutin. Dans la variante, l’effectif au 31 décembre est de onze. Les effectifs selon les règles applicables sont des données du cas.",
+      "expected": "La salariée remplit les conditions de l’article dans le scénario à dix salariés au 31 décembre. Elle ne les remplit pas dans la variante. Les deux rédactions donnent les mêmes résultats.",
+      "reasoning": "Le jour du 31 décembre est la date de référence de l’effectif. La condition contractuelle est remplie dès lors que la salariée a été sous contrat au cours du mois de décembre. Ni la fin du contrat avant le 31 décembre ni la hausse de l’effectif après cette date ne modifient le premier résultat."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000022926921",
+        "LEGIARTI000022926923"
+      ],
+      "facts": "À l’occasion du scrutin des très petites entreprises, une salariée vote depuis son lieu de travail pendant dix minutes comprises dans son horaire. Elle exerce ensuite, en tant qu’assesseure régulièrement désignée, pendant une heure hors de l’entreprise qui commence trente minutes avant la fin de son horaire et finit trente minutes après. Son employeur lui inflige un avertissement dont le seul motif est l’exercice de cette fonction après la fin de son horaire.",
+      "expected": "Dans les deux rédactions, les dix minutes de vote et les trente minutes de fonction pendant l’horaire sont du temps de travail payé à l’échéance normale. L’article L. 2122-10-10 ne rend pas due, à lui seul, la rémunération des trente minutes hors horaire. L’avertissement fondé sur l’exercice de la fonction est interdit.",
+      "reasoning": "Les règles de paiement du vote et des fonctions retiennent le temps compris dans l’horaire de travail. L’exercice hors de l’entreprise n’exclut pas le paiement de la tranche comprise dans l’horaire. L’interdiction de sanction liée à la fonction ne reprend pas la condition d’horaire du paiement."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment l'exclusion des syndicats affiliés à une organisation représentative au niveau national dans l'article L. 2121-2 s'articule-t-elle avec l'enquête ministérielle des articles R. 2121-1 et R. 2121-2 et avec la procédure d'arrêté ministériel de représentativité prévue aux articles L. 2122-11 et R* 2122-3 ?",
+      "article_ids": [
+        "LEGIARTI000006901581",
+        "LEGIARTI000019353527",
+        "LEGIARTI000018535848",
+        "LEGIARTI000018535846",
+        "LEGIARTI000019759975"
+      ]
+    }
+  ]
+}
