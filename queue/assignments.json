@@ -28702,7 +28702,7 @@
       "expires_at": "2026-12-14T13:53:54Z",
       "web_ticket": "3fe5a17ba8ed43de98938c6835471ff8",
       "notified": "active",
-      "checked_head": "8d4a910310599c583a278bdd1a99cce0bd95fdb2",
+      "checked_head": "cd9beacc84cb73f61669ec7470c881daec3db7df",
       "file_matches": true
     },
     "3984": {
@@ -29889,12 +29889,14 @@
       "unit": "inter-a0a7bc357bc55d1f4b7f81ca5169463178dae6577f20f60c52a4047575311059",
       "mission": "cross-check",
       "basis": "cross-inter-a0a7bc357bc55d1f4b7f81ca5169463178dae6577f20f60c52a4047575311059",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4180,
       "assigned_at": "2026-12-12T16:41:03Z",
       "expires_at": "2026-12-14T16:41:03Z",
       "web_ticket": "fe7092e817814cde93ecfaf7c8f65c1c",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "a51da5adde0729b701e332dea85b5e89ef51f7da",
+      "file_matches": true
     },
     "4175": {
       "owner": "AlexMasmej",
@@ -29931,9 +29933,31 @@
       "expires_at": "2026-12-14T16:47:49Z",
       "web_ticket": "340dc35fb31340b5941f8772383aee5d",
       "notified": "active"
+    },
+    "4181": {
+      "owner": "AlexMasmej",
+      "unit": "inter-8c292760602a14560a54b71756ded4af09d41df5e5ba124a43d34695a3676b84",
+      "mission": "cross-check",
+      "basis": "cross-inter-8c292760602a14560a54b71756ded4af09d41df5e5ba124a43d34695a3676b84",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T16:52:45Z",
+      "expires_at": "2026-12-14T16:52:45Z",
+      "web_ticket": "c154886f9cb848bdbe14cf9c5de91f5d"
+    },
+    "4182": {
+      "owner": "Interne52105110",
+      "unit": "inter-32c26f7caf47fa8412dbd4e2e91e2a573322b11b7da39c2c841c01fdddbc5b76",
+      "mission": "cross-check",
+      "basis": "cross-inter-32c26f7caf47fa8412dbd4e2e91e2a573322b11b7da39c2c841c01fdddbc5b76",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T16:52:45Z",
+      "expires_at": "2026-12-14T16:52:45Z",
+      "web_ticket": "3e3ebe3d33e843db86520e7b9d22ef1a"
     }
   },
-  "updated_at": "2026-12-12T16:49:26Z",
+  "updated_at": "2026-12-12T16:53:16Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -46437,7 +46461,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "4175": {
       "evidence": "self-declared",
@@ -46462,11 +46486,27 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "4181": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "4182": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-14T17:00:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T16:48:59Z",
+    "observed_at": "2026-12-12T16:52:45Z",
     "complete": true,
     "entries": [
       {
@@ -55235,7 +55275,7 @@
       },
       {
         "pr": 3982,
-        "head": "8d4a910310599c583a278bdd1a99cce0bd95fdb2",
+        "head": "cd9beacc84cb73f61669ec7470c881daec3db7df",
         "owner": "Interne52105110",
         "mission": "cross-check",
         "unit": "inter-0c6c77b4fbe8eaf7e0397d20619abb6024baa580f439e92816f80ff6d50d05a1"
@@ -55918,6 +55958,13 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-3b724aae79c6aecd8f369df561356c15fb9aac3c552b1559c58115fa20539b27"
+      },
+      {
+        "pr": 4180,
+        "head": "a51da5adde0729b701e332dea85b5e89ef51f7da",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-a0a7bc357bc55d1f4b7f81ca5169463178dae6577f20f60c52a4047575311059"
       }
     ],
     "file_cache": {
