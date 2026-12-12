@@ -28352,12 +28352,14 @@
       "unit": "inter-b8ea95edf215e8f2aa3b7fcddad931aa45e5b34caea3512b038802baae4ca8c5",
       "mission": "cross-check",
       "basis": "cross-inter-b8ea95edf215e8f2aa3b7fcddad931aa45e5b34caea3512b038802baae4ca8c5",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3979,
       "assigned_at": "2026-12-12T13:35:57Z",
       "expires_at": "2026-12-14T13:35:57Z",
       "web_ticket": "273366523d45487093e243c8c6003ae1",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "cb9d762c747004d397a0318678f696bba1f81272",
+      "file_matches": true
     },
     "3943": {
       "owner": "AlexMasmej",
@@ -28626,9 +28628,20 @@
       "expires_at": "2026-12-14T13:50:55Z",
       "web_ticket": "f532bfd55cc254d699d22a7fd21335d1",
       "notified": "active"
+    },
+    "3977": {
+      "owner": "aurelienmoulager-design",
+      "unit": "inter-aaacb17c44fb891359938f37d23027e43f974f0c15085194ff1d6a0c45c5feb9",
+      "mission": "cross-check",
+      "basis": "cross-inter-aaacb17c44fb891359938f37d23027e43f974f0c15085194ff1d6a0c45c5feb9",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T13:52:34Z",
+      "expires_at": "2026-12-14T13:52:34Z",
+      "web_ticket": "e5e61e5817e3447b97055cbb5795c436"
     }
   },
-  "updated_at": "2026-12-12T13:51:33Z",
+  "updated_at": "2026-12-12T13:53:11Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -44204,7 +44217,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "3943": {
       "evidence": "self-declared",
@@ -44381,11 +44394,19 @@
       "until": "2026-12-16T14:00:00Z",
       "status": "declared",
       "next_action": "submit-and-follow"
+    },
+    "3977": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-14T13:53:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T13:50:55Z",
+    "observed_at": "2026-12-12T13:52:34Z",
     "complete": true,
     "entries": [
       {
@@ -53172,6 +53193,20 @@
         "owner": "aurelienmoulager-design",
         "mission": "cross-check",
         "unit": "inter-43c5553b5803d632ad64102943f9a9a607b76705e9ec0afabb28dc98a61aa0c9"
+      },
+      {
+        "pr": 3978,
+        "head": "fec0b57f2cef46ca17e712febf81f6b0d60a3364",
+        "owner": "aurelienmoulager-design",
+        "mission": "cross-check",
+        "unit": "inter-aaacb17c44fb891359938f37d23027e43f974f0c15085194ff1d6a0c45c5feb9"
+      },
+      {
+        "pr": 3979,
+        "head": "cb9d762c747004d397a0318678f696bba1f81272",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-b8ea95edf215e8f2aa3b7fcddad931aa45e5b34caea3512b038802baae4ca8c5"
       }
     ],
     "file_cache": {
