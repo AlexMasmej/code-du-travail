@@ -28713,12 +28713,14 @@
       "unit": "inter-9ae3da30534b11fef2c13fbdfecb696ecc95927608d5e660883e37c91e7ce48f",
       "mission": "cross-check",
       "basis": "cross-inter-9ae3da30534b11fef2c13fbdfecb696ecc95927608d5e660883e37c91e7ce48f",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4006,
       "assigned_at": "2026-12-12T13:57:01Z",
       "expires_at": "2026-12-14T13:57:01Z",
       "web_ticket": "7e6c050a60d54e57b82204150254c84e",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "f6c6664b063b22794a3ac8bb34719e91d8a0e549",
+      "file_matches": true
     },
     "3992": {
       "owner": "AlexMasmej",
@@ -28795,9 +28797,41 @@
       "expires_at": "2026-12-14T14:14:54Z",
       "web_ticket": "14b66143b2bd43ac95543201f7d75b49",
       "notified": "active"
+    },
+    "4004": {
+      "owner": "datamoc",
+      "unit": "inter-2c92540e248ceb17771e1cd6d6100313c80fae6fd1129e694488d9e3f4008e08",
+      "mission": "cross-check",
+      "basis": "cross-inter-2c92540e248ceb17771e1cd6d6100313c80fae6fd1129e694488d9e3f4008e08",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T14:16:10Z",
+      "expires_at": "2026-12-14T14:16:10Z",
+      "web_ticket": "914f27cc7dfb43bfb2256a0ea3079677"
+    },
+    "4005": {
+      "owner": "mickaben",
+      "unit": "lot-000049482369",
+      "mission": "simplify",
+      "basis": "initial",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T14:16:10Z",
+      "expires_at": "2026-12-14T14:16:10Z"
+    },
+    "4007": {
+      "owner": "AlexMasmej",
+      "unit": "inter-bcec9865f302f901bf41e14aba61af7fd51f19ba3a89d9dbad06905fd3690f05",
+      "mission": "cross-check",
+      "basis": "cross-inter-bcec9865f302f901bf41e14aba61af7fd51f19ba3a89d9dbad06905fd3690f05",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T14:16:10Z",
+      "expires_at": "2026-12-14T14:16:10Z",
+      "web_ticket": "e88d475cd9a2472ba6adcae4d4bde555"
     }
   },
-  "updated_at": "2026-12-12T14:15:31Z",
+  "updated_at": "2026-12-12T14:16:40Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -44597,7 +44631,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "3992": {
       "evidence": "self-declared",
@@ -44646,11 +44680,35 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "4004": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-14T14:11:41Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
+    },
+    "4005": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "4007": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T14:14:54Z",
+    "observed_at": "2026-12-12T14:16:10Z",
     "complete": true,
     "entries": [
       {
@@ -53535,6 +53593,20 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-6e5b7415e26f1ff6cd0b00b7fe62450cc7f64d76f94d3d63f4277b255280c43d"
+      },
+      {
+        "pr": 4006,
+        "head": "f6c6664b063b22794a3ac8bb34719e91d8a0e549",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-9ae3da30534b11fef2c13fbdfecb696ecc95927608d5e660883e37c91e7ce48f"
+      },
+      {
+        "pr": 4008,
+        "head": "d48120b24859733e19925b37606812431968181f",
+        "owner": "datamoc",
+        "mission": "cross-check",
+        "unit": "inter-2c92540e248ceb17771e1cd6d6100313c80fae6fd1129e694488d9e3f4008e08"
       }
     ],
     "file_cache": {
