@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-8a8ece6a4bfa9cabc903858faa873ac019ca0a801faab3cb8c7cc905b06eaf11",
+  "conclusion": "regrouper",
+  "text": "Oui. L’article L. 1271-10 attache le remboursement à l’organisme qui a émis le titre ; l’article R. 1271-26 ne fait cesser, après le retrait, que l’émission et la mention de l’habilitation. Deux textes voisins le confirment : l’article L. 1271-11 garde les fonds sur un compte « jusqu’à leur remboursement » et l’article R. 1271-19 impose de garantir la continuité du remboursement en cas de retrait. Rédaction proposée, à ajouter à l’article R. 1271-26 : « Il reste tenu de rembourser les titres qu’il a émis avant le retrait, conformément à l’article L. 1271-10 ». Aucune obligation nouvelle n’en résulte.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006901398",
+      "analysis": "L. 1271-10 (version du 1er mai 2008) lie émission et remboursement : les organismes « qui ont été habilités » émettent le titre « et en assurent le remboursement ». L’habilitation conditionne l’émission ; la loi ne fait pas dépendre la dette de son maintien."
+    },
+    {
+      "article_id": "LEGIARTI000038681514",
+      "analysis": "R. 1271-26 (version du 22 juin 2019) énumère les effets du retrait : cesser d’émettre, cesser de faire état de l’habilitation, informer le ministre. Le remboursement n’est pas au nombre des activités interdites."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006901398", "LEGIARTI000038681514"],
+      "facts": "Une salariée à domicile présente, un mois après le retrait, un titre émis avant celui-ci.",
+      "source_outcome": "L’émetteur la rembourse au titre de l’article L. 1271-10.",
+      "draft_outcome": "L’émetteur reste tenu de rembourser. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006901398", "LEGIARTI000038681514"],
+      "facts": "L’organisme livre de nouveaux titres le lendemain du retrait.",
+      "source_outcome": "Il devait cesser sans délai d’émettre : l’émission est irrégulière.",
+      "draft_outcome": "L’interdiction d’émettre est inchangée. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006901398", "LEGIARTI000038681514"],
+      "facts": "L’organisme refuse de rembourser en soutenant que traiter des titres revient à faire état de son habilitation.",
+      "source_outcome": "Payer un titre déjà émis n’est pas faire état de l’habilitation : le remboursement est dû.",
+      "draft_outcome": "La phrase ajoutée impose le remboursement. Le résultat est le même."
+    }
+  ]
+}
