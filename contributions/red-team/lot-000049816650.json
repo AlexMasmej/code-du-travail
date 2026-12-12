@@ -1,0 +1,122 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000049816650",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000050929387",
+        "LEGIARTI000055155235",
+        "LEGIARTI000006903813"
+      ],
+      "facts": "Mme D. et M. E. sont inscrits sur la liste des demandeurs d’emploi ; l’opérateur France Travail est leur organisme référent. Chacun renouvelle sa demande d’emploi le mardi 1er décembre 2026. Mme D. occupe depuis le lundi 2 novembre 2026 un emploi salarié réduit, qu’elle poursuit en décembre selon le même horaire : elle a travaillé 78 heures en novembre 2026. Variante : 79 heures. Elle ne suit aucune formation, n’est ni absente de son domicile, ni malade, ni incarcérée. M. E. n’exerce aucune activité et ne suit aucune formation ; un arrêt de travail pour maladie lui est prescrit du mercredi 25 novembre au mercredi 9 décembre 2026 inclus, soit 15 jours, et l’empêche pendant ce temps d’occuper un emploi. Variante : l’arrêt court jusqu’au jeudi 10 décembre 2026 inclus, soit 16 jours. Les notes de R. 5411-9 renvoient aux II à V de l’article 6 du décret n° 2024-1242 du 30 décembre 2024, absents du corpus ; les faits supposent que ces II à V ne diffèrent pas l’application de ces articles à la personne en cause.",
+      "expected": "Avec 78 heures, Mme D. est réputée immédiatement disponible au titre du 1° de R. 5411-10 ; avec 79 heures, elle ne l’est pas à ce titre et n’est pas non plus considérée comme immédiatement disponible au sens de R. 5411-9. Avec un arrêt de 15 jours, M. E. est réputé immédiatement disponible au titre du 4° ; avec 16 jours, il ne bénéficie pas de cette présomption et ne remplit pas R. 5411-9 pendant l’arrêt.",
+      "reasoning": "R. 5411-10 (LEGIARTI000055155235, version en vigueur depuis le 28 novembre 2026, applicable au renouvellement du 1er décembre 2026) met en œuvre L. 5411-7 et apprécie la situation « au moment » du renouvellement. Son 1° vise l’activité exercée au cours du mois précédent « n’excédant pas soixante-dix-huit heures par mois » : 78 heures sont sur la borne, incluse ; 79 heures la dépassent. Mme D. exerçant encore une activité le 1er décembre, R. 5411-9 (LEGIARTI000050929387), qui exige l’absence de toute activité professionnelle, ne prend pas le relais, et aucun des 2° à 5° ne correspond à sa situation. Le 4° vise un congé de maladie « pour une durée n’excédant pas quinze jours » : du 25 novembre au 9 décembre inclus, on compte 6 jours en novembre et 9 en décembre, soit 15 ; jusqu’au 10 décembre, 16. Pendant l’arrêt, la situation personnelle de M. E. ne lui permet pas d’occuper sans délai un emploi, condition de R. 5411-9."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000055155246",
+        "LEGIARTI000050929395",
+        "LEGIARTI000050929401",
+        "LEGIARTI000048590205",
+        "LEGIARTI000048590203",
+        "LEGIARTI000048583229"
+      ],
+      "facts": "Mme A., 40 ans, demande le revenu de solidarité active le lundi 2 novembre 2026 et l’obtient ; elle n’a atteint aucun des âges ni aucune des durées d’assurance qui écartent le 2° de L. 5411-1. L’opérateur France Travail l’inscrit lors de cette demande. Résidant dans le département, elle est orientée par le président du conseil départemental vers le conseil départemental, organisme référent. Elle ne perçoit aucune indemnisation ni allocation de l’opérateur France Travail et n’a pas encore signé de contrat d’engagement lorsqu’elle commence, le lundi 30 novembre 2026, un emploi salarié de 20 heures par semaine. Variante 1 : le président l’a orientée vers l’opérateur France Travail, organisme référent. Variante 2 : le conseil départemental reste référent, mais le contrat d’engagement a été signé le vendredi 20 novembre 2026. Variante 3 : M. H., 20 ans, non bénéficiaire du revenu de solidarité active, sollicite une mission locale, qui demande son inscription et l’oriente vers elle-même ; il bénéficie d’un accompagnement à vocation d’insertion sociale, ne perçoit aucune indemnisation ni allocation de l’opérateur France Travail et commence le même emploi le même jour. Les notes de R. 5411-2 et R. 5411-7 renvoient aux II à V de l’article 6 du décret n° 2024-1242 du 30 décembre 2024, absents du corpus ; les faits supposent que ces II à V ne diffèrent pas l’application de ces articles à la personne en cause.",
+      "expected": "Mme A. n’est pas tenue, au titre de R. 5411-7, de porter cette activité à la connaissance de l’opérateur France Travail. Dans les variantes 1 et 2, elle doit la lui déclarer dans les meilleurs délais et au plus tard lors du renouvellement de son inscription. Dans la variante 3, M. H. n’y est pas tenu.",
+      "reasoning": "L’inscription de Mme A. relève du 2° de L. 5411-1 et du a du 2° de R. 5411-2 ; celle de M. H., du 3° de L. 5411-1 et du b du 2° de R. 5411-2. L’exercice de toute activité professionnelle est un changement à déclarer selon le 1° de R. 5411-6 (LEGIARTI000055155246, en vigueur depuis le 28 novembre 2026, avant le début d’activité), pris pour le second alinéa de L. 5411-2 (LEGIARTI000048590203). R. 5411-7 (LEGIARTI000050929395) écarte cette obligation si trois conditions sont réunies : aucune indemnisation ou allocation de l’opérateur, opérateur non référent, et soit la qualité de bénéficiaire du revenu de solidarité active en attente de la signature du contrat d’engagement (1°), soit un accompagnement à vocation d’insertion sociale prévu au second alinéa du I de L. 5411-5-1 (2°), alinéa qui existe bien dans la version LEGIARTI000048583229. La variante 1 fait de l’opérateur l’organisme référent ; dans la variante 2, Mme A. n’attend plus la signature. L’exemption ne vise que l’obligation de déclaration à l’opérateur ; les obligations propres au revenu de solidarité active, hors corpus, ne sont pas examinées."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050925562",
+        "LEGIARTI000050923723",
+        "LEGIARTI000050929685",
+        "LEGIARTI000050923725",
+        "LEGIARTI000048583229",
+        "LEGIARTI000048583233",
+        "LEGIARTI000048590568",
+        "LEGIARTI000048597574"
+      ],
+      "facts": "Inès, 22 ans, et Paul, 24 ans, relèvent de L. 5314-2 et ne sont pas bénéficiaires du revenu de solidarité active. Chaque décision d’orientation citée est adressée par lettre recommandée avec avis de réception, qui donne date certaine à sa réception. L’opérateur France Travail oriente Inès vers lui-même, organisme référent ; la décision est envoyée le lundi 2 mars 2026 et reçue le mardi 3 mars 2026. Après le diagnostic global, l’opérateur, en sa qualité d’organisme référent, sollicite le vendredi 20 mars 2026 une nouvelle décision d’orientation en application du II de L. 5411-5-2. La nouvelle décision l’oriente vers une mission locale ; envoyée le vendredi 3 avril 2026, elle est reçue le lundi 6 avril 2026. Inès et la mission locale signent le contrat d’engagement le jeudi 30 avril 2026. Variante : aucune nouvelle orientation n’est sollicitée, et Inès signe le 30 avril 2026 avec l’opérateur. Paul a signé un contrat d’engagement avec l’opérateur le lundi 12 janvier 2026 ; en cours d’accompagnement, une nouvelle décision prise en application du II de L. 5411-5-2 l’oriente vers une mission locale ; envoyée le mardi 15 septembre 2026, elle est reçue le mercredi 16 septembre 2026. Le nouveau contrat est signé par Paul et la mission locale le lundi 5 octobre 2026 ; variante : le mardi 20 octobre 2026. Les notes de R. 5411-8-1 renvoient aux II à V de l’article 6 du décret n° 2024-1242 du 30 décembre 2024, absents du corpus ; les faits supposent que ces II à V ne diffèrent pas l’application de ces articles à la personne en cause.",
+      "expected": "Le contrat d’Inès est signé dans le délai : le délai initial d’un mois a été interrompu le 20 mars et un nouveau délai d’un mois a couru à compter de la notification du 6 avril. Dans la variante, la signature du 30 avril dépasse le délai d’un mois. Pour Paul, la signature du 5 octobre respecte le délai d’un mois ; celle du 20 octobre le dépasse. Le corpus examiné n’attache aucune sanction expresse à ce dépassement.",
+      "reasoning": "D. 5411-14-1 (LEGIARTI000050923723) fixe le délai prévu au I de L. 5411-6 à un mois à compter de la notification de la décision d’orientation de R. 5411-8-1, pour les organismes référents des 1° à 4° du IV de L. 5411-5-1, qui comprennent l’opérateur et les missions locales. R. 5411-8-1 vise aussi les décisions prises au titre du II de L. 5411-5-2. Le 20 mars, 17 jours après la réception, le délai courait encore ; D. 5411-8-2 l’interrompt et fait courir un nouveau mois à compter de la notification de la nouvelle décision. Le 30 avril se situe 24 jours après la réception et 27 jours après l’envoi : la signature est dans le délai, quel que soit l’acte retenu. Sans interruption, le 30 avril se situe 58 jours après la réception et 59 après l’envoi, au-delà d’un mois dans les deux calculs. D. 5411-14-2 applique « le même délai d’un mois » au nouveau contrat signé en cours d’accompagnement, donc à compter de la notification de la nouvelle décision : 19 ou 20 jours pour le 5 octobre, 34 ou 35 jours pour le 20 octobre. Aucune issue ne dépend d’une prorogation : même un mois compté de façon à expirer le samedi 17 octobre 2026, puis reporté au lundi 19 octobre, ce que le corpus examiné ne prévoit pas, laisserait le 20 octobre hors délai ; de même, le 30 avril reste hors du mois ouvert le 3 mars, même reporté au lundi 6 avril 2026."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051359116",
+        "LEGIARTI000048590565",
+        "LEGIARTI000048583229",
+        "LEGIARTI000048590558",
+        "LEGIARTI000052568285"
+      ],
+      "facts": "Mme C. perçoit l’allocation d’assurance chômage, revenu de remplacement de L. 5421-1. L’opérateur France Travail est son organisme référent ; elle ne bénéficie pas d’un accompagnement à vocation d’insertion sociale. Le contrat d’engagement, signé par les deux parties le mardi 10 mars 2026, ne fixe que des objectifs d’insertion professionnelle, son projet de recherche d’un emploi de comptable n’étant pas encore suffisamment établi. Il le devient le 1er juin 2026. Lors de l’actualisation du lundi 15 juin 2026, le contrat définit la nature et les caractéristiques des emplois recherchés, une zone géographique située sur le territoire national et un salaire attendu fixé au niveau du salaire normalement pratiqué dans cette zone. Sans motif légitime, Mme C. refuse deux offres d’emploi de comptable les lundis 4 et 11 mai 2026, puis deux offres conformes à tous ces éléments les lundis 6 et 20 juillet 2026. Aucun manquement de même nature ne lui a été reproché auparavant. Variante : M. J., dans la même situation, bénéficie d’un accompagnement à vocation d’insertion sociale prévu au second alinéa du I de L. 5411-5-1.",
+      "expected": "Les éléments de l’offre raisonnable d’emploi sont définis dans le délai de six mois. Les refus de mai ne portent pas sur une offre raisonnable d’emploi au sens du I de L. 5411-6-1 et ne relèvent pas du III de L. 5412-1. Les deux refus de juillet entraînent la radiation de Mme C. et la suppression totale de son revenu de remplacement, pour deux mois chacune. Pour M. J., aucun élément de l’offre raisonnable d’emploi n’est à définir et le III de L. 5412-1 ne s’applique pas à ses refus.",
+      "reasoning": "Selon le I de L. 5411-6-1 (LEGIARTI000048590565), lorsque seuls des objectifs d’insertion professionnelle sont fixés à la signature, les éléments sont définis par actualisation dès que le projet est suffisamment établi ; R. 5411-15-1 (LEGIARTI000051359116) impose en outre leur définition dans les six mois de la signature, soit jusqu’au 10 septembre 2026 : le 15 juin est le 97e jour. Le III de L. 5412-1 vise le refus, à deux reprises et sans motif légitime, d’une offre raisonnable d’emploi « mentionnée au I de l’article L. 5411-6-1 », qui n’existe pour Mme C. qu’à partir du 15 juin. R. 5412-3 (LEGIARTI000052568285) fixe alors la suppression totale et la radiation à deux mois, portées à quatre en cas de réitération, absente ici. Le II de L. 5411-6-1 écarte son I pour les personnes en accompagnement à vocation d’insertion sociale ; R. 5411-15-1 ne porte que sur les éléments « mentionnés à l’article L. 5411-6-1 » et ne peut donc imposer à M. J. leur définition."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051679596",
+        "LEGIARTI000048590558",
+        "LEGIARTI000051679543",
+        "LEGIARTI000051679618",
+        "LEGIARTI000048590547",
+        "LEGIARTI000048590565"
+      ],
+      "facts": "M. B. perçoit l’allocation d’assurance chômage, revenu de remplacement de L. 5421-1, et n’est pas bénéficiaire du revenu de solidarité active ; l’opérateur France Travail est son organisme référent. Son contrat d’engagement prévoit sa présence à des ateliers hebdomadaires. Sans motif légitime, il manque ceux des mardis 6, 13 et 20 janvier 2026. Après la procédure contradictoire, le directeur régional de l’opérateur lui notifie le lundi 2 février 2026 une suspension de 50 % de son allocation pour deux mois. Le lundi 23 février 2026, il se conforme à ses obligations d’assiduité selon les conditions définies avec son conseiller référent. Le jeudi 10 septembre 2026, un nouveau manquement à la même obligation, sans motif légitime, est constaté. Variante 1 : le directeur régional prononce alors une suppression de 50 % pour trois mois, et M. B. se conforme un mois plus tard. Variante 2 : le lundi 4 mai 2026, une nouvelle décision d’orientation prise en application du II de L. 5411-5-2 lui a été notifiée, M. B. étant en situation de handicap, vers un organisme de placement spécialisé dans l’insertion professionnelle des personnes en situation de handicap ; le manquement de septembre porte sur le contrat signé avec cet organisme et c’est le premier sanctionné après cette réorientation. Variante 3 : Mme K., indemnisée après une démission au titre du 2° du II de L. 5422-1 pour un projet de reconversion professionnelle intégré à son contrat d’engagement, ne met pas en œuvre ce projet, sans motif légitime ; aucun manquement antérieur ne lui a été reproché.",
+      "expected": "La suspension de février prend fin le 23 février 2026. Le manquement de septembre constitue une réitération : il peut être sanctionné par une suspension ou une suppression d’au moins 30 % pour un à quatre mois, avec radiation de même durée en cas de suppression totale pour quatre mois. Dans la variante 1, l’article ne prévoit pas la fin anticipée de la suppression. Dans la variante 2, il n’y a pas de réitération : seule la suspension d’au moins 30 % pour un à deux mois du 1° est possible. Dans la variante 3, l’allocation est supprimée en totalité pour quatre mois et Mme K. est radiée pour la même durée.",
+      "reasoning": "R. 5412-1 (LEGIARTI000051679596, en vigueur depuis le 1er juin 2025) sanctionne le manquement du deuxième alinéa du I de L. 5412-1, dont l’assiduité, d’abord par une suspension (1°), puis, en cas de persistance ou de réitération, par une suspension ou une suppression (2°). Il ne met fin par anticipation qu’à « la suspension » ; la variante 1 porte sur une suppression. R. 5412-3-4 (LEGIARTI000051679543) qualifie de réitéré le manquement constaté dans les vingt-quatre mois de la notification du 2 février 2026, soit jusqu’au mercredi 2 février 2028 ; les manquements de janvier 2026 sont postérieurs au 1er juin 2025, date de début de la version issue du décret n° 2025-478, ce que requiert sa note. Son dernier alinéa apprécie la réitération, après une nouvelle orientation, au regard du premier manquement sanctionné après celle-ci. R. 5412-4 donne compétence au directeur régional, aucune mission locale n’intervenant. La dérogation finale de R. 5412-1 vise le projet du 2° du II de L. 5422-1, que le contrat intègre selon le I de L. 5411-6-1."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000055155246",
+        "LEGIARTI000050929395",
+        "LEGIARTI000049816625",
+        "LEGIARTI000049816621",
+        "LEGIARTI000006903811",
+        "LEGIARTI000048590205",
+        "LEGIARTI000051679561",
+        "LEGIARTI000037583905"
+      ],
+      "facts": "Mme I., 50 ans, s’est inscrite elle-même sur la liste des demandeurs d’emploi ; elle n’est pas bénéficiaire du revenu de solidarité active, ne bénéficie pas d’un accompagnement à vocation d’insertion sociale et réside hors de Mayotte. Le lundi 30 novembre 2026, une pension d’invalidité lui est attribuée au titre du 2° de l’article L. 341-4 du code de la sécurité sociale (hors corpus), en raison d’une incapacité totale de travail qui se poursuit. Variante 1 : la caisse qui sert la pension en informe l’opérateur France Travail. Variante 2 : Mme I. déclare seule cette pension, et aucun organisme ni employeur n’en informe l’opérateur.",
+      "expected": "Mme I. doit déclarer l’obtention de la pension dans les meilleurs délais et au plus tard lors du renouvellement de son inscription. Dans les deux variantes, elle cesse d’être inscrite pendant la durée de son incapacité. Le directeur régional de l’opérateur France Travail constate cette cessation par une décision motivée qui lui est notifiée. Pour la contester, elle doit d’abord engager une médiation auprès du médiateur régional.",
+      "reasoning": "Le 4° de R. 5411-6 (LEGIARTI000055155246, en vigueur depuis le 28 novembre 2026) range l’obtention d’une pension d’invalidité au titre des 2° et 3° de l’article L. 341-4 parmi les changements à déclarer ; R. 5524-1 n’adapte ces mots que pour Mayotte. Aucune exemption de R. 5411-7 ne s’applique à Mme I. L. 5411-5 interdit son inscription pendant la durée de son incapacité, et la dernière phrase de L. 5411-1 écarte ces personnes de l’article. Un transfert dans une autre catégorie la laisserait inscrite sur la liste, ce que L. 5411-5 interdit ; seule la cessation est donc possible. Dans la variante 1, le 2° de R. 5411-17 joue, car un organisme lui assurant un avantage social signale un changement au regard des conditions d’inscription. Dans la variante 2, R. 5411-17 ne vise pas la déclaration de l’intéressée, mais l’exclusion résulte directement de L. 5411-5. R. 5411-18 (LEGIARTI000049816621) vise la décision qui constate la cessation et renvoie aux articles R. 213-10 à R. 213-13 du code de justice administrative (hors corpus). Le 2° de R. 5312-47 fait de cette médiation un préalable obligatoire au recours contentieux relevant du juge administratif."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "R. 5411-11 désigne par renvoi au III de l’article L. 5311-7 les organismes sur la proposition desquels le demandeur d’emploi accomplit des actes positifs et répétés. R. 5411-16 vise de même les organismes avec lesquels l’opérateur France Travail, organisme référent, conclut les conventions qu’il régit. Le corpus donne à L. 5311-7 (LEGIARTI000048585377) le statut ABROGE_DIFF, avec une validité qui cesse le 1er janvier 2027, et ne contient aucune version ultérieure ni aucune disposition de remplacement. À compter de cette date, quels organismes ces deux renvois désignent-ils ?",
+      "article_ids": [
+        "LEGIARTI000051679573",
+        "LEGIARTI000050929359",
+        "LEGIARTI000048585377"
+      ]
+    },
+    {
+      "question": "Le I de L. 5411-6 prévoit qu’au vu du diagnostic global la personne mentionnée à L. 5411-1 élabore et signe le contrat d’engagement avec l’organisme référent vers lequel elle a été orientée, « dans un délai fixé par décret » ; ce contrat est ensuite actualisé dans les mêmes formes. D. 5411-14-1 fixe ce délai à un mois à compter de la notification de la décision d’orientation de R. 5411-8-1. Il vise seulement l’organisme référent des 1° à 4° du IV de L. 5411-5-1. D. 5411-14-2 applique le même délai, avec le même organisme référent, au nouveau contrat qui suit une réorientation en cours d’accompagnement prononcée en application du II de L. 5411-5-2. D. 5411-8-2 interrompt le délai lorsque l’organisme référent sollicite une nouvelle orientation après le diagnostic global ; un nouveau mois court alors à compter de la notification de la nouvelle décision. Quel délai s’applique lorsque la personne est orientée vers un organisme de placement spécialisé dans l’insertion professionnelle des personnes en situation de handicap (5° du même IV) ou vers un organisme référent prévu par le décret mentionné au dernier alinéa de ce IV ? Aucun article R. ou D. du corpus contenant les mots « contrat d’engagement » et « délai » ne le fixe.",
+      "article_ids": [
+        "LEGIARTI000048590568",
+        "LEGIARTI000048590205",
+        "LEGIARTI000050923723",
+        "LEGIARTI000050925562",
+        "LEGIARTI000050923725",
+        "LEGIARTI000050929685",
+        "LEGIARTI000048583229",
+        "LEGIARTI000048583233"
+      ]
+    },
+    {
+      "question": "R. 5323-12 (LEGIARTI000018525268, version du 1er mai 2008) dispose que l’organisme privé de placement ayant conclu un contrat de prestations de services avec l’un des organismes participant au service public de l’emploi de L. 5311-2, pour la prise en charge de demandeurs d’emploi, est destinataire du « projet personnalisé d’accès à l’emploi prévu par les articles R. 5411-14 à R. 5411-16 ». Dans le corpus, les articles R. 5411-14, R. 5411-15, R. 5411-15-1, R. 5411-15-2, R. 5411-15-3 et R. 5411-16 portent désormais sur le contrat d’engagement de L. 5411-6 et sur l’offre raisonnable d’emploi. L’expression « projet personnalisé d’accès à l’emploi » n’y figure plus. L’organisme privé de placement chargé d’un demandeur est-il destinataire du contrat d’engagement et de son plan d’action, ou le renvoi est-il privé d’objet ?",
+      "article_ids": [
+        "LEGIARTI000018525268",
+        "LEGIARTI000033373093",
+        "LEGIARTI000050929371",
+        "LEGIARTI000050929365",
+        "LEGIARTI000051359116",
+        "LEGIARTI000050925897",
+        "LEGIARTI000050925899",
+        "LEGIARTI000050929359",
+        "LEGIARTI000048590568"
+      ]
+    }
+  ]
+}
