@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-de6dd577130efb1cb3a421de5b9187e19cbf48b61cf5a09813f82ca058eb6626",
+ "conclusion": "regrouper",
+ "text": "Oui, par application du principe de mensualisation, non de la lettre de la troisième phrase de L. 3242-1. Cette phrase ne donne la formule des 52/12 que « pour un horaire équivalent à la durée légale hebdomadaire ». Mais la règle générale du même article est que la rémunération est mensuelle et indépendante, « pour un horaire de travail effectif déterminé », du nombre de jours travaillés dans le mois : le paiement mensuel neutralise l'inégale répartition des jours. Pour un horaire hebdomadaire constant différent de la durée légale, la même neutralisation conduit à multiplier la rémunération horaire par les 52/12 de l'horaire hebdomadaire retenu. D. 141-7 fixe pour le cuisinier un salaire calculé sur la base de quarante-trois heures payées au SMIC, pour quarante-trois heures de présence : le salaire mensuel minimal est donc le SMIC horaire multiplié par 43 × 52/12, soit environ 186,33 heures, les heures au-delà de la durée légale restant soumises à leur régime propre de majoration. Les deux articles se lisent ensemble. Réserve : D. 141-7, issu de l'ancien code, coexiste avec les règles conventionnelles du secteur ; son maintien dans le corpus en vigueur mérite vérification.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902858", "analysis": "L3242-1 rend la rémunération mensuelle et indépendante du nombre de jours travaillés pour un horaire déterminé, et donne la formule des 52/12 pour un horaire égal à la durée légale. La neutralisation vaut pour tout horaire constant ; la formule s'étend par identité de raison."},
+  {"article_id": "LEGIARTI000018518988", "analysis": "D141-7 fixe pour le personnel des hôtels, cafés, restaurants un salaire calculé sur quarante-trois heures payées au SMIC, correspondant à quarante-trois heures de présence pour les cuisiniers. Sa base hebdomadaire se mensualise selon les 52/12."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902858", "LEGIARTI000018518988"], "facts": "Un cuisinier est présent quarante-trois heures chaque semaine, payé au SMIC.", "source_outcome": "Salaire mensuel minimal : SMIC horaire × 43 × 52/12 (environ 186,33 heures).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018518988"], "facts": "Un serveur a un horaire contractuel de trente-cinq heures par semaine.", "source_outcome": "D. 141-7 ne s'applique pas (horaire inférieur ou égal à trente-neuf heures) : chaque heure de présence est payée au SMIC.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902858"], "facts": "En février, mois de vingt jours ouvrés, l'employeur paie le cuisinier sur quatre semaines exactes (172 heures).", "source_outcome": "Calcul irrégulier : la mensualisation impose le même salaire chaque mois, sur la base de 186,33 heures.", "draft_outcome": "Même solution."}
+ ]
+}
