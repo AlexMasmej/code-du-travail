@@ -31274,12 +31274,14 @@
       "unit": "inter-014f8fa9c2f7d7391cfa460f8f8af61c2fd393e48bec5a54a1aa9e26c2dc2b72",
       "mission": "cross-check",
       "basis": "cross-inter-014f8fa9c2f7d7391cfa460f8f8af61c2fd393e48bec5a54a1aa9e26c2dc2b72",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4378,
       "assigned_at": "2026-12-12T22:36:31Z",
       "expires_at": "2026-12-14T22:36:31Z",
       "web_ticket": "e537f53c6c424de28a05b7d6cce3e6a1",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "21abec5d707c1571bf52086a0c144ee245fa6be2",
+      "file_matches": true
     },
     "4368": {
       "owner": "MatthieuGariel",
@@ -31340,9 +31342,20 @@
       "expires_at": "2026-12-14T22:45:39Z",
       "web_ticket": "faee348c9c004f6b96de9394209967f4",
       "notified": "active"
+    },
+    "4379": {
+      "owner": "AlexMasmej",
+      "unit": "inter-0cde4f9e4d6f61e8f71854bf2e920d178838abba54c4fcc0a4e8e8838451b409",
+      "mission": "cross-check",
+      "basis": "cross-inter-0cde4f9e4d6f61e8f71854bf2e920d178838abba54c4fcc0a4e8e8838451b409",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T22:48:15Z",
+      "expires_at": "2026-12-14T22:48:15Z",
+      "web_ticket": "c933277a2b3a4c58b08f83ab80e25410"
     }
   },
-  "updated_at": "2026-12-12T22:47:28Z",
+  "updated_at": "2026-12-12T22:48:39Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -48622,7 +48635,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "4368": {
       "evidence": "self-declared",
@@ -48663,11 +48676,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "4379": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T22:46:57Z",
+    "observed_at": "2026-12-12T22:48:15Z",
     "complete": true,
     "entries": [
       {
@@ -58798,6 +58819,13 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-1eae7f430cf2e17637d8baf5ada1617526065c33d56b2e243e475803987b4638"
+      },
+      {
+        "pr": 4378,
+        "head": "21abec5d707c1571bf52086a0c144ee245fa6be2",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-014f8fa9c2f7d7391cfa460f8f8af61c2fd393e48bec5a54a1aa9e26c2dc2b72"
       }
     ],
     "file_cache": {
