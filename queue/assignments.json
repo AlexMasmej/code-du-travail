@@ -30304,14 +30304,26 @@
       "unit": "lot-000029963089",
       "mission": "red-team",
       "basis": "draft-c7bbe6537495d16e52e05ae4f902230be00c9cefeb6e4c7aebaacbbd4e45c528",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4233,
       "assigned_at": "2026-12-12T18:26:30Z",
       "expires_at": "2026-12-14T18:26:30Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "7b3619588c09a7a16a55272cf3cc3e9de9838e1f",
+      "file_matches": true
+    },
+    "4234": {
+      "owner": "tguillemaud",
+      "unit": "lot-000049049509",
+      "mission": "red-team",
+      "basis": "draft-9743583c814b17acee73c2ba4508019a1da80866d1e9155f83f84bea85f2f531",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T18:30:29Z",
+      "expires_at": "2026-12-14T18:30:29Z"
     }
   },
-  "updated_at": "2026-12-12T18:28:57Z",
+  "updated_at": "2026-12-12T18:31:09Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -47055,12 +47067,20 @@
       "mode": "durable",
       "until": "2026-12-17T21:00:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "4234": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-17T21:00:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T18:28:35Z",
+    "observed_at": "2026-12-12T18:30:29Z",
     "complete": true,
     "entries": [
       {
@@ -56680,6 +56700,13 @@
         "owner": "MrZaow",
         "mission": "cross-check",
         "unit": "inter-2c119fe49d747f3cd961391b3e6b16554b6d0de775a39c7ace1eee0d5078af38"
+      },
+      {
+        "pr": 4233,
+        "head": "7b3619588c09a7a16a55272cf3cc3e9de9838e1f",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000029963089"
       }
     ],
     "file_cache": {
