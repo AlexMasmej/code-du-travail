@@ -28102,12 +28102,14 @@
       "unit": "inter-04e8bc444994c52a885583eb04b62a6d32f352f8b1343f8e3ad3ab90f5842152",
       "mission": "cross-check",
       "basis": "cross-inter-04e8bc444994c52a885583eb04b62a6d32f352f8b1343f8e3ad3ab90f5842152",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3942,
       "assigned_at": "2026-12-12T11:44:58Z",
       "expires_at": "2026-12-14T11:44:58Z",
       "web_ticket": "8cf82dff3c5f47e1bd93567be808c767",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "2b3b411c2580f65a97bacdc25c4882b157cf6e3e",
+      "file_matches": true
     },
     "3906": {
       "owner": "Morghot42",
@@ -28200,7 +28202,7 @@
       "expires_at": "2026-12-14T12:51:00Z",
       "web_ticket": "f584de3895935af0af5c9fdea26730b9",
       "notified": "active",
-      "checked_head": "d4429ab86b1f2dccd135d8d8847f1893544416f6",
+      "checked_head": "7f403ec719904d4d931cb8f5ad70e49bc79a6202",
       "file_matches": true
     },
     "3919": {
@@ -28350,9 +28352,31 @@
       "expires_at": "2026-12-14T13:35:57Z",
       "web_ticket": "273366523d45487093e243c8c6003ae1",
       "notified": "active"
+    },
+    "3943": {
+      "owner": "AlexMasmej",
+      "unit": "inter-84b8365e84f4ad2c8c26e2e0330d9f003620dad17822d449952a5dee791d02c6",
+      "mission": "cross-check",
+      "basis": "cross-inter-84b8365e84f4ad2c8c26e2e0330d9f003620dad17822d449952a5dee791d02c6",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T13:37:47Z",
+      "expires_at": "2026-12-14T13:37:47Z",
+      "web_ticket": "87e3e953d88c479aaa41133918807add"
+    },
+    "3944": {
+      "owner": "MatthieuGariel",
+      "unit": "inter-bff5936bf42be53c2a1708990b1438457741114653cae8f03f4f04f43d2cc6bc",
+      "mission": "cross-check",
+      "basis": "cross-inter-bff5936bf42be53c2a1708990b1438457741114653cae8f03f4f04f43d2cc6bc",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T13:37:47Z",
+      "expires_at": "2026-12-14T13:37:47Z",
+      "web_ticket": "a02e736ff06f4716a1c8fa0c1142d7f4"
     }
   },
-  "updated_at": "2026-12-12T13:36:31Z",
+  "updated_at": "2026-12-12T13:38:19Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -43784,7 +43808,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "3906": {
       "evidence": "self-declared",
@@ -43929,11 +43953,27 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "3943": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "3944": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-14T13:30:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T13:35:57Z",
+    "observed_at": "2026-12-12T13:37:47Z",
     "complete": true,
     "entries": [
       {
@@ -52632,10 +52672,24 @@
       },
       {
         "pr": 3941,
-        "head": "d4429ab86b1f2dccd135d8d8847f1893544416f6",
+        "head": "7f403ec719904d4d931cb8f5ad70e49bc79a6202",
         "owner": "Morghot42",
         "mission": "cross-check",
         "unit": "inter-407a2ea7f0f4200138339ad4a93f764266ceeaae52d93e7ea9afa82c09ea341d"
+      },
+      {
+        "pr": 3942,
+        "head": "2b3b411c2580f65a97bacdc25c4882b157cf6e3e",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-04e8bc444994c52a885583eb04b62a6d32f352f8b1343f8e3ad3ab90f5842152"
+      },
+      {
+        "pr": 3945,
+        "head": "3841a5c6abf165236ea4d90a0df5a415f99918eb",
+        "owner": "MatthieuGariel",
+        "mission": "cross-check",
+        "unit": "inter-bff5936bf42be53c2a1708990b1438457741114653cae8f03f4f04f43d2cc6bc"
       }
     ],
     "file_cache": {
