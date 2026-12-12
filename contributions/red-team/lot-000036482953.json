@@ -1,0 +1,48 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000036482953",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000022348535",
+        "LEGIARTI000006900810"
+      ],
+      "facts": "En Bretagne, le plan pour l’égalité professionnelle est adopté le 3 mars 2026. La saisine régulière de l’autorité régionale intervient le 23 mars. Le 12 mai, celle-ci émet et notifie un avis écrit, motivé et expressément opposé au plan. L’employeur prétend que deux mois se sont déjà écoulés depuis le vote.",
+      "expected": "L’opposition est dans le délai et fait obstacle à l’application du plan dans les deux versions.",
+      "reasoning": "L. 1143-3 réserve le cas d’opposition administrative. D. 1143-6 fait courir les deux mois à compter de la date de saisine. La rédaction abrégée conserve la saisine comme événement déclencheur. Le 12 mai est à plus de deux mois du vote, mais à moins de deux mois du 23 mars. La note territoriale et transitoire ne décale pas ce point de départ en Bretagne en 2026."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000024936877",
+        "LEGIARTI000024936887",
+        "LEGIARTI000024936881"
+      ],
+      "facts": "Deux salariées en CDD de six et cinq mois suivent une formation au titre et pendant la réalisation du plan, dans le cadre d’un contrat pour la mixité déjà conclu. Les rémunérations directement imputables sont de 2 200 € pour la première, dont 200 € d’augmentation acquise du fait du plan, et 1 500 € pour la seconde. Aucune autre dépense. Variante : l’entreprise conserve aussi une aide publique de 100 € de même objet pour la première.",
+      "expected": "Dans les deux textes, la participation est plafonnée à 600 € en l’absence de l’autre aide. Dans la variante, le cumul est exclu, même si l’entreprise ne demande que 500 € à l’État.",
+      "reasoning": "D. 1143-13 inclut le contrat de six mois exactement et écarte celui de cinq mois. Le 2° de D. 1143-12 exclut la hausse et applique aux rémunérations un taux maximal propre de 30 % sur 2 000 €. Le taux de 50 % des autres coûts ne permet pas de réintégrer la hausse. D. 1143-14 interdit le cumul à objet identique indépendamment de la somme des aides. La réécriture conserve ces trois filtres."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038025995",
+        "LEGIARTI000037389712",
+        "LEGIARTI000037380160",
+        "LEGIARTI000037389707"
+      ],
+      "facts": "Une entreprise de 250 salariés depuis dix ans comprend deux établissements de 125 personnes. Elle a un CSE unique. Le référent désigné par ce comité et celui de l’entreprise sont deux personnes différentes. Sur les lieux de travail et d’embauche, l’information complète par ailleurs donne seulement les coordonnées du référent du CSE. Aucun autre support ne complète cette information.",
+      "expected": "Dans les deux versions, il manque l’adresse et le numéro d’appel du référent de l’entreprise, y compris dans chacun des deux établissements.",
+      "reasoning": "L. 1153-5, alinéa 2, laisse le choix du moyen d’information. L. 1153-5-1 et D. 1151-1, 4°, retiennent l’effectif de l’entreprise, seuil de 250 inclus. Le 5° se rattache à l’existence du CSE et au mandat prévu au dernier alinéa de L. 2314-1. La liste conservée dans la réécriture cumule les deux rubriques lorsque leurs conditions respectives sont réunies."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour une entreprise de 250 salariés répartis sur plusieurs sites, comment présenter ensemble les coordonnées des deux référents en distinguant le seuil d’entreprise et l’existence du CSE ?",
+      "article_ids": [
+        "LEGIARTI000038025995",
+        "LEGIARTI000037389712",
+        "LEGIARTI000037380160",
+        "LEGIARTI000037389707"
+      ]
+    }
+  ]
+}
