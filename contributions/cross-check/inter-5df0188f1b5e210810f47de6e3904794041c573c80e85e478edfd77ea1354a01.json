@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-5df0188f1b5e210810f47de6e3904794041c573c80e85e478edfd77ea1354a01",
+  "conclusion": "regrouper",
+  "text": "Oui. Le renvoi « au 4° du II » correspond à la structure actuelle de l’article L. 5312-1, et l’article R. 5312-27 a été récrit pour le 1er juillet 2024, après l’entrée en vigueur de ce II le 1er janvier 2024. Le 4° porte sur des indicateurs, c’est-à-dire des éléments qui se transmettent. Aucun texte ne montre qu’une autre disposition était visée. Rédaction proposée de l’article R. 5312-27 : « Le directeur régional transmet au préfet de région les indicateurs communs de suivi, de pilotage et d’évaluation des actions du réseau pour l’emploi, prévus au 4° du II de l’article L. 5312-1 ». Elle nomme l’objet transmis sans l’étendre.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000049794797",
+      "analysis": "R. 5312-27 (version du 1er juillet 2024) fait transmettre au préfet de région « les éléments prévus au 4° du II de l’article L. 5312-1 ». Sa note le rattache au décret du 26 juin 2024, postérieur à la loi : le renvoi est donc écrit pour la rédaction issue de celle-ci."
+    },
+    {
+      "article_id": "LEGIARTI000053606086",
+      "analysis": "L. 5312-1 (version du 1er janvier 2025) compte un I, sur les missions de l’opérateur, et un II, sur le réseau pour l’emploi. Le 4° du II est la production des indicateurs communs ; le 4° du I, le service des allocations, n’est pas visé. La note date le II du 1er janvier 2024, sauf le b du 7°."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000049794797", "LEGIARTI000053606086"],
+      "facts": "Le directeur régional dispose des indicateurs communs de suivi du réseau pour l’emploi dans la région.",
+      "source_outcome": "Il les transmet au préfet de région.",
+      "draft_outcome": "Il les transmet, nommés. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000049794797", "LEGIARTI000053606086"],
+      "facts": "Le préfet demande, sur ce fondement, le détail des allocations versées, qui relèvent du 4° du I.",
+      "source_outcome": "Le renvoi vise le II : l’article R. 5312-27 n’impose pas cette transmission.",
+      "draft_outcome": "Seuls les indicateurs du II sont visés. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000049794797", "LEGIARTI000053606086"],
+      "facts": "Le directeur d’un établissement à compétence nationale, qui n’est pas directeur régional, détient des indicateurs.",
+      "source_outcome": "L’obligation ne pèse que sur le directeur régional.",
+      "draft_outcome": "La rédaction garde le même débiteur. Le résultat est le même."
+    }
+  ]
+}
