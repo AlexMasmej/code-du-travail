@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-b8bf3fb01fd5a4962c2f8c21c95cf4e5baaebca962232cb2c1d197e21ce9fe10",
+  "conclusion": "garder-distinct",
+  "text": "Oui, l’employeur doit les maintenir, mais le fondement direct est l’article R. 4226-5, qui l’oblige à maintenir les installations permanentes conformes aux règles de conception applicables à leur mise en service. L’article R. 4226-7 impose des mesures de surveillance et de maintenance : elles permettent de découvrir et de réparer un repérage effacé, sans fixer ce niveau d’exigence. Rédaction commune testée : « L’employeur maintient l’identification et le repérage exigés par l’article R. 4215-10 sur toutes ses installations et tous ses matériels électriques ». Elle est rejetée : elle appliquerait l’article R. 4215-10 à des installations mises en service sous d’autres règles.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000022765043",
+      "analysis": "R. 4215-10 (version du 2 septembre 2010) est une prescription de conception et de réalisation, que le maître d’ouvrage doit suivre. Le mot « pérenne » exige une identification durable dès l’origine ; il ne crée pas par lui-même d’obligation de l’employeur."
+    },
+    {
+      "article_id": "LEGIARTI000022765084",
+      "analysis": "R. 4226-7 (version du 1er juillet 2011) vise toutes les installations et tous les matériels utilisés, par une obligation générale de surveillance et de maintenance « en temps utile ». Il ne renvoie pas aux règles de conception, ce que fait l’article R. 4226-5."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000022765043", "LEGIARTI000022765084"],
+      "facts": "Dans un bâtiment mis en service en 2015, des étiquettes de circuits sont devenues illisibles.",
+      "source_outcome": "L’employeur doit rétablir l’identification, exigée à la mise en service.",
+      "draft_outcome": "Il doit la rétablir. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000022765043", "LEGIARTI000022765084"],
+      "facts": "L’installation date de 1985, sous des règles de conception antérieures à l’article R. 4215-10, et n’a pas été modifiée.",
+      "source_outcome": "L’employeur la maintient selon les règles de sa mise en service et la surveille.",
+      "draft_outcome": "L’article R. 4215-10 lui serait imposé. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000022765043", "LEGIARTI000022765084"],
+      "facts": "Le défaut porte sur le câble usé d’une lampe portative, sans lien avec le repérage.",
+      "source_outcome": "La maintenance de l’article R. 4226-7 s’impose ; l’article R. 4215-10 est sans objet.",
+      "draft_outcome": "La lampe se verrait appliquer les exigences de repérage des installations. Le résultat diffère des sources."
+    }
+  ]
+}
