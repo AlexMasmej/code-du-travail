@@ -1,0 +1,81 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000036262591",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000036761997",
+        "LEGIARTI000036411558"
+      ],
+      "facts": "Une société de droit privé de 1 200 salariés compte trois établissements distincts, Nantes, Tours et Rennes, dotés chacun d’un comité social et économique d’établissement, et un comité social et économique central. Il est admis qu’un projet de réorganisation impose de consulter à la fois le comité central et les trois comités d’établissement, qu’aucun accord ne fixe l’ordre ni les délais de ces avis au sens de L. 2316-22 ou de L. 2312-19, et qu’aucun expert n’intervient. Les informations prévues sont communiquées à tous les comités le lundi 2 mars 2026. Il est admis que le délai d’un mois du I de R. 2312-6 expire pour le comité central le jeudi 2 avril 2026. Le comité de Nantes transmet son avis au comité central le jeudi 26 mars 2026, celui de Tours le vendredi 27 mars 2026 ; celui de Rennes ne rend aucun avis. Variante : un accord conclu avant le 2 mars 2026 prévoit que les comités d’établissement rendent et transmettent leur avis dans les quinze jours, puis que le comité central rend le sien dans le mois.",
+      "expected": "Sans accord, dans la source comme dans la réécriture : l’avis de Nantes est transmis à temps ; ceux de Tours et de Rennes sont réputés négatifs ; le comité central est réputé consulté avec un avis négatif le 2 avril 2026 s’il ne s’est pas prononcé. Dans la variante, l’ordre et les délais fixés par l’accord s’appliquent au comité central comme aux comités d’établissement dans les deux rédactions.",
+      "reasoning": "Le second alinéa de L. 2316-22 est repris sans changement et renvoie au même décret. Le II de R. 2312-6 applique au comité central les délais du I et impose que l’avis de chaque comité d’établissement soit transmis « au plus tard sept jours avant » la date où le comité central est réputé consulté : le 2 avril moins sept jours donne le jeudi 26 mars 2026, dernier jour utile. Transmis le 27 mars, soit six jours avant, l’avis de Tours est tardif ; à défaut, l’avis est réputé négatif. Au premier alinéa, la réécriture remplace « le comité social et économique central et le ou les comités sociaux et économiques d’établissement » par « ces comités ». Le seul antécédent possible est la phrase qui précède, qui nomme le comité central et les comités d’établissement à consulter : l’accord peut toujours régler l’ordre et les délais de l’un comme des autres."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036262589",
+        "LEGIARTI000035633047",
+        "LEGIARTI000043975179"
+      ],
+      "facts": "En 2026, une société de droit privé de 900 salariés compte deux établissements distincts, Nantes et Lille, dotés chacun d’un comité social et économique d’établissement, et un comité social et économique central. Projet X : la direction générale décide un nouvel outil de gestion des congés, commun à toute l’entreprise et sans mesure d’adaptation propre à un établissement. Projet Y : le chef de l’établissement de Nantes, dans la limite des pouvoirs qui lui sont confiés, décide une réorganisation des équipes de son seul établissement ; il est admis que ce projet relève des attributions consultatives du comité d’établissement et qu’il ouvre droit à une expertise prévue à la sous-section 10 de la section 3 du chapitre V lorsqu’elle est décidée par un comité compétent. Le comité de Nantes vote le recours à un expert pour chacun des deux projets.",
+      "expected": "Dans la source comme dans la réécriture, le comité de Nantes ne peut pas recourir à un expert au titre de L. 2316-21 pour le projet X, sur lequel il n’est pas consulté ; il peut le faire pour le projet Y.",
+      "reasoning": "L. 2316-21 n’ouvre l’expertise au comité d’établissement que « lorsqu’il est compétent conformément » au code. Le 1° de L. 2316-1 réserve au comité central la consultation sur les projets décidés au niveau de l’entreprise sans mesure d’adaptation spécifique, ce qui exclut le projet X. Pour le projet Y, L. 2316-20 donne au comité d’établissement les attributions du comité d’entreprise dans la limite des pouvoirs du chef d’établissement. La réécriture remplace « conformément aux dispositions du présent code » par « conformément au présent code » : la condition de compétence et le renvoi à la sous-section 10 sont inchangés. Conclusion limitée à L. 2316-21 pris isolément ; la prise en charge des frais d’expertise relève d’autres articles, non examinés ici."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035635265",
+        "LEGIARTI000035652760"
+      ],
+      "facts": "En 2026, deux sociétés de droit privé relèvent de la même branche, dont un accord étendu prévoit l’institution d’un conseil d’entreprise dans les entreprises dépourvues de délégué syndical. La société P, 250 salariés, compte deux délégués syndicaux d’une organisation représentative ; aucun accord d’entreprise n’institue de conseil d’entreprise. L’employeur de P entend se prévaloir de l’accord de branche pour instituer le conseil. La société Q, 120 salariés, n’a aucun délégué syndical ; elle applique l’accord de branche.",
+      "expected": "Dans la source comme dans la réécriture, P ne peut pas instituer le conseil d’entreprise par le seul accord de branche : il lui faut un accord d’entreprise à durée indéterminée conclu dans les conditions du premier alinéa de L. 2232-12. Q peut, elle, voir son conseil d’entreprise constitué par l’accord de branche étendu.",
+      "reasoning": "L. 2321-2 réserve l’accord de branche étendu « aux entreprises dépourvues de délégué syndical ». La réécriture remplace le pronom « Il » par « Le conseil d’entreprise ». Dans la source, « Il » suit la phrase « Cet accord est à durée indéterminée » ; la lecture où « Il » désignerait l’accord d’entreprise, constitué par un accord de branche, n’a pas de sens. La réécriture explicite donc l’unique lecture possible sans toucher à la condition d’absence de délégué syndical. La phrase finale sur les négociations au niveau des établissements passe à la ligne, mais « L’accord » y garde la même portée que dans la source."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035652850",
+        "LEGIARTI000035652844"
+      ],
+      "facts": "En 2026, un comité de groupe est constitué autour de la société Alpha, entreprise dominante dont le siège social est à Lyon ; il est admis que le renouvellement de ce comité est prévu en 2028 et que Beta et Gamma sont prises en compte dans sa composition. Alpha détient 80 % de Beta, qui détient 60 % de Gamma ; il est admis qu’Alpha contrôle Beta directement et Gamma indirectement, au sens du I de l’article L. 233-3 du code de commerce, et que ces relations cessent toutes deux avec la cession, le mardi 1er septembre 2026, de toute la participation d’Alpha dans Beta. Le comité social et économique de Beta en a reçu en juillet 2026 une information écrite et motivée ; celui de Gamma n’a reçu aucune information. Le jeudi 1er octobre 2026, Alpha acquiert 100 % de Delta ; il est admis qu’elle la contrôle au sens du même texte. Le comité social et économique de Delta ne présente aucune demande d’inclusion. Le comité social et économique de Gamma conteste l’absence d’information.",
+      "expected": "Dans la source comme dans la réécriture : Beta et Gamma cessent d’être prises en compte pour la composition du comité de groupe, et non Alpha ; l’information préalable et motivée était due au comité de chaque entreprise dont la relation avec Alpha disparaît, donc aussi à celui de Gamma ; Delta est prise en compte lors du renouvellement de 2028 ; le comité de Gamma peut porter le litige devant le juge judiciaire du siège d’Alpha, à Lyon.",
+      "reasoning": "Le deuxième alinéa de L. 2331-2 vise la disparition des relations « entre les deux entreprises », l’entreprise dominante et l’entreprise concernée. La source enchaîne « Celle-ci cesse d’être prise en compte » ; la réécriture écrit « Cette entreprise ». Les deux désignent l’entreprise concernée, seule à pouvoir cesser d’être prise en compte, l’entreprise dominante restant au cœur du groupe. Le singulier vaut pour chaque couple dont la relation disparaît, Alpha-Beta comme Alpha-Gamma. Le troisième alinéa, repris sans changement, renvoie l’entrée de Delta au renouvellement. L. 2331-3 ouvre au comité social et économique de l’entreprise considérée l’action devant le juge judiciaire du siège de l’entreprise dominante pour les litiges nés de L. 2331-2. La portée exacte de L. 233-3 du code de commerce est posée comme fait, faute de vérification du texte en vigueur."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902136",
+        "LEGIARTI000035653181",
+        "LEGIARTI000035609353",
+        "LEGIARTI000006902134",
+        "LEGIARTI000006902131"
+      ],
+      "facts": "En 2026, la société Sigma, dont le siège social est à Bordeaux, emploie 25 salariés ; elle contrôle, au sens du I de l’article L. 233-3 du code de commerce (fait admis), Tau, 15 salariés, et Upsilon, 8 salariés. Le groupe compte 48 salariés. Sigma exploite elle-même une activité industrielle : ce n’est ni un établissement de crédit, un établissement financier ou une compagnie d’assurance détenant temporairement des participations en vue de leur revente (point a), ni une société de participation financière (point c), au sens du paragraphe 5 de l’article 3 du règlement (CE) n° 139/2004. Sigma et Tau emploient au moins onze salariés depuis plus de douze mois consécutifs et ont élu leur comité social et économique en 2025 ; l’organisation syndicale Y a des élus dans ces deux comités. Upsilon n’a jamais atteint onze salariés et n’a pas de comité. Le dirigeant de Sigma refuse de constituer un comité de groupe au motif que le groupe compte moins de cinquante salariés.",
+      "expected": "Dans la source comme dans la réécriture, l’effectif du groupe n’empêche pas la constitution du comité de groupe. L’organisation Y peut désigner des représentants parmi ses élus de Sigma et de Tau. L. 2333-2, pris isolément, n’offre aucun élu d’Upsilon à désigner, faute de comité dans cette société.",
+      "reasoning": "L. 2331-6 rend le titre applicable « quel que soit le nombre de salariés employés » ; la réécriture écrit « Le présent titre s’applique », ce qui garde le même champ, le titre consacré au comité de groupe. L. 2333-2, repris sans changement, fait désigner les représentants parmi les élus aux comités sociaux et économiques des entreprises du groupe. L. 2311-2 n’impose de comité qu’à partir de onze salariés atteints pendant douze mois consécutifs, d’où l’absence d’élus chez Upsilon. Sigma échappe à l’exclusion de L. 2331-4, qui écarte des entreprises dominantes celles visées aux points a et c du paragraphe 5 de l’article 3 du règlement (CE) n° 139/2004 ; elle est donc entreprise dominante au sens du I de L. 2331-1. Si elle relevait de l’un de ces points, aucun comité de groupe ne serait constitué autour d’elle et Y n’aurait personne à désigner : le refus, mal motivé par l’effectif, resterait fondé. La conclusion ne préjuge pas de la répartition des sièges, régie par L. 2333-4, ni du nombre de représentants fixé par décret."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035652839",
+        "LEGIARTI000036262366"
+      ],
+      "facts": "Le lundi 9 mars 2026, une offre publique d’acquisition est annoncée sur la société Mu, dont le siège social est à Paris, entreprise dominante d’un groupe doté d’un comité de groupe ; Mu et ses deux filiales ont chacune un comité social et économique. L’employeur de Mu informe le comité de groupe le jour même, puis ne réunit que lui. On compare ce que la réécriture de L. 2332-2 impose, et ce dont elle dispense, avec la source.",
+      "expected": "Les deux textes donnent la même issue : l’information immédiate du comité de groupe est due et a été donnée le 9 mars 2026. La réécriture applique au comité de groupe les mêmes « articles L. 2323-35 à L. 2323-39 » et conserve la dispense des « obligations définies aux articles L. 2323-26 à L. 2323-44 ». Elle ne leur substitue pas L. 2312-42 et suivants. L’incertitude sur la portée de ces renvois est donc la même dans les deux textes, ni aggravée ni tranchée.",
+      "reasoning": "La comparaison mot à mot de la section avec l’article ne relève qu’un retour à la ligne avant la phrase de dispense : numéros de renvoi, bénéficiaires et débiteurs sont identiques. Ces articles ont été abrogés au 1er janvier 2018 par l’ordonnance n° 2017-1386, et l’offre publique est désormais réglée pour le comité social et économique à partir de L. 2312-42. Ce défaut de la source est déjà présenté en constat d’arbitrage dans la PR #1422 (lot-000038791191) ; il n’est pas repris ici. Une réécriture qui aurait remplacé ces renvois par L. 2312-42 et suivants aurait tranché cet arbitrage ; celle-ci ne le fait pas."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L’article L. 2332-1 fait communiquer au comité de groupe « les avis rendus dans le cadre de la procédure fixée à l’article L. 2323-10 », article absent du corpus et abrogé au 1er janvier 2018 par l’ordonnance n° 2017-1386 ; la consultation sur les orientations stratégiques figure désormais à L. 2312-24. Le renvoi vise-t-il aujourd’hui les avis rendus en application de L. 2312-24 par les comités sociaux et économiques des entreprises du groupe, et le comité de groupe peut-il en exiger la communication ?",
+      "article_ids": [
+        "LEGIARTI000031086154",
+        "LEGIARTI000037385809"
+      ]
+    },
+    {
+      "question": "Lorsqu’un comité de groupe est déjà constitué, le comité social et économique d’une entreprise entrée dans le groupe peut-il obtenir, par une demande fondée sur le premier alinéa de L. 2331-2, son inclusion dans le délai de trois mois, ou le troisième alinéa du même article reporte-t-il toute prise en compte au renouvellement, dont L. 2333-3 fixe la périodicité ?",
+      "article_ids": [
+        "LEGIARTI000035652850",
+        "LEGIARTI000006902141"
+      ]
+    }
+  ]
+}
