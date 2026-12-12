@@ -1,0 +1,46 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-bc517cef708a206fed0b7ec416095f3883bef6bdfd8da1aa585950d74314c7a0",
+  "conclusion": "arbitrage-requis",
+  "text": "Les textes ne tranchent pas le cas où les circonstances exceptionnelles cessent avant le terme fixé par l’autorisation. Lecture A : L. 3121-21 ne permet le dépassement que « pour la durée » de ces circonstances ; leur fin met donc fin au dépassement, sans décision, et la révocation de R. 3121-8 ne fait que le constater. Lecture B : l’autorisation est accordée pour une durée précise (R. 3121-10) et R. 3121-8 la rend « révocable » si ses raisons disparaissent ; elle reste donc en vigueur jusqu’à son terme ou sa révocation, sans quoi cette révocation serait inutile. La lecture A protège le salarié contre un dépassement privé de cause, la lecture B protège l’employeur qui s’est fié à une décision non retirée. Rédaction commune testée, qui retient la lecture A pour les seules autorisations de L. 3121-21 : « L’autorisation prévue à l’article L. 3121-21 prend fin de plein droit avec les circonstances exceptionnelles qui l’ont motivée. Elle reste révocable dans les conditions de l’article R. 3121-8. » La condition de révocation (disparition des raisons de l’octroi) est maintenue, et les autorisations de L. 3121-25, accordées pour des périodes déterminées (R. 3121-13, R. 3121-14 et R. 3121-16), ne sont pas touchées. Elle ne peut être adoptée à droit constant, car elle choisit entre les deux lectures. La recherche menée dans le corpus n’a pas trouvé de disposition qui les départage.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000035653102",
+      "analysis": "L. 3121-21 (version du 1er janvier 2018) subordonne le dépassement de la durée maximale de quarante-huit heures à des circonstances exceptionnelles, « pour la durée de celles-ci », à une autorisation administrative et à un plafond de soixante heures. Les mots « pour la durée » peuvent limiter le droit de dépasser (lecture A) ou la durée que l’administration peut accorder (lecture B)."
+    },
+    {
+      "article_id": "LEGIARTI000054686685",
+      "analysis": "R. 3121-8 (version du 16 août 2026) rend l’autorisation révocable à tout moment par l’autorité qui l’a accordée si les raisons de l’octroi disparaissent. Il vaut pour L. 3121-21 et pour L. 3121-25, qui ne contient pas les mots « pour la durée de celles-ci » : la révocation garde donc un objet pour L. 3121-25 même dans la lecture A, ce qui affaiblit l’argument tiré de son inutilité sans l’exclure."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000035653102", "LEGIARTI000054686685"],
+      "facts": "Après une inondation, une entreprise est autorisée à porter la durée du travail à cinquante-six heures par semaine du lundi 1er au dimanche 28 mars 2027. Les circonstances exceptionnelles durent effectivement jusqu’au 28 mars. Aucune révocation n’intervient.",
+      "source_outcome": "Le dépassement est permis jusqu’au 28 mars et cesse ensuite, dans les deux lectures : le terme de l’autorisation et la fin des circonstances coïncident.",
+      "draft_outcome": "L’autorisation prend fin avec les circonstances, le 28 mars. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000035653102", "LEGIARTI000054686685"],
+      "facts": "Même autorisation du 1er au 28 mars 2027. Les circonstances exceptionnelles cessent entièrement le dimanche 14 mars. L’administration n’a rien révoqué, et l’employeur fait travailler un salarié cinquante-six heures dans la semaine du lundi 22 mars.",
+      "source_outcome": "Lecture A : le dépassement n’est plus permis après le 14 mars et la durée de quarante-huit heures est dépassée irrégulièrement. Lecture B : l’autorisation, non révoquée et non échue, couvre encore cette semaine. Le choix relève d’un arbitrage.",
+      "draft_outcome": "L’autorisation a pris fin de plein droit le 14 mars. Le dépassement est irrégulier. La rédaction testée impose la lecture A."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000035653102", "LEGIARTI000054686685"],
+      "facts": "Même autorisation du 1er au 28 mars 2027. Les circonstances cessent le dimanche 14 mars et l’autorité qui a accordé l’autorisation notifie sa révocation le mercredi 17 mars. L’employeur impose cinquante-six heures dans la semaine du lundi 22 mars.",
+      "source_outcome": "L’autorisation est révoquée en application de R. 3121-8. Le dépassement de la semaine du 23 mars est irrégulier dans les deux lectures.",
+      "draft_outcome": "L’autorisation a pris fin avec les circonstances et a été révoquée. Le dépassement est irrégulier. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000035653102", "LEGIARTI000054686685"],
+      "facts": "Même autorisation du 1er au 28 mars 2027. Les circonstances durent jusqu’au 28 mars et aucun licenciement n’a lieu. Le mercredi 10 mars, le directeur régional révoque l’autorisation parce qu’un syndicat conteste une prime. L’employeur fait travailler un salarié cinquante-six heures dans la semaine du lundi 15 mars.",
+      "source_outcome": "Les raisons de l’octroi subsistent : R. 3121-8 ne permet pas la révocation pour ce motif. Dans les deux lectures, l’autorisation de L. 3121-21 couvre encore la semaine du 15 mars, sous le plafond de soixante heures.",
+      "draft_outcome": "La rédaction testée maintient la condition de R. 3121-8 : la révocation n’est pas régulière et l’autorisation, dont les circonstances durent, couvre la semaine du 15 mars. Le résultat est le même."
+    }
+  ]
+}
