@@ -2558,6 +2558,338 @@ def latency_main():
             fp.write("report_written=true\n")
 
 
+# Independent verifiers: advisory reports prepared in parallel for the single
+# authorized reviewer. Pure helpers only: no network, no GitHub write, no
+# workflow calls them, and nothing here can publish or authorize a verdict.
+VERIFIER_CLAIMS_BRANCH = REVIEWER_LEASE_BRANCH
+VERIFIER_CLAIMS_PATH = "queue/verifier-claims.json"
+VERIFIER_REPORT_SCHEMA = "rapport-verificateur:v1"
+VERIFIER_MAX_ACTIVE = 3
+VERIFIER_CLAIM_TTL = 30 * 60
+VERIFIER_CLAIM_MIN_TTL = 5 * 60
+VERIFIER_HISTORY_LIMIT = 8
+VERIFIER_STATUSES = frozenset(("active", "reported", "blocked", "abandoned", "stale"))
+VERIFIER_CONTEXT = frozenset(("rules", "validator", "corpus_notes_and_references", "external_sources",
+                              "accepted_dependencies", "assignment", "ticket", "review_history", "original_entry"))
+VERIFIER_RESULTS = frozenset(("concordant", "divergent", "incertain"))
+VERIFIER_RECOMMENDATIONS = frozenset(("accepter", "corriger", "hors-mandat"))
+VERIFIER_LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(?:\[bot\])?|[a-z0-9][a-z0-9_.:-]{0,63}")
+VERIFIER_DIGEST = re.compile(r"[0-9a-f]{64}")
+VERIFIER_SHA = re.compile(r"[0-9a-f]{40}")
+VERIFIER_NONCE = re.compile(r"[a-f0-9]{32}")
+VERIFIER_LATENCY_KINDS = frozenset(("verifier_claimed", "verifier_reported"))
+# What the orchestrator may take over as preparation, and what it always reads again.
+VERIFIER_REUSE = ("sources_lues", "cas_rejoues", "contre_exemple_propose", "points_bloquants")
+VERIFIER_REVERIFY = ("ref_main_et_tete_actuelles", "attribution_ticket_discussion", "cas_conteste_et_contre_exemple",
+                     "precontrole_du_verdict", "bail_du_reviseur", "statut_orchestrateur_revue")
+
+
+def _verifier_require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def _verifier_stamp(value):
+    return value.isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def verifier_identity(verifier, reviewer):
+    """A verifier is never the authorized reviewer identity, whatever the casing."""
+    _verifier_require(isinstance(verifier, str) and VERIFIER_LOGIN.fullmatch(verifier), "Identité du vérificateur invalide.")
+    _verifier_require(isinstance(reviewer, str) and reviewer.strip(), "Identité du réviseur autorisé requise.")
+    _verifier_require(verifier.casefold() != reviewer.casefold(),
+                      "Le vérificateur ne peut pas utiliser l’identité du réviseur autorisé.")
+
+
+def verifier_claims_validate(state, now):
+    _verifier_require(isinstance(state, dict) and set(state) == {"schema", "generation", "updated_at", "claims"}
+                      and type(state["schema"]) is int and state["schema"] == 1
+                      and type(state["generation"]) is int
+                      and 0 <= state["generation"] <= REVIEWER_LEASE_MAX_GENERATION
+                      and isinstance(state["claims"], dict), "Registre des prises en charge invalide.")
+    updated = reviewer_lease_time(state["updated_at"])
+    _verifier_require(updated <= now + timedelta(seconds=REVIEWER_LEASE_CLOCK_SKEW), "Horloge du registre trop avancée.")
+    keys = {"pr", "head", "base", "verifier", "claim_id", "claimed_at", "heartbeat_at", "expires_at",
+            "attempt", "status", "report_sha256", "reason", "history"}
+    for number, claim in state["claims"].items():
+        _verifier_require(isinstance(claim, dict) and set(claim) == keys and re.fullmatch(r"[1-9][0-9]{0,8}", number)
+                          and type(claim["pr"]) is int and str(claim["pr"]) == number
+                          and VERIFIER_SHA.fullmatch(str(claim["head"])) and VERIFIER_SHA.fullmatch(str(claim["base"]))
+                          and isinstance(claim["verifier"], str) and VERIFIER_LOGIN.fullmatch(claim["verifier"])
+                          and isinstance(claim["claim_id"], str) and VERIFIER_NONCE.fullmatch(claim["claim_id"])
+                          and type(claim["attempt"]) is int and claim["attempt"] >= 1
+                          and claim["status"] in VERIFIER_STATUSES
+                          and (claim["report_sha256"] is None or VERIFIER_DIGEST.fullmatch(str(claim["report_sha256"])))
+                          and (claim["reason"] is None or (isinstance(claim["reason"], str) and 0 < len(claim["reason"]) <= 512))
+                          and isinstance(claim["history"], list) and len(claim["history"]) <= VERIFIER_HISTORY_LIMIT,
+                          "Prise en charge invalide.")
+        claimed, beat, expires = (reviewer_lease_time(claim[k]) for k in ("claimed_at", "heartbeat_at", "expires_at"))
+        _verifier_require(claimed <= beat < expires and (expires - beat).total_seconds() <= VERIFIER_CLAIM_TTL,
+                          "Chronologie de la prise en charge invalide.")
+        _verifier_require((claim["status"] == "reported") == (claim["report_sha256"] is not None),
+                          "Empreinte du rapport incohérente avec l’état.")
+
+
+def _verifier_live(claim, now):
+    return claim["status"] == "active" and reviewer_lease_time(claim["expires_at"]) > now
+
+
+def verifier_active_count(state, now):
+    return sum(_verifier_live(claim, now) for claim in state["claims"].values())
+
+
+def verifier_claim_transition(request):
+    """Plan one CAS on queue/verifier-claims.json. No I/O and no verdict authority.
+
+    The single writer is the reviewer's own runtime, which already holds the
+    review-control write access; verifiers receive no token. A plan is not an
+    acquired claim: the caller writes with sha=expected_sha and confirms the read.
+    """
+    _verifier_require(isinstance(request, dict) and isinstance(request.get("operation"), str), "Requête invalide.")
+    operation = request["operation"]
+    now = reviewer_lease_time(request.get("now"))
+    stamp = _verifier_stamp(now)
+
+    def document(state):
+        return json.dumps(state, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+
+    def write(state, **extra):
+        state = dict(state, generation=state["generation"] + 1, updated_at=stamp)
+        verifier_claims_validate(state, now)
+        return dict({"action": "write", "branch": VERIFIER_CLAIMS_BRANCH, "path": VERIFIER_CLAIMS_PATH,
+                     "expected_sha": request.get("sha"), "state": state, "content": document(state),
+                     "can_publish": False}, **extra)
+
+    def stop(reason, **extra):
+        return dict({"action": "stop", "reason": reason, "can_publish": False}, **extra)
+
+    if operation == "seed":
+        _verifier_require(set(request) == {"operation", "now"}, "Amorçage : seuls operation et now sont admis.")
+        state = {"schema": 1, "generation": 0, "updated_at": stamp, "claims": {}}
+        verifier_claims_validate(state, now)
+        return {"action": "create", "branch": VERIFIER_CLAIMS_BRANCH, "path": VERIFIER_CLAIMS_PATH,
+                "state": state, "content": document(state), "can_publish": False}
+    state = request.get("state")
+    _verifier_require(isinstance(request.get("sha"), str) and VERIFIER_SHA.fullmatch(request["sha"]),
+                      "SHA du blob lu requis pour le CAS.")
+    verifier_claims_validate(state, now)
+    state = json.loads(json.dumps(state))
+    pr, head = request.get("pr"), request.get("head")
+    _verifier_require(type(pr) is int and pr > 0 and isinstance(head, str) and VERIFIER_SHA.fullmatch(head),
+                      "PR ou tête invalide.")
+    claims = state["claims"]
+    current = claims.get(str(pr))
+
+    if operation == "claim":
+        base, verifier = request.get("base"), request.get("verifier")
+        _verifier_require(isinstance(base, str) and VERIFIER_SHA.fullmatch(base), "Base invalide.")
+        verifier_identity(verifier, request.get("reviewer"))
+        nonce = request.get("claim_id")
+        _verifier_require(isinstance(nonce, str) and VERIFIER_NONCE.fullmatch(nonce), "Identifiant de prise en charge invalide.")
+        ttl = request.get("ttl_seconds", VERIFIER_CLAIM_TTL)
+        _verifier_require(type(ttl) is int and VERIFIER_CLAIM_MIN_TTL <= ttl <= VERIFIER_CLAIM_TTL, "Durée invalide.")
+        history, attempt = [], 1
+        if current is not None:
+            same = current["head"] == head
+            if same and _verifier_live(current, now):
+                return stop("duplicate", holder=current["verifier"])
+            if same and current["status"] == "reported" and request.get("second_opinion") is not True:
+                return stop("already_reported")
+            if same and current["status"] == "active" and current["verifier"].casefold() == verifier.casefold():
+                return stop("takeover_needs_other_verifier")
+            ended = {"verifier": current["verifier"], "claim_id": current["claim_id"], "head": current["head"],
+                     "status": ("stale" if not same else "abandoned" if current["status"] == "active" else current["status"]),
+                     "report_sha256": current["report_sha256"], "ended_at": stamp}
+            history = (current["history"] + [ended])[-VERIFIER_HISTORY_LIMIT:]
+            attempt = current["attempt"] + 1 if same else 1
+        if verifier_active_count(state, now) >= VERIFIER_MAX_ACTIVE:
+            return stop("capacity", active=VERIFIER_MAX_ACTIVE)
+        claims[str(pr)] = {"pr": pr, "head": head, "base": base, "verifier": verifier, "claim_id": nonce,
+                           "claimed_at": stamp, "heartbeat_at": stamp,
+                           "expires_at": _verifier_stamp(now + timedelta(seconds=ttl)), "attempt": attempt,
+                           "status": "active", "report_sha256": None, "reason": None, "history": history}
+        return write(state, takeover=attempt > 1, latency_event={"schema": 1, "kind": "verifier_claimed", "pr": pr,
+                                                                 "head": head, "at": stamp})
+
+    _verifier_require(current is not None and current["head"] == head and current["claim_id"] == request.get("claim_id"),
+                      "Prise en charge inconnue pour cette PR, cette tête et cet identifiant.")
+    if not _verifier_live(current, now):
+        return stop("expired_or_closed", status=current["status"])
+    if operation == "heartbeat":
+        current["heartbeat_at"] = stamp
+        current["expires_at"] = _verifier_stamp(now + timedelta(seconds=VERIFIER_CLAIM_TTL))
+        return write(state)
+    if operation == "report":
+        digest = request.get("report_sha256")
+        _verifier_require(isinstance(digest, str) and VERIFIER_DIGEST.fullmatch(digest), "Empreinte du rapport invalide.")
+        current.update(status="reported", report_sha256=digest, heartbeat_at=stamp)
+        return write(state, latency_event={"schema": 1, "kind": "verifier_reported", "pr": pr, "head": head, "at": stamp})
+    if operation in ("block", "abandon"):
+        reason = request.get("reason")
+        _verifier_require(isinstance(reason, str) and 0 < len(reason.strip()) <= 512, "Motif requis.")
+        current.update(status="blocked" if operation == "block" else "abandoned", reason=reason.strip(), heartbeat_at=stamp)
+        return write(state)
+    raise ValueError("Opération inconnue.")
+
+
+def verifier_report_digest(report):
+    return hashlib.sha256(json.dumps(report, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def _verifier_strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _verifier_strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _verifier_strings(item)
+
+
+def verifier_report_validate(report, reviewer):
+    keys = {"schema", "pr", "head", "base", "path", "blob", "context", "verifier", "claim_id", "started_at",
+            "finished_at", "sources", "cases", "counter_example", "tests", "result", "recommendation", "reasons",
+            "blocking_points"}
+    _verifier_require(isinstance(report, dict) and set(report) == keys and report["schema"] == VERIFIER_REPORT_SCHEMA,
+                      "Rapport de vérification invalide.")
+    _verifier_require(type(report["pr"]) is int and report["pr"] > 0
+                      and all(isinstance(report[k], str) and VERIFIER_SHA.fullmatch(report[k]) for k in ("head", "base", "blob"))
+                      and isinstance(report["path"], str) and CONTRIBUTION_PATH.fullmatch(report["path"]),
+                      "Le rapport doit désigner la PR, sa tête, la base examinée et la fiche.")
+    _verifier_require(isinstance(report["context"], dict) and set(report["context"]) == VERIFIER_CONTEXT
+                      and all(isinstance(v, str) and VERIFIER_DIGEST.fullmatch(v) for v in report["context"].values()),
+                      "Les neuf empreintes de contexte sont requises.")
+    verifier_identity(report["verifier"], reviewer)
+    _verifier_require(isinstance(report["claim_id"], str) and VERIFIER_NONCE.fullmatch(report["claim_id"]), "Prise en charge absente.")
+    _verifier_require(reviewer_lease_time(report["started_at"]) <= reviewer_lease_time(report["finished_at"]), "Horodatage invalide.")
+    _verifier_require(isinstance(report["sources"], list) and report["sources"]
+                      and all(isinstance(s, dict) and set(s) == {"article_id", "version_start", "checked"}
+                              and re.fullmatch(r"LEGIARTI[0-9]{12}", str(s["article_id"])) for s in report["sources"]),
+                      "Sources invalides.")
+    _verifier_require(isinstance(report["cases"], list) and report["cases"]
+                      and all(isinstance(c, dict) and set(c) == {"ref", "source_outcome_confirmed", "draft_outcome_confirmed", "note"}
+                              and type(c["source_outcome_confirmed"]) is bool and type(c["draft_outcome_confirmed"]) is bool
+                              for c in report["cases"]), "Cas rejoués invalides.")
+    ce = report["counter_example"]
+    _verifier_require(isinstance(ce, dict) and set(ce) == {"article_ids", "facts", "source_outcome", "draft_outcome"}
+                      and all(isinstance(ce[k], str) and len(ce[k].strip()) >= 16 for k in ("facts", "source_outcome", "draft_outcome")),
+                      "Contre-exemple indépendant requis.")
+    _verifier_require(isinstance(report["tests"], dict) and set(report["tests"]) == {"validator", "gate_status"},
+                      "Résultat des tests requis.")
+    _verifier_require(report["result"] in VERIFIER_RESULTS and report["recommendation"] in VERIFIER_RECOMMENDATIONS
+                      and isinstance(report["reasons"], str) and len(report["reasons"].strip()) >= 40
+                      and isinstance(report["blocking_points"], list)
+                      and all(isinstance(p, str) for p in report["blocking_points"]), "Conclusion motivée requise.")
+    # A report is data for the reviewer, never a decision: no line may look like a command.
+    _verifier_require(not any(line.lstrip().startswith("/orchestrateur") for text in _verifier_strings(report)
+                              for line in text.splitlines()), "Un rapport ne contient aucune commande de décision.")
+    _verifier_require(not (report["recommendation"] == "accepter" and (report["blocking_points"] or report["result"] != "concordant")),
+                      "Une recommandation favorable exige un résultat concordant sans point bloquant.")
+
+
+def verifier_report_check(report, *, pr, head, base, blob, context, reviewer, claims_state=None):
+    """Bind an advisory report to the exact version the reviewer is about to decide.
+
+    `pr`, `head`, `base`, `blob` and the nine `context` digests come from the
+    reviewer's own fresh, trusted reads. A main-only advance keeps the report as
+    preparation only when every context digest is identical, as for the existing
+    proofs; anything else routes to ordinary review. Never grants publication.
+    """
+    verifier_report_validate(report, reviewer)
+    out = {"usable": False, "can_publish": False, "verdict_authority": False, "reuse": [],
+           "reverify": list(VERIFIER_REVERIFY), "changed_context": [], "digest": verifier_report_digest(report)}
+    if report["pr"] != pr:
+        return dict(out, status="wrong_pr")
+    if report["head"] != head or report["blob"] != blob:
+        return dict(out, status="stale_head")
+    if claims_state is not None:
+        claim = claims_state.get("claims", {}).get(str(pr))
+        if (not claim or claim["head"] != head or claim["claim_id"] != report["claim_id"]
+                or claim["verifier"] != report["verifier"] or claim["status"] != "reported"
+                or claim["report_sha256"] != out["digest"]):
+            return dict(out, status="unclaimed_report")
+    if not isinstance(context, dict) or set(context) != VERIFIER_CONTEXT:
+        return dict(out, status="ordinary_review")
+    changed = sorted(k for k in VERIFIER_CONTEXT if report["context"][k] != context[k])
+    if report["base"] == base:
+        if changed:
+            return dict(out, status="stale_context", changed_context=changed)
+        return dict(out, usable=True, status="matching_pair", reuse=list(VERIFIER_REUSE))
+    if changed:
+        return dict(out, status="stale_context", changed_context=changed)
+    return dict(out, usable=True, status="base_advanced_same_context", reuse=list(VERIFIER_REUSE))
+
+
+def verifier_disagreements(reports, *, native=None):
+    """List the points the reviewer must settle himself. No vote, no winner."""
+    groups = {}
+    for report in reports:
+        groups.setdefault((report["pr"], report["head"]), []).append(report)
+    out = []
+    for (pr, head), items in sorted(groups.items()):
+        recommendations = sorted({r["recommendation"] for r in items})
+        results = sorted({r["result"] for r in items})
+        blocking = sorted({p for r in items for p in r["blocking_points"]})
+        reasons = []
+        if len(recommendations) > 1:
+            reasons.append("recommendations_differ")
+        if len(results) > 1:
+            reasons.append("results_differ")
+        if blocking and "accepter" in recommendations:
+            reasons.append("blocking_point_against_acceptance")
+        finding = (native or {}).get((pr, head))
+        if finding is True and "accepter" in recommendations:
+            reasons.append("native_review_findings")
+        if finding is False and recommendations != ["accepter"]:
+            reasons.append("native_review_without_findings")
+        if reasons:
+            out.append({"pr": pr, "head": head, "reasons": reasons, "recommendations": recommendations,
+                        "verifiers": sorted(r["verifier"] for r in items), "blocking_points": blocking,
+                        "decision": "orchestrateur"})
+    return out
+
+
+def verifier_time_saved(events):
+    """Intervals per head from review-events.jsonl rows plus verifier_claimed/verifier_reported.
+
+    Reviewer effort is review_started (debut-revue marker) to verdict. The saving is
+    the difference of medians between heads reviewed with and without a usable
+    report; each side keeps its count and an absent side leaves the saving unknown.
+    """
+    per = {}
+    for e in events:
+        if e.get("kind") not in LATENCY_KINDS | VERIFIER_LATENCY_KINDS:
+            continue
+        key = (e["pr"], e["head"])
+        at = latency_time(e["at"])
+        row = per.setdefault(key, {})
+        if e["kind"] not in row or at < row[e["kind"]]:
+            row[e["kind"]] = at
+
+    def span(row, a, b):
+        return (row[b] - row[a]).total_seconds() if a in row and b in row and row[b] >= row[a] else None
+
+    heads, effort = [], {True: [], False: []}
+    for (pr, head), row in sorted(per.items()):
+        assisted = "verifier_reported" in row
+        item = {"pr": pr, "head": head, "assisted": assisted,
+                "ready_to_claim_s": span(row, "structurally_ready", "verifier_claimed"),
+                "claim_to_report_s": span(row, "verifier_claimed", "verifier_reported"),
+                "report_to_verdict_s": span(row, "verifier_reported", "verdict"),
+                "reviewer_effort_s": span(row, "review_started", "verdict"),
+                "verdict_to_merge_s": span(row, "verdict", "merged"),
+                "ready_to_merge_s": span(row, "structurally_ready", "merged")}
+        heads.append(item)
+        effort[assisted].append(item["reviewer_effort_s"])
+    with_r, without = latency_summary(effort[True]), latency_summary(effort[False])
+    saved = (without["p50_s"] - with_r["p50_s"]) if with_r["n"] and without["n"] else None
+    return {"heads": heads, "reviewer_effort_with_report": with_r, "reviewer_effort_without_report": without,
+            "reviewer_effort_saved_p50_s": saved,
+            "ready_to_merge": latency_summary(h["ready_to_merge_s"] for h in heads),
+            "authorizes": False}
+
+
 if __name__ == "__main__":
     repo = os.environ["GITHUB_REPOSITORY"]
     default = os.environ["DEFAULT_BRANCH"]

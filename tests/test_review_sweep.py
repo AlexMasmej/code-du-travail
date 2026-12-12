@@ -3462,3 +3462,183 @@ class LegacyLatencyReceiptTests(unittest.TestCase):
         run["head_branch"]="main"
         lines[1],lines[2]=lines[2],lines[1]
         self.assertFalse(check(82))
+
+
+class VerifierClaimsTests(unittest.TestCase):
+    """Parallel advisory verifiers; the authorized reviewer alone decides (pilot #1678)."""
+
+    PR, H, M = 1678, "a647ae4185e813c6efe570b16e7fd54a5e2f42dc", "0419708f85cc8924d4b86a448a5898756311d1a3"
+    BLOB, REVIEWER = "3" * 40, "AlexMasmej"
+    T0 = datetime(2026, 12, 7, 22, 0, tzinfo=timezone.utc)
+
+    def stamp(self, seconds=0):
+        return (self.T0 + timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def setUp(self):
+        from review_sweep import verifier_claim_transition
+        self.transition = verifier_claim_transition
+        self.state = verifier_claim_transition({"operation": "seed", "now": self.stamp()})["state"]
+
+    def step(self, operation, seconds=0, pr=None, head=None, **extra):
+        request = dict({"operation": operation, "now": self.stamp(seconds), "state": self.state, "sha": "9" * 40,
+                        "pr": pr or self.PR, "head": head or self.H}, **extra)
+        if operation == "claim":
+            request.setdefault("base", self.M)
+            request.setdefault("reviewer", self.REVIEWER)
+        plan = self.transition(request)
+        self.assertFalse(plan["can_publish"])
+        if plan["action"] == "write":
+            self.state = plan["state"]
+        return plan
+
+    def claim(self, verifier="verif-a", nonce="a" * 32, seconds=0, **extra):
+        return self.step("claim", seconds, verifier=verifier, claim_id=nonce, **extra)
+
+    def context(self, **changes):
+        from review_sweep import VERIFIER_CONTEXT
+        values = {key: hashlib.sha256(key.encode()).hexdigest() for key in VERIFIER_CONTEXT}
+        values.update(changes)
+        return values
+
+    def report(self, **changes):
+        from review_sweep import VERIFIER_REPORT_SCHEMA
+        report = {
+            "schema": VERIFIER_REPORT_SCHEMA, "pr": self.PR, "head": self.H, "base": self.M,
+            "path": "contributions/red-team/lot-000018050487.json", "blob": self.BLOB, "context": self.context(),
+            "verifier": "verif-a", "claim_id": "a" * 32, "started_at": self.stamp(), "finished_at": self.stamp(900),
+            "sources": [{"article_id": "LEGIARTI000019121839", "version_start": "2008-07-05",
+                         "checked": "L. 2362-7, seuil de 25 % en cas de fusion, texte du corpus et réécriture intégrée."}],
+            "cases": [{"ref": "checks[0]", "source_outcome_confirmed": True, "draft_outcome_confirmed": True,
+                       "note": "50/200 : majorité renforcée ; 49/200 : majorité ordinaire."}],
+            "counter_example": {"article_ids": ["LEGIARTI000019121839", "LEGIARTI000019121832"],
+                                "facts": "SCE constituée par tout autre moyen, 400 salariés, 200 couverts puis 199.",
+                                "source_outcome": "Majorité renforcée à 50 %, ordinaire à 49,75 %.",
+                                "draft_outcome": "Même issue : seuils et dénominateurs conservés."},
+            "tests": {"validator": "0 constats, 4 cas de contrôle.", "gate_status": "pending: Dossier conforme"},
+            "result": "concordant", "recommendation": "accepter",
+            "reasons": "Les quatre cas et la contre-épreuve donnent la même issue dans le corpus et la réécriture.",
+            "blocking_points": []}
+        report.update(changes)
+        return report
+
+    def check(self, report, **changes):
+        from review_sweep import verifier_report_check
+        args = dict(pr=self.PR, head=self.H, base=self.M, blob=self.BLOB, context=self.context(), reviewer=self.REVIEWER)
+        args.update(changes)
+        return verifier_report_check(report, **args)
+
+    def test_duplicate_claim_on_same_version_is_refused(self):
+        self.assertEqual(self.claim()["action"], "write")
+        refused = self.claim(verifier="verif-b", nonce="b" * 32, seconds=60)
+        self.assertEqual((refused["action"], refused["reason"]), ("stop", "duplicate"))
+
+    def test_fourth_active_claim_is_refused(self):
+        for index, pr in enumerate((1678, 1673, 1677)):
+            self.assertEqual(self.claim(pr=pr, nonce=str(index) * 32)["action"], "write")
+        plan = self.claim(pr=1676, nonce="d" * 32, head="4" * 40)
+        self.assertEqual((plan["action"], plan["reason"]), ("stop", "capacity"))
+
+    def test_blocked_case_frees_its_slot(self):
+        for index, pr in enumerate((1678, 1673, 1677)):
+            self.claim(pr=pr, nonce=str(index) * 32)
+        self.step("block", 120, pr=1677, claim_id="2" * 32, reason="Attente de la version applicable de R. 4624-31.")
+        self.assertEqual(self.claim(pr=1676, nonce="d" * 32, head="4" * 40, seconds=180)["action"], "write")
+        self.assertEqual(self.state["claims"]["1677"]["status"], "blocked")
+        self.assertEqual(self.step("heartbeat", 200, pr=1678, claim_id="0" * 32)["action"], "write")
+
+    def test_takeover_after_expiry_and_after_abandonment(self):
+        self.claim()
+        same = self.claim(seconds=31 * 60)
+        self.assertEqual(same["reason"], "takeover_needs_other_verifier")
+        plan = self.claim(verifier="verif-b", nonce="b" * 32, seconds=31 * 60)
+        self.assertTrue(plan["takeover"])
+        claim = self.state["claims"][str(self.PR)]
+        self.assertEqual((claim["verifier"], claim["attempt"], claim["history"][-1]["status"]), ("verif-b", 2, "abandoned"))
+        self.step("abandon", 32 * 60, claim_id="b" * 32, reason="Session interrompue.")
+        self.assertEqual(self.claim(verifier="verif-c", nonce="c" * 32, seconds=33 * 60)["action"], "write")
+        self.assertEqual(self.state["claims"][str(self.PR)]["attempt"], 3)
+
+    def test_expired_claim_cannot_report_and_new_head_restarts(self):
+        self.claim()
+        late = self.step("report", 31 * 60, claim_id="a" * 32, report_sha256="e" * 64)
+        self.assertEqual(late["reason"], "expired_or_closed")
+        plan = self.claim(verifier="verif-a", nonce="f" * 32, head="5" * 40, seconds=60)
+        self.assertEqual(plan["action"], "write")
+        claim = self.state["claims"][str(self.PR)]
+        self.assertEqual((claim["attempt"], claim["history"][-1]["status"]), (1, "stale"))
+
+    def test_report_bound_to_claim_pr_head_and_base(self):
+        from review_sweep import verifier_report_digest
+        report = self.report()
+        self.claim()
+        plan = self.step("report", 900, claim_id="a" * 32, report_sha256=verifier_report_digest(report))
+        self.assertEqual(plan["latency_event"]["kind"], "verifier_reported")
+        result = self.check(report, claims_state=self.state)
+        self.assertEqual((result["status"], result["usable"], result["can_publish"], result["verdict_authority"]),
+                         ("matching_pair", True, False, False))
+        self.assertIn("cas_conteste_et_contre_exemple", result["reverify"])
+        self.assertEqual(self.check(report, pr=1677)["status"], "wrong_pr")
+        self.assertEqual(self.check(report, head="6" * 40)["status"], "stale_head")
+        self.assertEqual(self.check(report, blob="7" * 40)["status"], "stale_head")
+        tampered = self.report(reasons="Rapport modifié après dépôt : la recommandation reste favorable.")
+        self.assertEqual(self.check(tampered, claims_state=self.state)["status"], "unclaimed_report")
+
+    def test_main_only_advance_follows_proof_fingerprints(self):
+        report = self.report()
+        same = self.check(report, base="8" * 40)
+        self.assertEqual((same["status"], same["usable"]), ("base_advanced_same_context", True))
+        changed = self.check(report, base="8" * 40, context=self.context(accepted_dependencies="0" * 64))
+        self.assertEqual((changed["status"], changed["usable"], changed["changed_context"]),
+                         ("stale_context", False, ["accepted_dependencies"]))
+        self.assertEqual(self.check(report, base="8" * 40, context=None)["status"], "ordinary_review")
+
+    def test_disagreements_are_surfaced_without_vote(self):
+        from review_sweep import verifier_disagreements
+        favorable = self.report()
+        opposed = self.report(verifier="verif-b", claim_id="b" * 32, result="divergent", recommendation="corriger",
+                              blocking_points=["Constat 2 : la divergence existe aussi en crête (135-137 dB(C))."])
+        rows = verifier_disagreements([favorable, opposed])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["decision"], "orchestrateur")
+        self.assertIn("recommendations_differ", rows[0]["reasons"])
+        self.assertNotIn("winner", rows[0])
+        self.assertEqual(verifier_disagreements([favorable]), [])
+        native = verifier_disagreements([favorable], native={(self.PR, self.H): True})
+        self.assertEqual(native[0]["reasons"], ["native_review_findings"])
+
+    def test_verifier_report_is_never_a_verdict(self):
+        from orchestrator_gate import verdict
+        from verdict_proof import selected_verdict
+        report = self.report()
+        body = json.dumps(report, ensure_ascii=False, indent=2)
+        for login in ("verif-a", self.REVIEWER):
+            comments = [{"user": {"login": login}, "body": body}]
+            self.assertIsNone(verdict(comments, self.REVIEWER, self.H, self.M))
+            self.assertIsNone(selected_verdict(comments, self.REVIEWER))
+        command = f"/orchestrateur accepter {self.H} {self.M}"
+        with self.assertRaisesRegex(ValueError, "commande de décision"):
+            self.check(self.report(reasons=command + "\nMotifs repris tels quels pour gagner du temps."))
+        with self.assertRaisesRegex(ValueError, "identité du réviseur"):
+            self.check(self.report(verifier="alexmasmej"))
+        with self.assertRaisesRegex(ValueError, "identité du réviseur"):
+            self.claim(verifier="ALEXMASMEJ")
+        with self.assertRaisesRegex(ValueError, "favorable exige"):
+            self.check(self.report(blocking_points=["Source illisible."]))
+
+    def test_time_saved_from_review_events(self):
+        from review_sweep import verifier_time_saved
+        def event(kind, pr, minutes, head=None):
+            return {"schema": 1, "kind": kind, "pr": pr, "head": head or str(pr % 10) * 40,
+                    "at": (self.T0 + timedelta(minutes=minutes)).isoformat()}
+        events = [event("structurally_ready", 1678, 0), event("verifier_claimed", 1678, 2),
+                  event("verifier_reported", 1678, 20), event("review_started", 1678, 25),
+                  event("verdict", 1678, 35), event("merged", 1678, 50),
+                  event("structurally_ready", 1673, 0), event("review_started", 1673, 30),
+                  event("verdict", 1673, 70), event("merged", 1673, 90)]
+        result = verifier_time_saved(events)
+        self.assertEqual(result["reviewer_effort_with_report"], {"n": 1, "p50_s": 600.0, "p95_s": 600.0})
+        self.assertEqual(result["reviewer_effort_without_report"]["p50_s"], 2400.0)
+        self.assertEqual(result["reviewer_effort_saved_p50_s"], 1800.0)
+        self.assertFalse(result["authorizes"])
+        only = verifier_time_saved(events[:6])
+        self.assertIsNone(only["reviewer_effort_saved_p50_s"])

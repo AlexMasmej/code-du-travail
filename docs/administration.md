@@ -300,6 +300,63 @@ Le helper applique le parseur du contrôleur et vérifie séparément la longueu
 Si `valid` est faux, corriger le brouillon puis refaire le précontrôle, sans publier un verdict défectueux ni demander une correction à l’auteur pour une erreur du réviseur. Un résultat valide reste `can_publish: false` : il ne vérifie ni la vérité des motifs, ni la provenance de la fiche, ni l’identité du réviseur, ni les révisions actuelles, l’attribution ou le bail. Le jugement juridique, les dernières lectures et le contrôle protégé restent nécessaires. Conserver dans le bilan du passage la validation du brouillon effectivement publié et la confirmation du bail, pour distinguer l’adoption réelle du simple déploiement du helper.
 
 
+## Vérificateurs indépendants (préparation consultative, inactive en production)
+
+Cette section précise la préparation de « jusqu’à trois lectures indépendantes en parallèle » prévue ci-dessous pour le choix du dossier. Elle ne crée ni ordonnanceur, ni workflow, ni commentaire automatique, et ne modifie ni le bail du réviseur, ni la voie `[ADMIN]`, ni le contrôle `orchestrateur/revue`, ni le worker de fusion. Les fonctions pures de `scripts/review_sweep.py` décrites ici ne sont appelées par aucun workflow. Le fichier `queue/verifier-claims.json` n’est pas créé tant que le propriétaire ne l’a pas décidé.
+
+### Deux rôles
+
+- **Vérificateur indépendant.** Il reçoit du réviseur autorisé une PR prête de la worklist existante, sa tête `H`, la base examinée `M` et la fiche. Il lit les sources sur `M`, rejoue les cas, construit un contre-exemple indépendant et remet un rapport `rapport-verificateur:v1`. Il ne dispose d’aucun jeton d’écriture, d’aucun secret du réviseur ni de l’identité `ORCHESTRATOR_REVIEWER` ou du propriétaire : `verifier_identity` refuse toute identité égale, à la casse près, à celle du réviseur. Son rapport est une donnée : il n’est pas publié en commentaire, ne contient aucune ligne `/orchestrateur …` (`verifier_report_validate` la refuse) et n’est jamais reconnu par `verdict` ni par `selected_verdict`.
+- **Orchestrateur `AlexMasmej`.** Seul détenteur du bail, il répartit les dossiers, écrit le registre des prises en charge, tranche à partir des preuves et publie l’unique verdict reconnu selon le protocole habituel (précontrôle, renouvellement, `check`, commentaire). Il ne compte pas les avis : un désaccord se règle en rejouant lui-même le cas contesté. Le worker protégé reste seul à fusionner.
+
+### Registre des prises en charge
+
+Fichier prévu : `queue/verifier-claims.json` sur la branche `review-control`, distinct de `queue/reviewer-lease.json` dont le schéma et le code restent inchangés. Seul le processus du réviseur, qui écrit déjà sur cette branche, l’écrit par CAS sur le SHA du blob lu (`expected_sha`), comme pour le bail. `verifier_claim_transition(request)` prépare chaque écriture sans réseau et renvoie toujours `can_publish: false`.
+
+Le document contient `schema: 1`, `generation`, `updated_at` et `claims`, indexé par numéro de PR. Chaque prise en charge porte `pr`, `head`, `base`, `verifier`, `claim_id` (32 caractères hexadécimaux), `claimed_at`, `heartbeat_at`, `expires_at`, `attempt`, `status` (`active`, `reported`, `blocked`, `abandoned`, `stale`), `report_sha256`, `reason` et un `history` borné à huit entrées.
+
+| Opération | Règle |
+| --- | --- |
+| `seed` | Crée un registre vide ; ne réinitialise jamais un fichier existant. |
+| `claim` | Une seule prise en charge active par version (PR et tête) : `duplicate` sinon. Trois prises en charge actives au plus : `capacity` sinon. Une prise en charge expirée (30 minutes sans signal de vie) ou abandonnée est reprise par un autre vérificateur, `attempt` augmente et l’ancienne entre dans l’historique. Une nouvelle tête marque l’ancienne `stale` et repart à `attempt: 1`. Un rapport déjà remis n’est redemandé qu’avec `second_opinion: true`. |
+| `heartbeat` | Même identifiant, prise en charge encore valide ; prolonge de 30 minutes. |
+| `report` | Même identifiant, prise en charge encore valide ; enregistre l’empreinte SHA-256 du rapport canonique. Un rapport tardif est refusé (`expired_or_closed`). |
+| `block` / `abandon` | Motif obligatoire. Un dossier bloqué libère sa place sans immobiliser les autres ; il reste visible avec son motif. |
+
+Les opérations `claim` et `report` renvoient un fait `verifier_claimed` ou `verifier_reported` au format de `review-events.jsonl` (`schema`, `kind`, `pr`, `head`, `at`). Le collecteur existant ne les accepte pas encore : `LATENCY_KINDS` est inchangé ; leur ajout à la mesure fera l’objet d’une décision séparée, avec une provenance `orchestrator.claims_file`.
+
+### Rapport `rapport-verificateur:v1`
+
+Le rapport est un objet JSON strict : `schema`, `pr`, `head`, `base`, `path`, `blob`, `context` (les neuf empreintes de `CORRECTION_CONTEXT` de `verdict_proof.py`, calculées sur `M`), `verifier`, `claim_id`, `started_at`, `finished_at`, `sources` (`article_id`, `version_start`, `checked`), `cases` (`ref`, `source_outcome_confirmed`, `draft_outcome_confirmed`, `note`), `counter_example` (`article_ids`, `facts`, `source_outcome`, `draft_outcome`), `tests` (`validator`, `gate_status`), `result` (`concordant`, `divergent`, `incertain`), `recommendation` (`accepter`, `corriger`, `hors-mandat`, à titre consultatif), `reasons` (40 caractères au moins) et `blocking_points`. Une recommandation `accepter` exige un résultat concordant sans point bloquant.
+
+`verifier_report_check(report, pr=, head=, base=, blob=, context=, reviewer=, claims_state=)` confronte le rapport aux lectures fraîches du réviseur :
+
+| Statut | Effet |
+| --- | --- |
+| `wrong_pr` | Le rapport vise une autre PR : inutilisable. |
+| `stale_head` | La tête ou le blob a changé : le rapport ne suffit plus, nouvelle vérification. |
+| `unclaimed_report` | Le rapport ne correspond pas à la prise en charge remise (identifiant, vérificateur, tête ou empreinte). |
+| `matching_pair` | Même PR, tête, blob, base et contexte : préparation reprenable. |
+| `base_advanced_same_context` | Seul `main` a avancé et les neuf empreintes sont identiques : préparation reprenable, comme pour une preuve immuable inchangée. Le verdict porte sur la paire actuelle. |
+| `stale_context` | Au moins une empreinte diffère (`changed_context` les nomme) : revue ordinaire des éléments concernés. |
+| `ordinary_review` | Contexte absent ou incomplet : revue ordinaire. |
+
+Le résultat garde toujours `can_publish: false` et `verdict_authority: false`. `verifier_disagreements(reports, native=)` signale, par PR et tête, les recommandations ou résultats différents, un point bloquant face à une recommandation favorable et l’écart avec la revue native. Il ne désigne aucun gagnant : `decision` vaut toujours `orchestrateur`.
+
+### Exemple du pilote : PR nº 1678
+
+Le 7 décembre 2026, la PR nº 1678 (`red-team`, `lot-000018050487`, tête `a647ae4185e813c6efe570b16e7fd54a5e2f42dc`, base `0419708f85cc8924d4b86a448a5898756311d1a3`) était conforme depuis 17:32:11 UTC et attendait sa revue de fond. Un vérificateur en lecture seule a relu L. 2362-7, L. 2362-12, L. 2363-8, L. 2363-11, L. 2363-13, L. 2363-3 et L. 2353-6, rejoué les quatre cas et proposé une contre-épreuve : SCE constituée par tout autre moyen, 400 salariés dont 200 puis 199 couverts, majorité renforcée à 50 % et ordinaire en dessous, dans les deux rédactions. Recommandation consultative : `accepter`.
+
+- **L’orchestrateur peut reprendre** (`reuse`) : la liste des sources lues et de leurs versions, le rejeu des quatre cas, la contre-épreuve proposée et l’absence de point bloquant, comme notes de préparation.
+- **Il revérifie toujours** (`reverify`) : la ref de `main` et la tête actuelles, puis `verifier_report_check` ; l’attribution, le ticket et la discussion ; au moins le cas le plus exposé et la contre-épreuve, qu’il rejoue lui-même et cite dans son verdict ; le précontrôle `reviewer_verdict_preflight` ; le bail ; enfin le statut `orchestrateur/revue` de la paire. Si la tête change, il redemande une vérification ; si seule la base avance, il compare les neuf empreintes.
+- Pour la PR nº 1677, un vérificateur a relevé que la conséquence du second constat omet la divergence en crête (135 à 137 dB(C)). C’est un désaccord à trancher par l’orchestrateur, que `verifier_disagreements` fait remonter sans vote.
+
+### Mesurer le temps gagné
+
+`verifier_time_saved(events)` lit les lignes de `review-events.jsonl` et les faits `verifier_claimed` et `verifier_reported`. Par tête, il calcule l’attente avant prise en charge (`structurally_ready` → `verifier_claimed`), la vérification (`verifier_claimed` → `verifier_reported`), la reprise par l’orchestrateur (`verifier_reported` → `verdict`), l’effort du réviseur (`review_started`, issu du marqueur `debut-revue`, → `verdict`), la fusion (`verdict` → `merged`) et le délai total (`structurally_ready` → `merged`). Le temps gagné est la différence des médianes de l’effort du réviseur entre les têtes décidées avec et sans rapport utilisable, chaque cohorte avec son effectif ; il reste inconnu si une cohorte est vide. Sans marqueur `debut-revue`, l’effort n’est pas mesuré. Le résultat porte `authorizes: false`.
+
+Pour la PR nº 1678 du pilote, l’intervalle `structurally_ready` → `verdict` restait ouvert à 22:17 UTC, soit au moins 4 h 45. Le gain se mesurera sur les premières têtes décidées avec un rapport, comparées aux têtes décidées sans rapport sur la même période.
+
 ## Mesure des délais de revue
 
 Les artefacts de faits du gate, de l’inspection et de la fusion s’appellent
