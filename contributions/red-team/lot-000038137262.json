@@ -1,0 +1,49 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000038137262",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000038137262",
+        "LEGIARTI000038026011",
+        "LEGIARTI000038026019",
+        "LEGIARTI000045250047"
+      ],
+      "facts": "Une entreprise indépendante compte 300 salariés retenus au paragraphe 2 en 2025, tous dans la même catégorie socioprofessionnelle. Au 31 décembre, 60 femmes et 60 hommes ont de 30 à 39 ans, les 180 autres sont des hommes de 50 ans ou plus. Tous sont présents toute l’année. Des promotions et des augmentations individuelles hors promotion ont eu lieu, aucun retour de congé de maternité. L’employeur utilise les catégories socioprofessionnelles. En variante, un des 60 hommes a déjà eu 40 ans au 31 décembre.",
+      "expected": "Avec 120 personnes retenues pour la rémunération, l’index peut être déterminé sur un maximum de 85 points ramené à 100. À 119, il devient indéterminable. L’employeur doit néanmoins communiquer les indicateurs calculables et expliquer les impossibilités au CSE et aux services ministériels.",
+      "reasoning": "Dans les deux textes, le renvoi abrégé du 5.1 conserve le dénominateur de 300. Le 4.1 exclut les groupes sans trois personnes de chaque sexe. À 120/300, le seuil de 40 % est atteint. À 119/300, il ne l’est plus. Le 4.2 ne sépare pas les âges et conserve les 300 salariés. Sans retour de maternité, 15 points sont indisponibles dans les deux cas. Perdre aussi les 40 points de rémunération laisse 20 + 15 + 10 = 45 points possibles, sous les 75 exigés avant proratisation. D. 1142-5 maintient l’information."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038137262",
+        "LEGIARTI000038026011",
+        "LEGIARTI000038026019"
+      ],
+      "facts": "En 2025, les 300 salariés retenus d’une entreprise sont répartis par catégorie socioprofessionnelle en deux groupes de 150, chacun avec 75 femmes et 75 hommes de 30 à 39 ans. Les moyennes annuelles en équivalent temps plein sont de 40 000 € pour les hommes dans chaque groupe et de 36 000 € puis 44 000 € pour les femmes. En variante, la seconde moyenne féminine passe à 43 200 €.",
+      "expected": "Les deux rédactions accordent 40 points dans le premier cas et 39 dans la variante. Prendre la valeur absolue avant de regrouper les écarts ferait perdre à tort des points.",
+      "reasoning": "Au 4.1, le dénominateur est la moyenne masculine. Les écarts de +10 % et −10 % deviennent +5 % et −5 % après le seuil de pertinence de cinq points. À poids égaux, la somme est nulle. En variante, −8 % devient −3 %, donc la somme pondérée vaut +1 %. La valeur absolue intervient après addition. La borne de 1 % est incluse dans la tranche à 39 points."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038137262",
+        "LEGIARTI000038026011",
+        "LEGIARTI000044605442"
+      ],
+      "facts": "Une entreprise applique des mesures correctrices au titre de L. 1142-9. Ses 150 femmes et 150 hommes retenus appartiennent à une même catégorie et tranche d’âge. À l’indicateur de rémunération, les femmes sont moins payées et le score est de 35 sur 40. Pendant l’année, 30 femmes et 15 hommes reçoivent une hausse individuelle de salaire de base hors promotion. Parmi les autres salariés, 15 femmes et 30 hommes passent au coefficient supérieur. Que change une note de rémunération de 40 sur 40, à taux identiques ?",
+      "expected": "Dans les deux versions, les augmentations obtiennent 20 points et les promotions 5. Si la rémunération obtient déjà 40 points, chacun des deux indicateurs du 4.2 vaut 5 points.",
+      "reasoning": "Les écarts hommes moins femmes sont respectivement de −10 et +10 points. À exactement 10 points en valeur absolue, chaque barème ordinaire donne 5. Le 5.2 exige une note de rémunération calculable et non maximale. Seules les augmentations favorisent ici la population moins rémunérée. Conserver le sens des écarts avant de prendre leur valeur absolue évite d’accorder également les 15 points de promotion."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Si un changement de tranche d’âge fait tomber la couverture de l’indicateur de rémunération sous 40 % sans affecter les indicateurs par catégorie, que faut-il encore communiquer au CSE et aux services ministériels ?",
+      "article_ids": [
+        "LEGIARTI000038137262",
+        "LEGIARTI000038026011",
+        "LEGIARTI000038026019",
+        "LEGIARTI000045250047"
+      ]
+    }
+  ]
+}
