@@ -1,0 +1,25 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000026538125",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": ["LEGIARTI000028698639", "LEGIARTI000037994963", "LEGIARTI000029763898"],
+      "facts": "Pour une personne accompagnée, deux conventions prévoient chacune trente jours dans le même atelier au cours des mêmes douze mois, du 1er au 30 avril puis du 1er au 30 juin. La première vise la découverte du métier, la seconde la confirmation du projet professionnel. L’objectif de la seconde reste inachevé. L’atelier et le prescripteur envisagent de renouveler cette seconde convention d’un jour pour terminer l’évaluation, avec le même objet et les mêmes objectifs.",
+      "expected": "Les deux périodes initiales atteignent la limite cumulée. Le renouvellement d’un jour porterait le total à soixante et un jours et ne peut être conclu sur cette période de douze mois.",
+      "reasoning": "Les deux objets relèvent de L. 5135-1 et sont distincts. L. 5135-5 renvoie au décret pour la durée. D. 5135-3 autorise un renouvellement en cas d’objectifs non atteints, mais y inclut expressément les renouvellements dans les soixante jours cumulés chez un même accueillant. La rédaction de L. 5135-1 conserve les deux objets et ne modifie pas la limite réglementaire."
+    },
+    {
+      "article_ids": ["LEGIARTI000042674215", "LEGIARTI000043463486"],
+      "facts": "Une association assure un accompagnement social personnalisé. Elle souhaite prescrire elle-même à l’un de ses bénéficiaires une période de découverte de métier. Sa seule convention d’autorisation avec France Travail subordonne cette faculté de prescription au versement d’une somme pour chaque personne orientée. Dans la variante, une convention d’autorisation sans clause financière est en vigueur et les autres conditions sont réunies.",
+      "expected": "La première clause ne peut fonder une autorisation de prescrire conforme à ce mécanisme. Dans la variante, l’association peut prescrire pour ce bénéficiaire.",
+      "reasoning": "L. 5135-2, 5°, exige une convention avec l’un des organismes habilités et renvoie au décret. D. 5135-7 interdit de lier l’autorisation à une clause financière. La rédaction auditée conserve le renvoi qui fait dépendre la faculté de prescrire de ces conditions."
+    },
+    {
+      "article_ids": ["LEGIARTI000028687433", "LEGIARTI000029763902"],
+      "facts": "Un salarié effectue une immersion chez une entreprise d’accueil en restant salarié de son employeur d’origine. Il est victime d’un accident sur le trajet vers le lieu de l’immersion. L’entreprise d’accueil apprend immédiatement l’accident mais prévient la structure d’accompagnement vingt-six heures plus tard, un jour ouvré. Dans la variante, le bénéficiaire est demandeur d’emploi et ne possède aucun employeur.",
+      "expected": "L’information par l’entreprise d’accueil est tardive dans les deux cas. La structure d’accompagnement transmet sans délai à l’employeur d’origine dans le premier cas et au prescripteur dans la variante. Le destinataire compétent procède à la déclaration dans les quarante-huit heures.",
+      "reasoning": "L. 5135-3 conserve le statut du bénéficiaire et n’instaure pas de rémunération par l’accueillant. D. 5135-5 couvre l’accident de trajet, fixe à vingt-quatre heures le délai d’information de la structure d’accompagnement et distingue l’employeur du prescripteur selon le statut. La rédaction auditée maintient le statut sur lequel repose cette distinction."
+    }
+  ]
+}
