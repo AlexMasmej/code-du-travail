@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000036483206",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018537640",
+        "LEGIARTI000018537638",
+        "LEGIARTI000018537634",
+        "LEGIARTI000042683537",
+        "LEGIARTI000018537730"
+      ],
+      "facts": "Une entreprise de 1 200 salariés hors procédure collective propose le congé de reclassement dans la lettre de licenciement économique d’une salariée en CDI. Le huitième jour après notification tombe, par hypothèse, le samedi 12 septembre 2026. Le lundi 14, premier jour ouvrable suivant, la salariée remet son acceptation à l’employeur. Celui-ci avait enregistré un refus dimanche.",
+      "expected": "L’acceptation du lundi est recevable dans les deux rédactions. Le congé commence à l’expiration du délai prorogé. Variante : une acceptation le jeudi 10 ne fait pas commencer le congé dès ce jeudi.",
+      "reasoning": "L. 1233-71 et R. 1233-20 situent la proposition. Dans R. 1233-21, retirer « date de » conserve la notification comme point de départ. La règle du titre III, R. 1231-1, reporte l’échéance du samedi au lundi. Le silence du dimanche ne vaut donc pas encore refus. R. 1233-22 rattache le début du congé accepté à l’expiration du délai, même en cas de réponse anticipée."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018537638",
+        "LEGIARTI000018537622",
+        "LEGIARTI000018537620",
+        "LEGIARTI000018537618"
+      ],
+      "facts": "Un salarié a accepté le congé dans les huit jours de la notification du licenciement en mars 2026. Après intervention de la cellule, l’employeur établit et signe le 2 avril les deux exemplaires du document détaillant les actions. Il les présente pour la première fois le 13 avril. Le salarié signe les deux le 16, en conserve un et commence la formation le 20. L’employeur invoque la date de rédaction pour prétendre le délai dépassé.",
+      "expected": "Le 16, la signature est dans le délai. Le défaut de signature ne peut justifier la notification de fin du congé. Les deux signatures précèdent la formation.",
+      "reasoning": "R. 1233-28 identifie le document. R. 1233-30 ouvre un délai propre à sa présentation, conservée dans le texte raccourci. Trois jours séparent le 13 du 16, contre quatorze depuis la rédaction. Le délai de réponse de R. 1233-21 ne se substitue pas à ce second délai. Les conditions matérielles de R. 1233-29 restent remplies dans les deux versions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043521819",
+        "LEGIARTI000042683537"
+      ],
+      "facts": "En 2026, une salariée donne expressément son accord à un congé de trois mois. Elle doit suivre dans ce cadre une formation de cinq mois, hors reconversion. L’employeur estime que l’accord sur trois mois suffit. Variante : la seule formation dure deux mois.",
+      "expected": "Pour la formation de cinq mois, trois mois sont insuffisants malgré l’accord. Dans la variante, la durée de trois mois est compatible avec les deux contraintes examinées.",
+      "reasoning": "Le plafond ordinaire de douze mois de L. 1233-71 ne règle pas le minimum. R. 1233-31 permet avec accord exprès de descendre sous quatre mois, mais son second alinéa maintient le minimum lié à l’action suivie dans la limite de douze mois. La dérogation au premier seuil ne supprime pas le second, dans la source comme dans la réécriture."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter les deux délais de huit jours du congé de reclassement afin de distinguer notification du licenciement et présentation du document, tout en signalant le report d’une échéance tombant un samedi ?",
+      "article_ids": [
+        "LEGIARTI000018537638",
+        "LEGIARTI000018537634",
+        "LEGIARTI000018537618",
+        "LEGIARTI000018537730"
+      ]
+    }
+  ]
+}
