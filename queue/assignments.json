@@ -31113,12 +31113,14 @@
       "unit": "inter-78f23a9bf85826dcbfdf9701651ad30140b8c47c068112b4dc8f692c5536ae28",
       "mission": "cross-check",
       "basis": "cross-inter-78f23a9bf85826dcbfdf9701651ad30140b8c47c068112b4dc8f692c5536ae28",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4361,
       "assigned_at": "2026-12-12T22:05:48Z",
       "expires_at": "2026-12-14T22:05:48Z",
       "web_ticket": "ecac26d733884526a9c4f80a9836327e",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "3644087b4ec4f8cfa32d8b091c620c0e357cb5d1",
+      "file_matches": true
     },
     "4345": {
       "owner": "AlexMasmej",
@@ -31218,11 +31220,13 @@
       "unit": "lot-000047779119",
       "mission": "red-team",
       "basis": "draft-b96cc61cb0d43026ecc309a27485622f3bd939a20e6cb710295afbffc97ba04f",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4362,
       "assigned_at": "2026-12-12T22:29:44Z",
       "expires_at": "2026-12-14T22:29:44Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "3d887d62f1efd6cf91ddca2762d397037797098c",
+      "file_matches": true
     },
     "4360": {
       "owner": "AlexMasmej",
@@ -31235,9 +31239,30 @@
       "expires_at": "2026-12-14T22:31:14Z",
       "web_ticket": "538f8688080040e99605815a24853fed",
       "notified": "active"
+    },
+    "4363": {
+      "owner": "AlexMasmej",
+      "unit": "inter-66471e15293a54e332eca211791a286fe6ca5e8f86db81913f6342bbeabda80e",
+      "mission": "cross-check",
+      "basis": "cross-inter-66471e15293a54e332eca211791a286fe6ca5e8f86db81913f6342bbeabda80e",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T22:32:43Z",
+      "expires_at": "2026-12-14T22:32:43Z",
+      "web_ticket": "425f0608d3144a2cac2165a17637cc0a"
+    },
+    "4364": {
+      "owner": "tguillemaud",
+      "unit": "lot-000018537542",
+      "mission": "red-team",
+      "basis": "draft-959c06a4e987c1e31edb5d8d9bb764c2d0281014130507ace49feb6129dc2cf2",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T22:32:43Z",
+      "expires_at": "2026-12-14T22:32:43Z"
     }
   },
-  "updated_at": "2026-12-12T22:31:51Z",
+  "updated_at": "2026-12-12T22:33:27Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -48421,7 +48446,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "4345": {
       "evidence": "self-declared",
@@ -48485,7 +48510,7 @@
       "mode": "durable",
       "until": "2026-12-18T00:00:00Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "4360": {
       "evidence": "self-declared",
@@ -48494,11 +48519,27 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "4363": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
+    },
+    "4364": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-18T00:00:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T22:31:14Z",
+    "observed_at": "2026-12-12T22:32:43Z",
     "complete": true,
     "entries": [
       {
@@ -58566,6 +58607,20 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-3a4010d862fe580e1cec323557068e8e49ab1e7d3c28ea7efa238d1c2fc5d1bc"
+      },
+      {
+        "pr": 4361,
+        "head": "3644087b4ec4f8cfa32d8b091c620c0e357cb5d1",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-78f23a9bf85826dcbfdf9701651ad30140b8c47c068112b4dc8f692c5536ae28"
+      },
+      {
+        "pr": 4362,
+        "head": "3d887d62f1efd6cf91ddca2762d397037797098c",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000047779119"
       }
     ],
     "file_cache": {
