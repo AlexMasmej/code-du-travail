@@ -1,0 +1,31 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000045178361",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000043701729"
+      ],
+      "facts": "Un producteur de spectacles emploie en 2026 une intermittente du spectacle couverte par un accord professionnel national étendu qui fixe la participation unique à 2,4 %. Il lui verse 12 500 euros de rémunération comprise dans l’assiette. Le même producteur verse 5 000 euros à un salarié en CDD ordinaire de remplacement administratif, hors du champ de l’accord et hors des exemptions de la contribution CPF-CDD.",
+      "expected": "Dans les deux versions, la participation unique s’élève à 300 euros et se limite à la rémunération de l’intermittente. La contribution de l’article L. 6331-6 reste applicable aux 5 000 euros du CDD administratif, soit 50 euros.",
+      "reasoning": "La dérogation vise les intermittents couverts par l’accord. Elle écarte le CPF-CDD pour l’intermittente, sans modifier le régime du salarié qui la côtoie. Les rédactions conservent le rattachement aux salariés visés et le plancher de 2 %."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048849229"
+      ],
+      "facts": "Une entreprise de travail temporaire a une assiette de contribution légale de 620 000 euros. La branche a signé un accord fixant un taux de 0,45 %. À la date d’exigibilité retenue pour le cas, l’accord n’est pas étendu et aucun autre accord étendu ne s’applique.",
+      "expected": "Dans les deux versions, la contribution supplémentaire légale de 0,30 % est de 1 860 euros et est recouvrée par l’opérateur de compétences.",
+      "reasoning": "La signature ne remplit pas la condition d’extension. Le deuxième alinéa fixe le taux supplétif à 0,30 % sur l’assiette de la contribution légale. Le taux de 0,45 % ne résulte pas du mécanisme de l’article dans ces circonstances."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000028697948"
+      ],
+      "facts": "En 2026, un artiste-auteur a une assiette de 18 000 euros relevant de l’article L. 382-3 du code de la sécurité sociale. Un diffuseur distinct relève de l’article L. 382-4 et son assiette au sens du deuxième alinéa de cet article est de 12 000 euros. Une société d’auteurs apporte séparément 90 euros au financement et un agent propose d’en déduire 63 euros et 12 euros des contributions dues.",
+      "expected": "L’artiste-auteur doit 63 euros et le diffuseur doit 12 euros dans les deux versions. Le financement de 90 euros de la société d’auteurs peut s’ajouter.",
+      "reasoning": "Les taux de 0,35 % et 0,1 % jouent sur deux assiettes et pour deux débiteurs distincts. Le cumul avec le financement d’une société d’auteurs n’institue aucune imputation. La suppression des mots « du présent article » conserve le référent des 1° et 2° dans le même article."
+    }
+  ]
+}
