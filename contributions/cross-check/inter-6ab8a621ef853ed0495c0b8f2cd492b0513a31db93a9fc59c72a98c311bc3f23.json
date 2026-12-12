@@ -1,0 +1,43 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-6ab8a621ef853ed0495c0b8f2cd492b0513a31db93a9fc59c72a98c311bc3f23",
+  "conclusion": "garder-distinct",
+  "text": "Première question. R. 1431-8 prévoit un renouvellement d’ensemble, mais pas à date fixe. Les membres sont nommés pour quatre ans et le remplaçant ne siège que jusqu’à la fin de la durée normale des fonctions du remplacé : les mandats expirent donc ensemble. Aucun jour n’est fixé ; tout dépend de l’arrêté de nomination. Seconde question. Les délais de deux et trois mois courent du renouvellement effectif, c’est-à-dire de la date à laquelle l’arrêté renouvelant le conseil prend effet, et non de la seule expiration des mandats précédents. Rédaction commune testée : « Les premiers présidents font connaître leurs propositions dans les deux mois, et la commission est désignée dans les trois mois, suivant l’expiration de la durée de quatre ans prévue à l’article R. 1431-8. » Elle est rejetée : si la nomination du nouveau conseil tarde, les délais expireraient avant que ses membres puissent désigner leurs représentants à la commission.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000035423554",
+      "analysis": "R. 1431-8 (version du 31 décembre 2017) fait nommer le président et les représentants des employeurs et des salariés par arrêté conjoint, pour quatre ans renouvelables. La règle du remplacement jusqu’à l’expiration de la durée normale maintient une échéance commune. La note fixe l’entrée en vigueur de cette version au premier renouvellement suivant le décret du 9 août 2017 et parle elle aussi du renouvellement « des membres », au sens d’une opération d’ensemble."
+    },
+    {
+      "article_id": "LEGIARTI000036087043",
+      "analysis": "R. 1442-22 (version du 26 novembre 2017) fait désigner la Commission nationale de discipline pour quatre ans, « dans les trois mois suivant le renouvellement » du Conseil supérieur, et prolonge d’un an au plus l’ancien mandat jusqu’à l’installation de la commission suivante. Cette prolongation confirme que le renouvellement peut tarder. La note organise la seule transition de 2017."
+    },
+    {
+      "article_id": "LEGIARTI000036087050",
+      "analysis": "R. 1442-22-1 (version du 26 novembre 2017) donne aux premiers présidents des cours d’appel deux mois « après le renouvellement » pour proposer un magistrat et une magistrate. Le point de départ est le même qu’à R. 1442-22, ce qui laisse un mois au moins entre les propositions et la date limite de désignation."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000035423554", "LEGIARTI000036087043", "LEGIARTI000036087050"],
+      "facts": "Par hypothèse, les mandats du Conseil supérieur de la prud’homie expirent le 31 décembre 2029. Un arrêté publié avant cette date nomme ses nouveaux membres pour quatre ans à compter du 1er janvier 2030.",
+      "source_outcome": "Le renouvellement a lieu le 1er janvier 2030. Les propositions sont dues dans les deux mois et la désignation dans les trois mois suivant cette date.",
+      "draft_outcome": "Les délais courent de l’expiration des quatre ans. Si on la rattache au 31 décembre 2029, comme dans le cas limite, les propositions sont dues au plus tard le 28 février 2030 et la désignation au plus tard le 31 mars 2030, soit un jour plus tôt que selon les sources (1er mars et 1er avril 2030). Si on la rattache au 1er janvier 2030 à zéro heure, les échéances coïncident. Le résultat est le même à cet écart d’un jour près."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000035423554", "LEGIARTI000036087043", "LEGIARTI000036087050"],
+      "facts": "Les mandats expirent le 31 décembre 2029, mais l’arrêté nommant le nouveau conseil ne prend effet que le 1er juin 2030. Il n’a pas d’effet rétroactif.",
+      "source_outcome": "Le renouvellement a lieu le 1er juin 2030. Les propositions sont dues dans les deux mois et la désignation dans les trois mois suivant cette date. L’ancienne commission est prolongée dans la limite d’un an.",
+      "draft_outcome": "Les délais courent du 31 décembre 2029. Ils ont expiré fin février et fin mars 2030, avant l’existence du nouveau conseil. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000035423554", "LEGIARTI000036087043", "LEGIARTI000036087050"],
+      "facts": "En 2027, au milieu du mandat commencé le 1er janvier 2026 par hypothèse, un membre du Conseil supérieur démissionne. Un arrêté nomme son remplaçant.",
+      "source_outcome": "Le remplaçant siège jusqu’au 31 décembre 2029 (R. 1431-8). Ce remplacement n’est pas le renouvellement du conseil : aucun délai de R. 1442-22 ou de R. 1442-22-1 ne court.",
+      "draft_outcome": "La durée de quatre ans n’est pas expirée. Aucun délai ne court. Le résultat est le même."
+    }
+  ]
+}
