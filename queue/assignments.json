@@ -17664,7 +17664,8 @@
       "web_ticket": "04429d092b0d4bbab5782c54d4b58751",
       "notified": "active",
       "checked_head": "deb58e5c4c69417ec7d303e14091750f2215f33e",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-12T19:13:58Z"
     },
     "2402": {
       "owner": "AlexMasmej",
@@ -28231,15 +28232,28 @@
       "unit": "inter-2009033f7e50c02da504a891d0f88850fb2241fea9e62b998911cacdefeec3db",
       "mission": "cross-check",
       "basis": "cross-inter-2009033f7e50c02da504a891d0f88850fb2241fea9e62b998911cacdefeec3db",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 3924,
       "assigned_at": "2026-12-12T13:02:19Z",
       "expires_at": "2026-12-14T13:02:19Z",
       "web_ticket": "b1429337f9e44852a949d1d86a829594",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "cbb650f7bc0a4a75f3b157775fb39254b7a7080c",
+      "file_matches": true
+    },
+    "3925": {
+      "owner": "rcpsftn-alt",
+      "unit": "inter-d58d6ed5eada8f16599b7c94c7de55ff6a2ceb14f87bcff5d4dd08be9dbdd54d",
+      "mission": "cross-check",
+      "basis": "cross-inter-d58d6ed5eada8f16599b7c94c7de55ff6a2ceb14f87bcff5d4dd08be9dbdd54d",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T13:13:58Z",
+      "expires_at": "2026-12-14T13:13:58Z",
+      "web_ticket": "46a48b1cc0614fabbda6fa04672d5328"
     }
   },
-  "updated_at": "2026-12-12T13:02:52Z",
+  "updated_at": "2026-12-12T13:14:36Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -43751,12 +43765,20 @@
       "mode": "durable",
       "until": "2026-12-14T13:00:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "3925": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T13:02:19Z",
+    "observed_at": "2026-12-12T13:13:58Z",
     "complete": true,
     "entries": [
       {
@@ -52382,6 +52404,13 @@
         "owner": "Interne52105110",
         "mission": "cross-check",
         "unit": "inter-d7290e4485ff1474f5ae3d61f239fc859c405085879aa60126591995c9d27c46"
+      },
+      {
+        "pr": 3924,
+        "head": "cbb650f7bc0a4a75f3b157775fb39254b7a7080c",
+        "owner": "Interne52105110",
+        "mission": "cross-check",
+        "unit": "inter-2009033f7e50c02da504a891d0f88850fb2241fea9e62b998911cacdefeec3db"
       }
     ],
     "file_cache": {
