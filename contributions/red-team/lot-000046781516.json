@@ -1,0 +1,36 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000046781516",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000046781516",
+        "LEGIARTI000046781518",
+        "LEGIARTI000051395709",
+        "LEGIARTI000039789635"
+      ],
+      "facts": "L’employeur et l’apprentie concluent un contrat d’apprentissage transfrontalier le 5 janvier 2027 avec une partie pratique en France. L’exécution débute le 1er février. L’employeur n’adresse le contrat à l’OPCO unique que le 2 février, estimant respecter le délai parce qu’il agit le lendemain du début de l’exécution.",
+      "expected": "Le contrat est transmis hors délai. La conclusion du contrat ouvre le délai applicable à cette situation transfrontalière.",
+      "reasoning": "L. 6235-5 et L. 6235-6 préservent le dépôt par l’opérateur unique et le renvoi au décret. D. 6235-9 impose une transmission dans les cinq jours ouvrables suivant la conclusion, par dérogation au point de départ de D. 6224-1 applicable au dépôt ordinaire."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000053564455",
+        "LEGIARTI000044972553"
+      ],
+      "facts": "Une entreprise entrant dans le champ de la taxe paie en mars 2027 des rémunérations entrant dans l’assiette exactement égales à six fois le SMIC mensuel applicable. Elle emploie alors un apprenti avec un contrat régulier. En avril, elle emploie toujours l’apprenti mais les rémunérations franchissent le seuil. L’administration lui refuse l’exonération pour avril au seul motif que le montant d’avril dépasse le seuil.",
+      "expected": "Pour avril, les conditions s’apprécient sur mars. L’égalité exacte avec six fois le SMIC n’écarte pas l’exonération. La hausse d’avril s’apprécie pour le mois suivant.",
+      "reasoning": "Le IV de L. 6241-1 conserve un seuil inclusif et renvoie au décret. D. 6241-8 retient le mois précédent pour la présence de l’apprenti et le montant des rémunérations."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051227941",
+        "LEGIARTI000053564455"
+      ],
+      "facts": "Une entreprise de Lyon redevable de la taxe a, pour le décompte légal applicable, un effectif de onze salariés depuis plusieurs années. Son assiette annuelle est de 300 000 euros, dont 24 000 euros de rémunérations d’apprentis. Aucune exonération mensuelle ou particulière ne s’applique. Dans la variante, l’effectif applicable est de dix salariés et les autres données sont identiques.",
+      "expected": "Avec onze salariés, l’assiette reste de 300 000 euros. Avec dix salariés, elle est ramenée à 276 000 euros par exclusion des rémunérations d’apprentis.",
+      "reasoning": "Le I de L. 6241-1-1 exclut les rémunérations d’apprentis pour les employeurs de moins de onze salariés. La réécriture préserve le seuil strict et la distinction avec l’exonération mensuelle prévue au IV de L. 6241-1."
+    }
+  ]
+}
