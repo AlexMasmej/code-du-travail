@@ -28324,7 +28324,7 @@
       "expires_at": "2026-12-14T13:20:32Z",
       "web_ticket": "912235d1c6584e46b861bb68cf23c89b",
       "notified": "active",
-      "checked_head": "c6783a33f4354cb1bb5e25a310c633126d7eebc7",
+      "checked_head": "5cf936d5add294ec5c56400779825a5cd4c3e88f",
       "file_matches": true
     },
     "3931": {
@@ -29872,14 +29872,15 @@
       "unit": "inter-1a328787f3ee79ce0042a268ffba4816f01da5b7973623cb60e7a30c9c31e315",
       "mission": "cross-check",
       "basis": "cross-inter-1a328787f3ee79ce0042a268ffba4816f01da5b7973623cb60e7a30c9c31e315",
-      "status": "review",
+      "status": "done",
       "pr": 4176,
       "assigned_at": "2026-12-12T16:32:53Z",
       "expires_at": "2026-12-14T16:32:53Z",
       "web_ticket": "7acf515e78ef4b468d07787fd182afb7",
       "notified": "active",
       "checked_head": "0db4eaf09cb1a428ef261f18cc6d71500848a48d",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-12T17:58:26Z"
     },
     "4169": {
       "owner": "MatthieuGariel",
@@ -30218,9 +30219,31 @@
       "expires_at": "2026-12-14T17:55:05Z",
       "web_ticket": "ac82424d57bc4d4592859e708b06b878",
       "notified": "active"
+    },
+    "4217": {
+      "owner": "MatthieuGariel",
+      "unit": "inter-2cd61a370fae0500630cd0f28711ad84d917eb07fae0d7fa776ccf60bbb9718a",
+      "mission": "cross-check",
+      "basis": "cross-inter-2cd61a370fae0500630cd0f28711ad84d917eb07fae0d7fa776ccf60bbb9718a",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T17:58:26Z",
+      "expires_at": "2026-12-14T17:58:26Z",
+      "web_ticket": "f1dc78b30b74403ea5a51e1bef876556"
+    },
+    "4219": {
+      "owner": "MatthieuGariel",
+      "unit": "inter-225ae4f3eedaeb78578bfbe9d50b3de278aa97e1afbbc2fb75f03dbe4347768a",
+      "mission": "cross-check",
+      "basis": "cross-inter-225ae4f3eedaeb78578bfbe9d50b3de278aa97e1afbbc2fb75f03dbe4347768a",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T17:58:26Z",
+      "expires_at": "2026-12-14T17:58:26Z",
+      "web_ticket": "9ded92603a7c4a36933b87a4ac40be2a"
     }
   },
-  "updated_at": "2026-12-12T17:56:46Z",
+  "updated_at": "2026-12-12T17:58:58Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -46708,7 +46731,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "4169": {
       "evidence": "self-declared",
@@ -46917,11 +46940,27 @@
       "until": "2026-12-14T16:00:00Z",
       "status": "declared",
       "next_action": "submit-and-follow"
+    },
+    "4217": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-14T16:00:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
+    },
+    "4219": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-14T16:00:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T17:56:24Z",
+    "observed_at": "2026-12-12T17:58:26Z",
     "complete": true,
     "entries": [
       {
@@ -55536,14 +55575,14 @@
       },
       {
         "pr": 3930,
-        "head": "c6783a33f4354cb1bb5e25a310c633126d7eebc7",
+        "head": "5cf936d5add294ec5c56400779825a5cd4c3e88f",
         "owner": "MatthieuGariel",
         "mission": "cross-check",
         "unit": "inter-3c39b8f1ea5d91bf2ac5200b1f6346efc2c168093d78ba748be5304101d9beea"
       },
       {
         "pr": 3932,
-        "head": "2b02f322c92dd658f2a7084fbbc8493affb18777",
+        "head": "efa291ba56b5ac0671d51200fd06015c45e7e9e8",
         "owner": "MatthieuGariel",
         "mission": "cross-check",
         "unit": "inter-03fa217441779c64c4027c71f94c9ff699a32a5789496e435335b0ba4c1c0dc8"
@@ -55592,7 +55631,7 @@
       },
       {
         "pr": 3945,
-        "head": "7407dde7a75c3a0186bd5439a61c15a852d5f183",
+        "head": "fcbf52d81949fde7f9f877053deb0dab59e385f6",
         "owner": "MatthieuGariel",
         "mission": "cross-check",
         "unit": "inter-bff5936bf42be53c2a1708990b1438457741114653cae8f03f4f04f43d2cc6bc"
@@ -56354,13 +56393,6 @@
         "unit": "inter-a0f35873463e4cd1307c8cdfc4fcb0341191957290c6142ec9327536979017e7"
       },
       {
-        "pr": 4176,
-        "head": "0db4eaf09cb1a428ef261f18cc6d71500848a48d",
-        "owner": "AlexMasmej",
-        "mission": "cross-check",
-        "unit": "inter-1a328787f3ee79ce0042a268ffba4816f01da5b7973623cb60e7a30c9c31e315"
-      },
-      {
         "pr": 4178,
         "head": "a5a13743a6a51b4a7fe1adb973f0e8a5a3c78a1e",
         "owner": "AlexMasmej",
@@ -56478,12 +56510,26 @@
         "owner": "MatthieuGariel",
         "mission": "cross-check",
         "unit": "inter-35c2b353883678e596b0833a1599586c0c5a930471f99585423488e6c17bed13"
+      },
+      {
+        "pr": 4218,
+        "head": "4baac125b35108d351b8ca57f5d222e881961fc1",
+        "owner": "MatthieuGariel",
+        "mission": "cross-check",
+        "unit": "inter-2cd61a370fae0500630cd0f28711ad84d917eb07fae0d7fa776ccf60bbb9718a"
+      },
+      {
+        "pr": 4220,
+        "head": "e13619669aa23a4f856d34f12ddfd124dc675ccc",
+        "owner": "MatthieuGariel",
+        "mission": "cross-check",
+        "unit": "inter-225ae4f3eedaeb78578bfbe9d50b3de278aa97e1afbbc2fb75f03dbe4347768a"
       }
     ],
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "6dc25ab7acbc1c4081ce3b767f69c455b3bfa04c",
+        "base": "004533792aaa06eda7c4c1200bc647c2bc7046c2",
         "changed_files": 6,
         "files": [
           {
@@ -56514,7 +56560,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "6dc25ab7acbc1c4081ce3b767f69c455b3bfa04c",
+        "base": "004533792aaa06eda7c4c1200bc647c2bc7046c2",
         "changed_files": 4,
         "files": [
           {
@@ -56537,7 +56583,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "6dc25ab7acbc1c4081ce3b767f69c455b3bfa04c",
+        "base": "004533792aaa06eda7c4c1200bc647c2bc7046c2",
         "changed_files": 3,
         "files": [
           {
