@@ -1,0 +1,33 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000047666673",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000047666673"
+      ],
+      "facts": "Un organisme envoie à une stagiaire un courriel proposant un module éligible au CPF directement lié à la formation qu’elle suit déjà chez lui. Il ne cherche à recueillir aucune donnée personnelle. Le même courriel promet un bon d’achat de 100 euros si elle s’inscrit au module.",
+      "expected": "Le lien direct avec la formation en cours peut couvrir la sollicitation contractuelle. Le bon d’achat conditionné à l’inscription reste interdit.",
+      "reasoning": "Le 2° de L. 6323-8-1 prévoit une exception pour la sollicitation liée directement à une action en cours. L’interdiction distincte des rétributions en échange d’une inscription ne comporte pas cette exception. La réécriture maintient les deux règles."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000046761720",
+        "LEGIARTI000048810206"
+      ],
+      "facts": "Un prestataire référencé a conclu par écrit avec une société remplissant les conditions requises un contrat portant sur la réalisation d’un module financé par le CPF. La société entend confier ce module à un troisième organisme également déclaré et qualifié, avec l’accord écrit du prestataire référencé.",
+      "expected": "L’accord du prestataire référencé ne permet pas à la société sous-traitante de sous-traiter à son tour l’action confiée.",
+      "reasoning": "L. 6323-9-2 conserve la responsabilité du prestataire et renvoie aux conditions réglementaires. R. 6333-6-2 prohibe la sous-traitance par le sous-traitant de l’action confiée, indépendamment de la qualification du troisième organisme."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049049390",
+        "LEGIARTI000038021770"
+      ],
+      "facts": "Une salariée suit sur son temps de travail une formation éligible au CPF d’une durée exactement égale à six mois. En dehors de tout régime dérogatoire, elle présente sa demande d’autorisation d’absence cent jours calendaires avant le début de l’action.",
+      "expected": "La demande ne respecte pas le préavis de cent vingt jours applicable à une formation de six mois.",
+      "reasoning": "L. 6323-17 conserve l’autorisation d’absence et le renvoi au délai réglementaire. D. 6323-4 réserve le délai de soixante jours aux formations de moins de six mois et applique les cent vingt jours dès que la durée atteint six mois."
+    }
+  ]
+}
