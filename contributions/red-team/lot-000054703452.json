@@ -1,0 +1,25 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000054703452",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": ["LEGIARTI000044375921", "LEGIARTI000038033580"],
+      "facts": "Dans la version figée au 3 décembre 2026, un titulaire mobilise dans une même formation deux droits acquis au titre de l’engagement citoyen, l’un pour une activité dans la réserve communale de sécurité civile, l’autre pour un service civique. L’activité de réserve a été accomplie avant le service civique. Les deux déclarations sont valides, mais le service civique a été déclaré à la Caisse des dépôts et consignations avant l’activité de réserve.",
+      "expected": "L’État finance le droit issu du service civique et la commune finance celui issu de sa réserve. Pour le versement à l’organisme qui assure la prise en charge, le financement de l’État vient en premier.",
+      "reasoning": "Les 1° et 2° de L. 5151-11 attribuent ces financements à deux personnes morales distinctes. D. 5151-13 ordonne leurs versements suivant la date de déclaration des activités, ce qui peut inverser l’ordre de leur réalisation. La réécriture maintient l’exception de la réserve communale et les deux financeurs."
+    },
+    {
+      "article_ids": ["LEGIARTI000054703452", "LEGIARTI000038033586", "LEGIARTI000054337187"],
+      "facts": "Une bénévole dispose de 500 euros de droits ordinaires de formation et de 240 euros acquis au titre de l’engagement citoyen. Elle choisit une formation dont 180 euros restent à financer sur le compte après prise en compte de l’éventuelle participation obligatoire, répondant aux conditions d’éligibilité du 5° du II de L. 6323-6, destinée aux compétences nécessaires à ses missions bénévoles. Dans la variante, elle choisit une formation professionnelle ordinaire, également éligible et laissant le même montant à financer sur le compte, pour laquelle les droits ordinaires sont intégralement mobilisables.",
+      "expected": "La première formation est financée par les droits acquis au titre de l’engagement citoyen. Pour la seconde, les droits ordinaires sont mobilisés en priorité et suffisent à couvrir les 180 euros.",
+      "reasoning": "L. 5151-9 prévoit l’inscription des droits issus de l’engagement sur le compte personnel de formation. D. 5151-11 pose une priorité au profit des droits ordinaires, avec la réserve explicite du 5° du II de L. 6323-6. Celui-ci réserve le financement de la formation nécessaire aux missions bénévoles aux droits issus de l’engagement citoyen. La rédaction auditée ne modifie pas l’origine de ces droits."
+    },
+    {
+      "article_ids": ["LEGIARTI000033010114", "LEGIARTI000049423618", "LEGIARTI000033938760"],
+      "facts": "Un salarié siège bénévolement dans l’organe d’administration d’une association qui remplit les conditions légales. Il demande une demi-journée pour une réunion de cet organe au titre du congé pour engagement associatif. Les conditions et délais de ce congé sont remplis et aucun motif légal de refus ne s’applique. L’employeur invoque sa faculté de refuser un jour de congé payé bénévole. Aucun accord applicable ne prévoit de maintien de rémunération.",
+      "expected": "Le salarié peut obtenir le congé pour engagement associatif demandé. La faculté d’accorder des congés payés pour le bénévolat ne permet pas de refuser ce congé légal. Les textes mobilisés n’imposent pas le maintien de la rémunération dans ces faits.",
+      "reasoning": "L. 3142-54-1 ouvre un congé sur demande au salarié qui réunit les conditions, avec un fractionnement possible en demi-journées. L. 3142-58-1 prévoit que la négociation collective peut fixer le maintien de la rémunération. L. 5151-12, repris sans changement, permet séparément à l’employeur d’accorder des jours payés et de les retracer sur le compte."
+    }
+  ]
+}
