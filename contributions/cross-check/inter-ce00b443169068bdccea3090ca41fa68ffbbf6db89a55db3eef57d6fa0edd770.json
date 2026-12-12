@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-ce00b443169068bdccea3090ca41fa68ffbbf6db89a55db3eef57d6fa0edd770",
+  "conclusion": "regrouper",
+  "text": "L’entreprise qui accueille le stagiaire finance sa formation renforcée. L. 4142-2 ne vise que les salariés en contrat à durée déterminée et les salariés temporaires : sa dérogation, qui met le financement à la charge de l’entreprise utilisatrice, ne concerne pas le stagiaire. Pour lui, L. 4154-2 place la formation renforcée « dans l’entreprise dans laquelle ils sont employés » et confie à l’employeur de cette entreprise la liste des postes à risques : c’est elle qui doit la dispenser, et L. 4141-4 met le financement de la formation à la sécurité à la charge de celui qui la doit. Aucun texte ne la reporte sur l’établissement d’enseignement, et L. 4122-2 exclut qu’elle pèse sur le stagiaire. Rédaction proposée pour L. 4142-2, dont le premier alinéa est inchangé : « Par dérogation aux dispositions de l’article L. 4141-4, le financement de ces actions de formation est à la charge de l’entreprise utilisatrice. La formation renforcée des stagiaires prévue à l’article L. 4154-2 est à la charge de l’entreprise qui les accueille. » La désignation de l’entreprise utilisatrice est conservée pour les deux catégories de salariés : quand l’employeur et l’utilisateur diffèrent, c’est l’utilisateur qui paie. L. 4154-2 est inchangé.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006903171",
+      "analysis": "L. 4142-2 (version du 1er mai 2008) met le financement de la formation renforcée des salariés en contrat à durée déterminée et des salariés temporaires à la charge de l’entreprise utilisatrice, par dérogation à L. 4141-4. Le critère est l’utilisation et non l’emploi : quand l’employeur et l’utilisateur diffèrent, comme dans le travail temporaire ou le groupement d’employeurs (L. 1253-12), l’utilisateur paie. Le stagiaire n’y figure pas."
+    },
+    {
+      "article_id": "LEGIARTI000035653199",
+      "analysis": "L. 4154-2 (version du 1er janvier 2018) étend la formation renforcée aux stagiaires affectés à des postes à risques particuliers et la situe « dans l’entreprise dans laquelle ils sont employés ». Il ne parle pas de financement. L. 4122-2 exclut en tout état de cause qu’il pèse sur le travailleur."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006903171", "LEGIARTI000035653199"],
+      "facts": "Une entreprise de travail temporaire met un salarié à la disposition d’une usine, à un poste à risques particuliers figurant sur la liste de l’usine.",
+      "source_outcome": "Le salarié bénéficie de la formation renforcée (L. 4154-2), financée par l’usine, entreprise utilisatrice, et non par son employeur (L. 4142-2).",
+      "draft_outcome": "La formation du salarié temporaire est à la charge de l’entreprise utilisatrice. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006903171", "LEGIARTI000035653199"],
+      "facts": "Un groupement d’employeurs recrute une salariée en contrat à durée déterminée et la met à la disposition de l’usine, membre du groupement, à un poste figurant sur la liste des postes à risques particuliers de l’usine.",
+      "source_outcome": "La salariée bénéficie de la formation renforcée (L. 4154-2). Le groupement reste son employeur, mais L. 4142-2 met le financement à la charge de l’entreprise utilisatrice : l’usine paie.",
+      "draft_outcome": "La première phrase proposée garde l’entreprise utilisatrice comme débitrice pour les salariés en contrat à durée déterminée : l’usine paie, pas le groupement. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006903171", "LEGIARTI000035653199"],
+      "facts": "La même usine accueille un étudiant en stage au même poste, aux travaux autorisés pour lui. Elle demande à l’établissement d’enseignement de payer la formation renforcée.",
+      "source_outcome": "Le stagiaire a droit à cette formation, dispensée dans l’entreprise d’accueil (L. 4154-2). L. 4142-2 ne le vise pas ; L. 4141-4 met le financement à la charge de celui qui doit la formation, l’usine, et rien ne le reporte sur l’établissement d’enseignement. L’usine paie.",
+      "draft_outcome": "La formation est à la charge de l’entreprise d’accueil, donc de l’usine. Le résultat est le même."
+    }
+  ]
+}
