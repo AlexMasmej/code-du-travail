@@ -1,0 +1,67 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033004019",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000033004019",
+        "LEGIARTI000033004021",
+        "LEGIARTI000035652760"
+      ],
+      "facts": "Un accord interentreprises ordinaire couvre A et B. Les deux employeurs signent. Les deux syndicats signataires réunissent les critères de représentativité dans le périmètre A et B. Les élections pertinentes antérieures à la première réunion comptent 100 suffrages exprimés, tous en faveur d’organisations représentatives dans ce périmètre, dont 40 en A et 60 en B. Le premier syndicat signataire obtient 20 voix en A et aucune en B. Le second obtient ses 10 voix en B et aucune en A. Dans la variante, le second obtient 11 voix en B au lieu de 10, sur le même total. Toutes ces voix sont comprises dans les 100 suffrages pertinents. C reste hors du champ de cet accord.",
+      "expected": "À 30 voix sur 100, la procédure de consultation fondée sur le seuil de plus de 30 % n’est pas ouverte. À 31 sur 100, le seuil d’accès à cette procédure est atteint, sous réserve de ses autres conditions. Une éventuelle consultation se limite à A et B.",
+      "reasoning": "L. 2232-37 apprécie la représentativité sur A et B à partir de la somme des voix des élections précédant la première réunion, selon les critères de L. 2122-1. Le second syndicat atteint le seuil individuel de 10 % dans le cas initial. L. 2232-38 applique ensuite le seuil strict de L. 2232-12 au total pertinent des voix des signataires représentatifs : 30 sur 100 dans le cas initial et 31 dans la variante. Les voix de C ne font pas partie du périmètre."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901731",
+        "LEGIARTI000006901732",
+        "LEGIARTI000006901733"
+      ],
+      "facts": "Un établissement public industriel et commercial emploie des salariés de droit privé. Une convention de branche a été étendue et l’activité de l’établissement entre dans le champ de l’arrêté. Une salariée ne relève d’aucun statut particulier. Un collègue relève d’un statut particulier qui autorise expressément un accord local à préciser une garantie, mais qui en fixe le plafond. L’accord local envisage d’excéder ce plafond.",
+      "expected": "La convention étendue s’applique, au titre de L. 2233-3, à la salariée sans statut. Pour le collègue soumis au statut, cette extension ne suffit pas à fonder le bénéfice de la garantie. L’accord local peut préciser la garantie dans les limites du statut, qui s’opposent au dépassement du plafond.",
+      "reasoning": "L. 2233-1 distingue les catégories hors statut et renvoie au régime de négociation du titre. L. 2233-3 limite l’application de la convention étendue aux catégories hors statut visées. L. 2233-2 ouvre une voie distincte de complément ou de précision du statut, bornée par ses propres dispositions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000052437017",
+        "LEGIARTI000036262184",
+        "LEGIARTI000052436998",
+        "LEGIARTI000035627680",
+        "LEGIARTI000035627674"
+      ],
+      "facts": "Le salaire a été négocié le 10 mars 2026. Dans une branche, un accord de calendrier en vigueur et respecté prévoit une négociation des salaires tous les quatre ans. Dans une seconde branche comparable, aucun accord de calendrier ou de périodicité n’est en vigueur. Le minimum professionnel reste au-dessus du SMIC dans les deux branches. Aucune des deux branches ne réunit les parties pour négocier sur les salaires en 2027.",
+      "expected": "L’absence de négociation des salaires en 2027 ne méconnaît pas le calendrier négocié dans le premier cas. Dans le second cas, elle méconnaît la cadence supplétive d’au moins une négociation salariale par an.",
+      "reasoning": "La périodicité maximale du calendrier négocié pour les salaires découle de L. 2241-1 et L. 2241-5. En l’absence d’un tel accord, L. 2241-7 renvoie aux dispositions supplétives, dont L. 2241-8 pour les salaires. Aucune négociation durant toute l’année 2027 méconnaît cette cadence, que l’on raisonne par année civile ou par intervalles de douze mois. Les faits ne nécessitent pas de fixer une date anniversaire."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035627722",
+        "LEGIARTI000052436998"
+      ],
+      "facts": "Une branche applique un accord de calendrier. Avant d’en fixer les modalités, les parties constatent que 99 salariés à temps partiel occupent un emploi sur un effectif total de 300. Dans une seconde hypothèse, ils sont exactement 100 sur 300. Aucune autre obligation ou stipulation ne commande d’ouvrir cette négociation.",
+      "expected": "L. 2241-2 ne déclenche pas l’obligation particulière à 99 sur 300. À 100 sur 300, la branche atteint exactement un tiers et les modalités d’organisation du temps partiel doivent faire l’objet de la négociation et figurer au calendrier.",
+      "reasoning": "Le seuil d’au moins un tiers inclut l’égalité. L. 2241-5, 1°, c, fait entrer ce thème dans le calendrier lorsque les conditions de L. 2241-2 sont réunies. Arrondir le rapport de 99 sur 300 au tiers ferait entrer la première hypothèse dans l’obligation à tort."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000052437017",
+        "LEGIARTI000052437014"
+      ],
+      "facts": "Après une négociation infructueuse sur les salariés expérimentés avec les organisations syndicales représentatives, deux entreprises de respectivement 299 et 300 salariés veulent appliquer le plan d’action type prévu par l’accord de leur branche. Chacune a informé et consulté son CSE et ses salariés. Supposer que le plan de branche couvre les entreprises visées par le texte.",
+      "expected": "L’entreprise de 299 salariés peut appliquer le plan de branche par document unilatéral. L’entreprise de 300 salariés ne bénéficie pas de cette faculté au titre de L. 2241-2-1, même après les mêmes consultations.",
+      "reasoning": "L. 2241-2-1 attache la faculté au plan type destiné aux entreprises de moins de 300 salariés. Son application suppose également l’échec de la négociation en entreprise et l’information-consultation prévues. Le seuil s’apprécie indépendamment de ces autres conditions."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment expliciter le passage du seuil de validité d’entreprise de L. 2232-12 au calcul dans le périmètre interentreprises de L. 2232-38, pour éviter une moyenne des scores locaux qui rendrait admissible à tort une consultation ?",
+      "article_ids": [
+        "LEGIARTI000033004019",
+        "LEGIARTI000033004021",
+        "LEGIARTI000035652760"
+      ]
+    }
+  ]
+}
