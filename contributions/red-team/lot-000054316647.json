@@ -1,0 +1,49 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000054316647",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000054335756",
+        "LEGIARTI000033020414",
+        "LEGIARTI000035653102"
+      ],
+      "facts": "Deux salariés adultes soumis au droit commun travaillent chacun 49 heures la même semaine. Seul le plafond de la semaine isolée est en cause. Un agent de contrôle a établi son rapport et il n’y a pas de poursuites pénales. Comparer le cas sans dérogation à celui où une autorisation administrative régulière de 50 heures couvre les deux salariés pour cette semaine de circonstances exceptionnelles.",
+      "expected": "Dans les deux rédactions, sans dérogation, l’administration peut avertir l’employeur ou lui infliger une amende. Avec cette autorisation, les 49 heures ne justifient ni avertissement ni amende sur ce seul fondement.",
+      "reasoning": "Le 1° de L. 8115-1 conserve dans la réécriture le renvoi qui comprend à la fois L. 3121-20 et L. 3121-21. À 48 heures exactement, le maximum ordinaire est respecté. À 49 heures, il est dépassé d’une heure, mais la dérogation valable relève la limite applicable à 50 heures dans la seconde hypothèse. Le plafond absolu de 60 heures ne vaut pas autorisation générale."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000054335756",
+        "LEGIARTI000037388958",
+        "LEGIARTI000037312987",
+        "LEGIARTI000033020414",
+        "LEGIARTI000035653102"
+      ],
+      "facts": "Deux salariés adultes de droit commun ont chacun travaillé 49 heures la semaine du 2 au 8 novembre 2026 sans dérogation. Le seul manquement porte sur le plafond hebdomadaire. Un agent de contrôle le constate le 10 novembre 2026 et établit son rapport, sans poursuites pénales. Pour un précédent manquement de même nature, le seul antécédent notifié le 10 mai 2025 est, selon la variante, un avertissement ou une amende. Que change une notification de l’avertissement le 10 mai 2026 ?",
+      "expected": "Les plafonds cumulés pour les deux salariés sont identiques dans la source et la réécriture. Ils atteignent 8 000 € après l’avertissement de mai 2025, 16 000 € après l’amende de mai 2025 et 12 000 € après l’avertissement de mai 2026. Aucun de ces montants n’est automatique.",
+      "reasoning": "L. 8115-3 compare la notification antérieure au nouveau constat. À dix-huit mois, l’année de majoration après avertissement est dépassée mais le délai de deux ans après amende court encore. Le maximum de 4 000 € par travailleur reste donc inchangé ou double à 8 000 €. À six mois de l’avertissement, il augmente de moitié à 6 000 €. Les deux textes permettent de multiplier ces plafonds par deux et conservent l’appréciation individualisée prévue à L. 8115-4, notamment selon la gravité, la bonne foi, les ressources et les charges."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000032375316",
+        "LEGIARTI000032375321"
+      ],
+      "facts": "Pour une infraction éligible, l’employeur accepte une transaction que le procureur homologue. L’amende est payée avant le 15 septembre comme convenu. Une mise en conformité distincte doit être achevée au plus tard le 30 septembre. Le 1er octobre elle reste inachevée. Comparer avec une exécution complète le 29 septembre.",
+      "expected": "Selon la source comme selon la réécriture, l’homologation interrompt la prescription. Le paiement seul ne suffit pas à éteindre l’action publique dans le premier cas. Dans la variante, l’exécution de la dernière obligation le 29 septembre entraîne l’extinction.",
+      "reasoning": "L. 8114-5 distingue les délais de paiement et d’exécution des autres obligations. L. 8114-6 conserve deux faits générateurs différents. L’interruption découle de l’acte du procureur, tandis que l’extinction exige que toutes les obligations acceptées soient exécutées dans les délais impartis."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour une semaine de 49 heures, comment vérifier si une dérogation couvre les salariés concernés avant de calculer le plafond de l’amende selon la nature et la date de notification de l’antécédent ?",
+      "article_ids": [
+        "LEGIARTI000033020414",
+        "LEGIARTI000035653102",
+        "LEGIARTI000054335756",
+        "LEGIARTI000037388958"
+      ]
+    }
+  ]
+}
