@@ -1,0 +1,24 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000038587586",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000038587586",
+        "LEGIARTI000049720309"
+      ],
+      "facts": "En 2026, une entreprise privée a un effectif stable de 45 salariés et ses titres ne sont cotés ni sur un marché réglementé ni sur un marché de croissance des PME. Dans la première situation, neuf salariés participent à un rachat réservé aux salariés, et le PEE est établi par un accord qui fixe leur identité, le contrôle final et le terme de l’opération. Le fonds dédié est investi à 95 % en titres de l’entreprise. Dans la seconde situation, le même portefeuille est constitué dans un fonds commun de placement d’entreprise ordinaire, hors rachat réservé aux salariés. Le fonds ne dispose d’aucun mécanisme de liquidité et aucun engagement de rachat dérogatoire n’a été pris.",
+      "expected": "Dans la première situation, le nombre de participants et la proportion de titres satisfont aux conditions examinées du fonds de rachat. Dans la seconde, 5 % d’autres actifs ne suffisent pas au minimum d’un tiers de titres liquides, même si la totalité de ces autres actifs est liquide. La source et la réécriture donnent la même issue.",
+      "reasoning": "L. 3332-16 permet le fonds de rachat lorsque 20 % au moins des salariés participent dans une entreprise de 50 salariés au plus. Neuf sur 45 atteint ce seuil. Cet article autorise par dérogation une proportion de 95 % en titres de l’entreprise. L. 3332-17 impose le tiers de titres liquides au fonds ordinaire dans les faits donnés."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049720096"
+      ],
+      "facts": "En 2026, une société demande l’agrément d’entreprise solidaire d’utilité sociale. Toutes les conditions autres que celles relatives aux rémunérations sont satisfaites. Pour le cas, le SMIC annuel à temps complet est de 20 000 euros et le minimum annuel de branche à temps complet est de 24 000 euros. Les cinq personnes les mieux rémunérées, toutes à temps complet, ont perçu respectivement 240 000, 165 000, 150 000, 145 000 et 140 000 euros sur la même année, primes comprises. Variante indépendante : le minimum de branche n’est pas supérieur au SMIC.",
+      "expected": "La moyenne est de 168 000 euros et la rémunération la plus élevée est de 240 000 euros. Avec le minimum de branche supérieur, ces deux chiffres atteignent exactement les plafonds autorisés. Dans la variante, ils dépassent respectivement les plafonds de 140 000 et de 200 000 euros. Le corpus et la réécriture donnent la même issue.",
+      "reasoning": "L. 3332-17-1, I, 3°, applique le plafond de sept fois à la moyenne des cinq plus fortes rémunérations et celui de dix fois à la rémunération la plus élevée. Le minimum de branche remplace le SMIC comme référence s’il est supérieur. Les deux plafonds sont inclusifs."
+    }
+  ]
+}
