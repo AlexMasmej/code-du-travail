@@ -1,0 +1,110 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000055060520",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000055060520",
+        "LEGIARTI000038031255",
+        "LEGIARTI000052437402"
+      ],
+      "facts": "Le lundi 9 novembre 2026, au cours de la procédure préalable à la convention d’objectifs et de moyens (COM), la commission paritaire interprofessionnelle régionale (CPIR) d’une région transmet au préfet de région un état des orientations de son activité et de l’évolution prévisionnelle des charges qui en résultent. Le jeudi 12 novembre 2026, le ministre chargé de la formation professionnelle établit le modèle national triennal de COM ; l’instance paritaire nationale agréée a été associée à son élaboration. Le mardi 1er décembre 2026, la CPIR et le préfet de région signent sur ce modèle une COM couvrant les années 2027 à 2029. Par hypothèse, l’arrêté prévu au II de D. 6323-21-4, absent du corpus, fixe le minimum à 3 % et le maximum à 5 % des sommes perçues au titre des fonds du 5° de L. 6123-5 ; ces valeurs sont fictives et retenues pour le seul test. La clause de la COM fixe le plafond des frais de gestion à 5,5 % de ces sommes ; dans une variante, à 4,5 %.",
+      "expected": "À 5,5 %, la clause de plafond méconnaît le II de D. 6323-21-4, qui impose un plafond compris entre le minimum et le maximum ; à 4,5 %, elle s’y conforme. La COM est conclue par les deux parties désignées, sur le modèle national, après la transmission préalable de l’état prévu au I de D. 6323-21-3. Les parties doivent ensuite évaluer chaque année le suivi de la convention et le niveau de réalisation des objectifs. C’est le préfet de région qui transmet à France compétences et au ministre une copie de la COM, puis de chaque évaluation annuelle. Le contrôle ne tranche pas l’assiette du plafond pour les sommes de 2027 à 2029 (voir la limite exposée dans le raisonnement).",
+      "reasoning": "D. 6323-21-3 (LEGIARTI000055060520, en vigueur depuis le 6 novembre 2026, sans date de fin) désigne les deux parties, la durée triennale, le modèle national, l’association de l’instance paritaire nationale de L. 6323-17-5-1, la transmission préalable par la CPIR (I), l’évaluation annuelle par les parties (II) et la transmission des copies par le préfet (III). Les trois actes, datés des 9 et 12 novembre et du 1er décembre 2026, sont postérieurs au 6 novembre 2026. L. 6323-17-5-1 (LEGIARTI000052437402) est applicable du 1er janvier 2026 au 1er janvier 2027 exclu, donc le 12 novembre 2026. D. 6323-21-4 (LEGIARTI000038031255, en vigueur depuis le 1er janvier 2019) confie à la COM la détermination du plafond (I), « compris entre un minimum et un maximum » fixés par arrêté (II) : 5,5 % excède le maximum supposé de 5 %, 4,5 % se situe entre 3 % et 5 %. Limite : L. 6123-5 (LEGIARTI000053549490), dont le 5° définit l’assiette, et L. 6323-17-5-1 portent dans le corpus une fin de validité au 1er janvier 2027 (abrogation différée), sans texte successeur au corpus. L’assiette applicable aux sommes perçues de 2027 à 2029 et l’instance associée au prochain modèle ne sont donc pas tranchées ici ; la troisième piste inter-lots pose cette question."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038031255",
+        "LEGIARTI000047962525",
+        "LEGIARTI000038031259",
+        "LEGIARTI000039738038"
+      ],
+      "facts": "Aucune COM n’a été conclue entre une CPIR et le préfet de région pour l’exercice 2025. Les frais de gestion de la CPIR pour 2025 s’élèvent à 450 000 €. Ils relèvent tous des 1° à 5° de D. 6323-21-5 et aucun ne concerne les projets de reconversion professionnelle du 4° du I de L. 4163-7 ni les actions financées par le fonds d’investissement dans la prévention de l’usure professionnelle. Par hypothèse, l’arrêté du II de D. 6323-21-4 ne figurant pas au corpus : appliqués aux sommes perçues par la CPIR en 2025 au titre des fonds du 5° de L. 6123-5, le minimum représente 400 000 € et le maximum 650 000 €. Sur proposition du préfet de région, le ministre chargé de la formation professionnelle adresse à la CPIR une mise en demeure motivée par lettre recommandée. L’avis de réception est signé le lundi 2 novembre 2026. La CPIR ne présente aucune observation, ni écrite ni orale. Le ministre envisage d’ordonner un versement au Trésor public, soit le vendredi 20 novembre 2026, soit le vendredi 4 décembre 2026, d’un montant de 60 000 € ou de 50 000 €.",
+      "expected": "Faute de COM, les frais ne peuvent excéder le minimum : ils le dépassent de 50 000 €. Ils seraient restés sous un plafond conventionnel fixé au maximum de 650 000 €. Le 20 novembre 2026, aucune des mesures ne peut être prise : la CPIR n’a pas répondu et le délai d’un mois n’est pas expiré. Le 4 décembre 2026, le délai est expiré. Le ministre peut alors décider un versement au Trésor public de 50 000 € au plus. Une décision de 60 000 € excède le montant du dépassement constaté. Le recouvrement suit les modalités, sûretés, garanties et sanctions des taxes sur le chiffre d’affaires.",
+      "reasoning": "Le III de D. 6323-21-4 (LEGIARTI000038031255, depuis le 1er janvier 2019) limite les frais au minimum du II en l’absence de COM. Le 4° de D. 6323-21 (LEGIARTI000039738038, depuis le 1er janvier 2020, autre lot) renvoie au même III. D. 6323-21-5 (LEGIARTI000047962525, applicable depuis le 1er septembre 2023 selon sa note) énumère les frais de gestion. Les frais des projets du 4° du I de L. 4163-7 et des actions du fonds d’usure professionnelle relèvent d’une prise en charge spécifique ; ils sont exclus des faits, de sorte que leur traitement au regard du plafond n’est pas en cause. Calcul : 450 000 − 400 000 = 50 000 €. D. 6323-21-6 (LEGIARTI000038031259, depuis le 1er janvier 2019) vise le dépassement des plafonds ; son 1° se réfère aux « plafonds et objectifs prévus aux articles D. 6323-21-3 et D. 6323-21-4 », ce qui inclut la limite du III. Il exige une mise en demeure motivée sur proposition du préfet, reçue à date certaine. Les mesures ne sont possibles qu’au vu des éléments de réponse ou après l’expiration du délai d’un mois. Du lundi 2 au vendredi 20 novembre 2026, 18 jours seulement se sont écoulés. Le vendredi 4 décembre 2026, plus d’un mois s’est écoulé, que le dernier jour du délai soit le mercredi 2 ou le jeudi 3 décembre ; aucune prorogation n’est en cause. Le 2° limite le versement à « tout ou partie » du « montant du dépassement constaté ». Les montants de 2025 étant donnés, la version du 5° de L. 6123-5 applicable en 2025, antérieure à celle du corpus, n’intervient pas dans le calcul."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000039791684",
+        "LEGIARTI000042907366",
+        "LEGIARTI000039791695",
+        "LEGIARTI000038007342",
+        "LEGIARTI000044539699"
+      ],
+      "facts": "Le mardi 8 décembre 2026, une CPIR instruit les projets de transition professionnelle sur son propre logiciel régional. Elle n’alimente pas le système d’information national commun aux CPIR. Elle invoque la mission d’harmonisation des systèmes d’information des CPIR confiée à France compétences par l’article 2 du décret n° 2019-1492 du 27 décembre 2019, reproduit en note. Un salarié dont elle a autorisé le projet le mardi 3 novembre 2026 entre en formation le lundi 7 décembre 2026. Les données de cette entrée relèvent des catégories du II de R. 6323-34.",
+      "expected": "La CPIR doit recourir au système d’information national commun et l’alimenter ; la note ne l’en dispense pas en 2026. Tant qu’elle ne l’alimente pas, le système commun ne dispose pas des données de ce projet et ne peut pas les transmettre au système d’information du compte personnel de formation (SI-CPF). France compétences est responsable des traitements de données à caractère personnel mis en œuvre au moyen du système commun. Pour le SI-CPF, le ministre chargé de la formation professionnelle et la Caisse des dépôts et consignations sont responsables conjoints ; la Caisse le met en œuvre et le gère.",
+      "reasoning": "R. 6323-21-7 (LEGIARTI000039791684, depuis le 30 décembre 2019) confie à France compétences la conception, le déploiement, l’exploitation, la maintenance, le pilotage et la gouvernance du système (I). Son II impose aux CPIR d’y recourir pour l’exercice de leurs missions et de l’alimenter. La note commune à R. 6323-21-7, R. 6323-21-8 et R. 6323-21-9 limite la mission d’harmonisation à la période du 1er janvier au 31 décembre 2020 ; elle n’a plus d’objet le 8 décembre 2026. R. 6323-21-8 (LEGIARTI000042907366, depuis le 31 décembre 2020) désigne France compétences comme responsable des traitements. R. 6323-21-9 (LEGIARTI000039791695, depuis le 30 décembre 2019) limite la transmission vers le SI-CPF aux données du II de R. 6323-34 (LEGIARTI000050924189) « dont il dispose ». R. 6323-31 (LEGIARTI000038007342, depuis le 1er janvier 2019) et R. 6323-32 (LEGIARTI000044539699, applicable depuis le 1er janvier 2022 selon sa note) régissent le SI-CPF autorisé en application de L. 6323-8. Le système commun est « prévu à l’article L. 6323-17-2 ». La version de cet article au corpus (LEGIARTI000047452262) cesse d’être applicable le 1er janvier 2027 ; les faits sont donc placés en novembre et décembre 2026."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000039216085",
+        "LEGIARTI000039644960",
+        "LEGIARTI000038013641",
+        "LEGIARTI000037385125"
+      ],
+      "facts": "En 2025, une salariée a travaillé 803 heures, sans absence, dans une entreprise où aucun accord collectif ne fixe la durée du travail à temps plein. Sa rémunération est établie en fonction d’un horaire. Elle n’a fait aucune déclaration au titre de L. 6323-11-1, et aucun accord ne prévoit d’alimentation plus favorable. Avant l’alimentation au titre de 2025, son compte présente un solde de 1 200 €. Variante 1 : elle a travaillé 804 heures. Variante 2 : en plus de ses 803 heures salariées, elle exerce du 1er janvier au 31 décembre 2025 une activité d’artisane relevant de L. 6323-25, sans absence ; elle s’est effectivement acquittée de la contribution à la formation professionnelle due à ce titre. Variante 3 : faits de la variante 2, mais cette contribution n’a pas été acquittée.",
+      "expected": "Cas de base : le compte reçoit 249,85 € et passe à 1 449,85 €. Variante 1 : il reçoit 500 €. Variante 2 : la Caisse des dépôts et consignations applique le montant annuel le plus favorable, soit 500 €, et le plafond de 5 000 €, sans additionner les deux alimentations. Variante 3 : l’activité indépendante n’ouvre pas d’alimentation ; seule l’alimentation salariée de 249,85 € est due.",
+      "reasoning": "R. 6323-1 (LEGIARTI000038013641, depuis le 1er janvier 2019) retient une référence de 1 607 heures en l’absence d’accord ; la moitié est de 803,5 heures. Avec 803 heures, l’alimentation est proratisée : 500 × 803 / 1 607 = 249,844… €, arrondis au centime supérieur, soit 249,85 €. Avec 804 heures, la moitié est atteinte et le compte reçoit 500 €. R. 6323-22 (LEGIARTI000039216085, depuis le 14 octobre 2019) fixe pour le travailleur de L. 6323-25 500 € par année de travail, plafond 5 000 € ; l’activité couvrant l’année entière, aucune proratisation ne s’applique. R. 6323-27 (LEGIARTI000039644960, applicable depuis le 1er janvier 2020 selon sa note) vise le titulaire qui relève de plusieurs catégories la même année : la Caisse applique un montant annuel, le plus favorable, et non la somme des deux. L. 6323-27 (LEGIARTI000037385125, depuis le 1er janvier 2019) subordonne l’alimentation du travailleur indépendant à l’acquittement effectif de la contribution ; sans paiement, cette catégorie ne fournit aucun montant à comparer. Tous les soldes restent sous 5 000 €."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000052141001",
+        "LEGIARTI000052140587",
+        "LEGIARTI000048598288",
+        "LEGIARTI000054785526"
+      ],
+      "facts": "Un travailleur handicapé est admis à mi-temps dans un établissement ou service d’accompagnement par le travail (ESAT) du 1er janvier au 31 décembre 2026, sans absence ni autre activité. Avant l’alimentation au titre de 2026, son compte présente un solde de 7 600 € ; dans une variante, de 4 000 €. Pour la contribution de L. 6323-36 afférente à novembre 2026, la fraction de la rémunération garantie financée par l’ESAT s’élève à 25 000 €, et l’aide au poste financée par l’État à 100 000 €.",
+      "expected": "Au titre de 2026, le compte est porté à 8 000 €, soit un crédit de 400 €. Dans la variante, il reçoit 800 € entiers et passe à 4 800 €, sans réduction pour temps partiel. Pour novembre 2026, la contribution de l’ESAT est de 150 €, non de 250 €. Elle est versée à l’opérateur de compétences dont l’ESAT relève, puis à France compétences.",
+      "reasoning": "R. 6323-29 (LEGIARTI000052141001, depuis le 28 août 2025) prévoit 800 € « par année d’admission à temps plein ou à temps partiel », dans la limite de 8 000 €. Le mi-temps n’entraîne donc aucune proratisation, à la différence du II de R. 6323-1 pour les salariés. 7 600 + 800 dépasserait le plafond : le crédit est limité à 400 €. Ces montants dépassent les 500 € et 5 000 € de R. 6323-1, comme l’exige L. 6323-34 (LEGIARTI000048598288, depuis le 20 décembre 2023). D. 6323-29-2 (LEGIARTI000052140587, depuis le 28 août 2025) fixe la contribution à 0,20 % d’une assiette égale à la fraction financée par l’ESAT plus la moitié de l’aide au poste : 25 000 + 50 000 = 75 000 €, et 0,20 % × 75 000 = 150 €. Appliquer 0,20 % aux 125 000 € donnerait 250 €, ce que le texte exclut. L. 6323-36 (LEGIARTI000054785526, depuis le 21 février 2026) prévoit un taux d’au plus 0,35 %. Il désigne l’opérateur de compétences, puis l’institution de L. 6123-5 (LEGIARTI000053549490, applicable jusqu’au 1er janvier 2027 exclu). Le contrôle ne tranche pas si cette assiette est la « partie forfaitaire de la rémunération garantie » visée par la loi : la fiche de simplification du lot lot-000048600483 pose déjà cette question en piste inter-lots. Ces articles ne fixent pas la périodicité de la contribution ; le calcul vaut pour l’assiette donnée."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051926753",
+        "LEGIARTI000051926760",
+        "LEGIARTI000051926767",
+        "LEGIARTI000053572418",
+        "LEGIARTI000054337187"
+      ],
+      "facts": "Le lundi 7 décembre 2026, trois personnes demandent à mobiliser leurs droits pour une préparation au permis de catégorie B. L’auto-école est agréée au titre du code de la route, a fait la déclaration de L. 6351-1 et détient la certification de L. 6316-1. Aucune des trois ne détient de permis en cours de validité sur le territoire national, ni ne fait l’objet d’une suspension ou d’une interdiction de solliciter un permis. Pour chacune, le permis contribue à un projet professionnel. A est demandeur d’emploi et ne bénéficie d’aucun financement d’un tiers. B, admis en ESAT, est titulaire du contrat d’accompagnement par le travail visé par L. 6323-33 ; il n’est pas inscrit comme demandeur d’emploi et donne son accord exprès ; la région abonde son compte de 99 €, ou de 100 € dans une variante. C, artisan travailleur indépendant relevant de L. 6323-25 et non inscrit comme demandeur d’emploi, obtient de son fonds d’assurance-formation de non-salariés un abondement de 100 €.",
+      "expected": "A : la préparation est éligible sans financement d’un tiers. B : elle n’est pas éligible avec 99 € ; elle l’est avec 100 €. C : elle est éligible.",
+      "reasoning": "Le 4° du II de L. 6323-6 (LEGIARTI000054337187, depuis le 27 juin 2026) rend éligible la préparation au permis du groupe léger pour les demandeurs d’emploi, ou lorsqu’elle est financée par l’un des tiers des 2° à 12° du II de L. 6323-4 (LEGIARTI000054703482, depuis le 19 août 2026), dont les régions (7°) et les fonds d’assurance-formation de non-salariés (10°). D. 6323-8 (LEGIARTI000053572418, depuis le 26 février 2026) exige le projet professionnel, l’absence de suspension ou d’interdiction, l’absence de permis valide pour une catégorie du groupe léger autre que BE, et les trois qualités de l’auto-école. Il fixe à cent euros le minimum du financement d’un tiers. D. 6323-22 (LEGIARTI000051926753), D. 6323-29-1 (LEGIARTI000051926760) et D. 6323-23 (LEGIARTI000051926767), applicables depuis le 1er août 2025 selon leurs notes, rendent D. 6323-8 applicable aux formations des demandeurs d’emploi de L. 6323-21, des personnes de L. 6323-33 et des travailleurs de L. 6323-25. A relève de la branche des demandeurs d’emploi. B ne peut relever que de celle du financement d’un tiers : 99 € est inférieur au minimum de cent euros, 100 € l’atteint ; L. 6323-33 exige en outre son accord exprès. C atteint le minimum par le 10°."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Lorsqu’une CPIR dépasse le plafond de frais de gestion de D. 6323-21-4, quelle autorité peut retirer son agrément, et après quel délai ? D. 6323-21-6 s’applique en cas de dépassement des plafonds ou de non-atteinte des objectifs prévus aux articles D. 6323-21-3 et D. 6323-21-4. Le ministre chargé de la formation professionnelle, sur proposition du préfet de région, adresse une mise en demeure motivée qui ouvre un mois pour des observations écrites et, le cas échéant, orales. Au vu des réponses ou à l’expiration du délai, il peut notifier des mesures correctives suivies, décider un versement au Trésor public de tout ou partie du dépassement, nommer un administrateur provisoire ou retirer l’agrément. D. 6323-19-2 permet au préfet de région de retirer l’agrément lorsque la CPIR ne satisfait plus à L. 6323-17-6, D. 6323-20-1, D. 6323-21, D. 6323-21-2 ou D. 6323-21-4. Il adresse une mise en demeure motivée qui ouvre deux mois pour des observations écrites ou orales. Au vu des réponses ou à l’expiration du délai, il peut retirer l’agrément par un arrêté qui fixe la date d’effet et la dévolution des biens, notifié et publié au recueil des actes administratifs. Pour une mise en demeure reçue le lundi 2 novembre 2026 et restée sans réponse, un retrait le vendredi 4 décembre 2026 est-il ouvert au ministre, alors que la voie préfectorale ménage deux mois à la CPIR ?",
+      "article_ids": [
+        "LEGIARTI000038031259",
+        "LEGIARTI000055060520",
+        "LEGIARTI000038031255",
+        "LEGIARTI000041541581",
+        "LEGIARTI000052437413",
+        "LEGIARTI000038031218",
+        "LEGIARTI000039738038",
+        "LEGIARTI000038031247"
+      ]
+    },
+    {
+      "question": "Depuis le 1er janvier 2026, qui peut nommer un administrateur auprès d’une CPIR, et à quelle condition ? L. 6323-17-6, dans sa version issue de la loi n° 2025-989 du 24 octobre 2025, prévoit qu’« en cas de dysfonctionnement répété ou de défaillance de la commission, un administrateur est nommé par le ministre chargé de la formation professionnelle ». Cet administrateur prend toute décision pour le compte de la commission afin de rétablir son fonctionnement normal. D. 6323-19-1 vise les dysfonctionnements répétés ou les défaillances. Le préfet de région adresse une mise en demeure motivée qui ouvre un mois pour des observations écrites et, le cas échéant, orales, avec les mesures correctives envisagées. Il peut ensuite nommer « en application de l’article L. 6323-17-6 » un administrateur provisoire, par un arrêté qui fixe la durée de ses fonctions, pour une opération déterminée ou pour gérer et représenter l’organisme à la place du conseil d’administration et de la direction générale. D. 6323-21-6 permet au ministre, après un dépassement des plafonds ou une non-atteinte des objectifs, sur proposition du préfet, après mise en demeure motivée et délai d’un mois, de notifier des mesures correctives suivies, de décider un versement au Trésor public de tout ou partie du dépassement, de nommer un administrateur provisoire ou de retirer l’agrément, sans exiger de répétition ni de défaillance pour la nomination prévue à son 3°. Pour une CPIR qui a dépassé son plafond pour la seule année 2025, sans autre manquement, une nomination par le ministre en décembre 2026 sur le fondement du 3° respecte-t-elle la condition légale, et le préfet garde-t-il la compétence que lui reconnaît D. 6323-19-1 ?",
+      "article_ids": [
+        "LEGIARTI000038031259",
+        "LEGIARTI000052437413",
+        "LEGIARTI000041541588"
+      ]
+    },
+    {
+      "question": "Les renvois du lot vers des articles dont la version au corpus cesse d’être applicable le 1er janvier 2027 conservent-ils un objet après cette date ? D. 6323-21-3 (version du 6 novembre 2026, sans date de fin) associe à l’élaboration du modèle national de COM l’instance paritaire nationale « mentionnée à l’article L. 6323-17-5-1 ». D. 6323-21-4 (sans date de fin) exprime le minimum et le maximum du plafond des frais de gestion en pourcentage des sommes perçues au titre des fonds du 5° de L. 6123-5. D. 6323-21-5 (sans date de fin) soumet les frais d’instruction, de gestion et de suivi des projets de reconversion du compte professionnel de prévention et des actions financées par la dotation du fonds d’investissement dans la prévention de l’usure professionnelle à une prise en charge spécifique par les dotations de D. 6123-26-1, assise sur les montants consommés. R. 6323-21-7 (sans date de fin) vise le système d’information national commun « prévu à l’article L. 6323-17-2 ». Les versions de L. 6323-17-5-1, L. 6123-5, D. 6123-26-1 et L. 6323-17-2 figurant au corpus sont toutes en abrogation différée au 1er janvier 2027, sans texte successeur au corpus. Pour une COM signée le mardi 1er décembre 2026 pour 2027 à 2029, sur quelle assiette se calcule le plafond des frais de gestion de 2027, et à quel texte se rattache alors le système commun que les CPIR doivent alimenter ?",
+      "article_ids": [
+        "LEGIARTI000055060520",
+        "LEGIARTI000038031255",
+        "LEGIARTI000047962525",
+        "LEGIARTI000039791684",
+        "LEGIARTI000052437402",
+        "LEGIARTI000053549490",
+        "LEGIARTI000051777197",
+        "LEGIARTI000047452262"
+      ]
+    }
+  ]
+}
