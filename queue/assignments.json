@@ -20522,7 +20522,7 @@
       "notified": "active",
       "checked_head": "47ff346f298cd516acf621874811ff9561205f17",
       "file_matches": true,
-      "next_status_check": "2026-12-12T22:03:05Z"
+      "next_status_check": "2026-12-13T04:04:11Z"
     },
     "2812": {
       "owner": "AlexMasmej",
@@ -31015,12 +31015,14 @@
       "unit": "inter-a1beb543b2824e30c8c9573addc80aeb91f62f8950c16895f86cc2c517397a7c",
       "mission": "cross-check",
       "basis": "cross-inter-a1beb543b2824e30c8c9573addc80aeb91f62f8950c16895f86cc2c517397a7c",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4339,
       "assigned_at": "2026-12-12T21:45:42Z",
       "expires_at": "2026-12-14T21:45:42Z",
       "web_ticket": "67a31f27fd6e45589cc9ed123583fc2a",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "27aeb31bb4abca1e073617c5340f5aa1524282d1",
+      "file_matches": true
     },
     "4329": {
       "owner": "AlexMasmej",
@@ -31041,12 +31043,14 @@
       "unit": "inter-dc3a4a7f728a487dd2a94f8baf4da5e3cdaa42a75a7a7eb09e2978450f9e5297",
       "mission": "cross-check",
       "basis": "cross-inter-dc3a4a7f728a487dd2a94f8baf4da5e3cdaa42a75a7a7eb09e2978450f9e5297",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4340,
       "assigned_at": "2026-12-12T21:48:49Z",
       "expires_at": "2026-12-14T21:48:49Z",
       "web_ticket": "90c06a6aaeee4cc88adb09febcdcf723",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "f47a4085c25c70f39bc80056b7d337a55d5879ac",
+      "file_matches": true
     },
     "4334": {
       "owner": "AlexMasmej",
@@ -31083,9 +31087,20 @@
       "expires_at": "2026-12-14T22:02:36Z",
       "web_ticket": "a5bd4e2ac59b456d9c46e6307148cbfd",
       "notified": "active"
+    },
+    "4341": {
+      "owner": "AlexMasmej",
+      "unit": "inter-83086a457bd9f356e9a7f88b62f2d6e94cfc65199fcad970f6ef839abedb1bfc",
+      "mission": "cross-check",
+      "basis": "cross-inter-83086a457bd9f356e9a7f88b62f2d6e94cfc65199fcad970f6ef839abedb1bfc",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-12T22:04:11Z",
+      "expires_at": "2026-12-14T22:04:11Z",
+      "web_ticket": "64a51e4f392a4d99b16cbc5dc96e1fcd"
     }
   },
-  "updated_at": "2026-12-12T22:03:19Z",
+  "updated_at": "2026-12-12T22:04:52Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -48209,11 +48224,11 @@
     },
     "4327": {
       "evidence": "self-declared",
-      "fork_write": "undeclared",
-      "mode": "undeclared",
-      "until": null,
-      "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-14T22:03:05Z",
+      "status": "declared",
+      "next_action": "follow-current-pr"
     },
     "4329": {
       "evidence": "self-declared",
@@ -48229,7 +48244,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "4334": {
       "evidence": "self-declared",
@@ -48254,11 +48269,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "4341": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-12T22:02:36Z",
+    "observed_at": "2026-12-12T22:04:11Z",
     "complete": true,
     "entries": [
       {
@@ -58249,6 +58272,20 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-420f10eab0266615c3b2bc52808eba44bef83f0452209ab4928a00a4df3df596"
+      },
+      {
+        "pr": 4339,
+        "head": "27aeb31bb4abca1e073617c5340f5aa1524282d1",
+        "owner": "Pop-rider",
+        "mission": "cross-check",
+        "unit": "inter-a1beb543b2824e30c8c9573addc80aeb91f62f8950c16895f86cc2c517397a7c"
+      },
+      {
+        "pr": 4340,
+        "head": "f47a4085c25c70f39bc80056b7d337a55d5879ac",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-dc3a4a7f728a487dd2a94f8baf4da5e3cdaa42a75a7a7eb09e2978450f9e5297"
       }
     ],
     "file_cache": {
