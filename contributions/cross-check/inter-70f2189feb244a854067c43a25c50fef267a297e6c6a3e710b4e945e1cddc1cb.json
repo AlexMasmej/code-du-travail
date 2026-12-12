@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-70f2189feb244a854067c43a25c50fef267a297e6c6a3e710b4e945e1cddc1cb",
+  "conclusion": "garder-distinct",
+  "text": "Oui : le dossier technique doit être joint à la demande d’examen CE de type. R. 4313-25 dispose que la demande « comporte » ce dossier, et R. 4313-28 que l’organisme saisi de la demande l’examine. La souplesse de R. 4313-6, un dossier disponible ou pouvant l’être dans de brefs délais, concerne sa tenue par le responsable de la mise sur le marché, non son dépôt auprès de l’organisme notifié. Rédaction commune testée pour le 3° de R. 4313-25 : « L’indication que le dossier technique prévu à l’article R. 4313-6 est disponible ou peut l’être dans de brefs délais. » Elle est rejetée : elle rendrait complète une demande sans dossier. Conserver les deux règles, qui ont des objets différents. L’analyse porte sur le code du travail ; elle ne préjuge pas des règlements européens applicables aux mêmes produits.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000019761218",
+      "analysis": "R. 4313-25 (version du 29 décembre 2009) énumère le contenu de la demande d’examen CE de type : identité et adresse du demandeur, lieu de fabrication, dossier technique « prévu par l’article R. 4313-6 ». Le renvoi identifie le dossier par son objet. Il n’importe pas la faculté de le produire plus tard, alors que R. 4313-26 prévoit expressément, pour le modèle de machine, une solution de remplacement."
+    },
+    {
+      "article_id": "LEGIARTI000019761296",
+      "analysis": "R. 4313-6 (version du 29 décembre 2009) subordonne la mise sur le marché des machines et équipements soumis à une procédure d’évaluation de la conformité à la constitution d’un dossier technique, qui « est disponible ou peut l’être dans de brefs délais ». Cette règle vaut pour toutes les procédures, y compris celles sans organisme notifié."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000019761218", "LEGIARTI000019761296"],
+      "facts": "Un fabricant dépose auprès d’un organisme notifié une demande d’examen CE de type pour une machine. Il indique ses nom et adresse et le lieu de fabrication, joint le dossier technique complet et précise que celui-ci reste disponible dans ses locaux.",
+      "source_outcome": "La demande comporte les trois éléments de R. 4313-25 et le dossier répond à R. 4313-6. Elle est complète sur ces points.",
+      "draft_outcome": "Le fabricant a indiqué que le dossier est disponible. La demande est complète sur ces points. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000019761218", "LEGIARTI000019761296"],
+      "facts": "Même demande, mais sans dossier technique. Le fabricant écrit qu’il pourra le rassembler sous cinq jours, ce qui est exact et constitue un bref délai.",
+      "source_outcome": "Le fabricant respecte la condition de disponibilité de R. 4313-6. Sa demande ne comporte pourtant pas le dossier exigé par le 3° de R. 4313-25 : elle est incomplète jusqu’à sa production.",
+      "draft_outcome": "L’indication que le dossier peut être disponible dans de brefs délais suffit. La demande est complète. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000019761218", "LEGIARTI000019761296"],
+      "facts": "Un fabricant met sur le marché une machine soumise au seul contrôle interne de la fabrication, sans examen CE de type. Le dossier technique est constitué et peut être réuni dans de brefs délais. Il n’est transmis à aucun organisme notifié.",
+      "source_outcome": "R. 4313-25 ne s’applique pas, faute de demande d’examen. R. 4313-6 est respecté : le dossier peut être disponible dans de brefs délais.",
+      "draft_outcome": "La rédaction testée ne modifie que la demande d’examen, absente ici. R. 4313-6 est respecté. Le résultat est le même."
+    }
+  ]
+}
