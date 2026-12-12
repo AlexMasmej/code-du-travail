@@ -1,0 +1,25 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000053606086",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": ["LEGIARTI000037388920", "LEGIARTI000049794769"],
+      "facts": "Lors d’une première réunion du conseil d’administration de France Travail, neuf membres sont présents et trois autres sont représentés par trois procurations régulières. Le projet de budget recueille neuf voix sur douze. Le conseil est convoqué à nouveau dix jours après sur le même projet. Huit membres sont alors présents, un neuvième est représenté, et le projet recueille six voix sur neuf.",
+      "expected": "La première réunion ne peut valablement adopter le budget. Le second vote peut l’adopter et atteint la majorité des deux tiers.",
+      "reasoning": "R. 5312-16 exige dix membres présents à la première réunion et permet de délibérer quel que soit le nombre de présents à la réunion reconvoquée dans les quinze jours. Les procurations comptent pour le vote, mais pas pour atteindre les dix présents. L. 5312-5 conserve le calcul des deux tiers sur les membres présents ou représentés, soit six sur neuf au second vote."
+    },
+    {
+      "article_ids": ["LEGIARTI000018767084", "LEGIARTI000049816426"],
+      "facts": "Le directeur général décide de nommer un directeur régional, puis délègue à un agent placé sous son autorité la seule signature d’un acte qui formalise une autre décision déjà prise par lui. Les autres formalités sont remplies. Dans la variante, il veut transférer à cet agent le pouvoir de décider lui-même, alors qu’aucune délibération du conseil ne fixe de cadre à une telle délégation.",
+      "expected": "La nomination régionale relève du directeur général, qui peut aussi déléguer la signature de l’acte dans ces conditions. Dans la variante, une délégation de signature ne suffit pas à transférer le pouvoir de décision.",
+      "reasoning": "L. 5312-6 définit la fonction du directeur général dans le cadre fixé par le conseil. R. 5312-19 lui attribue la nomination des directeurs régionaux et distingue la délégation de signature aux agents sous son autorité de la délégation de pouvoirs, encadrée par une délibération du conseil. La réécriture conserve cette répartition."
+    },
+    {
+      "article_ids": ["LEGIARTI000037388920", "LEGIARTI000048600750", "LEGIARTI000049816422"],
+      "facts": "Au premier jour du nouvel exercice, le conseil de France Travail n’a pas encore voté le budget. L’institution dispose d’un budget régulièrement adopté pour l’exercice précédent. Elle envisage de poursuivre le paiement de ses charges de personnel dans la section adéquate sur cette base. Dans la variante, elle veut prendre un excédent des allocations de solidarité retracées pour le compte de l’État afin de couvrir ces mêmes charges, dans l’attente du vote.",
+      "expected": "Les opérations de recettes et de dépenses peuvent se poursuivre sur la base du budget précédent. Le retard du vote ne permet pas de transférer des crédits de la section des allocations de l’État aux charges de personnel.",
+      "reasoning": "R. 5312-22 fixe la base transitoire lorsque le budget n’a pas été voté au début de l’exercice. L. 5312-7 maintient la non-fongibilité des sections dans les deux rédactions. Le régime transitoire ne substitue ni un vote du directeur général à celui prévu par L. 5312-5, ni une section à l’autre."
+    }
+  ]
+}
