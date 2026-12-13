@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000032930061",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000019761296",
+        "LEGIARTI000045651895",
+        "LEGIARTI000018531910"
+      ],
+      "facts": "Le 3 décembre 2026, une machine industrielle complète, équipement de travail ordinaire soumis à évaluation de conformité lors de sa première mise sur le marché, est destinée à la production en France. Aucune transformation de la machine ni modification de la situation juridique des entreprises n’intervient. Elle a servi deux ans exclusivement au Canada. L’importateur français, responsable de la mise sur le marché, veut l’importer pour la louer. Aucun dossier technique n’a été constitué par quiconque. Il promet de le créer le lendemain de l’importation.",
+      "expected": "Source et réécriture interdisent l’importation dans ces conditions. L’usage canadien ne permet pas de se placer sous le seul régime de l’occasion.",
+      "reasoning": "R. 4311-1 retient l’absence d’usage effectif dans un État membre et vise l’importation. R. 4313-6 subordonne celle-ci à la constitution du dossier. Le bref délai admis pour rendre disponible un dossier constitué n’autorise pas sa création après coup. L’omission du second « par » conserve les responsables possibles. R. 4313-17 interdit l’importation sans les formalités préalables."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000019761264",
+        "LEGIARTI000018531908",
+        "LEGIARTI000018531906"
+      ],
+      "facts": "Le 3 décembre 2026, une machine industrielle complète, équipement de travail ordinaire soumis à évaluation de conformité lors de sa première mise sur le marché, est destinée à la production en France. Aucune transformation de la machine ni modification de la situation juridique des entreprises n’intervient. Après deux ans d’utilisation effective en Allemagne, son propriétaire la prête gratuitement pour une semaine à une société française indépendante qui va s’en servir. Le prêteur entend ne remettre aucun certificat au motif qu’il en conserve la propriété.",
+      "expected": "Les deux textes exigent que le responsable du prêt remette au preneur un certificat de conformité lors de la mise à disposition.",
+      "reasoning": "L’usage allemand et la mise à disposition caractérisent l’occasion selon R. 4311-2. Les entreprises distinctes écartent le maintien en service de R. 4311-3. Pour un équipement de travail, R. 4313-14 inclut la mise à disposition à tout titre en vue de l’utilisation. Ni le prix ni le transfert de propriété ne conditionnent cette obligation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000019761264",
+        "LEGIARTI000018531908",
+        "LEGIARTI000018531906"
+      ],
+      "facts": "Le 3 décembre 2026, une machine industrielle complète, équipement de travail ordinaire soumis à évaluation de conformité lors de sa première mise sur le marché, est destinée à la production en France. Aucune transformation de la machine ni modification de la situation juridique des entreprises n’intervient. Après deux ans de production en France, un établissement met la machine à disposition d’un autre établissement de la même entreprise, pour une semaine de production, sans cession à un tiers.",
+      "expected": "Les deux lectures retiennent le maintien en service. Ce transfert interne ne déclenche pas la remise du certificat d’occasion de R. 4313-14.",
+      "reasoning": "L’usage effectif et le prêt répondraient isolément aux critères de R. 4311-2. R. 4311-3 vise précisément ces opérations au sein de la même entreprise. Le changement d’établissement ne suffit donc pas à traiter la machine comme un équipement d’occasion remis à un tiers. Cette réponse ne tranche pas les obligations liées à son utilisation."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment le lieu d’utilisation antérieure et l’identité de l’entreprise bénéficiaire départagent-ils, pour une machine, dossier technique préalable, certificat d’occasion et maintien en service ?",
+      "article_ids": [
+        "LEGIARTI000019761296",
+        "LEGIARTI000019761264",
+        "LEGIARTI000045651895",
+        "LEGIARTI000018531910",
+        "LEGIARTI000018531908",
+        "LEGIARTI000018531906"
+      ]
+    }
+  ]
+}
