@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000019761112",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000032932481",
+        "LEGIARTI000019761008"
+      ],
+      "facts": "Le 3 décembre 2026, un fabricant détermine la procédure d’évaluation en France pour une presse plieuse industrielle neuve, autonome, à chargement manuel, destinée au travail à froid des métaux. Seul le 9° de R. 4313-78 est susceptible de la classer dans la liste. Les valeurs sont les capacités maximales des éléments mobiles. Le modèle A atteint 6 mm et 31 mm/s. Le modèle B atteint 7 mm et 30 mm/s. Aucun dépassement supplémentaire n’est possible.",
+      "expected": "La source et la réécriture imposent pour chacun le contrôle interne de la fabrication prévu par R. 4313-75.",
+      "reasoning": "R. 4313-78, 9°, cumule deux dépassements stricts. A dépasse la vitesse mais atteint seulement la borne de course. B dépasse la course mais atteint seulement la borne de vitesse. Aucun ne relève de l’exception conservée au premier alinéa de R. 4313-75."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000032932481",
+        "LEGIARTI000019761018",
+        "LEGIARTI000019761008",
+        "LEGIARTI000043894051"
+      ],
+      "facts": "Le 3 décembre 2026, un fabricant détermine la procédure d’évaluation en France pour une presse plieuse industrielle neuve, autonome, à chargement manuel, destinée au travail à froid des métaux. Seul le 9° de R. 4313-78 est susceptible de la classer dans la liste. Les valeurs sont les capacités maximales des éléments mobiles. La presse peut atteindre 7 mm et 31 mm/s ensemble. Il est établi pour ce cas que la fabrication respecte les normes harmonisées visées et que celles-ci couvrent toutes les règles techniques pertinentes.",
+      "expected": "Dans les deux versions, le fabricant peut choisir le contrôle interne seul, l’examen CE de type avec contrôle interne ou l’assurance qualité complète.",
+      "reasoning": "Les deux seuils du 9° de R. 4313-78 sont franchis. R. 4313-75 écarte la règle générale pour cette machine. La conformité aux normes et la couverture complète sont deux conditions distinctes de R. 4313-76, ici réunies. Le contrôle interne seul reste donc une option par le 1° de ce dernier article."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000019761018",
+        "LEGIARTI000019761013",
+        "LEGIARTI000019761008",
+        "LEGIARTI000043894051"
+      ],
+      "facts": "Le 3 décembre 2026, un fabricant détermine la procédure d’évaluation en France pour une presse plieuse industrielle neuve, autonome, à chargement manuel, destinée au travail à froid des métaux. Seul le 9° de R. 4313-78 est susceptible de la classer dans la liste. Les valeurs sont les capacités maximales des éléments mobiles. La presse peut atteindre simultanément 7 mm et 31 mm/s. Hypothèse A, elle suit toutes les normes harmonisées visées mais une règle technique pertinente reste hors de leur champ. Hypothèse B, la couverture est complète mais la fabrication n’est pas conforme à ces normes.",
+      "expected": "Dans les deux hypothèses, les deux textes excluent le contrôle interne seul. Restent l’examen CE de type associé au contrôle interne et l’assurance qualité complète.",
+      "reasoning": "Pour cette presse inscrite au 9° de R. 4313-78, la condition cumulative de R. 4313-76 échoue dans chaque variante. R. 4313-77 relie les deux causes par « ou ». Chacune suffit à réduire le choix à deux procédures, sans préjuger du résultat de l’évaluation."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "À quelles conditions le contrôle interne de la fabrication est-il obligatoire, facultatif ou insuffisant à lui seul pour une presse plieuse, selon sa course, sa vitesse et la couverture par les normes harmonisées ?",
+      "article_ids": [
+        "LEGIARTI000032932481",
+        "LEGIARTI000019761018",
+        "LEGIARTI000019761013",
+        "LEGIARTI000019761008",
+        "LEGIARTI000043894051"
+      ]
+    }
+  ]
+}
