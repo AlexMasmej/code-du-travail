@@ -80,6 +80,44 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual(self.ledger, before)
         self.assertEqual(rows["1"]["owner"], "shared")
 
+    def test_next_prefers_free_initial_simplification_to_audits_and_findings(self):
+        tasks = [("red-team", "audit", "source"),
+                 ("simplify", "repair", "findings-x"),
+                 ("simplify", "lot-native", "initial")]
+        rows = apply(self.ledger, [issue(1), issue(2)], tasks=tasks)
+        self.assertEqual((rows["1"]["mission"], rows["1"]["unit"]), ("simplify", "lot-native"))
+        self.assertNotEqual(rows["2"]["unit"], "lot-native")
+
+    def test_next_uses_existing_web_reservation_for_last_initial_lots(self):
+        task = ("simplify", "lot-000000000004", "initial")
+        audit = ("red-team", "audit", "source")
+        reserve = Mock(return_value=task)
+        dispatch.reconcile(self.ledger, [issue(1)], [], [audit, task], START, "main",
+                           lambda *_: True, lambda *_: False, reserve)
+        self.assertEqual(self.ledger["assignments"]["1"]["unit"], task[1])
+        reserve.assert_called_once_with(self.ledger["assignments"]["1"]["web_ticket"], "simplify", False)
+
+    def test_unavailable_web_simplification_does_not_block_native_audit_or_double_reserve(self):
+        tasks = [("simplify", "lot-000000000004", "initial"), ("red-team", "audit", "source"),
+                 ("cross-check", "inter-a", "cross-inter-a")]
+        reserve = Mock(return_value=None)
+        dispatch.reconcile(self.ledger, [issue(1)], [], tasks, START, "main",
+                           lambda *_: True, lambda *_: False, reserve)
+        self.assertEqual(self.ledger["assignments"]["1"]["mission"], "red-team")
+        self.assertEqual(reserve.call_count, 1)
+
+    def test_explicit_mission_and_existing_web_ticket_keep_their_scope(self):
+        task = ("cross-check", "inter-a", "cross-inter-a")
+        first, second = issue(1, "red-team"), issue(2, "next")
+        second["body"] = "Mission-Web: " + "a" * 32
+        reserve = Mock(return_value=task)
+        dispatch.reconcile(self.ledger, [first, second], [],
+                           [("simplify", "lot-native", "initial"), ("red-team", "audit", "source"), task],
+                           START, "main", lambda *_: True, lambda *_: False, reserve)
+        self.assertEqual(self.ledger["assignments"]["1"]["mission"], "red-team")
+        self.assertEqual(self.ledger["assignments"]["2"]["mission"], "cross-check")
+        reserve.assert_called_once_with("a" * 32, "next", True)
+
     def test_expired_claim_reassigned_once(self):
         apply(self.ledger, [issue(1)])
         rows = apply(self.ledger, [issue(1), issue(2)], now=START + timedelta(hours=49))
