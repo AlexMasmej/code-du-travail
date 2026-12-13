@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-295213eb9716d543cd7adcf617fb4314b4d0df5771b58b3daad8795666388fa0",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5422-12, 1°, module le taux de contribution d'assurance chômage selon le nombre de fins de contrat et de missions d'intérim, à l'exclusion des démissions, des licenciements de L. 1226-2-1 (inaptitude d'origine non professionnelle, hors lot), des licenciements pour faute grave ou lourde, des contrats conclus avec une structure d'insertion par l'activité économique de L. 5132-4 et des contrats de mission du 2° de L. 1251-1, et sous réserve de l'inscription des intéressés sur la liste des demandeurs d'emploi ; il prévoit que les données nécessaires à la détermination de ce nombre peuvent être communiquées à l'employeur. D. 5422-4 crée le traitement permettant cette communication « afin que ce dernier en contrôle l'exactitude » et énumère au II les données enregistrées : identité du salarié, identifiant de la séparation, date d'inscription à France Travail, numéro, dates de début et de fin et nature du contrat, « dispositif de politique publique dont relève le contrat », motif de rupture et type de séparation. Chaque exclusion trouve une donnée correspondante : le motif de rupture distingue démission, faute grave ou lourde et licenciement pour inaptitude ; le dispositif de politique publique identifie les contrats d'insertion ; la nature du contrat isole les contrats de mission ; la date d'inscription permet de vérifier la condition d'inscription. Les deux articles se lisent ensemble ; le contrôle reste dépendant de la finesse de la codification du motif de rupture.",
+ "sources": [
+  {"article_id": "LEGIARTI000049816597", "analysis": "D5422-4 crée le traitement communiquant à l'employeur les données de détermination du nombre de fins de contrat, dont motif de rupture, nature du contrat, dispositif et date d'inscription."},
+  {"article_id": "LEGIARTI000052437203", "analysis": "L5422-12 module le taux de contribution selon le nombre de fins de contrat, avec exclusions (démissions, fautes graves, inaptitude, insertion, missions) et condition d'inscription."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049816597", "LEGIARTI000052437203"], "facts": "L'employeur conteste l'imputation d'une fin de contrat consécutive à une démission.", "source_outcome": "Motif de rupture communiqué : exclusion vérifiable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049816597", "LEGIARTI000052437203"], "facts": "Une fin de contrat concerne un salarié mis à disposition par une entreprise de travail temporaire d'insertion.", "source_outcome": "Dispositif de politique publique communiqué : exclusion vérifiable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000052437203"], "facts": "Un salarié licencié pour motif économique ne s'inscrit pas comme demandeur d'emploi.", "source_outcome": "Fin de contrat non décomptée.", "draft_outcome": "Même solution."}
+ ]
+}
