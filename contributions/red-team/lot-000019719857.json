@@ -1,0 +1,55 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000019719857",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000034524010",
+        "LEGIARTI000034524012",
+        "LEGIARTI000034524014",
+        "LEGIARTI000034524016",
+        "LEGIARTI000031129357"
+      ],
+      "facts": "Pour les dix sièges salariés d’une commission paritaire régionale interprofessionnelle de métropole, les seuls syndicats en lice ont tous vocation statutaire interprofessionnelle. Les scores régionaux sont les suffrages définitivement retenus selon R. 23-112-2 dans le champ professionnel et territorial de la commission. A obtient 600 voix et B 500. Dans le même champ professionnel au niveau national, B devance A. A envisage de désigner quatre femmes et deux hommes s’il reçoit six sièges.",
+      "expected": "A reçoit six sièges et B quatre. A doit répartir ses six sièges à parité, soit trois femmes et trois hommes.",
+      "reasoning": "Les 1 100 voix écartent le recours de R. 23-112-5 à la base nationale. À la plus forte moyenne de R. 23-112-3, cinq quotients de A et quatre de B dépassent 100. Pour le dixième siège, 600 / 6 = 500 / 5 = 100. Dans les deux textes, R. 23-112-4 départage dès le premier critère, avec 600 voix contre 500 dans la région. L. 23-112-1 impose la parité à A pour ce nombre pair."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000034524010",
+        "LEGIARTI000034524012",
+        "LEGIARTI000034524014",
+        "LEGIARTI000034524016",
+        "LEGIARTI000031129357"
+      ],
+      "facts": "Pour les dix sièges salariés d’une commission paritaire régionale interprofessionnelle de métropole, les seuls syndicats en lice ont tous vocation statutaire interprofessionnelle. Les scores régionaux sont les suffrages définitivement retenus selon R. 23-112-2 dans le champ professionnel et territorial de la commission. A obtient 599 voix et B 501. A devance aussi B au niveau national dans le champ professionnel considéré. A propose trois femmes et deux hommes et B deux femmes et trois hommes.",
+      "expected": "Chaque syndicat reçoit cinq sièges. Les deux répartitions proposées satisfont à la règle de parité applicable à un nombre impair de sièges.",
+      "reasoning": "Le total régional de 1 100 exclut le cas de R. 23-112-5. Les neuf premières moyennes donnent cinq sièges à A et quatre à B. Pour le dernier, 501 / 5 = 100,2 dépasse 599 / 6, inférieur à 100. La plus forte moyenne suffit dans la source et la réécriture, sans départage de R. 23-112-4. L’écart est de un pour chaque syndicat, comme le permet L. 23-112-1."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000034524010",
+        "LEGIARTI000034524012",
+        "LEGIARTI000034524014",
+        "LEGIARTI000034524016",
+        "LEGIARTI000031129357"
+      ],
+      "facts": "Pour les dix sièges salariés d’une commission paritaire régionale interprofessionnelle de métropole, les seuls syndicats en lice ont tous vocation statutaire interprofessionnelle. Les scores régionaux sont les suffrages définitivement retenus selon R. 23-112-2 dans le champ professionnel et territorial de la commission. A et B recueillent chacun 400 suffrages et C en recueille 350. Au niveau national dans le champ professionnel de la commission, A totalise 12 000 suffrages, B 13 000 et C 20 000.",
+      "expected": "A obtient trois sièges, B quatre et C trois. Le score national de C ne lui donne aucun droit au dernier siège.",
+      "reasoning": "Les 1 150 suffrages régionaux écartent R. 23-112-5. Pour les dix sièges de L. 23-112-1, chaque syndicat a trois quotients supérieurs à 100. Les suivants sont 100, 100 et 87,5. Dans les deux versions de R. 23-112-4, seuls A et B restent à égalité après la comparaison régionale. Le second critère donne donc le dernier siège à B, sans refaire toute la répartition au niveau national."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour les dix sièges salariés d’une commission paritaire régionale interprofessionnelle, comment le départage à la plus forte moyenne détermine-t-il le nombre pair ou impair de sièges sur lequel chaque syndicat doit appliquer la parité ?",
+      "article_ids": [
+        "LEGIARTI000034524010",
+        "LEGIARTI000034524012",
+        "LEGIARTI000034524014",
+        "LEGIARTI000034524016",
+        "LEGIARTI000031129357"
+      ]
+    }
+  ]
+}
