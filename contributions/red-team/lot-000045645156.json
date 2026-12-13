@@ -1,0 +1,53 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000045645156",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000045645156",
+        "LEGIARTI000045645158",
+        "LEGIARTI000045651928",
+        "LEGIARTI000019761296",
+        "LEGIARTI000045651942"
+      ],
+      "facts": "Le 3 décembre 2026, un agent habilité du ministère du travail, dans son champ de compétence, vérifie la conformité d’une machine industrielle neuve soumise à évaluation et vendue en ligne sur le marché français. Dernière fabrication du modèle le 2 juin 2026. Le fabricant est l’opérateur interrogé. Le dossier technique a été constitué avant la mise sur le marché. Son extraction depuis une archive étrangère demande objectivement deux heures, ce que l’agent sait. Sa demande motivée impose pourtant une réponse dans la minute, sans tenir compte de cette contrainte.",
+      "expected": "Dans les deux textes, le fabricant ne peut opposer le lieu de stockage. L’agent doit tenir compte des deux heures nécessaires pour fixer le délai de réponse.",
+      "reasoning": "R. 4314-2 et R. 4314-5, I, 1° et II, permettent le contrôle y compris en ligne. R. 4314-8, 2°, neutralise le lieu et le support. R. 4313-6 admet une disponibilité à bref délai. R. 4314-9 distingue la période de dix ans depuis la dernière fabrication, ici en cours, du délai de réponse à adapter sans fixer un forfait de deux heures."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045645156",
+        "LEGIARTI000045645158",
+        "LEGIARTI000045651928",
+        "LEGIARTI000045651942"
+      ],
+      "facts": "Le 3 décembre 2026, un agent habilité du ministère du travail, dans son champ de compétence, vérifie la conformité d’une machine industrielle neuve soumise à évaluation et vendue en ligne sur le marché français. Dernière fabrication du modèle le 2 juin 2026. Le fabricant est l’opérateur interrogé. L’agent motive une demande d’accès à deux logiciels intégrés. L’évaluation de la conformité nécessite l’accès au premier. Le second ne sert qu’à la personnalisation graphique et son accès est établi sans utilité pour cette évaluation.",
+      "expected": "Dans les deux versions, seul l’accès au premier est justifié au titre du 2° de R. 4314-8.",
+      "reasoning": "Le pouvoir de communication de R. 4314-5 renvoie à R. 4314-8. Le 2° subordonne l’accès aux logiciels intégrés à sa nécessité pour évaluer la conformité. La motivation prévue à R. 4314-9 ne suffit pas à étendre ce périmètre au second logiciel."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045645156",
+        "LEGIARTI000045645158",
+        "LEGIARTI000045651928",
+        "LEGIARTI000045651942"
+      ],
+      "facts": "Le 3 décembre 2026, un agent habilité du ministère du travail, dans son champ de compétence, vérifie la conformité d’une machine industrielle neuve soumise à évaluation et vendue en ligne sur le marché français. Dernière fabrication du modèle le 2 juin 2026. Le fabricant est l’opérateur interrogé. L’agent demande les brochures commerciales destinées aux acheteurs, sans indiquer aucun motif. Le fabricant affirme que ces brochures échappent par nature au contrôle car elles ne font pas partie du dossier technique.",
+      "expected": "Les deux versions permettent de demander ces brochures, mais imposent de motiver la demande.",
+      "reasoning": "Le 3° de R. 4314-8 vise directement la promotion auprès des acheteurs, indépendamment du 2°. La première phrase de R. 4314-9 couvre toutes les demandes de R. 4314-8. La restriction au dossier et à la documentation technique dans les phrases suivantes ne réduit pas cette exigence."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer la disponibilité à bref délai du dossier technique avant commercialisation et le délai de réponse au contrôle d’une vente en ligne, notamment pour des archives à l’étranger ?",
+      "article_ids": [
+        "LEGIARTI000045645156",
+        "LEGIARTI000045645158",
+        "LEGIARTI000045651928",
+        "LEGIARTI000019761296",
+        "LEGIARTI000045651942"
+      ]
+    }
+  ]
+}
