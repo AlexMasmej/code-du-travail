@@ -1,0 +1,53 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000030190833",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000030172707",
+        "LEGIARTI000044496505",
+        "LEGIARTI000030172733",
+        "LEGIARTI000028689593"
+      ],
+      "facts": "En septembre 2026, un syndicat de salariés bénéficiaire a transmis à temps son rapport annuel 2025 mais des dépenses restent insuffisamment justifiées, manquement établi au regard de la liste du conseil. Le conseil régulièrement réuni examine une mise en demeure de présenter des observations et de régulariser sous vingt jours. Sur vingt voix, deux sont absentes et non représentées. Les dix-huit voix restantes se répartissent en onze pour et sept contre. Variante avec douze pour et six contre. Les poids et la validité des représentations sont acquis.",
+      "expected": "La délibération échoue avec onze voix et passe avec douze, dans la source et dans la réécriture. La transmission du rapport à temps n’écarte pas ce motif de mise en demeure.",
+      "reasoning": "L. 2135-16, alinéa 3, distingue le défaut de transmission et l’insuffisance des justificatifs. La liste relève du 6° de R. 2135-14 mais mettre en œuvre la procédure relève du 7°. R. 2135-23 renvoie toujours au troisième alinéa de R. 2135-15. Le seuil spécial est de 18 × 2/3 = 12 voix, même si onze suffiraient à la majorité simple. Les deux voix absentes sans représentation restent hors du dénominateur."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030172707",
+        "LEGIARTI000044496505",
+        "LEGIARTI000030172733",
+        "LEGIARTI000028689593"
+      ],
+      "facts": "Un syndicat financé par le fonds n’a toujours pas transmis en septembre 2026 le rapport de l’exercice clos le 31 décembre 2025. Au regard de sa liste de pièces, le conseil vote aux deux tiers des voix des membres présents ou représentés une mise en demeure reçue à date certaine invitant le syndicat à présenter ses observations et à régulariser. Le texte laisse quatorze jours pleins ou, en variante, quinze jours pleins à compter de la réception. Vingt jours après celle-ci, aucune réponse ni régularisation. Aucune seconde délibération.",
+      "expected": "Le délai de quatorze jours ne satisfait pas au minimum, même après vingt jours de silence. Celui de quinze jours le respecte. Dans cette seconde hypothèse, le conseil peut désormais décider une suspension ou une réduction mais aucune ne résulte du seul silence.",
+      "reasoning": "Les six mois de L. 2135-16 sont écoulés depuis fin juin. Cet article et R. 2135-23 imposent un délai imparti d’au moins quinze jours. Attendre davantage ne change pas le délai annoncé. Les deux versions maintiennent la nécessité d’une nouvelle délibération aux deux tiers des voix présentes ou représentées, à notifier au syndicat. Le premier vote ne préjuge pas du second."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030172733",
+        "LEGIARTI000030172735",
+        "LEGIARTI000030172737",
+        "LEGIARTI000028689593"
+      ],
+      "facts": "Pour 2025, un syndicat de salariés a justifié 72 000 euros sur 80 000 euros de crédits dépensés. Les 8 000 euros restants constituent les seules sommes en cause. Une mise en demeure régulière de vingt jours reste sans effet. Le conseil examine une réduction de 8 001 euros ou de 8 000 euros. Dans une autre variante, une réduction de 3 000 euros, régulièrement votée, notifiée et exécutée, a laissé exactement 3 000 euros dus et non versés. Le conseil constate ensuite la régularisation intégrale.",
+      "expected": "La réduction de 8 001 euros excède le plafond d’un euro. Celle de 8 000 euros atteint le plafond sans être automatiquement justifiée. Dans la dernière variante, la réduction cesse sans délai et les 3 000 euros dus sont versés. Les deux textes concordent.",
+      "reasoning": "R. 2135-23 ouvre une faculté après mise en demeure infructueuse. Tant que le manquement persiste, R. 2135-25 borne la réduction aux sommes en cause pour l’année concernée, ici 80 000 − 72 000 = 8 000 euros. Le conseil doit encore tenir compte de la portée du manquement et des justifications fournies. Dès le constat de conformité par le conseil, R. 2135-24 impose de mettre fin à la mesure et de verser la totalité du solde dû."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment articuler le délai minimal inscrit dans la mise en demeure et les deux votes du conseil lorsque le rapport a été remis à temps mais que seule une partie des dépenses est justifiée ?",
+      "article_ids": [
+        "LEGIARTI000030172707",
+        "LEGIARTI000044496505",
+        "LEGIARTI000030172733",
+        "LEGIARTI000030172735",
+        "LEGIARTI000030172737",
+        "LEGIARTI000028689593"
+      ]
+    }
+  ]
+}
