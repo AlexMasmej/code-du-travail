@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3e85ddd5dce093686e651155bd71f6eeee9e021dc2d83c370894b63f35fcada8",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas par l'effet de R. 4534-89, qui fixe une exigence de résultat plutôt qu'une hauteur. R. 4323-60, règle générale des travaux temporaires en hauteur, impose, lorsque les protections collectives de R. 4323-59 (hors lot) ne peuvent être mises en œuvre, des « dispositifs de recueil souples » positionnés de manière à éviter une chute de plus de trois mètres. R. 4534-89, règle spéciale des travaux sur toitures dans le BTP, impose, lorsque les protections de R. 4534-88 (hors lot) sont impossibles, des « dispositifs propres à prévenir efficacement les conséquences d'une chute » installés en dessous de la toiture, puis à défaut un système d'arrêt de chute. Les deux textes ne visent pas les mêmes dispositifs (recueil souple contre tout dispositif de prévention des conséquences : filets, planchers, platelages) et R. 4534-89 ne reprend pas la limite de trois mètres. Son critère est l'efficacité, qui s'apprécie selon la hauteur, la nature de la toiture et du dispositif ; un filet placé à plus de trois mètres pourrait être jugé inefficace, mais ce n'est pas une règle chiffrée. Lorsque le dispositif choisi est un recueil souple, la règle générale de R. 4323-60 continue toutefois de s'appliquer, la règle spéciale du BTP s'y ajoutant. Les deux articles doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529125", "analysis": "R4534-89 impose sous la toiture des dispositifs prévenant efficacement les conséquences d'une chute, puis à défaut un système d'arrêt de chute."},
+  {"article_id": "LEGIARTI000018531393", "analysis": "R4323-60 impose, à défaut de protections collectives, des dispositifs de recueil souples positionnés pour éviter une chute de plus de trois mètres."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529125", "LEGIARTI000018531393"], "facts": "Un filet de recueil est tendu deux mètres sous la toiture d'un entrepôt.", "source_outcome": "Conforme aux deux articles.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529125"], "facts": "Un platelage rigide est installé quatre mètres sous une verrière en réfection.", "source_outcome": "Pas de limite chiffrée dans R. 4534-89 : conformité selon l'efficacité.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529125", "LEGIARTI000018531393"], "facts": "Un filet souple est placé cinq mètres sous la toiture.", "source_outcome": "Recueil souple : limite de trois mètres de R. 4323-60 méconnue.", "draft_outcome": "Même solution."}
+ ]
+}
