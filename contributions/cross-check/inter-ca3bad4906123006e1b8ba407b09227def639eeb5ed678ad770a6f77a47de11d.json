@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ca3bad4906123006e1b8ba407b09227def639eeb5ed678ad770a6f77a47de11d",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6123-11 prévoit qu'un rapport d'activité de France compétences est remis chaque année au Parlement et au ministre chargé de la formation professionnelle. R. 6123-13 charge le directeur général, au 9°, d'« établir » ce rapport, et au 2°, de préparer les délibérations du conseil d'administration et d'en assurer l'exécution. R. 6123-8 I 6° fait « délibérer » le conseil d'administration sur ce rapport. La répartition est celle de l'établissement public : le directeur général prépare, le conseil décide. Délibérer sur un document emporte le pouvoir de l'adopter, de le rejeter ou de l'amender ; la délibération lie ensuite le directeur général, chargé de son exécution et donc de la remise du rapport tel qu'adopté. Le conseil peut ainsi modifier le rapport, soit directement par amendement, soit en demandant au directeur général une nouvelle rédaction. Le rapport ne peut être remis au Parlement sans délibération du conseil. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000042604678", "analysis": "L6123-11 prévoit notamment la remise annuelle au Parlement et au ministre d'un rapport d'activité de France compétences."},
+  {"article_id": "LEGIARTI000055176689", "analysis": "R6123-13 charge le directeur général de préparer et exécuter les délibérations du conseil et d'établir le rapport annuel d'activité."},
+  {"article_id": "LEGIARTI000055176704", "analysis": "R6123-8 fait délibérer le conseil d'administration notamment sur le rapport annuel d'activité destiné au Parlement et au ministre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000055176689", "LEGIARTI000055176704"], "facts": "Le directeur général présente le projet de rapport, que le conseil adopte sans modification.", "source_outcome": "Rapport remis tel qu'adopté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000042604678", "LEGIARTI000055176689", "LEGIARTI000055176704"], "facts": "Le conseil adopte le rapport en amendant une section sur la péréquation.", "source_outcome": "Rapport remis dans sa version amendée par le directeur général.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000042604678", "LEGIARTI000055176689"], "facts": "Le directeur général remet le rapport au Parlement sans délibération du conseil.", "source_outcome": "Remise irrégulière : délibération préalable requise.", "draft_outcome": "Même solution."}
+ ]
+}
