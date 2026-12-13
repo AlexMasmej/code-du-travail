@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a4b6eeaf9bf3ef6717f8c3b1c0fb0707af65c9df5b1972b482156196702662bd",
+ "conclusion": "regrouper",
+ "text": "Par simple substitution des organisations opposantes aux organisations dénonçantes. L. 7343-41 II 2° fait produire effet à la dénonciation d'un accord collectif de secteur par des organisations de plateformes lorsqu'elles pèsent plus de 50 % dans le secteur, ce poids étant calculé à 30 % sur l'audience des organisations « ayant dénoncé l'accord » rapportée au nombre total de travailleurs des plateformes adhérentes à une organisation représentative remplissant les conditions de L. 7343-7, et à 70 % sur leur audience rapportée au montant total des revenus d'activité versés par ces plateformes. L. 7343-49 fait obstacle à l'homologation par l'Autorité des relations sociales des plateformes d'emploi en cas d'opposition écrite et motivée, dans le mois suivant l'avis publié au Journal officiel, d'organisations de plateformes représentatives pesant plus de 50 %, poids « calculé selon les modalités définies au 2° du II de l'article L. 7343-41 ». Le renvoi porte sur la méthode de calcul (pondération 30/70, assiettes des travailleurs et des revenus) ; la référence aux organisations « ayant dénoncé » se lit, par transposition, comme visant les organisations ayant formé l'opposition. Le calcul est fait à la date de l'opposition, sur la dernière mesure d'audience disponible. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000045524539", "analysis": "L7343-41 règle la dénonciation des accords de secteur et calcule au 2° du II le poids des organisations de plateformes dénonçantes selon une pondération 30 % travailleurs, 70 % revenus."},
+  {"article_id": "LEGIARTI000045524559", "analysis": "L7343-49 subordonne l'homologation à l'absence d'opposition d'organisations de plateformes pesant plus de 50 %, poids calculé selon le 2° du II de L. 7343-41."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045524539", "LEGIARTI000045524559"], "facts": "Deux organisations de plateformes représentant 25 % des travailleurs et 70 % des revenus s'opposent à l'homologation.", "source_outcome": "Poids 0,3 × 25 + 0,7 × 70 = 56,5 % : homologation impossible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045524539", "LEGIARTI000045524559"], "facts": "L'organisation opposante représente 60 % des travailleurs mais 40 % des revenus.", "source_outcome": "Poids de 46 % : opposition inopérante.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045524559"], "facts": "L'opposition est formée cinq semaines après la publication de l'avis.", "source_outcome": "Hors délai d'un mois : sans effet.", "draft_outcome": "Même solution."}
+ ]
+}
