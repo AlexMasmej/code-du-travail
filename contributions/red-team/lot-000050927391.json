@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000050927391",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000037024222",
+        "LEGIARTI000050961292",
+        "LEGIARTI000019353569"
+      ],
+      "facts": "Au 3 décembre 2026, un dentiste exploite en nom propre deux cabinets dans une même entreprise privée. Il doit désigner un conseiller en radioprotection. Il n’est pas salarié et l’évaluation exclut tout risque d’exposition interne. Les seuls contrats sont des CDI ordinaires aux horaires stables depuis six ans. La durée de référence est de 35 h par semaine. Neuf salariés travaillent à temps plein dans chaque cabinet. Chaque site emploie aussi une secrétaire à 17 h 30 par semaine. Le dentiste détient le certificat de formation requis, valide et adapté. Vingt personnes sous contrat l’empêchent-elles de remplir la fonction ?",
+      "expected": "Non. L’effectif calculé est de 19. La source et la fiche permettent toutes deux au dentiste de remplir cette fonction sans l’y obliger.",
+      "reasoning": "Les deux temps partiels comptent ensemble pour (17,5 + 17,5) / 35 = 1 selon L. 1111-2. On ajoute cette unité aux dix-huit temps pleins. Le renvoi au certificat du 1° de R. 4451-125 et la condition d’absence de risque interne subsistent dans la réécriture."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037024246",
+        "LEGIARTI000037024222",
+        "LEGIARTI000019353569"
+      ],
+      "facts": "Au 3 décembre 2026, un dentiste exploite en nom propre deux cabinets dans une même entreprise privée. Il doit désigner un conseiller en radioprotection. Il n’est pas salarié et l’évaluation exclut tout risque d’exposition interne. Les seuls contrats sont des CDI ordinaires aux horaires stables depuis six ans. La durée de référence est de 35 h par semaine. Le premier site compte dix temps pleins et le second neuf. Chacun emploie en plus une secrétaire à 17 h 30 par semaine. Le dentiste, titulaire du certificat requis, entend prendre en charge uniquement le second cabinet, au motif que ce site compte moins de vingt salariés.",
+      "expected": "La faculté de R. 4451-117 ne lui est ouverte sur aucun des deux sites. L’entreprise atteint exactement 20 dans les deux lectures.",
+      "reasoning": "La somme des horaires des secrétaires représente un temps plein. Aux 19 temps pleins s’ajoute donc une unité. Source et réécriture retiennent l’entreprise et une borne stricte. Ni la désignation limitée à un site ni le certificat ne ramènent cet effectif en dessous de vingt."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037024246",
+        "LEGIARTI000037024222",
+        "LEGIARTI000050961292",
+        "LEGIARTI000022402315"
+      ],
+      "facts": "Au 3 décembre 2026, un dentiste exploite en nom propre deux cabinets dans une même entreprise privée. Il doit désigner un conseiller en radioprotection. Il n’est pas salarié et l’évaluation exclut tout risque d’exposition interne. Les seuls contrats sont des CDI ordinaires aux horaires stables depuis six ans. La durée de référence est de 35 h par semaine. L’entreprise compte dix-neuf salariés à plein temps. Le dentiste produit un certificat de formation valide, adapté et délivré par un organisme de formation certifié. Le certificateur est accrédité pour ce domaine par un organisme autre que le Cofrac, dont la désignation au sens de la première phrase de R. 4724-1 est établie. Faut-il écarter ce certificat pour ce seul motif ?",
+      "expected": "Non. Les deux versions admettent cette chaîne de certification. Le dentiste peut personnellement exercer la fonction dans ces circonstances.",
+      "reasoning": "R. 4451-117 renvoie au 1° de R. 4451-125. L’alternative d’accréditation de R. 4724-1 y figure toujours. La certification de la personne morale qui agirait elle-même comme conseiller relève du 2°, distinct du certificat de formation de l’employeur."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour décider si un employeur peut être lui-même personne compétente en radioprotection, comment rapprocher le calcul des temps partiels dans toute l’entreprise et la chaîne d’accréditation applicable à son certificat de formation ?",
+      "article_ids": [
+        "LEGIARTI000037024246",
+        "LEGIARTI000037024222",
+        "LEGIARTI000050961292",
+        "LEGIARTI000019353569",
+        "LEGIARTI000022402315"
+      ]
+    }
+  ]
+}
