@@ -1,0 +1,48 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000022357066",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000033627030",
+        "LEGIARTI000033024092"
+      ],
+      "facts": "Une société lyonnaise remet des bulletins électroniques à ses salariés de droit privé. Une salariée reçoit, lors de son embauche le 6 juillet 2026, une information à date certaine sur son droit d’opposition. Sans opposition initiale, elle reçoit son premier bulletin électronique le 31 juillet au paiement du salaire. Toutes les garanties techniques sont assurées. Elle notifie ensuite une opposition reçue à date certaine le 3 août. L’employeur refuse tout changement et lui remet encore exclusivement un bulletin électronique le 30 novembre.",
+      "expected": "L’information à l’embauche convient malgré les 25 jours avant la première émission. La première remise ne prive pas la salariée du droit de s’opposer ensuite. La remise uniquement électronique du 30 novembre méconnaît cette opposition.",
+      "reasoning": "D. 3243-7 offre deux moments d’information et permet l’opposition après émission. Dans les deux versions, les trois mois suivant le 3 août sont déjà écoulés le 30 novembre. Ce plafond ne dispense pas de traiter la demande au plus vite. L. 3243-2 subordonne la voie électronique à l’absence d’opposition."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018533798",
+        "LEGIARTI000033627046",
+        "LEGIARTI000033024092",
+        "LEGIARTI000020625846"
+      ],
+      "facts": "Une société lyonnaise remet des bulletins électroniques à ses salariés de droit privé. Pour le bulletin remis le 2 novembre 2020 sans opposition, elle a choisi la garantie de disponibilité de cinquante ans et conservé le document cinq ans. Le bulletin invite en caractères apparents à le garder indéfiniment. Le 12 novembre 2026, l’entreprise en activité supprime définitivement toute possibilité d’accès à ce bulletin au motif que le salarié en a téléchargé un exemplaire. Le service reste ouvert.",
+      "expected": "Les cinq ans de conservation et la mention apparente sont respectés. La suppression de l’accès après six ans méconnaît la garantie choisie même si le salarié possède une copie.",
+      "reasoning": "L. 3243-4 règle la conservation par l’employeur. R. 3243-5 impose une incitation au salarié. Ni l’un ni l’autre ne ramène à cinq ans la disponibilité pour le salarié de L. 3243-2 et D. 3243-8. Dans les deux textes comparés, six ans restent inférieurs aux cinquante ans retenus."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033627046",
+        "LEGIARTI000033024092"
+      ],
+      "facts": "Une société lyonnaise remet des bulletins électroniques à ses salariés de droit privé. Son prestataire de conservation cesse son activité et ferme le service le 15 octobre 2026. Les utilisateurs ont été informés le 15 juillet. Jusqu’à la fermeture, ils peuvent consulter chacun de leurs 84 bulletins mais doivent effectuer 84 téléchargements distincts, sans autre moyen de récupération. Le format est structuré et couramment utilisé. Un relais garantit la continuité de la disponibilité.",
+      "expected": "Le délai d’information atteint trois mois. Malgré le format adapté et l’accès à chaque pièce, la récupération imposée bulletin par bulletin ne répond pas à l’exigence de récupération intégrale sans manipulation répétitive.",
+      "reasoning": "Dans les deux versions, D. 3243-8 distingue le préavis lié à la cessation du prestataire et la faculté permanente de récupérer l’ensemble des bulletins. Une opération identique répétée 84 fois échoue au second test. Une récupération groupée simple, disponible à tout moment dans le même format, lèverait cette difficulté sans changer la date d’information."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer l’opposition aux prochaines remises électroniques, la conservation par l’employeur et la possibilité de récupérer l’ensemble des anciens bulletins, y compris à la fermeture du service ?",
+      "article_ids": [
+        "LEGIARTI000018533798",
+        "LEGIARTI000033627030",
+        "LEGIARTI000033627046",
+        "LEGIARTI000033024092",
+        "LEGIARTI000020625846"
+      ]
+    }
+  ]
+}
