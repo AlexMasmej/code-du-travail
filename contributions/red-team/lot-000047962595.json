@@ -1,0 +1,63 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000047962595",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000047962595",
+        "LEGIARTI000036331848",
+        "LEGIARTI000047452226",
+        "LEGIARTI000047962398",
+        "LEGIARTI000036331818",
+        "LEGIARTI000047962401"
+      ],
+      "facts": "Une salariée née le 10 juin 1971, résidant en France, détient trente points inscrits sur son compte professionnel de prévention depuis 2025, sans utilisation antérieure. Elle vise la majoration de durée d’assurance vieillesse. Le 9 juin 2026, elle veut déposer sa demande en ligne pour les dix derniers points, en invoquant une instruction qui se poursuivra après son anniversaire.",
+      "expected": "Dans les deux versions, cette demande est prématurée le 9 juin. Elle pourra être formulée dès le 10 juin 2026.",
+      "reasoning": "Les vingt premiers points restent réservés à la formation ou à la reconversion. Les dix autres forment une tranche entière. Si les points sont bien inscrits, R. 4163-30 subordonne la demande elle-même à l’âge de 55 ans, en cohérence avec L. 4163-7, II. L’âge attendu à la décision ne suffit pas."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000047962595",
+        "LEGIARTI000036331848",
+        "LEGIARTI000047452226",
+        "LEGIARTI000047962398",
+        "LEGIARTI000036331818",
+        "LEGIARTI000047962401"
+      ],
+      "facts": "Une salariée née le 10 juin 1971, résidant en France, détient trente points inscrits sur son compte professionnel de prévention depuis 2025, sans utilisation antérieure. Elle vise la majoration de durée d’assurance vieillesse. Le 10 juin 2026, elle veut demander à l’organisme local de sa résidence l’utilisation de vingt points, en faisant valoir que son solde en contient trente.",
+      "expected": "Dans les deux textes, la date et la voie locale conviennent mais une seule tranche de dix points est disponible pour cet usage. La demande de vingt points ne peut être satisfaite intégralement.",
+      "reasoning": "R. 4163-15 permet la voie locale pour le 3° du I de L. 4163-7. La titulaire atteint 55 ans ce jour-là. Née après 1962, elle ne bénéficie d’aucun allègement de la réserve des vingt premiers points. Sur trente, il en reste dix, et non deux tranches de dix."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000047962595",
+        "LEGIARTI000036331848",
+        "LEGIARTI000047452226",
+        "LEGIARTI000047962398",
+        "LEGIARTI000036331818",
+        "LEGIARTI000047962401",
+        "LEGIARTI000036331826",
+        "LEGIARTI000036331828"
+      ],
+      "facts": "Une salariée née le 10 juin 1971, résidant en France, détient trente points inscrits sur son compte professionnel de prévention depuis 2025, sans utilisation antérieure. Elle vise la majoration de durée d’assurance vieillesse. Le 10 juin 2026, l’organisme local compétent reçoit sa demande complète et régulière pour les dix derniers points et en donne récépissé. Le 10 juillet, sans décision, elle veut les réaffecter à une formation. L’organisme garde ensuite le silence sans interruption ni suspension de délai jusqu’au 20 octobre 2026.",
+      "expected": "Les deux rédactions bloquent la réaffectation en juillet. Au 20 octobre, le silence vaut rejet de la demande initiale. Le récépissé ne vaut pas acceptation.",
+      "reasoning": "L’âge, l’inscription et la tranche disponible permettent la demande. R. 4163-17 réserve ces dix points dès le dépôt jusqu’à la décision, indépendamment des vingt premiers points déjà réservés par R. 4163-13. Après plus de quatre mois de silence, R. 4163-16 donne une issue négative. Aucune consommation au titre d’une acceptation ne s’en déduit."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quand une salariée peut-elle demander l’utilisation de points de prévention pour la retraite et quels points restent disponibles avant et pendant l’instruction ?",
+      "article_ids": [
+        "LEGIARTI000047962595",
+        "LEGIARTI000036331848",
+        "LEGIARTI000047452226",
+        "LEGIARTI000047962398",
+        "LEGIARTI000036331818",
+        "LEGIARTI000047962401",
+        "LEGIARTI000036331826",
+        "LEGIARTI000036331828"
+      ]
+    }
+  ]
+}
