@@ -33918,15 +33918,28 @@
       "unit": "inter-592a3258db5c085ab401d555cdaa685a1b1992778a4af778828e23e3e4d4b85d",
       "mission": "cross-check",
       "basis": "cross-inter-592a3258db5c085ab401d555cdaa685a1b1992778a4af778828e23e3e4d4b85d",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4783,
       "assigned_at": "2026-12-13T07:46:22Z",
       "expires_at": "2026-12-15T07:46:22Z",
       "web_ticket": "5432422b0db54344842bbe4fd71801c8",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "1f749dc08b199e0e7c9344ea27cf7d087abae85c",
+      "file_matches": true
+    },
+    "4784": {
+      "owner": "tibtibo12",
+      "unit": "inter-15408d26f58506c01f15ee304db83cb45885e6ca0b326760e66499729542312d",
+      "mission": "cross-check",
+      "basis": "cross-inter-15408d26f58506c01f15ee304db83cb45885e6ca0b326760e66499729542312d",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-13T07:52:10Z",
+      "expires_at": "2026-12-15T07:52:10Z",
+      "web_ticket": "5a4fee5a14554232add30dcd1978d829"
     }
   },
-  "updated_at": "2026-12-13T07:47:04Z",
+  "updated_at": "2026-12-13T07:52:43Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -52862,12 +52875,20 @@
       "mode": "durable",
       "until": "2026-12-15T07:23:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "4784": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-15T07:51:09Z",
+      "status": "manual-handoff",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-13T07:46:22Z",
+    "observed_at": "2026-12-13T07:52:10Z",
     "complete": true,
     "entries": [
       {
@@ -64356,6 +64377,13 @@
         "owner": "tguillemaud",
         "mission": "red-team",
         "unit": "lot-000030730617"
+      },
+      {
+        "pr": 4783,
+        "head": "1f749dc08b199e0e7c9344ea27cf7d087abae85c",
+        "owner": "Interne52105110",
+        "mission": "cross-check",
+        "unit": "inter-592a3258db5c085ab401d555cdaa685a1b1992778a4af778828e23e3e4d4b85d"
       }
     ],
     "file_cache": {
