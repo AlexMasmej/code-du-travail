@@ -1,0 +1,53 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000032915471",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000034733922",
+        "LEGIARTI000034733924",
+        "LEGIARTI000034733932",
+        "LEGIARTI000030996648",
+        "LEGIARTI000030996651"
+      ],
+      "facts": "En octobre 2026, un défenseur syndical travaille à temps partiel dans les établissements de deux employeurs A et B, chacun comptant vingt salariés. À salaire fixe, sans heures supplémentaires, il exerce sa mission hors des entreprises sur ses heures habituelles de travail, six heures chez A puis quatre chez B. Chacun maintient le salaire correspondant et dépose un dossier complet. Variante : B inclut une cinquième heure de mission du même mois dans sa demande.",
+      "expected": "Dans les deux versions, chaque employeur présente sa propre demande à l’Agence de services et de paiement. Six et quatre heures respectent ensemble le plafond. Six et cinq ne peuvent être intégralement remboursées sur ce fondement. Le test ne présume aucun ordre de priorité entre les demandes.",
+      "reasoning": "Le seuil d’effectif de L. 1453-5 est franchi dans les deux établissements. L. 1453-6 et D. 1453-2-10 fondent le remboursement des rémunérations maintenues, avantages et charges correspondants. D. 1453-2-11 conserve une demande par employeur ayant maintenu le salaire mais limite à dix heures le cumul mensuel. D. 1453-2-15 désigne l’agence et exige la réception du formulaire et des pièces."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000034733922",
+        "LEGIARTI000034733924",
+        "LEGIARTI000030996648",
+        "LEGIARTI000030996651"
+      ],
+      "facts": "En février 2026, un défenseur syndical à salaire fixe travaille dans un établissement de trente salariés. Son horaire de quarante heures par semaine excède la durée légale applicable. Sur les quatre semaines, il passe 152 heures dans l’entreprise et huit heures en assistance hors de celle-ci sur ses horaires habituels. Son employeur maintient sa rémunération. Les seules majorations pour heures supplémentaires du mois s’élèvent, par hypothèse, à 200 €. Variante : 156 heures dans l’entreprise et quatre en assistance, à majorations identiques.",
+      "expected": "Sur les seules majorations, les deux textes donnent 10 € à la charge de l’État et 190 € à celle de l’employeur dans le premier cas, puis 5 € et 195 € dans la variante.",
+      "reasoning": "Les deux durées d’assistance restent dans la limite de L. 1453-5. Le maintien prévu par L. 1453-6 ne fait pas supporter toutes les majorations à l’État. D. 1453-2-10 conserve le prorata des temps respectifs. La part publique est de 200 € multipliés par 8/160 puis par 4/160 selon le scénario. Les heures de mission sont celles à déclarer selon D. 1453-2-11."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000034733922",
+        "LEGIARTI000034733926",
+        "LEGIARTI000034733932",
+        "LEGIARTI000030996648"
+      ],
+      "facts": "En septembre 2026, une défenseuse syndicale exerce son activité professionnelle habituelle dans un établissement de vingt salariés et n’est rémunérée qu’à la commission. Elle consacre dix heures de travail à sa mission hors de l’établissement. Ses revenus professionnels déclarés retenus pour le calcul sont de 38 000 €. L’agence reçoit le formulaire complet, la copie de la déclaration fiscale, l’attestation de revenus de l’employeur et tous les autres justificatifs requis. Variante : elle déclare onze heures de mission ce même mois.",
+      "expected": "Dans les deux cas et les deux rédactions, l’indemnité horaire est de 20 € et le montant au titre de D. 1453-2-12 est plafonné à 200 € pour ce mois.",
+      "reasoning": "La rémunération exclusivement à la commission entraîne la dérogation de D. 1453-2-12 au régime de D. 1453-2-10. Le diviseur reste 1 900, soit 38 000 / 1 900 = 20. La limite mensuelle de dix heures de L. 1453-5 est reprise expressément. La réception des pièces exigée par D. 1453-2-15 est acquise dans le cas étudié."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Lorsque deux employeurs maintiennent le salaire du même défenseur syndical, comment articuler le nombre de demandes à adresser à l’agence et le plafond mensuel des heures cumulées ?",
+      "article_ids": [
+        "LEGIARTI000034733922",
+        "LEGIARTI000034733924",
+        "LEGIARTI000034733932",
+        "LEGIARTI000030996648",
+        "LEGIARTI000030996651"
+      ]
+    }
+  ]
+}
