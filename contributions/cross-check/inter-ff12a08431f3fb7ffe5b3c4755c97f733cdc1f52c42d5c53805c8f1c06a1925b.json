@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ff12a08431f3fb7ffe5b3c4755c97f733cdc1f52c42d5c53805c8f1c06a1925b",
+ "conclusion": "regrouper",
+ "text": "Le début des travaux. L. 4532-9 impose à chaque entreprise intervenant sur un chantier soumis au plan général de coordination d'établir son plan particulier de sécurité et de protection de la santé « avant le début des travaux » et de le communiquer au coordonnateur ; il en va de même, envers le maître d'ouvrage, pour l'entreprise seule dont les travaux excèdent certains seuils. R. 4532-56 accorde à l'entrepreneur trente jours à compter de la réception du contrat signé par le maître de l'ouvrage pour établir ce plan. Le délai réglementaire organise le temps de préparation, mais il ne peut autoriser ce que la loi interdit : commencer les travaux sans plan. Lorsque les travaux de l'entreprise débutent moins de trente jours après la réception du contrat, le terme le plus proche, celui du début des travaux, s'impose. Les deux délais se combinent : le plan doit être établi dans les trente jours et, en tout état de cause, avant le début des travaux. Les deux articles se lisent ensemble ; ajouter « et au plus tard avant le début des travaux » à R. 4532-56 éclairerait le lecteur.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903271", "analysis": "L4532-9 impose l'établissement du plan particulier de sécurité avant le début des travaux et sa communication au coordonnateur ou au maître d'ouvrage."},
+  {"article_id": "LEGIARTI000018529460", "analysis": "R4532-56 donne trente jours à compter de la réception du contrat signé pour établir le plan particulier."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903271", "LEGIARTI000018529460"], "facts": "Une entreprise reçoit le contrat signé le 1er mars ; ses travaux commencent le 15 mai.", "source_outcome": "Plan dû au plus tard le 31 mars.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903271", "LEGIARTI000018529460"], "facts": "Contrat reçu le 1er mars ; intervention de l'entreprise le 10 mars.", "source_outcome": "Plan dû avant le 10 mars, terme légal le plus proche.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903271"], "facts": "Une entreprise seule exécute des travaux sous les seuils de durée et de volume, sans plan général de coordination.", "source_outcome": "Aucun plan particulier exigé.", "draft_outcome": "Même solution."}
+ ]
+}
