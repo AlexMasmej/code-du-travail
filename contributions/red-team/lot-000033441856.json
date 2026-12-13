@@ -1,0 +1,57 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033441856",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000033509251",
+        "LEGIARTI000033516401",
+        "LEGIARTI000033509163",
+        "LEGIARTI000033020367",
+        "LEGIARTI000038610163"
+      ],
+      "facts": "En 2026, un salarié à temps complet, sans forfait et non cadre dirigeant, relève du régime général sans accord applicable au contingent ni au repos. Les heures supplémentaires indiquées sont toutes imputables au contingent de l’année civile, sans travaux urgents ni repos compensateur équivalent. L’effectif juridiquement applicable est stable depuis dix ans et donné après application des règles de franchissement de seuil. Aucun solde antérieur. L’entreprise compte vingt salariés. Le contrat prend fin le 30 septembre après 233 heures supplémentaires. Aucun repos obligatoire n’a été pris. L’employeur refuse toute indemnité faute d’avoir atteint sept heures de repos.",
+      "expected": "Le salarié reçoit une indemnité en espèces correspondant à six heures et demie de droits acquis. Elle a le caractère de salaire.",
+      "reasoning": "D. 3121-24 fixe le contingent à 220 heures. Sur les 13 heures excédentaires de L. 3121-30, le taux de L. 3121-38 est de 50 % à vingt salariés, soit 6 h 30. Le seuil de sept heures de D. 3121-18 reste hors d’atteinte, mais D. 3121-23 couvre expressément la fin du contrat avant acquisition d’un crédit suffisant. La rédaction intégrée conserve cette distinction."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033509251",
+        "LEGIARTI000033516401",
+        "LEGIARTI000033517177",
+        "LEGIARTI000033509163",
+        "LEGIARTI000033020367",
+        "LEGIARTI000038610163"
+      ],
+      "facts": "En 2026, un salarié à temps complet, sans forfait et non cadre dirigeant, relève du régime général sans accord applicable au contingent ni au repos. Les heures supplémentaires indiquées sont toutes imputables au contingent de l’année civile, sans travaux urgents ni repos compensateur équivalent. L’effectif juridiquement applicable est stable depuis dix ans et donné après application des règles de franchissement de seuil. Aucun solde antérieur. L’entreprise compte vingt salariés. Le 30 septembre, le cumul atteint 234 heures supplémentaires. Sur demande régulière acceptée, le salarié prend le 20 octobre toute sa matinée de trois heures, suivie de quatre heures de travail l’après-midi. Son contrat prend fin le 30 octobre sans nouvelles heures supplémentaires et sans qu’il ait pu prendre le repos restant.",
+      "expected": "La matinée est indemnisée sans perte de rémunération et assimilée à du travail effectif pour le calcul des droits. Elle consomme trois heures. À la fin du contrat, quatre heures restent à indemniser en espèces.",
+      "reasoning": "À 50 % des 14 heures au-delà de 220, le salarié atteint exactement sept heures de repos selon L. 3121-30 et L. 3121-38. La prise intervient dans les deux mois. D. 3121-19 permet la demi-journée et D. 3121-18 déduit les trois heures prévues, sans division forfaitaire par deux. D. 3121-23 donne donc la même indemnisation du solde de 7 − 3 dans les deux rédactions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033509251",
+        "LEGIARTI000033516401",
+        "LEGIARTI000033509163",
+        "LEGIARTI000033020367",
+        "LEGIARTI000038610163"
+      ],
+      "facts": "En 2026, un salarié à temps complet, sans forfait et non cadre dirigeant, relève du régime général sans accord applicable au contingent ni au repos. Les heures supplémentaires indiquées sont toutes imputables au contingent de l’année civile, sans travaux urgents ni repos compensateur équivalent. L’effectif juridiquement applicable est stable depuis dix ans et donné après application des règles de franchissement de seuil. Aucun solde antérieur. L’entreprise compte vingt et un salariés. Le salarié décède le 30 septembre après 227 heures supplémentaires, avant d’avoir pu prendre son repos. Parmi ses deux ayants droit, seule A a qualité pour obtenir le paiement des salaires arriérés, donnée acquise du cas.",
+      "expected": "Les sept heures donnent lieu à une indemnité de caractère salarial versée à A seule.",
+      "reasoning": "Le contingent de D. 3121-24 est dépassé de sept heures. Au-delà de vingt salariés, L. 3121-38 retient 100 % de cet excédent relevant de L. 3121-30. Le seuil de D. 3121-18 est atteint. La source et la réécriture de D. 3121-23 réservent le versement aux ayants droit ayant qualité pour obtenir les salaires arriérés. Le seul statut d’ayant droit ne suffit donc pas."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer le seuil de prise de sept heures et la valeur du solde à indemniser en fin de contrat selon l’effectif de l’entreprise et la durée réellement prévue sur une demi-journée de repos ?",
+      "article_ids": [
+        "LEGIARTI000033509251",
+        "LEGIARTI000033516401",
+        "LEGIARTI000033517177",
+        "LEGIARTI000033509163",
+        "LEGIARTI000033020367",
+        "LEGIARTI000038610163"
+      ]
+    }
+  ]
+}
