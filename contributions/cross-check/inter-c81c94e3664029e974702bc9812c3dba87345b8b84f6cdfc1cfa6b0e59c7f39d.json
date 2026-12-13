@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c81c94e3664029e974702bc9812c3dba87345b8b84f6cdfc1cfa6b0e59c7f39d",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5213-3 pose un droit général : tout travailleur handicapé peut bénéficier d'une réadaptation, d'une rééducation ou d'une formation professionnelle, et les travailleurs déclarés inaptes ou exposés à un risque d'inaptitude peuvent bénéficier de la convention de rééducation professionnelle en entreprise. Il ne dit pas qui ouvre l'accès. R. 5213-6, dans la section consacrée à l'orientation, prévoit qu'à l'issue d'un stage de préorientation le centre adresse à la commission des droits et de l'autonomie des personnes handicapées (CDAPH) un rapport détaillé sur les souhaits et les capacités de la personne à exercer ou apprendre un métier, et que la commission se prononce au vu de ce rapport. Cette décision est une décision d'orientation professionnelle : la CDAPH oriente vers le marché du travail, un établissement ou service d'aide par le travail ou un établissement de réadaptation, de rééducation ou de formation professionnelle (article L. 241-6 du code de l'action sociale et des familles, hors lot). Elle statue donc sur l'accès aux dispositifs de L. 5213-3 qui supposent une orientation, notamment les centres de rééducation professionnelle. La convention de rééducation en entreprise, en revanche, relève de L. 5213-3-1 (hors lot) et du médecin du travail. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018526074", "analysis": "R5213-6 fait adresser par le centre de préorientation un rapport à la CDAPH, qui se prononce au vu de ce rapport."},
+  {"article_id": "LEGIARTI000043894164", "analysis": "L5213-3 ouvre à tout travailleur handicapé la réadaptation, la rééducation ou la formation professionnelle, et la convention de rééducation en entreprise aux inaptes ou exposés à un risque d'inaptitude."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018526074", "LEGIARTI000043894164"], "facts": "Après un stage de préorientation, le centre rapporte qu'un travailleur handicapé peut apprendre un métier administratif.", "source_outcome": "La CDAPH se prononce et peut l'orienter vers un centre de rééducation professionnelle.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043894164"], "facts": "Un salarié handicapé déclaré inapte souhaite une convention de rééducation professionnelle en entreprise.", "source_outcome": "Dispositif de L. 5213-3-1, hors décision de la CDAPH au vu du rapport de préorientation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018526074", "LEGIARTI000043894164"], "facts": "Le rapport conclut à une incapacité à exercer ou apprendre un métier en milieu ordinaire.", "source_outcome": "La CDAPH statue au vu du rapport et peut orienter vers un milieu protégé plutôt qu'une formation.", "draft_outcome": "Même solution."}
+ ]
+}
