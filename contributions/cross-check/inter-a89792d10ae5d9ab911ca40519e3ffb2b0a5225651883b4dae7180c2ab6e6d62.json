@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a89792d10ae5d9ab911ca40519e3ffb2b0a5225651883b4dae7180c2ab6e6d62",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui, il s'agit d'une erreur matérielle, qui appelle une correction. R. 7345-20 organise la médiation de l'Autorité des relations sociales des plateformes d'emploi prévue à « l'article L. 7345-7 » et, en son deuxième alinéa, permet au travailleur indépendant d'habiliter un représentant désigné en application de L. 7343-12 à saisir l'Autorité « en application du deuxième alinéa de l'article L. 7543-7 ». L'article L. 7543-7 n'existe pas dans le corpus (le livre V de la septième partie ne comporte pas de titre IV de cette nature). L. 7345-7, visé au premier alinéa du même article, dispose que l'Autorité « est saisie gratuitement par une plateforme ou par un représentant désigné en application de l'article L. 7343-12 » : c'est exactement la saisine par représentant dont parle R. 7345-20. L. 7343-12 confirme que ces représentants sont désignés par les organisations représentatives. L'inversion des chiffres (7543 pour 7345) est manifeste, et le renvoi doit se lire comme visant L. 7345-7. Toutefois, la saisine par représentant figure dans la phrase « L'Autorité… est saisie gratuitement… », qui n'est pas un alinéa distinct dans toutes les présentations du texte ; la mention d'un « deuxième alinéa » est elle-même incertaine. Arbitrage requis : remplacer « du deuxième alinéa de l'article L. 7543-7 » par « de l'article L. 7345-7 ».",
+ "sources": [
+  {"article_id": "LEGIARTI000043405443", "analysis": "L7343-12 fait désigner par les organisations représentatives des représentants des travailleurs indépendants des plateformes."},
+  {"article_id": "LEGIARTI000045524634", "analysis": "L7345-7 organise la médiation de l'Autorité sur l'application des accords de secteur et permet sa saisine par une plateforme ou un représentant désigné selon L. 7343-12."},
+  {"article_id": "LEGIARTI000046322685", "analysis": "R7345-20 organise cette médiation et le mandat du représentant, en renvoyant par erreur au deuxième alinéa de L. 7543-7."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043405443", "LEGIARTI000045524634", "LEGIARTI000046322685"], "facts": "Un livreur mandate un représentant désigné par une organisation représentative pour saisir l'Autorité d'un différend sur l'accord de secteur.", "source_outcome": "Saisine recevable au titre de L. 7345-7, renvoi lu comme le visant.", "draft_outcome": "Même solution, renvoi corrigé."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045524634", "LEGIARTI000046322685"], "facts": "Le livreur saisit lui-même l'Autorité sans représentant.", "source_outcome": "Saisine réservée à la plateforme ou au représentant : irrecevable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000046322685"], "facts": "Le représentant mandaté signe l'accord de médiation au nom du livreur.", "source_outcome": "Signature exclue du mandat par R. 7345-20.", "draft_outcome": "Même solution."}
+ ]
+}
