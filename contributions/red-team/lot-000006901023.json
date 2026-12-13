@@ -1,0 +1,48 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006901023",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000035652933",
+        "LEGIARTI000035652942",
+        "LEGIARTI000035643899"
+      ],
+      "facts": "En 2024, dans une entreprise de 120 salariés dotée d'un comité social et économique (sans conseil d'entreprise), un accord collectif majoritaire de PSE conclu en application de l'article L. 1233-24-1 comporte une clause stipulant que les informations complémentaires sur le projet de restructuration seront présentées uniquement oralement en séance, sans remise écrite préalable ni délai d'examen suffisant avant le recueil de l'avis. L'accord est soumis à la DREETS pour validation (article L. 1233-57-2, 1°, vérifiant la conformité à l'article L. 1233-24-3).",
+      "reading_a": "Selon la lettre de l'article L. 1233-24-3 (2°), l'accord majoritaire ne peut déroger « aux règles générales d'information et de consultation du comité social et économique prévues aux articles L. 2323-2, L. 2323-4 et L. 2323-5 » (sauf conseil d'entreprise). Or, l'article L. 2323-4 a été abrogé au 1er janvier 2018 lors du passage au CSE et ne figure plus dans le code en vigueur ; l'article L. 2312-15 qui lui a succédé n'est pas visé littéralement par l'article L. 1233-24-3 (2°), ce qui affecte le fondement textuel du contrôle de conformité prévu au 1° de l'article L. 1233-57-2.",
+      "reading_b": "Selon une lecture par substitution issue de la recodification du CSE, le renvoi de l'article L. 1233-24-3 (2°) à l'ancien article L. 2323-4 vise l'article L. 2312-15 en vigueur (informations précises et écrites et délai d'examen suffisant), rendant la clause contraire à l'interdiction de déroger au titre du 1° de l'article L. 1233-57-2.",
+      "consequence": "Le renvoi à l'article L. 2323-4 abrogé dans l'article L. 1233-24-3 (2°) constitue une scorie de recodification qui affaiblit la lisibilité du contrôle de conformité du 1° de l'article L. 1233-57-2. Toutefois, ce défaut de renvoi n'oblige pas la DREETS à valider l'accord : l'article L. 1233-57-2 (2°) lui impose de vérifier de manière autonome « la régularité de la procédure d'information et de consultation » (articles L. 1233-30, I, 1° et L. 2312-15).",
+      "disposition": "constat"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000032344944"
+      ],
+      "facts": "Un employeur procède au licenciement économique individuel d'un cadre mentionné au 2° de l'article L. 1441-13 et expédie la lettre recommandée de licenciement 8 jours ouvrables après la date prévue de l'entretien préalable.",
+      "expected": "Le délai minimal légal n'est pas respecté.",
+      "reasoning": "Si l'article L. 1233-15 fixe un délai minimal de 7 jours ouvrables en règle générale, il porte expressément ce délai à 15 jours ouvrables pour le licenciement individuel d'un membre du personnel d'encadrement mentionné au 2° de l'article L. 1441-13."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035643922",
+        "LEGIARTI000035643913"
+      ],
+      "facts": "Une entreprise employant habituellement 70 salariés, ayant mis en place un comité social et économique, procède en 2024 à 19 licenciements économiques répartis sur une même année civile sans jamais atteindre 10 salariés sur 30 jours ni plus de 10 salariés sur 3 mois consécutifs, sans avoir été tenue de présenter un plan de sauvegarde de l'emploi, puis envisage un nouveau licenciement économique en février 2025 dans le cadre d'une procédure engagée après la publication de l'ordonnance n° 2017-1387 du 22 septembre 2017.",
+      "expected": "Ce nouveau licenciement économique est soumis aux dispositions du chapitre III (régime du grand licenciement collectif avec PSE). Il n'en irait pas de même dans une entreprise employant habituellement 45 salariés dont l'effectif aurait été temporairement porté à 70 pendant un renfort.",
+      "reasoning": "L'article L. 1233-27 exige un effectif habituel d'au moins 50 salariés et, selon sa note, ne s'applique qu'aux procédures engagées dans les entreprises ayant mis en place un comité social et économique. Ces conditions étant réunies (70 salariés habituellement, CSE en place), plus de dix-huit licenciements sur l'année civile sans plan de sauvegarde de l'emploi soumettent tout nouveau licenciement envisagé durant les trois premiers mois de l'année civile suivante aux dispositions du chapitre III. Un effectif seulement momentané de 70 (habituel de 45) ne suffirait pas."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035652933",
+        "LEGIARTI000035643899"
+      ],
+      "facts": "Dans une entreprise de 120 salariés sans conseil d'entreprise, le CSE n'a reçu aucune information écrite sur un élément décisif de l'opération de restructuration avant que son avis soit exigé séance tenante, l'empêchant de se prononcer utilement. L'employeur demande la validation d'un accord majoritaire de PSE (article L. 1233-24-1) en soutenant que le renvoi de l'article L. 1233-24-3 (2°) à l'article L. 2323-4 abrogé impose à l'administration de valider l'accord.",
+      "expected": "Même en écartant le renvoi à l'article L. 2323-4 abrogé, l'administration n'est pas tenue de valider l'accord majoritaire : la régularité de la procédure d'information et de consultation n'est pas établie.",
+      "reasoning": "L'article L. 1233-57-2 distingue le contrôle de conformité de l'accord (1°) et le contrôle autonome de « la régularité de la procédure d'information et de consultation » (2°), l'article L. 1233-30 (I, 1°) maintenant la consultation sur l'opération projetée et l'article L. 2312-15 exigeant des informations précises et écrites et un délai d'examen suffisant."
+    }
+  ]
+}
