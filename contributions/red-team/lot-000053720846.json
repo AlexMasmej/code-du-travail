@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000053720846",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000053720846",
+        "LEGIARTI000018536837",
+        "LEGIARTI000039278825",
+        "LEGIARTI000018536861"
+      ],
+      "facts": "En novembre 2026, deux salariés choisissent le critère de l’établissement où ils travaillent, hors aérodrome et sans regroupement de section applicable. Le premier travaille à Brumath, le second à Val-de-Moder. On teste seulement les mentions expresses des lignes Haguenau et Schiltigheim du tableau du Bas-Rhin, sans reconstituer les périmètres des chambres de proximité.",
+      "expected": "Brumath est expressément ajoutée au ressort de Schiltigheim et exclue de celui de Haguenau. Val-de-Moder reste expressément ajoutée à Haguenau et ne figure pas parmi les communes retranchées. Le renvoi maintient cette différence.",
+      "reasoning": "R. 1412-1, 1° fournit le lieu à rechercher. L. 1422-1 permet plusieurs conseils pour un tribunal judiciaire et R. 1422-4 renvoie au tableau. Après harmonisation des apostrophes et des espaces, les 69 noms exclus à la ligne Haguenau sont exactement les 69 noms ajoutés à la ligne Schiltigheim. Le renvoi vise cette énumération et ne reprend pas en bloc le ressort de la chambre."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000053720846",
+        "LEGIARTI000018536837",
+        "LEGIARTI000039278825",
+        "LEGIARTI000018536861"
+      ],
+      "facts": "En novembre 2026, pour trois litiges distincts, le lieu retenu selon le critère de l’établissement de travail est respectivement Villeneuve-d’Ascq, Comines et Wervicq-Sud. Il n’y a ni aérodrome ni regroupement de section en cause. On contrôle dans les lignes du tribunal judiciaire de Lille si les noms retirés de la ligne Lille restent exclus et à quelle liste ils sont rattachés.",
+      "expected": "Les trois communes demeurent exclues de la ligne Lille. Villeneuve-d’Ascq est expressément rattachée à Lys-lez-Lannoy, Comines et Wervicq-Sud à Tourcoing. Le renvoi à la seule ligne de Lys-lez-Lannoy aurait omis les deux dernières.",
+      "reasoning": "Dans le cadre de R. 1412-1, 1°, L. 1422-1 et R. 1422-4, la comparaison porte sur les noms du tableau. Les 14 communes de Lys-lez-Lannoy et les deux communes ajoutées à Tourcoing forment sans doublon les 16 exclusions nominatives de Lille, après tri et harmonisation des apostrophes. Les exclusions distinctes des ressorts des chambres de Roubaix et de Tourcoing subsistent."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000053720846",
+        "LEGIARTI000018536837",
+        "LEGIARTI000039278825",
+        "LEGIARTI000018536861"
+      ],
+      "facts": "En novembre 2026, une salariée travaille exclusivement dans un établissement à Vald’Yerre. Variante : l’établissement se trouve à Yèvres. Aucun rattachement spécial ne s’applique. On vérifie les exclusions nominatives du ressort de Chartres pour le lieu de travail, sans exercer une autre option de saisine.",
+      "expected": "Dans les deux hypothèses, la commune reste exclue de la ligne Chartres et figure dans celle de Châteaudun. Le passage au renvoi conserve aussi la dernière commune de la liste.",
+      "reasoning": "Le lieu de l’établissement est un critère de R. 1412-1. En présence de plusieurs conseils au sens de L. 1422-1, le tableau visé par R. 1422-4 distingue l’exclusion du ressort de la chambre de Dreux et celle de communes nommées. Les 61 noms retirés de la ligne Chartres correspondent un à un aux 61 noms de la ligne Châteaudun, y compris Vald’Yerre après normalisation de l’apostrophe et Yèvres après la conjonction finale."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Lorsque le salarié retient le lieu de son établissement de travail et que plusieurs conseils partagent le ressort du tribunal judiciaire, quelle ligne de l’annexe faut-il suivre pour une commune expressément exclue du conseil du siège du tribunal et ajoutée à un autre conseil ?",
+      "article_ids": [
+        "LEGIARTI000053720846",
+        "LEGIARTI000018536837",
+        "LEGIARTI000039278825",
+        "LEGIARTI000018536861"
+      ]
+    }
+  ]
+}
