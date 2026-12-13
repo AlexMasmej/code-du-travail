@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2683c3c05a9814138e3761892c5b442eb3a1ca7d1bd1d2fbd2431c1063875ebc",
+ "conclusion": "regrouper",
+ "text": "Les deux volets relèvent de règles de dossier distinctes, mais une seule démarche peut suffire. L. 5213-10 crée une aide unique de l'État, qui peut servir à la mise ou remise au travail (adaptation du lieu de travail, détaillée par R. 5213-32 : machines, postes, accès) et « également » à compenser les charges supplémentaires d'encadrement. Les articles réglementaires organisent deux paragraphes, chacun avec ses pièces : description technique et devis pour l'adaptation (R. 5213-33), justification des dépenses d'encadrement pour le second objet (R. 5213-36), avec dans les deux cas l'avis du comité social et économique et le même destinataire, le préfet du département de l'établissement. Rien n'exige deux demandes formellement séparées : la demande qui porte sur les deux objets doit réunir les pièces propres à chacun (description technique, devis, justification des dépenses d'encadrement), l'avis du CSE pouvant porter sur l'ensemble. Le préfet apprécie chaque volet selon ses règles. Le dépôt de deux demandes distinctes reste possible et peut faciliter l'instruction si les calendriers diffèrent. Les quatre articles se lisent ensemble ; préciser qu'une demande unique peut couvrir les deux objets lèverait l'ambiguïté.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903709", "analysis": "L5213-10 permet à l'État d'attribuer une aide du fonds pour l'insertion professionnelle des handicapés aux employeurs assujettis, pour faciliter la mise ou remise au travail en milieu ordinaire, et aussi pour compenser les charges supplémentaires d'encadrement. Une aide, deux objets."},
+  {"article_id": "LEGIARTI000018526006", "analysis": "R5213-32 précise que l'aide peut notamment concerner l'adaptation des machines et outillages, l'aménagement des postes, y compris l'équipement individuel, et l'accès aux lieux de travail. Il détaille le premier objet."},
+  {"article_id": "LEGIARTI000036483871", "analysis": "R5213-36 adresse au préfet la demande portant sur les charges d'encadrement, avec justification des dépenses et avis du CSE. Pièces propres au second objet."},
+  {"article_id": "LEGIARTI000036483874", "analysis": "R5213-33 adresse au préfet la demande au titre de R. 5213-32, avec description technique, devis et avis du CSE. Pièces propres au premier objet ; même destinataire que R. 5213-36."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018526006", "LEGIARTI000036483874"], "facts": "Un employeur aménage un poste pour un salarié en fauteuil roulant.", "source_outcome": "Demande au préfet avec description technique, devis et avis du CSE.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903709", "LEGIARTI000036483871"], "facts": "Un employeur affecte un tuteur à mi-temps pour encadrer un travailleur handicapé psychique.", "source_outcome": "Demande au préfet avec justification des dépenses d'encadrement et avis du CSE.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903709", "LEGIARTI000018526006", "LEGIARTI000036483871", "LEGIARTI000036483874"], "facts": "Un projet combine l'aménagement d'un atelier et un encadrement renforcé pour le même salarié ; l'employeur dépose un seul dossier.", "source_outcome": "Demande recevable si elle réunit les pièces des deux paragraphes ; chaque volet est apprécié selon ses règles.", "draft_outcome": "Même solution."}
+ ]
+}
