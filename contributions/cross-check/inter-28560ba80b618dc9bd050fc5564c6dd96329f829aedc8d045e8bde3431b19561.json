@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-28560ba80b618dc9bd050fc5564c6dd96329f829aedc8d045e8bde3431b19561",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 2522-23 renvoie à un arrêté conjoint des ministres chargés du travail, de l'agriculture et des finances les conditions d'allocation des indemnités de déplacement des « membres des commissions » de conciliation et, pour les non-fonctionnaires, des vacations ; il figure dans la section consacrée aux commissions de conciliation. R. 2523-17, dans le chapitre sur la médiation, alloue aux médiateurs inscrits sur les listes de R. 2523-3 (hors lot), pour chaque médiation conduite en application de L. 2523-1 à L. 2523-9, une indemnité forfaitaire dont le taux varie selon l'importance du conflit et qui « comprend » le remboursement des frais de secrétariat, de correspondance ou de déplacement. Le médiateur n'est pas membre d'une commission de conciliation, et ses frais de déplacement sont englobés dans le forfait : il ne perçoit pas d'indemnité de déplacement distincte selon l'arrêté de R. 2522-23. Le taux du forfait est fixé selon les modalités propres à la médiation (hors lot). Seul un médiateur siégeant par ailleurs dans une commission de conciliation relèverait, pour cette autre fonction, de l'arrêté conjoint. Les deux articles doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018534800", "analysis": "R2523-17 alloue aux médiateurs une indemnité forfaitaire par médiation incluant leurs frais de déplacement."},
+  {"article_id": "LEGIARTI000018534842", "analysis": "R2522-23 renvoie à un arrêté conjoint les indemnités de déplacement et vacations des membres des commissions de conciliation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018534800", "LEGIARTI000018534842"], "facts": "Un médiateur inscrit se déplace trois fois pour conduire une médiation.", "source_outcome": "Indemnité forfaitaire seule, frais inclus ; pas d'indemnité selon l'arrêté de R. 2522-23.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018534800", "LEGIARTI000018534842"], "facts": "Le même médiateur siège aussi dans une commission régionale de conciliation.", "source_outcome": "Pour la commission, indemnités de déplacement et vacations selon l'arrêté conjoint.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018534800"], "facts": "Une personne non inscrite sur les listes conduit une médiation informelle.", "source_outcome": "Pas d'indemnité au titre de R. 2523-17.", "draft_outcome": "Même solution."}
+ ]
+}
