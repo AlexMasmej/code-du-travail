@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-530e6a47963052eedc16b86cb64dd2ea3e96e4f6fc1b0e961e509b3267626cbf",
+ "conclusion": "arbitrage-requis",
+ "text": "Probablement oui, mais la différence de vocabulaire crée une incertitude. L. 6123-5 charge France compétences de verser aux opérateurs de compétences des fonds de péréquation pour les contrats d'apprentissage et de professionnalisation (1°) et de leur affecter, selon leur champ, une part des contributions à la formation professionnelle (c du 3°). R. 6332-19 I plafonne les frais de gestion de l'opérateur en pourcentage des « sommes affectées » au titre de ces fonds, puis ses frais d'information et de missions en pourcentage des « sommes perçues » au titre des mêmes fonds. Les deux assiettes visent les mêmes fonds ; la question est temporelle et comptable : les sommes « affectées » sont celles que France compétences attribue à l'opérateur pour l'exercice, les sommes « perçues » celles effectivement encaissées, qui peuvent différer en cas de versement décalé ou de régularisation. Le texte du 1° de L. 6123-5 parle d'ailleurs de « verser » et le c du 3° de fonds « affectés », sans trancher. Lire les deux mots comme synonymes assure la cohérence des deux plafonds ; les distinguer modifie les montants autorisés en fin d'exercice. Arbitrage requis : unifier l'assiette des deux plafonds ou préciser la différence voulue.",
+ "sources": [
+  {"article_id": "LEGIARTI000053549490", "analysis": "L6123-5 fait verser par France compétences aux opérateurs de compétences des fonds de péréquation (1°) et leur affecte une part des contributions (c du 3°)."},
+  {"article_id": "LEGIARTI000053603232", "analysis": "R6332-19 plafonne les frais de gestion sur les sommes affectées et les frais d'information et de missions sur les sommes perçues au titre de ces fonds, et règle leur répartition entre sections."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000053549490", "LEGIARTI000053603232"], "facts": "Un opérateur reçoit dans l'exercice la totalité des fonds que France compétences lui a affectés.", "source_outcome": "Assiettes identiques : les deux plafonds se calculent sur la même base.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000053549490", "LEGIARTI000053603232"], "facts": "Une part des fonds affectés pour l'exercice n'est versée qu'au début de l'exercice suivant.", "source_outcome": "Plafond des frais de missions calculé sur une base plus faible si « perçues » s'entend des encaissements ; incertain.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053603232"], "facts": "L'opérateur gère une section de contributions supplémentaires volontaires.", "source_outcome": "Hors assiette des fonds de L. 6123-5 ; répartition selon le II.", "draft_outcome": "Même solution."}
+ ]
+}
