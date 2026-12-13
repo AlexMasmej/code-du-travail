@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-03f0bbfeea500066faf861bb09bf04db86dc8e47c3192bf128d9381d81ba8a1e",
+ "conclusion": "regrouper",
+ "text": "Non. L. 3243-2 permet la remise électronique du bulletin de paie « sauf opposition du salarié », dans des conditions garantissant l'intégrité, la disponibilité, la confidentialité et l'accessibilité des données. D. 3243-7 fait informer le salarié, par tout moyen conférant date certaine, un mois avant la première émission électronique ou lors de l'embauche, de son droit de s'opposer, et lui permet de s'opposer à tout moment. L'absence d'opposition n'a de valeur que si le salarié a été mis en mesure de s'opposer : le silence d'un salarié non informé de son droit n'est pas une absence d'opposition au sens de la loi. L'information préalable est donc la condition procédurale de la faculté ouverte par L. 3243-2 ; sans elle, l'employeur ne peut pas basculer valablement vers le bulletin électronique et doit continuer à remettre le bulletin papier. Le défaut d'information n'entraîne pas la nullité des bulletins déjà émis, mais le salarié peut exiger la remise sur papier et l'employeur s'expose à la contestation de la preuve de la remise. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033024092", "analysis": "L3243-2 impose la remise du bulletin de paie et permet sa remise électronique sauf opposition du salarié, sous garanties d'intégrité, de disponibilité et de confidentialité."},
+  {"article_id": "LEGIARTI000033627030", "analysis": "D3243-7 impose d'informer le salarié de son droit d'opposition un mois avant la première émission électronique ou à l'embauche, et organise l'opposition à tout moment."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033024092", "LEGIARTI000033627030"], "facts": "L'employeur informe par courriel avec accusé de réception, un mois avant, et le salarié ne s'oppose pas.", "source_outcome": "Remise électronique régulière.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033024092", "LEGIARTI000033627030"], "facts": "L'employeur passe au bulletin électronique sans aucune information préalable.", "source_outcome": "Silence non assimilable à une absence d'opposition : remise électronique irrégulière.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033627030"], "facts": "Le salarié informé s'oppose six mois après le passage au format électronique.", "source_outcome": "Opposition recevable, effet au plus tard trois mois après notification.", "draft_outcome": "Même solution."}
+ ]
+}
