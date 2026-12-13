@@ -1,0 +1,107 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000043893927",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "ambiguite",
+      "article_ids": [
+        "LEGIARTI000035609818",
+        "LEGIARTI000035609820",
+        "LEGIARTI000035609830",
+        "LEGIARTI000035609353",
+        "LEGIARTI000035650754"
+      ],
+      "facts": "Une société de droit privé, sans établissement distinct, est dotée depuis 2019 d’un comité social et économique qui exerce l’ensemble des attributions de la section 3, son effectif étant d’au moins cinquante salariés depuis plus de douze mois. Aucun accord prévu à l’article L. 2312-19 ni à l’article L. 2312-21 n’a été conclu. Calculé selon les règles de l’article L. 1111-2 auxquelles renvoie L. 2311-2, l’effectif est de 280 salariés chaque mois de 2024, puis exactement 300 salariés chaque mois du 1er janvier 2025 au 31 décembre 2027. La consultation annuelle sur la politique sociale, les conditions de travail et l’emploi se tient le 15 juin 2027. Question : l’employeur doit-il y soumettre un bilan social ?",
+      "reading_a": "Le seuil de trois cents salariés est inclusif. L. 2312-28 vise l’entreprise qui « compte au moins trois cents salariés » ; L. 2312-29 vise l’effectif qui « atteint le seuil d’assujettissement de trois cents salariés conformément aux dispositions de l’article L. 2312-34 », ce qui assimile le franchissement de L. 2312-34 au fait d’atteindre le seuil ; L. 2312-36 et les articles R. 2312-8 et R. 2312-9 opposent de même l’effectif « inférieur » à l’effectif « au moins égal » à trois cents. L. 2312-34 se borne alors à exiger que l’effectif se maintienne douze mois consécutifs et à accorder un an pour se conformer. Ici, l’effectif est d’au moins trois cents de janvier à décembre 2025 : le seuil est atteint en 2025. Selon L. 2312-29, le premier bilan social porte sur 2026 et peut ne concerner que cette année ; il doit être soumis lors de la consultation du 15 juin 2027.",
+      "reading_b": "Le texte qui fixe le mode de franchissement l’emporte à la lettre. L. 2312-34 répute le seuil « mentionné au présent chapitre », donc celui de L. 2312-28, franchi seulement « lorsque l’effectif de l’entreprise dépasse ce seuil pendant douze mois consécutifs ». Un effectif de 300 ne dépasse pas 300. Le contraste avec L. 2311-2 et L. 2312-2, qui retiennent pour les seuils de onze et cinquante salariés un effectif « atteint » pendant douze mois consécutifs, montre que le choix du verbe « dépasse » n’est pas indifférent. Le seuil n’est jamais franchi entre 2025 et 2027 et aucun bilan social n’est dû le 15 juin 2027.",
+      "consequence": "Pour les mêmes faits, la lecture A impose de soumettre au comité, le 15 juin 2027, un bilan social portant au moins sur 2026, puis de le mettre à la disposition de l’agent de contrôle avec l’avis du comité dans les quinze jours (L. 2312-31) et, dans une société par actions, aux actionnaires (L. 2312-32) ; son défaut relève aussi de l’amende de L. 2317-2, sous réserve de la question distincte du renvoi de cet article à L. 2312-14, déjà documentée dans le dossier inter-d7c26d77e6e1a8e70e3b8cc3e6b0fa6def3196128465ab0cf22a96db8a5d2e66. La lecture B n’impose aucun bilan social. Les deux lectures concordent de part et d’autre de la limite : avec 301 salariés chaque mois de 2025, le seuil est franchi selon les deux lectures et le premier bilan porte sur 2026 ; avec 299 salariés, aucune ne l’impose. Disposition recherchée sans résultat : L. 2312-35 renvoie au règlement le contenu et les adaptations du bilan, pas le mode de franchissement ; R. 2312-8 et R. 2312-9 règlent le contenu de la base de données selon l’effectif sans définir ce franchissement ; l’article L. 130-1 du code de la sécurité sociale, qui harmonise d’autres seuils (« atteint ou dépassé » pendant cinq années civiles), n’est pas visé par ces articles. Je n’ai consulté ni la jurisprudence ni les travaux préparatoires de l’ordonnance n° 2017-1386. Choisir entre les deux lectures modifie l’étendue de l’obligation de l’employeur et de l’information du comité : cela relève d’un arbitrage. La même question touche le contenu de la base de données (R. 2312-8 ou R. 2312-9) et figure déjà en piste inter-lots dans la fiche simplify du lot-000049905537. Sources : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000035609818 ; https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000035609820 ; https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000035609830.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000043893927",
+        "LEGIARTI000043893919",
+        "LEGIARTI000035650754"
+      ],
+      "facts": "Une société par actions simplifiée de 120 salariés, dotée depuis 2018 d’un comité social et économique, compte au moins cinquante salariés depuis plus de douze mois et son comité exerce l’ensemble des attributions de la section 3. Aucun accord prévu à l’article L. 2312-19 n’a été conclu. Le programme annuel de prévention établi pour 2025 comportait une mesure prévue par l’employeur (remplacement d’un pont roulant) et une mesure demandée par le comité et retenue (formation au port de charges) ; aucune des deux n’a été réalisée en 2025. La consultation sur la politique sociale a lieu le 10 mars 2026. Le 15 septembre 2026, la société sollicite une subvention régionale.",
+      "expected": "Lors de la consultation du 10 mars 2026, l’employeur présente le rapport annuel écrit sur 2025, qui traite spécifiquement du travail de nuit et de la prévention des facteurs de risques professionnels de L. 4161-1, ainsi que le programme annuel de prévention pour 2026. Il énonce en annexe au rapport les motifs de l’inexécution des deux mesures. Le comité peut proposer un ordre de priorité et des mesures supplémentaires. Le procès-verbal de la réunion consacrée à l’examen du rapport et du programme est joint à la demande de subvention du 15 septembre 2026.",
+      "reasoning": "L. 2312-27, en vigueur depuis le 31 mars 2022 selon sa note, s’applique dans le cadre de la consultation sur la politique sociale conduite à défaut d’accord. Le programme visé est celui du 1° du III de L. 4121-3-1, réservé aux entreprises d’au moins cinquante salariés. L’obligation de motiver couvre aussi bien les mesures prévues par l’employeur que celles demandées par le comité. Le procès-verbal est joint à « toute demande » de subvention ou de prime de toute nature. Si un accord prévu à L. 2312-19 définissait le contenu de cette consultation, L. 2312-27 pris isolément ne s’imposerait plus comme tel ; le contenu suivrait l’accord."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035609818",
+        "LEGIARTI000035609820",
+        "LEGIARTI000035609830"
+      ],
+      "facts": "Une société de droit privé sans établissement distinct, dotée d’un comité social et économique exerçant toutes ses attributions, sans accord prévu à l’article L. 2312-19 ni à l’article L. 2312-21, compte 250 salariés chaque mois jusqu’en février 2025, puis 320 salariés chaque mois à partir du 1er mars 2025, sans interruption jusqu’à fin 2028. Variante : l’effectif retombe à 295 salariés en février 2026 puis remonte à 320 en mars 2026.",
+      "expected": "Le seuil est réputé franchi à la fin de février 2026, après douze mois consécutifs (mars 2025 à février 2026) au-dessus de trois cents salariés. Il est atteint au cours de 2026 : le premier bilan social porte sur l’année 2027 et peut ne concerner qu’elle ; il est soumis lors de la consultation sur la politique sociale tenue en 2028. Aucun bilan social n’est dû pour 2025 ni pour 2026. Dans la variante, seuls onze mois consécutifs (mars 2025 à janvier 2026) dépassent le seuil : il n’est pas franchi en février 2026 et une nouvelle période de douze mois commence en mars 2026.",
+      "reasoning": "L. 2312-34 exige un dépassement pendant douze mois consécutifs et laisse un an à l’employeur pour se conformer à l’ensemble des obligations d’information et de consultation. L. 2312-29 fixe spécialement le point de départ du bilan social : l’année suivant celle au cours de laquelle le seuil a été atteint « conformément aux dispositions de l’article L. 2312-34 », donc 2027. Avec 320 salariés, l’effectif dépasse le seuil sans ambiguïté ; le cas d’un effectif égal à 300 relève du constat. L. 2312-28 ne s’applique qu’à défaut d’accord prévu à L. 2312-19."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035609828",
+        "LEGIARTI000035609818",
+        "LEGIARTI000052437222",
+        "LEGIARTI000036413363",
+        "LEGIARTI000036413365"
+      ],
+      "facts": "Une société anonyme compte 450 salariés depuis 2015, sans établissement distinct ni accord prévu à l’article L. 2312-19. Lors de la consultation sur la politique sociale de 2026, le comité social et économique soutient qu’en vertu de L. 2312-33, l’employeur doit, sur la base du bilan social, justifier d’une délibération du comité sur la formation professionnelle continue au titre de l’article L. 6331-12, faute de quoi sa participation au financement de la formation serait majorée.",
+      "expected": "L. 2312-33 pris isolément ne fonde aujourd’hui ni cette obligation de justification ni une majoration. Le bilan social reste dû et soumis au comité au titre de L. 2312-28, et la formation figure parmi les thèmes de la consultation de L. 2312-26. Le renvoi de L. 2312-33 à l’article L. 6331-12 est obsolète.",
+      "reasoning": "L. 6331-12 ne figure pas dans le corpus figé au 3 décembre 2026 et y est traité comme abrogé : le lien de l’article R. 2312-61 vers L. 6331-12 est marqué « Ab » dans le corpus. Le même renvoi obsolète figure au 2° de R. 2312-60 et à R. 2312-61. Aucun autre article du corpus n’emploie l’expression « programmes annuels de formation » : la seconde branche de L. 2312-33 ne désigne aucune disposition identifiée dans le périmètre examiné. Faute de deux lectures aux effets distincts dans ce cas, le point est consigné comme cas limite et non comme constat."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035609824",
+        "LEGIARTI000035609818"
+      ],
+      "facts": "Une entreprise de 500 salariés, sans accord prévu à l’article L. 2312-19, réunit le mardi 9 juin 2026 son comité social et économique, qui rend son avis sur le bilan social portant sur 2025. Première hypothèse : l’employeur met le bilan et l’avis à la disposition de l’agent de contrôle de l’inspection du travail le lundi 22 juin 2026. Seconde hypothèse : il le fait le mercredi 1er juillet 2026. Le 10 juillet 2026, un salarié demande à consulter les informations du bilan social.",
+      "expected": "Dans la première hypothèse, le délai de quinze jours est respecté ; dans la seconde, il est dépassé. Le salarié qui en fait la demande obtient la mise à disposition des informations du bilan social.",
+      "reasoning": "L. 2312-31 fait courir le délai de quinze jours à compter de la réunion du comité. Le 22 juin est le treizième jour après le 9 juin et le 1er juillet le vingt-deuxième : la conclusion ne dépend donc pas du mode de computation retenu. Le même article ouvre l’accès aux informations à tout salarié qui le demande, sans condition d’ancienneté ni délai de réponse fixé par le texte."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036262374",
+        "LEGIARTI000036262366",
+        "LEGIARTI000036262604",
+        "LEGIARTI000035610810"
+      ],
+      "facts": "Une société anonyme de 400 salariés, dotée d’un comité social et économique et sans accord prévu à l’article L. 2312-55, est partie à une opération de concentration au sens de l’article L. 430-1 du code de commerce. Le communiqué relatif à la notification du projet est publié par l’Autorité de la concurrence le lundi 5 octobre 2026. Première hypothèse : l’employeur réunit le comité le mercredi 7 octobre 2026 et le comité y propose le recours à un expert-comptable. Deuxième hypothèse : la réunion a lieu le lundi 12 octobre 2026. Troisième hypothèse : la concentration résulte d’une offre publique d’acquisition sur la société, et le comité a été réuni à la suite du dépôt de l’offre selon L. 2312-42.",
+      "expected": "Dans la première hypothèse, l’obligation de réunion est respectée ; l’expert-comptable peut être désigné selon le 1° du I de L. 2315-92 et le comité tient une deuxième réunion pour entendre ses résultats. Dans la deuxième, la réunion est tardive. Dans la troisième, l’obligation du premier alinéa de L. 2312-41 est réputée satisfaite par la réunion tenue au titre de l’offre publique.",
+      "reasoning": "L. 2312-41 impose une réunion « au plus tard dans un délai de trois jours » à compter de la publication du communiqué. Le 7 octobre respecte ce délai que le jour de publication soit compté ou non ; le 12 octobre le dépasse dans les deux cas. Le deuxième alinéa organise l’expertise et la seconde réunion ; le dernier alinéa répute satisfait le premier alinéa lorsque le comité se réunit à la suite du dépôt d’une offre publique en application du sous-paragraphe 5, dont L. 2312-42 fait partie."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036262366",
+        "LEGIARTI000035610293",
+        "LEGIARTI000039261908",
+        "LEGIARTI000035610297",
+        "LEGIARTI000042340854"
+      ],
+      "facts": "Un projet d’offre publique d’acquisition non sollicitée visant une société anonyme dotée d’un comité social et économique est déposé le lundi 2 novembre 2026. Il ne s’agit pas d’une offre mentionnée aux articles L. 225-207 ou L. 22-10-62 du code de commerce, et l’auteur de l’offre, seul ou de concert, ne détient aucune part du capital ni des droits de vote de la société visée. Le comité, réuni immédiatement, décide d’auditionner l’auteur de l’offre et désigne un expert-comptable. La note d’information visée par l’Autorité des marchés financiers est publiée le mardi 1er décembre 2026. Comparer : audition le jeudi 5 novembre ou le lundi 16 novembre ; rapport de l’expert remis le vendredi 20 novembre ou le vendredi 27 novembre ; note adressée au comité le jeudi 3 décembre ou le mardi 8 décembre. Variante : mêmes faits, mais l’auteur de l’offre détient 45 % du capital et 55 % des droits de vote de la société visée ; le rapport de l’expert est remis le vendredi 27 novembre.",
+      "expected": "Dans le cas principal, l’audition du 5 novembre, le rapport du 20 novembre et l’envoi du 3 décembre respectent les délais ; l’audition du 16 novembre, le rapport du 27 novembre et l’envoi du 8 décembre sont tardifs. Lors de l’audition, l’auteur de l’offre peut se faire assister des personnes de son choix et le comité peut se faire assister de l’expert-comptable. Dans la variante, L. 2312-45 ne s’applique pas : le rapport du 27 novembre n’est pas tardif au titre du délai de trois semaines. L’audition prévue à L. 2312-43 et la communication de la note prévue à L. 2312-44 restent dues dans leurs délais.",
+      "reasoning": "L. 2312-43 fixe l’audition dans un délai d’une semaine, et L. 2312-45 le rapport de l’expert dans un délai de trois semaines, à compter du dépôt du projet d’offre ; L. 2312-44 fixe l’envoi de la note dans les trois jours suivant sa publication. Les dates comparées se situent de part et d’autre de chaque limite quel que soit le mode de computation. Les renvois ont été vérifiés : le « dernier alinéa » de L. 2312-42 est bien le troisième, qui contient la décision d’audition et la désignation de l’expert ; le III de l’article L. 621-8 du code monétaire et financier, en vigueur depuis le 23 octobre 2019 (ordonnance n° 2019-1067), prévoit la note soumise au visa préalable de l’Autorité des marchés financiers en cas d’offre publique d’acquisition. L’article L. 2312-52 (LEGIARTI000042340854) écarte L. 2312-45 à L. 2312-51 pour les offres mentionnées aux articles L. 225-207 et L. 22-10-62 du code de commerce et lorsque l’offre est engagée par des entités détenant, seules ou de concert, plus de la moitié du capital ou des droits de vote. Le cas principal exclut ces deux hypothèses, donc le délai de trois semaines s’applique. Dans la variante, la majorité des droits de vote suffit à déclencher l’exception, même sans majorité du capital. L’exception ne vise pas L. 2312-43 et L. 2312-44."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035610275",
+        "LEGIARTI000036761985"
+      ],
+      "facts": "Une entreprise de 200 salariés dotée d’un comité social et économique projette, d’une part, d’utiliser un logiciel de présélection automatisée des candidatures et, d’autre part, d’équiper les véhicules de ses techniciens itinérants d’un dispositif de géolocalisation permettant de suivre leurs déplacements pendant le service. Le logiciel de présélection ne sert qu’aux candidats à un emploi et ne permet aucun contrôle de l’activité des salariés.",
+      "expected": "Le comité est informé du logiciel de présélection préalablement à son utilisation. Il est informé et consulté sur la géolocalisation préalablement à la décision de la mettre en œuvre.",
+      "reasoning": "Le premier alinéa de L. 2312-38 prévoit une information préalable sur les méthodes ou techniques d’aide au recrutement ; le troisième alinéa prévoit une information et une consultation préalables à la décision de mise en œuvre des moyens permettant un contrôle de l’activité des salariés, cas que le 1° de L. 2312-37 range parmi les consultations ponctuelles. L. 2312-38 pris isolément n’impose qu’une information pour l’outil de recrutement ; s’il permettait aussi de contrôler l’activité de salariés, le troisième alinéa s’appliquerait."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Les articles L. 2312-33, R. 2312-60 (2°) et R. 2312-61 renvoient tous à l’article L. 6331-12, abrogé au 1er janvier 2019 par la loi n° 2018-771 du 5 septembre 2018. Ces renvois conservent-ils une portée, notamment la commission spéciale de R. 2312-61, ou faut-il les traiter ensemble comme caducs ?",
+      "article_ids": [
+        "LEGIARTI000035609828",
+        "LEGIARTI000036413363",
+        "LEGIARTI000036413365"
+      ]
+    }
+  ]
+}
