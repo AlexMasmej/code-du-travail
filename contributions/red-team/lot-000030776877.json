@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000030776877",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000020464946",
+        "LEGIARTI000042340834",
+        "LEGIARTI000049905590",
+        "LEGIARTI000049905608"
+      ],
+      "facts": "À Rennes, un salarié a placé sa participation sans versement immédiat dans le PEE ordinaire de son employeur. Les parts d’un fonds diversifié acquises le 3 mars 2025 sont bloquées cinq ans. Aucun rachat d’entreprise, achat de parts de l’employeur ou exercice d’option n’intervient. Le salarié demande le 6 octobre 2026 en une fois le déblocage de toutes ces parts, justificatifs complets, sans autre fait générateur. Son enfant est né le 15 septembre 2026. À la veille de cette naissance, le foyer comptait un seul enfant à charge. Les deux enfants vivent depuis lors à sa charge.",
+      "expected": "Cette naissance ne suffit pas à lever le blocage. Le foyer compte désormais deux enfants, mais n’en comptait pas déjà deux avant la naissance.",
+      "reasoning": "Les cinq ans de L. 3332-25 ne sont pas écoulés. Dans les deux versions, R. 3332-28 renvoie au 2° de R. 3324-22. Le seuil porte sur les enfants déjà à charge. Le dépôt dans les six mois de R. 3324-23 ne remplace pas cette condition."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000020464946",
+        "LEGIARTI000042340834",
+        "LEGIARTI000049905590",
+        "LEGIARTI000049905608"
+      ],
+      "facts": "À Rennes, un salarié a placé sa participation sans versement immédiat dans le PEE ordinaire de son employeur. Les parts d’un fonds diversifié acquises le 3 mars 2025 sont bloquées cinq ans. Aucun rachat d’entreprise, achat de parts de l’employeur ou exercice d’option n’intervient. Le salarié demande le 6 octobre 2026 en une fois le déblocage de toutes ces parts, justificatifs complets, sans autre fait générateur. Le 15 septembre 2026, un enfant lui est confié et arrive dans son foyer en vue de son adoption. Le foyer avait déjà deux enfants à charge. Le jugement d’adoption n’est pas encore prononcé.",
+      "expected": "L’arrivée en vue de l’adoption constitue déjà un motif de déblocage pour ces parts. Il n’est pas nécessaire d’attendre le jugement pour caractériser ce fait générateur.",
+      "reasoning": "Le 2° de R. 3324-22 vise l’arrivée au foyer en vue de l’adoption avec deux enfants déjà à charge. Le renvoi de R. 3332-28 produit dans les deux textes la même exception au délai de L. 3332-25. Les parts sont antérieures et la demande unique intervient 21 jours après l’arrivée, dans les six mois de R. 3324-23."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000020464946",
+        "LEGIARTI000042340834",
+        "LEGIARTI000049905590",
+        "LEGIARTI000049905608"
+      ],
+      "facts": "À Rennes, un salarié a placé sa participation sans versement immédiat dans le PEE ordinaire de son employeur. Les parts d’un fonds diversifié acquises le 3 mars 2025 sont bloquées cinq ans. Aucun rachat d’entreprise, achat de parts de l’employeur ou exercice d’option n’intervient. Le salarié demande le 6 octobre 2026 en une fois le déblocage de toutes ces parts, justificatifs complets, sans autre fait générateur. Le divorce est prononcé et définitif en septembre 2026. La décision judiciaire fixe la résidence habituelle de son seul enfant en alternance chez les deux parents, dont le demandeur. En variante, elle la fixe exclusivement chez l’autre parent avec simple droit de visite pour le demandeur, sans autre convention.",
+      "expected": "Le premier cas ouvre le déblocage. Dans la variante, le simple droit de visite ne suffit pas à caractériser une résidence habituelle au domicile du demandeur.",
+      "reasoning": "Dans les deux versions de R. 3332-28, le 3° de R. 3324-22 permet de déroger à L. 3332-25 même avec un seul enfant si sa résidence habituelle est fixée, au moins en partage, chez le demandeur. La demande intervient dans les six mois de R. 3324-23 dans les deux hypothèses. Seule la première remplit la condition de résidence."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quels faits familiaux permettent de lever le blocage du PEE selon le nombre d’enfants déjà à charge, la date d’arrivée en vue d’une adoption et la résidence décidée lors du divorce ?",
+      "article_ids": [
+        "LEGIARTI000020464946",
+        "LEGIARTI000042340834",
+        "LEGIARTI000049905590",
+        "LEGIARTI000049905608"
+      ]
+    }
+  ]
+}
