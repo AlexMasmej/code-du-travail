@@ -1,0 +1,43 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000035643013",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000027566048",
+        "LEGIARTI000035652911"
+      ],
+      "facts": "Dans une entreprise de 80 salariés relevant du régime ordinaire (ni en sauvegarde, ni en redressement ni en liquidation judiciaire, et sans licenciements prévus par un plan de sauvegarde arrêté conformément à l'article L. 626-10 du code de commerce), envisageant 15 licenciements économiques en trente jours, l'employeur transmet un document unilatéral de PSE complet (article L. 1233-24-4) reçu par l'autorité administrative le 1er avril, puis notifie les licenciements le 18 avril sans avoir reçu de décision d'homologation, l'administration n'ayant pas encore statué.",
+      "expected": "Les ruptures des contrats de travail notifiées le 18 avril sont nulles : ni décision d'homologation ni homologation tacite n'existent à cette date.",
+      "reasoning": "Dans le régime ordinaire, le délai d'homologation d'un document unilatéral complet est de 21 jours à compter de sa réception par l'administration (article L. 1233-57-4, soit jusqu'au 22 avril) ; le silence gardé à l'expiration de ce délai vaut seulement alors décision d'homologation. L'article L. 1233-39 interdit à peine de nullité toute rupture avant la notification de la décision ou l'expiration de ce délai, ce qui est le cas le 18 avril. Ce raisonnement exclut la liquidation ou le redressement judiciaires (article L. 1233-58, II, ramenant le délai à quatre ou huit jours à compter de la dernière réunion du CSE) ainsi que le plan de sauvegarde arrêté conformément à l'article L. 626-10 du code de commerce (article L. 1233-58, III, ramenant les délais à huit jours à compter de la réception postérieure au jugement)."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000029144908"
+      ],
+      "facts": "Un salarié licencié pour motif économique demande à bénéficier de la priorité de réembauche 6 mois après la rupture de son contrat, puis informe son ancien employeur au 8e mois qu'il vient d'obtenir une nouvelle qualification professionnelle.",
+      "expected": "L'employeur doit l'informer des emplois devenus disponibles compatibles avec sa qualification initiale et avec sa nouvelle qualification jusqu'au terme du délai d'un an à compter de la rupture.",
+      "reasoning": "En application de l'article L. 1233-45, la priorité de réembauche dure un an à compter de la rupture dès lors que le salarié en fait la demande durant ce délai, et s'étend à la nouvelle qualification acquise dès lors qu'il en informe l'employeur."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035643871",
+        "LEGIARTI000035643868",
+        "LEGIARTI000035643865"
+      ],
+      "facts": "Dans une entreprise multi-établissements dotée d'un CSE central, ce dernier recourt à l'assistance d'un expert lors d'un projet de licenciement collectif d'au moins 10 salariés. L'employeur informe l'autorité administrative du siège de la consultation et de la désignation de l'expert (article L. 1233-51) et le rapport remis au comité central est transmis par voie dématérialisée au directeur régional du siège en application du deuxième alinéa de l'article D. 1233-5.",
+      "expected": "L'article L. 1233-50 est écarté par l'article L. 1233-37, mais l'articulation de l'article L. 1233-51 et du deuxième alinéa de l'article D. 1233-5 assure la transmission au directeur régional du siège des documents destinés au comité central, sans exiger une seconde transmission spontanée sur le fondement de L. 1233-50.",
+      "reasoning": "L'article L. 1233-37 écarte expressément l'article L. 1233-50 lorsque le CSE central recourt à un expert ; l'information de la consultation et de la désignation relève alors de l'article L. 1233-51 et la transmission des informations et documents destinés au comité central au directeur régional du siège est organisée par l'article D. 1233-5 (alinéa 2)."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000027566048",
+        "LEGIARTI000035652911"
+      ],
+      "facts": "Dans une entreprise de 80 salariés qui n'est ni en redressement ni en liquidation judiciaire, 15 licenciements économiques en trente jours sont prévus par un plan de sauvegarde arrêté en mars conformément à l'article L. 626-10 du code de commerce. Après le jugement, l'administration reçoit la demande complète d'homologation le 1er avril et garde le silence jusqu'au 18 avril, date à laquelle l'employeur notifie les licenciements.",
+      "expected": "Le 18 avril, la seule absence de décision expresse d'homologation ne fonde aucune nullité pour prématurité au sens de l'article L. 1233-39.",
+      "reasoning": "En application du III de l'article L. 1233-58, pour les licenciements prévus par un plan de sauvegarde arrêté conformément à l'article L. 626-10 du code de commerce, les délais de l'article L. 1233-57-4 sont ramenés à huit jours et courent à compter de la réception de la demande postérieure au jugement (soit jusqu'au 9 avril) ; le silence valant homologation tacite à l'expiration de ce délai réduit, aucune nullité pour prématurité ne résulte de l'absence de décision expresse le 18 avril."
+    }
+  ]
+}
