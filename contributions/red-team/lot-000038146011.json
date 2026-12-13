@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000038146011",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018535868",
+        "LEGIARTI000036223098"
+      ],
+      "facts": "À Saint-Pierre-et-Miquelon, une salariée souhaite se faire représenter devant le bureau de jugement. Elle envisage successivement un agréé, son conjoint ou un ami retraité sans aucune des qualités de R. 1453-2 et non agréé. Chacun justifie du même pouvoir spécial écrit pour cette instance. Aucun n’est avocat ni frappé d’une incompatibilité.",
+      "expected": "Dans les deux versions, l’agréé et le conjoint peuvent la représenter. L’ami ne le peut pas, même muni du pouvoir spécial.",
+      "reasoning": "La source et la réécriture de R. 1523-4 conservent le mot « outre ». L’agréé s’ajoute à la liste de R. 1453-2, dont le 3° couvre toujours le conjoint. Le mandat justifie le pouvoir de représenter cette salariée sans conférer à lui seul une qualité admise. Le cas porte sur la représentation en première instance, sans étendre l’ajout à la simple assistance."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000039066583",
+        "LEGIARTI000018535866",
+        "LEGIARTI000032580273",
+        "LEGIARTI000032580279"
+      ],
+      "facts": "Un salarié domicilié à Saint-Pierre-et-Miquelon fait appel sur place d’un jugement prud’homal au fond rendu en premier ressort. La notification régulière du 5 octobre 2026 fait courir le délai. Aucun délai spécial, report, allongement ou incident ne joue. L’appel respecte les formes locales. Comparer un dépôt le 5 novembre et un dépôt le 6 novembre.",
+      "expected": "Source et réécriture donnent un mois. Le 5 novembre 2026 est le dernier jour utile, le 6 est tardif. Le recours relève du tribunal supérieur d’appel selon la procédure ordinaire applicable devant lui.",
+      "reasoning": "R. 1523-3 substitue le tribunal supérieur d’appel à la cour d’appel. Dans les deux textes, R. 1523-5 écarte les alinéas 2 et 3 de R. 1461-1, laissant subsister le délai du premier alinéa, qui mène au même quantième du mois suivant. Il écarte aussi R. 1461-2. On ne peut donc imposer sur le fondement de ces renvois la procédure avec représentation obligatoire de la chambre sociale, ni en déduire à l’inverse une dispense générale de représentation en droit local. Le calcul au même quantième suit l’article 641 du code de procédure civile."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000039066583",
+        "LEGIARTI000018535866",
+        "LEGIARTI000032580273",
+        "LEGIARTI000032580279",
+        "LEGIARTI000018535964"
+      ],
+      "facts": "À Saint-Pierre-et-Miquelon, une salariée domiciliée sur place attaque cette fois une ordonnance prud’homale de référé susceptible d’appel. La notification régulière du 5 octobre 2026 fait courir le délai. Les formes locales sont respectées, sans report, allongement ni incident. Le recours est déposé le 20 octobre ou, en variante, le 21 octobre.",
+      "expected": "Dans les deux versions, l’appel devant le tribunal supérieur d’appel suit la procédure ordinaire locale. Le 20 octobre est le dernier jour du délai de quinze jours. Le 21, le recours est tardif, bien qu’un mois ne se soit pas écoulé.",
+      "reasoning": "R. 1455-11 fixe lui-même le délai spécial du référé. Le jour de la notification, fixé au 5 octobre, ne compte pas (article 641 du code de procédure civile). Du 6 au 20 octobre inclus, quinze jours s’écoulent. Le renvoi qui suit concerne la formation, l’instruction et le jugement de l’appel. Il ne substitue pas le mois de R. 1461-1 aux quinze jours et ne rétablit pas les dispositions de R. 1461-1 et R. 1461-2 écartées localement. La réécriture de R. 1523-3 et R. 1523-5 conserve la juridiction et la procédure propres à la collectivité sans toucher à ce délai spécial."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment réunir les règles d’appel à Saint-Pierre-et-Miquelon en distinguant la procédure ordinaire locale du délai applicable, pour qu’un recours au seizième jour soit encore dans le délai pour un jugement au fond de droit commun mais déjà tardif en référé, hors prorogation ?",
+      "article_ids": [
+        "LEGIARTI000039066583",
+        "LEGIARTI000018535866",
+        "LEGIARTI000032580273",
+        "LEGIARTI000032580279",
+        "LEGIARTI000018535964"
+      ]
+    }
+  ]
+}
