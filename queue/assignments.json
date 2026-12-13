@@ -36800,15 +36800,27 @@
       "unit": "inter-dbf3dc5205fa9fb9376f03f9dce55436a9d35fafbf79e6aa6e2a61dd8a59f551",
       "mission": "cross-check",
       "basis": "cross-inter-dbf3dc5205fa9fb9376f03f9dce55436a9d35fafbf79e6aa6e2a61dd8a59f551",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5234,
       "assigned_at": "2026-12-13T13:21:10Z",
       "expires_at": "2026-12-15T13:21:10Z",
       "web_ticket": "bee20be15e4f4830ada3e86bfc866938",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "6d8ed7435bfc07b14eeb835d0bd09fc8cfd7a40a",
+      "file_matches": true
+    },
+    "5235": {
+      "owner": "tguillemaud",
+      "unit": "lot-000033453006",
+      "mission": "red-team",
+      "basis": "draft-e938d2989989a60a3bd6662727039f32ca6f12297279de55d923f9c4b08860e2",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-13T13:27:05Z",
+      "expires_at": "2026-12-15T13:27:05Z"
     }
   },
-  "updated_at": "2026-12-13T13:22:00Z",
+  "updated_at": "2026-12-13T13:27:44Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -57552,12 +57564,20 @@
       "mode": "durable",
       "until": "2026-12-15T13:19:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "5235": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-18T00:00:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-13T13:21:10Z",
+    "observed_at": "2026-12-13T13:27:05Z",
     "complete": true,
     "entries": [
       {
@@ -70551,6 +70571,13 @@
         "owner": "MatthieuGariel",
         "mission": "cross-check",
         "unit": "inter-fd87a0f1deec5104556e150e91302a89620c31659573970f63f0560d772e3e94"
+      },
+      {
+        "pr": 5234,
+        "head": "6d8ed7435bfc07b14eeb835d0bd09fc8cfd7a40a",
+        "owner": "Interne52105110",
+        "mission": "cross-check",
+        "unit": "inter-dbf3dc5205fa9fb9376f03f9dce55436a9d35fafbf79e6aa6e2a61dd8a59f551"
       }
     ],
     "file_cache": {
