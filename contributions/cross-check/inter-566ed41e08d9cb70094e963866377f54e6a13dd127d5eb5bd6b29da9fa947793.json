@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-566ed41e08d9cb70094e963866377f54e6a13dd127d5eb5bd6b29da9fa947793",
+ "conclusion": "regrouper",
+ "text": "Pour l'ensemble du compte. L. 6323-11 alimente le compte de chaque salarié d'un montant annuel dans la limite d'un plafond qui ne peut excéder dix fois ce montant ; son troisième alinéa ajoute, pour le bénéficiaire de l'obligation d'emploi (L. 5212-13), une majoration fixée par décret « dans la limite du plafond mentionné à l'article L. 6323-11-1 ». L. 6323-11-1 prévoit, pour le salarié peu qualifié, un montant annuel et un plafond supérieurs, au moins égaux à 1,6 fois ceux de droit commun. Ce plafond, comme celui du premier alinéa de L. 6323-11, est un plafond de droits inscrits sur le compte, non une limite propre à une composante de l'alimentation. D. 6323-3-3 le confirme : le compte est alimenté de 300 euros par an au titre de la majoration « dans la limite du plafond mentionné au I de l'article R. 6323-3-1 » (hors lot), c'est-à-dire le plafond renforcé de 8 000 euros. Le travailleur handicapé reçoit donc l'alimentation normale et la majoration, et son compte cesse d'être alimenté lorsque le total atteint 8 000 euros ; la majoration n'a pas de plafond distinct. Lire le plafond comme visant la seule majoration permettrait de cumuler plus de 13 000 euros, contraire à l'économie de plafonds globaux. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000038601907", "analysis": "D6323-3-3 fixe à 300 euros par an la majoration du bénéficiaire de l'obligation d'emploi, dans la limite du plafond du I de R. 6323-3-1."},
+  {"article_id": "LEGIARTI000038951726", "analysis": "L6323-11-1 prévoit un montant annuel et un plafond de compte renforcés, au moins 1,6 fois ceux du droit commun, pour le salarié peu qualifié."},
+  {"article_id": "LEGIARTI000038951729", "analysis": "L6323-11 fixe l'alimentation annuelle et le plafond du compte et prévoit la majoration du bénéficiaire de l'obligation d'emploi dans la limite du plafond de L. 6323-11-1."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038601907", "LEGIARTI000038951729"], "facts": "Un travailleur handicapé à temps plein dispose de 2 000 euros sur son compte.", "source_outcome": "Alimentation annuelle normale plus 300 euros de majoration, le total restant sous 8 000 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038601907", "LEGIARTI000038951726", "LEGIARTI000038951729"], "facts": "Le compte du travailleur handicapé atteint 7 900 euros.", "source_outcome": "Alimentation limitée à 100 euros : le plafond de 8 000 euros vaut pour le compte entier.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038951726", "LEGIARTI000038951729"], "facts": "Un travailleur handicapé non qualifié cumule les deux régimes renforcés.", "source_outcome": "Même plafond global renforcé ; les régimes ne se cumulent pas en plafond.", "draft_outcome": "Même solution."}
+ ]
+}
