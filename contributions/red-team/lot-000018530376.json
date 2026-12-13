@@ -1,0 +1,54 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018530376",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018530337",
+        "LEGIARTI000033769436",
+        "LEGIARTI000018530386",
+        "LEGIARTI000018530384"
+      ],
+      "facts": "Le 3 décembre 2026 en France, un atelier ne peut éviter par d’autres moyens tout risque d’exposition au bruit. Aucune dérogation ni substitution hebdomadaire ne s’applique. Les niveaux quotidiens sont supposés établis sans incertitude et les crêtes restent sous 135 dB(C). L’évaluation donne exactement 80 dB(A) avant protection, puis 81 dB(A) dans une variante.",
+      "expected": "À 80, information et formation sont déjà dues. La condition de dépassement du 1° de R. 4434-7 n’est remplie qu’à 81 dans ces deux cas.",
+      "reasoning": "Au seuil inférieur du 3° de R. 4431-2, R. 4436-1 inclut l’égalité alors que le 1° de R. 4434-7 exige un dépassement pour la mise à disposition. La ponctuation des renvois ne modifie ni les opérateurs ni la mesure sans atténuation prévue par R. 4431-3. Cette comparaison ne dispense pas des autres mesures de prévention."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018530349",
+        "LEGIARTI000018530337",
+        "LEGIARTI000018530386",
+        "LEGIARTI000018530384"
+      ],
+      "facts": "Le 3 décembre 2026 en France, un atelier ne peut éviter par d’autres moyens tout risque d’exposition au bruit. Aucune dérogation ni substitution hebdomadaire ne s’applique. Les niveaux quotidiens sont supposés établis sans incertitude et les crêtes restent sous 135 dB(C). Le niveau avant protection est de 85 dB(A), ou de 86 dans la variante. Dans les deux cas, le niveau effectif avec protecteurs portés est de 77 dB(A).",
+      "expected": "Dès 85, l’employeur doit veiller à l’utilisation effective des protecteurs. Parmi ces deux valeurs, seule 86 déclenche par dépassement le programme de R. 4434-2.",
+      "reasoning": "Les deux textes conservent « égale ou dépasse » au 2° de R. 4434-7 et « sont dépassées » à R. 4434-2. Le seuil supérieur est de 85. R. 4431-3 exclut l’atténuation pour ces actions. Le niveau effectif de 77 ne neutralise donc aucune d’elles."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018530374",
+        "LEGIARTI000018530341",
+        "LEGIARTI000018530386",
+        "LEGIARTI000018530384"
+      ],
+      "facts": "Le 3 décembre 2026 en France, un atelier ne peut éviter par d’autres moyens tout risque d’exposition au bruit. Aucune dérogation ni substitution hebdomadaire ne s’applique. Les niveaux quotidiens sont supposés établis sans incertitude et les crêtes restent sous 135 dB(C). Malgré les mesures déjà mises en œuvre, le niveau avant protection est de 94 dB(A). Les valeurs effectives constatées avec les protecteurs portés sont respectivement de 87 et de 88 dB(A) dans deux situations distinctes.",
+      "expected": "À 87 effectifs, la limite est atteinte sans dépassement. À 88, il faut immédiatement ramener l’exposition sous 87, déterminer les causes et adapter la prévention pour éviter la répétition.",
+      "reasoning": "À la différence des seuils d’action, le 1° de R. 4431-2 se lit avec atténuation selon R. 4431-3 et R. 4432-3. Dans les deux versions, R. 4434-6 exige après dépassement un niveau inférieur à la limite. Revenir seulement à 87 ne remplit pas cette prescription."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour le bruit quotidien, quels effets distincts produisent l’égalité et le dépassement des seuils de 80, 85 et 87 dB(A), et pour lequel l’atténuation des protecteurs portés intervient-elle ?",
+      "article_ids": [
+        "LEGIARTI000018530374",
+        "LEGIARTI000018530349",
+        "LEGIARTI000018530341",
+        "LEGIARTI000018530337",
+        "LEGIARTI000033769436",
+        "LEGIARTI000018530386",
+        "LEGIARTI000018530384"
+      ]
+    }
+  ]
+}
