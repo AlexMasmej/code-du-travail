@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000036407971",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000036407971",
+        "LEGIARTI000047452226",
+        "LEGIARTI000047962401"
+      ],
+      "facts": "On note F le forfait 2026 de D. 4163-48 pour un trimestre, avec l’âge de référence de 57 ans et une moyenne annuelle égale à 80 % du plafond annuel de sécurité sociale en vigueur au 1er janvier 2026. Deux titulaires de 56 et 61 ans, de revenus différents, ont régulièrement affecté, par décisions de mars 2026, respectivement dix et vingt points disponibles à la majoration d’assurance vieillesse. Le gestionnaire communique un et deux trimestres acquis, seuls trimestres de l’exercice.",
+      "expected": "Dans les deux versions le remboursement au régime général est de 3 × F. Ni les deux titulaires ni les trente points ne constituent le multiplicateur.",
+      "reasoning": "Le 3° du I de L. 4163-7 identifie l’usage et le 3° de R. 4163-11 fait correspondre dix points à un trimestre. D. 4163-48 retient le total communiqué, soit 1 + 2. Les paramètres du forfait sont ceux de l’assuré de référence et ne se recalculent pas selon chaque carrière."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036407971",
+        "LEGIARTI000047452226",
+        "LEGIARTI000047962401"
+      ],
+      "facts": "On note F le forfait 2026 de D. 4163-48 pour un trimestre, avec l’âge de référence de 57 ans et une moyenne annuelle égale à 80 % du plafond annuel de sécurité sociale en vigueur au 1er janvier 2026. Le gestionnaire communique un seul trimestre acquis par décision d’affectation de dix points en octobre 2026. Le comptable envisage de retenir le coût de l’option du 2° de D. 351-7 du code de la sécurité sociale parce que la majoration effective entre dans la durée d’assurance.",
+      "expected": "Les deux versions imposent F, calculé avec l’option du 1° pour l’atténuation de la minoration seule. Le coût de l’option combinant taux et durée ne convient pas.",
+      "reasoning": "Le renvoi abrégé demeure limité au 1° de D. 351-7. Il sert à valoriser le trimestre fictif de référence selon le versement prévu au I de L. 351-14-1 et le calcul de D. 351-8 du code de la sécurité sociale. Il ne définit pas les effets du trimestre réellement acquis, qui relève de L. 351-6-1 du même code."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036407971",
+        "LEGIARTI000047452226",
+        "LEGIARTI000047962401"
+      ],
+      "facts": "On note F le forfait 2026 de D. 4163-48 pour un trimestre, avec l’âge de référence de 57 ans et une moyenne annuelle égale à 80 % du plafond annuel de sécurité sociale en vigueur au 1er janvier 2026. Une demande déposée en décembre 2025 aboutit à une décision d’affectation de vingt points le 12 janvier 2026. Le gestionnaire communique en mars 2026 les deux trimestres acquis. Ce sont les seuls trimestres et la retraite n’est pas encore liquidée.",
+      "expected": "Les deux trimestres représentent 2 × F à rattacher à l’exercice 2026. Aucune part de cette dépense ne revient à 2025.",
+      "reasoning": "Les vingt points affectés à la majoration donnent les deux trimestres communiqués. La dernière phrase de D. 4163-48 retient l’année de la décision d’affectation. Le dépôt antérieur ne commande ni le rattachement ni le choix du plafond. Il n’y a pas à attendre la liquidation de la pension."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment passer des points affectés à la retraite aux trimestres remboursés au régime général, et quelle date détermine le forfait et l’exercice de rattachement ?",
+      "article_ids": [
+        "LEGIARTI000036407971",
+        "LEGIARTI000047452226",
+        "LEGIARTI000047962401"
+      ]
+    }
+  ]
+}
