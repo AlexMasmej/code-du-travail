@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-433620314740d0dbca843a2185b817ccef911875051b5401bd4ef6f86a40dcea",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 4622-5 pose que les services de prévention et de santé au travail peuvent être propres à une entreprise ou communs à plusieurs, selon leur importance. D. 4622-12 permet, dans une unité économique et sociale reconnue dont l'effectif suivi atteint 500 salariés, de créer un service commun « après accord du comité social et économique commun ». D. 4622-16 permet aux établissements d'entreprises différentes travaillant sur un même site et liés par un accord de coopération en matière de santé et sécurité de constituer un service, « par dérogation aux dispositions des articles D. 4622-5, D. 4622-9 et D. 4622-12 » (les deux premiers hors lot) ; la création est autorisée par le directeur régional, après consultation des comités sociaux et économiques intéressés et lorsque l'effectif suivi atteint 500 salariés. La dérogation vise D. 4622-12 en entier, sans réserve : elle écarte la condition d'unité économique et sociale et, avec elle, l'accord du CSE commun, qui n'existe d'ailleurs pas entre entreprises distinctes sans UES. D. 4622-16 lui substitue sa propre procédure : consultation (simple avis) des CSE de chaque établissement et autorisation administrative. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043893818", "analysis": "L4622-5 permet des services de santé au travail propres à une entreprise ou communs à plusieurs."},
+  {"article_id": "LEGIARTI000045676777", "analysis": "D4622-16 permet un service commun aux établissements d'un même site, par dérogation à D. 4622-5, D. 4622-9 et D. 4622-12, sur autorisation et après consultation des CSE."},
+  {"article_id": "LEGIARTI000045677009", "analysis": "D4622-12 permet un service commun aux entreprises d'une UES de 500 salariés suivis, après accord du CSE commun."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045676777", "LEGIARTI000045677009"], "facts": "Trois entreprises d'une plateforme chimique, sans UES, liées par un accord de coopération et suivant 900 salariés, créent un service commun.", "source_outcome": "Autorisation du directeur régional après consultation de chaque CSE ; pas d'accord de CSE commun.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043893818", "LEGIARTI000045677009"], "facts": "Deux sociétés formant une UES de 600 salariés créent un service commun sans accord du CSE commun.", "source_outcome": "Irrégulier au regard de D. 4622-12.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045676777"], "facts": "Les établissements du site ne suivent que 300 salariés.", "source_outcome": "Seuil de 500 non atteint : pas d'autorisation.", "draft_outcome": "Même solution."}
+ ]
+}
