@@ -1,0 +1,52 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000024777412",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000024777412",
+        "LEGIARTI000019760885",
+        "LEGIARTI000018531910",
+        "LEGIARTI000019761378"
+      ],
+      "facts": "Le 3 décembre 2026, un fabricant allemand livre pour la première fois en France une machine industrielle de conditionnement jamais utilisée, achetée par une entreprise française indépendante. La seule version originale de la notice d’instructions est en allemand, vérifiée par le fabricant et identifiée comme telle. La machine arrive avec la seule traduction française complète, correctement intitulée « Traduction de la notice originale ». Les utilisateurs sont francophones et l’employeur a expliqué toutes les consignes pertinentes.",
+      "expected": "Dans les deux textes, la livraison reste incomplète sur le plan documentaire. Il faut joindre aussi une notice originale.",
+      "reasoning": "La vente sans usage antérieur relève de R. 4311-1 et R. 4312-1 rend l’annexe I applicable. Le point 1.7.4.1 impose la traduction française identifiée, mais le point 1.7.4 exige aussi l’original avec la traduction. L’information assurée par l’employeur en vertu de R. 4323-1 ne remplace pas cette pièce."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000024777412",
+        "LEGIARTI000019760885",
+        "LEGIARTI000018531910"
+      ],
+      "facts": "Le 3 décembre 2026, un fabricant allemand livre pour la première fois en France une machine industrielle de conditionnement jamais utilisée, achetée par une entreprise française indépendante. La seule version originale de la notice d’instructions est en allemand, vérifiée par le fabricant et identifiée comme telle. La notice originale et sa traduction française correctement identifiée accompagnent la machine. Une notice distincte d’entretien en allemand seulement est réservée aux spécialistes germanophones salariés du fabricant. Variante, elle est destinée exclusivement aux spécialistes germanophones salariés de l’acheteur, qui ne dépendent aucunement du fabricant.",
+      "expected": "Dans les deux lectures, la dérogation linguistique vaut pour le premier groupe et ne peut être invoquée pour le second.",
+      "reasoning": "L’annexe I, point 1.7.4, distingue la notice d’entretien de la notice générale. La compréhension de l’allemand, langue communautaire, et la spécialisation sont constantes. Seul le premier groupe dépend du fabricant, condition que la réécriture conserve. L’analyse porte sur la langue du document, sans apprécier la formation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000024777412",
+        "LEGIARTI000019760885",
+        "LEGIARTI000018531910",
+        "LEGIARTI000019761378",
+        "LEGIARTI000018531531"
+      ],
+      "facts": "Le 3 décembre 2026, un fabricant allemand livre pour la première fois en France une machine industrielle de conditionnement jamais utilisée, achetée par une entreprise française indépendante. La seule version originale de la notice d’instructions est en allemand, vérifiée par le fabricant et identifiée comme telle. Les deux versions linguistiques requises sont livrées. L’employeur informe correctement les conducteurs et les techniciens. Les salariés du poste voisin sont exposés au bruit de cette machine dans leur environnement immédiat. Ils ne l’utilisent jamais et ne reçoivent aucune information sur ce risque.",
+      "expected": "Source et réécriture imposent encore à l’employeur d’informer ces voisins de façon appropriée sur le risque les concernant. La remise de la notice à l’entreprise ne suffit pas.",
+      "reasoning": "L’obligation documentaire du point 1.7.4 accompagne la machine. R. 4323-1 vise les travailleurs chargés de son utilisation ou de sa maintenance. R. 4323-2, 1°, étend l’information sur les risques pertinents aux travailleurs de l’établissement exposés à proximité, même sans utilisation personnelle. Ces textes n’imposent pas à ce titre la remise individuelle de la notice intégrale à chaque voisin."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Lors de la livraison d’une machine neuve avec notice traduite, quelles pièces doivent accompagner la machine et quelles informations l’employeur doit-il encore donner aux utilisateurs et aux travailleurs voisins ?",
+      "article_ids": [
+        "LEGIARTI000024777412",
+        "LEGIARTI000019760885",
+        "LEGIARTI000018531910",
+        "LEGIARTI000019761378",
+        "LEGIARTI000018531531"
+      ]
+    }
+  ]
+}
