@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9ede59836990ac243cb1f359624df8b71708c01c4acea4d09160521c212fb344",
+ "conclusion": "regrouper",
+ "text": "Non. R. 5141-1 énumère les aides aux créateurs et repreneurs : exonération de cotisations sociales (1°), avance remboursable (2°), versement par l'État aux bénéficiaires de l'exonération (3°), financement partiel des actions de conseil et d'accompagnement (4°). R. 5141-17 dispose que la décision d'attribution de l'avance remboursable « emporte attribution simultanée » des aides des 1° et 3°. R. 5141-3 interdit à la personne qui a obtenu le bénéfice d'une aide d'obtenir « à nouveau cette aide » avant l'expiration d'un délai de trois ans suivant la précédente décision, sauf pour l'aide du 4°. La personne qui a obtenu l'avance a donc, par l'effet de R. 5141-17, obtenu aussi l'exonération du 1° : demander moins de trois ans après la seule exonération revient à obtenir « à nouveau cette aide », ce que R. 5141-3 interdit. L'expression « cette aide » s'apprécie aide par aide, et l'attribution simultanée fait courir le délai pour chacune des aides attribuées. Seul l'accompagnement du 4° échappe au délai. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018526253", "analysis": "R5141-17 fait emporter par l'attribution de l'avance remboursable l'attribution simultanée des aides des 1° et 3° de R. 5141-1."},
+  {"article_id": "LEGIARTI000023312698", "analysis": "R5141-3 interdit d'obtenir à nouveau une aide moins de trois ans après la précédente décision, sauf l'aide du 4°."},
+  {"article_id": "LEGIARTI000023312702", "analysis": "R5141-1 énumère les aides : exonération de cotisations, avance remboursable, versement de l'État, financement du conseil et de l'accompagnement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018526253", "LEGIARTI000023312698", "LEGIARTI000023312702"], "facts": "Une créatrice obtient l'avance en 2024, puis demande en 2026, pour une nouvelle entreprise, la seule exonération de cotisations.", "source_outcome": "Exonération déjà attribuée en 2024 : nouvelle attribution impossible avant 2027.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000023312698", "LEGIARTI000023312702"], "facts": "La même personne demande en 2026 le financement d'actions d'accompagnement.", "source_outcome": "Aide du 4° hors délai de trois ans : attribution possible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018526253", "LEGIARTI000023312698"], "facts": "La demande d'exonération est présentée trois ans et un jour après la décision d'attribution de l'avance.", "source_outcome": "Délai expiré : exonération possible.", "draft_outcome": "Même solution."}
+ ]
+}
