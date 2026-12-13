@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c50dc2270126c251551d9816bcc5befbaff4982daa5165d072f2e7babbbc2ccb",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 7213-9, propre aux gardiens d'immeubles et employés d'immeubles à usage d'habitation, fixe l'indemnité du congé de L. 3141-3 au plus favorable du dixième de « la rémunération totale perçue » au cours de la période de référence et du salaire qui aurait été dû pour un temps de travail égal à celui du congé ; il règle aussi l'indemnité des jours supplémentaires. L. 3141-24, d'ordre public, fixe la même règle du dixième sur la « rémunération brute totale », en précisant qu'elle inclut l'indemnité de congé de l'année précédente, les contreparties obligatoires en repos et les périodes assimilées à du travail effectif (L. 3141-4 et L. 3141-5, 1° à 6°, en totalité ; 7°, arrêt maladie non professionnel, à 80 %), réputées rémunérées selon l'horaire de l'établissement. Le texte réglementaire ne peut déroger à cette règle légale d'ordre public applicable à tous les salariés ; il reprend l'assiette légale sous une formule plus brève. La rémunération totale de R. 7213-9 s'entend donc comme la rémunération brute totale de L. 3141-24, périodes assimilées comprises dans les mêmes limites. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037584111", "analysis": "R7213-9 fixe l'indemnité de congés des gardiens et employés d'immeubles au dixième de la rémunération totale ou au maintien de salaire."},
+  {"article_id": "LEGIARTI000049461568", "analysis": "L3141-24 fixe l'indemnité de congés au dixième de la rémunération brute totale, périodes assimilées comprises, avec garantie du maintien de salaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037584111", "LEGIARTI000049461568"], "facts": "Une gardienne a travaillé toute la période de référence.", "source_outcome": "Indemnité au plus favorable du dixième et du maintien de salaire.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037584111", "LEGIARTI000049461568"], "facts": "Le gardien a été en arrêt pour accident du travail deux mois.", "source_outcome": "Période assimilée incluse dans la rémunération totale au titre de L. 3141-24.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049461568"], "facts": "Un salarié a été en arrêt maladie non professionnelle trois mois.", "source_outcome": "Période prise en compte à 80 % de la rémunération associée.", "draft_outcome": "Même solution."}
+ ]
+}
