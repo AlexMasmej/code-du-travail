@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000034570309",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000036405151",
+        "LEGIARTI000036761895",
+        "LEGIARTI000019353569",
+        "LEGIARTI000006901310"
+      ],
+      "facts": "En juin 2026, un salarié d’une entreprise industrielle qui ne fournit pas de personnel temporaire participe à une négociation de branche engagée en mai 2026. Pendant chacun des douze mois de 2025, elle emploie uniquement 49 salariés en CDI ordinaires à temps plein et un salarié en CDI ordinaire à 17 h 30 par semaine. La durée de référence est de 35 h. Variante avec un deuxième CDI identique à temps partiel toute l’année.",
+      "expected": "La source et la réécriture donnent 49,5 dans le premier cas, où la condition d’effectif est remplie. Avec deux mi-temps, la moyenne atteint exactement 50 et la condition échoue.",
+      "reasoning": "R. 2232-1-3 conserve le renvoi à L. 1111-2 malgré la suppression des mots « modalités prévues aux ». Ses 1° et 3° conduisent chaque mois à 49 + 17,5/35 ou 49 + 35/35. Ces valeurs constantes sont aussi les moyennes de 2025. L. 1251-54 concerne les entreprises de travail temporaire. L. 2232-8 exige un effectif strictement inférieur au seuil réglementaire pour la prise en charge forfaitaire par le fonds."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036405151",
+        "LEGIARTI000036761895",
+        "LEGIARTI000019353569",
+        "LEGIARTI000031565369"
+      ],
+      "facts": "Une entreprise de restauration hors travail temporaire emploie chaque mois de 2025 uniquement 49 salariés en CDI ordinaires à temps plein et deux apprentis. Un des 49 participe en avril 2026 à une négociation de branche ouverte en mars 2026. L’entreprise compte alors 55 CDI ordinaires à temps plein.",
+      "expected": "Le critère d’effectif pour la prise en charge par le fonds est satisfait dans les deux versions. La moyenne pertinente est 49, malgré les 51 personnes sous contrat en 2025 et les embauches de 2026.",
+      "reasoning": "Le renvoi au mode de calcul de L. 1111-2 ne neutralise dans aucun texte l’exclusion des apprentis prévue au 1° de L. 1111-3. L’exception relative à la tarification des risques professionnels ne concerne pas la négociation de branche. R. 2232-1-3 retient les douze mois de 2025 pour la participation en 2026, soit 588/12 = 49, inférieur à 50 au sens de L. 2232-8."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036405151",
+        "LEGIARTI000036761895",
+        "LEGIARTI000019353569"
+      ],
+      "facts": "Dans un commerce hors travail temporaire, une salariée participe en octobre 2026 à une négociation de branche ouverte en septembre 2026. Chaque mois de 2025, l’entreprise compte 49 CDI ordinaires à temps plein dont un salarié absent en congé parental à temps plein, remplacé durant toute l’année par un unique CDD à temps plein. Aucun autre contrat.",
+      "expected": "Les deux textes conduisent à une moyenne de 49. Le remplacement ne fait pas franchir le seuil et la condition d’effectif est remplie.",
+      "reasoning": "Le contrat suspendu reste un CDI à temps plein décompté au titre du 1° de L. 1111-2. Le 2° écarte le CDD de remplacement, même présent toute l’année. La réécriture de R. 2232-1-3 maintient ce calcul pour chacun des douze mois de l’année précédente. Ajouter le remplaçant porterait à tort la moyenne à 50 et écarterait le mécanisme du deuxième alinéa de L. 2232-8."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour la prise en charge des négociations de branche, comment appliquer à chaque mois de l’année précédente le prorata des temps partiels et les exclusions des apprentis et des CDD de remplacement avant de comparer la moyenne à 50 dans une entreprise hors travail temporaire ?",
+      "article_ids": [
+        "LEGIARTI000036405151",
+        "LEGIARTI000036761895",
+        "LEGIARTI000019353569",
+        "LEGIARTI000031565369"
+      ]
+    }
+  ]
+}
