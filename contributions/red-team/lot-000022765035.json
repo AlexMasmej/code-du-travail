@@ -1,0 +1,59 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000022765035",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018532434",
+        "LEGIARTI000018532430",
+        "LEGIARTI000018532428",
+        "LEGIARTI000018532424",
+        "LEGIARTI000018532135",
+        "LEGIARTI000018532133"
+      ],
+      "facts": "Au 3 décembre 2026, le maître d’ouvrage étudie un bureau neuf de plain-pied au rez-de-chaussée, hors immeuble de grande hauteur et sans public. Les seuls occupants prévus sont les salariés indiqués. Le projet comporte un unique dégagement de 1,50 m de largeur libre vers l’extérieur, sans dégagement accessoire. Sa porte non verrouillée s’ouvre vers l’intérieur par manœuvre simple. Il y a 50 salariés et le parcours maximal pour gagner l’extérieur est de 25 m.",
+      "expected": "La solution à un seul dégagement satisfait dans les deux textes aux conditions testées de nombre, largeur et sens d’ouverture.",
+      "reasoning": "L’effectif théorique est de 50. La ligne 20 à 50 permet l’option (b) hors sous-sol jusqu’à 25 m inclus. Deux unités sur un seul dégagement exigent 1,40 m selon R. 4216-5. R. 4216-6 écarte le tableau de R. 4227-5 pour cette conception mais conserve R. 4227-6. La porte n’est pas destinée à plus de 50 personnes."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018532434",
+        "LEGIARTI000018532430",
+        "LEGIARTI000018532428",
+        "LEGIARTI000018532424",
+        "LEGIARTI000018532135",
+        "LEGIARTI000018532133"
+      ],
+      "facts": "Au 3 décembre 2026, le maître d’ouvrage étudie un bureau neuf de plain-pied au rez-de-chaussée, hors immeuble de grande hauteur et sans public. Les seuls occupants prévus sont les salariés indiqués. Le projet comporte un unique dégagement de 1,50 m de largeur libre vers l’extérieur, sans dégagement accessoire. Sa porte non verrouillée s’ouvre vers l’intérieur par manœuvre simple. Le bureau accueille 50 salariés, mais le parcours maximal atteint 25,10 m.",
+      "expected": "Dans les deux rédactions, le dégagement unique ne suffit plus, malgré sa largeur. Le seuil du sens d’ouverture ne change pas.",
+      "reasoning": "Les dix centimètres excédentaires excluent la solution (b). L’autre option de la tranche 20 à 50 comprend un accessoire, absent ici. Le fait qu’un seul dégagement de 1,50 m figure au tableau de R. 4227-5 pour cet effectif ne supplée pas l’exigence de conception de R. 4216-8. Le parcours allongé ne porte pas l’effectif au-delà de 50."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018532434",
+        "LEGIARTI000018532430",
+        "LEGIARTI000018532428",
+        "LEGIARTI000018532424",
+        "LEGIARTI000018532135",
+        "LEGIARTI000018532133"
+      ],
+      "facts": "Au 3 décembre 2026, le maître d’ouvrage étudie un bureau neuf de plain-pied au rez-de-chaussée, hors immeuble de grande hauteur et sans public. Les seuls occupants prévus sont les salariés indiqués. Le projet comporte un unique dégagement de 1,50 m de largeur libre vers l’extérieur, sans dégagement accessoire. Sa porte non verrouillée s’ouvre vers l’intérieur par manœuvre simple. Le parcours maximal est de 24 m mais il y a 51 salariés, qui emprunteraient tous cette porte.",
+      "expected": "Le projet échoue sur deux points dans les deux versions. Il manque un second dégagement ou un accessoire et la porte prévue pour les 51 occupants s’ouvre dans le mauvais sens.",
+      "reasoning": "La tranche 51 à 100 ne reprend pas l’option (b). Elle requiert deux dégagements ou un dégagement avec accessoire, avec deux unités au total. La largeur seule ne suffit pas. R. 4227-6 impose aussi le sens de la sortie à cette porte prévue pour plus de cinquante personnes."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Au passage de 50 à 51 occupants, comment combiner les options de conception des dégagements et le sens d’ouverture de la porte, sans substituer au tableau du maître d’ouvrage celui de l’employeur ?",
+      "article_ids": [
+        "LEGIARTI000018532434",
+        "LEGIARTI000018532430",
+        "LEGIARTI000018532428",
+        "LEGIARTI000018532424",
+        "LEGIARTI000018532135",
+        "LEGIARTI000018532133"
+      ]
+    }
+  ]
+}
