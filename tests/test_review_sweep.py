@@ -618,6 +618,17 @@ class ReviewSweepTests(unittest.TestCase):
         inspect.assert_not_called()
         self.assertIn("inspection persistante demandée", entries[0])
 
+    @patch("review_sweep.reconcile")
+    def test_successful_direct_gate_spends_no_quota_on_a_second_inspection(self, inspect):
+        api, entries = Mock(), []
+        event = self.recovery_event()
+        event["workflow_run"]["id"] = 9761
+        self.assertEqual(run_event(api, "o/r", "main", "owner", None, entries,
+                                   "workflow_run", event), [])
+        self.assertEqual(api.mock_calls, [])
+        inspect.assert_not_called()
+        self.assertIn("pas de réveil général en double", entries[0])
+
     @patch("review_sweep.time.time", return_value=NOW.timestamp())
     @patch("review_sweep.reconcile")
     def test_relay_respects_either_quota_floor_before_any_paid_request_or_dispatch(self, inspect, tick):
@@ -673,7 +684,7 @@ class ReviewSweepTests(unittest.TestCase):
         for conclusion in ("failure", "skipped", "cancelled", "timed_out", "action_required"):
             with self.subTest(conclusion=conclusion):
                 api, event = Mock(), self.recovery_event()
-                event["workflow_run"]["conclusion"] = conclusion
+                event["workflow_run"].update(id=9761, conclusion=conclusion)
                 self.assertEqual(run_event(api, "o/r", "main", "owner", None, [], "workflow_run", event), [])
                 api.request.assert_called_once_with("actions/workflows/review-sweep.yml/dispatches",
                                                     {"ref": "main", "inputs": {}})
@@ -809,19 +820,21 @@ class ReviewSweepTests(unittest.TestCase):
         candidate = (workflows/"pr-signal.yml").read_text()
         gate = (workflows/"review.yml").read_text()
         trigger = candidate.split("\npermissions:")[0]
-        signal = candidate.split("\n  signal:\n")[1].split("\n  tests-projet:\n")[0]
+        jobs = candidate.split("\njobs:\n", 1)[1]
+        self.assertTrue(jobs.startswith("  signal:\n"))
         self.assertIn("\n  pull_request:\n", trigger)
         self.assertNotIn("paths:", trigger)
         self.assertNotIn("paths-ignore:", trigger)
         self.assertIn("synchronize", trigger)
         self.assertIn("permissions: {}", candidate)
-        self.assertNotIn("uses:", signal)
-        self.assertNotIn("GH_TOKEN", signal)
+        self.assertNotIn("uses:", jobs)
+        self.assertNotIn("GH_TOKEN", jobs)
+        self.assertNotIn("tests-projet:", candidate)
+        self.assertNotIn("github.event.pull_request.head.sha", candidate)
+        self.assertNotIn("actions/checkout@", candidate)
         self.assertNotIn("pull_request_target:", worker)
         self.assertNotIn("filing-wake:", worker)
         self.assertNotIn("pull_request_target:", candidate)
-        self.assertIn("if: startsWith(github.event.pull_request.title, '[ADMIN] ')", candidate)
-        self.assertIn("ref: ${{ github.event.pull_request.head.sha }}", candidate)
         self.assertIn('workflows: ["Signal de contribution", "Contrôles techniques du mainteneur"]', gate)
         self.assertIn("github.event.workflow_run.event == 'pull_request'", gate)
         self.assertIn("ref: ${{ github.sha }}", gate)
@@ -957,6 +970,11 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertIn("github.event.workflow_run.event == 'workflow_run'", relay)
         self.assertIn("github.event.workflow_run.path == '.github/workflows/review.yml'", relay)
         self.assertNotIn("github.event.workflow_run.conclusion", relay)
+        self.assertIn("cron: '2-59/5 * * * *'", workflow)
+        direct = (Path(__file__).resolve().parents[1] / ".github/workflows/review.yml").read_text()
+        self.assertIn("inputs[pr]=${PR_NUMBER}", direct)
+        self.assertIn("inputs[head]=${HEAD_SHA}", direct)
+        self.assertIn("inputs[base]=${BASE_SHA}", direct)
         self.assertNotIn("actions/cache", relay)
         self.assertNotIn("pull-requests:", relay)
         self.assertIn('["schedule","push","workflow_dispatch"]', inspect)
@@ -1823,7 +1841,7 @@ class ReviewSweepTests(unittest.TestCase):
         exact = [call for call in api.graphql.call_args_list if "number" in call.args[1]]
         fair = [call for call in api.graphql.call_args_list if "order" in call.args[1]]
         self.assertEqual(len(exact), 3)  # Stale merge intent is re-read before scope classification.
-        self.assertEqual(len(fair), 3)  # Even the stale-base dispatch advances fairness.
+        self.assertEqual(len(fair), 1)  # A wake burst pays for only one fair slice.
         self.assertTrue(all(call.args[1]["order"] == {"field": "CREATED_AT", "direction": "ASC"}
                             and call.args[1]["limit"] == 2 for call in fair))
         self.assertEqual(sent, [("actions/workflows/merge-approved.yml/dispatches",
@@ -1866,16 +1884,17 @@ class ReviewSweepTests(unittest.TestCase):
                 api.graphql.side_effect = query
                 api.request.side_effect = request
                 path = Path(folder) / "state.json"
-                for expected_cursor in ("2", "4", None):
+                for tick, expected_cursor in ((0, "2"), (1, "2"), (61, "4")):
                     summary = []
                     expected_base = "c" * 40 if scenario == "changed-base" else BASE
-                    self.assertEqual(reconcile(api, "o/r", "main", "owner", path, summary,
-                                               target=(99, HEAD, expected_base)), [])
+                    with patch("review_sweep.time.time", return_value=NOW.timestamp() + tick):
+                        self.assertEqual(reconcile(api, "o/r", "main", "owner", path, summary,
+                                                   target=(99, HEAD, expected_base)), [])
                     self.assertEqual(json.loads(path.read_text())["cursor"], expected_cursor)
                     count = int(summary[0].split()[0])
-                    self.assertEqual(count, 3 if scenario == "current" else 2)
+                    self.assertEqual(count, (1 if scenario == "current" else 0) + (0 if tick == 1 else 2))
                     self.assertLessEqual(count, 4)
-                self.assertEqual(scans, [1, 2, 3, 4, 5, 6])
+                self.assertEqual(scans, [1, 2, 3, 4])
                 self.assertEqual(api.reserve, 150)
                 self.assertEqual(api.quota_preflight.call_count, 3)
 
@@ -2209,6 +2228,19 @@ class MergeAdmissionTests(unittest.TestCase):
             self.assertEqual(self.state["cursor"], "6")
             self.assertEqual(self.state["substantive_reviews"]["9"]["head"], new_head)
 
+    def test_background_rest_reserve_keeps_accepted_merge_lane_running(self):
+        from types import SimpleNamespace
+        accepted = self.accepted(9)
+        self.remember_acceptance(accepted)
+        self.prepare_persisted_queue()
+        self.api.usage = SimpleNamespace(remaining={"core": "380"})
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps(self.state))
+            self.assertEqual(self.reconcile_persisted(path, broad_wake=True), [])
+            self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["9"])
+            self.assertFalse(any("order" in query for query in self.priority_queries))
+
     def test_same_target_and_priority_reuses_read_and_repairs_acceptance_without_waiting_for_broad(self):
         pr = self.accepted(9)
         self.remember_acceptance(pr)
@@ -2522,12 +2554,28 @@ class SweepAdmissionTests(unittest.TestCase):
         self.inspect()
         self.assertEqual(self.state["substantive_reviews"]["10"]["gate_repair_deferred"], "repair_budget")
         self.inspect()
+        self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9"])
+        self.clock.now.return_value = NOW + timedelta(seconds=61)
         self.inspect()
         self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9", "10"])
         self.clock.now.return_value = NOW + timedelta(minutes=31)
         self.inspect()
         self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9", "10", "9"])
         self.assertTrue(all(path == DISPATCH for path, _ in self.writes))
+
+    def test_recheck_wake_does_not_replay_semantic_waits_after_main_advances(self):
+        # A gate that is still waiting for review wakes the queue. That wake must
+        # not re-run the next open filing merely because its status names the
+        # previous main: doing so walks every open PR and exhausts the hourly budget.
+        first, gate = self.pending_first_review()
+        second = dict(deepcopy(first), number=10)
+        self.rows.append(second)
+        self.inspect(refresh_base_drift=False)
+        self.assertEqual(self.writes, [])
+        gate["state"] = "ERROR"
+        gate["description"] = "Contrôle indisponible."
+        self.inspect(refresh_base_drift=False, recheck_numbers=(9,))
+        self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9"])
 
     def test_first_review_deferral_never_hides_changed_head_error_untrusted_status_or_correction(self):
         for change in ("new-head", "missing-request", "error", "transient", "untrusted", "actor-type", "foreign-run",
@@ -2664,18 +2712,52 @@ class SweepAdmissionTests(unittest.TestCase):
         self.recheck_queue(pr)
         with tempfile.TemporaryDirectory() as folder:
             checkpoint = Path(folder) / "checkpoint.json"
-            for cursor in ("2", "4"):
+            for cursor, scanned in (("2", 3), ("2", 1)):
                 summary = []
                 self.assertEqual(reconcile(self.api, REPO["full_name"], "main", "owner", checkpoint,
                                            summary, target=(9, HEAD, "a"*40), recheck=True), [])
                 state = json.loads(checkpoint.read_text())
                 self.assertEqual(state["cursor"], cursor)
-                self.assertTrue(any("3 PR ouvertes examinées" in line for line in summary))
+                self.assertTrue(any(f"{scanned} PR ouvertes examinées" in line for line in summary))
                 self.assertEqual(state["dispatches"]["review.yml:9"]["pair"][:2], [HEAD, BASE])
         self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
             "pr": "9", "head": HEAD, "base": BASE}})])
         self.assertEqual(self.api.reserve, 150)
         self.assertEqual(self.api.quota_preflight.call_count, 2)
+
+    def test_recheck_burst_keeps_only_one_pending_and_uses_live_base(self):
+        from types import SimpleNamespace
+        pr, _ = self.pending_first_review()
+        self.api.usage = SimpleNamespace(remaining={"core": "380"})
+        self.api.graphql.side_effect = lambda *a: {"data": {"repository": {
+            "pullRequest": pr, "pullRequests": {"edges": [], "pageInfo": {"hasNextPage": False}}}}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            for i in range(12):
+                latest = f"{i + 20:040x}"
+                self.clock.now.return_value = NOW + timedelta(seconds=i)
+                with patch("review_sweep.time.time", return_value=NOW.timestamp()+i), patch(
+                        "review_sweep.base_tip", return_value=latest):
+                    self.assertEqual(reconcile(self.api, REPO["full_name"], "main", "owner", path, [],
+                                               target=(9, HEAD, "a"*40), recheck=True), [])
+            state = json.loads(path.read_text())
+            self.assertEqual(list(state["pending_rechecks"]), ["9"])
+            self.assertEqual(self.writes, [])
+            # The next paid admission uses the tip observed now, not any of
+            # the twelve event bases. A protected revalidation is still needed.
+            self.api.usage.remaining["core"] = "1200"
+            latest = "e"*40
+            live = {"state": "open", "draft": False, "head": {"sha": HEAD},
+                    "base": {"ref": "main", "sha": latest}, "title": pr.get("title")}
+            self.clock.now.return_value = NOW + timedelta(seconds=70)
+            with patch("review_sweep.time.time", return_value=NOW.timestamp()+70), patch(
+                    "review_sweep.base_tip", return_value=latest), patch(
+                    "review_sweep.live_pr", return_value=live):
+                self.assertEqual(reconcile(self.api, REPO["full_name"], "main", "owner", path, [],
+                                           target=(9, HEAD, "a"*40), recheck=True), [])
+            self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+                "pr": "9", "head": HEAD, "base": latest}})])
+            self.assertEqual(json.loads(path.read_text())["pending_rechecks"], {})
 
     @patch("review_sweep.time.time", return_value=NOW.timestamp())
     def test_stale_recheck_preserves_scope_revision_backoff_and_merge_admission_guards(self, tick):
@@ -2751,26 +2833,25 @@ class SweepAdmissionTests(unittest.TestCase):
         target = {"ref": "main", "inputs": {"pr": "9", "head": HEAD, "base": BASE}}
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "state.json"
-            # PR 9 is outside the first four cursor slices. Both repeated
-            # notifications still describe the previous base.
-            for cursor in ("2", "4", "6", "8"):
-                if cursor == "6":
+            # Duplicate old-base wakes do not spend extra fair slices.
+            for step in range(4):
+                if step == 2:
                     gate["targetUrl"] = f"https://github.com/{REPO['full_name']}/actions/runs/2#base-{BASE}"
                 reads_before = len(self.reads)
                 self.assertEqual(run_event(self.api, REPO["full_name"], "main", "owner",
                                            path, [], "workflow_dispatch", event), [])
-                self.assertEqual(json.loads(path.read_text())["cursor"], cursor)
-                if cursor in ("2", "4"):
+                self.assertEqual(json.loads(path.read_text())["cursor"], "2")
+                if step < 2:
                     self.assertEqual(self.writes, [(DISPATCH, target)])
                     self.assertNotIn("actions/runs/2", self.reads)
                 else:
                     self.assertEqual(self.writes, [(DISPATCH, target),
                         ("actions/workflows/merge-approved.yml/dispatches", target)])
-                if cursor in ("4", "8"):
+                if step in (1, 3):
                     self.assertEqual(self.reads[reads_before:], ["git/ref/heads/main"])
         self.assertEqual(self.reads.count("actions/runs/2"), 1)
         self.assertEqual(len(self.reads), 9)
-        self.assertEqual(self.api.graphql.call_count, 8)
+        self.assertEqual(self.api.graphql.call_count, 5)
         self.assertEqual(self.api.reserve, 150)
         self.assertEqual(self.api.quota_preflight.call_count, 4)
 
