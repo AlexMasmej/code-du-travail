@@ -14,6 +14,7 @@ from email.utils import parsedate_to_datetime
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
+from subprocess import run as run_checkout_git
 from urllib.error import HTTPError
 from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
@@ -29,6 +30,11 @@ CHECK = "orchestrateur/revue"
 MAX_BYTES = 512 * 1024
 CONDITIONAL_READ_LIMIT = 128
 REVIEW_API_RESERVE = 150
+# Socket timeout resets on every packet. Cap the whole body so one slow read
+# cannot consume the five-minute job before a status is published.
+HTTP_TOTAL_SECONDS = 60
+HTTP_MAX_BYTES = 32 * 1024 * 1024
+GIT_HEAD_TIMEOUT = 15
 WEBSITE_STATUS = "Maintenance du site. Revue juridique sans objet."
 OWNER_APPROVED = "Maintenance [ADMIN]. Identité du propriétaire, titre et diff du projet vérifiés pour ces versions."
 ADMIN_APPROVED = "Maintenance du dépôt. Tests réussis et approbation explicite du propriétaire."
@@ -105,6 +111,7 @@ class GitHub:
         resources = self._send("https://api.github.com/rate_limit", None, "GET", "rate_limit")["resources"]
         for name in ("core", "graphql"):
             pool = resources[name]
+            self.usage.remaining[name] = str(pool["remaining"])
             if pool["remaining"] <= self.reserve:
                 raise GitHubRateLimit(f"Réserve GitHub atteinte ({name}).",
                                       {"X-RateLimit-Reset": str(pool["reset"])})
@@ -139,7 +146,7 @@ class GitHub:
         try:
             with urlopen(req, timeout=30) as response:
                 self._observe_headers(pool, getattr(response, "headers", {}) or {})
-                data = response.read()
+                data = _bounded_body(response)
                 result = json.loads(data) if data else None
                 if conditional:
                     etag = self._last_headers.get("ETag", "")
@@ -200,10 +207,10 @@ class GitHub:
             options = dict(cwd=workspace, capture_output=True, check=False, timeout=3,
                            env={**os.environ, "GIT_NO_LAZY_FETCH": "1"})
             command = ["git", "--no-replace-objects", "cat-file"]
-            size = subprocess.run([*command, "-s", sha], **options)
+            size = run_checkout_git([*command, "-s", sha], **options)
             if size.returncode != 0 or not size.stdout.strip().isdigit() or int(size.stdout) > MAX_BYTES:
                 return None
-            result = subprocess.run([*command, "blob", sha], **options)
+            result = run_checkout_git([*command, "blob", sha], **options)
             raw = result.stdout
             if result.returncode != 0 or len(raw) != int(size.stdout):
                 return None
@@ -221,6 +228,44 @@ class GitHub:
             self.usage.calls["checkout_blob"] += 1
             return local
         return decode(self.request(f"git/blobs/{sha}"))
+
+
+def _bounded_body(response):
+    """Read a GitHub body with a total deadline. An incomplete body is not a result."""
+    deadline = time.monotonic() + HTTP_TOTAL_SECONDS
+    chunks = []
+    size = 0
+    while True:
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Réponse GitHub au-delà du délai de lecture.")
+        block = response.read(65536)
+        if not block:
+            return b"".join(chunks)
+        size += len(block)
+        if size > HTTP_MAX_BYTES:
+            raise TimeoutError("Réponse GitHub trop volumineuse.")
+        chunks.append(block)
+        # A short read is the end of this body. One full chunk does not mean more
+        # bytes are waiting, but a caller that returns its whole body at once
+        # (shorter than the chunk) must not be read again.
+        if len(block) < 65536:
+            return b"".join(chunks)
+
+
+def stage(label):
+    """One line, flushed immediately. A killed interpreter otherwise keeps an empty log."""
+    print(f"orchestrateur · {label} · {time.perf_counter() - stage.started:.3f}s", flush=True)
+
+
+stage.started = time.perf_counter()
+
+
+def git_head(cwd=None):
+    try:
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=cwd, text=True,
+                                       timeout=GIT_HEAD_TIMEOUT).strip()
+    except subprocess.TimeoutExpired as exc:
+        raise OSError("git rev-parse a dépassé le délai.") from exc
 
 
 def decode(obj):
@@ -1088,16 +1133,21 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assign
              authorization_snapshot=None, event_snapshot=None):
     from verdict_proof import assignment_authority, resolve_authorization, selected_verdict
     head, base = pr["head"]["sha"], pr["base"]["sha"]
-    tree_base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    stage("évaluation · départ")
+    tree_base = git_head(root)
     require(tree_base == base, "La branche de base a avancé. Relancer le contrôle.")
     behind = False
     if for_merge and pr.get("changed_files") == 1:
         comparison = api.request(f"compare/{base}...{head}?per_page=1")
         behind = comparison["merge_base_commit"]["sha"] != base
     history = list(all_comments(api, pr["number"]))
+    stage("évaluation · commentaires")
     path, data = candidate_file(api, pr) if event_snapshot is None else candidate_file(api, pr, observed=event_snapshot)
+    stage("évaluation · fiche")
     summary = validate(root, path, data)
+    stage("évaluation · validation")
     ledger = get_ledger(api)
+    stage("évaluation · attribution")
     issue_number = check_assignment(ledger, pr, data, datetime.now(timezone.utc))
     issue = api.request(f"issues/{issue_number}")
     require(issue["state"] == "open", "L’attribution est fermée.")
@@ -1108,7 +1158,8 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assign
     authority = assignment_authority(assigned)
     if assignment_snapshot is not None:
         assignment_snapshot.update(authority)
-    print(f"Dossier conforme. {summary}")
+    print(f"Dossier conforme. {summary}", flush=True)
+    stage("évaluation · dossier conforme")
     refs = [row["article_id"] for row in data["sources"]] if data["mission"] == "cross-check" else []
     if cross_refs is not None:
         cross_refs.extend(refs)
@@ -1123,7 +1174,9 @@ def evaluate(api, root, pr, reviewer, *, for_merge=True, cross_refs=None, assign
     # result, but never mint a transferable proof without complete metadata.
     sealable = latest is not None and type(latest[0].get("id")) is int
     if decision == "accepter" and sealable:
+        stage("évaluation · autorisation")
         authorization = resolve_authorization(api, root, pr, reviewer, path, data, assigned, issue, history, refs)
+        stage("évaluation · autorisation terminée")
     if decision == "accepter" and (authorization is not None or exact and not sealable):
         if authorization_snapshot is not None:
             authorization_snapshot.update(deepcopy({"proof": authorization.snapshot if authorization else None,
@@ -1308,6 +1361,7 @@ def direct_review_event(event_name, event):
 
 
 def main():
+    stage("départ")
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     repo = os.environ["GITHUB_REPOSITORY"]
     reviewer = os.environ.get("ORCHESTRATOR_REVIEWER") or repo.split("/")[0]
@@ -1318,6 +1372,7 @@ def main():
     # soon as live response headers reach it. The cursor recovers deferred work.
     api.reserve = REVIEW_API_RESERVE
     api.quota_preflight()
+    stage("quota")
     if "--resolve" in sys.argv:
         number = resolve_pr(api, os.environ["GITHUB_EVENT_NAME"], event, reviewer)
         if number is not None:
@@ -1327,11 +1382,13 @@ def main():
     number = pr_number(os.environ["PR_NUMBER"])
     branch = event["repository"]["default_branch"]
     pr = live_pr(api, number, branch)
+    stage("pull request")
     if pr["state"] != "open" or pr["draft"] or pr["base"]["ref"] != branch:
         return
     head = pr["head"]["sha"]
     # A delayed run must identify its own checkout, including when the current tip differs.
-    base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    base = git_head()
+    stage("routage")
     inputs = event.get("inputs") or {}
     if pr["base"]["sha"] != base:
         return
@@ -1377,6 +1434,7 @@ def main():
             state, message = admin_status(api, repo, branch, number, head, base, notified_attempt)
         else:
             legal = True
+            stage("revue juridique")
             refs, assigned, authorization = [], {}, {}
             withdrawal = record_withdrawal(api, os.getenv("GITHUB_EVENT_NAME"), event, pr, reviewer, base)
             state, message = evaluate(api, Path.cwd(), pr, reviewer, for_merge=False,
@@ -1430,7 +1488,8 @@ def main():
             state, message, duplicate = "failure", " ".join(str(exc).split()), False
         except (HTTPError, OSError, ValueError, KeyError, TypeError):
             state, message, duplicate = "error", "Preuve de revue indisponible avant publication.", False
-    print(f"Contrôle {state} : {message}")
+    stage("publication")
+    print(f"Contrôle {state} : {message}", flush=True)
     observe = legal and telemetry is not None and revision(latest) == revision(pr)
     if observe:
         observe_review_signal(pr, event)
