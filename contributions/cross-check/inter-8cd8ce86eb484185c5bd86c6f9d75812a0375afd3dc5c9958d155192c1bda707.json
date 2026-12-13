@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8cd8ce86eb484185c5bd86c6f9d75812a0375afd3dc5c9958d155192c1bda707",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4313-2 impose de remettre la déclaration CE de conformité au preneur « lors de la vente, de la location, de la cession ou de la mise à disposition » d'une machine. R. 4746-1 I 2° a) punit de l'amende de cinquième classe l'opérateur économique qui expose, met en vente, vend, loue, cède ou met à disposition une machine « non accompagnée de la déclaration CE de conformité prévue à l'article R. 4313-1 » (hors lot), ou d'une déclaration incomplète ou non rédigée en français. « Accompagnée » et « lors de » expriment la même exigence de concomitance : la déclaration doit suivre la machine au moment où elle change de mains. L'infraction est instantanée et se consomme à la vente ou à la mise à disposition ; une remise ultérieure, après la livraison, ne fait pas disparaître le manquement constaté à ce moment, même si elle peut être prise en compte dans l'appréciation de la peine ou des suites données. La règle de fond (R. 4313-2) et sa sanction (R. 4746-1) se correspondent. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019761308", "analysis": "R4313-2 impose la remise de la déclaration CE de conformité au preneur lors de la vente, de la location, de la cession ou de la mise à disposition d'une machine."},
+  {"article_id": "LEGIARTI000045645798", "analysis": "R4746-1 I 2° a) punit la vente ou la mise à disposition d'une machine non accompagnée de sa déclaration CE de conformité ou accompagnée d'une déclaration incomplète ou non en français."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019761308", "LEGIARTI000045645798"], "facts": "La déclaration est remise en français avec la machine lors de la livraison.", "source_outcome": "Pas d'infraction.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019761308", "LEGIARTI000045645798"], "facts": "La machine est livrée sans déclaration ; le vendeur l'envoie trois semaines plus tard.", "source_outcome": "Infraction consommée à la livraison ; la régularisation n'efface pas le manquement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045645798"], "facts": "La déclaration est remise à temps mais rédigée seulement en anglais.", "source_outcome": "Infraction : déclaration non rédigée en français.", "draft_outcome": "Même solution."}
+ ]
+}
