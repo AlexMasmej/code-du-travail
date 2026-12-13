@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-dc4ef165084174f6f3867215e1c87fd85dc7ddcb52ab59cc286b73a70c0ccbb5",
+ "conclusion": "garder-distinct",
+ "text": "Non, le texte ne l'impose pas. R. 4451-94 permet, après une exposition exceptionnelle et tant que la dose reçue dépasse une valeur limite, d'affecter le travailleur à des travaux exposants sous trois conditions, dont « l'accord préalable du travailleur concerné qui a reçu, par le médecin du travail, une information telle que prévue au 4° de l'article R. 4624-24 » (hors lot). R. 4451-107 II, applicable à l'intervention en situation d'urgence radiologique, subordonne la poursuite des actions au-delà du niveau de référence à la justification par l'employeur, à l'absence de contre-indication médicale et à « l'accord du travailleur concerné qui a reçu des informations appropriées sur les risques sanitaires associés », sans désigner l'auteur de l'information. Le contraste est délibéré : le premier régime, différé et planifié, réserve l'information au médecin du travail ; le second, propre à l'urgence, ne la confie à personne en particulier, et le I du même article fait de l'employeur le débiteur de l'information sur le dépassement. L'information du 3° peut donc venir de l'employeur ou du conseiller en radioprotection, pourvu qu'elle soit appropriée ; l'intervention du médecin reste requise pour l'absence de contre-indication (2°). Les deux régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000037024364", "analysis": "R4451-94 subordonne l'affectation après dépassement de dose à un avis d'aptitude, à l'accord du travailleur informé par le médecin du travail et au classement en catégorie A."},
+  {"article_id": "LEGIARTI000050927376", "analysis": "R4451-107 subordonne le maintien en urgence radiologique au-delà du niveau de référence à une justification, à l'absence de contre-indication et à l'accord du travailleur informé des risques, sans désigner l'informateur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000050927376"], "facts": "En urgence radiologique, le conseiller en radioprotection informe un intervenant des risques sanitaires avant qu'il accepte de poursuivre.", "source_outcome": "Information appropriée : condition du 3° remplie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037024364", "LEGIARTI000050927376"], "facts": "Après l'urgence, la dose reçue dépasse la valeur limite et l'employeur veut réaffecter le travailleur à des travaux exposants.", "source_outcome": "Régime de R. 4451-94 : information par le médecin du travail requise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037024364", "LEGIARTI000050927376"], "facts": "En urgence, le travailleur accepte de poursuivre sans aucune information sur les risques.", "source_outcome": "Accord non éclairé : condition du 3° de R. 4451-107 non remplie.", "draft_outcome": "Même solution."}
+ ]
+}
