@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000039624985",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000034524056",
+        "LEGIARTI000031058167"
+      ],
+      "facts": "En mars 2026, A, B et C sont salariés de trois entreprises distinctes de moins de onze salariés et membres de la même commission paritaire régionale interprofessionnelle. Chacun dispose de cinq heures de délégation, sans report ni circonstance exceptionnelle. A et B transfèrent à C respectivement 90 et 60 minutes disponibles. Le 2 mars, chacun informe son propre employeur, par écrit à date certaine, du volume transféré et de l’identité de chaque contrepartie. C indique séparément à son employeur ce même jour qu’il utilisera les 150 minutes reçues le 19 mars et ses cinq heures le 20 mars, pour les besoins du mandat.",
+      "expected": "Les 450 minutes dont dispose C atteignent exactement le plafond mensuel autorisé. Les trois informations sur la répartition et l’information préalable sur l’utilisation respectent les exigences étudiées.",
+      "reasoning": "L. 23-114-1 limite le crédit mutualisé à 1,5 × 300 = 450 minutes par bénéficiaire. Dans les deux versions de R. 23-113-1, chacun des deux donneurs identifie C et C identifie les deux donneurs auprès de son employeur. Les dates d’utilisation sont annoncées 17 et 18 jours à l’avance, au-delà des huit jours requis."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000034524056",
+        "LEGIARTI000031058167"
+      ],
+      "facts": "En mars 2026, A, B et C sont salariés de trois entreprises distinctes de moins de onze salariés et membres de la même commission paritaire régionale interprofessionnelle. Chacun dispose de cinq heures de délégation, sans report ni circonstance exceptionnelle. A propose de céder 90 minutes disponibles à C et B 61 minutes disponibles. Chacun adresse à son employeur le 2 mars un écrit à date certaine détaillant les identités et les quantités. C annonce le même jour à son employeur une utilisation intégrale de son crédit ainsi augmenté les 19 et 20 mars pour les besoins de sa mission.",
+      "expected": "La répartition proposée dépasse le plafond d’une minute. Il faut réduire d’au moins une minute le total transféré à C pour respecter cette limite, même en étalant l’utilisation sur deux jours.",
+      "reasoning": "Chaque cession isolée laisserait C sous le plafond. Ensemble elles lui donneraient 300 + 90 + 61 = 451 minutes dans le même mois, au-delà des 450 de L. 23-114-1. Ni la source ni la réécriture de R. 23-113-1 ne font des notifications régulières une dérogation au plafond."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000034524056",
+        "LEGIARTI000034524058",
+        "LEGIARTI000031058167",
+        "LEGIARTI000031058171"
+      ],
+      "facts": "En mars 2026, A, B et C sont salariés de trois entreprises distinctes de moins de onze salariés et membres de la même commission paritaire régionale interprofessionnelle. Chacun dispose de cinq heures de délégation, sans report ni circonstance exceptionnelle. A cède une heure à C. Le 2 mars les deux salariés informent leurs employeurs respectifs à date certaine du volume et des identités. C annonce dans un autre écrit le même jour l’utilisation de cette heure le 19 mars. L’heure est consacrée à sa mission hors séance et payée normalement. Le syndicat ayant désigné C reçoit le 9 avril la demande de son employeur avec identité, heure, salaire maintenu, cotisations et contributions, justificatifs de paie et avis de répartition sans date d’utilisation. Aucune réunion n’a eu lieu. Le 16 avril le syndicat reçoit l’écrit annonçant l’utilisation, seule pièce manquante.",
+      "expected": "La demande est complète le 16 avril. Le délai de trois mois pour payer court de cette réception, soit jusqu’au 16 juillet 2026. Le 10 juillet, il n’est pas encore expiré.",
+      "reasoning": "L. 23-114-3 met le remboursement à la charge du syndicat qui a désigné C. R. 23-113-1 documente la répartition prévue au deuxième alinéa de L. 23-114-1. R. 23-113-2 exige l’information du troisième alinéa sur l’utilisation. Dans les deux textes, l’avis de transfert seul ne remplace pas cette pièce et la réception du 9 avril ne déclenche donc pas le délai de paiement."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quand un membre salarié d’une commission paritaire régionale interprofessionnelle reçoit des heures de plusieurs collègues, comment vérifier le plafond mensuel et distinguer l’information sur la répartition de celle exigée pour rembourser le salaire maintenu ?",
+      "article_ids": [
+        "LEGIARTI000034524056",
+        "LEGIARTI000034524058",
+        "LEGIARTI000031058167",
+        "LEGIARTI000031058171"
+      ]
+    }
+  ]
+}
