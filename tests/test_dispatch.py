@@ -195,13 +195,99 @@ class DispatchTests(unittest.TestCase):
         t = START + timedelta(days=4)
         entry = {"context": "orchestrateur/revue", "state": "failure", "updated_at": dispatch.utc_string(START),
                  "creator": {"login": "github-actions[bot]"}}
-        with patch.object(api, "call", return_value={"statuses": [entry]}):
+        with patch.object(api, "call", return_value=[entry]):
             self.assertTrue(api.failed_review_expired(pr, t))
             entry["state"] = "pending"
             self.assertFalse(api.failed_review_expired(pr, t))
             entry["state"] = "failure"
             pr["updated_at"] = dispatch.utc_string(t)
             self.assertFalse(api.failed_review_expired(pr, t))
+
+    def test_reclaim_reads_creator_from_status_list_not_combined_view(self):
+        # Issue #1696: the combined /status view has no `creator` key and crashed reconcile.
+        api = dispatch.GitHub("test/test", "unused")
+        pr, t = pull(7, updated_at=dispatch.utc_string(START)), START + timedelta(days=4)
+        old = dispatch.utc_string(START)
+        combined = {"context": "orchestrateur/revue", "state": "failure", "updated_at": old}
+        bot = dict(combined, creator={"login": "github-actions[bot]"})
+        cases = [([combined], False), ([dict(combined, creator=None)], False),
+                 ([dict(combined, creator={"login": "someone"})], False), ([bot], True),
+                 ([dict(bot, state="success", updated_at=dispatch.utc_string(t)), bot], False),
+                 ([{"context": "autre", "state": "success", "updated_at": old}, bot], True)]
+        for statuses, expected in cases:
+            with patch.object(api, "call", return_value=statuses) as call:
+                self.assertIs(api.failed_review_expired(pr, t), expected)
+            call.assert_called_once_with(f"commits/{'a' * 40}/statuses?per_page=100")
+
+    def test_reclaim_check_keeps_ledger_consistent_and_idempotent(self):
+        api = dispatch.GitHub("test/test", "unused")
+        tasks = (("simplify", "unit", "initial"), ("simplify", "other", "initial"))
+        run = lambda ledger, issues, pulls, now: dispatch.reconcile(
+            ledger, issues, pulls, tasks, now, "main", lambda pr, record: True, api.failed_review_expired)
+        failure = {"context": "orchestrateur/revue", "state": "failure", "updated_at": dispatch.utc_string(START)}
+        for creator, expected in ((None, "review"), ({"login": "github-actions[bot]"}, "released")):
+            ledger = {"version": 1, "assignments": {}}
+            run(ledger, [issue(1)], [], START)
+            pr = pull(7, updated_at=dispatch.utc_string(START + timedelta(hours=1)))
+            run(ledger, [issue(1)], [pr], START + timedelta(hours=2))
+            later = START + timedelta(days=4)
+            entry = dict(failure) if creator is None else dict(failure, creator=creator)
+            with patch.object(api, "call", return_value=[entry]):
+                run(ledger, [issue(1), issue(2)], [pr], later)
+                rows = ledger["assignments"]
+                self.assertEqual(rows["1"]["status"], expected)
+                if expected == "review":
+                    self.assertEqual(rows["1"]["pr"], 7)  # A valid assignment is never lost.
+                before = copy.deepcopy(ledger)
+                run(ledger, [issue(1), issue(2)], [pr], later)
+                self.assertEqual(ledger, before)  # Re-running is a no-op.
+            live = [(r["mission"], r["unit"]) for r in rows.values() if r["status"] in ("active", "review")]
+            self.assertEqual(len(live), len(set(live)))  # Never assigned twice.
+
+    def test_reclaim_keeps_the_lot_when_updated_at_is_missing_empty_or_invalid(self):
+        api = dispatch.GitHub("test/test", "unused")
+        old = dispatch.utc_string(START)
+        bot = {"context": "orchestrateur/revue", "state": "failure", "updated_at": old,
+               "creator": {"login": "github-actions[bot]"}}
+        bad = [None, "", "hier", "2026-13-40T00:00:00Z", "2026-09-01 10:00:00", "2026-09-01T10:00:00+00:00"]
+        t = START + timedelta(days=4)
+        with patch.object(api, "call", return_value=[bot]):
+            self.assertTrue(api.failed_review_expired(pull(7, updated_at=old), t))
+        missing = dict(bot)
+        del missing["updated_at"]
+        for statuses in ([[dict(bot, updated_at=v)] for v in bad] + [[missing]]):
+            with patch.object(api, "call", return_value=statuses):
+                self.assertFalse(api.failed_review_expired(pull(7, updated_at=old), t), statuses)
+        for value in bad:
+            # Bad date on the PR itself, valid old failure status.
+            pr = pull(7)
+            if value is None:
+                del pr["updated_at"]
+            else:
+                pr["updated_at"] = value
+            with patch.object(api, "call", return_value=[bot]):
+                self.assertFalse(api.failed_review_expired(pr, t), value)
+
+    def test_reconcile_keeps_review_lot_when_pr_updated_at_is_unreadable(self):
+        api = dispatch.GitHub("test/test", "unused")
+        tasks = (("simplify", "unit", "initial"),)
+        run = lambda ledger, issues, pulls, now: dispatch.reconcile(
+            ledger, issues, pulls, tasks, now, "main", lambda pr, record: True, api.failed_review_expired)
+        bot = {"context": "orchestrateur/revue", "state": "failure", "updated_at": dispatch.utc_string(START),
+               "creator": {"login": "github-actions[bot]"}}
+        for value in (None, "", "invalide"):
+            ledger = {"version": 1, "assignments": {}}
+            run(ledger, [issue(1)], [], START)
+            pr = pull(7, updated_at=dispatch.utc_string(START + timedelta(hours=1)))
+            run(ledger, [issue(1)], [pr], START + timedelta(hours=2))
+            if value is None:
+                del pr["updated_at"]
+            else:
+                pr["updated_at"] = value
+            with patch.object(api, "call", return_value=[bot]):
+                run(ledger, [issue(1)], [pr], START + timedelta(days=4))
+            rows = ledger["assignments"]
+            self.assertEqual((rows["1"]["status"], rows["1"]["pr"]), ("review", 7), value)
 
     def test_red_team_review_released_if_the_reviewed_draft_changes(self):
         initial = [("red-team", "unit", "draft-a")]
@@ -310,6 +396,214 @@ class DispatchTests(unittest.TestCase):
             rows = apply(self.ledger, [issue(i, "simplify") for i in range(1, 4)], tasks=tasks)
             self.assertEqual(len(rows), 2)
             self.assertEqual(len({r["unit"] for r in rows.values()}), 2)
+
+
+class OpenContributionTests(unittest.TestCase):
+    def setUp(self):
+        self.api = dispatch.GitHub("o/r", "unused")
+        self.ledger = {"version": 1, "assignments": {}}
+
+    @staticmethod
+    def contribution(number=4, path="contributions/simplify/unit.json", **overrides):
+        return pull(number, changed_files=1, files={"nodes": [{"path": path, "changeType": "ADDED"}],
+                                                   "pageInfo": {"hasNextPage": False}}, **overrides)
+
+    def reconcile(self, requests, pulls, now=START, tasks=(("simplify", "unit", "initial"),), failed=None):
+        index = self.api.open_contributions(pulls, "main", self.ledger.get("open_contributions"), now)
+        dispatch.reconcile(self.ledger, requests, pulls, tasks, now, "main", self.api.file_matches,
+                           failed or (lambda pr, now: False), open_contributions=index)
+        return self.ledger["assignments"]
+
+    def test_unregistered_open_path_blocks_assignment_without_creating_or_restoring_grants(self):
+        pr = self.contribution(body="A contribution without a Closes line")
+        rows = self.reconcile([issue(2)], [pr])
+        self.assertEqual(rows, {})
+        self.assertEqual(self.ledger["open_contributions"]["entries"], [
+            {"pr": 4, "head": "a" * 40, "owner": "agent1", "mission": "simplify", "unit": "unit"}])
+        apply(self.ledger, [issue(1)])
+        self.ledger["assignments"]["1"].update(status="released", reason="demande fermée")
+        previous = copy.deepcopy(self.ledger["assignments"])
+        rows = self.reconcile([issue(2)], [pr])
+        self.assertEqual(rows, previous)  # No new authority from a changed file alone.
+        self.reconcile([issue(2)], [dict(pr, state="closed")])
+        self.assertEqual(rows["2"]["status"], "active")
+        self.assertEqual(self.ledger["open_contributions"]["entries"], [])
+
+    def test_expired_holder_with_wrong_closes_or_pregrant_pr_is_preserved_without_review_promotion(self):
+        cases = [self.contribution(body=""),
+                 self.contribution(body="Closes #999"),
+                 self.contribution(created_at=dispatch.utc_string(START - timedelta(seconds=3)))]
+        for pr in cases:
+            with self.subTest(body=pr["body"], created=pr["created_at"]):
+                self.ledger = {"version": 1, "assignments": {}}
+                apply(self.ledger, [issue(1)])
+                original = copy.deepcopy(self.ledger["assignments"]["1"])
+                rows = self.reconcile([issue(1), issue(2)], [pr], now=START + timedelta(days=3))
+                self.assertEqual(rows, {"1": original})
+                self.assertIsNone(rows["1"]["pr"])
+
+    def test_other_authors_open_pr_blocks_reassignment_but_does_not_extend_holder_grant(self):
+        apply(self.ledger, [issue(1)])
+        rows = self.reconcile([issue(1), issue(2)], [self.contribution(user={"login": "other"})],
+                              now=START + timedelta(days=3))
+        self.assertEqual(rows["1"]["status"], "released")
+        self.assertNotIn("2", rows)
+
+    def test_existing_web_receipt_attaches_only_for_its_open_pr_owner_without_displacing_a_grant(self):
+        task = ("cross-check", "inter-a", "cross-inter-a")
+        pr = self.contribution(path="contributions/cross-check/inter-a.json", body="")
+        index = self.api.open_contributions([pr], "main", None, START)
+        first, second = issue(1, owner="agent1"), issue(2, owner="agent1")
+        first["body"], second["body"] = "Mission-Web: " + "a" * 32, "Mission-Web: " + "b" * 32
+        for owner, result, granted in (("other", task, False), ("agent1", None, False), ("agent1", task, True)):
+            with self.subTest(owner=owner, valid=result is not None):
+                ledger = {"version": 1, "assignments": {}}
+                request = copy.deepcopy(first)
+                request["user"]["login"] = owner
+                lookup = Mock(return_value=result)
+                dispatch.reconcile(ledger, [request, second], [pr], [task], START, "main", self.api.file_matches,
+                                   lambda *_: False, lookup, open_contributions=index)
+                if granted:
+                    lookup.assert_called_once_with("a" * 32, "next", True)
+                    self.assertEqual(list(ledger["assignments"]), ["1"])
+                    self.assertEqual(ledger["assignments"]["1"]["status"], "active")
+                    self.assertIsNone(ledger["assignments"]["1"]["pr"])
+                elif result is None:
+                    self.assertEqual(ledger["assignments"], {})
+                else:
+                    self.assertNotIn("1", ledger["assignments"])
+                    self.assertEqual(ledger["assignments"]["2"]["owner"], "agent1")
+        # A legitimate existing holder always wins, even if an unassigned PR has a receipt.
+        self.ledger = {"version": 1, "assignments": {}}
+        dispatch.reconcile(self.ledger, [issue(3, owner="holder")], [], [task], START, "main",
+                           self.api.file_matches, lambda *_: False, lambda *_: task)
+        lookup = Mock(return_value=task)
+        dispatch.reconcile(self.ledger, [issue(3, owner="holder"), first], [pr], [task], START, "main",
+                           self.api.file_matches, lambda *_: False, lookup, open_contributions=index)
+        self.assertEqual(list(self.ledger["assignments"]), ["3"])
+        lookup.assert_not_called()
+
+    def test_valid_submission_still_enters_review_and_failed_review_policy_stays_unchanged(self):
+        apply(self.ledger, [issue(1)])
+        pr = self.contribution()
+        rows = self.reconcile([issue(1), issue(2)], [pr], now=START + timedelta(hours=2))
+        self.assertEqual((rows["1"]["status"], rows["1"]["pr"]), ("review", 4))
+        failed = Mock(return_value=True)
+        self.reconcile([issue(1), issue(2)], [pr], now=START + timedelta(days=3), failed=failed)
+        failed.assert_called_once()
+        self.assertEqual(rows["1"]["status"], "released")
+        self.assertEqual(rows["1"]["reason"], "correction demandée et délai de réponse écoulé")
+        self.assertNotIn("2", rows)  # The legal policy releases; the still-open PR holds allocation.
+
+    def test_copied_ticket_cannot_overtake_a_prior_request_blocked_by_the_copiers_pr(self):
+        task = ("cross-check", "inter-a", "cross-inter-a")
+        victim, copier = issue(1, owner="victim"), issue(2, owner="copier")
+        victim["body"] = copier["body"] = "Mission-Web: " + "a" * 32
+        pr = self.contribution(path="contributions/cross-check/inter-a.json", user={"login": "copier"}, body="")
+        index = self.api.open_contributions([pr], "main", None, START)
+        lookup = Mock(return_value=task)
+        dispatch.reconcile(self.ledger, [copier, victim], [pr], [task], START, "main", self.api.file_matches,
+                           lambda *_: False, lookup, open_contributions=index)
+        self.assertEqual(self.ledger["assignments"], {})
+        lookup.assert_not_called()
+
+    def test_two_requests_get_distinct_free_tasks_and_skip_occupied_path(self):
+        tasks = [("simplify", unit, "initial") for unit in ("occupied", "a", "b")]
+        rows = self.reconcile([issue(2), issue(1)],
+                              [self.contribution(path="contributions/simplify/occupied.json", body="")], tasks=tasks)
+        self.assertEqual({row["unit"] for row in rows.values()}, {"a", "b"})
+        self.assertEqual(len(rows), 2)
+
+    def test_titles_do_not_hold_unmodified_paths_and_other_base_prs_are_ignored(self):
+        rows = self.reconcile([issue(1)], [self.contribution(path="README.md", body="contributions/simplify/unit.json"),
+                                          self.contribution(5, base={"ref": "unrelated"})])
+        self.assertEqual(rows["1"]["unit"], "unit")
+        self.assertEqual(self.ledger["open_contributions"]["entries"], [])
+
+    def test_multifile_hidden_contribution_and_rename_use_head_and_actual_base_cache(self):
+        base, other_base = "b" * 40, "c" * 40
+        pr = self.contribution(path="README.md")
+        pr["changed_files"] = 2
+        pr["files"]["pageInfo"]["hasNextPage"] = True
+        comparison = {"base_commit": {"sha": base}, "merge_base_commit": {"sha": "d" * 40}, "files": [
+            {"filename": "README.md", "status": "modified", "patch": "not persisted"},
+            {"filename": "contributions/cross-check/new.json", "previous_filename": "contributions/cross-check/old.json",
+             "status": "renamed"}]}
+        with patch.object(self.api, "call", side_effect=[{"object": {"sha": base}}, comparison]) as calls:
+            index = self.api.open_contributions([pr], "main", None, START)
+        self.assertEqual([entry["unit"] for entry in index["entries"]], ["new", "old"])
+        self.assertEqual(calls.call_args_list[-1].args, (f"compare/{base}...{'a' * 40}?per_page=1",))
+        self.assertNotIn("patch", json.dumps(index))
+        with patch.object(self.api, "call", return_value={"object": {"sha": base}}) as calls:
+            self.assertEqual(self.api.open_contributions([pr], "main", index, START), index)
+            calls.assert_called_once_with("git/ref/heads/main")
+        for new_head, new_base in (("a" * 40, other_base), ("e" * 40, base)):
+            with self.subTest(head=new_head, base=new_base):
+                current = copy.deepcopy(pr)
+                current["head"]["sha"] = new_head
+                changed = dict(comparison, base_commit={"sha": new_base})
+                with patch.object(self.api, "call", side_effect=[{"object": {"sha": new_base}}, changed]) as calls:
+                    result = self.api.open_contributions([current], "main", index, START)
+                self.assertEqual(calls.call_count, 2)
+                self.assertEqual(result["file_cache"]["4"]["head"], new_head)
+                self.assertEqual(result["file_cache"]["4"]["base"], new_base)
+
+    def test_incomplete_diff_never_replaces_the_previous_complete_index(self):
+        old = self.api.open_contributions([self.contribution()], "main", None, START)
+        before = copy.deepcopy(old)
+        cases = [dict(self.contribution(), changed_files=301),
+                 self.contribution(path="contributions/simplify/../unit.json")]
+        for pr in cases:
+            with self.subTest(pr=pr), self.assertRaises(ValueError):
+                self.api.open_contributions([pr], "main", old, START)
+            self.assertEqual(old, before)
+        pr = self.contribution(path="README.md")
+        pr["changed_files"], pr["files"]["pageInfo"]["hasNextPage"] = 2, True
+        for files in ([], [{"filename": "README.md", "status": "modified"}]):
+            with self.subTest(files=files), patch.object(self.api, "call", side_effect=[
+                    {"object": {"sha": "b" * 40}}, {"base_commit": {"sha": "b" * 40},
+                     "merge_base_commit": {"sha": "c" * 40}, "files": files}]), self.assertRaises(ValueError):
+                self.api.open_contributions([pr], "main", old, START)
+            self.assertEqual(old, before)
+
+    def test_empty_ledger_still_scans_all_open_prs_without_closed_history(self):
+        with patch.object(self.api, "pull_pages", return_value=[self.contribution()]) as listing:
+            self.assertEqual(len(list(self.api.relevant_pulls({}, START))), 1)
+            listing.assert_called_once_with(["OPEN"])
+
+    def test_open_inventory_uses_stable_order_and_rejects_count_change_or_omission(self):
+        def page(numbers, total, more):
+            return {"pullRequests": {"nodes": [{"number": n} for n in numbers], "totalCount": total,
+                                     "pageInfo": {"hasNextPage": more, "endCursor": "cursor"}}}
+        with patch("scripts.dispatch.pull_record", side_effect=lambda row: row), patch.object(self.api, "graph") as graph:
+            graph.side_effect = [page([1], 2, True), page([2], 2, False)]
+            self.assertEqual(list(self.api.pull_pages(["OPEN"])), [{"number": 1}, {"number": 2}])
+            self.assertEqual(graph.call_args.kwargs["order"], {"field": "CREATED_AT", "direction": "ASC"})
+            for pages in ([page([1], 2, False)], [page([1], 2, True), page([2], 3, False)],
+                          [page([1], 2, True), page([1], 2, False)]):
+                graph.side_effect = pages
+                with self.assertRaises(ValueError):
+                    list(self.api.pull_pages(["OPEN"]))
+
+    def test_partial_inventory_stops_before_reconciliation_or_any_ledger_save(self):
+        apply(self.ledger, [issue(1)])
+        before = copy.deepcopy(self.ledger)
+        def incomplete():
+            yield self.contribution()
+            raise RuntimeError("partial inventory")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "corpus").mkdir()
+            (root / "corpus/units.json").write_text('[{"id":"unit"}]')
+            with patch.object(self.api, "ensure_branch"), patch.object(self.api, "load", return_value=(self.ledger, "sha")), \
+                    patch.object(self.api, "pages", return_value=[issue(1), issue(2)]), \
+                    patch.object(self.api, "relevant_pulls", return_value=incomplete()), \
+                    patch.object(self.api, "save") as save, patch.object(self.api, "notify") as notify:
+                with self.assertRaises(RuntimeError):
+                    dispatch.run_once(self.api, "main", root)
+        save.assert_not_called()
+        notify.assert_not_called()
+        self.assertEqual(self.ledger, before)
 
 
 class AssignmentBackoffTests(unittest.TestCase):
