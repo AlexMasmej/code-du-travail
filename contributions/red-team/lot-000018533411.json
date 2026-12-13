@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018533411",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049854437",
+        "LEGIARTI000018533372",
+        "LEGIARTI000048489003"
+      ],
+      "facts": "À Lyon, l’accord d’intéressement en vigueur depuis 2024 couvre tous les salariés et exige trois mois d’ancienneté. Une salariée en CDI depuis janvier 2023 part le 30 septembre 2025, avant que les droits de l’exercice civil 2025 puissent être calculés. En mars 2026, le calcul et la répartition lui attribuent 420 euros, sans avance. À son départ, l’employeur demande une adresse pour la joindre mais ne lui demande pas de signaler ses futurs changements, car aucun déménagement n’est prévu. Il envoie en mars la fiche papier distincte complète et sa note annexe à l’adresse indiquée.",
+      "expected": "L’envoi est réalisé mais la seconde demande au départ manque, même si la salariée n’a finalement pas déménagé.",
+      "reasoning": "L’ancienneté prévue conformément à L. 3342-1 est acquise. D. 3313-10 distingue la demande d’adresse et celle de prévenir en cas de changement. La suppression du mot « éventuels » ne change pas le déclencheur. C’est la survenue du changement qui est incertaine. L’envoi prévu par D. 3313-9 et D. 3313-10 ne remplace aucune des deux demandes."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049854437",
+        "LEGIARTI000018533372",
+        "LEGIARTI000048489003"
+      ],
+      "facts": "À Lyon, l’accord d’intéressement en vigueur depuis 2024 couvre tous les salariés et exige trois mois d’ancienneté. Une salariée en CDI depuis janvier 2023 part le 30 septembre 2025, avant que les droits de l’exercice civil 2025 puissent être calculés. En mars 2026, le calcul et la répartition lui attribuent 420 euros, sans avance. L’employeur a demandé son adresse et lui a demandé de signaler tout changement. En mars, il lui envoie sur papier une fiche complète distincte du bulletin de paie. Il omet la note annexe, estimant suffisant que l’intéressée ait reçu le texte de l’accord en 2024.",
+      "expected": "La fiche seule ne suffit pas. Il faut aussi lui adresser la note rappelant les règles essentielles de calcul et de répartition.",
+      "reasoning": "La bénéficiaire relève de L. 3342-1. Dans les deux versions de D. 3313-10, le calcul et la répartition postérieurs au départ suffisent, indépendamment de la date de mise en place de l’accord. D. 3313-9 impose l’annexe à la fiche. La connaissance antérieure de l’accord n’est pas une exception."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049854437",
+        "LEGIARTI000018533372",
+        "LEGIARTI000048489003"
+      ],
+      "facts": "À Lyon, l’accord d’intéressement en vigueur depuis 2024 couvre tous les salariés et exige trois mois d’ancienneté. Une salariée en CDI depuis janvier 2023 part le 30 septembre 2025, avant que les droits de l’exercice civil 2025 puissent être calculés. En mars 2026, le calcul et la répartition lui attribuent 420 euros, sans avance. Les deux demandes relatives à son adresse ont été faites et son adresse postale reste valable. La salariée s’est expressément opposée par écrit à la remise électronique de la fiche d’intéressement. En mars, l’employeur lui adresse exclusivement par voie électronique la fiche complète et sa note, en garantissant l’intégrité des données.",
+      "expected": "La transmission exclusivement électronique ne convient pas malgré les garanties techniques. L’envoi sur papier de la fiche et de son annexe à l’adresse indiquée éviterait ce défaut.",
+      "reasoning": "Pour cette bénéficiaire de L. 3342-1, D. 3313-10 maintient l’envoi après départ. Dans la source et le projet, D. 3313-9 subordonne la voie électronique à la fois à l’absence d’opposition et à la garantie d’intégrité. Une seule condition est satisfaite."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Lorsque le calcul est postérieur au départ, comment vérifier la qualité de bénéficiaire et distinguer les demandes relatives à l’adresse, le contenu de l’envoi et l’opposition au support électronique ?",
+      "article_ids": [
+        "LEGIARTI000049854437",
+        "LEGIARTI000018533372",
+        "LEGIARTI000048489003"
+      ]
+    }
+  ]
+}
