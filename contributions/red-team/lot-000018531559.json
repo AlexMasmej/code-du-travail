@@ -1,0 +1,58 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018531559",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018531559",
+        "LEGIARTI000018531557",
+        "LEGIARTI000018531527",
+        "LEGIARTI000018531497"
+      ],
+      "facts": "Au 3 décembre 2026, dans un atelier de conditionnement, l’employeur a choisi une machine adaptée en tenant compte du site et des conditions de travail. Ces mesures ne peuvent suffire à prévenir le risque résiduel. Les cas distinguent conduite en production et interventions de maintenance à l’arrêt. Une salariée désignée uniquement pour la conduite a déjà suivi la formation spécifique de maintenance. Elle propose de remplacer spontanément le technicien absent pour une intervention de maintenance. Elle n’est affectée ni à la maintenance ni à la modification.",
+      "expected": "Dans les deux versions, l’employeur doit empêcher cette intervention malgré la formation et la désignation à la conduite.",
+      "reasoning": "L’insuffisance des mesures de R. 4321-1 et R. 4321-2 déclenche R. 4323-17. La désignation du 1° ne vaut pas affectation au sens du 2°. La suppression de « seuls » laisse la restriction « ne soient réalisées que par ». La formation de R. 4323-4 ne donne pas cette affectation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018531559",
+        "LEGIARTI000018531557",
+        "LEGIARTI000018531555",
+        "LEGIARTI000018531497",
+        "LEGIARTI000006903209"
+      ],
+      "facts": "Au 3 décembre 2026, dans un atelier de conditionnement, l’employeur a choisi une machine adaptée en tenant compte du site et des conditions de travail. Ces mesures ne peuvent suffire à prévenir le risque résiduel. Les cas distinguent conduite en production et interventions de maintenance à l’arrêt. Un technicien affecté à la maintenance et à la modification, à jour de toutes ses formations, propose d’assurer la production normale pendant la pause du conducteur. Il ne fait partie d’aucune désignation pour l’utilisation de cette machine.",
+      "expected": "Les deux formulations excluent ce remplacement en production dans les conditions données.",
+      "reasoning": "Le 1° de R. 4323-17 conserve expressément la restriction aux travailleurs désignés pour utiliser l’équipement. L’affectation au titre du 2° ne la remplit pas. La mesure d’organisation complète la prévention requise par R. 4321-3 et L. 4321-1."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018531559",
+        "LEGIARTI000018531557",
+        "LEGIARTI000018531529",
+        "LEGIARTI000018531527",
+        "LEGIARTI000018531497",
+        "LEGIARTI000006903166"
+      ],
+      "facts": "Au 3 décembre 2026, dans un atelier de conditionnement, l’employeur a choisi une machine adaptée en tenant compte du site et des conditions de travail. Ces mesures ne peuvent suffire à prévenir le risque résiduel. Les cas distinguent conduite en production et interventions de maintenance à l’arrêt. Un salarié change de poste et est désormais affecté à la maintenance et à la modification. Une formation pratique de sécurité portant sur les risques généraux du nouveau poste a été donnée. Elle omet les prescriptions, conditions d’exécution, matériels et outillages propres aux interventions. Il n’a reçu aucune autre formation en ces matières.",
+      "expected": "Dans les deux textes, l’affectation ne suffit pas. Le contenu spécifique manquant doit être enseigné, même si l’équipement n’a pas changé.",
+      "reasoning": "L. 4141-2 vise le changement de poste. R. 4323-4 exige pour cette affectation des apprentissages spécifiques indépendamment du renouvellement prévu par R. 4323-3. L’absence d’évolution technique ne supprime pas l’exigence initiale. La restriction de R. 4323-17 n’épuise donc pas les obligations de formation."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quand le choix d’une machine adaptée ne suffit pas, comment distinguer la désignation pour la conduite, l’affectation à la maintenance et les formations exigées lors d’un changement de poste ?",
+      "article_ids": [
+        "LEGIARTI000018531559",
+        "LEGIARTI000018531557",
+        "LEGIARTI000018531555",
+        "LEGIARTI000018531529",
+        "LEGIARTI000018531527",
+        "LEGIARTI000018531497",
+        "LEGIARTI000006903166",
+        "LEGIARTI000006903209"
+      ]
+    }
+  ]
+}
