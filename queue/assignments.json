@@ -28915,7 +28915,7 @@
       "expires_at": "2026-12-14T14:08:50Z",
       "web_ticket": "e6504843e71c4e47a4e14f118397eb26",
       "notified": "active",
-      "checked_head": "e73cde72ab3820878e8d8fd97ef58fe08e62b749",
+      "checked_head": "97e36043659de6d0e329f94f68449640b5f1f48b",
       "file_matches": true
     },
     "3996": {
@@ -31073,7 +31073,7 @@
       "expires_at": "2026-12-14T21:42:58Z",
       "web_ticket": "3284e1e939ec496681c0156f6efe5ac6",
       "notified": "active",
-      "checked_head": "0eb308dd068475c49b6946180fb97a66dc4859e3",
+      "checked_head": "8060e3f8eafdbcfc518e116d3643921e20c72c8f",
       "file_matches": true
     },
     "4326": {
@@ -33860,14 +33860,16 @@
       "unit": "lot-000030190833",
       "mission": "red-team",
       "basis": "draft-a476c726244612a0d9ebad09986d9e8a84833088fb8a99007c9e2662dd9fa87d",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4775,
       "assigned_at": "2026-12-13T06:39:18Z",
       "expires_at": "2026-12-15T06:39:18Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "bf66a91cd821fa182422e0875e834bec8f98df36",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-13T06:39:59Z",
+  "updated_at": "2026-12-13T06:43:44Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -52771,12 +52773,12 @@
       "mode": "durable",
       "until": "2026-12-18T00:00:00Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-13T06:39:18Z",
+    "observed_at": "2026-12-13T06:43:11Z",
     "complete": true,
     "entries": [
       {
@@ -61559,7 +61561,7 @@
       },
       {
         "pr": 3997,
-        "head": "e73cde72ab3820878e8d8fd97ef58fe08e62b749",
+        "head": "97e36043659de6d0e329f94f68449640b5f1f48b",
         "owner": "mickaben",
         "mission": "cross-check",
         "unit": "inter-f35ae6f57fd55cab7d41433fa959018bf81014f1fca24e35da22e623fc28dfc3"
@@ -62686,7 +62688,7 @@
       },
       {
         "pr": 4330,
-        "head": "0eb308dd068475c49b6946180fb97a66dc4859e3",
+        "head": "8060e3f8eafdbcfc518e116d3643921e20c72c8f",
         "owner": "waterlo21",
         "mission": "cross-check",
         "unit": "inter-ef26c7df77dad8c6adad92a5fadbee994daf5edd1d9d496f12df583be8a7404b"
@@ -64244,6 +64246,13 @@
         "owner": "tguillemaud",
         "mission": "red-team",
         "unit": "lot-000032492513"
+      },
+      {
+        "pr": 4775,
+        "head": "bf66a91cd821fa182422e0875e834bec8f98df36",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000030190833"
       }
     ],
     "file_cache": {
