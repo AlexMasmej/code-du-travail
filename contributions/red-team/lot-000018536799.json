@@ -1,0 +1,55 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018536799",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018536799",
+        "LEGIARTI000033231488",
+        "LEGIARTI000053224010",
+        "LEGIARTI000053224028",
+        "LEGIARTI000006901470",
+        "LEGIARTI000006901471"
+      ],
+      "facts": "En janvier 2026, dans un conseil existant, la présidence revient aux salariés par alternance. Sous la présidence du doyen, avant l’audience solennelle, chaque assemblée compte 15 membres installés sur 20. Douze salariés sont présents, sans mandat. Trois candidats salariés obtiennent au scrutin secret 6, 4 et 2 voix, puis 6, 5 et 1, enfin 5, 4 et 3.",
+      "expected": "Le premier candidat est élu au troisième tour avec cinq voix. Avec sept voix au deuxième, il aurait été élu dès ce tour.",
+      "reasoning": "Les trois quarts installés exigés par R. 1423-11 depuis le 1er janvier 2026 sont atteints dans chaque assemblée. L. 1423-3 à L. 1423-5 et R. 1423-13 situent le vote dans l’assemblée compétente. Sept voix constituent la majorité absolue des douze présents. Dans les deux versions de R. 1423-12, deux échecs ouvrent le troisième tour à la majorité relative. Cinq voix y suffisent devant quatre et trois."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018536799",
+        "LEGIARTI000053224010",
+        "LEGIARTI000006901470",
+        "LEGIARTI000006901471"
+      ],
+      "facts": "Au renouvellement de janvier 2026 d’un conseil existant, tous les conseillers sont installés. La présidence revient aux employeurs. Vingt employeurs présents votent à bulletin secret sans mandat. Deux candidats de leur collège obtiennent chacun dix voix à chacun des trois tours. La candidate de 52 ans siège sans interruption depuis 2018, son concurrent de 60 ans depuis 2022. Variante où leurs services ont débuté le même jour en 2022.",
+      "expected": "La candidate de 52 ans l’emporte dans le premier cas. Dans la variante, le candidat de 60 ans est élu.",
+      "reasoning": "La majorité absolue de onze n’est atteinte à aucun des deux premiers tours. R. 1423-12 départage au troisième tour les deux candidats à égalité. La ponctuation du brouillon conserve la priorité de l’ancienneté en fonction. L’âge ne départage les candidats qu’à durée de service égale."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033231488",
+        "LEGIARTI000053224010",
+        "LEGIARTI000053224028",
+        "LEGIARTI000006901470",
+        "LEGIARTI000006901471",
+        "LEGIARTI000020626035"
+      ],
+      "facts": "En janvier 2026, à l’ouverture de l’assemblée générale d’un conseil existant, 15 conseillers salariés sur 20 et 14 employeurs sur 20 sont installés. Tous les installés sont présents. La présidence sortante est salariée et la vice-présidence patronale. Variante où un quinzième employeur est installé avant le scrutin. Les autres conditions sont réunies.",
+      "expected": "Le scrutin du conseil ne peut commencer dans le premier cas. Dans la variante, les deux collèges atteignent le seuil. La présidence revient à un employeur et la vice-présidence à un salarié. Les sortants restent en fonction jusqu’à l’installation de leurs successeurs.",
+      "reasoning": "R. 1423-13 place les élections du conseil avant l’audience solennelle dans les deux rédactions. Cette chronologie ne dispense pas de R. 1423-11 : 14 sur 20 dépassent les deux tiers requis pour une section ou une chambre mais restent en dessous des trois quarts requis ici. L. 1423-3 à L. 1423-6 règlent l’élection, l’alternance et la continuité des fonctions."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer dans une présentation commune le seuil de membres installés propre à chaque assemblée, la majorité calculée sur les présents et le passage à la majorité relative au troisième tour ?",
+      "article_ids": [
+        "LEGIARTI000018536799",
+        "LEGIARTI000033231488",
+        "LEGIARTI000053224010",
+        "LEGIARTI000006901471"
+      ]
+    }
+  ]
+}
