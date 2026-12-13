@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2ce31dea8f08c1556a683dea97376f825cc61a57857aa561387e84319888cd58",
+ "conclusion": "garder-distinct",
+ "text": "Non en principe : les plages horaires encadrent les dérogations sectorielles. L. 3163-2 interdit le travail de nuit des jeunes travailleurs et prévoit deux sources de dérogation : des dérogations exceptionnelles accordées par l'inspecteur du travail aux jeunes salariés des établissements commerciaux et du spectacle, et des dérogations dans des secteurs fixés par décret en Conseil d'État, dont les conditions peuvent être définies par accord collectif ; dans tous les cas, aucune dérogation entre minuit et 4 heures (sauf extrême urgence) et, pour les moins de seize ans, seulement dans le spectacle. R. 3163-1 liste ces secteurs : hôtellerie, restauration, boulangerie, pâtisserie, spectacles, courses hippiques. R. 3163-2 limite, dans l'hôtellerie et la restauration, le travail de nuit des jeunes à 22 h - 23 h 30, et R. 3163-3 et R. 3163-4 (hors lot) fixent des plages pour d'autres secteurs listés. Ces plages se rattachent au régime sectoriel : elles s'appliquent aux activités des secteurs listés, quel que soit le fondement de l'autorisation. Pour un établissement commercial hors secteur listé, la dérogation exceptionnelle de l'inspecteur n'est bornée que par l'interdit légal entre minuit et 4 heures et par les conditions qu'il fixe. Les deux régimes doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902790", "analysis": "L3163-2 interdit le travail de nuit des jeunes, avec dérogations exceptionnelles (commerce, spectacle) ou sectorielles, jamais entre minuit et 4 heures."},
+  {"article_id": "LEGIARTI000018534035", "analysis": "R3163-2 limite le travail de nuit des jeunes à 22 h - 23 h 30 dans l'hôtellerie et la restauration."},
+  {"article_id": "LEGIARTI000020401462", "analysis": "R3163-1 liste les secteurs justifiant une dérogation au travail de nuit des jeunes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018534035", "LEGIARTI000020401462"], "facts": "Un apprenti de 17 ans en restaurant travaille jusqu'à 23 h 30.", "source_outcome": "Dérogation sectorielle dans la plage autorisée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902790", "LEGIARTI000020401462"], "facts": "L'inspecteur autorise exceptionnellement un jeune vendeur d'un grand magasin à travailler jusqu'à 23 h 45 lors d'une nocturne.", "source_outcome": "Pas de plage sectorielle ; limite légale de minuit respectée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902790"], "facts": "Une dérogation est demandée pour un jeune de 17 ans de 1 h à 3 h hors urgence.", "source_outcome": "Interdite entre minuit et 4 heures.", "draft_outcome": "Même solution."}
+ ]
+}
