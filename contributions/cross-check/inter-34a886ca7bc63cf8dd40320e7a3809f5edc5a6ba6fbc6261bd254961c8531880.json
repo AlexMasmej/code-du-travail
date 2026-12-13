@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-34a886ca7bc63cf8dd40320e7a3809f5edc5a6ba6fbc6261bd254961c8531880",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 4535-2 dispose que les travailleurs indépendants et les employeurs exerçant directement sur un chantier ne sont soumis aux dispositions « prévues en matière d'examen du matériel, des engins, installations ou dispositifs de protection par l'article R. 4534-18 » (hors lot) que sur les chantiers soumis à coordination de sécurité (L. 4532-2), hors opérations d'un particulier pour son usage personnel. La limite est rédigée par référence à un article précis : elle ne porte que sur les examens que prévoit R. 4534-18. R. 4534-15, qui impose l'examen du matériel, des engins, installations et dispositifs « avant leur mise ou remise en service », est un article distinct, que R. 4535-2 ne mentionne pas. Une dérogation s'interprète strictement : la limite ne peut être étendue à un examen que le texte ne vise pas. L'application de R. 4534-15 aux indépendants dépend donc seulement de la liste générale des dispositions qui leur sont applicables (R. 4535-1, hors lot) ; si R. 4534-15 y figure, l'examen avant mise en service s'impose à eux sur tout chantier. Les deux régimes d'examen restent distincts ; la fiche ne propose pas de rédaction commune.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529298", "analysis": "R4534-15 impose l'examen du matériel, engins, installations et dispositifs de protection avant mise ou remise en service sur un chantier."},
+  {"article_id": "LEGIARTI000041541479", "analysis": "R4535-2 limite aux chantiers soumis à coordination les examens prévus par R. 4534-18 pour les indépendants, et dispense ceux-ci de certaines règles sous condition d'arrêt de chute."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529298", "LEGIARTI000041541479"], "facts": "Un artisan seul installe un échafaudage roulant sur un petit chantier non soumis à coordination, avant sa première utilisation.", "source_outcome": "Limite de R. 4535-2 inapplicable à l'examen avant mise en service ; R. 4534-15 s'applique s'il figure parmi les dispositions applicables aux indépendants.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000041541479"], "facts": "Le même artisan, hors chantier soumis à coordination, n'effectue pas les examens prévus par R. 4534-18.", "source_outcome": "Non soumis à ces examens hors chantier coordonné.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529298", "LEGIARTI000041541479"], "facts": "L'artisan travaille sur un chantier soumis à coordination.", "source_outcome": "Examens de R. 4534-18 et examen avant mise en service applicables.", "draft_outcome": "Même solution."}
+ ]
+}
