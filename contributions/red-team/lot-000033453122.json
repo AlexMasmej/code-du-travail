@@ -1,0 +1,57 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033453122",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000033515945",
+        "LEGIARTI000033515942",
+        "LEGIARTI000033020772",
+        "LEGIARTI000033020765",
+        "LEGIARTI000035652687",
+        "LEGIARTI000033020769"
+      ],
+      "facts": "Dans une entreprise de Lyon, aucun accord ni convention applicable ne règle la période, l’ordre ou la modification des départs. Après avis du CSE et examen de tous les critères légaux, l’employeur fixe la période du 1er mai au 31 octobre 2026 et en informe tout le personnel le 20 février. Deux salariés pacsés entre eux travaillent dans deux établissements de cette même entreprise et demandent à prendre ensemble leurs quatre semaines de congé principal. L’employeur leur communique individuellement l’ordre des départs, au premier le 7 août pour le 7 septembre, au second le 5 septembre pour le 5 octobre. Ils doivent ainsi partir à quatre semaines d’intervalle sans aucun chevauchement. Leurs droits acquis sont limités à ces quatre semaines et l’employeur refuse toute période commune complète au motif que les établissements sont distincts.",
+      "expected": "Les deux communications individuelles et l’annonce collective respectent les délais. L’employeur ne peut cependant refuser le congé simultané demandé au seul motif de l’affectation dans deux établissements distincts. Les partenaires n’imposent pas pour autant les dates précises de leur choix.",
+      "reasoning": "D. 3141-5 et D. 3141-6 conservent les deux mois avant ouverture et le mois avant chaque départ. L. 3141-13 est respecté. Le pouvoir de fixer l’ordre selon L. 3141-16, à défaut d’accord de L. 3141-15, reste soumis à L. 3141-14. Celui-ci retient l’entreprise commune. Les deux versions conduisent au même résultat."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033515945",
+        "LEGIARTI000033515942",
+        "LEGIARTI000033020772",
+        "LEGIARTI000033020765",
+        "LEGIARTI000035652687"
+      ],
+      "facts": "Dans une entreprise de Lyon, aucun accord ni convention applicable ne règle la période, l’ordre ou la modification des départs. Après avis du CSE et examen de tous les critères légaux, l’employeur fixe la période du 1er mai au 31 octobre 2026 et en informe tout le personnel le 20 février. Une salariée reçoit le 7 août l’ordre des départs fixant son départ au 7 septembre. Le 31 août, sans circonstance exceptionnelle et sans son accord, l’employeur modifie l’ordre et reporte son départ au 5 octobre. Il estime qu’il lui reste plus d’un mois avant la nouvelle date.",
+      "expected": "L’annonce de la période et la communication initiale sont faites à temps. Le report imposé le 31 août méconnaît toutefois la limite applicable à la modification.",
+      "reasoning": "Le calendrier inclut la période de L. 3141-13. D. 3141-5 et D. 3141-6 sont respectés initialement. En l’absence de stipulation au titre de L. 3141-15, le 2° de L. 3141-16 protège la date déjà prévue. Le 31 août précède le 7 septembre de sept jours seulement, même si le 5 octobre est encore à 35 jours. La réécriture ne change pas cette distinction."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033515945",
+        "LEGIARTI000033515942",
+        "LEGIARTI000033020772",
+        "LEGIARTI000033020765",
+        "LEGIARTI000035652687"
+      ],
+      "facts": "Dans une entreprise de Lyon, aucun accord ni convention applicable ne règle la période, l’ordre ou la modification des départs. Après avis du CSE et examen de tous les critères légaux, l’employeur fixe la période du 1er mai au 31 octobre 2026 et en informe tout le personnel le 20 février. La note du 20 février ne donne aucune date individuelle. Un salarié apprend pour la première fois son rang et sa date de départ le 31 août pour un départ le 7 septembre. Aucune communication antérieure, même orale, ne lui a donné l’ordre des départs.",
+      "expected": "Le délai collectif est respecté mais la première communication individuelle est tardive. Il ne s’agit pas du report d’une date précédemment communiquée.",
+      "reasoning": "La période couvre celle de L. 3141-13 et l’employeur a exercé la compétence supplétive prévue par L. 3141-15 et L. 3141-16. D. 3141-5 porte sur l’ouverture de la période. Dans la source comme dans la réécriture, la liberté de moyen de D. 3141-6 ne réduit pas le délai d’un mois à sept jours. La note générale ne contenait pas l’information requise."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer l’information sur la période des congés, la communication individuelle de l’ordre et la modification des dates, tout en préservant le congé simultané des partenaires pacsés travaillant dans la même entreprise ?",
+      "article_ids": [
+        "LEGIARTI000033515945",
+        "LEGIARTI000033515942",
+        "LEGIARTI000033020772",
+        "LEGIARTI000033020769",
+        "LEGIARTI000033020765",
+        "LEGIARTI000035652687"
+      ]
+    }
+  ]
+}
