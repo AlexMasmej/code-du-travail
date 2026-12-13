@@ -18,7 +18,7 @@ from validate_contribution import PATH as CONTRIBUTION_PATH
 from orchestrator_gate import (
     ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, GitHubRateLimit, SHA, WEBSITE_STATUS,
     ADMIN_WORKFLOW, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, admin_runs, admin_status, admin_title, all_comments, base_tip, bound_gate_run, corrected_head, live_pr,
-    owner_website_change, pr_number, project_admin_route, verified_owner_pr,
+    owner_website_change, pr_number, project_admin_route, verified_owner_pr, get_ledger,
 )
 
 
@@ -59,6 +59,7 @@ QUOTA_RESERVE = 150
 BACKGROUND_REST_FLOOR = QUOTA_RESERVE + 250
 BACKGROUND_REPAIR_INTERVAL = 30
 FAIR_SLICE_INTERVAL = 60
+SIMPLIFY_SNAPSHOT_INTERVAL = 300
 PENDING_RECHECK_LIMIT = 256
 # Background reconciliation leaves this smaller band for admitting one already
 # accepted exact pair. The existing worker still verifies proof and protection.
@@ -478,6 +479,53 @@ def background_repair_ready(api, state, now):
     return last is None or now - last >= interval
 
 
+def simplify_admission_candidate(api, state, now, skip=()):
+    """One bounded round-robin hint for outstanding initial simplifications.
+
+    The ledger is read-only here. Its cached assignment list grants no authority:
+    the selected PR is read live and the gate checks the complete current grant.
+    """
+    if not background_repair_ready(api, state, now):
+        return None
+    lane = state.get("simplify_lane", {})
+    if not lane or not 0 <= now - lane.get("refreshed_at", 0) < SIMPLIFY_SNAPSHOT_INTERVAL:
+        ledger = get_ledger(api)
+        if ledger.get("version") != 1 or not isinstance(ledger.get("assignments"), dict):
+            raise ValueError("Registre d’attributions incomplet.")
+        rows, ambiguous = {}, set()
+        for record in ledger["assignments"].values():
+            if (not isinstance(record, dict) or record.get("mission") != "simplify"
+                    or record.get("basis") != "initial" or record.get("status") != "review"):
+                continue
+            number, unit, owner = record.get("pr"), record.get("unit"), record.get("owner")
+            if (type(number) is not int or number <= 0 or not isinstance(unit, str)
+                    or not re.fullmatch(r"[A-Za-z0-9_-]+", unit) or not isinstance(owner, str) or not owner):
+                continue
+            key = str(number)
+            if key in rows:
+                ambiguous.add(key)
+            rows[key] = {"pr": number, "unit": unit, "owner": owner}
+        for key in ambiguous:
+            rows.pop(key, None)
+        checked = lane.get("checked", {})
+        lane = {"rows": rows, "refreshed_at": now,
+                "checked": {key: value for key, value in checked.items() if key in rows}}
+        state["simplify_lane"] = lane
+    excluded = set(skip)
+    rows = (row for row in lane["rows"].values() if row["pr"] not in excluded)
+    chosen = min(rows, key=lambda row: (lane["checked"].get(str(row["pr"]), 0), -row["pr"]), default=None)
+    if chosen:
+        lane["checked"][str(chosen["pr"])] = now
+    return chosen
+
+
+def simplify_lane_matches(pr, row, branch):
+    return (pr and pr.get("number") == row["pr"] and pr.get("state") == "OPEN"
+            and pr.get("isDraft") is False and pr.get("baseRefName") == branch
+            and single_filing(pr) and login(pr.get("author")).casefold() == row["owner"].casefold()
+            and pr["files"]["nodes"][0]["path"] == f"contributions/simplify/{row['unit']}.json")
+
+
 def same_repair_in_flight(state, number, head, cause, now):
     lease = state.get("dispatches", {}).get(f"review.yml:{number}", {})
     pair = lease.get("pair", [])
@@ -851,6 +899,31 @@ def save_review_worklist(state, checkpoint, entries):
             output.write("worklist=written\n")
 
 
+def _status_on_head(pr):
+    nodes = pr.get("commits", {}).get("nodes") or []
+    if not nodes or nodes[0].get("commit", {}).get("oid") != pr.get("headRefOid"):
+        return None
+    status = (nodes[0]["commit"].get("status") or {}).get("context") or {}
+    if login(status.get("creator")) != BOT:
+        return None
+    return status
+
+
+def same_repository_base_drift(pr, base, repository, *, states):
+    """True when this head's trusted status only names an older base of this repo."""
+    status = _status_on_head(pr)
+    if not status or status.get("state") not in states:
+        return False
+    if status.get("description") in (OWNER_APPROVED, WEBSITE_STATUS):
+        return False
+    if status.get("state") == "PENDING" and not str(status.get("description") or "").startswith("Dossier conforme."):
+        return False
+    url = status.get("targetUrl") or ""
+    if not url.startswith(f"https://github.com/{repository}/actions/runs/"):
+        return False
+    return "#base-" in url and not url.endswith(f"#base-{base}")
+
+
 def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_result=None):
     nodes = pr["commits"]["nodes"]
     if not nodes or nodes[0]["commit"]["oid"] != pr["headRefOid"]:
@@ -915,12 +988,14 @@ def start_missing_admin_tests(api, repository, branch, number, head, base, *, ex
 
 
 def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=None, merge_only=False,
-          merge_only_numbers=(), critical_only=False, recheck_numbers=(), retarget_merge=False):
+          merge_only_numbers=(), critical_only=False, recheck_numbers=(), retarget_merge=False,
+          refresh_base_drift=True, simplify_recheck_numbers=()):
     scheduled = state is not None
     reminders = 0
     scanned = 0
     merge_sent = False
     first_repair_sent = False
+    base_drift_refresh = False
     runs = None
     overlaps = set()
     failed = []
@@ -1004,9 +1079,21 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     observe_review(state, repository, pr, base, history, prior, decision, now, repair)
                 else:
                     state.get("substantive_reviews", {}).pop(str(number), None)
+            priority_simplify = (scheduled and filing and not targeted and not critical_only
+                                 and number in simplify_recheck_numbers
+                                 and pr["files"]["nodes"][0]["path"].startswith("contributions/simplify/"))
+            if priority_simplify and prior and prior[3] != "accepter" and not corrected_head(prior, head):
+                # The reserved slot never replays a rejected/ambiguous unchanged
+                # head. A new material head will be observed on a later pass.
+                summary.append(f"- #{number} · simplification : correction de cette tête attendue")
+                continue
+            if priority_simplify and repair:
+                # The exact trusted gate, not a premature request, admits this head.
+                due = False
             first_repair = False
             if (scheduled and filing and repair and not targeted and not critical_only
-                    and number not in recheck_numbers and awaiting_substantive_review(pr, repository, history, prior)):
+                    and not priority_simplify and number not in recheck_numbers
+                    and awaiting_substantive_review(pr, repository, history, prior)):
                 if prior:
                     reason = "corrected_verdict_pending"
                 else:
@@ -1084,6 +1171,21 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 summary.append(f"- #{number} · fusion différée ({reason}), acceptation conservée")
                 continue
             merge = merge_candidate and not merge_sent
+            # Each semantic-wait gate wakes a recheck. Replaying the next open
+            # PR there, only because its status still names the previous main,
+            # walks all 1 000 filings and exhausts the hourly REST budget.
+            # A broad pass still refreshes one acceptance. The explicit target
+            # keeps its own repair. A wrong commit, foreign run or failed
+            # status is not this drift and still repairs.
+            drift_states = ("SUCCESS",) if refresh_base_drift else ("SUCCESS", "PENDING")
+            if (repair and not website and not targeted and not priority_simplify
+                    and number not in recheck_numbers
+                    and same_repository_base_drift(pr, base, repository, states=drift_states)):
+                if (refresh_base_drift and decision == "accepter" and not base_drift_refresh
+                        and same_repository_base_drift(pr, base, repository, states=("SUCCESS",))):
+                    base_drift_refresh = True
+                else:
+                    repair = False
             # A merge signal for an older base retains its intent only for a
             # legal filing with a latest favorable decision. Offer the current
             # pair to review.yml. This never sends a substantive request: due
@@ -1511,8 +1613,21 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             errors = sweep(api, repo, branch, account, chain(selected, fair), entries, state=state, base=base,
                            merge_only_numbers=() if recheck else target_numbers,
                            recheck_numbers=target_numbers if recheck else (),
-                           retarget_merge=(moved or bool(priority_numbers & target_numbers)) and not recheck)
+                           retarget_merge=(moved or bool(priority_numbers & target_numbers)) and not recheck,
+                           refresh_base_drift=False)
         else:
+            simplify_rows = []
+            if repo == REVIEWER_LEASE_REPOSITORY:
+                try:
+                    candidate = simplify_admission_candidate(api, state, now, skip=fetched)
+                    if candidate:
+                        row = read_pr(candidate["pr"])
+                        if row is not unavailable and simplify_lane_matches(row, candidate, branch):
+                            simplify_rows.append(row)
+                except (HTTPError, URLError, ValueError):
+                    # An unavailable assignment snapshot must not stall the
+                    # existing acceptance lane or the ordinary fair cursor.
+                    entries.append("Priorité simplification : inventaire indisponible, file ordinaire conservée.")
             pending_rows = []
             pending = state.get("pending_rechecks", {})
             rest = background_rest(api)
@@ -1535,8 +1650,9 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             rows = (candidates(api, repo, branch, state, base,
                                recent_limit=max(0, RECENT_LIMIT - len(fetched)), skip=set(fetched))
                     if rest is None or rest > BACKGROUND_REST_FLOOR else ())
-            errors = sweep(api, repo, branch, account, chain(priority_rows, pending_rows, rows), entries,
-                           state=state, base=base)
+            errors = sweep(api, repo, branch, account, chain(priority_rows, simplify_rows, pending_rows, rows),
+                           entries, state=state, base=base,
+                           simplify_recheck_numbers=tuple(row["number"] for row in simplify_rows))
         errors = read_failed + errors
         if not errors:
             state["last_inspection_at"] = time.time()
