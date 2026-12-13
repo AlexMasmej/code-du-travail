@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-aea3da9d2974907900daf0b1e2fc295c2c13cada78c806af9584ae109205bc36",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5411-3, dans la section relative à l'inscription sur la liste des demandeurs d'emploi, impose au travailleur étranger de justifier de la régularité de sa situation « au regard des dispositions réglementant l'exercice d'activités professionnelles salariées par les étrangers ». R. 5221-48, placé dans le chapitre sur l'emploi des étrangers, dans une section intitulée « Inscription sur la liste des demandeurs d'emploi », précise ces dispositions : l'étranger de plus de dix-huit ans doit être titulaire d'un document de séjour, d'un document provisoire de première demande ou de renouvellement, ou d'une autorisation provisoire de séjour, en cours de validité et autorisant l'exercice d'une activité salariée ; sont exclus les titres conditionnés au maintien de la résidence hors de France et le visa de long séjour du 1° de L. 411-1 du code de l'entrée et du séjour (hors lot). R. 5411-3 pose l'exigence générale, R. 5221-48 en fixe le contenu : la justification de la régularité s'apprécie selon les conditions de R. 5221-48. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000031310714", "analysis": "R5411-3 impose au travailleur étranger demandeur d'emploi de justifier de la régularité de sa situation au regard des règles sur le travail des étrangers."},
+  {"article_id": "LEGIARTI000053963937", "analysis": "R5221-48 fixe les documents de séjour en cours de validité, autorisant le travail salarié, requis pour l'inscription comme demandeur d'emploi, et les exclusions."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000031310714", "LEGIARTI000053963937"], "facts": "Un étranger titulaire d'une carte de séjour pluriannuelle « salarié » en cours de validité s'inscrit.", "source_outcome": "Situation régulière : inscription.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000031310714", "LEGIARTI000053963937"], "facts": "Un étranger titulaire d'un titre conditionné au maintien de sa résidence hors de France demande son inscription.", "source_outcome": "Inscription refusée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053963937"], "facts": "Un étranger présente un récépissé de demande de renouvellement autorisant à travailler.", "source_outcome": "Document provisoire valable : inscription possible.", "draft_outcome": "Même solution."}
+ ]
+}
