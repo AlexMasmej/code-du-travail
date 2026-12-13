@@ -1,0 +1,53 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033292501",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018536889",
+        "LEGIARTI000018536885",
+        "LEGIARTI000018536881",
+        "LEGIARTI000025560074",
+        "LEGIARTI000006901450",
+        "LEGIARTI000033020901"
+      ],
+      "facts": "Le vendredi 11 septembre 2026, l’employeur acquiert une connaissance exacte et complète d’un fait isolé. Aucune poursuite pénale ni démarche disciplinaire antérieure. Il envisage une mise à pied disciplinaire. Une convocation complète précisant objet, date, heure, lieu et faculté d’assistance par un membre du personnel est remise contre récépissé le jeudi 12 novembre, jour ouvrable, ou le vendredi 13.",
+      "expected": "La remise du 12 engage les poursuites à temps. Celle du 13 est tardive pour ce seul fait.",
+      "reasoning": "L. 1332-2 et R. 1332-1 commandent ici une convocation dans les deux mois de L. 1332-4. Le renvoi abrégé de R. 1332-4 conserve la prorogation de R. 1332-3. Le quantième du deuxième mois est le mercredi 11 novembre, férié selon L. 3133-1, 10°. Dans les deux rédactions, le terme est reporté au 12. Ni le mois suivant l’entretien ni une durée fixe de soixante jours ne déterminent ce terme."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018536887",
+        "LEGIARTI000018536885",
+        "LEGIARTI000025560074"
+      ],
+      "facts": "Après convocation régulière, l’entretien préalable à une mise à pied disciplinaire est fixé et tenu le vendredi 30 janvier 2026. Aucun report ni procédure supplémentaire. La décision écrite et motivée est remise contre récépissé le lundi 2 mars, premier jour ouvrable après le week-end, ou le mardi 3 mars.",
+      "expected": "Le 2 mars respecte la limite mensuelle. Le 3 mars la dépasse. Le minimum de deux jours ouvrables est largement dépassé dans les deux variantes.",
+      "reasoning": "R. 1332-2 fixe la forme de la notification et renvoie à L. 1332-2. Dans la source et le brouillon, R. 1332-3 impose deux opérations successives. Faute de 30 février, retenir le 28 février à 24 heures. Comme ce jour est un samedi et le 1er mars un dimanche, reporter au lundi 2 mars à 24 heures."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018536887",
+        "LEGIARTI000018536885",
+        "LEGIARTI000025560074"
+      ],
+      "facts": "L’entretien disciplinaire régulièrement fixé au lundi 31 août 2026 se tient ce jour-là. Sans autre étape obligatoire ni report, l’employeur remet la lettre motivée de mise à pied contre récépissé le mercredi 30 septembre à 16 heures, jour ouvrable non chômé, ou le jeudi 1er octobre à 9 heures.",
+      "expected": "La première remise respecte les délais. La seconde est tardive, même si septembre ne compte que trente jours.",
+      "reasoning": "Le délai minimal de L. 1332-2 est écoulé. Les deux textes de R. 1332-3 substituent au quantième absent le dernier jour de septembre à 24 heures. Aucune cause de prorogation ne joue cette fois. C’est la notification dans les formes de R. 1332-2 qui est testée, et non la seule rédaction de la lettre."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour expliciter le renvoi de R. 1332-4, comment conserver la prorogation pour jour férié commune aux deux délais sans confondre la connaissance des faits et le jour fixé pour l’entretien ?",
+      "article_ids": [
+        "LEGIARTI000018536889",
+        "LEGIARTI000018536885",
+        "LEGIARTI000018536881",
+        "LEGIARTI000025560074",
+        "LEGIARTI000006901450",
+        "LEGIARTI000033020901"
+      ]
+    }
+  ]
+}
