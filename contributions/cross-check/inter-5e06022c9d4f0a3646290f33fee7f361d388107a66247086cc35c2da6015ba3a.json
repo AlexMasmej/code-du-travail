@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5e06022c9d4f0a3646290f33fee7f361d388107a66247086cc35c2da6015ba3a",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5311-7 définit le réseau pour l'emploi : ses missions (I), ses membres de droit, État, collectivités compétentes, France Travail, missions locales et Cap emploi (II), et, au III, une liste de personnes morales (organismes privés de placement, structures d'insertion, établissements et services pour personnes handicapées, etc.) qui peuvent y participer. R. 5311-19 permet d'inviter aux travaux du comité régional pour l'emploi, sans voix délibérative, des représentants des personnes morales du III « qui participent effectivement au réseau pour l'emploi dans la région ». R. 6123-3-18, pour le comité régional de l'emploi, de la formation et de l'orientation professionnelles siégeant sous la dénomination de comité régional pour l'emploi, permet au président du conseil régional et au préfet d'inviter conjointement toute personne morale du III « qui participe effectivement au réseau pour l'emploi sur le territoire régional ». Les deux textes, pris le même jour, désignent la même instance sous deux angles et emploient la même condition, dans les mêmes termes (« dans la région » et « sur le territoire régional » sont synonymes). La participation effective s'apprécie donc identiquement : exercice réel, dans la région, de l'une des missions du réseau définies au I de L. 5311-7, et non simple éligibilité au titre du III. L'appréciation revient aux deux autorités qui invitent conjointement. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048585377", "analysis": "L5311-7 définit missions et membres du réseau pour l'emploi et, au III, les personnes morales pouvant y participer."},
+  {"article_id": "LEGIARTI000049752156", "analysis": "R5311-19 permet d'inviter au comité régional pour l'emploi, sans vote, les personnes morales du III participant effectivement au réseau dans la région."},
+  {"article_id": "LEGIARTI000049752440", "analysis": "R6123-3-18 permet au président de région et au préfet d'inviter aux séances du comité les personnes morales du III participant effectivement au réseau régional."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048585377", "LEGIARTI000049752156", "LEGIARTI000049752440"], "facts": "Une entreprise d'insertion accompagne chaque année des demandeurs d'emploi orientés par France Travail dans la région.", "source_outcome": "Participation effective : invitation possible au titre des deux articles.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048585377", "LEGIARTI000049752156", "LEGIARTI000049752440"], "facts": "Un organisme privé de placement relevant du III n'a aucune activité dans la région.", "source_outcome": "Pas de participation effective : invitation non fondée sur le 2°.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049752156"], "facts": "Un représentant invité demande à voter sur le plan régional.", "source_outcome": "Participation sans prise part aux votes.", "draft_outcome": "Même solution."}
+ ]
+}
