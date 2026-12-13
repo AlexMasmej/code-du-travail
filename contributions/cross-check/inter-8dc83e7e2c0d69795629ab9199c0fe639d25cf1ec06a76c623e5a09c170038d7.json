@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8dc83e7e2c0d69795629ab9199c0fe639d25cf1ec06a76c623e5a09c170038d7",
+ "conclusion": "garder-distinct",
+ "text": "Seul le contrat de sécurisation professionnelle est dû, et une seule contribution. L. 321-4-2 appartient à l'ancien code du travail : il renvoie à des articles de cet ancien code (L. 321-4-3, L. 933-1, L. 122-9, L. 122-6), abrogés par la recodification entrée en vigueur le 1er mai 2008, et organise la convention de reclassement personnalisé. Ce dispositif a été remplacé par le contrat de sécurisation professionnelle, applicable aux procédures de licenciement économique engagées depuis le 1er septembre 2011 (loi du 28 juillet 2011, hors lot). L. 1233-66 impose désormais à l'employeur des entreprises non soumises au congé de reclassement de L. 1233-71 de proposer le contrat de sécurisation professionnelle, lors de l'entretien préalable ou après la dernière réunion des représentants du personnel, ou après la décision de validation ou d'homologation du plan de sauvegarde de l'emploi ; à défaut, France Travail le propose et l'employeur verse une contribution de deux mois de salaire brut, portée à trois mois en cas d'adhésion. Pour un licenciement envisagé en 2026, seul le contrat de sécurisation professionnelle doit être proposé ; un même défaut de proposition ne peut donner lieu qu'à la contribution de L. 1233-66. Les deux articles relèvent de régimes successifs et doivent rester distincts ; la présence de L. 321-4-2 dans le corpus en vigueur est une anomalie de données.",
+ "sources": [
+  {"article_id": "LEGIARTI000018124959", "analysis": "L321-4-2 de l'ancien code imposait de proposer la convention de reclassement personnalisé, avec contribution en cas de défaut de proposition."},
+  {"article_id": "LEGIARTI000031013988", "analysis": "L1233-66 impose de proposer le contrat de sécurisation professionnelle et met à la charge de l'employeur défaillant une contribution de deux ou trois mois de salaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018124959", "LEGIARTI000031013988"], "facts": "En 2026, une entreprise de 40 salariés envisage un licenciement économique et propose le CSP lors de l'entretien préalable.", "source_outcome": "Obligation remplie ; aucune convention de reclassement personnalisé à proposer.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018124959", "LEGIARTI000031013988"], "facts": "L'employeur ne propose aucun dispositif ; le salarié adhère au CSP sur proposition de France Travail.", "source_outcome": "Contribution unique de trois mois de salaire au titre de L. 1233-66.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000031013988"], "facts": "Une entreprise de 1 500 salariés licencie pour motif économique.", "source_outcome": "Congé de reclassement de L. 1233-71 ; pas de CSP.", "draft_outcome": "Même solution."}
+ ]
+}
