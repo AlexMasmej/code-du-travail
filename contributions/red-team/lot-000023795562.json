@@ -1,0 +1,43 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000023795562",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000047665981",
+        "LEGIARTI000047666454"
+      ],
+      "facts": "Un salarié subit un accident du travail à Lyon le 1er décembre 2026 à 6 h et en décède à 8 h. L’employeur connaît l’accident depuis 6 h. Il apprend le décès à 19 h 50 et adresse le premier avis complet, à date certaine, à l’agent compétent de Lyon à 20 h 05.",
+      "expected": "Dans les deux versions, l’envoi dépasse de cinq minutes la limite de 20 h. L’employeur s’expose à l’amende de cinquième classe.",
+      "reasoning": "Le délai maximal part du décès, indépendamment de l’heure de l’accident. L’employeur a appris le décès avant l’expiration des douze heures. Le renvoi « Dans ce cas » ne lui ouvre donc aucun nouveau délai. Même sans trancher la question de l’immédiateté, la limite est dépassée et R. 4741-2 vise les modalités de R. 4121-5."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000047665981",
+        "LEGIARTI000047666454"
+      ],
+      "facts": "Un salarié subit un accident du travail à Lyon le 1er décembre 2026 à 6 h et en décède à 8 h. L’employeur connaît l’accident depuis 6 h. Il prouve qu’il ne pouvait connaître le décès avant 20 h 10, heure à laquelle il l’apprend. Il adresse aussitôt, à 20 h 10, un avis complet à date certaine à l’agent compétent de Lyon.",
+      "expected": "Dans les deux versions, l’envoi respecte l’obligation. Le nouveau délai maximal expire le 2 décembre à 8 h 10. Aucun défaut de notification ne ressort de ces faits.",
+      "reasoning": "L’impossibilité établie s’étend au-delà de 20 h. Même après suppression du rappel du destinataire dans la deuxième phrase, le délai décalé reste celui de l’employeur envers l’agent du lieu de l’accident. L’avis immédiat satisfait aussi à l’exigence de célérité."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000047665981",
+        "LEGIARTI000047666454"
+      ],
+      "facts": "Un salarié subit un accident du travail à Lyon le 1er décembre 2026 à 6 h et en décède à 8 h. L’employeur connaît l’accident depuis 6 h. Il prouve l’impossibilité de connaître le décès avant 20 h 10 et l’apprend à cette heure. À 20 h 10 il adresse un avis complet à date certaine au seul agent de Paris, compétent pour le siège mais sans compétence à Lyon. Aucun transfert ni autre avis ne parvient à l’inspection de Lyon et l’employeur ne fait aucun autre envoi.",
+      "expected": "Dans les deux textes, même à l’expiration du délai reporté le 2 décembre à 8 h 10, l’obligation reste inexécutée. L’employeur s’expose à la contravention de cinquième classe.",
+      "reasoning": "Le report ne change que le point de départ. La compétence territoriale reste celle du lieu de survenance de l’accident. Le renvoi de R. 4741-2 à toutes les modalités de R. 4121-5 exclut de tenir pour suffisant le seul envoi au service du siège."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "En cas de connaissance tardive du décès, quelles exigences de délai et de compétence territoriale doit satisfaire l’avis de l’employeur pour éviter le manquement réprimé par R. 4741-2 ?",
+      "article_ids": [
+        "LEGIARTI000047665981",
+        "LEGIARTI000047666454"
+      ]
+    }
+  ]
+}
