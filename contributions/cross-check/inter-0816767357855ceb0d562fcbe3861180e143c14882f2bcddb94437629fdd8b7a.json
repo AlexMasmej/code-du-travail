@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0816767357855ceb0d562fcbe3861180e143c14882f2bcddb94437629fdd8b7a",
+ "conclusion": "arbitrage-requis",
+ "text": "Les catégories de R. 4227-22 et R. 4227-24 sont celles de l'ancienne classification, mais doivent désormais se transposer dans le règlement CLP. R. 4227-22 interdit toute source d'ignition et impose une ventilation permanente dans les locaux où sont stockées ou manipulées des substances ou préparations « classées explosives, comburantes ou extrêmement inflammables » ; R. 4227-24 impose des issues proches, des portes ouvrant vers l'extérieur et des grilles facilement ouvrables pour ces locaux et ceux contenant des substances « classées facilement inflammables ». Ces termes (« préparations », « extrêmement » et « facilement inflammables ») sont ceux de la directive 67/548/CEE et de l'ancien R. 4411-6, rédigés en 2008. R. 4411-6, dans sa rédaction de 2015, définit les substances et mélanges dangereux par renvoi aux critères de l'annexe I du règlement (CE) n° 1272/2008, qui a abrogé l'ancienne classification au 1er juin 2015 ; ce règlement ne connaît plus les catégories « extrêmement » ou « facilement inflammables » mais des classes de danger et catégories (liquides inflammables de catégorie 1, 2 ou 3, matières autoréactives, solides comburants, etc.). Les produits mis sur le marché n'étant plus étiquetés selon l'ancienne classification, les articles doivent se lire par correspondance (annexe VII du règlement, hors lot) : explosifs, comburants et liquides inflammables de catégorie 1 pour R. 4227-22, catégorie 2 pour R. 4227-24. Cette correspondance n'est pas fixée par le code. Arbitrage requis : réécrire R. 4227-22 et R. 4227-24 selon les classes du règlement CLP.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532093", "analysis": "R4227-24 impose issues, portes et grilles adaptées dans les locaux contenant des substances classées facilement inflammables."},
+  {"article_id": "LEGIARTI000018532097", "analysis": "R4227-22 interdit les sources d'ignition dans les locaux contenant des substances explosives, comburantes ou extrêmement inflammables."},
+  {"article_id": "LEGIARTI000030680359", "analysis": "R4411-6 définit les substances et mélanges dangereux par renvoi aux critères de l'annexe I du règlement CLP."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532097", "LEGIARTI000030680359"], "facts": "Un atelier stocke un solvant classé liquide inflammable de catégorie 1 selon le CLP.", "source_outcome": "Correspondance avec l'ancien « extrêmement inflammable » : sources d'ignition interdites.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532093", "LEGIARTI000030680359"], "facts": "Un local contient de l'éthanol classé liquide inflammable de catégorie 2.", "source_outcome": "Correspondance avec « facilement inflammable » : règles d'évacuation de R. 4227-24.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532093"], "facts": "Un poste de travail se trouve à 15 mètres d'une issue dans un local de stockage de solvants facilement inflammables.", "source_outcome": "Contraire au 1° de R. 4227-24.", "draft_outcome": "Même solution."}
+ ]
+}
