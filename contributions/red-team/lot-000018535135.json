@@ -1,0 +1,48 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018535135",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018535054",
+        "LEGIARTI000018535050",
+        "LEGIARTI000035653175"
+      ],
+      "facts": "En 2026, lors de la constitution sans fusion d’une société européenne, trois sièges du groupe spécial de négociation reviennent à la France. Toutes les entités françaises concernées ont des syndicats et des élus au CSE. Les deux seuls collèges regroupent, toutes entités françaises confondues, 500 et 100 salariés. Le second collège revendique un siège au motif que son reste égale celui du premier.",
+      "expected": "Les trois sièges vont au premier collège. L’égalité de restes ne garantit aucun siège au second.",
+      "reasoning": "La désignation syndicale relève ici de D. 2352-6. Pour la première répartition de L. 2352-5, le quotient de D. 2352-8 vaut 600 / 3 = 200. Le premier collège obtient deux sièges au quotient et le second aucun. Les deux restes valent 100. Source et réécriture départagent les collèges par leurs effectifs, ce qui donne le dernier siège au collège de 500 salariés."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018535054",
+        "LEGIARTI000018535050",
+        "LEGIARTI000035653175"
+      ],
+      "facts": "En 2026, une société européenne se constitue hors fusion. Les syndicats et des élus au CSE sont présents dans toutes les entités françaises concernées. Trois sièges du groupe spécial de négociation sont alloués à la France. Les effectifs cumulés des deux seuls collèges français sont de 499 et 101 salariés. Le plus grand collège demande les trois sièges.",
+      "expected": "Le premier collège obtient deux sièges et le second un. La taille supérieure du premier ne lui permet pas de prendre le dernier siège.",
+      "reasoning": "D. 2352-6 conduit aux modalités de répartition de D. 2352-8 pour les collèges de L. 2352-5. Après deux attributions au quotient de 200, le premier collège conserve un reste de 99, contre 101 pour le second. Dans les deux rédactions, le plus fort reste l’emporte avant tout départage par la taille."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018535054",
+        "LEGIARTI000036483424",
+        "LEGIARTI000035653175"
+      ],
+      "facts": "Pour la constitution hors fusion d’une société européenne en 2026, toutes les entités françaises concernées ont des syndicats et des élus au CSE. Un collège a déjà reçu trois sièges du groupe spécial de négociation. Aux dernières élections des différents sites, les seuls syndicats A et B ont obtenu respectivement 185 et 210 suffrages cumulés au premier tour ayant conduit à la désignation de leurs élus. Tous les élus du collège se répartissent entre eux. Dans une première hypothèse ils en ont six chacun. Dans une seconde, à suffrages cumulés identiques mais répartis autrement entre sites, A en a sept et B cinq.",
+      "expected": "Dans la première hypothèse, A obtient un siège et B deux. Dans la seconde, A en obtient deux et B un malgré le total de voix supérieur de B.",
+      "reasoning": "Pour la seconde répartition de L. 2352-5, D. 2352-6 renvoie notamment à D. 2352-9. Le quotient est de 12 élus / 3 sièges = 4 élus par siège. Chaque syndicat obtient d’abord un siège. Avec deux restes de 2, les suffrages du premier tour départagent en faveur de B. Avec des restes de 3 pour A et 1 pour B, le siège revient directement à A. Le renvoi raccourci préserve dans les deux hypothèses le rang subsidiaire des suffrages."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Dans le groupe spécial de négociation d’une société européenne, à quel stade les effectifs, les élus et les suffrages du premier tour interviennent-ils pour répartir les sièges français et départager les restes égaux ?",
+      "article_ids": [
+        "LEGIARTI000018535054",
+        "LEGIARTI000018535050",
+        "LEGIARTI000036483424",
+        "LEGIARTI000035653175"
+      ]
+    }
+  ]
+}
