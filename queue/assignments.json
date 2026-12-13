@@ -28979,7 +28979,7 @@
       "assigned_at": "2026-12-12T14:16:10Z",
       "expires_at": "2026-12-14T14:16:10Z",
       "notified": "active",
-      "checked_head": "cb9beea7470756be58fb39eb254c5d6d93b82ede",
+      "checked_head": "cb362a11be49b50d94e1ea4233bba8382b27aee8",
       "file_matches": true
     },
     "4007": {
@@ -33818,14 +33818,16 @@
       "unit": "lot-000038146011",
       "mission": "red-team",
       "basis": "draft-d4506078747ec630282fc44cc21e86d129f8c534dd621a06fb0c4c8a80c64b9a",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 4769,
       "assigned_at": "2026-12-13T05:34:47Z",
       "expires_at": "2026-12-15T05:34:47Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "d4ceb00b6f21a1859963f26996ca0996d72ec2dc",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-13T05:36:54Z",
+  "updated_at": "2026-12-13T05:40:40Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -52705,12 +52707,12 @@
       "mode": "durable",
       "until": "2026-12-18T00:00:00Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-13T05:36:13Z",
+    "observed_at": "2026-12-13T05:40:03Z",
     "complete": true,
     "entries": [
       {
@@ -61549,7 +61551,7 @@
       },
       {
         "pr": 4012,
-        "head": "cb9beea7470756be58fb39eb254c5d6d93b82ede",
+        "head": "cb362a11be49b50d94e1ea4233bba8382b27aee8",
         "owner": "mickaben",
         "mission": "simplify",
         "unit": "lot-000049482369"
@@ -64164,6 +64166,13 @@
         "owner": "tguillemaud",
         "mission": "red-team",
         "unit": "lot-000053720846"
+      },
+      {
+        "pr": 4769,
+        "head": "d4ceb00b6f21a1859963f26996ca0996d72ec2dc",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000038146011"
       }
     ],
     "file_cache": {
