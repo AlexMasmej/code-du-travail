@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033748176",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000032580149",
+        "LEGIARTI000036223098",
+        "LEGIARTI000031091190"
+      ],
+      "facts": "En octobre 2026, une salariée souhaite que son conjoint, qui n’est ni avocat ni conseiller prud’homme, la représente devant le bureau de conciliation et d’orientation. Elle lui signe un pouvoir spécial pour cette affaire l’autorisant à concilier en son nom et pour son compte, mais excluant toute participation aux mesures d’orientation. Dans la variante, le même écrit autorise aussi cette participation.",
+      "expected": "Dans les deux rédactions, le conjoint appartient aux personnes habilitées. Le premier pouvoir est insuffisant pour la représentation devant ce bureau. Le second satisfait aux deux exigences de contenu.",
+      "reasoning": "R. 1453-1 ouvre la faculté de représentation. La liste de R. 1453-2, 3° inclut le conjoint et l’interdiction de L. 1453-2 ne joue pas ici. Le dernier alinéa conserve le pouvoir spécial du représentant non avocat et le cumul des deux habilitations écrites. La qualité de conjoint ne dispense pas de la seconde."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000032580149",
+        "LEGIARTI000036223098",
+        "LEGIARTI000031091190",
+        "LEGIARTI000006901549"
+      ],
+      "facts": "En novembre 2026, une salariée présente devant le bureau de jugement veut être assistée par un salarié de la même branche. Celui-ci est conseiller prud’homme dans une autre section du même conseil et ne siège pas dans l’affaire. Variante : l’assistant envisagé est le vice-président du même conseil, également salarié de la branche et absent de la formation de jugement.",
+      "expected": "Dans les deux versions, aucun des deux ne peut assurer cette assistance. Le passage à une autre section du même conseil ne lève pas l’interdiction.",
+      "reasoning": "R. 1453-1 et le 1° de R. 1453-2 permettent en principe l’assistance par un salarié de la branche. L. 1453-2 vise l’appartenance au conseil entier et couvre aussi la simple assistance. L. 1453-3 confirme l’interdiction pour le vice-président devant les formations de ce conseil. L’absence de participation au jugement ne change donc rien."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033748178",
+        "LEGIARTI000033748182",
+        "LEGIARTI000032580149",
+        "LEGIARTI000036223098"
+      ],
+      "facts": "En 2026, un conseiller régulièrement cité devant la Commission nationale de discipline souhaite, sans empêchement, envoyer seul son avocat inscrit à un barreau. Il invoque la faculté de représentation d’une partie devant le conseil de prud’hommes. Dans la variante, il comparaît avec cet avocat.",
+      "expected": "Dans les deux textes, la présence du seul avocat ne satisfait pas à la comparution personnelle. Le conseiller peut en revanche comparaître avec son avocat pour l’assister.",
+      "reasoning": "La faculté de représentation par avocat des parties au litige prud’homal, prévue par R. 1453-1 et R. 1453-2, 4°, concerne une autre procédure. Pour le conseiller mis en cause, R. 1442-22-10 maintient le droit à l’assistance et R. 1442-22-12 impose sa propre présence. La séparation des alinéas ne transforme pas l’assistance en substitution."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Un salarié de la même branche peut-il assister une partie devant une autre section du conseil auquel il appartient comme conseiller prud’homme, y compris lorsqu’il en est vice-président ?",
+      "article_ids": [
+        "LEGIARTI000032580149",
+        "LEGIARTI000036223098",
+        "LEGIARTI000031091190",
+        "LEGIARTI000006901549"
+      ]
+    }
+  ]
+}
