@@ -1,0 +1,53 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000038251738",
+  "findings": [
+    {
+      "target": "draft",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000029183387",
+        "LEGIARTI000038681530",
+        "LEGIARTI000029183171",
+        "LEGIARTI000006901399",
+        "LEGIARTI000048590028"
+      ],
+      "facts": "Un émetteur habilité de CESU préfinancés relevant de L. 1271-11 a régulièrement constitué sa dotation. Après remboursements, son compte unique ne couvre plus que 299 999 € pour exactement autant de titres en circulation. Aucun incident d’expédition. Le ministre envisage une suspension sur le seul fondement de R. 1271-25 pour cet encours inférieur au minimum. L’avis de la Banque de France a été recueilli et l’émetteur a pu présenter ses observations dans les quinze jours suivant la réception de la lettre recommandée avec avis de réception.",
+      "reading_a": "Le renvoi pourrait viser le premier alinéa de R. 1271-13. L’article 3, 1°, du décret n° 2014-753 du 2 juillet 2014 (https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000029181507) fait passer D. 1271-13 à R. 1271-13. Le premier alinéa impose le minimum de 300 000 €. Si le 1° désigne cet alinéa, l’euro manquant permettrait d’envisager la suspension sur ce fondement, sans la rendre obligatoire.",
+      "reading_b": "Le brouillon de R. 1271-25 conserve le renvoi de la source au « 1° de l’article D. 1271-13 ». Or ni l’ancien D. 1271-13 (version du 1er mai 2008 au 4 juillet 2014, https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018537024/2011-09-30) ni R. 1271-13 dans sa version du 22 juin 2019 ne comporte de 1°. Le transfert explique la lettre D, sans transformer un numéro en alinéa. L. 1271-11 régit l’affectation des fonds sans fixer ce seuil. Le renvoi global de R. 1271-17 aux articles D. 1271-13 à D. 1271-15 ne désigne pas la subdivision visée par R. 1271-25. La lecture littérale ne permet donc pas de rattacher avec certitude le manquement à cette procédure particulière.",
+      "consequence": "L’insuffisance d’encours est établie dans les deux rédactions. La possibilité de fonder la suspension sur R. 1271-25 seul dépend de l’assimilation du 1° au premier alinéa. Aucune décision départageant ces lectures n’a été identifiée dans les sources consultées. La difficulté est héritée de la source. Elle ne permet ni d’écarter tout autre fondement de suspension ni de corriger silencieusement le renvoi.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000038681530",
+        "LEGIARTI000006901399"
+      ],
+      "facts": "Un émetteur relevant de L. 1271-11 conserve 300 000 € de contre-valeur sur un compte unique. Variante avec le même encours réparti entre deux comptes spécifiques de 180 000 € et 120 000 €. Les sommes correspondent aux titres en circulation, sans autre fonds ni incident.",
+      "expected": "La condition de montant est satisfaite avec un seul compte. Elle ne l’est pas dans la variante à deux comptes.",
+      "reasoning": "Les deux versions de R. 1271-13 admettent l’égalité pour l’encours minimal mais exigent en cas de pluralité un solde cumulé strictement supérieur en permanence. La somme de 180 000 € et de 120 000 € atteint seulement le minimum. L. 1271-11 ne dispense pas de cette condition."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038681530",
+        "LEGIARTI000038681542",
+        "LEGIARTI000048590028"
+      ],
+      "facts": "Sur 400 000 € de contre-valeur de titres spéciaux de paiement en circulation, l’émetteur envisage un placement temporaire de 40 000 €, garanti au nominal à échéance mais bloqué trente jours sans rachat possible. Sa comptabilité permet de suivre chaque mouvement.",
+      "expected": "La traçabilité ne rend pas ce placement admissible, même si 360 000 € restent disponibles.",
+      "reasoning": "R. 1271-13 exige dans la source comme dans le brouillon que les sommes placées restent immédiatement réalisables au nominal initial à tout moment. Le contrôle permanent de la liquidité et des flux prévu à R. 1271-14 ne remplace pas cette exigence."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment rapprocher la règle d’affectation des fonds de L. 1271-11 et le minimum d’encours de R. 1271-13 sans déduire de la première la portée du renvoi au 1° dans R. 1271-25 ?",
+      "article_ids": [
+        "LEGIARTI000038681530",
+        "LEGIARTI000029183387",
+        "LEGIARTI000006901399"
+      ]
+    }
+  ]
+}
