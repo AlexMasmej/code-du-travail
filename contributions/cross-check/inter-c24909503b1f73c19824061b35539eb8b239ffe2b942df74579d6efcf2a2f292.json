@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c24909503b1f73c19824061b35539eb8b239ffe2b942df74579d6efcf2a2f292",
+ "conclusion": "regrouper",
+ "text": "Non. L. 5423-1 ouvre l'allocation de solidarité spécifique (ASS) aux travailleurs privés d'emploi qui ont épuisé leurs droits à l'allocation d'assurance, ne remplissent pas les conditions de l'allocation des travailleurs indépendants et satisfont à des conditions d'activité antérieure et de ressources. L. 5423-2 ouvre « également » l'ASS aux bénéficiaires de l'allocation d'assurance âgés d'au moins cinquante ans qui satisfont aux conditions de L. 5423-1 et optent pour l'ASS, le versement de l'allocation d'assurance étant alors interrompu. Exiger l'épuisement des droits viderait l'article de tout objet : il vise par hypothèse des personnes encore indemnisées, qui renoncent à l'allocation d'assurance en cours pour l'ASS ; l'adverbe « également » marque une seconde catégorie distincte de la première. Les « conditions mentionnées à l'article L. 5423-1 » s'entendent donc des conditions d'activité antérieure et de ressources, et de l'exclusion de l'allocation des travailleurs indépendants, non de l'épuisement. Les deux articles se lisent ensemble ; préciser « les conditions d'activité antérieure et de ressources mentionnées à l'article L. 5423-1 » lèverait toute ambiguïté.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903848", "analysis": "L5423-2 ouvre l'ASS, sur option, aux bénéficiaires de l'allocation d'assurance d'au moins cinquante ans satisfaisant aux conditions de L. 5423-1, avec interruption de l'allocation d'assurance."},
+  {"article_id": "LEGIARTI000038951963", "analysis": "L5423-1 ouvre l'ASS aux privés d'emploi ayant épuisé l'allocation d'assurance, exclus de l'allocation des travailleurs indépendants, sous conditions d'activité antérieure et de ressources."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903848", "LEGIARTI000038951963"], "facts": "Un demandeur d'emploi de 55 ans, indemnisé par l'assurance chômage à un montant faible, remplit les conditions d'activité antérieure et de ressources et opte pour l'ASS.", "source_outcome": "ASS ouverte ; allocation d'assurance interrompue.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903848", "LEGIARTI000038951963"], "facts": "Un indemnisé de 52 ans opte pour l'ASS mais ses ressources dépassent le plafond.", "source_outcome": "Condition de ressources de L. 5423-1 non remplie : option impossible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038951963"], "facts": "Un demandeur de 45 ans ayant épuisé ses droits remplit les conditions.", "source_outcome": "ASS de droit commun par L. 5423-1, sans option.", "draft_outcome": "Même solution."}
+ ]
+}
