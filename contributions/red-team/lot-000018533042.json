@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018533042",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049853425",
+        "LEGIARTI000049853427",
+        "LEGIARTI000048486039"
+      ],
+      "facts": "À Nantes, l’accord de participation applicable à l’exercice civil 2026 prévoit des avances trimestrielles, sans délai de réponse conventionnel. Le 2 avril, l’employeur remet à chaque salarié contre récépissé une lettre indiquant cette possibilité et le délai de quinze jours. Une première avance est envisagée le 30 avril. Le 6 avril, la salariée répond uniquement « J’accepte de recevoir mes documents par voie électronique ». Elle ne donne aucune autre réponse et n’a jamais consenti au versement. L’employeur envisage d’indiquer son accord sur la fiche.",
+      "expected": "Aucune avance ne doit être versée à cette salariée. Son choix du support ne vaut pas accord sur le principe du versement.",
+      "reasoning": "L. 3348-1 subordonne l’avance à l’accord préalable. D. 3348-1 exige une manifestation expresse sur ce point. Le délai est passé au 30 avril. Dans les deux versions, le 8° de D. 3348-2 retrace un accord déjà obtenu. Ni cette mention ni le choix de transmission ne le créent."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049853425",
+        "LEGIARTI000049853427",
+        "LEGIARTI000048486039"
+      ],
+      "facts": "À Nantes, l’accord de participation applicable à l’exercice civil 2026 prévoit des avances trimestrielles, sans délai de réponse conventionnel. Le 2 avril, l’employeur remet à chaque salarié contre récépissé une lettre indiquant cette possibilité et le délai de quinze jours. Une première avance est envisagée le 30 avril. Le 6 avril, le salarié écrit « J’accepte l’avance de participation proposée mais je refuse de recevoir la fiche par voie électronique ». L’avance est versée le 30 avril. L’employeur ne fournit que la fiche électronique, distincte du bulletin de salaire, complète et protégée contre les altérations.",
+      "expected": "Le salarié a accepté l’avance à temps. En revanche, la seule remise électronique de la fiche méconnaît son opposition. La remise papier de cette fiche complète éviterait ce défaut.",
+      "reasoning": "Quatre jours après réception, la réponse satisfait L. 3348-1 et D. 3348-1. Dans la source et la réécriture de D. 3348-2, l’intégrité des données ne suffit pas en présence d’une opposition au support. Celle-ci ne retire pas le consentement au versement."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049853425",
+        "LEGIARTI000049853427",
+        "LEGIARTI000048486039"
+      ],
+      "facts": "À Nantes, l’accord de participation applicable à l’exercice civil 2026 prévoit des avances trimestrielles, sans délai de réponse conventionnel. Le 2 avril, l’employeur remet à chaque salarié contre récépissé une lettre indiquant cette possibilité et le délai de quinze jours. Une première avance est envisagée le 30 avril. Le 6 avril, la salariée donne par écrit son accord exprès au versement. Le 30 avril, l’employeur verse l’avance et remet une fiche papier distincte dont la seule omission est l’accord de la bénéficiaire sur le principe de l’avance. La réponse signée est archivée au service paie.",
+      "expected": "Le consentement est acquis mais la fiche est incomplète. L’archivage séparé de la réponse ne dispense pas de faire figurer l’accord sur la fiche.",
+      "reasoning": "L. 3348-1 et D. 3348-1 exigent que le consentement soit obtenu avant le versement, ce qui est fait. Le 8° de D. 3348-2 impose en plus de le mentionner sur la fiche. Cette exigence est identique dans les deux rédactions, sans imposer ici de recueillir une seconde signature."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quelles différences entre consentir à une avance de participation, faire figurer cet accord sur la fiche et accepter ou refuser sa remise électronique ?",
+      "article_ids": [
+        "LEGIARTI000049853425",
+        "LEGIARTI000049853427",
+        "LEGIARTI000048486039"
+      ]
+    }
+  ]
+}
