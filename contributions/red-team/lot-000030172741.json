@@ -1,0 +1,58 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000030172741",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018535802",
+        "LEGIARTI000052437195",
+        "LEGIARTI000006901636",
+        "LEGIARTI000018535800",
+        "LEGIARTI000035652677"
+      ],
+      "facts": "En novembre 2026, une entreprise sans établissement distinct emploie depuis deux ans 499 salariés ou, en variante, 500. Un syndicat représentatif y a constitué une section. Aux dernières élections du CSE, il a obtenu un élu dans le collège des ouvriers et employés et un dans celui des cadres. Les deux intéressés satisfont aux conditions personnelles de désignation et ont chacun obtenu 15 % à titre personnel dans leur collège au premier tour. Aucun accord ou usage plus favorable.",
+      "expected": "Dans les deux rédactions, un seul délégué peut être désigné à 499 salariés. À 500, le syndicat peut en désigner deux, dont un supplémentaire.",
+      "reasoning": "R. 2143-1 conserve la référence au premier alinéa de L. 2143-3. Pour cette section, le barème de R. 2143-2 donne une place ordinaire dans les deux hypothèses. L. 2143-12 autorise à dépasser ce nombre dans le cas de L. 2143-4. Les résultats dans deux collèges sont acquis, mais seule la seconde entreprise atteint le minimum de 500."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018535802",
+        "LEGIARTI000052437195",
+        "LEGIARTI000006901636",
+        "LEGIARTI000018535800",
+        "LEGIARTI000035652677"
+      ],
+      "facts": "Une entreprise sans établissement distinct a un effectif constant depuis deux ans de 999 salariés ou de 1 000. En novembre 2026, un syndicat représentatif ayant constitué une section n’a obtenu des élus que dans le collège des ouvriers et employés aux dernières élections du CSE. Deux candidats remplissent toutes les conditions personnelles et ont chacun recueilli 12 % à titre personnel dans ce collège au premier tour. Aucun régime plus favorable.",
+      "expected": "Un délégué à 999 salariés et deux à 1 000, sans délégué supplémentaire dans les deux cas. Même résultat dans la source et la réécriture.",
+      "reasoning": "Le périmètre de R. 2143-1 reste ici l’entreprise. En application de L. 2143-3 et L. 2143-12, le passage à la deuxième tranche de R. 2143-2 suffit pour la seconde désignation à 1 000. Le score individuel ne remplace pas l’élection d’un représentant dans un autre collège exigée par L. 2143-4."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018535802",
+        "LEGIARTI000052437195",
+        "LEGIARTI000006901636",
+        "LEGIARTI000018535800",
+        "LEGIARTI000035652677",
+        "LEGIARTI000018535798",
+        "LEGIARTI000035652764"
+      ],
+      "facts": "En novembre 2026, une entreprise se compose exclusivement de deux établissements distincts reconnus pour la désignation syndicale, de 1 200 et 799 salariés depuis deux ans. Variante avec 1 200 et 800. Le syndicat est représentatif aux trois niveaux, a une section par établissement et obtient 18 % des suffrages exprimés au premier tour des dernières élections des titulaires au CSE, tous établissements réunis. Ses élus relèvent tous du seul collège des ouvriers et employés. Il dispose partout d’assez de candidats personnellement éligibles dépassant chacun 10 % dans leur collège au premier tour, y compris pour un mandat central distinct. Aucun régime plus favorable.",
+      "expected": "Dans les deux versions, deux délégués dans le premier établissement et un dans le second. À 1 999 salariés, l’un des trois peut cumuler avec la fonction centrale. À 2 000, le syndicat peut désigner une quatrième personne distincte comme délégué central.",
+      "reasoning": "R. 2143-1 et R. 2143-3 conduisent à appliquer R. 2143-2 séparément. Les deux établissements dépassent durablement cinquante salariés, sans discussion du calcul de ce seuil. Les tranches locales ne changent pas et L. 2143-4 ne procure aucune place. Pour le mandat central, L. 2143-5 prend en revanche l’effectif de l’entreprise. La somme passe de 1 999 à 2 000 et les 18 % agrégés dépassent les 10 % requis. L. 2143-12 réserve expressément cette possibilité de dépassement."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter le barème par établissement et le seuil global de désignation d’un délégué central distinct lorsque le passage de 1 999 à 2 000 salariés ne change aucune tranche locale ?",
+      "article_ids": [
+        "LEGIARTI000018535802",
+        "LEGIARTI000052437195",
+        "LEGIARTI000006901636",
+        "LEGIARTI000018535800",
+        "LEGIARTI000018535798",
+        "LEGIARTI000035652764"
+      ]
+    }
+  ]
+}
