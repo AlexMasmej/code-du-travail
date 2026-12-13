@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a183de73dafb5d30bdbdb6cfaed03f7595763ec8529a40ee69f92d872ecc58b2",
+ "conclusion": "arbitrage-requis",
+ "text": "À la lettre, non : la « première utilisation d'agents biologiques pathogènes », au pluriel et sans distinction, est celle qui fait entrer l'entreprise dans le champ des agents pathogènes. R. 4421-4 définit ces agents comme ceux des groupes 2, 3 et 4, listés par arrêté interministériel. R. 4427-1 impose de déclarer leur première utilisation à l'agent de contrôle de l'inspection du travail au moins trente jours avant le début des travaux. Une entreprise qui manipule déjà un agent du groupe 2 a fait cette déclaration ; le texte ne lui impose pas d'en faire une nouvelle pour un autre agent. Or la directive 2000/54/CE (hors lot), que ces articles transposent, exige aussi une notification préalable pour la première utilisation de chaque nouvel agent du groupe 4 et de chaque nouvel agent du groupe 3 classé provisoirement par l'employeur. L'entreprise passant d'un agent du groupe 2 à un agent du groupe 4 changerait de niveau de risque sans que l'inspection en soit informée. Les règles de renouvellement de la déclaration en cas de changement important des procédés (hors lot) peuvent couvrir une partie de ces hypothèses, sans viser expressément le nouvel agent. Arbitrage requis : préciser dans R. 4427-1 la déclaration de chaque nouvel agent des groupes 3 et 4.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530506", "analysis": "R4421-4 définit les agents biologiques pathogènes comme ceux des groupes 2, 3 et 4, listés par arrêté."},
+  {"article_id": "LEGIARTI000043128543", "analysis": "R4427-1 impose de déclarer à l'inspection du travail la première utilisation d'agents pathogènes trente jours avant les travaux."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530506", "LEGIARTI000043128543"], "facts": "Un laboratoire commence à manipuler un agent du groupe 2.", "source_outcome": "Déclaration trente jours avant le début des travaux.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530506", "LEGIARTI000043128543"], "facts": "Ce laboratoire entreprend ensuite de manipuler un agent du groupe 4.", "source_outcome": "À la lettre, pas de nouvelle déclaration ; contraire à la directive.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018530506"], "facts": "Une entreprise manipule uniquement des agents du groupe 1.", "source_outcome": "Agents non pathogènes : pas de déclaration.", "draft_outcome": "Même solution."}
+ ]
+}
