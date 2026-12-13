@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018531272",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018531232",
+        "LEGIARTI000018531230",
+        "LEGIARTI000018531228",
+        "LEGIARTI000018531501"
+      ],
+      "facts": "Le 3 décembre 2026, un atelier utilise une ancienne machine textile non soumise à des règles de conception lors de sa première mise sur le marché. Ses organes mobiles présentent un risque. Une maintenance à l’arrêt est techniquement possible et prévue dans une zone dangereuse. Les deux alimentations sont isolées par des dispositifs identifiables et accessibles. L’intervenant peut vérifier la séparation et toute remise en marche inopinée est empêchée. Une énergie accumulée impossible à dissiper reste dangereuse. Les moyens adaptés pour la neutraliser sont disponibles mais inutilisés.",
+      "expected": "Dans les deux versions, la présence de moyens inutilisés ne suffit pas. L’intervention ne peut se dérouler dans ces conditions.",
+      "reasoning": "R. 4324-18 et R. 4324-19 traitent des sources, R. 4323-15 de la remise en marche. R. 4324-20 impose en plus de rendre non dangereuse l’énergie résiduelle par la mise en œuvre effective des moyens adaptés. « Cette dissipation » reprend celle des énergies accumulées."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018531232",
+        "LEGIARTI000018531230",
+        "LEGIARTI000018531228",
+        "LEGIARTI000018531501"
+      ],
+      "facts": "Le 3 décembre 2026, un atelier utilise une ancienne machine textile non soumise à des règles de conception lors de sa première mise sur le marché. Ses organes mobiles présentent un risque. Une maintenance à l’arrêt est techniquement possible et prévue dans une zone dangereuse. Les deux sources sont séparées et l’intervenant peut le vérifier. La remise en marche inopinée est empêchée. L’énergie résiduelle ne peut être dissipée, mais les moyens adaptés fournis aux opérateurs sont effectivement mis en œuvre et rendent sa présence non dangereuse.",
+      "expected": "La seule persistance de cette énergie ne contrevient pas à R. 4324-20 dans les deux lectures.",
+      "reasoning": "La seconde phrase de R. 4324-20 règle précisément l’impossibilité de dissiper. Elle exige que le danger soit neutralisé, sans imposer la disparition physique de l’énergie dans cette hypothèse. Les conditions distinctes de séparation et de prévention du redémarrage sont données comme remplies."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018531230",
+        "LEGIARTI000018531228",
+        "LEGIARTI000018531543"
+      ],
+      "facts": "Le 3 décembre 2026, un atelier utilise une ancienne machine textile non soumise à des règles de conception lors de sa première mise sur le marché. Ses organes mobiles présentent un risque. Une maintenance à l’arrêt est techniquement possible et prévue dans une zone dangereuse. La machine est restée conforme aux prescriptions applicables à sa mise en service dans l’atelier et à sa notice d’époque. Les sources sont effectivement coupées et toute énergie accumulée a été dissipée sans risque, mais l’intervenant ne dispose d’aucun moyen de s’assurer de la séparation depuis sa situation de travail, même avant d’entrer.",
+      "expected": "Les deux versions imposent de permettre à l’intervenant de vérifier la séparation. La conformité historique et la dissipation ne comblent pas cette lacune.",
+      "reasoning": "R. 4322-1 réserve expressément les règles d’utilisation du chapitre IV. R. 4324-19 requiert que les opérateurs puissent s’assurer de la séparation. Ce contrôle reste distinct du traitement des énergies accumulées de R. 4324-20."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Sur une machine ancienne, comment articuler conformité à la mise en service, séparation vérifiable des sources, prévention du redémarrage et neutralisation des énergies impossibles à dissiper ?",
+      "article_ids": [
+        "LEGIARTI000018531232",
+        "LEGIARTI000018531230",
+        "LEGIARTI000018531228",
+        "LEGIARTI000018531501",
+        "LEGIARTI000018531543"
+      ]
+    }
+  ]
+}
