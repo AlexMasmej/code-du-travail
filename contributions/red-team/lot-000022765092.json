@@ -1,0 +1,55 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000022765092",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018532143",
+        "LEGIARTI000018532135",
+        "LEGIARTI000018532577",
+        "LEGIARTI000018532430",
+        "LEGIARTI000018532428",
+        "LEGIARTI000018532424"
+      ],
+      "facts": "Au 3 décembre 2026, un atelier de plain-pied au rez-de-chaussée, hors immeuble de grande hauteur, sans public ni habitation, est normalement accessible aux travailleurs. Seuls le nombre et la largeur des dégagements sont examinés. Dans un bâtiment neuf, le maître d’ouvrage prévoit pour 50 personnes une seule sortie de 1,40 m sans dégagement accessoire. Le trajet maximal vers l’extérieur est de 25 m exactement. Les autres conditions du chapitre VI du titre Ier sont satisfaites.",
+      "expected": "Source et réécriture admettent cette solution. L’employeur qui applique ces dispositions ne doit pas porter cette sortie à 1,50 m au titre de la mesure équivalente.",
+      "reasoning": "R. 4211-1 situe l’opération dans le titre Ier. À 50 personnes, la variante (b) de R. 4216-8 autorise un dégagement de deux unités hors sous-sol jusqu’à 25 m inclus. R. 4216-5 porte ces deux unités à 1,40 m. R. 4216-6 exclut R. 4227-5 de son renvoi et R. 4227-2 maintient la dispense pour la mesure équivalente. Cumuler les deux tableaux ajouterait à tort 10 cm."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018532143",
+        "LEGIARTI000018532135",
+        "LEGIARTI000018532577",
+        "LEGIARTI000018532430",
+        "LEGIARTI000018532428",
+        "LEGIARTI000018532424"
+      ],
+      "facts": "Au 3 décembre 2026, un atelier de plain-pied au rez-de-chaussée, hors immeuble de grande hauteur, sans public ni habitation, est normalement accessible aux travailleurs. Seuls le nombre et la largeur des dégagements sont examinés. Dans un atelier neuf de 50 personnes, le trajet maximal est de 25,01 m. Le maître d’ouvrage ne prévoit qu’une sortie de 1,50 m, sans dégagement accessoire.",
+      "expected": "La solution échoue dans les deux lectures malgré la largeur qui suffirait au tableau de R. 4227-5.",
+      "reasoning": "Le dépassement, même de 1 cm, ferme la variante (b) de R. 4216-8. Pour cette tranche, l’autre solution impose un dégagement d’une unité et un dégagement accessoire. Une largeur supplémentaire ne crée pas ce dernier. R. 4216-6 ne permet pas de substituer le tableau d’utilisation à celui de construction."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018532143",
+        "LEGIARTI000018532135"
+      ],
+      "facts": "Au 3 décembre 2026, un atelier de plain-pied au rez-de-chaussée, hors immeuble de grande hauteur, sans public ni habitation, est normalement accessible aux travailleurs. Seuls le nombre et la largeur des dégagements sont examinés. L’employeur utilise un atelier ancien sans travaux ni application des mesures équivalentes du titre Ier. Une sortie de 1,50 m dessert 100 personnes, puis 101. Il envisage pour 101 personnes deux dégagements de 1,25 m et 0,75 m.",
+      "expected": "Les deux textes valident les chiffres à 100 personnes. À 101, ni la sortie unique ni la paire proposée ne satisfont au tableau et à son minimum individuel.",
+      "reasoning": "Sans dispense de R. 4227-2, la ligne de 20 à 100 de R. 4227-5 exige un dégagement et 1,50 m. La suivante exige deux dégagements totalisant 2 m. Le total de 1,25 + 0,75 atteint 2 m mais le second passage manque de 5 cm au regard du plancher de 0,80 m. Les séparateurs ajoutés au tableau ne modifient ni les bornes ni cette dernière règle."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour un atelier neuf de 50 personnes hors sous-sol, quand un seul dégagement de deux unités suffit-il et faut-il lui appliquer aussi le minimum de 1,50 m du tableau d’utilisation ?",
+      "article_ids": [
+        "LEGIARTI000018532143",
+        "LEGIARTI000018532135",
+        "LEGIARTI000018532577",
+        "LEGIARTI000018532430",
+        "LEGIARTI000018532428",
+        "LEGIARTI000018532424"
+      ]
+    }
+  ]
+}
