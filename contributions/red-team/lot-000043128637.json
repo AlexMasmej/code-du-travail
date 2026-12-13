@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000043128637",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000043128634",
+        "LEGIARTI000018533970",
+        "LEGIARTI000035653247"
+      ],
+      "facts": "En octobre 2026, un atelier de Lyon fonctionne par roulement. Dans une équipe de deux salariés permanents aux horaires différents, aucun horaire collectif affiché commun ne s’applique, aucun forfait ni accord de préquantification non plus. Le registre papier de composition des équipes est constamment à jour et accessible à l’agent de contrôle et à la délégation du personnel du CSE. Les durées effectives sont relevées sur papier chaque jour pendant la semaine du 5 octobre. Du lundi au vendredi, Ana travaille 8, 7, 6, 7 et 7 heures et Marc 6, 7, 8, 7 et 7 heures. Le seul récapitulatif hebdomadaire est celui de l’équipe, soit 70 heures, sans ventilation.",
+      "expected": "L’obligation de composition nominative est remplie et les relevés quotidiens conviennent. Le total collectif ne satisfait pas à la récapitulation par salarié, même si les deux totaux individuels sont identiques.",
+      "reasoning": "Le registre de D. 3171-7 identifie les membres sans récapituler leurs heures. Le 1° de D. 3171-8 admet le nombre quotidien. Son 2° exige, en cohérence avec L. 3171-2, une récapitulation individuelle chaque semaine. Inscrire 35 heures pour Ana et 35 pour Marc y répondrait dans les deux versions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043128634",
+        "LEGIARTI000018533970",
+        "LEGIARTI000035653247"
+      ],
+      "facts": "En octobre 2026, un atelier de Lyon fonctionne par roulement. Dans une équipe de deux salariés permanents aux horaires différents, aucun horaire collectif affiché commun ne s’applique, aucun forfait ni accord de préquantification non plus. Le registre papier de composition des équipes est constamment à jour et accessible à l’agent de contrôle et à la délégation du personnel du CSE. La première semaine, le registre ne donne que les noms et les équipes. Les seuls autres écrits sur la durée sont les totaux individuels de travail effectif calculés le vendredi, 35 heures chacun. Aucun décompte journalier, même sur un autre support, n’a été réalisé.",
+      "expected": "La récapitulation individuelle hebdomadaire et la composition nominative ne remplacent pas le décompte quotidien manquant.",
+      "reasoning": "Dans les deux versions, l’alternative du 1° de D. 3171-8 concerne le choix entre les bornes de chaque période et le nombre d’heures du jour. Elle ne permet pas de choisir entre le jour et la semaine. Le registre de D. 3171-7 ne fournit ici aucune de ces données quotidiennes nécessaires au décompte de L. 3171-2."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043128634",
+        "LEGIARTI000018533970",
+        "LEGIARTI000035653247"
+      ],
+      "facts": "En octobre 2026, un atelier de Lyon fonctionne par roulement. Dans une équipe de deux salariés permanents aux horaires différents, aucun horaire collectif affiché commun ne s’applique, aucun forfait ni accord de préquantification non plus. Le registre papier de composition des équipes est constamment à jour et accessible à l’agent de contrôle et à la délégation du personnel du CSE. Chaque jour, l’employeur relève sur papier les heures de début et de fin de chaque période réellement travaillée. Chaque semaine il récapitule les heures de chacun. Il établit aussi les documents individuels relatifs aux repos compensateurs acquis et pris. Au CSE qui en demande la consultation, il refuse tout accès à ces documents et aux décomptes des heures, invoquant l’accès déjà donné au registre des équipes.",
+      "expected": "Les relevés et la récapitulation satisfont aux deux fréquences requises. Le refus général de consultation au CSE méconnaît un droit distinct.",
+      "reasoning": "Dans les deux versions, D. 3171-7 traite de la composition et D. 3171-8 des heures. L. 3171-2 permet au CSE de consulter les documents de décompte du travail et des repos compensateurs. L’accès au premier registre ne vaut donc pas accès aux autres pièces. La question de la remise de copies ne se pose pas."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Dans un atelier par roulement à horaires distincts, quels documents permettent au CSE de vérifier les heures et les repos au-delà de la composition nominative des équipes ?",
+      "article_ids": [
+        "LEGIARTI000043128634",
+        "LEGIARTI000018533970",
+        "LEGIARTI000035653247"
+      ]
+    }
+  ]
+}
