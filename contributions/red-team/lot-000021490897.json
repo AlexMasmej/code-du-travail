@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000021490897",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000033769354",
+        "LEGIARTI000030680423",
+        "LEGIARTI000018530795"
+      ],
+      "facts": "En France au 3 décembre 2026, dans une entreprise dotée d’un CSE, l’activité implique une substance répondant aux critères de classification cancérogène 1B. On suppose qu’aucune mesure particulière par décret ne modifie les obligations examinées. L’activité est nouvelle. L’évaluation, achevée hier, conclut à une exposition possible. Aucune exposition n’a encore été constatée. Les mesures de prévention appropriées sont décidées mais leur mise en œuvre est prévue après le démarrage.",
+      "expected": "Le démarrage doit attendre la mise en œuvre des mesures appropriées, même en l’absence d’exposition déjà constatée.",
+      "reasoning": "Le 1° de R. 4412-60 inclut la catégorie 1B. Le passage de « les dispositions » à « la présente section » dans R. 4412-59 conserve le critère d’exposition possible. R. 4412-63 exige à la fois l’évaluation préalable et la mise en œuvre effective des mesures."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033769354",
+        "LEGIARTI000030680423",
+        "LEGIARTI000018530861",
+        "LEGIARTI000036483578"
+      ],
+      "facts": "En France au 3 décembre 2026, dans une entreprise dotée d’un CSE, l’activité implique une substance répondant aux critères de classification cancérogène 1B. On suppose qu’aucune mesure particulière par décret ne modifie les obligations examinées. Deux postes distincts exposent les salariés dans des situations différentes. Seul le premier dispose d’une notice de poste. La notice technique établie après avis du CSE pour l’installation de protection commune décrit exclusivement son entretien et sa surveillance.",
+      "expected": "Le second poste doit aussi être couvert par une notice de poste. La seule notice technique décrite ne le couvre pas.",
+      "reasoning": "La réécriture conserve les exceptions des 4° et 6° de R. 4412-59. La notice de R. 4412-24 concerne l’installation. Celle de R. 4412-39 informe sur les risques et la prévention pour chaque poste ou situation exposant les travailleurs. Le document technique ne donne pas ces informations."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033769354",
+        "LEGIARTI000030680423",
+        "LEGIARTI000018530861",
+        "LEGIARTI000036483578"
+      ],
+      "facts": "En France au 3 décembre 2026, dans une entreprise dotée d’un CSE, l’activité implique une substance répondant aux critères de classification cancérogène 1B. On suppose qu’aucune mesure particulière par décret ne modifie les obligations examinées. Chaque poste exposé a sa notice à jour. En revanche, l’employeur a arrêté la notice d’entretien et de surveillance des appareils de protection collective sans recueillir l’avis du CSE, alors que celui-ci était disponible et n’a jamais été consulté.",
+      "expected": "Il manque l’avis préalable du CSE pour la notice technique. Les notices de poste ne dispensent pas de cette formalité.",
+      "reasoning": "Dans les deux versions, le 4° de R. 4412-59 maintient les vérifications de la sous-section 4 et le 6° maintient la notice de poste. R. 4412-24 impose d’établir la première notice après avis du CSE. L’exécution de R. 4412-39 ne remplit pas cette condition."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L’application du régime des agents cancérogènes dès l’exposition possible laisse-t-elle subsister les deux notices de la section 1 avec leurs objets et formalités propres ?",
+      "article_ids": [
+        "LEGIARTI000033769354",
+        "LEGIARTI000030680423",
+        "LEGIARTI000018530795",
+        "LEGIARTI000018530861",
+        "LEGIARTI000036483578"
+      ]
+    }
+  ]
+}
