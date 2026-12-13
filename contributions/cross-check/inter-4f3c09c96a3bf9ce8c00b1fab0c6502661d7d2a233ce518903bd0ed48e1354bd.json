@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4f3c09c96a3bf9ce8c00b1fab0c6502661d7d2a233ce518903bd0ed48e1354bd",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5132-1-5 exige, préalablement à la déclaration d'éligibilité à un parcours d'insertion par l'activité économique, un diagnostic individuel de la situation sociale et professionnelle et des besoins de la personne, réalisé « par un prescripteur ou une structure d'insertion par l'activité économique ». La conjonction « ou » est alternative et le texte ne lie pas l'auteur du diagnostic à l'auteur de la déclaration. R. 5132-1-12 soumet les déclarations faites par une structure à un contrôle de la DDETS l'année suivante, portant sur « la réalisation du diagnostic mentionné à l'article R. 5132-1-5 » et sur les pièces justificatives : il vérifie qu'un diagnostic a été réalisé, quel qu'en soit l'auteur parmi ceux que vise cet article. Une structure qui déclare l'éligibilité d'une personne déjà diagnostiquée par un prescripteur (par exemple France Travail ou une mission locale) satisfait donc à l'exigence, à condition de pouvoir justifier de ce diagnostic lors du contrôle ; elle n'a pas à en refaire un. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043995964", "analysis": "R5132-1-5 exige un diagnostic individuel, réalisé par un prescripteur ou une structure d'IAE, avant la déclaration d'éligibilité."},
+  {"article_id": "LEGIARTI000043995999", "analysis": "R5132-1-12 fait contrôler par la DDETS les déclarations d'éligibilité des structures, notamment la réalisation du diagnostic de R. 5132-1-5."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043995964", "LEGIARTI000043995999"], "facts": "Une mission locale réalise le diagnostic d'un jeune ; une entreprise d'insertion déclare ensuite son éligibilité et conserve le compte rendu.", "source_outcome": "Diagnostic réalisé : contrôle satisfait.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043995964", "LEGIARTI000043995999"], "facts": "Une structure déclare l'éligibilité sans aucun diagnostic ni du prescripteur ni d'elle-même.", "source_outcome": "Contrôle défavorable sur le 1° de R. 5132-1-12.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043995964", "LEGIARTI000043995999"], "facts": "Le diagnostic du prescripteur est réalisé, mais la structure ne peut en produire trace lors du contrôle.", "source_outcome": "Réalisation non établie lors du contrôle : risque de constat défavorable.", "draft_outcome": "Même solution."}
+ ]
+}
