@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bac411d78c1512e6352df8971abc07908c8d7239187cb93ce1242b26339eefae",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le fixe pas ; la date de la demande expresse est la lecture la plus cohérente. L. 6331-40 charge la caisse BTP Prévoyance, pour les entreprises du BTP de moins de onze salariés, de recouvrer la cotisation affectée au comité de concertation et de coordination de l'apprentissage du BTP, de gérer le fichier des redevables, d'émettre les bordereaux d'appel et d'encaisser les versements. R. 6331-38 fixe la liquidation au 31 janvier de l'année suivant le dernier acompte, le solde étant exigible à cette date ; les trop-perçus sont déduits de l'acompte suivant, « sauf si l'entreprise en demande expressément le remboursement », auquel cas il est réalisé « dans le délai de trois mois ». Trois points de départ sont concevables : la liquidation du 31 janvier, qui fait apparaître le trop-perçu ; la réception de la demande expresse, qui déclenche le remboursement ; l'encaissement du versement excédentaire. La structure de la phrase (« Dans ce cas ») rattache le délai à la demande, et la caisse ne peut rembourser avant de la connaître ; mais une demande formée avant la liquidation ne peut faire courir un délai alors que le trop-perçu n'est pas encore constaté. Arbitrage requis : préciser que le délai court de la réception de la demande, et au plus tôt de la liquidation.",
+ "sources": [
+  {"article_id": "LEGIARTI000042914271", "analysis": "L6331-40 charge la caisse BTP Prévoyance du recouvrement et de l'encaissement de la cotisation apprentissage du BTP des entreprises de moins de onze salariés."},
+  {"article_id": "LEGIARTI000044969978", "analysis": "R6331-38 fixe la liquidation au 31 janvier, déduit les trop-perçus de l'acompte suivant ou les rembourse sous trois mois sur demande expresse."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000042914271", "LEGIARTI000044969978"], "facts": "Après liquidation au 31 janvier, l'entreprise demande le 10 février le remboursement de son trop-perçu.", "source_outcome": "Remboursement dû au plus tard le 10 mai selon la lecture retenue.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000042914271", "LEGIARTI000044969978"], "facts": "L'entreprise demande le remboursement en décembre, avant la liquidation.", "source_outcome": "Point de départ incertain : demande ou liquidation.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044969978"], "facts": "L'entreprise ne demande rien.", "source_outcome": "Trop-perçu déduit de l'acompte suivant.", "draft_outcome": "Même solution."}
+ ]
+}
