@@ -1,0 +1,43 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000050927417",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000050927401",
+        "LEGIARTI000043890060"
+      ],
+      "facts": "En France au 3 décembre 2026, un service de prévention et de santé au travail non agricole détient l’agrément de L. 4622-6-1 depuis 2025. Il ne bénéficie d’aucune équivalence transitoire. Les professionnels concernés ont la formation requise. Les dossiers sont complets, adressés aux autorités compétentes, sans suspension ni interruption de délai. Le service dépose le 6 juillet 2026 une première demande d’agrément complémentaire, sans attendre le prochain renouvellement de son agrément général. L’administration reste silencieuse. Comparer le 30 octobre et le 20 novembre.",
+      "expected": "La demande en cours de validité est possible. Le 30 octobre, la délivrance tacite n’est pas encore acquise. Le 20 novembre, elle l’est.",
+      "reasoning": "Les deux rédactions du II de R. 4451-86 permettent une demande pendant la validité de l’agrément général. Les quatre mois depuis le 6 juillet conduisent au 6 novembre. Le 30 octobre est antérieur et le 20 novembre est au-delà de quatre mois. Le III attache alors au silence la délivrance de l’agrément complémentaire. L’agrément général seul ne suffit pas pour le suivi visé depuis le 1er juillet 2026 (arrêté du 6 août 2024, art. 24 II)."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050927401",
+        "LEGIARTI000043890060"
+      ],
+      "facts": "En France au 3 décembre 2026, un service de prévention et de santé au travail non agricole détient l’agrément de L. 4622-6-1 depuis 2025. Il ne bénéficie d’aucune équivalence transitoire. Les professionnels concernés ont la formation requise. Les dossiers sont complets, adressés aux autorités compétentes, sans suspension ni interruption de délai. En variante, après un refus motivé antérieur, le ministre chargé du travail reçoit le 6 juillet 2026 un recours hiérarchique régulier contre ce refus. Il reste silencieux jusqu’au 20 novembre.",
+      "expected": "Le recours est rejeté tacitement. Le service ne peut se prévaloir d’un agrément complémentaire obtenu par ce silence.",
+      "reasoning": "Le même intervalle dépasse quatre mois, mais la seconde phrase du III de R. 4451-86 vise expressément la saisine du ministre sur recours. Dans la source et la réécriture, elle écarte pour ce recours la réponse positive applicable à la demande initiale. L’agrément général reste distinct."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050927401",
+        "LEGIARTI000043890060"
+      ],
+      "facts": "En France au 3 décembre 2026, un service de prévention et de santé au travail non agricole détient l’agrément de L. 4622-6-1 depuis 2025. Il ne bénéficie d’aucune équivalence transitoire. Les professionnels concernés ont la formation requise. Les dossiers sont complets, adressés aux autorités compétentes, sans suspension ni interruption de délai. Dans un troisième scénario, le service obtient expressément l’agrément complémentaire pour cinq ans le 1er septembre 2026. Une décision régulière et exécutoire abroge l’agrément général à effet du 1er décembre 2026. Le service invoque la durée propre de l’agrément complémentaire.",
+      "expected": "Le 3 décembre, l’agrément complémentaire n’est plus en vigueur malgré son terme initial prévu en 2031.",
+      "reasoning": "L. 4622-6-1 permet à l’autorité de mettre fin à l’agrément général en cas de manquements. Le IV de R. 4451-86 attache à son abrogation celle de l’agrément complémentaire. Les deux rédactions distinguent cet effet de la faculté de réduire la durée pour des manquements propres au complément."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment la validité de l’agrément général conditionne-t-elle la demande et le maintien de l’agrément complémentaire, et quel effet donner à un silence de plus de quatre mois selon la nature de la saisine ?",
+      "article_ids": [
+        "LEGIARTI000050927401",
+        "LEGIARTI000043890060"
+      ]
+    }
+  ]
+}
