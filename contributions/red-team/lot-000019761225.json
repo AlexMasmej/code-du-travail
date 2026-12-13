@@ -1,0 +1,56 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000019761225",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000019761146",
+        "LEGIARTI000019761123",
+        "LEGIARTI000019761112"
+      ],
+      "facts": "Au 3 décembre 2026, un fabricant français de machines relève de la procédure d’assurance qualité complète. Son système approuvé indique la fréquence des essais après fabrication. Il projette de la doubler sans changer les machines. L’organisme notifié vient de terminer une réévaluation complète. Le fabricant veut attendre celle de 2029 pour signaler la modification.",
+      "expected": "Les deux versions exigent d’informer l’organisme dès le stade du projet, même si le fabricant juge le changement favorable. La réévaluation périodique ne remplace pas l’examen du projet.",
+      "reasoning": "La fréquence figure dans la documentation du système selon R. 4313-45, 4°. R. 4313-49 conserve « tout projet » et le renvoi au même article. L’organisme examine le maintien des exigences et notifie sa décision. Les trois ans de R. 4313-53 encadrent la réévaluation complète, sans différer cette information."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000019761117",
+        "LEGIARTI000019761114",
+        "LEGIARTI000019761110"
+      ],
+      "facts": "Au 3 décembre 2026, un fabricant français de machines relève de la procédure d’assurance qualité complète. Lors d’une visite inopinée décidée pour suivre des mesures correctives, le fabricant donne accès à la production et fournit les dossiers de fabrication. Il refuse l’accès au stockage et les dossiers de qualité de conception prévus par son système, nécessaires au contrôle. Aucun essai n’est réalisé.",
+      "expected": "Dans les deux lectures, l’accès et l’information restent incomplets. La visite donne lieu à un rapport au fabricant même sans essai.",
+      "reasoning": "R. 4313-51 fixe l’objet de la surveillance. R. 4313-52 vise aussi le stockage et distingue les dossiers de conception de ceux de fabrication. Le suivi des corrections fait partie des critères de R. 4313-54. Seuls les essais sont éventuels, la visite reste à documenter."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000024777419",
+        "LEGIARTI000019761128",
+        "LEGIARTI000019761123",
+        "LEGIARTI000019761112",
+        "LEGIARTI000019761110",
+        "LEGIARTI000019761104"
+      ],
+      "facts": "Au 3 décembre 2026, un fabricant français de machines relève de la procédure d’assurance qualité complète. Le système a été approuvé en mars 2014 et une modification décidée en juin 2015. L’organisme a remis un rapport d’audit en septembre 2015 et un rapport de visite inopinée en janvier 2016. La dernière machine couverte a été fabriquée le 15 février 2019. Les autorités nationales demandent ces pièces et les éléments de la demande initiale.",
+      "expected": "Source et réécriture exigent de tenir toutes ces pièces à disposition au 3 décembre 2026, y compris celles qui ont déjà plus de dix ans.",
+      "reasoning": "R. 4313-55 rattache les dix ans à la dernière fabrication, avec un dixième anniversaire le 15 février 2029. Il inclut les éléments de R. 4313-44, les décisions initiale et modificative de R. 4313-48 et R. 4313-49 et les rapports des articles R. 4313-53 et R. 4313-54. L’âge propre de chaque pièce ne commande pas ce calcul."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer le signalement d’un projet de modification, les contrôles périodiques ou inopinés et la durée de conservation des décisions et rapports en assurance qualité complète ?",
+      "article_ids": [
+        "LEGIARTI000024777419",
+        "LEGIARTI000019761146",
+        "LEGIARTI000019761128",
+        "LEGIARTI000019761123",
+        "LEGIARTI000019761117",
+        "LEGIARTI000019761114",
+        "LEGIARTI000019761112",
+        "LEGIARTI000019761110",
+        "LEGIARTI000019761104"
+      ]
+    }
+  ]
+}
