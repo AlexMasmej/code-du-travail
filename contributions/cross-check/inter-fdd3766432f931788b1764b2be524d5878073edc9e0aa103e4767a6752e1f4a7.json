@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-fdd3766432f931788b1764b2be524d5878073edc9e0aa103e4767a6752e1f4a7",
+ "conclusion": "arbitrage-requis",
+ "text": "Vraisemblablement oui par recodification, mais le renvoi n'est pas identifiable dans le corpus. R. 233-89-1-1 appartient à l'ancien code du travail (numérotation antérieure à la recodification de 2008) : il répute conformes aux « prescriptions techniques de la section III susvisée » les machines mobiles et appareils de levage d'occasion qui satisfont aux prescriptions des décrets de 1947, 1965, 1986, 1989 et des arrêtés de 1974 et 1977 qui leur étaient applicables. « Susvisée » renvoie au premier alinéa de l'article, absent du corpus, qui désignait la section de l'ancien chapitre III du titre III du livre II contenant les prescriptions techniques applicables aux équipements de travail en service (hors lot). R. 4312-2, en vigueur, soumet les machines d'occasion qui relevaient à l'état neuf de l'annexe I aux règles de cette annexe, et les autres aux « règles techniques d'utilisation définies par le chapitre IV du titre II » (R. 4324-1 et suivants, hors lot), qui recodifient les prescriptions techniques d'utilisation de l'ancien code. Les deux renvois visent donc probablement le même corps de règles, ancien et recodifié ; mais la présomption de conformité tirée des anciens décrets n'a pas été reprise par R. 4312-2, et l'ancien article survit dans le corpus sans premier alinéa. Arbitrage requis : retirer R. 233-89-1-1 du corpus ou préciser si la présomption de conformité subsiste sous R. 4312-2.",
+ "sources": [
+  {"article_id": "LEGIARTI000018519000", "analysis": "R233-89-1-1 de l'ancien code répute conformes aux prescriptions de la section III les machines mobiles et appareils de levage d'occasion conformes aux anciens décrets."},
+  {"article_id": "LEGIARTI000019760942", "analysis": "R4312-2 soumet les machines d'occasion à l'annexe I ou, si elles n'y étaient pas soumises neuves, aux règles d'utilisation du chapitre IV du titre II."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018519000", "LEGIARTI000019760942"], "facts": "Une grue d'occasion mise en service en 1990, avant l'annexe I, est revendue.", "source_outcome": "Soumise aux règles techniques d'utilisation du chapitre IV du titre II.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018519000", "LEGIARTI000019760942"], "facts": "Le vendeur invoque la conformité de la grue au décret de 1947 comme présomption de conformité.", "source_outcome": "Présomption de l'ancien article ; survie incertaine sous R. 4312-2.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019760942"], "facts": "Une machine marquée CE en 2010 est revendue d'occasion.", "source_outcome": "Demeure soumise aux règles de l'annexe I.", "draft_outcome": "Même solution."}
+ ]
+}
