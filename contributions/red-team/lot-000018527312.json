@@ -1,0 +1,64 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018527312",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018527235",
+        "LEGIARTI000018527233",
+        "LEGIARTI000036131027",
+        "LEGIARTI000018527229",
+        "LEGIARTI000035643655"
+      ],
+      "facts": "Une entreprise de 300 salariés demande seule une convention d’aide au conseil pour élaborer un plan de gestion prévisionnelle comportant des formations d’adaptation à l’évolution des emplois. Les seuls coûts éligibles de conception et d’élaboration, hors études préalables, atteignent 32 000 €. Dans une variante, l’effectif est de 301 salariés.",
+      "expected": "À 300 salariés, la participation ne peut excéder 15 000 €. À 301, l’entreprise dépasse la limite de cette convention individuelle. Ni la source ni la réécriture ne garantissent le versement du plafond.",
+      "reasoning": "L. 5121-3 renvoie au décret pour l’effectif et la prise en charge. D. 5121-4 vise ces formations et D. 5121-5 traite des études préalables. Pour la conception, D. 5121-6 donne une limite de 16 000 € à 50 %. D. 5121-7 conserve le seuil inclusif de 300 salariés et le plafond inférieur de 15 000 €."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036131027",
+        "LEGIARTI000018527229",
+        "LEGIARTI000035643655"
+      ],
+      "facts": "Une entreprise de 75 salariés conclut seule une convention d’aide au conseil. Ses dépenses de conception éligibles s’élèvent à 24 000 €. Elle demande 15 000 € car le montant demandé correspond au maximum en euros.",
+      "expected": "Le montant sollicité excède de 3 000 € la limite résultant de ces articles dans les deux versions. Le plafond applicable est ici de 12 000 €.",
+      "reasoning": "L’appui prévu par L. 5121-3 reste soumis aux conditions réglementaires. D. 5121-6 limite la prise en charge à la moitié de 24 000 €. Le montant fixe de D. 5121-7 ne permet pas de dépasser cette moitié. Les changements typographiques laissent les deux bornes intactes."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036131027",
+        "LEGIARTI000018527229",
+        "LEGIARTI000035643655"
+      ],
+      "facts": "Deux entreprises de 90 salariés chacune, dont les sièges sont situés dans deux départements d’une même région, envisagent une convention commune d’aide au conseil. Chacune engage 30 000 € de coûts éligibles d’élaboration. Elles prévoient 15 000 € pour la première et 10 000 € pour la seconde.",
+      "expected": "La convention relève du préfet de région. La première entreprise dépasse de 2 500 € la limite individuelle malgré un total de 25 000 €. La répartition de 12 500 € par entreprise respecte les deux plafonds dans les deux versions.",
+      "reasoning": "Pour l’appui de L. 5121-3, la moitié des coûts atteint 15 000 € par entreprise. D. 5121-7 limite la participation à 12 500 € par entreprise lorsque la convention d’aide au conseil est conclue avec plusieurs entreprises. Le reliquat de la seconde ne se reporte pas sur la première. La compétence régionale tient à la localisation des sièges."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036131027",
+        "LEGIARTI000018527223",
+        "LEGIARTI000041541603",
+        "LEGIARTI000018527219",
+        "LEGIARTI000018527217",
+        "LEGIARTI000035643655"
+      ],
+      "facts": "Un organisme qui anime un réseau d’entreprises à l’échelle de toute une région propose une convention de préparation à la gestion prévisionnelle. Les actions d’information et de diffusion des bonnes pratiques coûtent au total 40 000 €. L’organisme sollicite 30 000 €. Il ne s’agit pas de concevoir les plans individuels des entreprises.",
+      "expected": "Les deux textes prévoient une signature par le préfet de région et permettent au plus 28 000 € de prise en charge sur ce fondement. Le montant demandé dépasse cette limite de 2 000 €.",
+      "reasoning": "Dans la section d’appui à la gestion prévisionnelle, D. 5121-10 à D. 5121-12 identifient le partenaire, le niveau de signature et les actions. D. 5121-13 conserve 70 % du coût global, en tenant compte des entreprises visées, de leurs effectifs et de l’intérêt des actions. Les 50 % de D. 5121-6 concernent la conception et l’élaboration des plans."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter les conditions de prise en charge renvoyées au décret par L. 5121-3 sans appliquer le plafond monétaire individuel à une convention avec plusieurs entreprises, ni le taux des actions de réseau aux dépenses de conception ?",
+      "article_ids": [
+        "LEGIARTI000036131027",
+        "LEGIARTI000018527229",
+        "LEGIARTI000018527223",
+        "LEGIARTI000018527217",
+        "LEGIARTI000035643655"
+      ]
+    }
+  ]
+}
