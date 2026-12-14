@@ -1,0 +1,57 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000047869146",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018525084",
+        "LEGIARTI000018525082",
+        "LEGIARTI000038951963",
+        "LEGIARTI000045920175",
+        "LEGIARTI000039644685",
+        "LEGIARTI000018525074"
+      ],
+      "facts": "Une personne seule demande pour la première fois l’allocation de solidarité spécifique le 15 octobre 2026 après épuisement de ses droits à l’assurance chômage. Les autres conditions sont satisfaites. J désigne le montant journalier applicable à la demande. D’octobre 2025 à septembre 2026 inclus, elle a perçu 900 J de revenus fonciers déclarables avant abattements, qui continuent, et uniquement son ancienne allocation d’assurance en plus. Elle a versé pendant cette période 60 J de pension alimentaire fixée par décision de justice exécutoire.",
+      "expected": "Les ressources mensuelles hors allocation demandée atteignent exactement 70 J. Il n’y a aucun montant disponible sous le plafond pour verser l’allocation.",
+      "reasoning": "Le 1° de R. 5423-3 exclut l’allocation d’assurance antérieure et R. 5423-4 permet de déduire la pension versée. Les deux textes donnent (900 − 60) / 12 = 70 selon R. 5423-2. Le 3° de R. 5423-1 exige des ressources inférieures au plafond. R. 5423-6 ne crée aucune marge supplémentaire."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018525084",
+        "LEGIARTI000018525082",
+        "LEGIARTI000038951963",
+        "LEGIARTI000045920175",
+        "LEGIARTI000039644685",
+        "LEGIARTI000018525074"
+      ],
+      "facts": "Une personne seule remplit les conditions autres que celle de ressources et sollicite sa première allocation de solidarité spécifique le 15 octobre 2026. J est le montant journalier applicable. Entre octobre 2025 et septembre 2026 inclus, elle perçoit 900 J de revenus fonciers déclarables avant abattements, toujours en cours, et son ancienne allocation d’assurance désormais épuisée. Elle verse 180 J de pension alimentaire pendant ces douze mois en exécution d’un jugement exécutoire. On suppose que le montant mensuel avant plafonnement dépasse 10 J.",
+      "expected": "La moyenne hors allocation demandée est de 60 J. Pour le mois considéré, le plafonnement réduit le versement à 10 J, portant les ressources à 70 J.",
+      "reasoning": "Les deux rédactions maintiennent le calcul sur douze mois. Avec l’exclusion de R. 5423-3 et la déduction de R. 5423-4, (900 − 180) / 12 donne 60. L’allocation entre dans le total de R. 5423-2. R. 5423-6 limite donc le montant à la différence entre 70 J et 60 J."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018525084",
+        "LEGIARTI000018525082",
+        "LEGIARTI000038951963",
+        "LEGIARTI000045920175",
+        "LEGIARTI000018525074"
+      ],
+      "facts": "Un demandeur pacsé vivant en couple dépose sa première demande d’allocation de solidarité spécifique le 12 octobre 2026 après épuisement de l’assurance chômage. Les autres conditions sont remplies. J désigne le montant journalier applicable. Le partenaire, qui ne dirige aucune entreprise, perçoit de façon continue des revenus fonciers déclarables avant abattements, soit 1 200 J en France et 120 J à l’étranger d’octobre 2025 à septembre 2026 inclus. Il n’existe aucune autre ressource hormis l’ancienne allocation d’assurance du demandeur, ni aucune déduction.",
+      "expected": "La moyenne atteint le plafond du couple de 110 J. Retenir les seuls revenus français donnerait à tort 100 J et laisserait une marge apparente de 10 J.",
+      "reasoning": "Le partenaire de PACS et les ressources étrangères sont inclus dans les deux versions de R. 5423-2. Après exclusion de l’allocation antérieure selon R. 5423-3, (1 200 + 120) / 12 donne 110. Le plafond du 3° de R. 5423-1 est déjà atteint avant versement et R. 5423-6 ne permet aucun complément."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter dans un même calcul la pension versée, l’exclusion de l’ancienne allocation d’assurance et la réduction de l’allocation de solidarité quand les autres ressources atteignent ou approchent le plafond ?",
+      "article_ids": [
+        "LEGIARTI000018525084",
+        "LEGIARTI000018525082",
+        "LEGIARTI000045920175",
+        "LEGIARTI000039644685",
+        "LEGIARTI000018525074"
+      ]
+    }
+  ]
+}
