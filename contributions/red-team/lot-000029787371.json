@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000029787371",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000046645500",
+        "LEGIARTI000046645495",
+        "LEGIARTI000038951880"
+      ],
+      "facts": "En 2026, en Bretagne, une demandeuse d’emploi cherche à se réinsérer. La région finance sa formation à un titre à finalité professionnelle de niveau 4 enregistré au RNCP. Le programme exclut les frais d’inscription. Sur la facture, une ligne « inscription » de 150 euros regroupe 30 euros d’inscription à la formation et 120 euros de frais exclusivement imputables à la procédure d’acquisition du titre, ventilation établie et non contestée.",
+      "expected": "Les 120 euros sont couverts par la gratuité. Ces textes n’imposent pas à la région de couvrir aussi les 30 euros au seul motif que les deux postes figurent sur la même ligne.",
+      "reasoning": "Le niveau 4 est inclus dans le plafond de L. 6121-2, I. Dans la source comme dans la proposition, R. 6121-9 distingue les dépenses selon leur objet. Le pouvoir de fixer les modalités donné par R. 6121-10 reste subordonné à cette distinction. L’intitulé comptable ne transforme donc pas les frais de certification en frais facultatifs."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000046645500",
+        "LEGIARTI000032049098",
+        "LEGIARTI000038951880"
+      ],
+      "facts": "En 2026, une Française établie en Belgique est admise en Bretagne comme bénéficiaire de la formation prévue au 5° du II de L. 6121-2, selon la convention avec l’État. La région organise sa formation et refuse par principe d’organiser et de financer tout hébergement, invoquant la faculté générale prévue à R. 6121-9.",
+      "expected": "La région ne peut fonder ce refus général sur R. 6121-9. Elle doit organiser et financer l’hébergement de cette bénéficiaire. On ne peut en déduire le remboursement de tout hôtel de son choix.",
+      "reasoning": "La source et la réécriture de D. 6121-11 réservent toutes deux le 5° du II de L. 6121-2. Cette disposition vise expressément l’hébergement des bénéficiaires français établis hors de France. La faculté générale relative aux frais annexes ne neutralise pas cette mission spécifique."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000032049098",
+        "LEGIARTI000038951880",
+        "LEGIARTI000046774777"
+      ],
+      "facts": "En 2026, un adulte sans emploi résidant en Normandie suit en Bretagne une action du programme breton sur le territoire breton. Sans convention entre ces régions, la Bretagne contribue au financement de l’action. Il réclame en Normandie une aide individuelle distincte au titre du 2° de L. 6121-1 et prétend que la compétence de sa région de résidence suffit à lui en garantir le versement. Aucun autre fondement n’est invoqué.",
+      "expected": "La Normandie est compétente pour financer l’aide individuelle. Sa compétence ne suffit pas à rendre le versement obligatoire, même si la Bretagne contribue déjà à l’action.",
+      "reasoning": "Dans les deux versions de D. 6121-11, la règle territoriale applicable à l’action en l’absence de convention ne déplace pas la compétence pour l’aide individuelle. Le 2° de L. 6121-1 conserve à la région la faculté d’accorder cette aide. Le demandeur confond la désignation du financeur avec l’ouverture d’un droit."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment préserver, en articulant R. 6121-9 et la réserve de D. 6121-11 avec le 5° du II de L. 6121-2, l’obligation spécifique d’organiser et de financer l’hébergement des bénéficiaires français établis hors de France malgré le caractère facultatif des frais annexes en droit commun ?",
+      "article_ids": [
+        "LEGIARTI000046645500",
+        "LEGIARTI000032049098",
+        "LEGIARTI000038951880"
+      ]
+    }
+  ]
+}
