@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000049752181",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049752309",
+        "LEGIARTI000049752360",
+        "LEGIARTI000049752364",
+        "LEGIARTI000048585432",
+        "LEGIARTI000049752177"
+      ],
+      "facts": "En juin 2026, dans un département métropolitain de droit commun, le préfet et le président du conseil départemental convoquent ensemble le comité départemental pour l’emploi afin de décider d’un audit. Moins du tiers des membres délibérants sont présents. Un représentant de l’État empêché, sans suppléant, a donné mandat à un autre représentant de l’État du même collège. Même avec cette représentation, le quorum manque. Les deux présidents convoquent à nouveau sur le même ordre du jour en précisant qu’aucun quorum ne sera exigé. La participation reste identique.",
+      "expected": "La première réunion ne permet pas de délibérer. Le mandat est admis et compte pour le quorum, sans suffire ici. À la seconde réunion, le comité peut délibérer sur le même objet.",
+      "reasoning": "La coprésidence départementale résulte du III de L. 5311-10. Les deux textes de R. 5311-43 admettent ce mandat et R. 5311-40 compte le représenté. La seconde convocation respecte R. 5311-44 et remplit les deux conditions de dispense de R. 5311-40."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049752309",
+        "LEGIARTI000049752364",
+        "LEGIARTI000048585432",
+        "LEGIARTI000049752177"
+      ],
+      "facts": "En 2026, en métropole, le comité départemental pour l’emploi échoue à réunir le quorum sur le seul point prévu, le suivi d’une convention entre l’État et le département. Les deux présidents le convoquent ensemble une seconde fois, annoncent l’absence de quorum exigé mais remplacent ce point par l’organisation d’une conférence de financeurs. Seul un quart des membres délibérants est présent, sans mandat.",
+      "expected": "Le comité ne peut pas délibérer valablement sur le nouvel objet dans ces conditions. L’annonce figurant sur la convocation ne suffit pas.",
+      "reasoning": "Le suivi des conventions relevant du réseau et la réunion de conférences relèvent respectivement des 3° et 4° du II de L. 5311-10. La compétence du même comité et la convocation conjointe de R. 5311-44 ne dispensent pas de conserver le même ordre du jour. Le seuil ordinaire de R. 5311-40 reste donc applicable dans les deux versions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049752332",
+        "LEGIARTI000049752355",
+        "LEGIARTI000048585432",
+        "LEGIARTI000049752177"
+      ],
+      "facts": "En novembre 2026, un comité départemental pour l’emploi de métropole délibère sur l’audit d’un organisme auquel le département délègue une mission du réseau. Les circonstances justifient la visioconférence, régulièrement organisée. Tous les membres délibérants participent et votent. Le partage est égal en nombre de votants comme en voix attribuées. Le préfet vote pour et le président du conseil départemental contre. Le département a expressément refusé les modalités de l’audit.",
+      "expected": "La proposition est adoptée, mais le comité ne peut pas faire procéder à cet audit dans les conditions refusées par le département.",
+      "reasoning": "Dans les deux rédactions, R. 5311-42 permet la conférence et R. 5311-41 donne voix prépondérante au représentant de l’État qui copréside le comité. R. 5311-22 précise la coprésidence prévue au III, 2° de L. 5311-10. Le II, 2° de cet article législatif exige pour ce délégataire l’accord de la collectivité sur le principe et les modalités. La majorité interne ne tient pas lieu de cet accord."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer la décision prise par le comité départemental à égalité des voix de l’accord de la collectivité délégante sur le principe et les modalités de l’audit, et comment établir ce dernier ?",
+      "article_ids": [
+        "LEGIARTI000049752332",
+        "LEGIARTI000048585432"
+      ]
+    }
+  ]
+}
