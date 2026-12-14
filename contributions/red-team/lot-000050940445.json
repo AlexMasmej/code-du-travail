@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000050940445",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000050940449",
+        "LEGIARTI000050943207",
+        "LEGIARTI000050943179"
+      ],
+      "facts": "En septembre 2026, un employeur titulaire d’un compte sur les services dématérialisés de France Travail recherche un technicien pour un poste ouvert. Il veut consulter les emplois antérieurs pertinents d’une demandeuse d’emploi et les montants de son revenu de remplacement pour fixer son offre salariale. Ces données sont enregistrées dans le système.",
+      "expected": "L’accès direct au parcours professionnel pour recruter relève du texte. L’accès au montant du revenu de remplacement ne peut pas être déduit de ce même droit.",
+      "reasoning": "Le 8° de R. 5312-39 prévoit la recherche de candidats. R. 5312-42 distingue au 2° les données économiques et financières du c et le parcours professionnel du h. Les deux versions de R. 5312-42-2 limitent l’accès supplémentaire de l’employeur à des catégories précises. L’enregistrement ne lui ouvre pas tout le dossier."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050940453",
+        "LEGIARTI000050943213",
+        "LEGIARTI000050943207",
+        "LEGIARTI000050943179"
+      ],
+      "facts": "En octobre 2026, une agente régionale désignée et habilitée, titulaire du compte du service commun de formation, a financé pour la région la formation d’un demandeur d’emploi, prescrite par un tiers. Dans le cadre des services dématérialisés, elle doit corriger une date d’entrée inexacte pour assurer le suivi de ce parcours. La correction est nécessaire et relève de ses attributions.",
+      "expected": "L’agente peut mettre à jour cette date au titre du financement de la formation. Elle n’a pas à en être aussi la prescriptrice.",
+      "reasoning": "Les deux rédactions de R. 5312-42-3 citent les régions au 5° et retiennent la prescription ou le financement. Le suivi du parcours entre dans le II, 18° de R. 5312-38 et la donnée dans le 2° r de R. 5312-42. Le recours aux services de R. 5312-39 respecte ici le périmètre de l’habilitation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050940453",
+        "LEGIARTI000050943213",
+        "LEGIARTI000050943179"
+      ],
+      "facts": "En octobre 2026, un agent régional désigné et habilité a financé au nom de la région une formation pour une demandeuse d’emploi. Au moyen du seul compte du service commun de formation, il souhaite consulter le parcours de formation de cette personne uniquement pour instruire une suspicion de fraude à une allocation sans aucun lien avec la formation, les aides associées ou leur suivi.",
+      "expected": "Cet accès ne relève pas de l’autorisation du compte de formation, même si le lien avec la bénéficiaire est établi et si la donnée est enregistrée.",
+      "reasoning": "Le 2° r de R. 5312-42 classe la donnée. Le II, 9° de R. 5312-38 prévoit la lutte contre la fraude parmi les finalités du système. La source et la réécriture de R. 5312-42-3 réservent toutefois l’accès en cause à la seule finalité du 18° de ce II. Aucune autre habilitation n’est examinée."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer, pour une même donnée de parcours, son enregistrement dans le système, le droit de consultation du recruteur et le pouvoir de mise à jour du financeur de formation ?",
+      "article_ids": [
+        "LEGIARTI000050940449",
+        "LEGIARTI000050940453",
+        "LEGIARTI000050943213",
+        "LEGIARTI000050943207",
+        "LEGIARTI000050943179"
+      ]
+    }
+  ]
+}
