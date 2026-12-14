@@ -1191,14 +1191,15 @@
       "unit": "lot-000033004019",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "done",
       "pr": 207,
       "assigned_at": "2026-12-04T12:43:40Z",
       "expires_at": "2026-12-06T12:43:40Z",
       "notified": "active",
       "checked_head": "c37a2ba6b1ebfb90ea4389bd0553016146495d2b",
       "file_matches": true,
-      "next_status_check": "2026-12-15T00:26:33Z"
+      "next_status_check": "2026-12-15T00:26:33Z",
+      "finished_at": "2026-12-14T18:35:51Z"
     },
     "200": {
       "owner": "vdaronnat-a11y",
@@ -40100,14 +40101,16 @@
       "unit": "lot-000054612711",
       "mission": "red-team",
       "basis": "draft-131978c5a3b48b78179d1380187b03140008825c403a9ca546f347ebe789cf60",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5675,
       "assigned_at": "2026-12-14T18:32:11Z",
       "expires_at": "2026-12-16T18:32:11Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "4e39fd538dbc015b9bb48c01c7e65d9c1617cfa1",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-14T18:34:58Z",
+  "updated_at": "2026-12-14T18:36:25Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -40747,7 +40750,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "200": {
       "evidence": "self-declared",
@@ -62571,12 +62574,12 @@
       "mode": "durable",
       "until": "2026-12-18T00:00:00Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-14T18:34:03Z",
+    "observed_at": "2026-12-14T18:35:51Z",
     "complete": true,
     "entries": [
       {
@@ -62690,13 +62693,6 @@
         "owner": "vdaronnat-a11y",
         "mission": "simplify",
         "unit": "lot-000018765556"
-      },
-      {
-        "pr": 207,
-        "head": "c37a2ba6b1ebfb90ea4389bd0553016146495d2b",
-        "owner": "vdaronnat-a11y",
-        "mission": "simplify",
-        "unit": "lot-000033004019"
       },
       {
         "pr": 208,
@@ -76851,6 +76847,13 @@
         "owner": "tguillemaud",
         "mission": "red-team",
         "unit": "lot-000018523315"
+      },
+      {
+        "pr": 5675,
+        "head": "4e39fd538dbc015b9bb48c01c7e65d9c1617cfa1",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000054612711"
       }
     ],
     "file_cache": {
