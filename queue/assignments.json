@@ -39683,12 +39683,14 @@
       "unit": "lot-000006903454",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5625,
       "assigned_at": "2026-12-14T13:26:56Z",
       "expires_at": "2026-12-16T13:26:56Z",
       "web_ticket": "93089b6fb6e65a21a5b4dc7637fafce6",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "7fe4f9822d04169e0736bac94cb29b1b245bc85d",
+      "file_matches": true
     },
     "5624": {
       "owner": "tguillemaud",
@@ -39700,9 +39702,19 @@
       "assigned_at": "2026-12-14T13:31:34Z",
       "expires_at": "2026-12-16T13:31:34Z",
       "notified": "active"
+    },
+    "5626": {
+      "owner": "tguillemaud",
+      "unit": "lot-000050742372",
+      "mission": "red-team",
+      "basis": "draft-07636a6ab13011fb65e4a522b955686ac6a28fc84073d4d4e193d11d451fc6cd",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-14T13:34:22Z",
+      "expires_at": "2026-12-16T13:34:22Z"
     }
   },
-  "updated_at": "2026-12-14T13:32:24Z",
+  "updated_at": "2026-12-14T13:35:00Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -61966,9 +61978,17 @@
       "mode": "durable",
       "until": "2026-12-18T00:00:00Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "5624": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-18T00:00:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
+    },
+    "5626": {
       "evidence": "self-declared",
       "fork_write": "verified",
       "mode": "durable",
@@ -61979,7 +61999,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-14T13:31:34Z",
+    "observed_at": "2026-12-14T13:34:22Z",
     "complete": true,
     "entries": [
       {
@@ -76114,6 +76134,13 @@
         "owner": "Interne52105110",
         "mission": "cross-check",
         "unit": "inter-1b06e462ec59a6d573b42289ff521557e8658a65c80f4621851667083999927e"
+      },
+      {
+        "pr": 5625,
+        "head": "7fe4f9822d04169e0736bac94cb29b1b245bc85d",
+        "owner": "tguillemaud",
+        "mission": "simplify",
+        "unit": "lot-000006903454"
       }
     ],
     "file_cache": {
