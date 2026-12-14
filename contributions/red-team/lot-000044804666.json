@@ -1,0 +1,71 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000044804666",
+  "findings": [
+    {
+      "target": "draft",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000045651883",
+        "LEGIARTI000022405483",
+        "LEGIARTI000030975584"
+      ],
+      "facts": "Une des quatre personnes qualifiées désignées au conseil d’administration de l’Anact se présente pour voter. Le secrétariat la classe comme consultative en suivant le renvoi placé au début du II de R. 4642-3. Le représentant de la commission des affaires sociales de l’Assemblée nationale demande aussi à participer.",
+      "reading_a": "La réécriture reprend de la source le renvoi au quatrième alinéa de L. 4642-2. En comptant le chapeau puis les 1°, 2° et 3°, on arrive au 3°, qui mentionne les ministres et les personnes qualifiées. Lu isolément comme désignant les participants consultatifs, ce renvoi conduit à écarter la voix de la personne qualifiée et ne permet pas de repérer le parlementaire.",
+      "reading_b": "Le dernier alinéa de L. 4642-2, après le 3°, vise expressément les représentants des commissions des affaires sociales et du Conseil économique, social et environnemental avec rôle consultatif. La personne qualifiée relève du I, 4° de R. 4642-3. R. 4642-5 confère une voix à chacun des membres du I. Le II ne peut donc être lu comme supprimant cette voix.",
+      "consequence": "La personne qualifiée vote et le représentant de la commission parlementaire participe à titre consultatif. Les droits se déterminent par lecture combinée, mais le numéro d’alinéa repris dans le brouillon pointe vers le mauvais groupe et expose à une erreur de décompte.",
+      "disposition": "constat"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000045651883",
+        "LEGIARTI000045651877",
+        "LEGIARTI000022405483",
+        "LEGIARTI000030975584"
+      ],
+      "facts": "Le conseil d’administration de l’Anact compte tous ses membres en fonction. En première convocation, pour voter le programme de travail, seize membres du I sont présents, sans mandat. Le directeur général et l’agent comptable assistent à la séance en ces seules qualités. Variante avec dix-sept membres du I présents.",
+      "expected": "Seize ne suffisent pas. Les deux participants consultatifs ne complètent pas le quorum. Avec dix-sept membres du I, la condition de présence est remplie.",
+      "reasoning": "Les deux versions de R. 4642-3 mettent en œuvre les trois groupes égaux de L. 4642-2 avec onze employeurs, onze salariés, sept représentants de l’État et quatre personnes qualifiées, soit 33 membres. La moitié au moins exigée par R. 4642-5 suppose 17 présences pour cette première délibération de R. 4642-4."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045651883",
+        "LEGIARTI000045651877",
+        "LEGIARTI000030975584"
+      ],
+      "facts": "Le conseil de l’Anact a tenu quatre réunions en 2026. Six de ses 33 membres demandent l’inscription d’une question sur la charte des relations avec les directions régionales à l’ordre du jour d’une séance déjà prévue. Ils prétendent aussi imposer à eux seuls une réunion supplémentaire.",
+      "expected": "La question doit être inscrite. Six membres n’atteignent cependant pas la moitié nécessaire pour exiger en cette seule qualité une réunion supplémentaire.",
+      "reasoning": "R. 4642-4 attribue l’adoption de la charte au conseil. Dans les deux rédactions sa composition relève de R. 4642-3. R. 4642-5 distingue le minimum annuel de réunions, la demande de réunion par les membres et celle d’inscription, dont le seuil de six est ici atteint."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045651885",
+        "LEGIARTI000045651877"
+      ],
+      "facts": "Une direction régionale de l’Anact est créée. Le projet prévoit neuf représentants des salariés et dix des employeurs dans l’instance paritaire. Le directeur régional entend adopter seul le programme annuel, cohérent avec le programme national. L’instance se limiterait à établir son règlement intérieur.",
+      "expected": "Les plafonds sont respectés mais la parité des collèges manque. L’instance adopte le programme régional annuel et établit son règlement intérieur conformément à la charte adoptée par le conseil d’administration.",
+      "reasoning": "Le renvoi abrégé à R. 4642-4 maintient l’auteur de la charte. L’égalité des effectifs de R. 4642-2 s’ajoute au maximum de dix par collège. La collaboration avec le directeur pour les orientations ne lui transfère pas l’adoption du programme."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045651885",
+        "LEGIARTI000045651883"
+      ],
+      "facts": "Une organisation dispose de trois sièges dans une instance paritaire régionale de l’Anact et propose deux femmes et un homme. Au cours d’une réunion, le titulaire et son suppléant régulièrement nommé pour la même organisation sont présents et souhaitent voter tous les deux.",
+      "expected": "L’écart d’une personne est admis pour les trois sièges. Le suppléant peut assister à la réunion mais sans voix délibérative tant que le titulaire est présent.",
+      "reasoning": "Les deux rédactions de R. 4642-2 apprécient la parité au niveau de l’organisation et distinguent remplacement et assistance. La suppléance au conseil d’administration de R. 4642-3 ne se substitue pas au régime régional."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment faire apparaître ensemble la composition du conseil d’administration de l’Anact et le quorum de première convocation, en distinguant les quatre personnes qualifiées des participants consultatifs ?",
+      "article_ids": [
+        "LEGIARTI000045651883",
+        "LEGIARTI000022405483",
+        "LEGIARTI000030975584"
+      ]
+    }
+  ]
+}
