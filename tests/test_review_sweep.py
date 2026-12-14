@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from review_sweep import filing_signal, direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing, observe_review, review_worklist, save_review_worklist
 from review_sweep import reviewer_lease_transition, reviewer_lease_json, reviewer_lease_confirm, reviewer_verdict_preflight, REVIEWER_LEASE_MAX_GENERATION
+from review_sweep import simplify_admission_candidate, simplify_lane_matches
 from orchestrator_gate import (GitHub, GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, WEBSITE_STATUS)
 
@@ -820,19 +821,21 @@ class ReviewSweepTests(unittest.TestCase):
         candidate = (workflows/"pr-signal.yml").read_text()
         gate = (workflows/"review.yml").read_text()
         trigger = candidate.split("\npermissions:")[0]
-        signal = candidate.split("\n  signal:\n")[1].split("\n  tests-projet:\n")[0]
+        jobs = candidate.split("\njobs:\n", 1)[1]
+        self.assertTrue(jobs.startswith("  signal:\n"))
         self.assertIn("\n  pull_request:\n", trigger)
         self.assertNotIn("paths:", trigger)
         self.assertNotIn("paths-ignore:", trigger)
         self.assertIn("synchronize", trigger)
         self.assertIn("permissions: {}", candidate)
-        self.assertNotIn("uses:", signal)
-        self.assertNotIn("GH_TOKEN", signal)
+        self.assertNotIn("uses:", jobs)
+        self.assertNotIn("GH_TOKEN", jobs)
+        self.assertNotIn("tests-projet:", candidate)
+        self.assertNotIn("github.event.pull_request.head.sha", candidate)
+        self.assertNotIn("actions/checkout@", candidate)
         self.assertNotIn("pull_request_target:", worker)
         self.assertNotIn("filing-wake:", worker)
         self.assertNotIn("pull_request_target:", candidate)
-        self.assertIn("if: startsWith(github.event.pull_request.title, '[ADMIN] ')", candidate)
-        self.assertIn("ref: ${{ github.event.pull_request.head.sha }}", candidate)
         self.assertIn('workflows: ["Signal de contribution", "Contrôles techniques du mainteneur"]', gate)
         self.assertIn("github.event.workflow_run.event == 'pull_request'", gate)
         self.assertIn("ref: ${{ github.sha }}", gate)
@@ -2618,6 +2621,59 @@ class SweepAdmissionTests(unittest.TestCase):
             "body": f"/orchestrateur corriger {'c'*40} {'a'*40}\nLa condition décisive doit être précisée dans les deux issues du cas.",
             "createdAt": stamp(-7200), "updatedAt": stamp(-7200)})
         return pr, gate
+
+    def test_reserved_simplification_recovers_corrected_old_gate_and_coalesces_head(self):
+        pr, gate = self.pending_corrected_review()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [])  # the ordinary anti-churn path
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9"])
+        self.clock.now.return_value = NOW + timedelta(minutes=2)
+        self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                               state=self.state, base="d"*40, simplify_recheck_numbers=(9,)), [])
+        self.assertEqual(len(self.writes), 1)
+        self.assertEqual(self.state["substantive_reviews"]["9"]["waiting_since"], stamp(-5400))
+
+    def test_reserved_simplification_without_gate_dispatches_without_premature_request(self):
+        pr = self.add(9)
+        pr["updatedAt"] = stamp(-1200)
+        pr["comments"]["nodes"] = []
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "9", "head": HEAD, "base": BASE}})])
+
+    def test_reserved_simplification_keeps_direct_gate_deduplication(self):
+        self.add(9)  # direct signal for this exact pair is still in flight
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual(self.writes, [])
+
+    def test_reserved_simplification_does_not_replay_rejected_head(self):
+        pr, gate = self.pending_corrected_review()
+        pr["comments"]["nodes"][0]["body"] = pr["comments"]["nodes"][0]["body"].replace("c"*40, HEAD)
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual(self.writes, [])
+
+    @patch("review_sweep.get_ledger")
+    def test_simplify_lane_rotates_only_initial_review_grants_and_caches_snapshot(self, ledger):
+        def grant(n, **overrides):
+            return dict({"mission": "simplify", "basis": "initial", "status": "review",
+                         "unit": "lot", "owner": "contributor", "pr": n}, **overrides)
+        ledger.return_value = {"version": 1, "assignments": {
+            "1": grant(9), "2": grant(10), "3": grant(11, status="released"),
+            "4": grant(12, basis="shorten-x"), "5": grant(13, mission="red-team")}}
+        tick = NOW.timestamp()
+        a = simplify_admission_candidate(self.api, self.state, tick)
+        b = simplify_admission_candidate(self.api, self.state, tick + 60)
+        c = simplify_admission_candidate(self.api, self.state, tick + 120, skip={10})
+        self.assertEqual([a["pr"], b["pr"], c["pr"]], [10, 9, 9])
+        ledger.assert_called_once_with(self.api)
+        pr = self.add(9)
+        self.assertTrue(simplify_lane_matches(pr, b, "main"))
+        pr["files"]["nodes"][0]["path"] = "contributions/red-team/lot.json"
+        self.assertFalse(simplify_lane_matches(pr, b, "main"))
+        self.api.usage.remaining = {"core": "400"}
+        self.assertIsNone(simplify_admission_candidate(self.api, self.state, tick + 360))
+        ledger.assert_called_once_with(self.api)
 
     def test_ten_main_advances_do_not_repeat_gate_for_admitted_correction_but_new_verdict_does(self):
         pr, gate = self.pending_corrected_review()
