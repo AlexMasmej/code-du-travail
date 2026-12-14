@@ -1,0 +1,72 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033769493",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000033769493",
+        "LEGIARTI000040477365",
+        "LEGIARTI000046563075",
+        "LEGIARTI000043909039",
+        "LEGIARTI000022442868",
+        "LEGIARTI000022442856",
+        "LEGIARTI000022442851",
+        "LEGIARTI000022442845",
+        "LEGIARTI000022442750",
+        "LEGIARTI000022442744",
+        "LEGIARTI000033769498",
+        "LEGIARTI000022442759"
+      ],
+      "facts": "En France métropolitaine, au 3 décembre 2026. Une salariée nouvellement embauchée travaille sur huit heures avec une lampe UV artificielle incohérente, sans laser. L’évaluation exhaustive de l’employeur fixe le maximum possible de l’exposition énergétique efficace quotidienne, déjà pondérée, à 29, 30 ou 31 J/m² selon trois configurations alternatives. Aucune autre valeur limite ne peut être dépassée. Le médecin du travail assure seul le suivi individuel.",
+      "expected": "À 29 et 30, pas de déclenchement par ce seul critère de la liste, de la fiche et du versement spécial. À 31, inscription, fiche par l’employeur et remise de sa copie au médecin du travail. Celui-ci doit la verser avec les dates et les résultats du suivi réalisé, même sans dépassement déjà constaté. Le dossier ordinaire reste requis dans les trois cas.",
+      "reasoning": "Annexe I, tableau 1.1, ligne 180-400 nm du décret n° 2010-750 du 2 juillet 2010, JORF du 4 juillet, texte 11 : H efficace vaut au maximum 30 J/m² sur huit heures. L’article 3 du décret n° 2019-1547 du 30 décembre 2019 complète la définition de l’angle apparent sans changer cette ligne. R. 4452-5 et R. 4452-6 distinguent les types de rayonnements, leur citation conjointe ne requiert pas deux risques simultanés. La différence de −1, 0 ou +1 J/m² ne donne un dépassement possible que dans le dernier cas. R. 4452-22, R. 4452-23 et R. 4452-31 retiennent la possibilité, distincte de la détection de R. 4452-29. L’accent du titre et la suppression du second article défini ne modifient aucun seuil ni pièce exigée. R. 4624-45-3 couvre aussi les salariés suivis sous le seuil."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033769493",
+        "LEGIARTI000040477365",
+        "LEGIARTI000053979704",
+        "LEGIARTI000043909039",
+        "LEGIARTI000022442856",
+        "LEGIARTI000022442750",
+        "LEGIARTI000022442744",
+        "LEGIARTI000031818117"
+      ],
+      "facts": "En France métropolitaine, au 3 décembre 2026. Un second salarié est susceptible de dépasser la limite des UV artificiels incohérents (H efficace maximale de 31 J/m² sur huit heures). Son dossier a été ouvert en 2026. Le médecin du travail y verse la copie reçue de l’employeur et les dates des visites des 5 et 19 octobre, mais seulement le résultat de la première, la seconde ayant aussi donné un résultat connu. Variante inverse, il conserve les deux résultats sans aucune date.",
+      "expected": "Dans les deux variantes, le médecin doit compléter le dossier. Manquent respectivement le second résultat ou les deux dates. La remise de la copie ne suffit pas.",
+      "reasoning": "R. 4452-25 distingue la remise de la copie au médecin de son versement prévu au 1° de R. 4452-31. Au 2°, le déterminant commun à « dates et résultats » conserve les deux pluriels et la conjonction cumulative de la source. Les informations générales sur les risques et examens de R. 4624-45-4 ne dispensent pas des deux mentions spéciales. Les examens complémentaires de R. 4412-54 concernent un autre risque et ne délimitent pas ici le suivi réalisé."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033769493",
+        "LEGIARTI000040477365",
+        "LEGIARTI000043908383",
+        "LEGIARTI000046563075",
+        "LEGIARTI000053979704",
+        "LEGIARTI000046563100",
+        "LEGIARTI000043909039",
+        "LEGIARTI000022442856",
+        "LEGIARTI000022442750",
+        "LEGIARTI000022442744",
+        "LEGIARTI000022442737",
+        "LEGIARTI000046563091"
+      ],
+      "facts": "En France métropolitaine, au 3 décembre 2026. Pour une exposition possible aux UV artificiels incohérents de 31 J/m² efficaces en huit heures, le médecin du travail assure seul le suivi et dispose de la fiche. La salariée suivie depuis son embauche en octobre 2026 refuse l’accès au dossier au médecin praticien correspondant et exige aussi du médecin du travail qu’il ne consigne rien. Elle demande à voir les informations de sa fiche d’exposition.",
+      "expected": "L’opposition écarte l’accès du praticien correspondant. Elle ne bloque ni la constitution du dossier par le médecin du travail ni le versement de la copie et des dates et résultats. La salariée accède aux informations de la fiche qui la concernent.",
+      "reasoning": "L. 4624-8 et R. 4624-45-6 distinguent l’accès par certains professionnels de la tenue du dossier. R. 4624-45-8 exclut l’opposition à sa constitution et à son alimentation sous cette réserve. Il s’agit d’un dossier nouveau, hors exception des anciens dossiers sans suivi à la publication du décret n° 2022-1434 du 15 novembre 2022, article 5. Dans les deux rédactions, R. 4452-31 impose donc le versement au professionnel chargé du suivi, sans écarter l’accès propre à la fiche de R. 4452-26."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L’opposition à l’accès du médecin praticien correspondant empêche-t-elle le médecin du travail qui assure seul le suivi de verser la fiche d’exposition, les dates et les résultats au dossier médical en santé au travail ?",
+      "article_ids": [
+        "LEGIARTI000033769493",
+        "LEGIARTI000043908383",
+        "LEGIARTI000046563100",
+        "LEGIARTI000043909039",
+        "LEGIARTI000046563091"
+      ]
+    }
+  ]
+}
