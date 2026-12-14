@@ -1,0 +1,50 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-6e79691b7ebc11973c4509fa7a5f47420676804c6ee662f4c1dfe3277ffcf25b",
+  "conclusion": "arbitrage-requis",
+  "text": "Le corpus ne le dit pas. L’article D. 6351-12 fixe à trente jours le délai de mise en conformité du 3° de l’article L. 6351-4 sans en indiquer le point de départ. L’article R. 6362-1-1 compte expressement trente jours « après l’envoi » de la mise en demeure, mais pour une autre procédure : le délai minimal avant l’évaluation d’office en cas d’obstacle au contrôle. Sa règle ne se transpose pas d’elle-même. Lecture A : par analogie, le délai de D. 6351-12 court de l’envoi de la mise en demeure. Lecture B : un délai laissé à l’organisme pour agir ne court qu’à compter de la réception de la mise en demeure. Les deux lectures ne divergent que lorsque la mise en conformité intervient entre les deux échéances, mais l’annulation de l’enregistrement en dépend. Rédaction proposée de D. 6351-12, à compléter par le pouvoir réglementaire : « Le délai mentionné au 3° de l’article L. 6351-4 est fixé à trente jours à compter de [l’envoi / la réception] de la mise en demeure. » Le choix lui revient.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000021710598",
+      "analysis": "D. 6351-12 (version du 20 janvier 2010) fixe à trente jours le délai mentionné au 3° de L. 6351-4. Il ne précise ni le point de départ ni le mode de computation."
+    },
+    {
+      "article_id": "LEGIARTI000022264764",
+      "analysis": "R. 6362-1-1 (version du 23 mai 2010) n’autorise la procédure d’évaluation d’office, en cas d’obstacle aux contrôles des agents de L. 6361-5, qu’au plus tôt trente jours « après l’envoi » d’une mise en demeure de lever l’obstacle. Il règle un délai d’attente de l’administration dans une autre procédure ; il ne vise ni L. 6351-4 ni D. 6351-12."
+    },
+    {
+      "article_id": "LEGIARTI000054336989",
+      "analysis": "L. 6351-4 (version du 27 juin 2026) fait annuler l’enregistrement de la déclaration d’activité au terme d’un contrôle, notamment (3°) lorsque, après mise en demeure de se mettre en conformité dans un délai fixé par décret, une disposition du chapitre II du titre V ou du titre III du livre II n’est pas respectée. Les autres cas (1°, 2°, 4°, 5°) ne supposent pas de mise en demeure. L’intéressé présente ses observations avant toute annulation."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000021710598", "LEGIARTI000022264764", "LEGIARTI000054336989"],
+      "facts": "Au terme d’un contrôle, un organisme de formation reçoit le 4 mars 2026 une mise en demeure, envoyée le 2 mars, de se conformer à une disposition du chapitre II relative à son fonctionnement. Il régularise le 30 mars 2026.",
+      "source_outcome": "La régularisation intervient dans les trente jours, que le délai coure de l’envoi ou de la réception : l’annulation du 3° de L. 6351-4 n’est pas encourue de ce chef.",
+      "draft_outcome": "Lectures A et B : régularisation dans le délai. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000021710598", "LEGIARTI000022264764", "LEGIARTI000054336989"],
+      "facts": "Dans la même situation, l’organisme ne régularise que le 2 avril 2026.",
+      "source_outcome": "Le délai expire le 1er avril s’il court de l’envoi, le 3 avril s’il court de la réception : les sources ne permettent pas de dire si l’annulation est encourue.",
+      "draft_outcome": "Lecture A : régularisation tardive, annulation possible. Lecture B : régularisation dans le délai. Les lectures divergent."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000021710598", "LEGIARTI000022264764", "LEGIARTI000054336989"],
+      "facts": "Un organisme fait obstacle au contrôle ; une mise en demeure de lever l’obstacle lui est envoyée le 2 mars 2026. L’administration engage l’évaluation d’office le 25 mars 2026.",
+      "source_outcome": "R. 6362-1-1 compte trente jours après l’envoi : l’évaluation d’office ne peut être engagée avant le 1er avril 2026. Elle est prématurée.",
+      "draft_outcome": "La précision proposée pour D. 6351-12 ne touche pas R. 6362-1-1 : évaluation prématurée. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000021710598", "LEGIARTI000022264764", "LEGIARTI000054336989"],
+      "facts": "Le contrôle constate que les prestations réalisées par un organisme ne correspondent pas aux actions de L. 6313-1 ; l’administration l’invite à présenter ses observations, sans mise en demeure.",
+      "source_outcome": "Le cas relève du 1° de L. 6351-4, qui n’exige pas de mise en demeure : D. 6351-12 ne s’applique pas, seules les observations préalables sont requises.",
+      "draft_outcome": "Lectures A et B : D. 6351-12 est sans objet. Le résultat est le même."
+    }
+  ]
+}
