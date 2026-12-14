@@ -39468,15 +39468,27 @@
       "unit": "inter-2e10fbecdef9bc2e34f245fc74fb5fb0c201416b0e4eab605ecc629c7af9f995",
       "mission": "cross-check",
       "basis": "cross-inter-2e10fbecdef9bc2e34f245fc74fb5fb0c201416b0e4eab605ecc629c7af9f995",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5592,
       "assigned_at": "2026-12-14T11:20:29Z",
       "expires_at": "2026-12-16T11:20:29Z",
       "web_ticket": "5ebe412004d6499f9fda306d7088d84e",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "0a48104be406264791d59ade72ccc798434363aa",
+      "file_matches": true
+    },
+    "5593": {
+      "owner": "tguillemaud",
+      "unit": "lot-000050943179",
+      "mission": "red-team",
+      "basis": "draft-7fcb97573fdb26b974127c848f5fe454d696cdc8effb9cdd951b24626ad00c7b",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-14T11:26:11Z",
+      "expires_at": "2026-12-16T11:26:11Z"
     }
   },
-  "updated_at": "2026-12-14T11:21:45Z",
+  "updated_at": "2026-12-14T11:26:48Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -61612,12 +61624,20 @@
       "mode": "durable",
       "until": "2026-12-16T11:19:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "5593": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-18T00:00:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-14T11:20:29Z",
+    "observed_at": "2026-12-14T11:26:11Z",
     "complete": true,
     "entries": [
       {
@@ -75640,6 +75660,13 @@
         "owner": "tguillemaud",
         "mission": "red-team",
         "unit": "lot-000050943213"
+      },
+      {
+        "pr": 5592,
+        "head": "0a48104be406264791d59ade72ccc798434363aa",
+        "owner": "Interne52105110",
+        "mission": "cross-check",
+        "unit": "inter-2e10fbecdef9bc2e34f245fc74fb5fb0c201416b0e4eab605ecc629c7af9f995"
       }
     ],
     "file_cache": {
