@@ -1295,14 +1295,16 @@
       "unit": "lot-000043893927",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "released",
       "pr": 224,
       "assigned_at": "2026-12-04T13:14:23Z",
       "expires_at": "2026-12-06T13:14:23Z",
       "notified": "active",
       "checked_head": "4a6566a1d53b6e407084a6628464e30a55ae12d1",
       "file_matches": true,
-      "next_status_check": "2026-12-13T05:07:59Z"
+      "next_status_check": "2026-12-13T05:07:59Z",
+      "reason": "correction demandée et délai de réponse écoulé",
+      "finished_at": "2026-12-14T23:55:30Z"
     },
     "212": {
       "owner": "vdaronnat-a11y",
@@ -41475,9 +41477,20 @@
       "notified": "active",
       "checked_head": "663d93f610b4dbdb8fb98079fc0ab78ee81eabe4",
       "file_matches": true
+    },
+    "5862": {
+      "owner": "VivaldyCEO",
+      "unit": "inter-a342c87633851bea84980572bc83be771e874aa9fff4f473b34ca020bd050b00",
+      "mission": "cross-check",
+      "basis": "cross-inter-a342c87633851bea84980572bc83be771e874aa9fff4f473b34ca020bd050b00",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-14T23:55:30Z",
+      "expires_at": "2026-12-16T23:55:30Z",
+      "web_ticket": "89408b6766b944ef96784180604b61d3"
     }
   },
-  "updated_at": "2026-12-14T23:54:34Z",
+  "updated_at": "2026-12-14T23:56:07Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -42173,7 +42186,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "212": {
       "evidence": "self-declared",
@@ -64686,11 +64699,19 @@
       "until": "2026-12-17T00:00:00Z",
       "status": "declared",
       "next_action": "follow-current-pr"
+    },
+    "5862": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-17T01:00:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-14T23:53:58Z",
+    "observed_at": "2026-12-14T23:55:30Z",
     "complete": true,
     "entries": [
       {
