@@ -10343,7 +10343,7 @@
       "notified": "active",
       "checked_head": "f5985be20226191c3bd456e8326bd41ed41fabba",
       "file_matches": true,
-      "next_status_check": "2026-12-14T05:25:22Z"
+      "next_status_check": "2026-12-14T11:26:18Z"
     },
     "1418": {
       "owner": "tguillemaud",
@@ -24999,7 +24999,7 @@
       "notified": "active",
       "checked_head": "195f1829ebe0cf72c54f4008f04fc996bce7b08d",
       "file_matches": true,
-      "next_status_check": "2026-12-14T05:25:22Z"
+      "next_status_check": "2026-12-14T11:26:18Z"
     },
     "3407": {
       "owner": "tguillemaud",
@@ -25028,7 +25028,7 @@
       "notified": "active",
       "checked_head": "eb1b99998a2dd2c9cb6411008014adbb4cadcdce",
       "file_matches": true,
-      "next_status_check": "2026-12-14T05:25:22Z"
+      "next_status_check": "2026-12-14T11:26:18Z"
     },
     "3412": {
       "owner": "AlexMasmej",
@@ -26496,7 +26496,7 @@
       "notified": "active",
       "checked_head": "7ed63a8ccbc7bcb98bba454e5904c694b3823c09",
       "file_matches": true,
-      "next_status_check": "2026-12-14T05:25:22Z"
+      "next_status_check": "2026-12-14T11:26:18Z"
     },
     "3611": {
       "owner": "AlexMasmej",
@@ -26525,7 +26525,7 @@
       "notified": "active",
       "checked_head": "19ccb1c076ac92cd0d346aa45ab8f5f1e2ec17e0",
       "file_matches": true,
-      "next_status_check": "2026-12-14T05:25:22Z"
+      "next_status_check": "2026-12-14T11:26:18Z"
     },
     "3615": {
       "owner": "AlexMasmej",
@@ -38546,15 +38546,38 @@
       "unit": "inter-355247b778269b1b4fe98cedc60def90b418a34d06a84dafb054f324e12c4f51",
       "mission": "cross-check",
       "basis": "cross-inter-355247b778269b1b4fe98cedc60def90b418a34d06a84dafb054f324e12c4f51",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5460,
       "assigned_at": "2026-12-14T05:22:52Z",
       "expires_at": "2026-12-16T05:22:52Z",
       "web_ticket": "7ffc0337edf951219c860934e7d9f175",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "cccc7101cc21ea76914e4fd1408f2e3110431b35",
+      "file_matches": true
+    },
+    "5461": {
+      "owner": "Berfhaen",
+      "unit": "inter-439a78d6d4c3553a2d18b9ac3f4bb3a5583b5dbfb0d0767bd669b34df7943c0a",
+      "mission": "cross-check",
+      "basis": "cross-inter-439a78d6d4c3553a2d18b9ac3f4bb3a5583b5dbfb0d0767bd669b34df7943c0a",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-14T05:26:18Z",
+      "expires_at": "2026-12-16T05:26:18Z",
+      "web_ticket": "9410460eaf365180b57ec321fb9aedff"
+    },
+    "5462": {
+      "owner": "tguillemaud",
+      "unit": "lot-000025279912",
+      "mission": "red-team",
+      "basis": "draft-78f3811e13a664ed8e824edb036e16a4a3d89fbdce9acc12ddc07bda7181b968",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-14T05:26:18Z",
+      "expires_at": "2026-12-16T05:26:18Z"
     }
   },
-  "updated_at": "2026-12-14T05:25:04Z",
+  "updated_at": "2026-12-14T05:26:59Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -60170,12 +60193,28 @@
       "mode": "durable",
       "until": "2026-12-16T14:00:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "5461": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-16T14:00:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
+    },
+    "5462": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-18T00:00:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-14T05:24:28Z",
+    "observed_at": "2026-12-14T05:26:18Z",
     "complete": true,
     "entries": [
       {
@@ -73736,6 +73775,13 @@
         "owner": "Berfhaen",
         "mission": "cross-check",
         "unit": "inter-f66086ecec7724a40256f01442eb93f87cb6fbcc334f5ccbc236d10efe7c46f7"
+      },
+      {
+        "pr": 5460,
+        "head": "cccc7101cc21ea76914e4fd1408f2e3110431b35",
+        "owner": "Berfhaen",
+        "mission": "cross-check",
+        "unit": "inter-355247b778269b1b4fe98cedc60def90b418a34d06a84dafb054f324e12c4f51"
       }
     ],
     "file_cache": {
