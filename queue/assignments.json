@@ -30605,7 +30605,8 @@
       "web_ticket": "c154886f9cb848bdbe14cf9c5de91f5d",
       "notified": "active",
       "checked_head": "19dbfbac8974d174b7725fd28a84069260c5f2e6",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-14T23:27:40Z"
     },
     "4182": {
       "owner": "Interne52105110",
@@ -39996,15 +39997,27 @@
       "unit": "inter-f013eece71832a5d01839661f7d2aa60f96475c59712da4a4e82a6ade3f4dfb0",
       "mission": "cross-check",
       "basis": "cross-inter-f013eece71832a5d01839661f7d2aa60f96475c59712da4a4e82a6ade3f4dfb0",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5661,
       "assigned_at": "2026-12-14T17:21:25Z",
       "expires_at": "2026-12-16T17:21:25Z",
       "web_ticket": "2c1f56682abd41b5b2a28988b871ca6b",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "01998560e3b39bb65b56701b9108c0ff4428fddc",
+      "file_matches": true
+    },
+    "5662": {
+      "owner": "tguillemaud",
+      "unit": "lot-000051395709",
+      "mission": "red-team",
+      "basis": "draft-536e9f2d25dc384c3529abad21fe03070b39d33d3a967de01a32d8cee6ad7927",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-14T17:27:40Z",
+      "expires_at": "2026-12-16T17:27:40Z"
     }
   },
-  "updated_at": "2026-12-14T17:22:31Z",
+  "updated_at": "2026-12-14T17:28:37Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -62412,12 +62425,20 @@
       "mode": "durable",
       "until": "2026-12-16T17:19:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "5662": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-18T00:00:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-14T17:21:25Z",
+    "observed_at": "2026-12-14T17:27:40Z",
     "complete": true,
     "entries": [
       {
@@ -76657,6 +76678,13 @@
         "owner": "xterLeVrai",
         "mission": "cross-check",
         "unit": "inter-f3118370bc51f36e1c851d06fed3ca48d656dfd8ee4d1f9a14380a01bba7742d"
+      },
+      {
+        "pr": 5661,
+        "head": "01998560e3b39bb65b56701b9108c0ff4428fddc",
+        "owner": "Interne52105110",
+        "mission": "cross-check",
+        "unit": "inter-f013eece71832a5d01839661f7d2aa60f96475c59712da4a4e82a6ade3f4dfb0"
       }
     ],
     "file_cache": {
