@@ -1,0 +1,54 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000047847053",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000047847053",
+        "LEGIARTI000047847046",
+        "LEGIARTI000047847014",
+        "LEGIARTI000043701830",
+        "LEGIARTI000043701705"
+      ],
+      "facts": "Une entreprise assujettie a une assiette de 2 000 000 € pour la part principale recouvrée en 2025. En 2026, cette base passe à 3 000 000 €. En décembre 2025, elle livre directement à un CFA du matériel pédagogique conforme aux besoins de la formation, pour une valeur comptable justifiée de 650 €. Le reçu régulier est daté de la livraison. Aucune créance. Elle souhaite aussi désigner un établissement habilité pour le reste du solde de 2025.",
+      "expected": "Le solde brut est de 1 800 € sur la base de 2025. Le versement annuel unique en 2026 est de 1 150 € après déduction des 650 €. La subvention directe n’empêche pas la désignation pour la fraction restante.",
+      "reasoning": "La suppression du second « des » dans R. 6241-19 conserve le choix du cumul et l’assiette de l’année précédant l’exigibilité. Le taux de 0,09 % du II de L. 6241-2 s’applique à 2 000 000 €. Les deux versions de R. 6241-20 déduisent la subvention en nature rattachée par R. 6241-24 à 2025."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000047847046",
+        "LEGIARTI000047847014",
+        "LEGIARTI000043701830",
+        "LEGIARTI000043701705"
+      ],
+      "facts": "Pour un solde brut de 1 800 € dû au titre de 2025 sans créance, une entreprise promet en novembre 2025 deux lots distincts de matériels adaptés à un CFA. Transfert et livraison du premier lot le 31 décembre 2025 pour 600 €, du second le 2 janvier 2026 pour 400 €. Le CFA établit deux reçus conformes datés des livraisons. Les deux opérations précèdent le versement annuel de 2026.",
+      "expected": "Seuls 600 € réduisent le versement relatif à 2025, qui s’élève à 1 200 €. Les 400 € se rattachent à 2026, même si la promesse est commune.",
+      "reasoning": "La lecture fondée sur la date de la promesse ou sur celle du recouvrement conduirait à déduire 1 000 €. Dans la source comme dans la réécriture, R. 6241-24 exige une subvention versée pendant l’année au titre de laquelle la taxe est due. La livraison et le transfert coïncident ici pour chaque lot."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000047847053",
+        "LEGIARTI000047847046",
+        "LEGIARTI000047847014",
+        "LEGIARTI000043701830",
+        "LEGIARTI000043701705"
+      ],
+      "facts": "Une entreprise doit un solde brut de 1 800 € au titre de 2025. Elle remet en 2025 à un CFA des équipements adaptés dont la valeur admise et justifiée sur reçu régulier est de 1 800 € dans le cas A et de 1 950 € dans le cas B. Aucune autre imputation ni créance. En B elle réclame 150 € en remboursement ou, à défaut, une déduction sur le solde suivant.",
+      "expected": "Dans les deux cas, aucun montant ne reste à verser au titre de ce solde. En B, les 150 € excédentaires ne sont ni restitués ni reportés.",
+      "reasoning": "Le calcul de R. 6241-20 ne crée de droit à remboursement dans aucune version. L. 6241-4 limite l’imputation au solde et la dernière phrase du II de L. 6241-2 exclut expressément le report et la restitution pour ces subventions."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour calculer le versement annuel unique, comment rattacher les livraisons successives au bon exercice et traiter l’excédent d’une subvention directe au CFA au regard du II de L. 6241-2 et du 2° de L. 6241-4 ?",
+      "article_ids": [
+        "LEGIARTI000047847053",
+        "LEGIARTI000047847046",
+        "LEGIARTI000047847014",
+        "LEGIARTI000043701830",
+        "LEGIARTI000043701705"
+      ]
+    }
+  ]
+}
