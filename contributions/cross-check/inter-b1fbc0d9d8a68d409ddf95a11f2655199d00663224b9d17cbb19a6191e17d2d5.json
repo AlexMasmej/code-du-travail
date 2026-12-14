@@ -1,0 +1,46 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-b1fbc0d9d8a68d409ddf95a11f2655199d00663224b9d17cbb19a6191e17d2d5",
+  "conclusion": "garder-distinct",
+  "text": "Oui, si l’erreur provient de la production d’un acte de naissance, d’un livret ou d’un certificat contenant de fausses énonciations ou délivré pour une autre personne. L’infraction de l’article L. 7124-23 relève du travail des enfants : l’article L. 7124-35 rend sa pénalité inapplicable lorsqu’elle « a été le résultat » d’une telle erreur. Si l’acte faisait croire l’enfant âgé de moins de treize ans, l’employeur n’avait pas à recueillir son avis écrit au titre de cet article, et l’omission résulte de l’erreur. L’exonération ne couvre ni l’erreur commise sur un acte exact, ni l’omission sans lien avec l’erreur. Rédaction commune testée dans L. 7124-23 : ajouter « sauf erreur sur l’âge du mineur ». Elle est rejetée : elle étendrait l’exonération à toute erreur, y compris celle de l’employeur qui lit mal un acte exact, et effacerait l’exigence d’un lien de causalité. Les deux articles restent distincts.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006904658",
+      "analysis": "L. 7124-23 (version du 1er mai 2008) punit de cinq ans d’emprisonnement et de 75 000 euros d’amende le fait d’employer un mineur de plus de treize ans aux activités de L. 7124-1 sans avoir préalablement recueilli son avis favorable écrit, en méconnaissance de L. 7124-2. L’âge de plus de treize ans est un élément de l’infraction."
+    },
+    {
+      "article_id": "LEGIARTI000006904673",
+      "analysis": "L. 7124-35 (version du 1er mai 2008) écarte les pénalités réprimant les infractions relatives au travail des enfants lorsque l’infraction « a été le résultat » d’une erreur provenant de la production d’actes de naissance, livrets ou certificats contenant de fausses énonciations ou délivrés pour une autre personne. Il exige une erreur d’origine documentaire et un lien de causalité avec l’infraction."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006904658", "LEGIARTI000006904673"],
+      "facts": "Un producteur engage pour un tournage une adolescente de quinze ans sur la foi d’un acte de naissance falsifié qui lui donne douze ans ; il ne recueille pas son avis écrit.",
+      "source_outcome": "L’omission résulte de l’erreur provoquée par un acte contenant de fausses énonciations : la pénalité de L. 7124-23 n’est pas applicable (L. 7124-35).",
+      "draft_outcome": "La réserve testée écarte aussi la pénalité. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006904658", "LEGIARTI000006904673"],
+      "facts": "L’acte de naissance produit est authentique mais délivré pour le frère cadet, âgé de douze ans ; l’enfant employé a quatorze ans et son avis écrit n’est pas recueilli.",
+      "source_outcome": "L’acte a été délivré pour une autre personne et l’omission en résulte : la pénalité n’est pas applicable.",
+      "draft_outcome": "La réserve testée écarte aussi la pénalité. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006904658", "LEGIARTI000006904673"],
+      "facts": "L’acte de naissance produit, exact, indique que l’enfant a quatorze ans ; l’employeur le lit mal, le croit âgé de douze ans et ne recueille pas son avis écrit.",
+      "source_outcome": "L’erreur ne provient pas d’un acte faux ou délivré pour une autre personne : L. 7124-35 ne s’applique pas et la pénalité de L. 7124-23 est encourue.",
+      "draft_outcome": "La réserve testée couvrirait toute erreur sur l’âge et écarterait la pénalité. Le résultat diffère des sources."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006904658", "LEGIARTI000006904673"],
+      "facts": "Un acte falsifié donne quinze ans à un enfant qui en a seize ; l’employeur, sachant donc l’enfant âgé de plus de treize ans, ne recueille pas son avis écrit.",
+      "source_outcome": "L’erreur portée par l’acte n’est pas la cause de l’omission : L. 7124-35 ne s’applique pas et la pénalité est encourue.",
+      "draft_outcome": "La réserve testée, sans exigence de causalité, permettrait d’invoquer l’erreur sur l’âge : l’issue devient incertaine. Le résultat diffère des sources."
+    }
+  ]
+}
