@@ -27118,7 +27118,8 @@
       "web_ticket": "94589bd0056e4677b36221e231aa24e4",
       "notified": "active",
       "checked_head": "10c5538fe4d9720ad13d1c2d2f300934ec39959c",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-14T08:40:29Z"
     },
     "3696": {
       "owner": "AlexMasmej",
@@ -38188,11 +38189,13 @@
       "unit": "lot-000023018851",
       "mission": "red-team",
       "basis": "source",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5407,
       "assigned_at": "2026-12-14T02:34:14Z",
       "expires_at": "2026-12-16T02:34:14Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "e0839e34f4ca6939487037f1cf3e05bc7227a119",
+      "file_matches": true
     },
     "5406": {
       "owner": "tguillemaud",
@@ -38206,7 +38209,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-14T02:39:21Z",
+  "updated_at": "2026-12-14T02:41:10Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -59630,7 +59633,7 @@
       "mode": "durable",
       "until": "2026-12-18T00:00:00Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "5406": {
       "evidence": "self-declared",
@@ -59643,7 +59646,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-14T02:38:32Z",
+    "observed_at": "2026-12-14T02:40:29Z",
     "complete": true,
     "entries": [
       {
@@ -72994,6 +72997,13 @@
         "owner": "tguillemaud",
         "mission": "red-team",
         "unit": "lot-000033769493"
+      },
+      {
+        "pr": 5407,
+        "head": "e0839e34f4ca6939487037f1cf3e05bc7227a119",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000023018851"
       }
     ],
     "file_cache": {
