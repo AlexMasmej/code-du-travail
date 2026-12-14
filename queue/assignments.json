@@ -1211,7 +1211,7 @@
       "assigned_at": "2026-12-04T13:13:28Z",
       "expires_at": "2026-12-06T13:13:28Z",
       "notified": "active",
-      "checked_head": "9bf308e9d03516133c751c858b95a31b039e51c4",
+      "checked_head": "e40ba882943baffbb7ceda896d55470a529c715b",
       "file_matches": true,
       "next_status_check": "2026-12-14T23:33:07Z"
     },
@@ -31287,7 +31287,8 @@
       "web_ticket": "c232fa0f1eda4b809f87ea98ef0fd303",
       "notified": "active",
       "checked_head": "effdb6347babf5bf7450c6d0457847849636603d",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-15T02:23:18Z"
     },
     "4277": {
       "owner": "AlexMasmej",
@@ -40679,22 +40680,26 @@
       "unit": "lot-000049854565",
       "mission": "red-team",
       "basis": "draft-44daf71caa0ee4bb905e6d1f4cf0f9a096c95af24d9f90ba24c6aa2ff2229f6d",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5761,
       "assigned_at": "2026-12-14T20:15:06Z",
       "expires_at": "2026-12-16T20:15:06Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "4956162f4b1b22b9228ca7b2e98d0c3b6bad3677",
+      "file_matches": true
     },
     "5753": {
       "owner": "charlesduvert",
       "unit": "lot-000031971839",
       "mission": "red-team",
       "basis": "draft-11c3fe4a3457e0ddaa7a7c82a0163efbb5d811ec89228e8c7bcd86cd0339dc9e",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5762,
       "assigned_at": "2026-12-14T20:15:06Z",
       "expires_at": "2026-12-16T20:15:06Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "516340ab2f11aa63c25644b80040acbd361eb1d2",
+      "file_matches": true
     },
     "5755": {
       "owner": "VivaldyCEO",
@@ -40715,27 +40720,53 @@
       "unit": "inter-4883db19c32f26cd1ee66da2a8f7d6d48dbacfde8e4583c716c1fd15c6cb341f",
       "mission": "cross-check",
       "basis": "cross-inter-4883db19c32f26cd1ee66da2a8f7d6d48dbacfde8e4583c716c1fd15c6cb341f",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5763,
       "assigned_at": "2026-12-14T20:20:24Z",
       "expires_at": "2026-12-16T20:20:24Z",
       "web_ticket": "3884285c075b4d2d8c36c7b9dd85cca2",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "ea3e96e24042fa5bff6792cdfce8ee1bd4da2108",
+      "file_matches": true
     },
     "5759": {
       "owner": "VivaldyCEO",
       "unit": "inter-15303a8249a47737de82ea5c64cd2262fa06ee454f0957d873b37b7f0cdbd8f0",
       "mission": "cross-check",
       "basis": "cross-inter-15303a8249a47737de82ea5c64cd2262fa06ee454f0957d873b37b7f0cdbd8f0",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5764,
       "assigned_at": "2026-12-14T20:20:24Z",
       "expires_at": "2026-12-16T20:20:24Z",
       "web_ticket": "a777a3377e384a1b8542eb307ed29122",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "c6f93d76342223214813406b9c0bb173b58e6126",
+      "file_matches": true
+    },
+    "5760": {
+      "owner": "VivaldyCEO",
+      "unit": "inter-0ea0294f5b5632a90fed788e9a3bebae62b34953ce7ffecdbbda61e0bc8fe4c5",
+      "mission": "cross-check",
+      "basis": "cross-inter-0ea0294f5b5632a90fed788e9a3bebae62b34953ce7ffecdbbda61e0bc8fe4c5",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-14T20:23:18Z",
+      "expires_at": "2026-12-16T20:23:18Z",
+      "web_ticket": "6ad3e00a4fe9456aac2c2fcedd09b765"
+    },
+    "5765": {
+      "owner": "VivaldyCEO",
+      "unit": "inter-d6cb9c8ab4e91257f6ce114904e6002d72586a872ab434f213253243a2b3acf4",
+      "mission": "cross-check",
+      "basis": "cross-inter-d6cb9c8ab4e91257f6ce114904e6002d72586a872ab434f213253243a2b3acf4",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-14T20:23:18Z",
+      "expires_at": "2026-12-16T20:23:18Z",
+      "web_ticket": "b3e50e155b794778ad987a3c8c76541e"
     }
   },
-  "updated_at": "2026-12-14T20:21:08Z",
+  "updated_at": "2026-12-14T20:24:00Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -63519,7 +63550,7 @@
       "mode": "manual",
       "until": "2026-12-16T19:00:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "5753": {
       "evidence": "self-declared",
@@ -63527,7 +63558,7 @@
       "mode": "manual",
       "until": "2026-12-16T19:00:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "5755": {
       "evidence": "self-declared",
@@ -63543,7 +63574,7 @@
       "mode": "durable",
       "until": "2026-12-16T20:20:00Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "5759": {
       "evidence": "self-declared",
@@ -63551,12 +63582,28 @@
       "mode": "durable",
       "until": "2026-12-16T20:20:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "5760": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-16T20:25:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
+    },
+    "5765": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-16T20:25:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-14T20:20:24Z",
+    "observed_at": "2026-12-14T20:23:18Z",
     "complete": true,
     "entries": [
       {
@@ -63687,7 +63734,7 @@
       },
       {
         "pr": 219,
-        "head": "9bf308e9d03516133c751c858b95a31b039e51c4",
+        "head": "e40ba882943baffbb7ceda896d55470a529c715b",
         "owner": "vdaronnat-a11y",
         "mission": "simplify",
         "unit": "lot-000035627637"
@@ -78111,6 +78158,34 @@
         "owner": "VivaldyCEO",
         "mission": "cross-check",
         "unit": "inter-cda1177498b27463987c66db85d230026f90724fc1fe45d068f080772fa5efd3"
+      },
+      {
+        "pr": 5761,
+        "head": "4956162f4b1b22b9228ca7b2e98d0c3b6bad3677",
+        "owner": "charlesduvert",
+        "mission": "red-team",
+        "unit": "lot-000049854565"
+      },
+      {
+        "pr": 5762,
+        "head": "516340ab2f11aa63c25644b80040acbd361eb1d2",
+        "owner": "charlesduvert",
+        "mission": "red-team",
+        "unit": "lot-000031971839"
+      },
+      {
+        "pr": 5763,
+        "head": "ea3e96e24042fa5bff6792cdfce8ee1bd4da2108",
+        "owner": "VivaldyCEO",
+        "mission": "cross-check",
+        "unit": "inter-4883db19c32f26cd1ee66da2a8f7d6d48dbacfde8e4583c716c1fd15c6cb341f"
+      },
+      {
+        "pr": 5764,
+        "head": "c6f93d76342223214813406b9c0bb173b58e6126",
+        "owner": "VivaldyCEO",
+        "mission": "cross-check",
+        "unit": "inter-15303a8249a47737de82ea5c64cd2262fa06ee454f0957d873b37b7f0cdbd8f0"
       }
     ],
     "file_cache": {
