@@ -1,0 +1,65 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000025279986",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000025279986",
+        "LEGIARTI000045676928",
+        "LEGIARTI000036483051"
+      ],
+      "facts": "Un médecin du travail est mis à pied le 2 novembre 2026 en vue d’un licenciement. La commission de contrôle fait partie des instances à consulter. Le président transmet aux membres l’ordre du jour et les pièces le 4 novembre pour une consultation le 10 novembre. L’entretien préalable et l’audition ont bien précédé la délibération.",
+      "expected": "La consultation du 10 intervient huit jours après la mise à pied, dans le délai de dix jours. En revanche, la transmission du 4 ne précède la réunion que de six jours et reste tardive.",
+      "reasoning": "Dans la source et la réécriture, D. 4622-41 réduit à dix jours le préavis de transmission de l’ordre du jour. Il se mesure en remontant depuis la réunion. Le délai de R. 4623-20 pour consulter les instances de R. 4623-18 court depuis la mise à pied. Respecter ce second délai ne suffit pas à respecter le premier."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000025279982",
+        "LEGIARTI000045676928",
+        "LEGIARTI000036483051"
+      ],
+      "facts": "Sans mise à pied, les instances compétentes, dont la commission de contrôle, délibèrent le 3 novembre 2026 sur le licenciement envisagé d’un médecin du travail. Le procès-verbal de la commission est cosigné par son président et son secrétaire et tenu à disposition du directeur régional le 10 novembre. La demande de l’employeur est transmise le 12 novembre à l’inspecteur du travail avec les autres procès-verbaux mais sans celui de la commission.",
+      "expected": "La mise à disposition intervient dans le mois et la transmission de la demande dans les quinze jours. Il manque néanmoins à la demande le procès-verbal de la commission.",
+      "reasoning": "D. 4622-42 impose dans les deux textes une mise à disposition sous un mois à compter de la réunion. Elle ne remplace pas la pièce à joindre à la demande selon R. 4623-20 pour les instances visées par R. 4623-18. Les deux destinataires et les formalités diffèrent."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045676964"
+      ],
+      "facts": "Une salariée membre de la commission de contrôle justifie de 80 euros de rémunération perdue exclusivement du fait du mandat, temps de déplacement compris, et de 18 euros de transport engagés à ce titre, sans autre prise en charge. L’employeur la renvoie directement au service interentreprises. Variante sans perte de salaire ni frais et sans temps de déplacement.",
+      "expected": "Dans le premier cas, l’employeur doit assurer l’indemnisation intégrale, soit 98 euros sur les seuls postes indiqués. Le service interentreprises le rembourse. Dans la variante, aucune indemnité forfaitaire ne résulte du seul mandat au titre de cet article.",
+      "reasoning": "La suppression du mot « éventuelle » dans D. 4622-43 laisse subsister l’exigence d’une perte liée au mandat. Les deux versions prennent en compte le déplacement et le transport, sans compter deux fois la rémunération du trajet, et maintiennent le même circuit de remboursement."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000046077923",
+        "LEGIARTI000046077939",
+        "LEGIARTI000043890111"
+      ],
+      "facts": "Pour un service de prévention et de santé au travail interentreprises, le certificateur envisage une certification de dix-huit mois pour tenir compte de moyens limités. Dans une variante, il refuse la certification après audit, sans donner de motif.",
+      "expected": "Dix-huit mois restent exclus même si cette durée se situe entre un et cinq ans. La certification se compte en années complètes selon le niveau atteint. Dans la variante, le certificateur doit motiver le refus.",
+      "reasoning": "Le retrait de « mêmes » ne change pas les entités visées par D. 4622-47-1 ni les éléments de L. 4622-9-3 soumis à appréciation. Dans les deux versions, la progressivité ne dispense ni de l’unité annuelle ni de la motivation imposée par D. 4622-47-3 en cas de refus."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000046565219",
+        "LEGIARTI000046565216",
+        "LEGIARTI000046562814"
+      ],
+      "facts": "Un service interentreprises a élaboré son projet pluriannuel sans aucun diagnostic territorial en santé au travail. Après avis du médecin inspecteur, le directeur régional envisage de motiver son refus d’agrément par ce défaut précis. Le service soutient que ce critère est extérieur au titre sur les services de prévention et de santé au travail.",
+      "expected": "L’absence de ce diagnostic peut fonder le motif de non-conformité invoqué. L’autorité doit motiver son refus. Ce cas ne conclut pas à un refus automatique.",
+      "reasoning": "Dans les deux rédactions, D. 4622-48 désigne l’autorité et D. 4622-49 vise notamment les prescriptions du cahier national. D. 4622-49-1, I, 1°, d, exige pour le service interentreprises que le projet s’appuie sur ce diagnostic. Le renvoi est intact."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment articuler, pour la commission de contrôle en cas de mise à pied d’un médecin du travail, les dix jours avant la réunion pour transmettre l’ordre du jour et les dix jours depuis la mise à pied pour consulter, tout en préservant l’entretien préalable et l’audition ?",
+      "article_ids": [
+        "LEGIARTI000025279986",
+        "LEGIARTI000045676928",
+        "LEGIARTI000036483051"
+      ]
+    }
+  ]
+}
