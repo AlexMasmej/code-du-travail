@@ -1,0 +1,34 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000035638917",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006901292",
+        "LEGIARTI000006901293"
+      ],
+      "facts": "Une salariée accomplit une mission continue du 1er janvier au 31 mai 2026 dans la même entreprise utilisatrice. Dans la première hypothèse, l’entreprise la recrute et signe avec elle un CDI prenant effet le 1er juin avec un essai d’un mois. Dans la seconde, elle ne travaille pas pour cette entreprise en juin, juillet ou août. Elle signe le 1er septembre un CDI prenant effet ce jour-là, également avec un essai d’un mois. Dans les deux hypothèses, elle exerce en CDI les mêmes fonctions effectives, avec les mêmes responsabilités que pendant sa mission. Aucun travail ne se poursuit après le terme sans contrat.",
+      "expected": "Le recrutement du 1er juin reprend les trois mois de mission du 1er mars au 31 mai pour l’ancienneté. Cette durée absorbe l’essai d’un mois. Pour le recrutement du 1er septembre, aucune journée de mission ne se situe dans les trois mois précédents. L. 1251-38 ne donne donc aucune reprise d’ancienneté ni réduction de l’essai dans cette seconde hypothèse.",
+      "reasoning": "L. 1251-38 reprend la durée des missions dans l’entreprise utilisatrice pendant les trois mois qui précèdent le recrutement pour calculer l’ancienneté. Pour une embauche au 1er juin, la mission couvre toute la fenêtre. Dans les mêmes fonctions effectives, cette durée se déduit aussi de l’essai stipulé et excède un mois. Pour une embauche au 1er septembre, la fenêtre de juin à août ne recoupe pas la mission et la déduction est nulle. L. 1251-39 ne s’applique dans aucune des deux hypothèses faute de poursuite du travail après le terme sans nouveau contrat."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901292",
+        "LEGIARTI000006901293"
+      ],
+      "facts": "Un autre salarié accomplit une unique mission de cinq mois. À son terme, l’entreprise utilisatrice le maintient au même poste et lui fait exécuter son travail le prochain jour ouvré, sans contrat de travail ni nouveau contrat de mise à disposition.",
+      "expected": "Le salarié est réputé lié à l’entreprise utilisatrice par un CDI. Son ancienneté tient compte du premier jour de la mission, soit cinq mois déjà accomplis au moment de la poursuite.",
+      "reasoning": "La poursuite du travail sans titre après le terme déclenche L. 1251-39. Le point de départ propre à cet article écarte ici l’application de la fenêtre de trois mois prévue pour l’embauche régie par L. 1251-38."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901305",
+        "LEGIARTI000006901308"
+      ],
+      "facts": "Une agence d’intérim défaillante doit 2 000 euros de salaires pour une mission chez l’entreprise A et 1 000 euros pour une mission distincte chez B. La caution est insuffisante et a déjà réglé 1 500 euros pour la mission chez A. Le salarié demande à A de couvrir les 1 500 euros de salaires restant dus pour ses deux missions.",
+      "expected": "Au titre de la substitution prévue à L. 1251-52, A doit couvrir les 500 euros de salaires encore dus pour la mission accomplie chez elle. Les 1 000 euros de la mission chez B ne lui incombent pas à ce titre.",
+      "reasoning": "L. 1251-49 inclut les salaires dans la garantie. En cas de défaillance de l’agence et d’insuffisance de la caution, L. 1251-52 limite la substitution de l’entreprise utilisatrice aux sommes restant dues pour la durée de la mission accomplie chez elle."
+    }
+  ]
+}

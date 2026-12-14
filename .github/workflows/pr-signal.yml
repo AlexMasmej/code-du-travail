@@ -1,6 +1,8 @@
 name: Signal de contribution
 on:
   pull_request:
+    # Include legal JSON: the trusted workflow_run gate reads metadata, not signal artifacts.
+    # Fork approval policy still applies to this nonprivileged signal.
     types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft, closed]
 permissions: {}
 jobs:

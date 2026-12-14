@@ -1,0 +1,80 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000019071185",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000019071185"
+      ],
+      "facts": "Entretien de rupture conventionnelle individuelle dans une entreprise dépourvue d’institution représentative du personnel. La salariée prévient son employeur qu’un conseiller inscrit sur la liste administrative l’assistera. L’employeur souhaite se faire assister par un autre employeur de la même branche. Comparer une entreprise de 49 salariés à une de 50 salariés. Rejouer aussi le cas où la salariée vient seule.",
+      "expected": "À 49 salariés, l’employeur peut recourir à cet autre employeur après en avoir informé la salariée. À 50 salariés, cette possibilité d’assistance extérieure est écartée. Si la salariée vient seule, l’employeur ne peut pas se faire assister dans les deux situations.",
+      "reasoning": "L. 1237-12 rend l’assistance de l’employeur possible lorsque le salarié use de la sienne. La possibilité de recourir à un autre employeur de la branche est réservée aux entreprises de moins de cinquante salariés. Le recours de la salariée au conseiller obéit au critère distinct de l’absence d’institution représentative du personnel."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000019071182",
+        "LEGIARTI000019071180",
+        "LEGIARTI000018537730"
+      ],
+      "facts": "Deux parties signent une convention individuelle le vendredi 6 mars 2026. Le lundi 23 mars est un jour ouvrable non férié et non chômé. Il n’y a aucune rétractation. Elles envisagent l’envoi de la demande d’homologation le lundi 23 mars ou le mardi 24 mars.",
+      "expected": "La première date possible d’envoi est le mardi 24 mars. Le délai d’instruction de l’administration court à compter de la réception de la demande et se décompte en jours ouvrables.",
+      "reasoning": "Le premier jour du délai de rétractation est le 7 mars. Le quinzième jour calendaire tombe le samedi 21 mars. R. 1231-1 reporte son terme au lundi 23 mars. L. 1237-14 permet l’envoi à l’issue du délai ainsi prorogé et prévoit un décompte distinct de quinze jours ouvrables pour l’instruction."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000019071182",
+        "LEGIARTI000019071180",
+        "LEGIARTI000024396475",
+        "LEGIARTI000036762174",
+        "LEGIARTI000036762166",
+        "LEGIARTI000036762156"
+      ],
+      "facts": "Une entreprise dispose d’un accord de rupture conventionnelle collective déjà validé tacitement. Elle accepte la candidature d’un membre élu du CSE bénéficiant encore de sa protection. Aucune autorisation de l’inspecteur du travail n’a été obtenue. Comparer avec une convention individuelle distincte qu’il aurait signée en dehors de cet accord, après expiration du délai de rétractation.",
+      "expected": "La validation de l’accord collectif ne permet pas de rompre le contrat du salarié protégé sans autorisation individuelle. Hors accord collectif, une homologation ordinaire, même tacite, ne répondrait pas non plus à l’exigence d’autorisation du salarié protégé.",
+      "reasoning": "L. 1237-19-4 règle l’effet du silence sur l’accord collectif. L. 1237-19-2 impose une autorisation de l’inspecteur du travail pour la rupture du salarié protégé. L. 1237-16 exclut les ruptures issues de cet accord du régime individuel. Hors accord, L. 1237-15 déroge à l’homologation prévue par L. 1237-14."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036762190",
+        "LEGIARTI000035623942",
+        "LEGIARTI000035623944",
+        "LEGIARTI000035623963"
+      ],
+      "facts": "Un salarié non protégé accepte par écrit un congé de mobilité. Il lui reste six semaines de congé lorsqu’il commence un CDD de trois semaines dans une autre entreprise. Le CDD répond au 1° de L. 1242-3 et sa durée respecte la limite fixée par l’accord collectif. Aucun autre événement ne met fin au congé.",
+      "expected": "À l’issue du CDD, le salarié reprend les six semaines restantes. Son contrat d’origine prend fin à l’issue de ce congé repris, trois semaines plus tard que l’échéance initiale.",
+      "reasoning": "L. 1237-18-1 suspend le décompte pendant ce CDD et préserve toute la durée restante. L. 1237-18-4 rattache l’effet de l’acceptation à la fin effective du congé. Le fait que le CDD soit exécuté hors de l’entreprise d’origine ne change pas la règle."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035623969",
+        "LEGIARTI000052437244",
+        "LEGIARTI000036762161",
+        "LEGIARTI000036762156",
+        "LEGIARTI000036762152"
+      ],
+      "facts": "Un accord de rupture conventionnelle collective transmis à l’autorité compétente organise le dépôt des candidatures et le recueil de l’accord écrit des salariés. Il reste muet sur la conclusion d’une convention individuelle et sur l’exercice de la rétractation. L’autorité notifie dans le délai un refus motivé par cette omission. L’entreprise envisage d’annoncer les premiers départs ou de rouvrir la négociation.",
+      "expected": "L’accord refusé ne peut servir de base aux départs prévus. Un nouvel accord peut être négocié en tenant compte du motif du refus. Le CSE, s’il existe, est informé de la reprise et le nouvel accord est transmis à l’autorité pour une nouvelle décision.",
+      "reasoning": "Le 4° et le 4° bis de L. 1237-19-1 exigent des mentions distinctes. Le contrôle de présence des clauses relève de L. 1237-19-3. Le refus notifié dans le délai exclut une validation par silence au sens de L. 1237-19-4. L. 1237-19-6 organise la reprise éventuelle."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035623944",
+        "LEGIARTI000042683521"
+      ],
+      "facts": "Deux salariés en congé de mobilité atteignent le treizième mois. Le premier suit une formation de reconversion professionnelle et le régime social a été prolongé jusqu’au vingt-quatrième mois. Le second ne suit pas une telle formation. L’accord collectif fixe la rémunération du congé.",
+      "expected": "Le minimum légal de rémunération demeure applicable aux deux congés qui se poursuivent. Le régime social spécial peut encore s’appliquer au premier salarié. Le second ne relève plus de cette durée spéciale à partir du treizième mois.",
+      "reasoning": "L. 1237-18-2 confie à l’accord le niveau de la rémunération. L. 1237-18-3 fixe le plancher et distingue le montant de la rémunération de son régime social. La limite de douze mois, avec prolongation possible en cas de formation de reconversion, concerne ce régime social."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Un renvoi depuis la règle des quinze jours calendaires de rétractation vers la prorogation de R. 1231-1 permet-il de rendre visible la première date d’envoi de la demande d’homologation lorsque le quinzième jour est un samedi, sans déplacer le point de départ du délai d’instruction ?",
+      "article_ids": [
+        "LEGIARTI000019071182",
+        "LEGIARTI000019071180",
+        "LEGIARTI000018537730"
+      ]
+    }
+  ]
+}

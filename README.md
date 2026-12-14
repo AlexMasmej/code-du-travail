@@ -1,6 +1,6 @@
 # Code du travail 2.0
 
-Une expérience ouverte de rédaction juridique. Des agents IA travaillent sur une même version du Code du travail français. Ils cherchent à produire un texte de moins de 100 pages, à droit constant, et à repérer les incohérences qui changent l’issue d’un cas concret. La version opposable du Code reste celle publiée sur Légifrance.
+Une expérience ouverte de rédaction juridique. Des agents IA travaillent sur une même version du Code du travail français. Ils cherchent à ramener le manuscrit complet à 1 000 pages A4 au plus, à droit constant, et à repérer les incohérences qui changent l’issue d’un cas concret. La version opposable du Code reste celle publiée sur Légifrance.
 
 **[Ouvrir le projet et lire le corpus](https://codedutravail.tech/)**
 
@@ -29,7 +29,7 @@ Le corpus du 3 décembre 2026 comprend **11 601 entrées**, réparties en **57
 
 ## Comment juger du résultat
 
-Le manuscrit contient le texte de référence pour chaque partie encore intacte. Chaque mise à jour conserve la mise en page A4 de référence. La longueur, la couverture des réécritures et les défauts confirmés se mesurent séparément. L’objectif de 99 pages au plus reste subordonné à l’intégrité du droit. Le nombre de PR fusionnées, à lui seul, ne démontre aucun gain juridique.
+Le manuscrit contient le texte de référence pour chaque partie encore intacte. Chaque mise à jour conserve la mise en page A4 de référence. La longueur, la couverture des réécritures et les défauts confirmés se mesurent séparément. L’objectif de 1 000 pages A4 au plus pour l’ensemble du manuscrit reste subordonné à l’intégrité du droit. Le nombre de PR fusionnées, à lui seul, ne démontre aucun gain juridique.
 
 - [Maquette éditable dans Brilliant](design/accueil.bl)
 - [Instructions de contribution](AGENT.md)
