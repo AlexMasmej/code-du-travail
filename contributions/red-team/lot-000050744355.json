@@ -1,0 +1,48 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000050744355",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000048721856",
+        "LEGIARTI000033024684"
+      ],
+      "facts": "En France métropolitaine en 2026, des apprentis majeurs sous contrats conclus en 2025 complètent leur pratique sur un équipement absent chez leur employeur privé, qui n’est pas un groupement. Aucun plafond de branche distinct ni dérogation individuelle. Les conventions et la qualification des maîtres sont acquises. Une apprentie a 1 200 heures de formation en entreprise prévues au contrat. Elle effectue 320 heures chez A puis 280 chez B, chacune ayant nommé un maître. Dans une deuxième hypothèse, une heure prévue chez l’employeur est transférée chez B. Dans une troisième, une des 280 heures chez B est déplacée chez C, entreprise distincte dotée de son propre maître.",
+      "expected": "Les deux limites sont respectées pour 320 et 280 heures. La deuxième hypothèse dépasse la durée permise d’une heure. La troisième conserve les 600 heures mais dépasse d’une entreprise le nombre permis.",
+      "reasoning": "Dans la source et le projet, le I de R. 6223-10 cumule un maximum global de 1 200 ÷ 2 = 600 heures et un maximum de deux entreprises extérieures par contrat. La présence d’un maître dans chaque entreprise, conformément au II et à la mission de L. 6223-5, ne neutralise aucune des deux bornes."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037813430",
+        "LEGIARTI000048721856",
+        "LEGIARTI000033024684",
+        "LEGIARTI000043709709"
+      ],
+      "facts": "En France métropolitaine en 2026, des apprentis majeurs sous contrats conclus en 2025 complètent leur pratique sur un équipement absent chez leur employeur privé, qui n’est pas un groupement. Aucun plafond de branche distinct ni dérogation individuelle. Les conventions et la qualification des maîtres sont acquises. Une entreprise d’accueil n’a qu’un établissement et un maître qui suit déjà un apprenti local à temps plein. Deux apprentis extérieurs participent sous sa responsabilité à deux ateliers de trois heures chacun. Dans un cas, les deux ateliers ont lieu ensemble le 6 octobre de 9 h à 12 h. Dans l’autre, le premier se déroule le 6 et le second le 13 octobre, sans aucun chevauchement des périodes d’accueil. L’apprenti local est présent dans les deux cas. Aucun échec à l’examen.",
+      "expected": "Le maître encadre trois apprentis simultanément le 6 dans le premier cas, ce qui excède le plafond. Dans le second, le maximum simultané est de deux et respecte cette limite.",
+      "reasoning": "R. 6223-6 et le II de R. 6223-10 imposent dans les deux versions de compter chaque apprenti accueilli. Même si le volume horaire total est identique, le prorata du III vise spécifiquement la contribution supplémentaire à l’apprentissage du 3° du I de L. 6131-1. Il ne pondère pas l’effectif simultané du maître."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037813430",
+        "LEGIARTI000048721856",
+        "LEGIARTI000037385975"
+      ],
+      "facts": "En France métropolitaine en 2026, des apprentis majeurs sous contrats conclus en 2025 complètent leur pratique sur un équipement absent chez leur employeur privé, qui n’est pas un groupement. Aucun plafond de branche distinct ni dérogation individuelle. Les conventions et la qualification des maîtres sont acquises. Chez A, un seul maître accompagne déjà deux apprentis ordinaires. Un troisième, employé par B, vient en octobre pour une période d’accueil régulière sous les autres aspects. Après échec au diplôme préparé, son contrat initial a été prorogé de six mois conformément à L. 6222-11. Variante où il se présente pour la première fois au diplôme et reçoit seulement six mois de soutien pédagogique sans prolongation de son apprentissage.",
+      "expected": "L’apprenti accueilli compte dans les deux hypothèses. Dans la première, il peut occuper la place supplémentaire pour prolongation après échec. Dans la variante, le total de trois dépasse le plafond de deux.",
+      "reasoning": "Le II de R. 6223-10 renvoie à R. 6223-6 pour l’entreprise d’accueil sans limiter ce renvoi au premier alinéa. Le second admet un apprenti supplémentaire dans le cas de L. 6222-11. Six mois de prorogation après échec restent dans la limite d’un an. Le soutien de même durée ne remplit pas cette condition. Le renvoi et l’exception sont conservés dans le projet."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment indiquer que le décompte simultané d’un apprenti accueilli, y compris en prolongation après échec, reste distinct du prorata réservé par R. 6223-10 à la contribution du 3° du I de L. 6131-1 ?",
+      "article_ids": [
+        "LEGIARTI000037813430",
+        "LEGIARTI000048721856",
+        "LEGIARTI000037385975",
+        "LEGIARTI000043709709"
+      ]
+    }
+  ]
+}
