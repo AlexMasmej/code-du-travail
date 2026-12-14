@@ -38712,15 +38712,28 @@
       "unit": "inter-bc9cb87e2dbe0f2286b7b5f7cc2124aadc93e60a645f2bcd15b44bab8187551c",
       "mission": "cross-check",
       "basis": "cross-inter-bc9cb87e2dbe0f2286b7b5f7cc2124aadc93e60a645f2bcd15b44bab8187551c",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5484,
       "assigned_at": "2026-12-14T05:45:02Z",
       "expires_at": "2026-12-16T05:45:02Z",
       "web_ticket": "5aa3811133155911920decd244a12ef4",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "f12b15edf330bd610a7f683b289a207ecde13304",
+      "file_matches": true
+    },
+    "5485": {
+      "owner": "Berfhaen",
+      "unit": "inter-77814f433153c9eaed77cb993e0979adb735ff659dca7de066b6795236c2f2d6",
+      "mission": "cross-check",
+      "basis": "cross-inter-77814f433153c9eaed77cb993e0979adb735ff659dca7de066b6795236c2f2d6",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-14T05:48:15Z",
+      "expires_at": "2026-12-16T05:48:15Z",
+      "web_ticket": "5b285d83c77a599f954bcf63dc7cd4fa"
     }
   },
-  "updated_at": "2026-12-14T05:47:27Z",
+  "updated_at": "2026-12-14T05:48:52Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -60432,12 +60445,20 @@
       "mode": "durable",
       "until": "2026-12-16T14:00:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "5485": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-16T14:00:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-14T05:46:47Z",
+    "observed_at": "2026-12-14T05:48:15Z",
     "complete": true,
     "entries": [
       {
@@ -74082,6 +74103,13 @@
         "owner": "tguillemaud",
         "mission": "red-team",
         "unit": "lot-000033746871"
+      },
+      {
+        "pr": 5484,
+        "head": "f12b15edf330bd610a7f683b289a207ecde13304",
+        "owner": "Berfhaen",
+        "mission": "cross-check",
+        "unit": "inter-bc9cb87e2dbe0f2286b7b5f7cc2124aadc93e60a645f2bcd15b44bab8187551c"
       }
     ],
     "file_cache": {
