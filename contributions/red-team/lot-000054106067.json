@@ -1,0 +1,49 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000054106067",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000038031222",
+        "LEGIARTI000037934293"
+      ],
+      "facts": "En 2026, une commission paritaire interprofessionnelle régionale place à court terme une somme soumise à une affectation et à une procédure de contrôle déterminées. Elle reçoit 600 € d’intérêts et entend en disposer librement, en laissant le capital sous contrôle. Variante, elle conserve l’affectation des intérêts mais les exclut du contrôle du capital.",
+      "expected": "La commission ne peut traiter les 600 € comme des recettes libres. Dans la variante, respecter la seule affectation ne suffit pas. La procédure de contrôle applicable au capital vaut aussi pour les intérêts.",
+      "reasoning": "Dans les deux versions de D. 6323-20-3, la plage de R. 6332-34 à R. 6332-37 inclut son dernier article en entier. R. 6332-37 étend aux intérêts tant les conditions d’utilisation que le contrôle des sommes qui les ont produits. La suppression des mots « dispositions des » ne réduit pas le renvoi à la seule forme du placement."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038031222",
+        "LEGIARTI000038031247",
+        "LEGIARTI000037934305",
+        "LEGIARTI000037934339"
+      ],
+      "facts": "En 2026, une commission paritaire interprofessionnelle régionale a désigné deux commissaires aux comptes titulaires distincts mais aucun suppléant. Le premier atteste la réalité et l’exactitude des renseignements financiers de l’état annuel. Variante, la commission désigne en outre un suppléant, mais aucun commissaire n’atteste ces renseignements.",
+      "expected": "La présence de deux titulaires ne remplit pas l’exigence de désignation d’un suppléant. Dans la variante, les désignations satisfont au minimum réglementaire mais l’attestation financière manque.",
+      "reasoning": "Les renvois conservés par les deux rédactions imposent des obligations distinctes. D. 6323-20-3 rend applicable R. 6332-36 pour les désignations. D. 6323-21-2 renvoie notamment au III de R. 6332-31 pour l’attestation. L’exécution de l’une ne remplace pas l’autre."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038031247",
+        "LEGIARTI000037934339",
+        "LEGIARTI000037934335"
+      ],
+      "facts": "En novembre 2026, le conseil d’administration de France compétences mandate régulièrement des experts pour un audit auprès d’une commission paritaire interprofessionnelle régionale. Les renseignements financiers de l’état annuel ont déjà été attestés. Pour une dépense contestée figurant sur cet état, la commission présente la preuve du décaissement mais refuse le seul document qui établit le bien-fondé de la dépense, invoquant l’attestation antérieure.",
+      "expected": "La commission doit également présenter aux experts la pièce établissant le bien-fondé de la dépense. La preuve du paiement et l’attestation de l’état ne suffisent pas à remplir cette obligation.",
+      "reasoning": "D. 6323-21-2 étend R. 6332-32 aux commissions dans la source comme dans le projet. Le recours aux experts est facultatif pour le conseil. Une fois l’audit engagé, l’obligation de présenter les justificatifs de réalité et de bien-fondé demeure distincte de l’attestation prévue par R. 6332-31."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Dans une commission paritaire interprofessionnelle régionale, la désignation des commissaires aux comptes, l’attestation des données financières et la présentation des justificatifs aux experts de France compétences peuvent-elles se substituer l’une à l’autre ?",
+      "article_ids": [
+        "LEGIARTI000038031222",
+        "LEGIARTI000038031247",
+        "LEGIARTI000037934305",
+        "LEGIARTI000037934339",
+        "LEGIARTI000037934335"
+      ]
+    }
+  ]
+}
