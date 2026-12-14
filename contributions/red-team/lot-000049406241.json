@@ -1,0 +1,58 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000049406241",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000048721689",
+        "LEGIARTI000048721686",
+        "LEGIARTI000048721680",
+        "LEGIARTI000048721677",
+        "LEGIARTI000037385847",
+        "LEGIARTI000046774748",
+        "LEGIARTI000049049390",
+        "LEGIARTI000041393503"
+      ],
+      "facts": "Le 1er septembre 2026, une salariée en CDI à Lyon remet contre décharge à son employeur privé sa première demande de congé pour une VAE entreprise à son initiative. Elle indique la certification, le certificateur, la nature, les dates et la durée des actions et joint la preuve de recevabilité. Elle demande 14 heures de préparation dès le 1er octobre puis 7 heures d’évaluation le 9 octobre sur son temps de travail, pour une seule session. Aucune majoration de durée ne s’applique. Le 18 septembre, l’employeur, jusque-là silencieux, invoque le délai de réponse de trente jours du projet de transition professionnelle.",
+      "expected": "L’employeur a reçu la demande trente jours avant la première action. Le 18 septembre, son silence vaut déjà accord. Les 21 heures demandées restent sous le plafond de 48 heures.",
+      "reasoning": "Les deux versions permettent de préparer la validation et de participer à l’évaluation. L. 6422-1 renvoie à l’autorisation de L. 6323-17. Le regroupement conserve le délai spécial de quinze jours calendaires suivant la réception, du 2 au 16 septembre inclus. Les trente jours de réponse prévus pour la transition professionnelle par R. 6323-10 ne s’appliquent pas à ce congé."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048721689",
+        "LEGIARTI000048721680",
+        "LEGIARTI000048721677",
+        "LEGIARTI000037385847",
+        "LEGIARTI000046774748"
+      ],
+      "facts": "Un salarié du secteur privé demande à son initiative un congé de VAE sur son temps de travail, sans accord collectif augmentant la durée. Sa demande complète est présentée et reçue à date certaine le 3 août 2026, pour 40 heures de préparation débutant le 7 septembre puis 8 heures le 28 septembre pour l’unique session d’évaluation. Le 12 août, l’employeur lui notifie par écrit des raisons de service établies et reporte le début au 7 octobre, un mois après le début prévu.",
+      "expected": "La demande respecte le préavis et totalise exactement 48 heures. La réponse est donnée dans les quinze jours mais le report au 7 octobre dépasse la limite d’un mois à compter de la demande du 3 août.",
+      "reasoning": "La source et le texte regroupé conservent deux contrôles distincts. La réponse motivée intervient neuf jours après réception. Le mois de report de R. 6422-4 court à compter de la demande, donc jusqu’au 3 septembre dans ce cas, sans que L. 6422-1 autorise à le décompter du début envisagé. L. 6422-2 fixe la limite par session."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048721667",
+        "LEGIARTI000048721683",
+        "LEGIARTI000038007532"
+      ],
+      "facts": "Deux salariés restent dans la même entreprise privée. Chacun a pris un congé pour VAE en juin 2026 sans obtenir de partie de certification. Le 2 novembre 2026 chacun demande un congé de transition professionnelle pour janvier 2027. Le premier n’en a jamais pris. Le second a achevé le 31 mars 2026 un projet de transition professionnelle de deux mois en congé dans cette entreprise. Aucun régime dérogatoire ne s’applique. On examine uniquement la franchise, à règles constantes.",
+      "expected": "La VAE de juin ne crée de franchise de transition pour aucun des deux. Le premier n’est pas bloqué par ces délais. Pour le second, les vingt mois liés au projet précédent ne sont pas écoulés en janvier 2027.",
+      "reasoning": "Dans la source et dans le regroupement, le délai d’un an de R. 6422-6 concerne une nouvelle autorisation dans le même but. R. 6422-7 exclut la VAE du calcul de la franchise de transition sans effacer un projet antérieur. R. 6323-10-3 donne dix fois deux mois, résultat compris entre six mois et six ans."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer les délais de réponse à une demande de VAE et à une demande de transition professionnelle, et quel congé antérieur fait courir la franchise dans la même entreprise ?",
+      "article_ids": [
+        "LEGIARTI000048721680",
+        "LEGIARTI000048721677",
+        "LEGIARTI000048721667",
+        "LEGIARTI000048721683",
+        "LEGIARTI000037385847",
+        "LEGIARTI000038007532",
+        "LEGIARTI000041393503"
+      ]
+    }
+  ]
+}
