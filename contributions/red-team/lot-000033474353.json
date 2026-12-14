@@ -1,0 +1,65 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033474353",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000029763894",
+        "LEGIARTI000048723823",
+        "LEGIARTI000029763904",
+        "LEGIARTI000028698639",
+        "LEGIARTI000042674215",
+        "LEGIARTI000028687433",
+        "LEGIARTI000028687435"
+      ],
+      "facts": "En 2026, une salariée en accompagnement personnalisé découvre un métier chez une autre entreprise. Elle signe la convention avec la structure d’accueil, le prescripteur habilité et l’organisme distinct qui l’accompagne. Son employeur est identifié dans le document, mais n’est pas partie à l’accord.",
+      "expected": "La convention doit aussi associer l’employeur. Ses coordonnées ne suffisent pas. La salariée conserve son statut et retrouve son poste à l’issue de l’immersion.",
+      "reasoning": "L. 5135-1 et L. 5135-2 permettent la découverte dans ce cadre. D. 5135-1 complète les parties de L. 5135-4 pour la salariée de L. 5135-3. Le projet établi par le prescripteur selon D. 5135-6 doit donc aller au-delà de la simple identification de l’employeur prévue par D. 5135-2. La réécriture conserve les deux exigences."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048723823",
+        "LEGIARTI000029763898",
+        "LEGIARTI000028687435",
+        "LEGIARTI000037994963"
+      ],
+      "facts": "Pour une première immersion, le projet prévoit une demi-journée d’observation chaque lundi entre le 5 octobre et le 16 novembre 2026 inclus, dans la même structure. Le prescripteur invoque les sept demi-journées pour proposer une convention unique couvrant toute cette période.",
+      "expected": "Cette convention excède un mois de date à date. Les heures discontinues ne permettent pas de retenir seulement trois jours et demi pour cette limite.",
+      "reasoning": "L. 5135-5 renvoie au décret. D. 5135-2 distingue les dates et le nombre d’heures dans la convention de L. 5135-4. D. 5135-3 borne la durée de la convention même pour une présence discontinue. Le respect du plafond cumulé de soixante jours ne suffit pas dans les deux versions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048723823",
+        "LEGIARTI000029763904",
+        "LEGIARTI000028698639",
+        "LEGIARTI000033024604"
+      ],
+      "facts": "Une entreprise propose à une demandeuse d’emploi accompagnée une semaine de découverte de la vente. Le projet décrit précisément les horaires, les objectifs et l’évaluation. Il prévoit que la bénéficiaire tiendra seule la caisse pendant les congés de la caissière, dont elle assure le remplacement.",
+      "expected": "Le projet doit être écarté en l’état. Le bilan prévu après la semaine ne permet pas de valider ce remplacement.",
+      "reasoning": "L’objet annoncé relève de L. 5135-1, mais les tâches décrites au titre de D. 5135-2 révèlent un remplacement interdit par L. 5135-7. D. 5135-6 conserve le contrôle préalable de pertinence par le prescripteur, distinct de l’évaluation par la structure d’accompagnement."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048723823",
+        "LEGIARTI000029763900",
+        "LEGIARTI000028687433",
+        "LEGIARTI000028687439"
+      ],
+      "facts": "Un demandeur d’emploi en immersion dans un atelier conserve son indemnisation. La convention indique les tâches et horaires mais omet de nommer la personne chargée de transmettre les consignes de sécurité. L’atelier soutient que le bénéficiaire non salarié peut ignorer son règlement intérieur.",
+      "expected": "La convention doit préciser le nom et la fonction de la personne chargée de ce suivi. Son omission ne dispense le bénéficiaire ni du règlement intérieur ni des mesures de sécurité liées à son activité.",
+      "reasoning": "L. 5135-3 préserve le statut antérieur, tandis que L. 5135-6 rend les règles de santé et sécurité applicables. D. 5135-4 maintient les obligations pendant la période et renvoie à D. 5135-2, dont le 3° impose les mentions manquantes. Les deux rédactions conduisent à la même réponse."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment utiliser la description obligatoire des tâches lors du contrôle de pertinence pour distinguer une découverte de métier du remplacement interdit d’un salarié absent ?",
+      "article_ids": [
+        "LEGIARTI000048723823",
+        "LEGIARTI000029763904",
+        "LEGIARTI000028698639",
+        "LEGIARTI000033024604"
+      ]
+    }
+  ]
+}
