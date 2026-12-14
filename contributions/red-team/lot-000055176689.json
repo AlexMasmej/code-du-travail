@@ -1,0 +1,55 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000055176689",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000055176088",
+        "LEGIARTI000055176090"
+      ],
+      "facts": "En décembre 2026, la commission chargée du conseil en évolution professionnelle de France compétences compte treize sièges pourvus, président compris. Huit titulaires saisissent seuls la commission d’une question relevant de ses compétences, en respectant les formes du règlement intérieur. Aucun autre auteur habilité n’intervient. Dans une variante, un neuvième titulaire cosigne. Un membre invoque le seuil de sept pour imposer l’inscription dès huit signatures.",
+      "expected": "Les huit signatures ne suffisent pas au titre de cette saisine collective. Avec neuf, la question doit figurer à l’ordre du jour d’une séance, sans garantie que ce soit la prochaine.",
+      "reasoning": "Dans la source et la réécriture, R. 6123-14-3 exige au moins deux tiers, soit neuf car 3 × 8 = 24 et 3 × 9 = 27 pour une cible de 26. Les sept membres nécessaires au quorum de première réunion selon R. 6123-14-4 ne fixent pas le seuil de saisine."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000055176080",
+        "LEGIARTI000055176090",
+        "LEGIARTI000055176092"
+      ],
+      "facts": "En décembre 2026, la commission chargée du conseil en évolution professionnelle de France compétences compte treize sièges pourvus, président compris. Le 17 décembre, six titulaires dont le président assistent à la première séance sur un projet. Un expert extérieur associé à titre consultatif est présent. Aucune suppléance. Un septième titulaire empêché donne pour cette séance mandat à l’un des six qui a voix délibérative et ne détient aucun autre mandat. Le vote, mandat inclus, donne trois pour, deux contre et deux abstentions. Variante sans mandat, toutes les présences restant identiques.",
+      "expected": "Le projet est adopté dans le premier cas. Dans la variante, le quorum manque et il faut reconvoquer sur le même ordre du jour.",
+      "reasoning": "Les deux rédactions distinguent les sept membres présents ou représentés des cinq suffrages exprimés. Trois voix sur cinq suffisent. L’expert ne représente aucun siège et ne peut porter le nombre de six à sept en l’absence du mandat."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000055176090",
+        "LEGIARTI000055176092"
+      ],
+      "facts": "En décembre 2026, la commission chargée du conseil en évolution professionnelle de France compétences compte treize sièges pourvus, président compris. Le 10 décembre, quatre titulaires dont le président sont présents avec un mandat valable pour cette seule séance. Le quorum manque. Le 18 décembre, après nouvelle convocation sur le même ordre du jour, les quatre mêmes titulaires sont présents. Trois votent contre et un pour. Le mandataire prétend encore voter pour au nom du cinquième membre, toujours absent et non suppléé.",
+      "expected": "La commission peut délibérer le 18. Seules quatre voix sont comptées et le projet est rejeté par trois voix contre une.",
+      "reasoning": "Dans les deux versions, l’identité de l’ordre du jour dispense du quorum à la nouvelle séance selon R. 6123-14-4. Elle ne prolonge pas le mandat que R. 6123-14-5 limite à la séance initiale."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000055176090",
+        "LEGIARTI000052437400",
+        "LEGIARTI000039476678"
+      ],
+      "facts": "En décembre 2026, la commission chargée du conseil en évolution professionnelle de France compétences compte treize sièges pourvus, président compris. Huit titulaires présents, dont le président, votent sur une recommandation. Quatre voix pour dont celle du président, quatre contre. Le conseil d’administration s’appuie ensuite sur cette recommandation et connaît à son tour un partage égal des voix décomptées selon ses propres règles, à sa première délibération régulière sur cette question. Son président est favorable au projet.",
+      "expected": "La recommandation est adoptée dès la séance de la commission. La délibération du conseil doit être renvoyée à une nouvelle séance. Son président ne départage pas au premier scrutin.",
+      "reasoning": "Source et réécriture de R. 6123-14-4 rendent la voix du président de la commission immédiatement prépondérante. L. 6123-7-1 relie les deux travaux sans confondre les votes. R. 6123-12, III, réserve la prépondérance au conseil à la nouvelle séance."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter ensemble le départage immédiat en commission et le renvoi préalable obligatoire au conseil d’administration lorsqu’une même question de conseil en évolution professionnelle donne lieu à deux partages successifs ?",
+      "article_ids": [
+        "LEGIARTI000055176090",
+        "LEGIARTI000052437400",
+        "LEGIARTI000039476678"
+      ]
+    }
+  ]
+}
