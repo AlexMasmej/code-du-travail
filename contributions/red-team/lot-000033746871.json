@@ -1,0 +1,70 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033746871",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000045676729",
+        "LEGIARTI000045677123",
+        "LEGIARTI000033768990",
+        "LEGIARTI000045677119",
+        "LEGIARTI000045676758"
+      ],
+      "facts": "En novembre 2026, une entreprise adhérente depuis 2021 à un service interentreprises dispose d’une fiche à jour des risques et effectifs exposés. Elle adhère à un service de proximité pour ses travailleurs éloignés, tous de jour. Pour déterminer quelle fiche communiquer, puis compléter avec les informations du médecin de proximité, le gestionnaire ouvre les deux renvois à R. 4624-37.",
+      "reading_a": "Le 3° de D. 4625-28 et D. 4625-32 désignent explicitement R. 4624-37. Au 3 décembre 2026, ce numéro traite d’examens spécialisés complémentaires pour les travailleurs de nuit. Il ne définit aucun document correspondant, même si l’entreprise emploie aussi des salariés de nuit. La réécriture conserve les deux renvois.",
+      "reading_b": "L’objet nommé et l’historique identifient la fiche d’entreprise de R. 4624-46, établie dans le délai de R. 4624-47. L’ancien R. 4624-37 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000029234916/2016-12-15) décrivait cette fiche. L’article 1er du décret n° 2016-1908 du 27 décembre 2016 (https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000033723795) l’a transféré à R. 4624-46. La note de D. 4625-32 sur la décision du Conseil d’État du 17 juillet 2013 vise notamment l’ancien D. 4624-37 et non ce transfert ultérieur.",
+      "consequence": "La lecture par numéro ne permet pas d’identifier la pièce à transmettre. La lecture par objet et par historique conduit à communiquer la fiche existante lors de l’adhésion puis à la compléter le cas échéant. Le renvoi périmé ne justifie ni une dispense de communication ni l’envoi de résultats médicaux. Le constat concerne la référence dans la source.",
+      "disposition": "constat"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000028880307",
+        "LEGIARTI000045676737",
+        "LEGIARTI000045677129",
+        "LEGIARTI000045676734",
+        "LEGIARTI000045677126",
+        "LEGIARTI000043893868"
+      ],
+      "facts": "Des salariés rattachés à Lyon travaillent habituellement en Isère et ne se rendent pas habituellement dans l’établissement lyonnais. L’employeur envisage deux services de proximité compétents sur le même secteur en Isère. Il a informé le CSE existant sans le consulter.",
+      "expected": "L’absence de retour habituel suffit pour envisager le recours à la proximité, sans avoir à établir en plus une durée suffisante. L’employeur doit consulter le CSE et ne peut retenir deux services compétents sur le même secteur.",
+      "reasoning": "La suppression de « dispositions des » dans D. 4625-23 laisse subsister les règles spéciales applicables aux salariés du 5° de L. 4625-1. Dans les deux versions, les motifs de D. 4625-26 sont alternatifs. Les contraintes géographiques de D. 4625-25 et la consultation de D. 4625-27 se cumulent."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045676729",
+        "LEGIARTI000045676725"
+      ],
+      "facts": "Le 2 septembre 2026, l’employeur adhère à un service de proximité pour ses travailleurs éloignés. Il donne immédiatement tous les éléments sauf la liste des travailleurs concernés, transmise le 22 septembre. Ce jour-là il informe aussi le service principal de tous les éléments requis, y compris des salariés en suivi renforcé.",
+      "expected": "La liste arrive trop tard au service de proximité. Le service principal est en revanche informé dans le mois.",
+      "reasoning": "Les deux versions de D. 4625-28 exigent la communication à l’adhésion. Le délai d’un mois de D. 4625-29 s’applique au flux inverse vers le service principal. Le défaut de renvoi relatif à la fiche ne touche pas la liste du 1°."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045671077",
+        "LEGIARTI000043890975",
+        "LEGIARTI000018529783",
+        "LEGIARTI000033020171",
+        "LEGIARTI000053786012"
+      ],
+      "facts": "Chez une entreprise dotée de son propre service de prévention et de santé au travail, une opération non permanente soumise aux règles du plan de prévention représente sur dix mois 320 heures pour l’entreprise extérieure et 80 pour son sous-traitant. Le plan est requis au titre de l’interférence des activités. Tous travaillent de jour, sans risque particulier de R. 4624-23. Variante où le salarié extérieur concerné travaille habituellement trois heures de nuit chacune de deux nuits par semaine sur cette opération.",
+      "expected": "Les 400 heures imposent le plan écrit avant le début des travaux dans les deux variantes. Pour la prévention conjointe par convention, le seuil seul ne suffit pas dans la première. Dans la seconde, le travail de nuit remplit aussi le second critère.",
+      "reasoning": "R. 4512-7 et D. 4625-34-1 comptent les sous-traitants. Dans les deux rédactions du second texte, hors permanence, il faut en plus un risque particulier ou le travail de nuit, ici caractérisé par le 1° de L. 3122-5. L. 4622-5-1 distingue cette prévention du suivi individuel facultatif."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer le plan de prévention écrit de la prévention conjointe par convention quand les entreprises extérieures atteignent ensemble 400 heures sans travail de nuit ni risque particulier et que l’intervention n’est pas permanente ?",
+      "article_ids": [
+        "LEGIARTI000045671077",
+        "LEGIARTI000043890975",
+        "LEGIARTI000018529783",
+        "LEGIARTI000033020171",
+        "LEGIARTI000053786012"
+      ]
+    }
+  ]
+}
