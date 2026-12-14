@@ -1,0 +1,74 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000025279912",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000045677172",
+        "LEGIARTI000025279896",
+        "LEGIARTI000036483051",
+        "LEGIARTI000025279834",
+        "LEGIARTI000035653263"
+      ],
+      "facts": "Dans un service autonome, deux votes du CSE sont organisés, l’un sur une nomination et l’autre sur un projet de licenciement d’un autre médecin du travail. Dans le second dossier, l’entretien préalable puis l’audition ont eu lieu. Pour chacun des scrutins secrets, un membre présent veut voter pour lui-même et pour deux collègues absents qui lui ont donné pouvoir.",
+      "expected": "Pour chaque vote, ce membre peut exercer son propre vote et un seul pouvoir. Le secret du scrutin ne permet pas de cumuler les deux procurations.",
+      "reasoning": "Les deux rédactions conservent la même limite dans R. 4623-6 et R. 4623-19. La répétition ne rend pas les procédures interchangeables. L’accord sur la nomination de R. 4623-5 se distingue de l’avis sur le licenciement de L. 4623-4 et R. 4623-18."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036483051",
+        "LEGIARTI000045676928",
+        "LEGIARTI000045676925",
+        "LEGIARTI000035653263",
+        "LEGIARTI000043893877"
+      ],
+      "facts": "Dans un service autonome, après mise à pied immédiate pour faute grave le 5 octobre 2026, le CSE régulièrement consulté après entretien et audition délibère le 13 octobre à 10 h. L’employeur transmet la demande motivée de licenciement avec procès-verbal le 15 octobre à 11 h, avec date certaine. L’inspecteur la reçoit à ce moment.",
+      "expected": "La consultation a lieu dans les dix jours. En revanche, la demande est transmise après 49 heures, une heure trop tard. Le délai de décision de huit jours, sauf prolongation justifiée par l’enquête, court de la réception du 15 octobre.",
+      "reasoning": "Dans les deux versions, la mise à pied prévue par L. 4623-5 déclenche la procédure spéciale de R. 4623-20. Les quarante-huit heures se comptent depuis la délibération, indépendamment des dix jours de consultation. R. 4623-21 retient encore un autre point de départ pour l’inspecteur."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045676925",
+        "LEGIARTI000036483048",
+        "LEGIARTI000043893877"
+      ],
+      "facts": "Après mise à pied immédiate d’un médecin du travail pour faute grave dans un service autonome, l’inspecteur refuse le licenciement après enquête contradictoire et avis du médecin inspecteur. Il notifie sa décision motivée à date certaine au médecin et à l’employeur seulement. Ce dernier entend maintenir la mise à pied jusqu’à réception par le CSE.",
+      "expected": "Il manque la notification au CSE. Pour autant, le refus annule de plein droit la mise à pied et en supprime les effets. L’employeur ne peut les prolonger pour ce motif.",
+      "reasoning": "Le 3° de R. 4623-22 vise aussi le CSE du service autonome dans les deux textes. L. 4623-5 attache l’annulation au refus lui-même, sans lui ajouter une condition de notification au comité."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045676928",
+        "LEGIARTI000045676925",
+        "LEGIARTI000036483048",
+        "LEGIARTI000025279822",
+        "LEGIARTI000043893871"
+      ],
+      "facts": "Un transfert partiel d’établissement comprend celui d’une partie du service de prévention et de santé au travail et du médecin qui y est affecté. L’application de L. 1224-1 est acquise. Quinze jours avant le transfert, l’employeur adresse à l’inspecteur un simple courriel daté dont la réception est certaine, sans lettre recommandée ni envoi recommandé électronique équivalent.",
+      "expected": "La date certaine ne suffit pas. R. 4623-23 prévoit une lettre recommandée avec avis de réception quinze jours avant le transfert. L’autorisation préalable après avis médical reste nécessaire, avec contrôle du lien avec les missions et de l’absence de discrimination.",
+      "reasoning": "Remplacer « seules les dispositions des articles » par « seuls les articles » maintient le renvoi à R. 4623-21 et R. 4623-22 pour l’enquête, la décision et sa notification. La liberté de transmission de R. 4623-20 ne s’étend pas à cette demande. Le renvoi réglementaire ne supprime pas L. 4623-5-3."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036483048",
+        "LEGIARTI000029237365"
+      ],
+      "facts": "Hors transfert, l’inspecteur refuse un licenciement le 2 février 2026. L’employeur reçoit notification le 12 février et saisit le ministre le 8 avril. Le recours est reçu le jour même. Aucune réponse n’est intervenue le 25 août.",
+      "expected": "Le recours est dans les deux mois de la notification du 12 février, même si plus de deux mois séparent le 2 février du 8 avril. Au 25 août, plus de quatre mois de silence valent rejet.",
+      "reasoning": "Dans la source et la réécriture, R. 4623-24 retient la notification de la décision visée à R. 4623-22 pour le recours, puis le silence sur ce recours pour le rejet implicite. Le second délai ne se calcule pas depuis février."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment réunir les conditions légales du transfert partiel et les formalités de R. 4623-23 sans transposer au transfert le libre choix du mode d’envoi prévu pour la demande de licenciement ?",
+      "article_ids": [
+        "LEGIARTI000045676928",
+        "LEGIARTI000045676925",
+        "LEGIARTI000036483048",
+        "LEGIARTI000025279822",
+        "LEGIARTI000043893871"
+      ]
+    }
+  ]
+}
