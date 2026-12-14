@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000049752369",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049816436",
+        "LEGIARTI000048600650",
+        "LEGIARTI000006903835"
+      ],
+      "facts": "En 2026, la présidente d’une SAS de droit privé dépose elle-même une demande complète de rescrit sur son assujettissement à l’assurance chômage, reçue à date certaine le 6 janvier. Le 12 février, France Travail rend et notifie à la SAS et à la présidente une décision explicite de non-assujettissement. Le directeur général, également mandataire social, invoque cette décision pour lui-même en faisant valoir des conditions d’exercice identiques.",
+      "expected": "La présidente pouvait saisir elle-même France Travail. La décision intervient dans les deux mois et les deux destinataires ont été avisés. Le directeur général ne peut se prévaloir pour lui-même de ce rescrit.",
+      "reasoning": "R. 5312-5-1 conserve dans les deux textes la saisine par le titulaire du mandat et la double notification. L. 5312-12-2 limite la décision à la personne visée. La similitude des mandats ne tranche pas la situation du directeur général au regard de L. 5422-13."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049816436",
+        "LEGIARTI000049816433",
+        "LEGIARTI000048600650",
+        "LEGIARTI000048600606"
+      ],
+      "facts": "Un rescrit explicite de France Travail, notifié le 12 janvier 2026 à une SAS et à son président, exclut celui-ci de l’assurance chômage. Législation et faits demeurent inchangés. Par simple réanalyse, France Travail signe le 6 mai une décision inverse notifiée aux deux intéressés le 20 mai. En juin, un organisme de recouvrement veut recouvrer au titre de L. 5422-16 les contributions de mars et avril pour ce président.",
+      "expected": "La modification prend effet le 20 mai. Le recouvrement envisagé est exclu pour mars et avril, entièrement couverts par le rescrit explicite de non-assujettissement.",
+      "reasoning": "R. 5312-5-2 retient dans les deux versions la notification du changement d’analyse. La faculté de régularisation de R. 5312-5-1 reste soumise à la protection prévue à L. 5312-12-2 pour la période couverte. Le fait que le recouvrement soit engagé après le 20 mai ne supprime pas cette protection."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049816436",
+        "LEGIARTI000049816433",
+        "LEGIARTI000048600650",
+        "LEGIARTI000048600606"
+      ],
+      "facts": "France Travail a explicitement exclu en janvier 2026 l’assujettissement d’une mandataire sociale. À législation constante, ses conditions réelles de travail décrites dans le dossier changent le 2 mars. France Travail modifie sa décision pour ce seul motif et notifie l’assujettissement à l’employeur et à la mandataire le 20 mai. L’employeur invoque le premier rescrit pour empêcher toute régularisation au titre d’avril.",
+      "expected": "La modification produit effet dès le 2 mars. Le premier rescrit ne protège plus le mois d’avril. Une régularisation reste possible dans la limite de la prescription applicable, sans que ces textes en fixent ici le montant.",
+      "reasoning": "Dans les deux rédactions, le changement des faits relève de la première date prévue par R. 5312-5-2. La condition de stabilité de L. 5312-12-2 a cessé avant avril. La protection contre le recouvrement de L. 5422-16 ne s’étend donc pas à ce mois et R. 5312-5-1 réserve la régularisation."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Lorsqu’une période de cotisations chevauche la prise d’effet d’un rescrit modificatif, comment isoler la période protégée par la décision explicite de non-assujettissement pour appliquer les règles de recouvrement ?",
+      "article_ids": [
+        "LEGIARTI000049816436",
+        "LEGIARTI000049816433",
+        "LEGIARTI000048600650",
+        "LEGIARTI000048600606"
+      ]
+    }
+  ]
+}
