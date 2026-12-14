@@ -1,0 +1,64 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000049816216",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000028651385",
+        "LEGIARTI000018526798",
+        "LEGIARTI000042674154",
+        "LEGIARTI000018765556"
+      ],
+      "facts": "Une association intermédiaire sans dérogation a déjà mis un salarié à disposition de deux sociétés commerciales privées pour 240 puis 200 heures depuis sa première mise à disposition il y a dix mois. Une troisième société propose, dans le même mois, une tâche précise et temporaire de 40 heures, ou de 41 heures en variante.",
+      "expected": "Les 40 heures atteignent exactement le plafond. Avec 41 heures, le cumul de 481 heures le dépasse. Si l’association réalise cette dernière mise à disposition, le préfet peut résilier la convention avec l’État, sans automaticité.",
+      "reasoning": "Les trois employeurs relèvent de L. 2211-1 et ne bénéficient pas des exclusions de L. 5132-9. Son 2° suit le même salarié sur vingt-quatre mois, sans repartir à zéro par entreprise. R. 5132-18 fixe la limite à 480 heures. R. 5132-22 conserve dans les deux textes la faculté de résiliation pour non-respect de L. 5132-9."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000028651385",
+        "LEGIARTI000018526804",
+        "LEGIARTI000018526802",
+        "LEGIARTI000042674154",
+        "LEGIARTI000018765556",
+        "LEGIARTI000033021132"
+      ],
+      "facts": "Une société commerciale privée dont le siège est dans le territoire conventionné demande une première mise à disposition de 35 heures pour un inventaire temporaire dans un entrepôt entièrement hors de ce territoire. Le contrat écrit entre l’association intermédiaire et la société identifie cet entrepôt. Toutes les activités d’insertion de l’association sont couvertes par la même convention.",
+      "expected": "La mise à disposition sur ce site est interdite dans les deux rédactions. Mentionner l’adresse exacte ne la rend pas admissible.",
+      "reasoning": "Le cadre de L. 5132-7 et les conditions de tâche et de durée de L. 5132-9 et R. 5132-18 pour cet employeur de L. 2211-1 ne dispensent pas du contrôle territorial. R. 5132-19 vise le lieu de l’activité, que R. 5132-20 impose de préciser, et non le siège social."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018526804",
+        "LEGIARTI000018526802",
+        "LEGIARTI000033021132"
+      ],
+      "facts": "Une association intermédiaire et une entreprise signent un contrat écrit complet pour un renfort temporaire dans le territoire conventionné. Quatre mois avant la mise à disposition, cette entreprise a procédé à un licenciement économique sur un emploi de même qualification, mais d’intitulé différent.",
+      "expected": "La mise à disposition demeure interdite, malgré le lieu conforme et le contrat écrit.",
+      "reasoning": "Le dernier alinéa de L. 5132-7 retient comme critère suffisant la même qualification dans les six mois précédents. Ni R. 5132-19 ni R. 5132-20 ne prévoient que leurs formalités ou conditions territoriales lèvent cette interdiction. La réécriture ne change pas ce résultat."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018526802",
+        "LEGIARTI000042674154",
+        "LEGIARTI000018765556",
+        "LEGIARTI000018764871",
+        "LEGIARTI000006902819"
+      ],
+      "facts": "Pour une mise à disposition de 40 heures relevant de L. 5132-9 chez une société privée, le salarié de qualification équivalente au même poste après essai reçoit 15 euros bruts par heure et une prime de poste inconditionnelle de 2 euros bruts par heure, sans autre élément. L’écrit de l’association intermédiaire mentionne seulement les 15 euros. Elle verse 600 euros bruts pour ces heures.",
+      "expected": "Les deux versions conduisent à compléter le contrat et à constater un écart de 80 euros bruts par rapport au minimum de comparaison de 680 euros.",
+      "reasoning": "Le 5° de R. 5132-20 exige de détailler la prime dans l’écrit conclu avec l’entreprise. Pour cette société de L. 2211-1 entrant dans le champ de L. 5132-9, L. 5132-11 impose aussi une rémunération au moins égale au montant de comparaison incluant les accessoires au sens de L. 3221-3. La prime omise représente 40 fois 2 euros."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment relier les composantes de rémunération à inscrire au contrat de mise à disposition et celles à retenir pour vérifier le minimum effectivement versé au salarié chez une entreprise utilisatrice ?",
+      "article_ids": [
+        "LEGIARTI000018526802",
+        "LEGIARTI000042674154",
+        "LEGIARTI000018764871",
+        "LEGIARTI000006902819"
+      ]
+    }
+  ]
+}
