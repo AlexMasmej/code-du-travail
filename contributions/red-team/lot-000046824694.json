@@ -1,0 +1,62 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000046824694",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000029172353",
+        "LEGIARTI000042487814",
+        "LEGIARTI000046824699"
+      ],
+      "facts": "En 2026, un employeur adhère le 2 novembre aux conditions du site d’activité partielle et reçoit le récépissé d’adhésion. Il dépose le 10 novembre une demande préalable complète pour son établissement unique, reçue le jour même. Le préfet ne statue pas. Le 19 novembre, l’employeur estime que quinze jours de silence se sont écoulés depuis son adhésion.",
+      "expected": "Dans les deux versions, aucune acceptation implicite n’est acquise le 19 novembre. Le second récépissé doit notamment indiquer la date et l’heure de réception de la demande et le délai du silence valant acceptation.",
+      "reasoning": "R. 5122-26 distingue l’adhésion, qui ouvre l’accès au dépôt, de la réception de la demande de R. 5122-2. R. 5122-4 attache les quinze jours à cette réception. Neuf jours seulement séparent le 10 du 19. Le raccourcissement typographique du renvoi ne déplace pas ce point de départ."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048867722",
+        "LEGIARTI000042050265",
+        "LEGIARTI000050943094",
+        "LEGIARTI000029172348"
+      ],
+      "facts": "En 2026, pour vérifier une demande d’indemnisation, une personne désignée et habilitée au sein de l’inspection du travail demande via ce traitement les heures chômées nécessaires au contrôle et le numéro d’inscription au répertoire national des salariés concernés. Confidentialité et intégrité sont assurées.",
+      "expected": "Les heures nécessaires peuvent être transmises. Le numéro est exclu de ce flux dans la source comme dans la réécriture.",
+      "reasoning": "R. 5122-5 prévoit le numéro dans la demande. La finalité de contrôle du 4° de R. 5122-20 et l’enregistrement au titre de R. 5122-21 ne suffisent pas à déterminer les destinataires. Le I de R. 5122-22 exclut expressément le numéro pour cette catégorie, même après habilitation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048867722",
+        "LEGIARTI000042050265",
+        "LEGIARTI000050943088",
+        "LEGIARTI000042050270",
+        "LEGIARTI000041757485",
+        "LEGIARTI000048841718"
+      ],
+      "facts": "En 2026, après paiement direct de l’allocation aux salariés sur décision préfectorale lors d’un redressement judiciaire, un agent du service statistique du ministère chargé de l’emploi, désigné et habilité par l’autorité responsable, demande le nom de famille, le nom d’usage et les heures indemnisées nécessaires à une statistique anonymisée. Le canal assure confidentialité et intégrité.",
+      "expected": "Les deux noms sont exclus. Les heures nécessaires peuvent être communiquées pour cette statistique. La même habilitation statistique ne permet pas de recevoir ces heures à seule fin de contrôler une fraude individuelle.",
+      "reasoning": "En cas de paiement direct au titre de R. 5122-16, le document prévu par R. 5122-17 reprend les mentions figurant au 16° de R. 3243-1. Le 2° de R. 5122-21 comprend les noms et les données d’heures. R. 5122-23 retire les deux noms du flux statistique et maintient le renvoi exclusif au 3° de R. 5122-20, distinct de son 4°."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048867722",
+        "LEGIARTI000029172363",
+        "LEGIARTI000029172348"
+      ],
+      "facts": "Dans ce traitement, deux demandes d’indemnisation distinctes atteignent la limite de cinq ans de conservation. Seule la première fait encore l’objet d’un contentieux. Les données de la seconde sont entièrement étrangères au litige. L’Agence propose de prolonger la conservation des deux dossiers jusqu’au règlement définitif.",
+      "expected": "Dans les deux textes, seules les données correspondant au contentieux sont conservées jusqu’à son règlement définitif. La seconde demande ne peut bénéficier de cette prolongation.",
+      "reasoning": "L’intégrité de la conservation prévue par R. 5122-5 ne crée pas de durée illimitée. Pour le traitement de R. 5122-20, R. 5122-24 limite l’exception aux données correspondantes et maintient l’exigence de confidentialité pendant la prolongation."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment rapprocher la liste nominative remise par l’employeur et les règles de transmission par l’Agence sans faire de l’enregistrement du numéro national une autorisation de le communiquer aux agents de l’inspection du travail ?",
+      "article_ids": [
+        "LEGIARTI000048867722",
+        "LEGIARTI000042050265",
+        "LEGIARTI000050943094",
+        "LEGIARTI000029172348"
+      ]
+    }
+  ]
+}
