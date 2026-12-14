@@ -1,0 +1,55 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000049776802",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049816339",
+        "LEGIARTI000049816337",
+        "LEGIARTI000018766928",
+        "LEGIARTI000018766925"
+      ],
+      "facts": "En juin 2026, une localité n’a ni bureau de France Travail ni bureau d’organisme conventionné avec lui. Il n’existe aucune convention applicable. Le maire recueille les déclarations des demandeurs d’emploi. Une entreprise lui propose aussi de centraliser des offres et de sélectionner des administrés pour les postes. La commune n’a engagé aucune procédure de conventionnement.",
+      "expected": "Le maire reçoit, consigne et transmet les déclarations à France Travail. Ce rôle ne permet pas à la commune de commencer les opérations de placement envisagées. Elle doit d’abord conclure la convention requise.",
+      "reasoning": "L. 5322-1 règle la transmission en l’absence de bureau. L. 5322-2 conditionne séparément les opérations de placement à une convention avec l’État et France Travail. Les deux versions de R. 5322-1 et R. 5322-3 conservent cette démarche spécifique pour devenir correspondant."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049816339",
+        "LEGIARTI000018525308",
+        "LEGIARTI000049816337",
+        "LEGIARTI000018766925",
+        "LEGIARTI000048600654"
+      ],
+      "facts": "En octobre 2026, une commune envoie au préfet et à France Travail sa demande accompagnée de la délibération municipale autorisant le maire à signer. Le préfet recueille l’avis favorable de l’instance paritaire régionale. Les moyens sont arrêtés mais la convention est toujours à l’état de projet. La commune veut ouvrir aussitôt son service de placement.",
+      "expected": "La commune doit attendre la conclusion de la convention. Ni la délibération municipale ni l’avis favorable ne remplacent cet acte, pour lequel les signatures du préfet et du directeur régional sont notamment requises.",
+      "reasoning": "La demande de R. 5322-1 puis l’avis de l’instance de L. 5312-10 prévu par R. 5322-2 sont des étapes distinctes de la conclusion visée par R. 5322-3 et L. 5322-2. La réécriture maintient cette distinction."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018525304",
+        "LEGIARTI000018525302",
+        "LEGIARTI000018766925",
+        "LEGIARTI000006903784"
+      ],
+      "facts": "En novembre 2026, dans une commune sans convention de placement, le maire demande la liste des demandeurs d’emploi domiciliés dans la commune pour déterminer leurs droits à une aide sociale municipale. Il souhaite y inclure des personnes qui travaillent dans la commune mais sont domiciliées ailleurs. Il prévoit de communiquer les renseignements nécessaires à l’adjointe déléguée à l’attribution des avantages sociaux, sans délégation de placement.",
+      "expected": "L’absence de convention de placement ne fait pas obstacle à cette demande sociale pour les personnes domiciliées dans la commune. Le seul lieu de travail ne suffit pas pour ajouter les autres. L’adjointe dispose de la délégation pertinente pour le partage envisagé.",
+      "reasoning": "L. 5322-3 prévoit une finalité sociale distincte du placement conventionné de L. 5322-2 et un critère de domicile. Dans les deux versions, R. 5322-4 précise le contenu de la communication et R. 5322-5 admet une délégation sociale sans imposer de la cumuler avec celle de placement."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer les démarches que le maire assure en l’absence de bureau, les opérations communales soumises à convention et la demande de liste limitée aux avantages sociaux ?",
+      "article_ids": [
+        "LEGIARTI000049816339",
+        "LEGIARTI000049816337",
+        "LEGIARTI000018525304",
+        "LEGIARTI000018525302",
+        "LEGIARTI000018766928",
+        "LEGIARTI000018766925",
+        "LEGIARTI000006903784"
+      ]
+    }
+  ]
+}
