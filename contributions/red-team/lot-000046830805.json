@@ -1,0 +1,48 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000046830805",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000038021770",
+        "LEGIARTI000054337187",
+        "LEGIARTI000049049390"
+      ],
+      "facts": "Une salariée d’une société privée suit avec son CPF une formation éligible de L. 6323-6 menant à une première certification professionnelle enregistrée au RNCP. Elle ne relève ni du régime linguistique spécial ni d’un projet de transition professionnelle. Aucun autre délai ne s’applique. L’action dure exactement six mois et débute le 9 mars 2027, à droit constant. Une seule journée, le 7 avril, est prévue sur le temps de travail. La demande est remise en main propre et reçue le 9 novembre 2026. Variante, elle est remise et reçue le 10 novembre.",
+      "expected": "Le 9 novembre respecte exactement les 120 jours calendaires. Le 10 novembre, il ne reste que 119 jours. La seconde demande ne respecte donc pas le minimum, même si la première absence intervient plus tard.",
+      "reasoning": "Le premier alinéa de L. 6323-17 couvre l’action suivie en partie sur le temps de travail. La source et le projet de D. 6323-4 rattachent six mois exactement au 2° du I. La durée est celle de l’action entière et le point de référence son début, indépendamment de la date de l’absence."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038021770",
+        "LEGIARTI000054337187",
+        "LEGIARTI000049049390"
+      ],
+      "facts": "Une salariée d’une société privée suit avec son CPF une formation éligible de L. 6323-6 menant à une première certification professionnelle enregistrée au RNCP. Elle ne relève ni du régime linguistique spécial ni d’un projet de transition professionnelle. Aucun autre délai ne s’applique. L’action de cinq mois débute le 2 novembre 2026. Elle se déroule le soir hors horaire de travail sauf une séance de deux heures pendant le travail le 1er décembre. La demande est remise et reçue le 3 septembre. Variante A, elle est remise et reçue le 4 septembre. Variante B, toutes les séances se déroulent finalement hors temps de travail dès la conception du programme et aucune absence n’est demandée.",
+      "expected": "Le 3 septembre laisse exactement 60 jours calendaires et le 4 seulement 59. Dans la variante B, la demande d’autorisation de D. 6323-4 n’est pas requise.",
+      "reasoning": "Dans les deux versions, même deux heures sur le temps de travail déclenchent le régime de L. 6323-17. Le 1° du I de D. 6323-4 retient le début de l’action de moins de six mois. La variante B retire le seul chevauchement avec le travail."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038021770",
+        "LEGIARTI000054337187",
+        "LEGIARTI000049049390",
+        "LEGIARTI000028697902"
+      ],
+      "facts": "Une salariée d’une société privée suit avec son CPF une formation éligible de L. 6323-6 menant à une première certification professionnelle enregistrée au RNCP. Elle ne relève ni du régime linguistique spécial ni d’un projet de transition professionnelle. Aucun autre délai ne s’applique. L’action de trois semaines commence le 2 novembre 2026. Sur les 24 heures de cours, six sont sur le temps de travail et dix-huit en dehors. La demande adressée le 20 août est reçue le 24 août. L’employeur garde le silence jusqu’au 5 octobre inclus. Toutes les séances sont effectivement suivies selon ce programme.",
+      "expected": "Au 5 octobre, la demande est acceptée tacitement. Les six heures de formation sur le temps de travail sont du travail effectif avec maintien de rémunération. L. 6323-18 ne donne pas cette qualification aux dix-huit autres heures.",
+      "reasoning": "Entre le 24 août et le 5 octobre, 42 jours calendaires se sont écoulés. Le II de D. 6323-4, dans les deux textes, fait partir les trente jours de la réception. L’acceptation prévue par L. 6323-17 n’étend pas le maintien de rémunération de L. 6323-18 au-delà des heures sur le temps de travail."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quand seule une fraction d’une action CPF se déroule pendant le travail, quelles dates déterminent le délai de demande et l’acceptation tacite, et quelles heures donnent lieu au maintien de rémunération ?",
+      "article_ids": [
+        "LEGIARTI000038021770",
+        "LEGIARTI000049049390",
+        "LEGIARTI000028697902"
+      ]
+    }
+  ]
+}
