@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000050742372",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000050742396",
+        "LEGIARTI000050742398",
+        "LEGIARTI000050742400",
+        "LEGIARTI000050742402",
+        "LEGIARTI000049699865"
+      ],
+      "facts": "En 2026, à Saint-Martin, le comité territorial unique du premier alinéa de L. 5523-9 est coprésidé par le préfet et le président du conseil territorial. L’arrêté fixe pour les 1°, 2°, 4°, 5°, 6°, 7° et 8° respectivement 6, 6, 5, 5, 4, 4 et 3 sièges. S’ajoutent les trois titulaires des 9° à 11°. Toutes ces personnes sont distinctes. Variante, un siège est ajouté au 8° sans autre modification.",
+      "expected": "Les 38 personnes réunies dans le premier cas ne dépassent pas le plafond ainsi défini. L’ajout au 8° porte le nombre plafonné à 34 et méconnaît la limite, même si ce siège ne confère aucune voix délibérative.",
+      "reasoning": "Dans les deux versions, R. 5523-15-36 retient ici sept catégories totalisant 33. Le 3° de R. 5523-15-35 ne concerne que Saint-Pierre-et-Miquelon. Les deux présidents et les trois autres titulaires sont hors plafond. Le périmètre des votes de R. 5523-15-37 ne retranche ni le 7° ni le 8° du calcul des sièges."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050742398",
+        "LEGIARTI000050742400",
+        "LEGIARTI000049699865",
+        "LEGIARTI000050746058"
+      ],
+      "facts": "En 2026, à Saint-Pierre-et-Miquelon, le comité unique relève du premier alinéa de L. 5523-9. Pour un titulaire représentant une commune au 3°, le préfet nomme deux suppléants, chacun sur proposition du maire concerné. Variante, un seul suppléant est nommé et seul le président du conseil territorial l’a proposé, sans proposition du maire.",
+      "expected": "La pluralité de suppléants est permise dans le premier cas. Dans la variante, la proposition du président du conseil territorial seul ne satisfait pas la règle applicable au siège communal.",
+      "reasoning": "Les deux textes étendent par R. 5523-15-36 la suppléance de R. 5311-36 à cette catégorie. Un ou plusieurs suppléants peuvent être nommés selon les mêmes conditions que le titulaire. La proposition du 2° vaut pour la collectivité territoriale et ne remplace pas celle du 3° pour les communes."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050742398",
+        "LEGIARTI000050742402",
+        "LEGIARTI000049699865",
+        "LEGIARTI000049752301"
+      ],
+      "facts": "En 2026, dans le comité unique de Saint-Barthélemy relevant du premier alinéa de L. 5523-9, deux organisations syndicales régionales et interprofessionnelles distinctes sont représentées uniquement au 6°, la première par trois titulaires et la seconde par un. Une organisation patronale régionale dispose de deux sièges au seul 8°. Chaque titulaire demande une voix au titre de son siège.",
+      "expected": "Les deux syndicats disposent ensemble de deux voix, une chacun. Les deux sièges patronaux du 8° n’apportent aucune voix délibérative.",
+      "reasoning": "Dans les deux versions de R. 5523-15-37, la règle spéciale pour le 6° attribue une voix par organisation et non par titulaire. La répartition selon l’audience nationale de R. 5311-38 ne s’étend pas à ces deux syndicats régionaux. Le 8° se situe en dehors des 1° à 6° admis à délibérer avec les présidents."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment identifier l’autorité de proposition pour chacun des suppléants d’un représentant communal à Saint-Pierre-et-Miquelon ?",
+      "article_ids": [
+        "LEGIARTI000050742398",
+        "LEGIARTI000050742400",
+        "LEGIARTI000050746058"
+      ]
+    }
+  ]
+}
