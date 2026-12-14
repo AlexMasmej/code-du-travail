@@ -1,0 +1,60 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000045920175",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018524924",
+        "LEGIARTI000018524922",
+        "LEGIARTI000018524920",
+        "LEGIARTI000018524918",
+        "LEGIARTI000006903890",
+        "LEGIARTI000006903891",
+        "LEGIARTI000006903892"
+      ],
+      "facts": "Le lundi 9 mars 2026, un chantier privé relevant du régime des intempéries est régulièrement arrêté. Deux salariés aptes perdent chacun huit heures, leur première interruption de l’année. Dans les deux mois précédant l’arrêt, ils ont travaillé dans cette seule entreprise du bâtiment, exactement 199 heures pour A et 200 pour B. Les autres conditions sont réunies, sans activité parallèle ni indemnité concurrente.",
+      "expected": "A manque le minimum d’une heure. B l’atteint et peut être indemnisé pour sept heures à l’échéance normale de la paie.",
+      "reasoning": "L. 5424-11 et D. 5424-11 exigent au moins 200 heures avant l’arrêt. La carence de L. 5424-12 et D. 5424-12 s’impute sur les heures perdues, sans retrancher une heure du travail antérieur. Les plafonds de D. 5424-13 et D. 5424-14 ne réduisent pas les sept heures et L. 5424-13 fixe le paiement. Les deux rédactions concordent."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018524922",
+        "LEGIARTI000018524920",
+        "LEGIARTI000018524906",
+        "LEGIARTI000018524902",
+        "LEGIARTI000006903891",
+        "LEGIARTI000006903892"
+      ],
+      "facts": "Le 12 octobre 2026, un chantier privé du bâtiment est régulièrement fermé pour intempéries pendant les huit heures prévues. Le salarié éligible reste disponible. Son employeur l’occupe les trois premières heures en atelier au salaire antérieur. Les cinq suivantes sont intégralement perdues. Il n’a subi aucun autre arrêt de l’année et n’exerce aucune autre activité.",
+      "expected": "Trois heures sont payées au salaire maintenu et quatre heures sont indemnisables pour intempéries. La première des cinq heures réellement perdues supporte la carence.",
+      "reasoning": "Dans les deux versions, D. 5424-18 et D. 5424-20 distinguent la disponibilité du travail effectivement fourni à la même entreprise. Ces trois heures rémunérées ne sont pas perdues. Sur les cinq restantes, L. 5424-12 et D. 5424-12 écartent une heure. Le plafond de D. 5424-13 ne joue pas. Le travail interne ne constitue pas ici une autre activité salariée au sens de L. 5424-13."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018524922",
+        "LEGIARTI000018524920",
+        "LEGIARTI000018524918",
+        "LEGIARTI000006903891"
+      ],
+      "facts": "Sur un chantier privé du bâtiment, un salarié éligible a déjà reçu 54 indemnités journalières d’intempéries en 2026, toutes avant octobre. Un arrêt régulier et continu lui fait perdre les huit heures du lundi 12 octobre puis les huit heures du mardi 13 octobre. Aucune autre heure n’a été perdue cette semaine. Toutes les autres conditions sont satisfaites.",
+      "expected": "Sept heures sont indemnisables le lundi au titre de la 55e journée. Le mardi ne donne pas lieu à une 56e indemnité, même sans nouvelle carence.",
+      "reasoning": "L. 5424-12 distingue la carence et le maximum annuel. D. 5424-12 ne décompte qu’une première heure pour cet arrêt continu. Les plafonds horaires de D. 5424-13 laisseraient place aux huit heures du mardi, mais D. 5424-14 limite à 55 le nombre d’indemnités journalières de l’année civile dans les deux textes."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Dans quel ordre vérifier l’activité antérieure, retrancher le travail en atelier, appliquer la carence puis contrôler le plafond annuel lorsque la dernière journée indemnisable tombe au milieu d’un arrêt ?",
+      "article_ids": [
+        "LEGIARTI000018524924",
+        "LEGIARTI000018524922",
+        "LEGIARTI000018524920",
+        "LEGIARTI000018524918",
+        "LEGIARTI000018524902",
+        "LEGIARTI000006903890",
+        "LEGIARTI000006903891",
+        "LEGIARTI000006903892"
+      ]
+    }
+  ]
+}
