@@ -1,0 +1,48 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018521446",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018521446",
+        "LEGIARTI000018521448",
+        "LEGIARTI000042442661"
+      ],
+      "facts": "Deux employeurs versent respectivement 600 € et 900 € de pécule à la Caisse des dépôts et consignations pour le même enfant mineur. Entre les deux versements, l’enfant a déménagé et son représentant légal a changé. Chaque déclaration est exacte à sa date. L’état civil permet d’identifier sans doute le même enfant, toujours mineur et non émancipé.",
+      "expected": "Les deux versements sont à porter au compte de l’enfant, soit 1 500 € de versements au total. Le changement de domicile et de représentant ne justifie pas à lui seul de séparer les sommes.",
+      "reasoning": "R. 7124-35 détaille les renseignements communiqués à chaque versement. Dans la source comme dans la réécriture de R. 7124-36, le compte est ouvert au nom de chaque mineur. Les employeurs et les représentants successifs ne deviennent pas titulaires du pécule géré pour lui selon L. 7124-9."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018521446",
+        "LEGIARTI000045711711",
+        "LEGIARTI000042442661",
+        "LEGIARTI000018521450"
+      ],
+      "facts": "En février 2026, la Caisse adresse au seul représentant légal d’un enfant mineur non émancipé le relevé complet de 2025. Le représentant présente ce relevé comme unique justificatif pour prélever 400 € sur le pécule en vue d’une dépense familiale courante. Il n’y a ni urgence ni autorisation du président de la commission.",
+      "expected": "La transmission annuelle au représentant est permise. Elle ne lui donne aucun droit de prélever les 400 € demandés.",
+      "reasoning": "Les deux rédactions de R. 7124-37 distinguent le titulaire du destinataire possible de l’information. Selon R. 7124-36, le compte reste au nom du mineur. Pour les prélèvements sur le pécule, L. 7124-9 et R. 7124-34 exigent une autorisation exceptionnelle en urgence, dans l’intérêt exclusif de l’enfant."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045711711",
+        "LEGIARTI000042442661",
+        "LEGIARTI000018521450"
+      ],
+      "facts": "En 2026, pour une urgence et dans le seul intérêt de l’enfant, le président de la commission autorise ses représentants à prélever 300 € sur un pécule de 2 000 €. Les fonds prélevés sont intégralement affectés à l’usage autorisé. L’enfant reste mineur non émancipé. Les représentants demandent de transférer aussi le solde à un compte ordinaire en invoquant cette autorisation.",
+      "expected": "Les 1 700 € restants demeurent sous la gestion de la Caisse. L’autorisation ponctuelle ne déclenche pas le transfert du solde prévu par R. 7124-37.",
+      "reasoning": "L’exception de prélèvement organisée par L. 7124-9 et R. 7124-34 laisse subsister la gestion du reste du pécule. Pour le transfert à un compte ordinaire, la source et la réécriture de R. 7124-37 retiennent la majorité ou la communication de la décision définitive d’émancipation. Aucun de ces événements ne s’est produit."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L’envoi du relevé annuel au représentant légal du mineur peut-il valoir autorisation de prélèvement ou faut-il une décision distincte du président de la commission pour une dépense urgente dans l’intérêt exclusif de l’enfant ?",
+      "article_ids": [
+        "LEGIARTI000045711711",
+        "LEGIARTI000042442661",
+        "LEGIARTI000018521450"
+      ]
+    }
+  ]
+}
