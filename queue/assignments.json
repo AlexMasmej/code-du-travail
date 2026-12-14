@@ -1235,14 +1235,15 @@
       "unit": "lot-000006901782",
       "mission": "simplify",
       "basis": "initial",
-      "status": "review",
+      "status": "done",
       "pr": 221,
       "assigned_at": "2026-12-04T13:13:28Z",
       "expires_at": "2026-12-06T13:13:28Z",
       "notified": "active",
       "checked_head": "f95bab31ac3c8ba59a8f9733b12de76a70443801",
       "file_matches": true,
-      "next_status_check": "2026-12-15T00:26:33Z"
+      "next_status_check": "2026-12-15T00:26:33Z",
+      "finished_at": "2026-12-14T20:31:00Z"
     },
     "203": {
       "owner": "vdaronnat-a11y",
@@ -40818,15 +40819,28 @@
       "unit": "inter-a24a4e59540acb7c722c24232f0554da7020084f47b8d31069e90e9c87050916",
       "mission": "cross-check",
       "basis": "cross-inter-a24a4e59540acb7c722c24232f0554da7020084f47b8d31069e90e9c87050916",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5774,
       "assigned_at": "2026-12-14T20:29:05Z",
       "expires_at": "2026-12-16T20:29:05Z",
       "web_ticket": "edad347f54134ea7b0d57f73b177d3c6",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "6f052c78563c1f1eb4a9d756d1ddd844b7e9379a",
+      "file_matches": true
+    },
+    "5775": {
+      "owner": "VivaldyCEO",
+      "unit": "inter-c3970755b81d56eb5aa5087c87aef5f108483973f14c8acc186774750ef0ef49",
+      "mission": "cross-check",
+      "basis": "cross-inter-c3970755b81d56eb5aa5087c87aef5f108483973f14c8acc186774750ef0ef49",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-14T20:31:00Z",
+      "expires_at": "2026-12-16T20:31:00Z",
+      "web_ticket": "8b94c0d933094e7799d8213a24144e38"
     }
   },
-  "updated_at": "2026-12-14T20:30:02Z",
+  "updated_at": "2026-12-14T20:31:37Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -41490,7 +41504,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "203": {
       "evidence": "self-declared",
@@ -63690,12 +63704,20 @@
       "mode": "durable",
       "until": "2026-12-16T20:30:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "5775": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-16T20:30:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-14T20:29:05Z",
+    "observed_at": "2026-12-14T20:31:00Z",
     "complete": true,
     "entries": [
       {
@@ -63830,13 +63852,6 @@
         "owner": "vdaronnat-a11y",
         "mission": "simplify",
         "unit": "lot-000052437031"
-      },
-      {
-        "pr": 221,
-        "head": "f95bab31ac3c8ba59a8f9733b12de76a70443801",
-        "owner": "vdaronnat-a11y",
-        "mission": "simplify",
-        "unit": "lot-000006901782"
       },
       {
         "pr": 222,
@@ -78299,12 +78314,19 @@
         "owner": "VivaldyCEO",
         "mission": "cross-check",
         "unit": "inter-b278ebaa4479a56001efb8cf7bf6adad3b305be469d54a2850849ce48e391b11"
+      },
+      {
+        "pr": 5774,
+        "head": "6f052c78563c1f1eb4a9d756d1ddd844b7e9379a",
+        "owner": "VivaldyCEO",
+        "mission": "cross-check",
+        "unit": "inter-a24a4e59540acb7c722c24232f0554da7020084f47b8d31069e90e9c87050916"
       }
     ],
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "9b5b5850bee8ff9064592ffc54fa6d76ec3be55b",
+        "base": "a15e4633b1f8b7a88ac22886cce2420cc1d0493c",
         "changed_files": 6,
         "files": [
           {
@@ -78335,7 +78357,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "9b5b5850bee8ff9064592ffc54fa6d76ec3be55b",
+        "base": "a15e4633b1f8b7a88ac22886cce2420cc1d0493c",
         "changed_files": 4,
         "files": [
           {
@@ -78358,7 +78380,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "9b5b5850bee8ff9064592ffc54fa6d76ec3be55b",
+        "base": "a15e4633b1f8b7a88ac22886cce2420cc1d0493c",
         "changed_files": 3,
         "files": [
           {
