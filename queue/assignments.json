@@ -26534,7 +26534,8 @@
       "web_ticket": "7e062acfc3244741a1da5535e9225a01",
       "notified": "active",
       "checked_head": "f6814476ed48f150a330ff0416eeaf90c4dd981a",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-14T06:32:01Z"
     },
     "3617": {
       "owner": "AlexMasmej",
@@ -26727,7 +26728,8 @@
       "web_ticket": "3a238e61c4be4d29bfe07bc063ff3d5c",
       "notified": "active",
       "checked_head": "d61fb897fee74bdd583456884d546b1bb68f35e5",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-14T06:32:01Z"
     },
     "3644": {
       "owner": "AlexMasmej",
@@ -38022,12 +38024,14 @@
       "unit": "lot-000038025050",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5387,
       "assigned_at": "2026-12-14T00:26:33Z",
       "expires_at": "2026-12-16T00:26:33Z",
       "web_ticket": "aee7a717c13555ea9f3f0df5b35a27e6",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "5121841110ced4f48ac144f93d4fbd8536d07c27",
+      "file_matches": true
     },
     "5386": {
       "owner": "tguillemaud",
@@ -38042,7 +38046,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-14T00:30:12Z",
+  "updated_at": "2026-12-14T00:32:45Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -59386,7 +59390,7 @@
       "mode": "durable",
       "until": "2026-12-18T00:00:00Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "5386": {
       "evidence": "self-declared",
@@ -59399,7 +59403,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-14T00:29:26Z",
+    "observed_at": "2026-12-14T00:32:01Z",
     "complete": true,
     "entries": [
       {
@@ -72687,6 +72691,13 @@
         "owner": "tguillemaud",
         "mission": "simplify",
         "unit": "lot-000006904420"
+      },
+      {
+        "pr": 5387,
+        "head": "5121841110ced4f48ac144f93d4fbd8536d07c27",
+        "owner": "tguillemaud",
+        "mission": "simplify",
+        "unit": "lot-000038025050"
       }
     ],
     "file_cache": {
