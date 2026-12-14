@@ -38701,11 +38701,13 @@
       "unit": "lot-000031571221",
       "mission": "red-team",
       "basis": "draft-54f594909b9d746ff3ebf299c377f8d95c2642a537733bb9a4d91064bf5bc6ab",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5486,
       "assigned_at": "2026-12-14T05:45:02Z",
       "expires_at": "2026-12-16T05:45:02Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "d8d5c11cb9904f06c77860827ceb27fcc6f8ce5e",
+      "file_matches": true
     },
     "5482": {
       "owner": "Berfhaen",
@@ -38726,15 +38728,28 @@
       "unit": "inter-77814f433153c9eaed77cb993e0979adb735ff659dca7de066b6795236c2f2d6",
       "mission": "cross-check",
       "basis": "cross-inter-77814f433153c9eaed77cb993e0979adb735ff659dca7de066b6795236c2f2d6",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 5487,
       "assigned_at": "2026-12-14T05:48:15Z",
       "expires_at": "2026-12-16T05:48:15Z",
       "web_ticket": "5b285d83c77a599f954bcf63dc7cd4fa",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "617b65198087df97e535b798898c9cafecb1dbf9",
+      "file_matches": true
+    },
+    "5488": {
+      "owner": "Berfhaen",
+      "unit": "inter-4351f597505022c9010eedc67bbe26c77a39d6fc64459fd31e03682f8e5363f0",
+      "mission": "cross-check",
+      "basis": "cross-inter-4351f597505022c9010eedc67bbe26c77a39d6fc64459fd31e03682f8e5363f0",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-14T05:51:13Z",
+      "expires_at": "2026-12-16T05:51:13Z",
+      "web_ticket": "3b88e979e8a95d78a377cd509553e05e"
     }
   },
-  "updated_at": "2026-12-14T05:48:56Z",
+  "updated_at": "2026-12-14T05:51:59Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -60438,7 +60453,7 @@
       "mode": "durable",
       "until": "2026-12-18T00:00:00Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "5482": {
       "evidence": "self-declared",
@@ -60454,12 +60469,20 @@
       "mode": "durable",
       "until": "2026-12-16T14:00:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "5488": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-16T14:00:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-14T05:48:15Z",
+    "observed_at": "2026-12-14T05:51:13Z",
     "complete": true,
     "entries": [
       {
@@ -74111,6 +74134,20 @@
         "owner": "Berfhaen",
         "mission": "cross-check",
         "unit": "inter-bc9cb87e2dbe0f2286b7b5f7cc2124aadc93e60a645f2bcd15b44bab8187551c"
+      },
+      {
+        "pr": 5486,
+        "head": "d8d5c11cb9904f06c77860827ceb27fcc6f8ce5e",
+        "owner": "tguillemaud",
+        "mission": "red-team",
+        "unit": "lot-000031571221"
+      },
+      {
+        "pr": 5487,
+        "head": "617b65198087df97e535b798898c9cafecb1dbf9",
+        "owner": "Berfhaen",
+        "mission": "cross-check",
+        "unit": "inter-77814f433153c9eaed77cb993e0979adb735ff659dca7de066b6795236c2f2d6"
       }
     ],
     "file_cache": {
