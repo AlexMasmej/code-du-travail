@@ -1,0 +1,64 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018527713",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018527689",
+        "LEGIARTI000022356444",
+        "LEGIARTI000018527724",
+        "LEGIARTI000018527719",
+        "LEGIARTI000018527717"
+      ],
+      "facts": "En métropole, en 2026, quatre représentants des employeurs et deux des salariés assistent à la première séance de chacun des deux conseils de l’OPPBTP, national et régional. Un représentant de la caisse régionale siège aussi en région. Pour chaque conseil, une urgence motivée justifie une nouvelle convocation à J+10 pour J+12. Les mêmes personnes reviennent. Seul le président du conseil régional ajoute un point à l’ordre du jour.",
+      "expected": "Aucun conseil ne peut délibérer lors de la première séance. À la seconde, seul le conseil national peut se prévaloir de la dispense de quorum sur l’ordre du jour annoncé.",
+      "reasoning": "Les articles R. 4643-8 et R. 4643-24 exigent trois membres par catégorie. La voix consultative de la caisse ne comble pas le déficit côté salariés. La nouvelle convocation dans les quinze jours doit conserver le même ordre du jour. L’urgence motivée écarte le délai ordinaire de communication des dossiers nationaux de R. 4643-9 sans lever cette condition."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018527689",
+        "LEGIARTI000018527687",
+        "LEGIARTI000018527674",
+        "LEGIARTI000018527724",
+        "LEGIARTI000018527722"
+      ],
+      "facts": "Une organisation patronale représentative au plan national propose au conseil du comité national, pour un siège au conseil régional, une professionnelle qui justifie de cinq ans exactement d’activité dans le BTP. Elle la dit déjà nommée par sa seule proposition. Les deux conseils envisagent chacun d’élire un président et un vice-président issus du collège employeur.",
+      "expected": "La durée exigée est atteinte. La nomination régionale reste à faire par le conseil du comité national. Aucun des deux bureaux envisagés ne respecte la composition exigée.",
+      "reasoning": "R. 4643-28 inclut cinq années. R. 4643-22 distingue proposition et nomination, tandis que R. 4643-6 soumet les désignations au conseil national à approbation ministérielle. Dans les deux conseils, l’élection annuelle au sein du conseil impose de choisir le vice-président dans l’autre catégorie."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018527711",
+        "LEGIARTI000018527705",
+        "LEGIARTI000018527726"
+      ],
+      "facts": "Après débat d’orientation en octobre et avis financier favorable, le conseil du comité national adopte le budget primitif quarante jours avant le début de l’exercice. Le ministre signifie son opposition dix-huit jours après cette adoption. Pour comparaison, dans un autre exercice, il réagit au même délai à une modification en cours de gestion approuvée par ce conseil après avis favorable, sans opposition antérieure.",
+      "expected": "L’opposition empêche l’exécution du budget primitif. Dans le second cas, le délai d’opposition à la modification était déjà écoulé.",
+      "reasoning": "Le comité financier donne un avis selon R. 4643-15. Le pouvoir budgétaire appartient au conseil selon R. 4643-5 et R. 4643-12. Le délai d’opposition court de l’adoption et vaut vingt et un jours pour le budget primitif, quinze pour sa modification. La reprise par douzièmes du précédent budget suppose une autorisation ministérielle."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018527707",
+        "LEGIARTI000018527705",
+        "LEGIARTI000018527703",
+        "LEGIARTI000018527701"
+      ],
+      "facts": "Le secrétaire général convoque le comité financier une seule fois dans l’année, sans urgence. Les membres reçoivent les documents dix jours avant cette séance consacrée au financement d’un investissement. Le secrétaire général attend la deuxième réunion suivante du comité national pour lui présenter l’avis.",
+      "expected": "L’avis relève du comité financier, mais la fréquence des réunions, le délai de transmission des documents et le moment du compte rendu méconnaissent chacun une exigence distincte.",
+      "reasoning": "R. 4643-14 à R. 4643-17 imposent au moins deux réunions annuelles, couvrent le financement des investissements et prévoient quinze jours pour les pièces hors urgence. Le secrétaire général doit communiquer l’avis dès la première réunion suivante du comité national."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "À quelles conditions peut-on rapprocher les deux règles de quorum sans compter les participants consultatifs régionaux comme membres d’un collège ni étendre à la région le délai d’envoi des dossiers nationaux ?",
+      "article_ids": [
+        "LEGIARTI000018527689",
+        "LEGIARTI000022356444",
+        "LEGIARTI000018527724",
+        "LEGIARTI000018527719",
+        "LEGIARTI000018527717"
+      ]
+    }
+  ]
+}
