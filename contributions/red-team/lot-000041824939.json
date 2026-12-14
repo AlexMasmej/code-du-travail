@@ -1,0 +1,62 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000041824939",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000041824947",
+        "LEGIARTI000041824965",
+        "LEGIARTI000037385939",
+        "LEGIARTI000038033238",
+        "LEGIARTI000041770354",
+        "LEGIARTI000038922674"
+      ],
+      "facts": "Une commune relevant de L. 6227-1 conclut un premier contrat d’apprentissage de trois ans le 1er septembre 2025, exécuté dès cette date, sans réduction du cycle. L’apprentie atteint dix-huit ans le 12 octobre 2026. La commune a choisi dix points de majoration pendant tout le contrat. Aucune autre règle de majoration ni clause plus favorable ne joue. Quels taux en octobre et novembre 2026 ?",
+      "expected": "En octobre, 49 % du SMIC, soit 39 + 10. Dès le 1er novembre, 61 % du SMIC, soit 51 + 10. La première année déjà exécutée reste acquise.",
+      "reasoning": "D. 6272-1 renvoie aux modalités générales. D. 6222-31 reporte le changement de tranche au mois suivant l’anniversaire et maintient les années exécutées. Dans les deux versions de D. 6272-2, le mot « points » s’applique au choix de dix comme à celui de vingt. Le calcul reste additif sur le barème de deuxième année de D. 6222-26."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000041824947",
+        "LEGIARTI000041824965",
+        "LEGIARTI000037385939",
+        "LEGIARTI000038033238",
+        "LEGIARTI000041770366",
+        "LEGIARTI000038922674"
+      ],
+      "facts": "Une commune relevant de L. 6227-1 recrute le 1er septembre 2026 un apprenti de vingt ans pour une licence professionnelle en un an après un diplôme de niveau inférieur obtenu sous statut scolaire. C’est son premier contrat. Pour octobre, avant ses vingt et un ans, la commune choisit vingt points de majoration. Variante, elle ne choisit aucune majoration. Aucune autre disposition plus favorable ou majoration ne s’applique.",
+      "expected": "Le taux est de 71 % du SMIC avec la majoration et de 51 % sans elle. Un calcul de 43 + 20 = 63 % prendrait une mauvaise année de référence.",
+      "reasoning": "D. 6222-32 impose pour la licence professionnelle le taux de deuxième année de D. 6222-26, même au début de ce contrat. Le renvoi de D. 6272-1 et le caractère facultatif de la majoration publique subsistent dans la réécriture. Les vingt points s’ajoutent donc au taux de 51 %."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000041824947",
+        "LEGIARTI000041824965",
+        "LEGIARTI000049854569",
+        "LEGIARTI000037385939",
+        "LEGIARTI000038033238",
+        "LEGIARTI000041770366",
+        "LEGIARTI000038922674"
+      ],
+      "facts": "En septembre 2026, le service de dépôt reçoit un premier contrat conclu ce mois-là entre une commune relevant de L. 6227-1 et un jeune de dix-neuf ans pour une licence professionnelle en un an après un diplôme scolaire de niveau inférieur. La commune n’opte pour aucune majoration. Le contrat fixe 43 % du SMIC pour ce premier mois, sans autre disposition plus favorable ni autre majoration applicable. Toutes les autres conditions sont remplies. Variante, la clause fixe 51 %.",
+      "expected": "À 43 %, le dépôt est refusé. Le motif doit être précisé dans la notification adressée à la commune, à l’apprenti et au CFA, éventuellement par voie dématérialisée. À 51 %, ce motif de refus disparaît.",
+      "reasoning": "La faculté de D. 6272-2 laisse intact le minimum propre à la licence professionnelle. Le 3° de D. 6275-2 inclut D. 6222-32 dans le contrôle de rémunération. La source et la réécriture maintiennent le refus dès qu’une seule condition manque, sans exiger une seconde irrégularité."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour un apprenti du secteur public, comment déterminer l’année du barème en licence professionnelle ou au franchissement d’une tranche d’âge, puis distinguer la majoration facultative du minimum contrôlé lors du dépôt ?",
+      "article_ids": [
+        "LEGIARTI000041824947",
+        "LEGIARTI000041824965",
+        "LEGIARTI000049854569",
+        "LEGIARTI000037385939",
+        "LEGIARTI000038033238",
+        "LEGIARTI000041770354",
+        "LEGIARTI000041770366",
+        "LEGIARTI000038922674"
+      ]
+    }
+  ]
+}
