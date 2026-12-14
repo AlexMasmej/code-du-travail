@@ -1,0 +1,53 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000029005667",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018524494",
+        "LEGIARTI000018524492",
+        "LEGIARTI000018524490",
+        "LEGIARTI000018524488"
+      ],
+      "facts": "Une entreprise de Guadeloupe qui accroît et diversifie ses débouchés matériels et immatériels présente un dossier complet. Le représentant de l’État saisit le président du conseil régional le jour même. Cinq semaines plus tard, celui-ci n’a pas répondu et le représentant de l’État n’a pas encore statué. L’entreprise invoque le silence du président comme agrément.",
+      "expected": "L’avis est réputé donné. Ce seul silence ne vaut pas agrément. Le représentant de l’État peut encore demander les informations complémentaires nécessaires à l’appréciation du projet.",
+      "reasoning": "Dans la source comme dans la rédaction proposée, R. 5522-45 ouvre une possibilité. Le délai de quatre semaines de R. 5522-47 court de la saisine et concerne le seul avis. R. 5522-46 réserve au représentant de l’État l’appréciation de l’intérêt économique et R. 5522-48 lui permet de compléter son information."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018524486",
+        "LEGIARTI000018524484",
+        "LEGIARTI000018524482",
+        "LEGIARTI000018524478",
+        "LEGIARTI000018524474"
+      ],
+      "facts": "Une entreprise guadeloupéenne a un effectif moyen calculé de 10,4 en 2025, sans contrat d’accès à l’emploi. L’agrément de février 2026 retient 10. À cette date elle compte dix salariés à temps plein. En mars elle crée un seul poste à mi-temps, sans départ. Elle est à jour de ses obligations fiscales et sociales et transmet les informations requises à temps.",
+      "expected": "La référence est bien de 10. La hausse à 10,5 équivalents temps plein ne donne lieu à aucune prime pour ce demi-poste. Avec un poste entier créé dans les mêmes conditions, une unité serait prise en compte.",
+      "reasoning": "Les deux versions de R. 5522-49 et R. 5522-50 conservent la même référence et exigent une hausse. L’arrondi de R. 5522-51 porte sur la moyenne de l’année précédente. Pour la création nette postérieure à l’agrément visée par R. 5522-52, R. 5522-54 écarte la fraction au lieu de l’arrondir."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018524486",
+        "LEGIARTI000018524484",
+        "LEGIARTI000018524478",
+        "LEGIARTI000018524474",
+        "LEGIARTI000018524472"
+      ],
+      "facts": "Un établissement unique en Guadeloupe passe de 10 emplois à temps plein, référence de son agrément, à 11 puis 12 par deux créations nettes successives après agrément. Les deux primes sont en cours de versement. Un salarié présent avant l’agrément quitte ensuite l’entreprise sans remplacement. Les obligations déclaratives, fiscales et sociales restent remplies.",
+      "expected": "À 11 emplois, la prime de la seconde création est suspendue. La première continue, même si le départ concerne un salarié plus ancien.",
+      "reasoning": "Le dépassement de la référence exigé dans les deux rédactions subsiste. R. 5522-52 et R. 5522-54 conduisent à compter une seule unité supplémentaire. R. 5522-55 impute la baisse d’une unité à la création la plus récente, indépendamment de l’identité du salarié parti."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer l’arrondi de la référence inscrite dans l’agrément du décompte des emplois supplémentaires lorsque la hausse ne représente qu’une fraction de temps plein ?",
+      "article_ids": [
+        "LEGIARTI000018524486",
+        "LEGIARTI000018524484",
+        "LEGIARTI000018524482",
+        "LEGIARTI000018524474"
+      ]
+    }
+  ]
+}
