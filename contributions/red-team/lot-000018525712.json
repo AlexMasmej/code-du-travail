@@ -1,0 +1,54 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018525712",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000043320795",
+        "LEGIARTI000043320792",
+        "LEGIARTI000018766932",
+        "LEGIARTI000024197709"
+      ],
+      "facts": "En octobre 2026, une société recrute en France un salarié étranger soumis à vérification, sans dispense ni régime spécial. Son titre autorise expressément une seule profession. La société a saisi régulièrement le préfet compétent une semaine avant l’embauche et n’a reçu aucune réponse après expiration des deux jours ouvrables suivant la réception. Elle envisage de l’employer dans une autre profession, sans autre titre.",
+      "expected": "La formalité de vérification est réputée accomplie. L’embauche dans la seconde profession reste interdite. Le silence ne modifie pas le titre.",
+      "reasoning": "R. 5221-41 met en œuvre L. 5221-8. R. 5221-42 distingue l’anticipation de la demande et le délai de réponse courant à réception. Dans les deux versions, le silence ne concerne que la vérification. Le second alinéa de L. 8251-1 interdit d’employer hors des limites professionnelles du titre."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043320795",
+        "LEGIARTI000018525690",
+        "LEGIARTI000018766932",
+        "LEGIARTI000024197709",
+        "LEGIARTI000020959326"
+      ],
+      "facts": "Une entreprise de travail temporaire a vérifié auprès du préfet, avec réponse positive, le titre de séjour d’un salarié étranger soumis à vérification. Le titre autorise les deux missions et reste valide jusqu’en décembre 2026. La première a lieu en juin et la seconde en septembre chez un autre client de la même entreprise de travail temporaire.",
+      "expected": "La vérification est réputée remplie pour la seconde mission malgré le changement d’entreprise utilisatrice. Cette réponse se limite à la formalité de l’employeur intérimaire.",
+      "reasoning": "L. 1251-1 distingue le contrat de mission et la mise à disposition. Pour la vérification de L. 5221-8 réalisée selon R. 5221-41, R. 5221-44 conserve le critère de la même entreprise de travail temporaire pendant la validité du titre. La portée matérielle du titre exigée par L. 8251-1 est respectée."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043320795",
+        "LEGIARTI000043320792",
+        "LEGIARTI000018525690",
+        "LEGIARTI000018766932",
+        "LEGIARTI000020959326"
+      ],
+      "facts": "En 2026, un salarié étranger non dispensé de vérification reste chez le même client pour une nouvelle mission autorisée par son titre encore valide. Cette fois le contrat de mission est conclu avec une autre entreprise de travail temporaire, juridiquement indépendante. Seule la première a vérifié le titre et obtenu une réponse positive.",
+      "expected": "La seconde entreprise doit effectuer sa propre démarche auprès du préfet compétent au moins deux jours ouvrables avant la prise d’effet de l’embauche.",
+      "reasoning": "L. 1251-1 identifie la seconde entreprise comme nouvel employeur au sens de L. 5221-8. La formalité réputée remplie par R. 5221-44 ne se transmet pas avec le client. La ponctuation du renvoi ne change ni cette limite ni les règles de saisine de R. 5221-41 et R. 5221-42."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour deux missions successives, comment distinguer le changement d’utilisateur du changement d’employeur afin de déterminer qui doit vérifier le titre et quelles limites professionnelles restent opposables ?",
+      "article_ids": [
+        "LEGIARTI000043320795",
+        "LEGIARTI000018525690",
+        "LEGIARTI000018766932",
+        "LEGIARTI000024197709",
+        "LEGIARTI000020959326"
+      ]
+    }
+  ]
+}
