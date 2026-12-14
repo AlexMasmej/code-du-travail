@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000040340741",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000039738029",
+        "LEGIARTI000038030723",
+        "LEGIARTI000038610058",
+        "LEGIARTI000045369571"
+      ],
+      "facts": "Le projet de transition professionnelle est accordé et réalisé sur le temps de travail. Le salarié à temps plein, en CDI depuis cinq ans dans la même entreprise, est assidu et fournit ses justificatifs. Aucun complément plus favorable ne s’applique. La formation continue de deux mois débute le 1er octobre 2026. Les salaires bruts, versés en fin de chaque mois sans autres éléments, sont de 5 000 € par mois d’octobre 2025 à mai 2026 puis de 6 500 € par mois de juin à septembre 2026. Deux SMIC mensuels bruts à durée légale restent inférieurs à 4 950 € sur toute la période considérée.",
+      "expected": "Les douze mois totalisent 66 000 €. Le salaire moyen est de 5 500 €, soit une rémunération mensuelle brute de 4 950 € au titre du projet, et non 5 850 € sur la seule base des quatre derniers mois.",
+      "reasoning": "Le salarié relève du 1° du I de D. 6323-9. Dans la source et la réécriture, le II de D. 6323-18-3 retient douze mois. Le calcul est (8 × 5 000 + 4 × 6 500) / 12. Les 90 % du 1° du II de D. 6323-18-4 dépassent ici le plancher."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000039738029",
+        "LEGIARTI000038030723",
+        "LEGIARTI000038610058",
+        "LEGIARTI000045369571"
+      ],
+      "facts": "Le projet de transition professionnelle est accordé et réalisé sur le temps de travail. Le salarié à temps plein, en CDI depuis cinq ans dans la même entreprise, est assidu et fournit ses justificatifs. Aucun complément plus favorable ne s’applique. En 2026, le congé couvre une formation continue à temps plein de dix mois et 1 300 heures. Les douze salaires bruts mensuels précédents sont chacun de 7 000 €. Variante, le congé couvre une formation discontinue de même volume et de même durée calendaire. À chaque date utile, deux SMIC mensuels bruts à durée légale restent inférieurs à 4 200 €. On compare les taux sur les heures de formation, hors paiement du travail effectué en dehors de celles-ci.",
+      "expected": "En continu à temps plein, le taux demeure de 90 % sur les 1 300 heures. En discontinu, il est de 90 % jusqu’à la 1 200e heure incluse puis de 60 % sur les 100 heures restantes.",
+      "reasoning": "Les deux textes réservent la borne horaire de D. 6323-18-4 aux formations discontinues ou à temps partiel. Dix mois restent en deçà d’un an. En discontinu, le taux réduit commence dès la 1 201e heure. Même 60 % de la référence de 7 000 € atteint 4 200 €, au-dessus du plancher dans le cas posé."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000039738029",
+        "LEGIARTI000038030723",
+        "LEGIARTI000038610058",
+        "LEGIARTI000045369571"
+      ],
+      "facts": "Le projet de transition professionnelle est accordé et réalisé sur le temps de travail. Le salarié à temps plein, en CDI depuis cinq ans dans la même entreprise, est assidu et fournit ses justificatifs. Aucun complément plus favorable ne s’applique. Le salarié suit en 2026 une formation discontinue de 1 250 heures. Ses douze salaires mensuels bruts de référence valent chacun 5 000 €. Pour toute la période, le double du SMIC mensuel brut à durée légale est strictement compris entre 3 000 € et 4 500 €. On cherche la base mensuelle équivalente pour indemniser les seules heures de formation.",
+      "expected": "La base est de 4 500 € pour les 1 200 premières heures. Pour les 50 suivantes, elle passe à deux SMIC et non à 3 000 €. Aucun mois complet n’est présumé consacré à ces 50 heures.",
+      "reasoning": "Le taux de 90 % donne 4 500 € et celui de 60 % donne 3 000 €. Le dernier alinéa de D. 6323-18-4, conservé dans la réécriture, impose aussi le plancher pour cette seconde tranche lorsque la référence dépasse deux SMIC. La baisse du taux ne supprime pas la garantie minimale de L. 6323-17-5."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment passer des périodes de référence liées à l’ancienneté de D. 6323-9 à la rémunération minimale de L. 6323-17-5 lorsque le taux change à la 1 201e heure d’une formation discontinue ?",
+      "article_ids": [
+        "LEGIARTI000039738029",
+        "LEGIARTI000038030723",
+        "LEGIARTI000038610058",
+        "LEGIARTI000045369571"
+      ]
+    }
+  ]
+}
