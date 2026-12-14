@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000051777133",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000044946237",
+        "LEGIARTI000037934237",
+        "LEGIARTI000037387398"
+      ],
+      "facts": "En septembre 2026, une entreprise métropolitaine possède deux établissements autonomes à Nantes et à Tours. Leurs activités principales distinctes relèvent, par hypothèse vérifiée, de deux branches différentes sous deux conventions distinctes. Les arrêtés ministériels d’agrément en vigueur couvrent exclusivement la première activité pour l’opérateur A et la seconde pour B. Chaque branche a adhéré au seul opérateur correspondant. Les déclarations sociales nominatives sont cohérentes avec ces rattachements. France compétences envisage de retenir A pour les deux établissements au motif qu’ils ont le même employeur.",
+      "expected": "Les tables doivent associer Nantes à A et Tours à B. L’unicité de l’employeur ne justifie pas ici le rattachement commun.",
+      "reasoning": "La source et la réécriture de R. 6123-34 retiennent l’activité principale de chaque établissement et le champ agréé par arrêté selon R. 6332-1. L’unicité d’adhésion de L. 6332-1-1, III, porte sur une branche dans le champ d’une convention. Les deux correspondances ne valent pas double adhésion d’une même branche."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000044946237",
+        "LEGIARTI000037934237",
+        "LEGIARTI000037387398"
+      ],
+      "facts": "En octobre 2026, dans une même branche et une même convention en métropole, la branche a adhéré à A. L’activité principale de deux établissements relève exclusivement du champ agréé de A. Pour le second établissement, la déclaration sociale nominative indique B. B invoque sa compétence nationale et fournit un accord d’extension de son champ signé par les partenaires sociaux. Aucun arrêté n’a étendu son agrément à cette activité. Les faits et le champ des arrêtés sont établis.",
+      "expected": "L’accord et la déclaration ne suffisent pas à faire figurer B à la place de A pour ce second établissement. Le contrôle de cohérence s’impose même si France compétences n’a pas besoin de solliciter de pièces supplémentaires.",
+      "reasoning": "Les deux rédactions de R. 6123-34 imposent la vérification et rendent facultatives les démarches complémentaires. La compétence nationale de L. 6332-1-1, I, ne supprime pas les limites professionnelles. L’accord du III est une condition de l’agrément, sans se substituer à l’arrêté ministériel exigé par R. 6332-1."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000044946237",
+        "LEGIARTI000044946239",
+        "LEGIARTI000044972383"
+      ],
+      "facts": "Pour la campagne de juin 2026, toutes les déclarations mensuelles sont effectuées du 1er au 15 juin. Elles font apparaître des établissements nouveaux dont les rattachements sont vérifiés. France compétences met les tables à jour le 25 juin et en transmet le 30 juin un extrait réutilisable à un demandeur sous licence gratuite régulière. Sur son site, elle laisse seulement l’ancienne version jusqu’au 1er septembre inclus. Variante où elle publie aussi les tables actualisées sur son site au format prescrit le 30 juin.",
+      "expected": "Dans la première hypothèse, la mise à jour et l’envoi individuel ne suffisent pas. La diffusion publique est tardive. Dans la variante, les deux opérations requises dans le délai sont réalisées à temps.",
+      "reasoning": "R. 6123-35 distingue dans les deux textes la publication en ligne de la transmission sur demande. D. 6123-36 exige à la fois actualisation et diffusion dans les deux mois. Le 30 juin est dans le délai même pour la première déclaration. Le 1er septembre est hors délai même pour la dernière. Le cas ne suppose donc pas un point de départ commun à toutes les entreprises."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment articuler l’unicité d’adhésion de la branche dans le champ d’une convention et la vérification établissement par établissement du champ agréé, lorsqu’un même employeur déclare deux activités relevant de branches différentes ?",
+      "article_ids": [
+        "LEGIARTI000044946237",
+        "LEGIARTI000037934237",
+        "LEGIARTI000037387398"
+      ]
+    }
+  ]
+}
