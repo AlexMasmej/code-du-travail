@@ -1,0 +1,49 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000027298793",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000027298793"
+      ],
+      "facts": "Consultation en France le 3 décembre 2026. Un archiviste cherche dans l’annexe III la destination de l’ancien R. 4457-6 et, séparément, le remplacement textuel de cette référence dans les anciens R. 4457-8 et R. 4457-9. Il veut ensuite retrouver l’article cité dans les dispositions sur le radon consolidées le 5 juillet 2010.",
+      "expected": "Dans les deux tableaux, la deuxième colonne de la ligne R. 4457-6 donne R. 4451-136. La quatrième colonne des deux autres lignes porte littéralement R. 4457-136. Les articles R. 4451-138 et R. 4451-139 consolidés à cette date visent bien R. 4451-136.",
+      "reasoning": "L’article 1er, 3° et 4°, du décret n° 2010-750 du 2 juillet 2010 distingue renumérotation et modification des renvois. La discordance figure déjà dans le tableau publié au JORF du 4 juillet, texte 11. Le 3° borne les destinations à R. 4451-18 à R. 4451-144. La lecture des deux dispositions historiques sur le radon confirme la cible de la ligne de départ. Les séparateurs ajoutés ne créent ni ne réparent la discordance. La recherche ne porte pas sur le régime actuel du radon."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000027298793",
+        "LEGIARTI000022442818"
+      ],
+      "facts": "Consultation en France le 3 décembre 2026. Le lecteur tente d’aligner terme à terme, à chaque barre oblique, les deux colonnes de références de la ligne R. 4457-13. Il cherche en particulier la destination de R. 4452-13 pour les contrôles d’ambiance à bord des aéronefs en 2010. Il consulte aussi la ligne propre à R. 4452-13.",
+      "expected": "La quatrième cellule de R. 4457-13 finit par R. 4451-67 sans afficher R. 4451-30. Le lecteur retrouve R. 4451-30 à la ligne R. 4452-13, deuxième colonne, et au 2° de R. 4451-143 dans sa version du 5 juillet 2010. Il ne peut attribuer les contrôles d’ambiance au renvoi dosimétrique R. 4451-67.",
+      "reasoning": "Le tableau HTML sépare déjà « sous-section 1 » et « de la section 2 » à l’intérieur d’une cellule. La barre oblique matérialise une coupure, sans constituer une clé de correspondance. La version de 2010 distingue les deux objets. La soudure de « sous- sections » ne complète pas la cellule. Le R. 4452-13 du corpus de 2026 concerne la prévention des risques optiques et ne fournit pas la règle historique."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000027298793",
+        "LEGIARTI000050927536",
+        "LEGIARTI000053220746",
+        "LEGIARTI000022442851",
+        "LEGIARTI000022442845",
+        "LEGIARTI000036483638"
+      ],
+      "facts": "Consultation en France le 3 décembre 2026. Une entreprise conserve deux documents. L’un cite l’ancien R. 4452-6 dans le renvoi de R. 4452-10 antérieur à la réorganisation de 2010. L’autre cite R. 4452-6 pour les limites laser dans une évaluation de 2026. Peut-elle remplacer le numéro dans les deux documents par R. 4451-23 ?",
+      "expected": "La ligne ancienne donne R. 4451-27 pour l’article renvoyant et R. 4451-23 pour le renvoi. Aucun remplacement automatique dans l’évaluation de 2026. R. 4452-6 y renvoie à l’annexe II sur les lasers.",
+      "reasoning": "L’article 1er du décret de 2010 transforme les numéros historiques. Son article 2 introduit le chapitre sur les rayonnements optiques artificiels. Les deux premières cellules de la ligne R. 4452-10 identifient l’article, les deux dernières le renvoi. Dans le corpus figé, R. 4451-23 désigne des zones relatives aux rayonnements ionisants et R. 4452-7 renvoie notamment à R. 4452-6. Le tiret dans les cellules vides de la ligne R. 4452-6 ne vaut pas abrogation."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "La concordance entre l’ancien R. 4452-6 et R. 4451-23 modifie-t-elle aussi le renvoi à R. 4452-6 dans l’évaluation des risques optiques du nouveau chapitre II ?",
+      "article_ids": [
+        "LEGIARTI000027298793",
+        "LEGIARTI000050927536",
+        "LEGIARTI000022442851",
+        "LEGIARTI000022442845",
+        "LEGIARTI000036483638"
+      ]
+    }
+  ]
+}
