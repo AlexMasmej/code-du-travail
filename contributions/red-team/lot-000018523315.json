@@ -1,0 +1,46 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018523315",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000038014109",
+        "LEGIARTI000038014111",
+        "LEGIARTI000037385673"
+      ],
+      "facts": "Une société de formation dispose d’un service identifié exclusivement consacré aux bilans de compétences. Sa propre salariée, volontaire, souhaite que ce service réalise son bilan. Variante, la salariée s’adresse à une société indépendante exerçant les mêmes activités, avec un service dédié identique.",
+      "expected": "Le service interne ne peut pas réaliser le bilan de sa collègue. Dans la variante, l’interdiction tenant à la qualité d’employeur disparaît et la condition d’organisation du prestataire est remplie.",
+      "reasoning": "Dans la source et la réécriture, R. 6313-6 organise la séparation des activités du prestataire. Il ne déroge pas à R. 6313-5. Ni l’existence de l’équipe spécialisée ni le consentement requis par L. 6313-4 ne permettent à l’employeur de réaliser lui-même le bilan."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048831046",
+        "LEGIARTI000037385673"
+      ],
+      "facts": "Un bilan s’achève le 15 juin 2026. La bénéficiaire a signé un accord visant exclusivement les notes d’entretien nécessaires au suivi de sa reconversion. Le prestataire a aussi élaboré des grilles de tests distinctes, sans accord de suivi pour ces grilles. Six mois plus tard, il détient toujours les deux catégories de pièces. Il ne s’agit ni de la synthèse ni de documents soumis à une autre obligation de conservation.",
+      "expected": "La détention des notes à six mois relève de l’exception de trois ans. Les grilles auraient dû être détruites au terme de l’action. Le consentement à la réalisation du bilan ne suffit pas à étendre l’exception aux grilles.",
+      "reasoning": "Dans les deux rédactions de R. 6313-7, la seconde exception s’apprécie document par document selon la portée de l’accord écrit de suivi. Le remplacement de « les dispositions du premier alinéa » par « le premier alinéa » ne soustrait pas le dossier entier à la destruction."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048831046",
+        "LEGIARTI000038014115",
+        "LEGIARTI000037385673"
+      ],
+      "facts": "Une salariée accepte un bilan au titre du plan de développement des compétences. La convention tripartite précise la remise des résultats détaillés à la salariée seule. Elle autorise séparément par écrit la conservation de ces résultats par le prestataire pour le suivi nécessaire de sa reconversion. Un mois après le bilan, l’employeur financeur demande une copie. La salariée refuse cette transmission. Variante, elle autorise expressément cette communication à son employeur.",
+      "expected": "Dans le premier cas, le prestataire ne peut pas communiquer les résultats à l’employeur. Dans la variante, l’accord exigé pour cette communication est donné. L’accord de suivi permet dans les deux cas d’écarter la destruction immédiate des résultats visés.",
+      "reasoning": "La source et la réécriture distinguent les modalités de remise de R. 6313-8 et l’exception à la destruction de R. 6313-7. Aucune ne dispense de l’accord de la bénéficiaire exigé par L. 6313-4 pour transmettre les résultats détaillés à un tiers, même signataire de la convention."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quand l’employeur finance un bilan, comment distinguer la signature de la convention, l’accord écrit pour conserver certaines pièces de suivi et l’autorisation de communiquer les résultats à l’employeur ?",
+      "article_ids": [
+        "LEGIARTI000048831046",
+        "LEGIARTI000038014115",
+        "LEGIARTI000037385673"
+      ]
+    }
+  ]
+}
