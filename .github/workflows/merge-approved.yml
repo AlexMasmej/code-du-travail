@@ -1,22 +1,39 @@
 name: Fusionner les contributions acceptées
+run-name: >-
+  ${{ (github.event_name == 'schedule' || inputs.mode == 'queue') && 'File de fusion' || format('fusion {0} {1} {2}', inputs.pr, inputs.head, inputs.base) }}
 on:
-  workflow_run:
-    workflows: ["Orchestrateur des contributions", "File des revues"]
-    types: [completed]
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/merge-approved.yml'
-      - 'scripts/merge_approved.py'
-      - 'scripts/refresh_stale.py'
+  schedule:
+    # Offset from the review sweep so the two serialized writers do not start together.
+    - cron: '3-59/5 * * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: queue pour un passage de la file, merge pour une paire déjà vérifiée
+        required: false
+        type: string
+        default: merge
+      pr:
+        description: Numéro de la contribution
+        required: false
+        type: string
+      head:
+        description: SHA de la tête examinée
+        required: false
+        type: string
+      base:
+        description: SHA de la branche principale examinée
+        required: false
+        type: string
 permissions: {}
 concurrency:
   group: fusion-des-contributions
+  queue: max
   cancel-in-progress: false
 jobs:
-  merge:
-    if: github.ref_name == github.event.repository.default_branch
+  passage:
+    if: >-
+      github.ref_name == github.event.repository.default_branch &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'queue'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -24,41 +41,277 @@ jobs:
       pull-requests: write
       issues: read
       checks: read
-      actions: write
+      actions: read
       statuses: read
     outputs:
-      pr: ${{ steps.merge.outputs.pr }}
+      continue: ${{ steps.passage.outputs.continue }}
+      gate_pr: ${{ steps.passage.outputs.gate_pr }}
+      gate_head: ${{ steps.passage.outputs.gate_head }}
+      gate_base: ${{ steps.passage.outputs.gate_base }}
+      merged_pr: ${{ steps.passage.outputs.merged_pr }}
+      merged_head: ${{ steps.passage.outputs.merged_head }}
+      merged_base: ${{ steps.passage.outputs.merged_base }}
+      checkpoint: ${{ steps.passage.outputs.checkpoint }}
+      cursor: ${{ steps.passage.outputs.cursor }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: refs/heads/${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - id: merge
-        name: Vérifier la décision, le lot et le dernier état GitHub
+      - name: Restaurer les délais de reprise des forks
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/fusion-reprises/state.json
+          key: fusion-reprises-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: fusion-reprises-v1-
+      - name: Restaurer le curseur de la file
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/fusion-file/state.json
+          key: fusion-file-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: fusion-file-v1-
+      - id: passage
+        name: Synchroniser, contrôler ou fusionner une seule contribution acceptée
         env:
           GH_TOKEN: ${{ github.token }}
+          FORK_SYNC_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
+          MERGE_CHECKPOINT: ${{ runner.temp }}/fusion-reprises/state.json
+          QUEUE_CHECKPOINT: ${{ runner.temp }}/fusion-file/state.json
+          FORK_SYNC_CAPABILITY_VERSION: ${{ vars.FORK_SYNC_CAPABILITY_VERSION }}
         run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('merge_approved',run_name='__main__')"
-      - name: Actualiser une contribution en retard sur main
-        if: steps.merge.outputs.pr == ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
-        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('refresh_stale',run_name='__main__')"
-  publish:
-    needs: merge
-    if: needs.merge.outputs.pr != ''
+      - name: Conserver les délais de fork après succès ou échec
+        if: ${{ !cancelled() && steps.passage.outputs.checkpoint == 'changed' }}
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/fusion-reprises/state.json
+          key: fusion-reprises-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Conserver le curseur de la file
+        if: ${{ !cancelled() && steps.passage.outputs.cursor == 'changed' }}
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/fusion-file/state.json
+          key: fusion-file-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+  reveil:
+    needs: passage
+    if: ${{ !cancelled() && needs.passage.result == 'success' && (needs.passage.outputs.gate_pr != '' || needs.passage.outputs.continue == 'true') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     permissions:
       actions: write
     steps:
-      - name: Actualiser le manuscrit public et les attributions
+      - name: Demander le contrôle exact de la tête synchronisée
+        if: ${{ needs.passage.outputs.gate_pr != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ needs.passage.outputs.gate_pr }}
+          HEAD_SHA: ${{ needs.passage.outputs.gate_head }}
+          BASE_SHA: ${{ needs.passage.outputs.gate_base }}
+        run: |
+          test "${PR_NUMBER}" -gt 0
+          test "$(printf '%s' "$HEAD_SHA" | wc -c)" -eq 40
+          test "$(printf '%s' "$BASE_SHA" | wc -c)" -eq 40
+          gh api --method POST "repos/${REPO}/actions/workflows/review.yml/dispatches" \
+            -f "ref=${BRANCH}" -f "inputs[pr]=${PR_NUMBER}" -f "inputs[head]=${HEAD_SHA}" -f "inputs[base]=${BASE_SHA}"
+      - name: Enchaîner un seul passage s’il n’est pas déjà en attente
+        if: ${{ needs.passage.outputs.continue == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          gh workflow run dispatch.yml --repo "$REPO" --ref "$BRANCH"
-          gh workflow run pages.yml --repo "$REPO" --ref "$BRANCH"
+          waiting=$(gh api "repos/${REPO}/actions/workflows/merge-approved.yml/runs?status=queued&per_page=20" \
+            --jq '[.workflow_runs[] | select(.display_title=="File de fusion")] | length')
+          if [ "$waiting" != "0" ]; then
+            echo "Un passage de la file est déjà en attente."
+            exit 0
+          fi
+          gh api --method POST "repos/${REPO}/actions/workflows/merge-approved.yml/dispatches" \
+            -f "ref=${BRANCH}" -f "inputs[mode]=queue"
+
+  publier-passage:
+    needs: passage
+    if: ${{ !cancelled() && needs.passage.result == 'success' && needs.passage.outputs.merged_pr != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Réconcilier la nouvelle base après la fusion de la file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ needs.passage.outputs.merged_pr }}
+          HEAD_SHA: ${{ needs.passage.outputs.merged_head }}
+          BASE_SHA: ${{ needs.passage.outputs.merged_base }}
+        run: |
+          gh api --method POST "repos/${REPO}/actions/workflows/review-sweep.yml/dispatches" \
+            -f "ref=${BRANCH}" -f "inputs[mode]=merge" -f "inputs[pr]=${PR_NUMBER}" \
+            -f "inputs[head]=${HEAD_SHA}" -f "inputs[base]=${BASE_SHA}"
+      - name: Actualiser les attributions après une contribution juridique
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run dispatch.yml --repo "$REPO" --ref "$BRANCH"
+      - name: Publier l’édition après la fusion de la file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run pages.yml --repo "$REPO" --ref "$BRANCH"
+
+  merge:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref_name == github.event.repository.default_branch &&
+      inputs.mode != 'queue' &&
+      inputs.pr != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: read
+      checks: read
+      actions: read
+      statuses: read
+    outputs:
+      pr: ${{ steps.merge.outputs.pr }}
+      merged_pr: ${{ steps.merge.outputs.merged_pr }}
+      synced_pr: ${{ steps.merge.outputs.synced_pr }}
+      synced_head: ${{ steps.merge.outputs.synced_head }}
+      synced_base: ${{ steps.merge.outputs.synced_base }}
+      stale_merge: ${{ steps.merge.outputs.stale_merge }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Restaurer les délais de reprise des forks
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/fusion-reprises/state.json
+          key: fusion-reprises-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: fusion-reprises-v1-
+      - id: merge
+        name: Vérifier la décision, le lot et le dernier état GitHub
+        env:
+          REVIEW_EVENTS_FILE: ${{ runner.temp }}/review-events.jsonl
+          GH_TOKEN: ${{ github.token }}
+          # Optional identity with actual write access to the contributor's fork.
+          # Trusted code restricts it to one verified update-branch PUT.
+          FORK_SYNC_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
+          MERGE_CHECKPOINT: ${{ runner.temp }}/fusion-reprises/state.json
+          # Change only after repairing the updater's credentials/capabilities.
+          # Unlike main advancing, this explicitly permits one fresh sync attempt.
+          FORK_SYNC_CAPABILITY_VERSION: ${{ vars.FORK_SYNC_CAPABILITY_VERSION }}
+        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('merge_approved',run_name='__main__')"
+      - name: Conserver les délais après succès ou échec
+        if: ${{ !cancelled() && steps.merge.outputs.checkpoint == 'changed' }}
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/fusion-reprises/state.json
+          key: fusion-reprises-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Vérifier la persistance de cette tentative
+        id: persisted
+        if: ${{ !cancelled() && steps.merge.outputs.checkpoint == 'changed' }}
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/fusion-reprises/state.json
+          key: fusion-reprises-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          lookup-only: true
+          fail-on-cache-miss: true
+      - name: Exiger le checkpoint exact de cette tentative
+        if: ${{ !cancelled() && steps.merge.outputs.checkpoint == 'changed' }}
+        env:
+          CACHE_HIT: ${{ steps.persisted.outputs.cache-hit }}
+          CACHE_MATCHED_KEY: ${{ steps.persisted.outputs.cache-matched-key }}
+          EXPECTED_KEY: fusion-reprises-v1-${{ github.run_id }}-${{ github.run_attempt }}
+        run: test "$CACHE_HIT" = true && test "$CACHE_MATCHED_KEY" = "$EXPECTED_KEY"
+      - name: Conserver les faits de délai de cette tentative
+        if: ${{ !cancelled() && steps.merge.outputs.latency_events == 'true' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: review-latency-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/review-events.jsonl
+          retention-days: 30
+          if-no-files-found: error
+
+  recheck:
+    needs: merge
+    if: ${{ !cancelled() && ((needs.merge.outputs.synced_pr != '' && needs.merge.outputs.synced_head != '' && needs.merge.outputs.synced_base != '') || (needs.merge.result == 'success' && needs.merge.outputs.stale_merge == 'true')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Recontrôler les versions exactes après la synchronisation prouvée
+        if: ${{ needs.merge.outputs.stale_merge == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ needs.merge.outputs.synced_pr }}
+          HEAD_SHA: ${{ needs.merge.outputs.synced_head }}
+          BASE_SHA: ${{ needs.merge.outputs.synced_base }}
+        run: |
+          gh api --method POST "repos/${REPO}/actions/workflows/review-sweep.yml/dispatches" \
+            -f "ref=${BRANCH}" -f "inputs[mode]=recheck" -f "inputs[pr]=${PR_NUMBER}" \
+            -f "inputs[head]=${HEAD_SHA}" -f "inputs[base]=${BASE_SHA}"
+      - name: Relayer la cible dont la base a changé pendant l’attente
+        if: ${{ needs.merge.result == 'success' && needs.merge.outputs.stale_merge == 'true' && needs.merge.outputs.synced_pr == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ inputs.pr }}
+          HEAD_SHA: ${{ inputs.head }}
+          BASE_SHA: ${{ inputs.base }}
+        run: |
+          gh api --method POST "repos/${REPO}/actions/workflows/review-sweep.yml/dispatches" \
+            -f "ref=${BRANCH}" -f "inputs[mode]=merge" -f "inputs[pr]=${PR_NUMBER}" \
+            -f "inputs[head]=${HEAD_SHA}" -f "inputs[base]=${BASE_SHA}"
+  publish:
+    needs: merge
+    if: ${{ !cancelled() && needs.merge.outputs.merged_pr != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Réconcilier la nouvelle base après la fusion protégée
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ needs.merge.outputs.merged_pr }}
+          HEAD_SHA: ${{ inputs.head }}
+          BASE_SHA: ${{ inputs.base }}
+        # Reuse this wake to retire the observed acceptance after a fresh PR
+        # read. The inspector still advances its ordinary creation-order cursor.
+        run: |
+          gh api --method POST "repos/${REPO}/actions/workflows/review-sweep.yml/dispatches" \
+            -f "ref=${BRANCH}" -f "inputs[mode]=merge" -f "inputs[pr]=${PR_NUMBER}" \
+            -f "inputs[head]=${HEAD_SHA}" -f "inputs[base]=${BASE_SHA}"
+      - name: Actualiser les attributions après une contribution juridique
+        if: ${{ !cancelled() && needs.merge.outputs.pr != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run dispatch.yml --repo "$REPO" --ref "$BRANCH"
+      - name: Publier l’édition après toute fusion protégée
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run pages.yml --repo "$REPO" --ref "$BRANCH"
