@@ -1,0 +1,46 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000051395709",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000051395723",
+        "LEGIARTI000051395725",
+        "LEGIARTI000045205483"
+      ],
+      "facts": "Une convention en vigueur entre la France et un pays frontalier soumet la formation au droit français. L’employeur y est établi et le CFA est en France. Après deux contrats successifs de niveau 4 dans deux CFA différents, Léa souhaite suivre une troisième formation de niveau 4. Seul le directeur du premier CFA donne son accord. Variante, le directeur du dernier CFA l’autorise aussi.",
+      "expected": "Dans le premier cas, la condition d’autorisation reste insatisfaite. Dans la variante, elle est remplie pour cette troisième formation.",
+      "reasoning": "Le 8° de D. 6235-13 conserve dans la rédaction proposée le double critère de succession et de niveau du texte source. Malgré l’exclusion de principe du titre II par D. 6235-12, la règle spéciale désigne elle-même le directeur du dernier CFA fréquenté. L’avis du premier ne suffit donc pas."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051395725",
+        "LEGIARTI000045205483"
+      ],
+      "facts": "Un employeur établi dans le pays frontalier et un CFA français relèvent d’une convention bilatérale prévoyant une formation selon le droit français. Au terme de la première année d’un contrat préparant un bac professionnel, l’employeur seul demande le passage à un CAP agricole. Dans A, les spécialités relèvent du même domaine professionnel. Dans B, elles relèvent de domaines différents. La réorientation est réalisée dans les deux cas.",
+      "expected": "La demande de l’employeur est admise dans les deux hypothèses. La durée de formation est réduite d’un an en A. Le 10° ne prévoit pas cette réduction en B.",
+      "reasoning": "La source et la rédaction de référence distinguent les deux phrases du 10°. La première ouvre le choix du certificat d’aptitude professionnelle agricole à la demande de l’une ou l’autre partie. La seconde réserve la réduction d’un an à la concordance des domaines."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051395725",
+        "LEGIARTI000045205483",
+        "LEGIARTI000038951829"
+      ],
+      "facts": "Après une rupture relevant de L. 6222-18, un apprenti poursuit la théorie dans son CFA français. Deux mois plus tard, il trouve avec son aide un nouvel employeur établi dans le pays frontalier pour achever son cycle. La convention bilatérale retient le droit français pour la formation. Il reste quatre mois en CFA et le nouveau contrat relève de L. 6222-18-2. Variante, un premier contrat est envisagé pour quatre mois au seul motif des acquis évalués par le CFA.",
+      "expected": "Dans le premier cas, une dérogation au minimum de formation en CFA est possible pour permettre la signature. Dans la variante, la seule évaluation des acquis ne permet pas de descendre à quatre mois.",
+      "reasoning": "Les six mois de continuité de la formation théorique prévus par L. 6222-18-2 après rupture ont un objet distinct du plancher du 2°. Le texte initial et la rédaction proposée maintiennent au 9° une faculté ciblée sur le nouveau contrat, sans la généraliser aux aménagements pour compétences acquises."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer les six mois de poursuite de la théorie après rupture prévus par L. 6222-18-2 du minimum de formation auquel le 9° de D. 6235-13 permet de déroger lors de la signature transfrontalière sous convention de L. 6235-2 ?",
+      "article_ids": [
+        "LEGIARTI000051395725",
+        "LEGIARTI000045205483",
+        "LEGIARTI000038951829"
+      ]
+    }
+  ]
+}
