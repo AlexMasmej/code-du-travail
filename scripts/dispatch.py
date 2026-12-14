@@ -263,8 +263,22 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         eligible = [m for m in options if native[m]]
         preferred_cross = (requested == "next" and "cross-check" in options and reserve and
                            all(load["cross-check"] <= load[m] for m in eligible))
-        shared_choice = None
-        if preferred_cross and not ticket and eligible:
+        # Finish the first manuscript before assigning optional work to an
+        # agent who asked for "next". Existing web receipts are never redirected.
+        initial = [t for t in choices["simplify"] if t[2] == "initial"] if (
+            requested in ("next", "simplify") and not ticket) else []
+        initial_native = [t for t in initial if not web_task(t)]
+        shared_choice = initial_native[0] if initial_native else None
+        tried_initial_web = False
+        if not shared_choice and initial and reserve:
+            # The web-only share still requires the same reservation service.
+            reservation = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
+            choice = reserve(reservation, "simplify", False)
+            tried_initial_web = True
+            if choice in initial and web_task(choice):
+                ticket = reservation
+                shared_choice = choice
+        if not shared_choice and not tried_initial_web and preferred_cross and not ticket and eligible:
             # Use the same reservation store as the public link before claiming a web packet.
             reservation = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
             choice = reserve(reservation, "cross-check", False)
@@ -274,8 +288,8 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         if shared_choice:
             mission, unit, basis = shared_choice
         elif ticket or not eligible:
-            if not reserve:
-                continue
+            if not reserve or tried_initial_web:
+                continue  # Do not request a second reservation for this receipt.
             # Ordinary GitHub agents can also use the web pool once their queue is empty.
             ticket = ticket or uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
             choice = reserve(ticket, requested, bool(ticket_match))
@@ -367,6 +381,8 @@ class ApiUsage:
                 .format(self.calls["core"], self.calls["graphql"], self.calls["rate_limit"]))
         if self.calls["not_modified"]:
             line += f" · réponses 304 revalidées {self.calls['not_modified']}"
+        if self.calls["checkout_blob"]:
+            line += f" · blobs Git locaux {self.calls['checkout_blob']}"
         for pool in ("core", "graphql"):
             if pool in self.remaining:
                 line += f" · {pool} restant {self.remaining[pool]}"
