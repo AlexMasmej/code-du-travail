@@ -1,0 +1,48 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000044630175",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000044630175",
+        "LEGIARTI000044630169",
+        "LEGIARTI000044630147"
+      ],
+      "facts": "Pour deux scrutins hypothétiques, une travailleuse figure sur les listes VTC et livraison. L’arrêté applicable ouvre la consultation des deux extraits le jeudi 12 novembre 2026. Les services de l’Autorité lui envoient le lundi 9 novembre une information complète pour le seul secteur VTC. Le document relatif à la livraison, également complet, est envoyé le 10 novembre. Le vote commence en décembre.",
+      "expected": "L’envoi du 9 novembre respecte le délai pour la liste VTC. L’information relative à l’inscription en livraison est tardive, même si le vote est encore éloigné.",
+      "reasoning": "R. 7343-2 et R. 7343-8 distinguent les scrutins et les listes. Dans les deux rédactions, le III de R. 7343-10 renvoie à la date de consultation du 1° du II. Trois jours avant le 12, la date limite est le 9. Le premier document ne renseignait pas sur la seconde inscription."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000044630175",
+        "LEGIARTI000044630169"
+      ],
+      "facts": "Pour le secteur de la livraison, l’arrêté hypothétique ouvre la consultation de l’extrait le jeudi 12 novembre 2026. Les services de l’Autorité expédient à une électrice le 9 novembre un document complet mentionnant son inscription, les catégories de données, les dates du scrutin et les modalités de participation. Elle le reçoit le 13 novembre. L’expédition est établie.",
+      "expected": "La réception après l’ouverture de la consultation ne suffit pas à établir un retard au regard de l’obligation d’envoi du III.",
+      "reasoning": "R. 7343-8 identifie la liste sectorielle. Pour l’information des électeurs de cette liste, la source et la réécriture de R. 7343-10 conservent le verbe « envoient ». L’acte daté du 9 intervient trois jours avant l’ouverture. Ce test ne tranche aucun recours."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000044630175",
+        "LEGIARTI000044630177",
+        "LEGIARTI000044630169",
+        "LEGIARTI000044630147"
+      ],
+      "facts": "Dans deux scrutins distincts, les résultats VTC sont affichés le 2 novembre 2026 et ceux de la livraison le 16 novembre. Le 18 novembre, une personne remplissant les conditions de consultation fixées par arrêté demande à consulter les deux extraits dans les locaux de l’Autorité. Les consultations ont été ouvertes en octobre.",
+      "expected": "Le délai est expiré pour l’extrait VTC, y compris dans les locaux. Il reste ouvert pour la livraison, deux jours après l’affichage correspondant.",
+      "reasoning": "Les scrutins et les listes sont sectoriels selon R. 7343-2 et R. 7343-8. Dans les deux versions, R. 7343-11 rattache les huit jours à l’affichage des résultats du scrutin concerné et vise l’extrait lui-même. Aucun des deux modes de consultation de R. 7343-10 ne prolonge le délai."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Si les résultats des scrutins VTC et livraison sont affichés à des dates différentes, la fin de consultation se détermine-t-elle séparément pour chaque extrait, y compris dans les locaux de l’Autorité ?",
+      "article_ids": [
+        "LEGIARTI000044630175",
+        "LEGIARTI000044630177",
+        "LEGIARTI000044630169",
+        "LEGIARTI000044630147"
+      ]
+    }
+  ]
+}
