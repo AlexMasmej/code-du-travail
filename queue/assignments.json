@@ -37771,7 +37771,8 @@
       "expires_at": "2026-12-15T15:44:26Z",
       "notified": "active",
       "checked_head": "f29cc7c2746c334626abb1fb86f5f85f04b7c3c6",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-15T21:50:51Z"
     },
     "5274": {
       "owner": "tguillemaud",
@@ -44700,15 +44701,50 @@
       "unit": "inter-44f40ab635cfec827b000432d9ff5f9cb1be7822622f7363740fbba5b43dc85d",
       "mission": "cross-check",
       "basis": "cross-inter-44f40ab635cfec827b000432d9ff5f9cb1be7822622f7363740fbba5b43dc85d",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 6303,
       "assigned_at": "2026-12-15T15:48:58Z",
       "expires_at": "2026-12-17T15:48:58Z",
       "web_ticket": "d903a91bc1b245839502dfa839985d55",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "04feabad9a48c20b2d793d1a5f8a5cd356c846dc",
+      "file_matches": true
+    },
+    "6301": {
+      "owner": "VivaldyCEO",
+      "unit": "inter-71b548433fd8fa618f49a85d249c0d64d122a08a6b637fd5e5e0743bdf559480",
+      "mission": "cross-check",
+      "basis": "cross-inter-71b548433fd8fa618f49a85d249c0d64d122a08a6b637fd5e5e0743bdf559480",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-15T15:50:51Z",
+      "expires_at": "2026-12-17T15:50:51Z",
+      "web_ticket": "ed7cc2c4448e41b9a86a56d1c283eb69"
+    },
+    "6302": {
+      "owner": "VivaldyCEO",
+      "unit": "inter-568e0bec0b16559880ee3df123cc359e369060a7f9f8c58511e0523a84c1b67b",
+      "mission": "cross-check",
+      "basis": "cross-inter-568e0bec0b16559880ee3df123cc359e369060a7f9f8c58511e0523a84c1b67b",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-15T15:50:51Z",
+      "expires_at": "2026-12-17T15:50:51Z",
+      "web_ticket": "00507d7144c944a3bf89712c47d4820b"
+    },
+    "6304": {
+      "owner": "VivaldyCEO",
+      "unit": "inter-2a964cae76a726ecb3af743feb1e04c497aee38520202beaf4435ff7fcf923fb",
+      "mission": "cross-check",
+      "basis": "cross-inter-2a964cae76a726ecb3af743feb1e04c497aee38520202beaf4435ff7fcf923fb",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-15T15:50:51Z",
+      "expires_at": "2026-12-17T15:50:51Z",
+      "web_ticket": "e4b665f133e54e8eac74f6e64b13f45b"
     }
   },
-  "updated_at": "2026-12-15T15:49:55Z",
+  "updated_at": "2026-12-15T15:51:32Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -69668,12 +69704,36 @@
       "mode": "durable",
       "until": "2026-12-17T15:47:58Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "6301": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-17T15:48:58Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
+    },
+    "6302": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-17T15:49:58Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
+    },
+    "6304": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-17T15:50:25Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-15T15:48:58Z",
+    "observed_at": "2026-12-15T15:50:51Z",
     "complete": true,
     "entries": [
       {
@@ -85852,6 +85912,13 @@
         "owner": "VivaldyCEO",
         "mission": "cross-check",
         "unit": "inter-42e8d9bf6d142a93cfcc5f65bdf0d804144e7876303af36f7b3b8c1175fd5306"
+      },
+      {
+        "pr": 6303,
+        "head": "04feabad9a48c20b2d793d1a5f8a5cd356c846dc",
+        "owner": "VivaldyCEO",
+        "mission": "cross-check",
+        "unit": "inter-44f40ab635cfec827b000432d9ff5f9cb1be7822622f7363740fbba5b43dc85d"
       }
     ],
     "file_cache": {
