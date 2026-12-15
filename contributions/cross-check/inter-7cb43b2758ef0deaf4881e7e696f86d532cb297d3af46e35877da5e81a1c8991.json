@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-7cb43b2758ef0deaf4881e7e696f86d532cb297d3af46e35877da5e81a1c8991",
+  "conclusion": "regrouper",
+  "text": "Réponse à la question : oui. La ligne « Nombre de personnes exposées de façon habituelle et régulière à plus de 80 à 85 db à leur poste de travail » du tableau de R. 2312-9 vise les valeurs d’exposition de R. 4431-2. Les chiffres 80 et 85 sont les niveaux d’exposition quotidienne des valeurs inférieure (3°) et supérieure (2°) déclenchant l’action de prévention. La note (37) le confirme : elle renvoie aux « valeurs limites d’exposition et [aux] valeurs d’exposition déclenchant une action de prévention » du tableau de R. 4431-2. Trois précisions en découlent. 1° Ce que l’on compte. La ligne recense les salariés dont l’exposition habituelle et régulière dépasse la valeur inférieure de 80 dB(A). Ceux qui dépassent aussi la valeur supérieure de 85 dB(A) en font partie. La formule « 80 à 85 » se lit comme la mention des deux seuils, non comme une tranche qui exclurait les plus exposés : ce sont précisément ceux dont la protection appelle les mesures les plus fortes (R. 4434-7, 2°, hors dossier). Il est utile de distinguer les deux seuils dans la donnée. 2° Les deux indicateurs. Dans R. 4431-2, chaque valeur combine un niveau d’exposition quotidienne en dB(A) et un niveau de pression acoustique de crête en dB(C) : 80 dB(A) ou 135 dB(C) pour la valeur inférieure, 85 dB(A) ou 137 dB(C) pour la supérieure. La ligne ne cite que les chiffres quotidiens, mais la note renvoie aux valeurs du tableau, qui sont dépassées par l’un ou l’autre indicateur. Un salarié exposé à des crêtes au-delà de 135 dB(C) dépasse la valeur inférieure, même si son exposition quotidienne reste sous 80 dB(A). 3° Les protecteurs auditifs. R. 4431-3 (hors dossier) écarte l’effet des protecteurs pour les valeurs déclenchant l’action, et ne le prend en compte que pour les valeurs limites. Le port de protecteurs ne fait donc pas sortir un salarié du décompte. La note vise aussi les valeurs limites de 87 dB(A) et 140 dB(C), mais la ligne ne les reprend pas. Leur dépassement, protecteurs compris, est une situation interdite plutôt qu’une donnée de la base.\nRédaction commune retenue : dans R. 2312-9, écrire « Nombre de personnes exposées de façon habituelle et régulière, à leur poste de travail, au-delà des valeurs d’exposition inférieures, et parmi elles au-delà des valeurs d’exposition supérieures, définies aux 3° et 2° de l’article R. 4431-2 » ; supprimer « 80 à 85 db ». R. 4431-2 reste inchangé. Cette rédaction ne change l’issue dans aucun des trois cas : opérateurs à 83 et 78 dB(A) (cas 1), salarié protégé exposé à 88 dB(A) (cas 2), crêtes de 136 dB(C) (cas 3).",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018530386",
+      "analysis": "R. 4431-2 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018530386), en vigueur depuis le 1er mai 2008, sans note. Rang réglementaire, titre « Prévention des risques d’exposition au bruit », section « Valeurs limites d’exposition professionnelle ». Tableau : 1° valeurs limites, 87 dB(A) quotidien ou 140 dB(C) crête ; 2° valeurs supérieures déclenchant l’action (R. 4434-3, R. 4434-7 2°, R. 4435-1), 85 dB(A) ou 137 dB(C) ; 3° valeurs inférieures déclenchant l’action (R. 4434-7 1°, R. 4435-2, R. 4436-1), 80 dB(A) ou 135 dB(C)."
+    },
+    {
+      "article_id": "LEGIARTI000049905524",
+      "analysis": "R. 2312-9 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000049905524), version en vigueur depuis le 7 juillet 2024 (décret n° 2024-690 du 5 juillet 2024), sans note Légifrance. Rang réglementaire, contenu supplétif de la base de données économiques, sociales et environnementales des entreprises d’au moins trois cents salariés. Au viii « Conditions physiques de travail » : « Nombre de personnes exposées de façon habituelle et régulière à plus de 80 à 85 db à leur poste de travail (37) ». Note (37) : « Les valeurs limites d’exposition et les valeurs d’exposition déclenchant une action de prévention qui sont fixées dans le tableau prévu à l’article R. 4431-2 »."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000049905524",
+        "LEGIARTI000018530386"
+      ],
+      "facts": "Dans un atelier d’emboutissage, six opérateurs sont exposés chaque jour à un niveau quotidien de 83 dB(A) et deux à 86 dB(A), protecteurs non comptés ; les quatre caristes sont à 78 dB(A). Aucun ne subit de crêtes au-delà de 130 dB(C).",
+      "source_outcome": "R. 4431-2 : 83 et 86 dB(A) dépassent la valeur inférieure de 80 dB(A) ; 86 dépasse aussi la supérieure de 85 ; 78 n’atteint aucune valeur. R. 2312-9 : la ligne recense huit personnes, dont deux au-delà de 85 dB(A).",
+      "draft_outcome": "Rédaction commune : huit au-delà des valeurs inférieures, dont deux au-delà des supérieures. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000018530386",
+        "LEGIARTI000049905524"
+      ],
+      "facts": "Un salarié est exposé à 88 dB(A) au poste. Il porte des bouchons moulés qui ramènent son exposition effective à 74 dB(A).",
+      "source_outcome": "R. 4431-2 : les valeurs déclenchant l’action ne tiennent pas compte des protecteurs (R. 4431-3, hors dossier) ; 88 dB(A) dépasse 80 et 85. R. 2312-9 : il est compté, au-delà des deux seuils.",
+      "draft_outcome": "Rédaction commune : au-delà des valeurs inférieures et supérieures. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000049905524",
+        "LEGIARTI000018530386"
+      ],
+      "facts": "Un salarié travaillant au pistolet de scellement a une exposition quotidienne de 77 dB(A), mais subit régulièrement des crêtes de 136 dB(C).",
+      "source_outcome": "R. 4431-2 : la valeur inférieure est de 80 dB(A) ou 135 dB(C) ; la crête de 136 dB(C) la dépasse, sans atteindre la supérieure de 137 dB(C). R. 2312-9 : la note (37) renvoie aux valeurs du tableau ; il est compté au-delà de la valeur inférieure, bien que son niveau quotidien soit sous 80 dB(A).",
+      "draft_outcome": "Rédaction commune : au-delà des valeurs inférieures, non des supérieures. Même issue."
+    }
+  ]
+}
