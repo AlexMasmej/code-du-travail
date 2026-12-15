@@ -37743,7 +37743,8 @@
       "expires_at": "2026-12-15T15:37:34Z",
       "notified": "active",
       "checked_head": "55f3d61f10bfd89e873902c48e082ea0a760f6c3",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-15T21:43:44Z"
     },
     "5270": {
       "owner": "tguillemaud",
@@ -44614,15 +44615,28 @@
       "unit": "inter-01865d388ab9bc4f3569c54c71270e436f8ff6635784f5123a9608c44d878754",
       "mission": "cross-check",
       "basis": "cross-inter-01865d388ab9bc4f3569c54c71270e436f8ff6635784f5123a9608c44d878754",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 6290,
       "assigned_at": "2026-12-15T15:41:55Z",
       "expires_at": "2026-12-17T15:41:55Z",
       "web_ticket": "0e2df968112b4cc4b15d35b14461db8f",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "abb1e9109b6a14396b7529a844edcfc7ba3aa08f",
+      "file_matches": true
+    },
+    "6289": {
+      "owner": "VivaldyCEO",
+      "unit": "inter-ec3dc4fee9da2a57fc4b7eb721b924fc52ca106f8abf837e6485d57dd186d227",
+      "mission": "cross-check",
+      "basis": "cross-inter-ec3dc4fee9da2a57fc4b7eb721b924fc52ca106f8abf837e6485d57dd186d227",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-15T15:43:44Z",
+      "expires_at": "2026-12-17T15:43:44Z",
+      "web_ticket": "5485d2b998174b2c8749ec8050dfedfd"
     }
   },
-  "updated_at": "2026-12-15T15:42:49Z",
+  "updated_at": "2026-12-15T15:44:25Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -69534,12 +69548,20 @@
       "mode": "durable",
       "until": "2026-12-17T15:41:35Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "6289": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-17T15:42:29Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-15T15:41:55Z",
+    "observed_at": "2026-12-15T15:43:44Z",
     "complete": true,
     "entries": [
       {
@@ -85676,6 +85698,13 @@
         "owner": "VivaldyCEO",
         "mission": "cross-check",
         "unit": "inter-f860d0d750d6f37cd3433c2b28fbdd54a8e831bb5322c931c5099c4d0c7c9b11"
+      },
+      {
+        "pr": 6290,
+        "head": "abb1e9109b6a14396b7529a844edcfc7ba3aa08f",
+        "owner": "VivaldyCEO",
+        "mission": "cross-check",
+        "unit": "inter-01865d388ab9bc4f3569c54c71270e436f8ff6635784f5123a9608c44d878754"
       }
     ],
     "file_cache": {
