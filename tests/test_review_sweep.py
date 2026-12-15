@@ -1185,6 +1185,54 @@ class ReviewSweepTests(unittest.TestCase):
         accepted = next(row for row in report["items"] if row["pr"] == 4)
         self.assertEqual(accepted["last_verdict"]["head"], HEAD)
 
+    @patch("review_sweep.datetime", wraps=datetime)
+    def test_shadow_admission_is_bounded_and_only_routes_fresh_exact_pending_work(self, clock):
+        from orchestrator_gate import CORRECTED_REVIEW
+        clock.now.return_value = NOW
+        state = {"worklist_main_sha": BASE}
+        def add(number, *, base=BASE, age=0, repair=False, verdict=None, desc=None, newer=True, trusted=True):
+            row = item(number)
+            gate = row["commits"]["nodes"][0]["commit"]["status"]["context"]
+            gate["targetUrl"] = "https://github.com/o/r/actions/runs/1#base-" + base
+            if desc:
+                gate["description"] = desc
+            if not trusted:
+                gate["creator"] = {"login": "contributor", "__typename": "User"}
+            prior_head = HEAD if verdict == "accepter" else "c" * 40
+            prior = None if not verdict else (comment("owner",
+                f"/orchestrateur {verdict} {prior_head} {base}\nMotif.", 60),
+                prior_head, base, verdict)
+            gate["updatedAt"] = NOW.isoformat() if newer else (NOW - timedelta(minutes=90)).isoformat()
+            observe_review(state, "o/r", row, base, [], prior,
+                           "accepter" if verdict == "accepter" else None,
+                           NOW - timedelta(minutes=age), repair)
+        add(1)
+        add(2, verdict="corriger", desc=CORRECTED_REVIEW)
+        add(3, base="3" * 40)
+        add(4, age=16)
+        add(5, repair=True)
+        add(6, verdict="accepter")
+        add(7, verdict="corriger", desc=CORRECTED_REVIEW, newer=False)
+        add(8, trusted=False)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            save_review_worklist(state, path, [])
+            report = json.loads(path.with_name("review-worklist.json").read_text())
+        shadow = report["review_admission"]
+        self.assertEqual(shadow["mode"], "shadow")
+        self.assertFalse(shadow["complete"])
+        self.assertEqual({row["pr"]: row["reason"] for row in shadow["candidates"]},
+                         {1: "first_review", 2: "returned_correction"})
+        self.assertTrue(all(row["head"] == HEAD and row["base"] == BASE for row in shadow["candidates"]))
+        from review_sweep import review_admission
+        for number in range(9, 15):
+            add(number)
+        rows, _ = review_worklist(state, NOW)
+        eligible = next(row for row in rows if row["pr"] == 1)
+        self.assertEqual(len(review_admission([eligible, eligible, *rows], BASE, NOW)["candidates"]), 3)
+        self.assertEqual(review_admission(rows, None, NOW)["candidates"], [])
+        self.assertEqual(review_admission(rows, BASE, NOW + timedelta(hours=1))["candidates"], [])
+
     def test_external_acceptance_first_review_and_returned_correction_survive_large_internal_backlog(self):
         state = {}
         def add(number, external, verdict=None, *, corrected=False, hours=10):
