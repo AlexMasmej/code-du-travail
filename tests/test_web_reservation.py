@@ -289,7 +289,7 @@ console.log(JSON.stringify({ scenario: process.argv[2], passed: true }));
 """
 
 
-@unittest.skipUnless(shutil.which('node'), 'Les scénarios du handler nécessitent Node ; exécutés dans tests-projet et Pages.')
+@unittest.skipUnless(shutil.which('node'), 'Les scénarios du handler nécessitent Node ; exécutés dans tests-techniques et Pages.')
 class TestMissionHandler(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
