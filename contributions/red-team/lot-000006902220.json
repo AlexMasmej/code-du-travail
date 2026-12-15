@@ -1,0 +1,110 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006902220",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006902220",
+        "LEGIARTI000006902241",
+        "LEGIARTI000006902242",
+        "LEGIARTI000018050515",
+        "LEGIARTI000018535036",
+        "LEGIARTI000018535016"
+      ],
+      "facts": "Les sociétés anonymes A (siège en France), B (siège en Belgique) et C (siège en Italie) publient le jeudi 15 janvier 2026 un projet de fusion constituant une société européenne (SE) dont le siège sera en France. La dernière désignation d’un membre du groupe spécial de négociation (GSN) est notifiée le vendredi 27 février 2026 ; les dirigeants des trois sociétés convoquent les membres, par lettre recommandée avec avis de réception, à une première réunion tenue le lundi 2 mars 2026. Le GSN ne prend aucune décision au titre du deuxième alinéa de L. 2352-13 et aucun accord n’est conclu. Variante 1 : aucune prolongation ; situation au jeudi 15 octobre 2026. Variante 2 : le lundi 20 juillet 2026, les dirigeants des trois sociétés et le GSN décident d’un commun accord de prolonger les négociations jusqu’au vendredi 12 février 2027 ; situation au jeudi 15 octobre 2026. Variante 3 : la prolongation convenue le même jour court jusqu’au mercredi 31 mars 2027 ; situation à cette date, toujours sans accord ni décision.",
+      "expected": "Variante 1 : au 15 octobre 2026, la période de six mois est expirée. Un comité de la SE est institué selon le chapitre III et l’immatriculation de la SE ne peut intervenir que si les parties décident d’appliquer les chapitres III et IV ou si les dirigeants s’engagent à en faire application ; l’accord ou l’engagement écrit est joint à la demande d’immatriculation. Variante 2 : la prolongation est valable et les négociations se poursuivent régulièrement au 15 octobre 2026 ; L. 2353-1 ne s’applique pas encore. Variante 3 : la prolongation ne peut produire effet au-delà d’une durée totale d’un an ; au 31 mars 2027, la période est expirée et le comité est institué dans les mêmes conditions qu’en variante 1.",
+      "reasoning": "L. 2352-9 fait débuter les négociations dès la constitution du GSN, les laisse se poursuivre six mois et permet une prolongation d’un commun accord dans la limite d’une durée totale d’un an. D. 2352-14 fait courir le délai de six mois de la première réunion. Les faits sont choisis pour que les deux points de départ possibles donnent la même issue : les six mois expirent le jeudi 27 août ou le mercredi 2 septembre 2026, dans les deux cas avant le 15 octobre ; l’année expire le samedi 27 février ou le mardi 2 mars 2027, après le 12 février et avant le 31 mars 2027 (dates vérifiées par calcul, le 1er janvier 2026 étant un jeudi). L. 2353-1 institue le comité à l’issue de la période sans accord ni décision au titre de L. 2352-13. L. 2353-2 subordonne alors l’immatriculation à la décision des parties ou à l’engagement des dirigeants, et D. 2353-1 fixe la pièce jointe. Le contrôle ne tranche pas l’écart entre constitution et première réunion, déjà soumis comme piste inter-lots ; aucune des dates retenues n’est sur une borne."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018050515",
+        "LEGIARTI000006902232",
+        "LEGIARTI000006902233",
+        "LEGIARTI000006902239",
+        "LEGIARTI000006902214",
+        "LEGIARTI000006902215",
+        "LEGIARTI000018535056",
+        "LEGIARTI000018535032",
+        "LEGIARTI000006902210",
+        "LEGIARTI000006902275"
+      ],
+      "facts": "Une SE dont le siège sera en France est constituée par fusion de A (France, 5 400 salariés), B (Belgique, 3 600 salariés) et C (Italie, 900 salariés) ; B et C perdent leur existence juridique. Tous les salariés concernés, soit 9 900, sont employés directement par ces trois sociétés, sans filiale ni établissement concerné ailleurs. Le GSN compte 6 membres pour la France, 4 pour la Belgique (tous salariés de B) et 1 pour l’Italie (salarié de C). Le conseil d’administration de A comprend 2 administrateurs élus par ses 5 400 salariés sur 12 membres ; ni B ni C ne connaît une forme de participation. (a) Les 6 membres français votent seuls un projet d’accord qui ne traite pas de la participation. (b) Le même jour, 6 membres français et 1 membre italien votent la décision de ne pas entamer les négociations et d’appliquer la réglementation relative à l’information et à la consultation dans les États membres ; dans une autre variante, ce sont les 6 membres français et 2 membres belges. (c) Un projet d’accord prévoit un conseil de la SE de 14 membres, dont 1 seul élu par les salariés ; il est voté par les 6 membres français seuls, puis, dans une variante, par les 6 membres français et 2 membres belges. (d) Dans une opération distincte, la société anonyme française D, dont 2 administrateurs sont élus par les salariés, se transforme en SE et son GSN vote à l’unanimité la décision de ne pas entamer les négociations.",
+      "expected": "(a) La décision est adoptée. (b) Avec 7 voix, la décision de ne pas négocier n’est pas adoptée ; avec 8 voix issues de deux États, elle l’est, et les dispositions du chapitre III ne sont alors pas applicables. (c) Le projet réduit la participation : les 6 voix françaises ne suffisent pas, les 8 voix de la variante suffisent. (d) La décision de ne pas négocier ne peut pas être prise ; un accord devrait prévoir un niveau d’information, de consultation et de participation au moins équivalent, et à défaut d’accord à l’issue de la période de négociation la participation existante continue de s’appliquer à la SE.",
+      "reasoning": "Sièges (L. 2352-3, R. 2352-5) : 54,5 % donnent 6 sièges, 36,4 % en donnent 4 et 9,1 % un seul, hors de toute borne des tranches. B et C étant représentées directement, L. 2352-4 n’ajoute aucun siège. Selon D. 2352-16, chaque membre représente 900 salariés (5 400/6, 3 600/4, 900/1, sans arrondi). (a) Premier alinéa de L. 2352-13 : 6 membres sur 11 et 5 400 salariés sur 9 900 forment les deux majorités absolues, sans condition d’États. (b) Deuxième alinéa : il faut au moins les deux tiers de 11 membres, soit 8, issus d’au moins deux États et représentant au moins 6 600 salariés ; 7 voix (6 300 salariés) échouent, 8 voix (7 200 salariés) suffisent. (c) Troisième alinéa : la participation de A concerne 54,5 % des salariés, au moins 25 % pour une fusion, et 1 sur 14 est inférieur en nombre comme en proportion à 2 sur 12 ; la majorité du deuxième alinéa est requise et les 8 voix de la variante satisfont aussi la condition de deux États. L. 2352-17 fait déterminer la participation par l’accord ; une seule forme existant, L. 2352-19 n’impose aucun choix préalable. (d) Le deuxième alinéa exclut la décision pour une SE constituée par transformation lorsqu’existe un système de participation ; L. 2352-18 et le 1° de L. 2353-28 règlent l’accord et le régime à défaut."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902262",
+        "LEGIARTI000006902244",
+        "LEGIARTI000006902261",
+        "LEGIARTI000006902241",
+        "LEGIARTI000018050515"
+      ],
+      "facts": "Une SE a son siège en France. Aucun accord n’ayant été conclu à l’issue de la période de négociation et le GSN n’ayant pris aucune décision au titre du deuxième alinéa de L. 2352-13, son comité a été institué selon le chapitre III. Le président convoque la réunion annuelle pour le jeudi 15 octobre 2026, à partir de ses rapports réguliers. Hypothèse 1 : le président et le secrétaire arrêtent ensemble l’ordre du jour, communiqué aux membres le lundi 21 septembre 2026 ; variante, communiqué le jeudi 1er octobre 2026. Hypothèse 2 : ils ne s’accordent pas sur l’inscription d’un projet de transfert de production ; le secrétaire fixe seul un ordre du jour comportant ce point, le président n’en fixe aucun autre, et cet ordre du jour est communiqué le jeudi 1er octobre 2026 ; variante, communiqué le mercredi 7 octobre 2026.",
+      "expected": "Hypothèse 1 : la communication du 21 septembre respecte le délai ; celle du 1er octobre est tardive. Hypothèse 2 : l’ordre du jour fixé par le secrétaire et communiqué le 1er octobre est régulier ; communiqué le 7 octobre, il est tardif.",
+      "reasoning": "La réunion annuelle est la réunion obligatoire au sens de L. 2353-17, puisque L. 2353-4 impose au comité de se réunir au moins une fois par an et que L. 2353-16 en confie la convocation au président. L’ordre du jour arrêté d’un commun accord doit être communiqué au moins quinze jours avant la réunion : 24 jours séparent le 21 septembre du 15 octobre, 14 seulement le 1er octobre. À défaut d’accord sur le contenu de l’ordre du jour de cette réunion, il est fixé par le président ou le secrétaire et communiqué au moins dix jours avant : 14 jours suffisent, 8 non. Les résultats sont identiques en jours ouvrables (11 jours ouvrables entre le 1er et le 15 octobre). Le cas d’ordres du jour concurrents fixés par chacun n’est pas tranché ici ; il fait l’objet d’une piste inter-lots."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902248",
+        "LEGIARTI000006902262",
+        "LEGIARTI000006902241"
+      ],
+      "facts": "Le dirigeant d’une SE dont le siège est en France et dont le comité a été institué selon le chapitre III (L. 2353-1) décide que la SE lance une offre publique d’acquisition sur une société cotée. Il n’informe pas le comité avant que l’offre ne soit rendue publique, le mardi 10 mars 2026. Il communique l’ordre du jour le jour même et réunit le comité le vendredi 13 mars 2026, en lui remettant des informations écrites et précises sur le contenu de l’offre et sur ses conséquences possibles sur l’emploi. Variante A : la réunion se tient le lundi 23 mars 2026, avec les mêmes informations. Variante B : la réunion se tient le 13 mars, mais le dirigeant ne donne qu’une présentation orale.",
+      "expected": "L’information différée jusqu’à la publication est permise et la réunion du 13 mars satisfait à L. 2353-6. Variante A : la réunion est tardive. Variante B : le délai est respecté, mais l’obligation de transmettre des informations écrites n’est pas satisfaite.",
+      "reasoning": "L. 2353-6 autorise le dirigeant qui décide de lancer l’offre à n’informer le comité qu’après sa publication, puis l’oblige à le réunir dans les huit jours suivant la publication pour lui transmettre des informations écrites et précises sur le contenu de l’offre et ses conséquences sur l’emploi. Le 13 mars est trois jours après le 10 ; le 23 mars en est éloigné de 13 jours calendaires et de 9 jours ouvrés, donc tardif quelle que soit l’unité de compte. Pour cette réunion, le délai général de quinze jours de L. 2353-17 ne peut matériellement pas être observé lorsque le dirigeant use de la faculté d’informer après publication : un délai maximal de huit jours exclut un ordre du jour communiqué quinze jours à l’avance. L. 2353-6, qui fixe pour cette réunion déterminée un délai propre, s’applique comme règle spéciale ; sinon, la faculté qu’il ouvre serait privée d’effet."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902247",
+        "LEGIARTI000006902243",
+        "LEGIARTI000006902258",
+        "LEGIARTI000006902259",
+        "LEGIARTI000006902263",
+        "LEGIARTI000006902265"
+      ],
+      "facts": "Une SE a son siège en France et son comité, institué selon le chapitre III, comprend 12 représentants du personnel, dont un représentant les salariés de sa filiale italienne ; un bureau de trois membres a été élu, sans ce représentant. Par un vote de 8 représentants, le comité a décidé que le bureau serait réuni en cas de circonstances exceptionnelles. La direction de la SE projette de fermer l’usine de la filiale italienne et de licencier ses 150 salariés. Le bureau demande à être réuni. Variante : le comité ne comprend que 9 représentants et n’a élu aucun bureau ; c’est le comité qui demande la réunion.",
+      "expected": "Le dirigeant de la SE doit réunir le bureau pour l’informer et le consulter sur ces mesures. Le représentant des salariés italiens peut participer à cette réunion, et les membres du bureau peuvent se réunir au préalable hors la présence du président. Dans la variante, la réunion de plein droit est celle du comité lui-même.",
+      "reasoning": "La question concerne une filiale située dans un autre État membre que celui du siège et relève de la compétence du comité (L. 2353-3). La fermeture d’un établissement et le licenciement collectif sont cités par L. 2353-5 parmi les circonstances exceptionnelles ; le comité ou, s’il en décide ainsi, le bureau est alors réuni de plein droit à sa demande par le dirigeant. La décision de recourir au bureau est prise à la majorité des membres (L. 2353-14) : 8 voix l’emportent que l’on compte 12 représentants ou 13 membres avec le président. L. 2353-13 impose un bureau à partir de dix représentants. L. 2353-20 ouvre la réunion du bureau aux membres représentant des salariés directement concernés, et L. 2353-18 permet la réunion préparatoire sans le président. Dans la variante, faute de bureau élu, seul le comité peut être réuni. Le contrôle ne se prononce ni sur le délai de communication de l’ordre du jour de cette réunion ni sur la prise en charge d’un expert, qui font l’objet de pistes inter-lots."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902225",
+        "LEGIARTI000006902226",
+        "LEGIARTI000006902227"
+      ],
+      "facts": "Pendant la négociation, le GSN choisit deux experts, un cabinet d’avocats (40 000 € d’honoraires) et un cabinet d’expertise comptable (30 000 €), qui assistent tous deux à ses réunions. Les frais de salles, d’interprétariat et de déplacement des réunions de négociation s’élèvent à 25 000 €. Un membre du GSN, salarié de A, assiste à trois réunions de sept heures, les mardi 10, mercredi 18 et jeudi 26 mars 2026 ; A paie les salaires de mars le mardi 31 mars 2026.",
+      "expected": "Les 21 heures de réunion sont du temps de travail, payé avec le salaire de mars, le 31 mars 2026. L’ensemble des sociétés participantes prend en charge les 25 000 € de frais de négociation et les honoraires d’un seul des deux experts ; les honoraires de l’autre ne leur incombent pas sur ces fondements. Les deux experts peuvent néanmoins participer aux réunions, avec voix consultative.",
+      "reasoning": "L. 2352-10 répute temps de travail le temps passé en réunion et le fait payer à l’échéance normale. L. 2352-12 laisse au GSN le choix d’experts, qui siègent à titre consultatif, et met à la charge de l’ensemble des sociétés participantes les dépenses relatives aux négociations et à l’assistance d’un seul expert. L. 2352-11 met plus généralement à leur charge les dépenses nécessaires à la mission du GSN ; la règle spéciale de L. 2352-12 limite pour les experts cette prise en charge, qui serait sans objet si la règle générale couvrait tout expert. Le temps de préparation hors réunion n’est pas examiné."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L. 2353-10 prévoit l’élection directe des représentants au comité de la société européenne selon les règles applicables au comité social et économique lorsqu’il n’existe pas d’organisation syndicale dans la société européenne dont le siège est en France, ou dans l’établissement ou l’entreprise implanté en France qui lui appartient ; L. 2353-11 porte devant le juge judiciaire les contestations relatives à la désignation des représentants au comité de la société européenne dont le siège est en France ainsi que des salariés des sociétés participantes, établissements ou filiales implantés en France. R. 2353-3 vise la désignation et l’élection, attribue la compétence au tribunal judiciaire du siège de la société européenne, de la société participante, de la filiale ou de l’établissement intéressé, renvoie à des règles de procédure et fait courir le recours de quinze jours à compter de la notification de la désignation à l’employeur. Pour le groupe spécial de négociation, R. 2352-18 retient ce même point de départ et ouvre en outre aux salariés un délai de quinze jours à compter de la date à laquelle la désignation ou l’élection est portée à leur connaissance. Quand court le délai de contestation de l’élection directe d’un représentant au comité de la société européenne, qui ne donne lieu à aucune notification de désignation ?",
+      "article_ids": [
+        "LEGIARTI000035652833",
+        "LEGIARTI000006902253",
+        "LEGIARTI000039347836",
+        "LEGIARTI000039347831"
+      ]
+    },
+    {
+      "question": "L. 2353-22 permet au comité de la société européenne et à son bureau de se faire assister d’experts de leur choix, à tout niveau qu’ils estiment approprié, pour autant que ce soit nécessaire à leurs tâches, et met à la charge de la société européenne les frais d’un seul expert « dans le cadre de la réunion annuelle prévue à l’article L. 2353-4 ». L. 2353-24 lui fait prendre en charge les dépenses de fonctionnement du comité et du bureau, doter les représentants des ressources financières et matérielles nécessaires et supporter les frais d’organisation des réunions, d’interprétariat, de séjour et de déplacement. Lorsque le comité ou le bureau est réuni de plein droit pour des circonstances exceptionnelles (L. 2353-5), ou réuni dans les huit jours de la publication d’une offre publique d’acquisition (L. 2353-6), les honoraires d’un expert qui l’assiste sont-ils à la charge de la société européenne ?",
+      "article_ids": [
+        "LEGIARTI000006902247",
+        "LEGIARTI000006902248",
+        "LEGIARTI000006902244",
+        "LEGIARTI000006902267",
+        "LEGIARTI000006902271"
+      ]
+    },
+    {
+      "question": "L. 2353-17 fait arrêter l’ordre du jour des réunions du comité de la société européenne par le président et le secrétaire, le fait communiquer aux membres au moins quinze jours avant la réunion et, à défaut d’accord sur le contenu de l’ordre du jour de la réunion obligatoire, le fait fixer « par le président ou le secrétaire » et communiquer au moins dix jours avant ; il oblige aussi le dirigeant à fournir au comité l’ordre du jour des réunions de l’organe d’administration ou de surveillance et une copie des documents soumis à l’assemblée générale. Pour la réunion annuelle du comité d’entreprise européen, L. 2343-10 prévoit les mêmes délais, mais confie au seul président l’ordre du jour fixé à défaut d’accord. Si, faute d’accord, le président et le secrétaire du comité de la société européenne fixent chacun un ordre du jour différent et les communiquent tous deux dix jours au moins avant la réunion annuelle, lequel s’impose ?",
+      "article_ids": [
+        "LEGIARTI000006902262",
+        "LEGIARTI000006902182"
+      ]
+    }
+  ]
+}
