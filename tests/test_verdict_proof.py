@@ -985,6 +985,33 @@ class ProofTests(unittest.TestCase):
         self.assertEqual(references({"text": "articles L. 3243-1 à R. 3243-9"}, index), everything)
         self.assertEqual(references({"text": "articles R. 3243-9 à R. 3243-1"}, index), everything)
 
+    def test_indexed_references_match_the_full_scan(self):
+        from verdict_proof import _hierarchy_index, _parsed_numbers, implicit_references
+        index = {"R3243-1": {"R1"}, "D3243-2": {"D2"}, "R3243-9": {"R9"}, "L3243-3": {"L3"},
+                 "D3243-8": {"D8"}, "Annexe": {"AX"}}
+        parsed = _parsed_numbers(index)
+        samples = (
+            {"text": "articles R. 3243-1 à D. 3243-8"},
+            {"text": "articles L. 3243-1 à R. 3243-9"},
+            {"text": "articles R. 3243-9 à R. 3243-1"},
+            {"text": "Articles L. 1233-1\nà L. 1233-50"},
+            {"text": "hors plage"},
+        )
+        wide = {"L1233-1": {"LEGIARTI1"}, "L1233-20": {"LEGIARTI2"}, "L1233-50": {"LEGIARTI3"}}
+        for sample in samples:
+            self.assertEqual(references(sample, index, parsed), references(sample, index))
+        self.assertEqual(references(samples[0], wide, _parsed_numbers(wide)), references(samples[0], wide))
+        part = ["Partie réglementaire", "Quatrième partie : Santé", "Livre III : Équipements", "Chapitre II : Règles"]
+        other = ["Partie réglementaire", "Cinquième partie : Emploi", "Livre Ier : Dispositifs", "Chapitre II : Règles"]
+        sibling = ["Partie réglementaire", "Quatrième partie : Santé", "Livre IV : Risques", "Chapitre Ier : Champ"]
+        source = {"A": {"path": part}, "B": {"path": other}, "C": {"path": sibling}}
+        indexed = _hierarchy_index(source)
+        for text in ("la présente partie", "la présente section", "le présent titre", "le présent livre"):
+            self.assertEqual(implicit_references({"text": text}, [source["A"]], source, indexed),
+                             implicit_references({"text": text}, [source["A"]], source))
+        self.assertEqual(implicit_references({"text": "le présent livre"}, [{"path": None}], source, indexed),
+                         implicit_references({"text": "le présent livre"}, [{"path": None}], source))
+
     def test_deleted_latest_verdict_tombstone_survives_status_pagination(self):
         row = {"context": "orchestrateur/retrait-42", "description": WITHDRAWAL_PREFIX + "9",
                "creator": {"type": "Bot", "login": "github-actions[bot]"},
