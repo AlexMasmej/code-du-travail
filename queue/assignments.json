@@ -28158,7 +28158,7 @@
       "unit": "inter-48b43e501c699b906c83b7e7b4a2a51893d3d09c9dcad961fa679774306eb300",
       "mission": "cross-check",
       "basis": "cross-inter-48b43e501c699b906c83b7e7b4a2a51893d3d09c9dcad961fa679774306eb300",
-      "status": "review",
+      "status": "done",
       "pr": 3831,
       "assigned_at": "2026-12-12T07:36:06Z",
       "expires_at": "2026-12-14T07:36:06Z",
@@ -28166,7 +28166,8 @@
       "notified": "active",
       "checked_head": "5203a51674353ceeeb76423b4336d0f95a33dece",
       "file_matches": true,
-      "next_status_check": "2026-12-15T15:02:46Z"
+      "next_status_check": "2026-12-15T15:02:46Z",
+      "finished_at": "2026-12-15T22:24:50Z"
     },
     "3826": {
       "owner": "AlexMasmej",
@@ -45576,9 +45577,42 @@
       "expires_at": "2026-12-17T22:19:39Z",
       "web_ticket": "bb322622c85547f3ba28e6f14dabbe5a",
       "notified": "active"
+    },
+    "6434": {
+      "owner": "paulanatolievienne",
+      "unit": "inter-30b32a60a73a38f686dd07606c85773152cb4b81344331bfb0a4387aa4941dc7",
+      "mission": "cross-check",
+      "basis": "cross-inter-30b32a60a73a38f686dd07606c85773152cb4b81344331bfb0a4387aa4941dc7",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-15T22:24:50Z",
+      "expires_at": "2026-12-17T22:24:50Z",
+      "web_ticket": "76458c3af0f64e20987aad81ef7b3bac"
+    },
+    "6436": {
+      "owner": "paulanatolievienne",
+      "unit": "inter-1e88558326b8e2ad25861d08c98043428a9353899779a45563a398d114bd2205",
+      "mission": "cross-check",
+      "basis": "cross-inter-1e88558326b8e2ad25861d08c98043428a9353899779a45563a398d114bd2205",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-15T22:24:50Z",
+      "expires_at": "2026-12-17T22:24:50Z",
+      "web_ticket": "ca97789019da40068d603f3c86032a5c"
+    },
+    "6438": {
+      "owner": "paulanatolievienne",
+      "unit": "inter-dbc93f10c241cccf6cb5cf4408ea9eb5f8fc711e46b44dc41d57d10467f7bbe0",
+      "mission": "cross-check",
+      "basis": "cross-inter-dbc93f10c241cccf6cb5cf4408ea9eb5f8fc711e46b44dc41d57d10467f7bbe0",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-15T22:24:50Z",
+      "expires_at": "2026-12-17T22:24:50Z",
+      "web_ticket": "b0d1e902db0e4f34a1e33540532b11d2"
     }
   },
-  "updated_at": "2026-12-15T22:20:26Z",
+  "updated_at": "2026-12-15T22:25:41Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -60682,7 +60716,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "3826": {
       "evidence": "self-declared",
@@ -71075,11 +71109,35 @@
       "until": "2026-12-17T22:00:00Z",
       "status": "manual-handoff",
       "next_action": "submit-and-follow"
+    },
+    "6434": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-17T22:00:00Z",
+      "status": "manual-handoff",
+      "next_action": "submit-and-follow"
+    },
+    "6436": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-17T22:00:00Z",
+      "status": "manual-handoff",
+      "next_action": "submit-and-follow"
+    },
+    "6438": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-17T22:00:00Z",
+      "status": "manual-handoff",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-15T22:19:39Z",
+    "observed_at": "2026-12-15T22:24:50Z",
     "complete": true,
     "entries": [
       {
@@ -78830,13 +78888,6 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-a0cf0fc4ea3b634084c6051641722ff5b459e230d2cfc88be899116ba62b19e8"
-      },
-      {
-        "pr": 3831,
-        "head": "5203a51674353ceeeb76423b4336d0f95a33dece",
-        "owner": "AlexMasmej",
-        "mission": "cross-check",
-        "unit": "inter-48b43e501c699b906c83b7e7b4a2a51893d3d09c9dcad961fa679774306eb300"
       },
       {
         "pr": 3835,
@@ -87713,12 +87764,33 @@
         "owner": "paulanatolievienne",
         "mission": "cross-check",
         "unit": "inter-90fda0e43d67e2bc892eb6fd3d14d6b929a47275fbb698772efa77acc9261c05"
+      },
+      {
+        "pr": 6435,
+        "head": "af171f7c60bc1ab9a8b2cc7f52ab5b2836565e3f",
+        "owner": "paulanatolievienne",
+        "mission": "cross-check",
+        "unit": "inter-30b32a60a73a38f686dd07606c85773152cb4b81344331bfb0a4387aa4941dc7"
+      },
+      {
+        "pr": 6437,
+        "head": "37418114ebdcf1c5aceb6a22a4ce606565aec071",
+        "owner": "paulanatolievienne",
+        "mission": "cross-check",
+        "unit": "inter-1e88558326b8e2ad25861d08c98043428a9353899779a45563a398d114bd2205"
+      },
+      {
+        "pr": 6439,
+        "head": "5354641e88775445ef07fd626026244d5e4a18d4",
+        "owner": "paulanatolievienne",
+        "mission": "cross-check",
+        "unit": "inter-dbc93f10c241cccf6cb5cf4408ea9eb5f8fc711e46b44dc41d57d10467f7bbe0"
       }
     ],
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "eeef17b308cbc2b8a5033d614a6bd9077ca6eb15",
+        "base": "11128545bd7f72454f3ebb74ddbd82ee7dde88ff",
         "changed_files": 6,
         "files": [
           {
@@ -87749,7 +87821,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "eeef17b308cbc2b8a5033d614a6bd9077ca6eb15",
+        "base": "11128545bd7f72454f3ebb74ddbd82ee7dde88ff",
         "changed_files": 4,
         "files": [
           {
@@ -87772,7 +87844,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "eeef17b308cbc2b8a5033d614a6bd9077ca6eb15",
+        "base": "11128545bd7f72454f3ebb74ddbd82ee7dde88ff",
         "changed_files": 3,
         "files": [
           {
