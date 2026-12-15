@@ -1,0 +1,38 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-a06dbc49ed60e5a1f711b545176fecc71d3484216f41724ea8bd84f5456f4c3a",
+  "conclusion": "arbitrage-requis",
+  "text": "Les articles R. 5151-1 et R. 5151-9 (de même rang réglementaire, dans la section 1 consacrée au traitement automatisé du compte personnel d'activité, SI-CPA) ne peuvent être fusionnés : R. 5151-1 fixe le champ d'application et la clause d'articulation de toute la section 1 (R. 5151-1 à R. 5151-10), tandis que R. 5151-9 édicte l'obligation spécifique de journalisation des opérations relatives au SI-CPA. Leur confrontation laisse toutefois une ambiguïté non tranchée sur le sort d'une opération réalisée dans le système d'information du compte personnel de formation (SI-CPF, régi par les articles R. 6323-32 à R. 6323-40) puis reprise dans le SI-CPA au titre des données issues du SI-CPF (R. 5151-4, 1°). Deux lectures opposées sont juridiquement soutenables : (1) lecture cumulative — la réserve « sans préjudice » de R. 5151-1 al. 2 n'écarte pas la section 1 et la formule large « toute opération relative au SI-CPA » de R. 5151-9 impose d'enregistrer aussi dans le SI-CPA la reprise ou mise à jour issue du SI-CPF (avec conservation d'un an sans prorogation contentieuse, contrairement à R. 6323-40 pour le SI-CPF et à R. 5151-8 pour les données CPA) ; (2) lecture distributive par traitement — R. 5151-1 maintient l'étanchéité entre le traitement SI-CPA et le SI-CPF, de sorte que l'opération faite par l'utilisateur dans le SI-CPF relève exclusivement de la journalisation propre au SI-CPF (R. 6323-40), tandis que R. 5151-9 ne vise que les interventions directes d'un utilisateur « dans ce traitement » (le SI-CPA). Un arbitrage réglementaire est requis pour préciser si les reprises/synchronisations depuis le SI-CPF constituent des opérations soumises à R. 5151-9 (et, le cas échéant, harmoniser l'identification d'un flux automatisé et la prorogation contentieuse).",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000033792472",
+      "analysis": "Article R. 5151-9 (en vigueur depuis le 1er janvier 2017, section 1 relative au SI-CPA) : impose l'enregistrement de « toute opération relative au système d'information du compte personnel d'activité », avec identification de l'utilisateur, date, heure et nature de l'intervention dans ce traitement, et conservation pendant un an (sans clause de prorogation en cas de contentieux, à la différence de R. 5151-8 et R. 6323-40). Ne précise pas si une opération réalisée dans le SI-CPF et reprise dans le SI-CPA (R. 5151-4, 1°) constitue une « intervention dans ce traitement » devant être journalisée à ce titre."
+    },
+    {
+      "article_id": "LEGIARTI000036410005",
+      "analysis": "Article R. 5151-1 (en vigueur depuis le 29 décembre 2017, section 1 relative au SI-CPA) : dispose que le CPA est mis en œuvre au moyen du traitement automatisé de la section 1 (SI-CPA) et que cette section s'applique « sans préjudice » des dispositions régissant les systèmes d'information propres au CPF (SI-CPF, R. 6323-32 à R. 6323-40), au C2P et au CEC. Cette clause de non-préjudice laisse indéterminé si la reprise de données issues du SI-CPF dans le SI-CPA cumule les deux obligations de journalisation (R. 6323-40 et R. 5151-9) ou reste gouvernée exclusivement par le régime du SI-CPF."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "facts": "Un titulaire du compte personnel d'activité se connecte directement sur le portail en ligne du SI-CPA pour consulter ses droits et modifier son profil professionnel, sans intervenir dans le SI-CPF.",
+      "article_ids": [
+        "LEGIARTI000033792472",
+        "LEGIARTI000036410005"
+      ],
+      "source_outcome": "L'opération s'effectue directement dans le traitement automatisé du SI-CPA (R. 5151-1 al. 1er) sans concurrence avec le SI-CPF : en application directe de R. 5151-9, elle fait l'objet d'un enregistrement (utilisateur, date, heure, nature de l'intervention) conservé un an.",
+      "draft_outcome": "Aucune ambiguïté dans ce cas nominal : l'application conjointe de R. 5151-1 al. 1er et R. 5151-9 conduit au même résultat, seul le régime de journalisation du SI-CPA (conservation d'un an) s'appliquant."
+    },
+    {
+      "kind": "limite",
+      "facts": "Un titulaire ou un gestionnaire habilité réalise une opération dans le SI-CPF (mobilisation ou mise à jour de droits CPF) ; les données issues du SI-CPF sont ensuite reprises automatiquement dans le SI-CPA (R. 5151-4, 1°) pour affichage sur le compte personnel d'activité, et un litige ultérieur conduit à vérifier si cette opération devait être journalisée au titre de R. 5151-9.",
+      "article_ids": [
+        "LEGIARTI000033792472",
+        "LEGIARTI000036410005"
+      ],
+      "source_outcome": "Divergence de lecture : selon la lecture cumulative de « sans préjudice » (R. 5151-1 al. 2) et « toute opération relative au SI-CPA » (R. 5151-9), la reprise dans le SI-CPA doit aussi être enregistrée sous R. 5151-9 (conservation d'un an sans prorogation contentieuse), en sus de la journalisation SI-CPF (R. 6323-40) ; selon la lecture distributive par traitement, l'opération réalisée dans le SI-CPF n'est pas une « intervention [d'un utilisateur] dans ce traitement » (SI-CPA) et relève exclusivement de la journalisation du SI-CPF réservée par R. 5151-1 al. 2.",
+      "draft_outcome": "Arbitrage réglementaire requis pour indiquer explicitement dans R. 5151-9 (ou R. 5151-1) si les opérations réalisées dans le SI-CPF puis reprises dans le SI-CPA donnent lieu à un double enregistrement (et selon quelles modalités pour les flux automatisés et la prorogation en cas de contentieux) ou relèvent uniquement du régime de traçabilité du SI-CPF."
+    }
+  ]
+}
