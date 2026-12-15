@@ -1,0 +1,52 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000042648419",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000044630147",
+        "LEGIARTI000044630169",
+        "LEGIARTI000043405431",
+        "LEGIARTI000043405411",
+        "LEGIARTI000039784489",
+        "LEGIARTI000033013018"
+      ],
+      "facts": "Pour deux scrutins hypothétiques organisés en novembre 2026, un indépendant relevant de L. 7341-1 travaille toujours dans les deux secteurs. Chaque plateforme fixe les caractéristiques et le prix de la prestation. De janvier à juin 2026 inclus, il réalise sur une seule plateforme VTC respectivement 5, 0, 5, 0, 5 et 0 courses et sur une seule plateforme de livraison à vélo 0, 5, 0, 5, 0 et 4 livraisons. Aucune autre prestation. Seule l’ancienneté est testée.",
+      "expected": "Au 1er juillet 2026, trois mois comptent en VTC et deux en livraison. L’ancienneté est acquise en VTC seulement. Les mois de conduite ne complètent pas le dossier de livraison.",
+      "reasoning": "Le quatrième mois avant novembre est juillet. L. 7343-7 totalise sur les six mois précédents les mois atteignant cinq prestations, même non consécutifs. Les deux rédactions de R. 7343-2 maintiennent le calcul dans chaque secteur de L. 7343-1, avec des listes distinctes selon R. 7343-8."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000044630147",
+        "LEGIARTI000043405431",
+        "LEGIARTI000043405411",
+        "LEGIARTI000039784489"
+      ],
+      "facts": "Pour un scrutin de novembre 2026, une livreuse indépendante à vélo exerce toujours via une plateforme unique qui fixe les caractéristiques et le prix de la prestation. Sur la période janvier à juin 2026, elle a livré 15 fois en janvier et aucune autre fois. Dans une variante, elle a livré cinq fois chacun des mois de janvier, février et mars, puis aucune fois jusqu’à fin juin. Toutes les autres conditions sont supposées réunies.",
+      "expected": "À nombre de livraisons égal, seule la variante atteint les trois mois requis en livraison. Le premier calendrier ne donne qu’un mois.",
+      "reasoning": "R. 7343-2 renvoie dans la source et dans la réécriture à L. 7343-7. Le seuil de cinq prestations qualifie un mois. Quinze prestations concentrées en janvier ne produisent donc pas trois mois d’ancienneté dans ce secteur."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000044630147",
+        "LEGIARTI000043405431",
+        "LEGIARTI000039784489"
+      ],
+      "facts": "Un chauffeur VTC indépendant travaille pour une seule plateforme qui détermine les caractéristiques des courses et en fixe le prix. Pour une élection organisée en novembre 2026, il compte cinq courses en avril, cinq en mai et quatre en juin 2026, aucune de janvier à mars. Sa prochaine course est réalisée le 1er juillet. Variante où elle est réalisée le 30 juin à la place. Il poursuit l’activité dans les deux cas.",
+      "expected": "La course du 1er juillet ne complète pas juin et reste hors de la période de référence. Celle du 30 juin permet d’atteindre les trois mois d’ancienneté.",
+      "reasoning": "Le renvoi à L. 7343-7 demeure identique dans les deux versions de R. 7343-2. Au 1er juillet, les six mois précédents s’achèvent le 30 juin. Seule la variante porte à cinq le nombre des courses du troisième mois nécessaire."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quand un indépendant cumule VTC et livraison à vélo, comment compter les mois non consécutifs à cinq prestations pour chaque liste sectorielle sans mutualiser les mois entre secteurs ?",
+      "article_ids": [
+        "LEGIARTI000044630147",
+        "LEGIARTI000044630169",
+        "LEGIARTI000043405431",
+        "LEGIARTI000043405411"
+      ]
+    }
+  ]
+}
