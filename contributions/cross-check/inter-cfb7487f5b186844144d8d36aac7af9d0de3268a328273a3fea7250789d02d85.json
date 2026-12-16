@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-cfb7487f5b186844144d8d36aac7af9d0de3268a328273a3fea7250789d02d85",
+ "conclusion": "regrouper",
+ "text": "Oui, un renvoi serait utile, car la sanction s'applique directement à ces prérogatives. L. 8113-1 donne aux agents de contrôle de l'inspection du travail un droit d'entrée dans tout établissement soumis au code et dans les locaux des travailleurs à domicile, sous réserve de l'autorisation des occupants pour les locaux habités. L. 8113-2 les habilite à demander aux employeurs et aux personnes employées de justifier de leur identité et de leur adresse. L. 8114-1 punit d'un an d'emprisonnement et de 37 500 euros d'amende le fait de faire obstacle à l'accomplissement des devoirs de ces agents. Refuser l'entrée dans un établissement ou refuser de justifier de son identité constitue un tel obstacle : les prérogatives et leur sanction forment un même ensemble. En revanche, le refus de l'occupant d'un local habité n'est pas un obstacle punissable, puisque son autorisation est requise par L. 8113-1 lui-même. Les articles se lisent ensemble ; une mention de L. 8114-1 dans la présentation des prérogatives avertirait utilement le lecteur.",
+ "sources": [
+  {"article_id": "LEGIARTI000032376414", "analysis": "L8114-1 punit l'obstacle à l'accomplissement des devoirs des agents de contrôle."},
+  {"article_id": "LEGIARTI000033025215", "analysis": "L8113-2 habilite les agents à demander identité et adresse aux employeurs et salariés."},
+  {"article_id": "LEGIARTI000033025218", "analysis": "L8113-1 donne aux agents un droit d'entrée, sauf autorisation requise pour les locaux habités."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000032376414", "LEGIARTI000033025218"], "facts": "Un employeur ferme la porte de son atelier à l'inspecteur venu contrôler.", "source_outcome": "Obstacle punissable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000032376414", "LEGIARTI000033025215"], "facts": "Un gérant refuse de justifier de son identité lors du contrôle.", "source_outcome": "Obstacle punissable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000032376414", "LEGIARTI000033025218"], "facts": "Un travailleur à domicile refuse l'accès à son logement où il réalise les travaux.", "source_outcome": "Refus licite : pas d'obstacle punissable.", "draft_outcome": "Même solution."}
+ ]
+}
