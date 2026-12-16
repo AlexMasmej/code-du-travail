@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-86e296cf003ea4546b08dd74ace21acf8caa55ba36adcee07972592b7c57f99c",
+ "conclusion": "garder-distinct",
+ "text": "Non, pour les trois règles. L. 8241-3, II, dispose expressément que les prêts de main-d'œuvre réalisés sur son fondement (vers une jeune entreprise ou une PME, par une entreprise ou un groupe d'au moins 5 000 salariés) « ne sont pas soumis aux dispositions de l'article L. 8241-2 » et renvoie au décret les conditions d'application. R. 8241-2, pris pour ce régime, en fixe la liste fermée : convention de mise à disposition, information du CSE via la BDESE, application de L. 1251-21 à L. 1251-24, des 2° et 3° de L. 2312-6, de L. 5221-4 et des articles du code de la sécurité sociale, accord exprès et écrit du salarié, retour au poste et garanties. Le 9° du II de L. 2312-26, l'avenant au contrat de travail et la période probatoire, prévus par L. 8241-2, ne figurent pas dans cette liste. L'exclusion légale de L. 8241-2 interdit de les y réintroduire par analogie. Les deux régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000036262964", "analysis": "L8241-2 régit le prêt non lucratif général : avenant, période probatoire, 9° du II de L. 2312-26."},
+  {"article_id": "LEGIARTI000045680893", "analysis": "R8241-2 fixe la liste des règles applicables aux opérations de L. 8241-3."},
+  {"article_id": "LEGIARTI000049423635", "analysis": "L8241-3 exclut ses opérations de L. 8241-2."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036262964", "LEGIARTI000045680893", "LEGIARTI000049423635"], "facts": "Grand groupe prêtant un ingénieur à une start-up, avec accord écrit et convention.", "source_outcome": "Régime de R. 8241-2 ; pas d'avenant exigé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036262964", "LEGIARTI000045680893", "LEGIARTI000049423635"], "facts": "Prêt non lucratif entre deux PME hors L. 8241-3.", "source_outcome": "Avenant et règles de L. 8241-2 applicables.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049423635"], "facts": "Prêt vers une filiale du même groupe.", "source_outcome": "Exclu de L. 8241-3.", "draft_outcome": "Même solution."}
+ ]
+}
