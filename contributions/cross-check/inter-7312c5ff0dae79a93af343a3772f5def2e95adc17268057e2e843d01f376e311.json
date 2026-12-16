@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7312c5ff0dae79a93af343a3772f5def2e95adc17268057e2e843d01f376e311",
+ "conclusion": "regrouper",
+ "text": "Non. R. 6341-6 fixe le contenu de « la décision d'agrément » des stages rémunérés par l'État ou le Département de Mayotte : nombre maximal de stagiaires rémunérés par an, durées et mois-stagiaires, dates, ou nombre annuel de mois-stagiaires pour les stages en continu, et précisions propres à l'enseignement à distance. R. 6341-7 ne prévoit aucune décision : il pose une condition de fond à l'agrément des stages organisés par les employeurs en application de L. 6341-2 (hors lot), qui ne peuvent être agréés que si leur création est motivée par une création d'emplois, une modification du processus de production, une réduction d'effectif ou une cessation d'activité. R. 6341-33 2° fait certifier par le directeur du centre que la demande de rémunération entre dans « l'effectif agréé au titre du stage considéré par la décision prévue aux articles R. 6341-6 et R. 6341-7 » : il s'agit d'une seule et même décision d'agrément, dont R. 6341-6 fixe le contenu et R. 6341-7 une condition pour les stages d'employeurs. L'effectif agréé est le nombre maximal de stagiaires (ou de mois-stagiaires) fixé dans cette décision. Le renvoi conjoint n'est pas faux mais imprécis ; « la décision d'agrément prévue à l'article R. 6341-6 » suffirait. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018522456", "analysis": "R6341-33 fait certifier par le directeur que la demande de rémunération entre dans l'effectif agréé par la décision prévue aux articles R. 6341-6 et R. 6341-7."},
+  {"article_id": "LEGIARTI000018522525", "analysis": "R6341-7 subordonne l'agrément des stages d'employeurs à des motifs économiques ; il ne crée pas de décision propre."},
+  {"article_id": "LEGIARTI000018522527", "analysis": "R6341-6 fixe le contenu de la décision d'agrément, dont le nombre maximal de stagiaires ou de mois-stagiaires."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018522456", "LEGIARTI000018522527"], "facts": "Une décision d'agrément fixe à vingt le nombre de stagiaires rémunérés ; le directeur reçoit la quinzième demande.", "source_outcome": "Demande dans l'effectif agréé : certification possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018522456", "LEGIARTI000018522527"], "facts": "Le directeur reçoit une vingt et unième demande.", "source_outcome": "Hors effectif agréé : certification impossible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018522456", "LEGIARTI000018522525", "LEGIARTI000018522527"], "facts": "Un employeur organise un stage motivé par une réduction d'effectif ; l'agrément fixe dix stagiaires.", "source_outcome": "Agrément unique, condition de R. 6341-7 remplie ; effectif agréé de dix pour la certification.", "draft_outcome": "Même solution."}
+ ]
+}
