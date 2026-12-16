@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-631d1cc508c8c6887b8ef35d01ff4bf39c6d281ca07986f56092a8d2db5c07f1",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte est ambigu. R. 6113-16 permet aux certificateurs d'habiliter des organismes tiers à fournir « une ou plusieurs » prestations (préparation, évaluation) pour une certification. R. 6113-16-4, 2°, oblige l'organisme habilité à évaluer, « lorsqu'[il est] également habilité à assurer la préparation à l'acquisition d'une certification professionnelle, d'une certification ou d'une habilitation », à inscrire à ses propres sessions les personnes qu'il a préparées. L'article indéfini « une certification » permettrait de viser un organisme préparant à la certification X et évaluant pour la certification Y ; mais l'obligation d'inscrire les personnes préparées à « une session d'examen organisée par leurs soins » n'a de sens que si la session porte sur la certification préparée. La lecture finaliste restreint le 2° au cumul pour la même certification ; elle mériterait d'être écrite. Arbitrage requis : préciser « pour la même certification ».",
+ "sources": [
+  {"article_id": "LEGIARTI000051703944", "analysis": "R6113-16-4, 2°, impose d'inscrire les candidats préparés aux sessions de l'organisme."},
+  {"article_id": "LEGIARTI000051705145", "analysis": "R6113-16 permet d'habiliter un organisme pour une ou plusieurs prestations."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000051703944", "LEGIARTI000051705145"], "facts": "Organisme habilité à préparer et évaluer le titre X.", "source_outcome": "Inscription des stagiaires à ses sessions du titre X.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000051703944", "LEGIARTI000051705145"], "facts": "Organisme préparant au titre X et évaluant seulement le titre Y.", "source_outcome": "Application du 2° incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051705145"], "facts": "Certificateur assurant lui-même préparation et évaluation.", "source_outcome": "Pas d'habilitation de tiers.", "draft_outcome": "Même solution."}
+ ]
+}
