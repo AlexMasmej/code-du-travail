@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-62679db29b75db3b4ac0a230b249a1624cdfbd0667aecb0041e41fa79172409e",
+ "conclusion": "garder-distinct",
+ "text": "Au titre du service public de la VAE, relayé par les opérateurs du conseil. R. 6411-1 décrit une mission du service public de la validation des acquis de l'expérience (L. 6411-1, hors lot) : informer gratuitement toute personne sur la VAE, son financement et les certifications en rapport avec son expérience, via le portail numérique (R. 6411-2, hors lot), information « également rendue disponible » auprès des opérateurs du conseil en évolution professionnelle et des centres de conseil VAE du service public régional de l'orientation. L. 6111-6 institue le conseil en évolution professionnelle, gratuit, mis en œuvre dans le cadre du service public régional de l'orientation, qui accompagne la personne dans ses projets et facilite l'accès à la formation et aux financements. La mise à disposition de l'information VAE par les opérateurs est un relais du service public de la VAE ; mais lorsqu'un opérateur oriente une personne vers la VAE dans son accompagnement, il agit au titre du conseil en évolution professionnelle, dont l'offre est fixée par cahier des charges. Les deux fondements coexistent, la gratuité étant assurée par l'un comme par l'autre ; ils restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000048600517", "analysis": "L6111-6 institue le conseil en évolution professionnelle, gratuit, assuré par des opérateurs désignés."},
+  {"article_id": "LEGIARTI000048698968", "analysis": "R6411-1 organise l'information gratuite sur la VAE, relayée auprès des opérateurs du conseil."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048698968"], "facts": "Une personne consulte le portail VAE pour connaître les certifications liées à son expérience.", "source_outcome": "Information du service public de la VAE.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048600517", "LEGIARTI000048698968"], "facts": "Un conseiller en évolution professionnelle remet la documentation VAE à un salarié qui la demande.", "source_outcome": "Relais du service public de la VAE.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048600517", "LEGIARTI000048698968"], "facts": "Le conseiller construit avec le salarié un projet de reconversion passant par une VAE.", "source_outcome": "Accompagnement au titre du conseil en évolution professionnelle.", "draft_outcome": "Même solution."}
+ ]
+}
