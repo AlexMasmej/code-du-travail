@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bdcd5647585c5517c8cfb17e6f2484ba966221c58c6618adb12aa6815ebbf245",
+ "conclusion": "garder-distinct",
+ "text": "De R. 2122-87, mais les deux procès-verbaux méritent d'être harmonisés. R. 2122-76 vise les plis « d'une autre nature » que les plis officiels « Vote par correspondance » remis par le prestataire postal : ils sont conservés sans être ouverts et annexés au procès-verbal « de dépouillement ». Un pli officiel décacheté n'est pas un pli d'une autre nature : il relève de R. 2122-87, 3°, qui exclut du dépouillement les plis arrivés non cachetés ou décachetés et les annexe au procès-verbal « des opérations de vote ». R. 2122-56 fait rédiger par le secrétaire du bureau de vote, à la clôture, le procès-verbal des opérations de vote, en deux exemplaires signés de tous les membres ; c'est à ce procès-verbal que le pli décacheté est annexé. Le critère est la nature du pli (officiel ou non), puis son état : les deux règles sont successives et ne se recouvrent pas. Seule réserve : R. 2122-76 parle de « procès-verbal de dépouillement », R. 2122-87 et R. 2122-56 de « procès-verbal des opérations de vote » ; si un document unique est visé, l'unification des termes clarifierait le texte. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000024280481", "analysis": "R2122-56 fait établir le PV des opérations de vote par le bureau."},
+  {"article_id": "LEGIARTI000024280526", "analysis": "R2122-76 conserve fermés les plis non officiels."},
+  {"article_id": "LEGIARTI000032493148", "analysis": "R2122-87 annexe sans dépouillement les plis décachetés."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000024280481", "LEGIARTI000024280526", "LEGIARTI000032493148"], "facts": "Pli officiel arrivé décacheté.", "source_outcome": "Non dépouillé, annexé au PV des opérations de vote.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024280481", "LEGIARTI000024280526", "LEGIARTI000032493148"], "facts": "Enveloppe ordinaire reçue au centre.", "source_outcome": "Conservée fermée, annexée au PV.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000032493148"], "facts": "Pli d'un électeur ayant déjà voté électroniquement.", "source_outcome": "Non dépouillé, annexé.", "draft_outcome": "Même solution."}
+ ]
+}
