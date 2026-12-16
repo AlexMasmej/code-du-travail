@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5a0e9b5e913fa6f1cadd6d748abdb3ff50b30502a3395a680725ff8ff8020251",
+ "conclusion": "regrouper",
+ "text": "Il renvoie seulement à cette remise. L. 3341-7 fait remettre à tout bénéficiaire quittant l'entreprise un état récapitulatif de l'ensemble des sommes et valeurs épargnées (participation, intéressement, plans d'épargne, retraite supplémentaire), distinguant les actifs disponibles et indisponibles, inséré dans le livret d'épargne salariale. D. 3324-36, pour le salarié qui part sans avoir fait valoir ses droits ou avant leur liquidation complète, impose à l'employeur : 1° de lui remettre « l'état récapitulatif prévu à l'article L. 3341-7 » ; 2° de lui demander son adresse et, le cas échéant, son compte ; 3° de l'informer qu'il l'avisera de tout changement d'adresse de l'entreprise ou du gestionnaire. Le 1° ne crée pas de document distinct : il rappelle, dans ce cas particulier, l'obligation légale générale, déjà due à tout partant. Seuls les 2° et 3° ajoutent des obligations propres au salarié dont les droits ne sont pas liquidés. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018533210", "analysis": "D3324-36 renvoie, au 1°, à l'état de L. 3341-7 et ajoute adresse et information aux 2° et 3°."},
+  {"article_id": "LEGIARTI000043197156", "analysis": "L3341-7 impose l'état récapitulatif à tout bénéficiaire quittant l'entreprise."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018533210", "LEGIARTI000043197156"], "facts": "Salarié démissionnaire avec une participation bloquée encore deux ans.", "source_outcome": "Un seul état récapitulatif, plus demande d'adresse.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018533210", "LEGIARTI000043197156"], "facts": "Salarié partant après avoir débloqué la totalité de ses droits.", "source_outcome": "État de L. 3341-7 seul ; pas de 2° ni 3°.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043197156"], "facts": "Salarié titulaire seulement d'un PER d'entreprise.", "source_outcome": "État récapitulatif dû.", "draft_outcome": "Même solution."}
+ ]
+}
