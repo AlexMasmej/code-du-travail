@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-43352083cf416520a81213d0c39a2855a9c8b0064cc12f0a1da1338f05690974",
+ "conclusion": "arbitrage-requis",
+ "text": "À la lettre, non ; mais les textes se contredisent. R. 4434-3 impose signalisation, délimitation et limitation d'accès pour les lieux où le bruit est susceptible de « dépasser » les valeurs d'exposition supérieures (85 dB(A) ou 137 dB(C)). Le 2° de R. 4434-7 impose l'utilisation effective des protecteurs dès que l'exposition « égale ou dépasse » ces mêmes valeurs. Or R. 4431-2 qualifie les valeurs du 2° de valeurs « déclenchant l'action de prévention prévue à l'article R. 4434-3, au 2° de l'article R. 4434-7 » : il les présente comme un seuil commun aux deux mesures. Une exposition de 85 dB(A) exactement impose donc le port des protecteurs mais, à la lettre, pas la signalisation du lieu ; un travailleur tenu de porter des protecteurs pourrait ne pas en être averti par un panneau. La différence reprend la rédaction de la directive 2003/10/CE (« exceed » pour la signalisation, « reach or exceed » pour le port), mais elle n'a pas de justification préventive apparente, et le terme « déclenchant » de R. 4431-2 plaide pour un seuil unique. Arbitrage requis : aligner R. 4434-3 sur « égale ou dépasse », ou confirmer la différence.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530337", "analysis": "R4434-7 impose la mise à disposition des protecteurs auditifs au-dessus des valeurs inférieures (« dépasse ») et leur utilisation effective dès que l'exposition « égale ou dépasse » les valeurs supérieures. Le seuil supérieur est inclusif."},
+  {"article_id": "LEGIARTI000018530347", "analysis": "R4434-3 impose signalisation, délimitation et limitation d'accès des lieux où le bruit est susceptible de « dépasser » les valeurs supérieures. Le seuil est exclusif à la lettre."},
+  {"article_id": "LEGIARTI000018530386", "analysis": "R4431-2 fixe les valeurs d'exposition supérieures (85 dB(A), 137 dB(C)) et les présente comme « déclenchant » à la fois l'action de R. 4434-3 et celle du 2° de R. 4434-7. Il suggère un seuil unique pour les deux."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530337", "LEGIARTI000018530347", "LEGIARTI000018530386"], "facts": "Dans un atelier, l'exposition quotidienne atteint 90 dB(A).", "source_outcome": "Signalisation et délimitation du lieu (R. 4434-3) et port effectif des protecteurs (R. 4434-7 2°).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530337", "LEGIARTI000018530386"], "facts": "L'exposition quotidienne est de 82 dB(A).", "source_outcome": "Protecteurs mis à disposition (R. 4434-7 1°) ; ni port obligatoire ni signalisation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018530337", "LEGIARTI000018530347", "LEGIARTI000018530386"], "facts": "L'exposition quotidienne est mesurée à 85 dB(A) exactement.", "source_outcome": "Port des protecteurs obligatoire ; signalisation non exigée à la lettre de R. 4434-3.", "draft_outcome": "Signalisation exigée si le seuil est aligné sur « égale ou dépasse »."}
+ ]
+}
