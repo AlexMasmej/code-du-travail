@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3ffd9ff72613381f6cfab483241e462dd33f780a3a10cb2ddc4a90e5c1681cd6",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4624-10 donne à tout travailleur une visite d'information et de prévention dans les trois mois de la prise effective du poste. R. 4453-25, I, fait bénéficier les travailleurs affectés à des postes où les valeurs limites d'exposition aux champs électromagnétiques sont dépassées d'une visite d'information et de prévention « prévue aux articles R. 4624-10 à R. 4624-21 », réalisée avant l'affectation, notamment pour orienter sans délai vers le médecin du travail les travailleurs particulièrement sensibles (7° de R. 4453-8, hors lot). Il ne s'agit pas d'une visite supplémentaire mais de la même visite, dont le régime est expressément repris et dont seul le moment est avancé : réalisée avant l'affectation, elle satisfait a fortiori au délai de trois mois. Une seconde visite dans les trois mois n'est donc pas due, sauf nouvelle affectation relevant d'un autre suivi. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033769085", "analysis": "R4624-10 fixe la visite d'information et de prévention dans les trois mois de la prise de poste."},
+  {"article_id": "LEGIARTI000043948579", "analysis": "R4453-25, I, avance cette même visite avant l'affectation aux postes exposés aux champs électromagnétiques."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033769085", "LEGIARTI000043948579"], "facts": "Un technicien IRM est affecté à un poste dépassant les valeurs limites sensorielles.", "source_outcome": "Visite d'information avant affectation, valant visite de R. 4624-10.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033769085", "LEGIARTI000043948579"], "facts": "Le travailleur porte un implant médical actif.", "source_outcome": "Orientation sans délai vers le médecin du travail.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769085"], "facts": "Un salarié de bureau non exposé prend son poste.", "source_outcome": "Visite dans les trois mois.", "draft_outcome": "Même solution."}
+ ]
+}
