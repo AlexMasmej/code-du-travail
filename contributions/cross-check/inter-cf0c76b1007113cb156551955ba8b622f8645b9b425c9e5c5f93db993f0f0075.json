@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-cf0c76b1007113cb156551955ba8b622f8645b9b425c9e5c5f93db993f0f0075",
+ "conclusion": "regrouper",
+ "text": "Oui, en substance. R. 7122-16 fait satisfaire par la déclaration unique et simplifiée (guichet unique du spectacle vivant), au 1°, aux déclarations « prévues par les dispositions suivantes, ou requises pour leur application », dont, au j, celles de D. 7121-40 relatif à l'affiliation à la caisse de congés payés des artistes du spectacle ; et, au 2°, f, aux déclarations et versements dus à la caisse de congés payés de D. 7121-38. D. 7121-40 n'impose qu'une affiliation, mais D. 7121-41, dans le même paragraphe « Affiliation », oblige les employeurs à déclarer à la caisse le personnel artistique et technique non employé de façon continue pendant douze mois : cette déclaration est requise pour l'application de l'affiliation et relève en outre des déclarations dues à la caisse visées au 2°, f. Le guichet unique couvre donc la déclaration de D. 7121-41 ; viser expressément cet article au j lèverait l'ambiguïté. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018521821", "analysis": "D7121-41 impose la déclaration du personnel à la caisse de congés payés."},
+  {"article_id": "LEGIARTI000018521823", "analysis": "D7121-40 impose l'affiliation à la caisse de congés payés."},
+  {"article_id": "LEGIARTI000049816490", "analysis": "R7122-16 couvre les déclarations de D. 7121-40, requises pour son application, et celles dues à la caisse."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018521821", "LEGIARTI000018521823", "LEGIARTI000049816490"], "facts": "Organisateur occasionnel embauchant un musicien pour un concert via le guichet unique.", "source_outcome": "Affiliation et déclaration du personnel satisfaites.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018521821", "LEGIARTI000018521823", "LEGIARTI000049816490"], "facts": "Technicien employé plusieurs fois dans l'année.", "source_outcome": "Déclaration à la caisse couverte par le guichet unique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018521821"], "facts": "Technicien employé en continu douze mois.", "source_outcome": "Pas de déclaration à la caisse au titre de D. 7121-41.", "draft_outcome": "Même solution."}
+ ]
+}
