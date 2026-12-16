@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c291970158db72f1ec6524024059bf396dda7230f4aab3899c1a427a86b02773",
+ "conclusion": "regrouper",
+ "text": "Oui, en pratique : le lieu d'exécution est celui où le salarié intérimaire travaille, c'est-à-dire le chantier ou l'établissement de l'entreprise utilisatrice. D. 3141-21 désigne, par dérogation à la règle d'affiliation au siège, la caisse de congés payés du bâtiment et des travaux publics compétente pour les entreprises non établies en France visées à D. 3141-14 (hors lot) : celle « du lieu d'exécution de la prestation ou du chantier », avec faculté de centraliser à la caisse du lieu de la prestation la plus importante en cas de prestations simultanées. L. 1262-2 permet à une entreprise de travail temporaire établie hors de France de détacher des salariés auprès d'une entreprise utilisatrice établie en France ou exerçant temporairement en France, et leur applique les règles du travail temporaire. La « prestation » de l'entreprise de travail temporaire est la mise à disposition ; elle s'exécute là où l'intérimaire accomplit sa mission, sous l'autorité de l'utilisateur. Lorsque l'utilisateur intervient sur un chantier, c'est le lieu du chantier ; lorsqu'il emploie l'intérimaire dans son établissement, c'est le lieu de cet établissement, et non le siège social de l'utilisateur s'il est distinct. Les deux articles se lisent ensemble, sous réserve que l'entreprise relève du champ de D. 3141-14.",
+ "sources": [
+  {"article_id": "LEGIARTI000018534261", "analysis": "D3141-21 rattache les entreprises non établies en France à la caisse de congés du lieu d'exécution de la prestation ou du chantier, avec faculté de centralisation."},
+  {"article_id": "LEGIARTI000038156567", "analysis": "L1262-2 permet aux entreprises de travail temporaire établies hors de France de détacher des salariés auprès d'utilisateurs en France, sous le régime du travail temporaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018534261", "LEGIARTI000038156567"], "facts": "Une agence d'intérim belge met dix maçons à disposition d'une entreprise de BTP sur un chantier à Lille.", "source_outcome": "Caisse du lieu du chantier lillois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018534261", "LEGIARTI000038156567"], "facts": "La même agence détache simultanément vingt salariés à Lyon et cinq à Grenoble.", "source_outcome": "Centralisation possible à la caisse de Lyon.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038156567"], "facts": "L'intérimaire détaché est titulaire d'un CDI dans son pays d'origine.", "source_outcome": "Règles du travail temporaire applicables, sauf L. 1251-32 et L. 1251-33.", "draft_outcome": "Même solution."}
+ ]
+}
