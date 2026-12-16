@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-aba7569bfe677beeac5fa430fbb46f277fe15776873840b93a85491ef165afa8",
+ "conclusion": "regrouper",
+ "text": "Le dépassement oui ; le défaut de repos relève de R. 3124-7. R. 3124-6 punit la méconnaissance des dispositions relatives au contingent annuel « prévues par les articles L. 3121-30 et L. 3121-33 » (hors lot), qui posent le principe du contingent et renvoient sa fixation à l'accord. L. 3121-39 prévoit qu'à défaut d'accord un décret détermine le contingent et la contrepartie obligatoire en repos ; D. 3121-24 le fixe à 220 heures. D. 3121-24 ne crée pas une obligation autonome : il donne sa valeur au contingent défini par L. 3121-30, auquel R. 3124-6 renvoie. Les règles applicables au contingent supplétif (dépassement sans respecter les conditions posées par L. 3121-30, comme l'information ou l'avis du comité social et économique) entrent donc dans R. 3124-6, même si l'article réglementaire n'est pas cité. Le défaut de contrepartie en repos des heures accomplies au-delà du contingent est en revanche visé expressément par R. 3124-7, qui cite L. 3121-30 et L. 3121-36 à L. 3121-40, dont L. 3121-39 : c'est une infraction aux contreparties, non au contingent. Les deux contraventions de quatrième classe coexistent, chacune avec son objet. Les quatre articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033020330", "analysis": "L3121-39 renvoie au décret, à défaut d'accord, le contingent annuel et la contrepartie obligatoire en repos au-delà."},
+  {"article_id": "LEGIARTI000033471439", "analysis": "R3124-7 punit la méconnaissance des contreparties aux heures supplémentaires, dont L. 3121-30 et L. 3121-36 à L. 3121-40."},
+  {"article_id": "LEGIARTI000033471446", "analysis": "R3124-6 punit la méconnaissance des dispositions relatives au contingent annuel prévues par L. 3121-30 et L. 3121-33."},
+  {"article_id": "LEGIARTI000033509251", "analysis": "D3121-24 fixe à défaut d'accord le contingent annuel à 220 heures par salarié, hors forfait annuel en heures."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033471446", "LEGIARTI000033509251"], "facts": "Sans accord, un employeur fait effectuer 260 heures supplémentaires sans respecter les conditions de dépassement du contingent de 220 heures.", "source_outcome": "Contravention de R. 3124-6, contingent fixé par D. 3121-24.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033020330", "LEGIARTI000033471439", "LEGIARTI000033509251"], "facts": "Les 40 heures au-delà du contingent sont payées mais n'ouvrent droit à aucun repos.", "source_outcome": "Contravention de R. 3124-7 au titre des contreparties.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033471446", "LEGIARTI000033509251"], "facts": "Un cadre en forfait annuel en heures effectue 250 heures supplémentaires.", "source_outcome": "Contingent de D. 3121-24 inapplicable : pas d'infraction de dépassement.", "draft_outcome": "Même solution."}
+ ]
+}
