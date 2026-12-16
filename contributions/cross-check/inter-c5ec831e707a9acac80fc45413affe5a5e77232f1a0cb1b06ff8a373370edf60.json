@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c5ec831e707a9acac80fc45413affe5a5e77232f1a0cb1b06ff8a373370edf60",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1111-2 fixe les règles de calcul des effectifs « pour la mise en oeuvre des dispositions du présent code » : CDI à temps plein et travailleurs à domicile en entier ; CDD, intermittents, salariés mis à disposition présents depuis un an et intérimaires au prorata de leur présence sur douze mois, sauf s'ils remplacent un salarié absent ; temps partiels au prorata de leur horaire. L. 2344-6, pour un comité d'entreprise européen à mettre en place dans un autre État membre, rend applicable L. 2344-5 (hors lot, désignation des représentants français), en l'absence de syndicat, à l'établissement ou l'entreprise implanté en France « comprenant au moins cinquante salariés ». Aucune règle spéciale n'est prévue : le seuil se décompte selon L. 1111-2, appliqué au périmètre de l'établissement lorsque c'est l'établissement qui est visé, comme pour les autres seuils d'établissement du code. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019353569", "analysis": "L1111-2 fixe le mode de calcul des effectifs pour l'application du code du travail."},
+  {"article_id": "LEGIARTI000025578820", "analysis": "L2344-6 applique L. 2344-5 aux établissements ou entreprises en France d'au moins cinquante salariés sans syndicat."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019353569", "LEGIARTI000025578820"], "facts": "Un établissement français compte 45 CDI à temps plein et 10 intérimaires présents toute l'année, sans syndicat.", "source_outcome": "55 salariés : L. 2344-5 s'applique.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019353569", "LEGIARTI000025578820"], "facts": "Les 10 intérimaires remplacent des salariés en congé maternité.", "source_outcome": "Exclus du décompte : 45 salariés, seuil non atteint.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019353569"], "facts": "L'établissement compte 40 temps pleins et 20 salariés à mi-temps.", "source_outcome": "50 salariés en équivalent temps plein.", "draft_outcome": "Même solution."}
+ ]
+}
