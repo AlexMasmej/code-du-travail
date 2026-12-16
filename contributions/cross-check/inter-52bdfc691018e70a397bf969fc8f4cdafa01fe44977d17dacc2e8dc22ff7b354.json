@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-52bdfc691018e70a397bf969fc8f4cdafa01fe44977d17dacc2e8dc22ff7b354",
+ "conclusion": "regrouper",
+ "text": "Non. L. 2351-2 écarte le titre IV (comité d'entreprise européen) pour la société européenne et ses filiales lorsqu'elle est une entreprise ou un groupe de dimension communautaire « au sens de l'article L. 2341-2 ». L. 2341-2 définit le groupe de dimension communautaire par renvoi aux conditions d'effectifs de L. 2341-1 et exige une entreprise d'au moins 150 salariés dans au moins deux des États mentionnés à cet article. L. 2341-1 définit l'entreprise de dimension communautaire comme celle qui emploie au moins mille salariés « dans les États membres de la Communauté européenne ou de l'Espace économique européen » et au moins 150 salariés dans au moins deux de ces États. Les seuils sont donc calculés sur les seuls effectifs employés dans l'Espace économique européen : les salariés des filiales situées hors de cet espace (États-Unis, Suisse, Royaume-Uni, etc.) n'y entrent pas. Une société européenne dont l'effectif mondial dépasse mille salariés mais qui en emploie moins dans l'EEE n'est pas de dimension communautaire, et l'exclusion de L. 2351-2 ne joue pas. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902206", "analysis": "L2351-2 écarte le titre IV pour la société européenne de dimension communautaire au sens de L. 2341-2 et pour ses filiales."},
+  {"article_id": "LEGIARTI000025578952", "analysis": "L2341-1 définit l'entreprise de dimension communautaire par mille salariés dans l'UE ou l'EEE et 150 salariés dans au moins deux de ces États."},
+  {"article_id": "LEGIARTI000025578983", "analysis": "L2341-2 définit le groupe de dimension communautaire par renvoi aux seuils de L. 2341-1 et à une entreprise de 150 salariés dans deux de ces États."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000025578952", "LEGIARTI000025578983"], "facts": "Un groupe emploie 900 salariés dans l'EEE et 2 000 aux États-Unis.", "source_outcome": "Seuil de mille non atteint : pas de dimension communautaire.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902206", "LEGIARTI000025578952", "LEGIARTI000025578983"], "facts": "Une société européenne emploie 1 200 salariés dans l'EEE, dont 200 en France et 300 en Allemagne.", "source_outcome": "Dimension communautaire : titre IV écarté par L. 2351-2.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000025578952"], "facts": "Une entreprise emploie 1 100 salariés dont 1 000 en France et 100 en Suisse.", "source_outcome": "Salariés suisses non comptés ; pas de second État avec 150 salariés : pas de dimension communautaire.", "draft_outcome": "Même solution."}
+ ]
+}
