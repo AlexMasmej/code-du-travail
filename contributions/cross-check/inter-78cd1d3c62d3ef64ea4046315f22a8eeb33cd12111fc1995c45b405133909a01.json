@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-78cd1d3c62d3ef64ea4046315f22a8eeb33cd12111fc1995c45b405133909a01",
+ "conclusion": "arbitrage-requis",
+ "text": "Par salarié, très probablement ; par année, le texte ne le dit pas. L. 3332-11 fixe pour l'abondement classique un plafond explicitement apprécié « annuellement » et « pour un salarié ». Son 2° permet en outre des versements unilatéraux de l'entreprise dans le cadre du contrat de partage des plus-values de cession (code de commerce, hors lot), « dans la limite de 30 % du montant annuel du plafond » de la sécurité sociale, hors plafond du premier alinéa. D. 3332-8-2 autorise le contrat de partage à combiner les modalités de répartition de L. 23-11-3 du code de commerce dans le respect de ce plafond. Le plafond du 2° est exprimé en référence au PASS « annuel » mais ne précise ni le bénéficiaire ni la période : la référence individuelle se déduit de l'économie de l'article, alors qu'un versement unique lié à une cession pourrait aussi s'apprécier par opération ou par contrat de partage. Arbitrage requis : préciser « par bénéficiaire et par année civile » ou par contrat.",
+ "sources": [
+  {"article_id": "LEGIARTI000038942821", "analysis": "D3332-8-2 permet de combiner les modalités dans le respect du plafond du 2°."},
+  {"article_id": "LEGIARTI000048488949", "analysis": "L3332-11, 2°, plafonne à 30 % du PASS annuel sans préciser bénéficiaire ni période."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038942821", "LEGIARTI000048488949"], "facts": "Cession unique ; chaque salarié reçoit 25 % du PASS.", "source_outcome": "Sous le plafond sous toute lecture.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038942821", "LEGIARTI000048488949"], "facts": "Deux versements au titre du même contrat, sur deux années, de 20 % du PASS chacun.", "source_outcome": "Conforme par année, dépassé par contrat.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048488949"], "facts": "Abondement classique triple de la contribution du salarié.", "source_outcome": "Plafond du premier alinéa, distinct.", "draft_outcome": "Même solution."}
+ ]
+}
