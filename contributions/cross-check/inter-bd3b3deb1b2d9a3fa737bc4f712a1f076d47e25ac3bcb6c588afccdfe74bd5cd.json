@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bd3b3deb1b2d9a3fa737bc4f712a1f076d47e25ac3bcb6c588afccdfe74bd5cd",
+ "conclusion": "garder-distinct",
+ "text": "Non, les deux règles diffèrent sur plusieurs points. Pour l'Autorité des relations sociales des plateformes d'emploi (ARPE), R. 7345-5 fait réunir le conseil d'administration sur convocation de son président, au moins quatre fois par an ; la convocation est de droit à la demande conjointe des ministres du travail et des transports ou de la moitié au moins des membres, sur un ordre du jour déterminé, et la réunion se tient dans le mois ; le président arrête l'ordre du jour sur proposition du directeur général. R. 7345-13 fait réunir le conseil des acteurs des plateformes, présidé par le même président, sur sa convocation ou « à l'initiative de la majorité » de ses membres, au moins deux fois par an, sans demande ministérielle, sans exigence d'ordre du jour déterminé ni délai d'un mois, et renvoie le reste à son règlement intérieur. Seuils (moitié / majorité), fréquences (quatre / deux), initiateurs et garanties de délai divergent : une présentation commune effacerait ces différences. Les deux règles restent distinctes ; le règlement intérieur du conseil des acteurs peut fixer le délai de réunion.",
+ "sources": [
+  {"article_id": "LEGIARTI000044312194", "analysis": "R7345-5 fait réunir le CA de l'ARPE au moins quatre fois par an, de droit à la demande des ministres ou de la moitié des membres, dans le mois."},
+  {"article_id": "LEGIARTI000044312214", "analysis": "R7345-13 fait réunir le conseil des acteurs au moins deux fois par an, sur convocation du président ou de la majorité des membres."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000044312194", "LEGIARTI000044312214"], "facts": "Dans l'année, le CA se réunit quatre fois et le conseil des acteurs deux fois.", "source_outcome": "Minima respectés pour chaque instance.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000044312194", "LEGIARTI000044312214"], "facts": "Exactement la moitié des membres demande une réunion, dans chaque instance.", "source_outcome": "CA convoqué de droit ; conseil des acteurs non, la majorité n'étant pas atteinte.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044312194"], "facts": "Les ministres du travail et des transports demandent une réunion du CA sur un ordre du jour.", "source_outcome": "Réunion dans le mois.", "draft_outcome": "Même solution."}
+ ]
+}
