@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e1a286dd6efcf6537ba5d12514a69194b52720afb9a88a0fc51ac882f6f61a5d",
+ "conclusion": "regrouper",
+ "text": "Oui, les deux règles se cumulent. R. 4216-19, règle de conception des lieux de travail applicable aux maîtres d'ouvrage, encadre le chauffage par générateur d'air chaud à combustion (pression du circuit d'air, dispositif de sécurité à 120 °C) et interdit toute matière combustible à l'intérieur des conduits de distribution ou de reprise, « à l'exception des accessoires des organes terminaux situés dans une pièce » (bouches, grilles, diffuseurs). R. 4227-18, règle d'utilisation applicable à l'employeur, impose que les appareils de production-émission de chaleur, leurs tuyaux et cheminées soient installés de façon à ne pouvoir communiquer le feu aux matériaux de construction, aux objets placés à proximité et aux vêtements des travailleurs. L'exception de R. 4216-19 lève seulement l'interdiction des matières combustibles dans les conduits pour ces accessoires ; elle n'emporte pas dérogation à l'exigence générale de R. 4227-18. Les accessoires combustibles placés près d'un appareil ou d'une partie chaude de l'installation doivent donc être disposés de façon à ne pas pouvoir prendre feu. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532107", "analysis": "R4227-18 impose d'installer appareils de chauffage, tuyaux et cheminées de façon à ne pouvoir communiquer le feu aux matériaux et objets voisins."},
+  {"article_id": "LEGIARTI000018532398", "analysis": "R4216-19 encadre le chauffage par air chaud et interdit les matières combustibles dans les conduits, sauf accessoires des organes terminaux situés dans une pièce."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532107", "LEGIARTI000018532398"], "facts": "Une grille de soufflage en plastique est posée à la bouche d'un conduit, loin du générateur.", "source_outcome": "Admise par l'exception de R. 4216-19 ; aucun risque au sens de R. 4227-18.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532107", "LEGIARTI000018532398"], "facts": "Un diffuseur combustible est placé à quelques centimètres d'un appareil indépendant à combustion dans la même pièce.", "source_outcome": "Exception de R. 4216-19 sans effet sur R. 4227-18 : installation non conforme.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532398"], "facts": "Un isolant combustible tapisse l'intérieur d'un conduit de distribution.", "source_outcome": "Interdit par R. 4216-19.", "draft_outcome": "Même solution."}
+ ]
+}
