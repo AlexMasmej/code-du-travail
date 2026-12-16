@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b6ba38173cd7e87244c698077d0592ed9b11b1760b13cd8d8d48f5599a9c8c55",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le permet pas clairement. L. 5422-3 calcule l'allocation d'assurance soit sur la rémunération antérieure plafonnée, soit « en fonction de la rémunération ayant servi au calcul des contributions » du 1° de L. 5422-9 (hors lot, contributions assises sur les rémunérations) et de L. 5422-11. Or L. 5422-11 prévoit des contributions « forfaitaires » à la charge de l'employeur, dues à l'occasion de la fin d'un contrat ouvrant droit à l'allocation, sauf pour l'apprentissage, le CAE, la professionnalisation et les emplois à domicile ou d'assistant maternel des particuliers. Une contribution forfaitaire n'est pas, par définition, calculée sur une rémunération : le renvoi de L. 5422-3 à L. 5422-11 n'a pas d'assiette à laquelle se rattacher, sauf à lire « forfaitaire » comme un taux fixe appliqué à une rémunération, ce que la lettre ne dit pas. Deux lectures : renvoi inopérant pour L. 5422-11, ou forfait compris comme assis sur la rémunération du contrat rompu. Arbitrage requis : supprimer le renvoi à L. 5422-11 dans L. 5422-3 ou préciser l'assiette des contributions forfaitaires.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903833", "analysis": "L5422-11 prévoit des contributions forfaitaires dues à la fin du contrat."},
+  {"article_id": "LEGIARTI000037388297", "analysis": "L5422-3 calcule l'allocation sur la rémunération ayant servi au calcul des contributions, dont celles de L. 5422-11."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903833", "LEGIARTI000037388297"], "facts": "Un salarié en CDD de 6 mois perd son emploi ; l'allocation est calculée sur ses salaires soumis à contributions.", "source_outcome": "Calcul sur la rémunération assujettie au 1° de L. 5422-9.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903833", "LEGIARTI000037388297"], "facts": "L'employeur a versé en fin de contrat une contribution forfaitaire.", "source_outcome": "Pas de rémunération identifiable servant d'assiette.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903833"], "facts": "Fin d'un contrat d'apprentissage.", "source_outcome": "Contribution forfaitaire non applicable.", "draft_outcome": "Même solution."}
+ ]
+}
