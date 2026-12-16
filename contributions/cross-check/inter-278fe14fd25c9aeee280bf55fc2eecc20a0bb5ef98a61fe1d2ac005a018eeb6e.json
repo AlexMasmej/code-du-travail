@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-278fe14fd25c9aeee280bf55fc2eecc20a0bb5ef98a61fe1d2ac005a018eeb6e",
+ "conclusion": "garder-distinct",
+ "text": "Non, en principe. R. 5151-6 régit le traitement du compte personnel d'activité (SI-CPA) ; son II permet au titulaire, pour la finalité du 4° de R. 5151-3 (hors lot), de rendre accessibles aux autres titulaires de compte des données « issues de son espace personnel », sans indexation par les moteurs de recherche, et de revenir à tout moment sur ce choix. Le passeport d'orientation, de formation et de compétences relève de L. 6323-8, III : il est intégré au système d'information du compte personnel de formation (SI-CPF), traitement distinct, et le titulaire peut autoriser « un tiers » à en consulter tout ou partie, sous réserve de la loi informatique et libertés. Chaque traitement a son propre régime de partage ; le II de R. 5151-6 ne vise que les données de l'espace personnel CPA. Si des éléments du passeport y sont repris, leur partage par cette voie reste un choix du titulaire, mais le passeport lui-même se partage selon L. 6323-8. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000033792466", "analysis": "R5151-6, II, permet de partager les données de l'espace personnel CPA avec d'autres titulaires."},
+  {"article_id": "LEGIARTI000048590252", "analysis": "L6323-8, III, intègre le passeport au SI-CPF et permet d'en autoriser la consultation par un tiers."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033792466", "LEGIARTI000048590252"], "facts": "Titulaire rendant ses engagements citoyens visibles aux autres titulaires du CPA.", "source_outcome": "Partage au titre de R. 5151-6, II.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033792466", "LEGIARTI000048590252"], "facts": "Titulaire autorisant un recruteur à consulter son passeport de compétences.", "source_outcome": "Autorisation au titre de L. 6323-8, III.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048590252"], "facts": "Conseiller France Travail consultant le passeport pour une mission d'accompagnement.", "source_outcome": "Accès dérogatoire sans autorisation.", "draft_outcome": "Même solution."}
+ ]
+}
