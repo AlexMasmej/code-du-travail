@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-373a72e7e3030458c0d645cddab0b3b0f6ef9ab69a83bee6df709749d0defd37",
+ "conclusion": "regrouper",
+ "text": "Oui, en pratique. R. 5141-9 dispense le bénéficiaire de l'avance remboursable de présenter la demande d'exonération de cotisations sociales normalement exigée par R. 5141-8 (hors lot). R. 5141-24 fait notifier par l'organisme habilité sa décision au demandeur et en informer simultanément le préfet et l'URSSAF. R. 5141-12 fait délivrer par les organismes de recouvrement l'attestation d'admission à l'exonération lorsque les conditions sont remplies. La dispense de demande n'a de sens que si l'URSSAF est saisie autrement : l'information de R. 5141-24, qui lui transmet l'octroi de l'avance, joue ce rôle et déclenche l'examen de l'exonération et la délivrance de l'attestation. Le délai d'un mois de R. 5141-12, qui court du récépissé d'une demande, ne s'applique pas faute de demande ; le texte gagnerait à préciser le point de départ. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018526237", "analysis": "R5141-24 fait informer l'URSSAF de la décision de l'organisme habilité."},
+  {"article_id": "LEGIARTI000018526274", "analysis": "R5141-9 dispense les bénéficiaires de l'avance de demander l'exonération."},
+  {"article_id": "LEGIARTI000034728034", "analysis": "R5141-12 fait délivrer l'attestation d'admission par l'URSSAF."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018526237", "LEGIARTI000018526274", "LEGIARTI000034728034"], "facts": "Avance accordée ; l'organisme informe l'URSSAF.", "source_outcome": "URSSAF délivre l'attestation sans demande du créateur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018526237", "LEGIARTI000018526274", "LEGIARTI000034728034"], "facts": "Organisme omettant d'informer l'URSSAF.", "source_outcome": "Exonération retardée ; aucune demande exigible du créateur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018526237"], "facts": "Organisme ne répondant pas en deux mois.", "source_outcome": "Demande d'avance réputée rejetée.", "draft_outcome": "Même solution."}
+ ]
+}
