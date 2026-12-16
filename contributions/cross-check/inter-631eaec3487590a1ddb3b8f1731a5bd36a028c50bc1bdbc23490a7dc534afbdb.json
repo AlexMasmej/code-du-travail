@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-631eaec3487590a1ddb3b8f1731a5bd36a028c50bc1bdbc23490a7dc534afbdb",
+ "conclusion": "regrouper",
+ "text": "Oui, les deux règles se cumulent. L. 6323-27 fixe l'alimentation annuelle en euros du compte personnel de formation des travailleurs indépendants, membres des professions libérales et non salariées, conjoints collaborateurs et artistes auteurs, sous plafond, et la subordonne à l'acquittement effectif de leur contribution à la formation professionnelle, avec proratisation selon le temps d'activité. L. 6323-3, placé dans la section des « principes communs » au compte, prévoit que le compte cesse d'être alimenté et que ses droits ne peuvent plus être mobilisés lorsque le titulaire remplit l'une des conditions des 1° à 3° de L. 5421-4 (hors lot, liées à l'âge et aux droits à la retraite), sauf pour les droits acquis au titre du compte d'engagement citoyen. Ce principe commun s'applique à tout compte, y compris celui des indépendants : un travailleur indépendant qui paie sa contribution mais remplit ces conditions ne voit plus son compte alimenté. L. 6323-27 fixe une condition supplémentaire, non un régime autonome. Un renvoi exprès à L. 6323-3 n'est pas juridiquement nécessaire, mais il faciliterait la lecture. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037385125", "analysis": "L6323-27 subordonne l'alimentation du CPF des indépendants au paiement effectif de leur contribution formation."},
+  {"article_id": "LEGIARTI000038923483", "analysis": "L6323-3 arrête l'alimentation et la mobilisation de tout CPF lorsque le titulaire remplit les conditions des 1° à 3° de L. 5421-4."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037385125"], "facts": "Un artisan à jour de sa contribution travaille toute l'année.", "source_outcome": "Alimentation au montant annuel.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037385125", "LEGIARTI000038923483"], "facts": "Un médecin libéral retraité poursuit son activité et paie sa contribution.", "source_outcome": "Pas d'alimentation si une condition de L. 5421-4 est remplie.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038923483"], "facts": "Le même médecin, bénévole associatif, veut utiliser ses droits CEC pour une formation liée à sa mission bénévole.", "source_outcome": "Droits CEC mobilisables par dérogation.", "draft_outcome": "Même solution."}
+ ]
+}
