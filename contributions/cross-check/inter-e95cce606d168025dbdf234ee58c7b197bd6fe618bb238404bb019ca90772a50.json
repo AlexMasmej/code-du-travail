@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e95cce606d168025dbdf234ee58c7b197bd6fe618bb238404bb019ca90772a50",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 4163-30-1 rend applicables aux demandes de projet de reconversion professionnelle financées par le compte professionnel de prévention une liste d'articles du régime du projet de transition professionnelle ; au 7°, l'« article R. 6323-14-3 relatif aux types de dépenses prises en charges ». R. 6323-14-3 comporte un I sur les dépenses prises en charge par la commission paritaire interprofessionnelle régionale (frais pédagogiques, frais annexes, rémunération, cotisations et charges) et un II maintenant cette prise en charge en cas de rupture du contrat postérieure à l'accord, à l'initiative de l'employeur, ou du salarié s'il conclut un nouveau contrat dans le mois suivant la fin du préavis avec l'accord du nouvel employeur pour le congé. Le 7° renvoie à l'article entier ; la mention qui suit le désigne sans le restreindre. Lorsque le pouvoir réglementaire a voulu limiter un renvoi, il l'a dit expressément dans le même article : exception du motif d'ancienneté au 1°, condition au 3°, exception des conditions d'ancienneté au 6°. Aucune réserve n'affecte le 7° ; et le maintien de la prise en charge en cas de rupture n'est que la durée de cette prise en charge. Le II s'applique donc au projet de reconversion professionnelle. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000038007640", "analysis": "R6323-14-3 liste les dépenses prises en charge pour le projet de transition professionnelle et maintient cette prise en charge en cas de rupture du contrat sous conditions."},
+  {"article_id": "LEGIARTI000047960216", "analysis": "D4163-30-1 rend applicables au projet de reconversion professionnelle du C2P plusieurs articles du projet de transition, dont R. 6323-14-3 au 7°, sans réserve."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038007640", "LEGIARTI000047960216"], "facts": "Un salarié exposé finance par son C2P une reconversion ; la commission prend en charge formation et rémunération.", "source_outcome": "Dépenses du I prises en charge.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038007640", "LEGIARTI000047960216"], "facts": "Après l'accord de prise en charge, l'employeur licencie le salarié en reconversion.", "source_outcome": "Prise en charge maintenue sur justificatif au titre du II.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038007640"], "facts": "Le salarié démissionne et retrouve un emploi deux mois après la fin du préavis.", "source_outcome": "Délai d'un mois dépassé : prise en charge non maintenue.", "draft_outcome": "Même solution."}
+ ]
+}
