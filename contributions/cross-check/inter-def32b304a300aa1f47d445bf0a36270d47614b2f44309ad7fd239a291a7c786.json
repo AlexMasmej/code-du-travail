@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-def32b304a300aa1f47d445bf0a36270d47614b2f44309ad7fd239a291a7c786",
+ "conclusion": "regrouper",
+ "text": "La liste de D. 5422-3 est la forme principale, non exclusive. L. 5422-12 permet de moduler le taux de contribution d'assurance chômage de l'employeur selon le nombre de fins de contrat suivies d'une inscription à France Travail (bonus-malus) et autorise les organismes de recouvrement à lui communiquer, dans des conditions fixées par décret, les données nécessaires à la détermination de ce nombre. D. 5422-3 permet de transmettre à l'employeur ou à son tiers déclarant, à sa demande, la liste des fins de contrat imputables, via un téléservice ou, à défaut, par tout autre moyen. D. 5422-4, I, 1°, crée le traitement de données ayant pour finalité de permettre cette communication, « notamment par l'intermédiaire du téléservice mentionné à l'article D. 5422-3 », afin que l'employeur contrôle l'exactitude du nombre, et en fixe le contenu (identité, dates, nature et motif de rupture). Le « notamment » montre que le téléservice n'est pas le seul canal : la communication peut prendre d'autres formes (envoi lors d'une contestation, autre moyen de D. 5422-3), mais toujours sur demande de l'employeur et dans le périmètre des données du II. D. 5422-4 n'ouvre pas une communication d'une autre nature : il encadre le traitement servant à celle de D. 5422-3. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000047869146", "analysis": "D5422-3 permet la transmission à l'employeur, à sa demande, de la liste des fins de contrat imputables, par téléservice ou autre moyen."},
+  {"article_id": "LEGIARTI000049816597", "analysis": "D5422-4 crée le traitement permettant cette communication, notamment par téléservice, et en fixe les données."},
+  {"article_id": "LEGIARTI000052437203", "analysis": "L5422-12 fonde le bonus-malus et la communication des données à l'employeur dans des conditions fixées par décret."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000047869146", "LEGIARTI000052437203"], "facts": "Un employeur demande via le téléservice URSSAF la liste des fins de contrat prises en compte dans son taux.", "source_outcome": "Liste transmise.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000047869146", "LEGIARTI000049816597"], "facts": "L'employeur, incapable d'utiliser le téléservice, demande les données par courrier.", "source_outcome": "Communication par autre moyen, mêmes données.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049816597", "LEGIARTI000052437203"], "facts": "L'employeur demande l'adresse personnelle des anciens salariés inscrits.", "source_outcome": "Donnée hors liste du II : refus.", "draft_outcome": "Même solution."}
+ ]
+}
