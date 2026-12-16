@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-77c8a0dcf9043c5f46f843d2a55051f47205847d65042af1b30dae28990d90ea",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le dit pas. R. 6323-1, II, alimente le compte personnel de formation du salarié à temps partiel inférieur au mi-temps d'une fraction des 500 euros annuels, proportionnelle à sa durée de travail, et arrondit le montant obtenu « au centime d'euro supérieur ». Cette règle est propre au calcul de l'alimentation annuelle des salariés de droit privé. D. 6323-44 convertit en euros, à raison de 15 euros par heure, les droits acquis en heures au titre d'une activité relevant du droit public (R. 6323-43, hors lot) ; il ne prévoit aucune règle d'arrondi. Un nombre d'heures non entier (par exemple 12,333 heures) produit un montant au-delà du centime (184,995 euros), qu'il faut bien arrondir pour l'inscrire au compte. Appliquer par analogie l'arrondi au centime supérieur de R. 6323-1 est favorable au titulaire et cohérent avec le reste du dispositif, mais les deux opérations sont distinctes (alimentation d'un côté, conversion de l'autre) et l'arrondi arithmétique usuel est aussi défendable. Arbitrage requis : fixer l'arrondi de la conversion.",
+ "sources": [
+  {"article_id": "LEGIARTI000038013641", "analysis": "R6323-1 arrondit au centime supérieur l'alimentation proratisée du CPF des salariés à temps partiel."},
+  {"article_id": "LEGIARTI000039639837", "analysis": "D6323-44 convertit à 15 euros l'heure les droits CPF acquis au titre d'une activité de droit public, sans règle d'arrondi."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038013641"], "facts": "Un salarié travaillant 500 heures sur 1 607 voit son compte alimenté.", "source_outcome": "155,57 euros (155,569... arrondi au centime supérieur).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000039639837"], "facts": "Un ancien agent public détient 120 heures entières.", "source_outcome": "1 800 euros, aucun arrondi nécessaire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038013641", "LEGIARTI000039639837"], "facts": "Un ancien agent public détient 12,333 heures.", "source_outcome": "184,995 euros : arrondi non fixé.", "draft_outcome": "Solution fixée par l'arbitrage."}
+ ]
+}
