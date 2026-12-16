@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-66fc05ee95facab47d34a69165c641e7f23f804449aad2dbf3361e309b6e631a",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 1251-47 permet au juge judiciaire, saisi par l'inspecteur du travail ou un agent de l'Urssaf après mise en demeure infructueuse, d'ordonner la fermeture pour deux mois au plus de l'entreprise de travail temporaire qui exerce « sans avoir accompli les déclarations prévues à l'article L. 1251-45 » (hors lot) ou sans garantie financière, lorsqu'il en résulte un risque sérieux de préjudice pour le salarié temporaire. R. 1251-6 fait retourner par l'agent de contrôle, dans les quinze jours, un exemplaire visé de la déclaration préalable, et interdit l'entrée en activité avant la réception de ce document ou l'expiration de ce délai. L'entrepreneur qui démarre avant le visa a accompli sa déclaration : il méconnaît un délai d'attente réglementaire, non l'obligation de déclarer. La fermeture judiciaire, mesure grave, se limite aux hypothèses légales et ne peut être étendue à ce manquement par analogie ; il relève des sanctions propres aux règles réglementaires (hors lot). Si le visa est ensuite refusé pour non-conformité, la déclaration n'est pas valablement accomplie et L. 1251-47 peut s'appliquer. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000041396015", "analysis": "L1251-47 vise l'exercice sans déclaration accomplie."},
+  {"article_id": "LEGIARTI000043128741", "analysis": "R1251-6 interdit l'entrée en activité avant le visa ou le délai de quinze jours."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000041396015", "LEGIARTI000043128741"], "facts": "Agence d'intérim ouverte sans aucune déclaration, risque pour les intérimaires.", "source_outcome": "Fermeture judiciaire possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000041396015", "LEGIARTI000043128741"], "facts": "Agence ouverte au dixième jour après déclaration conforme, sans visa.", "source_outcome": "Hors L. 1251-47.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043128741"], "facts": "Visa non retourné après quinze jours.", "source_outcome": "Entrée en activité permise.", "draft_outcome": "Même solution."}
+ ]
+}
