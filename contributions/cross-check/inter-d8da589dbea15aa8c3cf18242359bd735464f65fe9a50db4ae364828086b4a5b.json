@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d8da589dbea15aa8c3cf18242359bd735464f65fe9a50db4ae364828086b4a5b",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne l'exige pas expressément ; il est ambigu. L. 5132-5 permet aux entreprises d'insertion de conclure avec des personnes sans emploi en difficulté des CDD d'insertion (au moins quatre mois, renouvelables jusqu'à vingt-quatre mois). D. 5132-10-5 permet aux personnes d'au moins cinquante-sept ans de conclure avec une entreprise d'insertion le CDI d'inclusion de L. 5132-5-1 (hors lot), après un délai minimal de douze mois « après le début de leur parcours d'insertion par l'activité économique », et après examen par l'entreprise de leur situation et des actions d'accompagnement et de formation effectuées « dans le cadre du contrat à durée déterminée précédent conclu en application du premier alinéa de l'article L. 5132-5 ». Le délai de douze mois se décompte sur le parcours IAE, qui peut passer par plusieurs structures ; rien n'impose que le CDD précédent ait été conclu avec la même entreprise. Mais l'examen des actions conduites suppose qu'elle y ait accès, ce qui est naturel si le CDD a été conclu chez elle. Arbitrage requis : préciser « conclu avec cette entreprise ou une autre entreprise d'insertion ». À défaut, la lecture large, cohérente avec la logique de parcours, est préférable.",
+ "sources": [
+  {"article_id": "LEGIARTI000042674165", "analysis": "L5132-5 fonde les CDD d'insertion conclus par les entreprises d'insertion."},
+  {"article_id": "LEGIARTI000043998536", "analysis": "D5132-10-5 ouvre le CDI d'inclusion aux 57 ans et plus après douze mois de parcours IAE et examen des actions du CDD précédent."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000042674165", "LEGIARTI000043998536"], "facts": "Un salarié de 58 ans en CDD d'insertion depuis 14 mois dans une entreprise d'insertion y obtient un CDI d'inclusion.", "source_outcome": "CDI d'inclusion possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000042674165", "LEGIARTI000043998536"], "facts": "La personne a fait 13 mois de CDD d'insertion dans une entreprise d'insertion A et se voit proposer un CDI d'inclusion par l'entreprise B.", "source_outcome": "Incertain : CDD précédent conclu avec une autre entreprise.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043998536"], "facts": "La personne de 60 ans a débuté son parcours IAE il y a 8 mois.", "source_outcome": "Délai de douze mois non atteint.", "draft_outcome": "Même solution."}
+ ]
+}
