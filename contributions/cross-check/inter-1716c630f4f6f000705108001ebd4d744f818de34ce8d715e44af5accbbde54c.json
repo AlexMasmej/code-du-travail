@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1716c630f4f6f000705108001ebd4d744f818de34ce8d715e44af5accbbde54c",
+ "conclusion": "regrouper",
+ "text": "Il s'agit des indicateurs d'égalité professionnelle que la base de données économiques, sociales et environnementales (BDESE) doit contenir. L. 2315-94, 3°, permet au CSE des entreprises d'au moins trois cents salariés de recourir à un expert pour préparer la négociation sur l'égalité professionnelle. L. 2315-80 fait normalement financer cette expertise à 80 % par l'employeur et 20 % par le comité (2°), mais la met entièrement à la charge de l'employeur « en l'absence de tout indicateur relatif à l'égalité professionnelle prévu à l'article L. 2312-18 » (1°). L. 2312-18 fait figurer dans la BDESE l'ensemble des indicateurs relatifs à l'égalité professionnelle, notamment les écarts de rémunération et la répartition femmes-hommes parmi les cadres dirigeants et instances dirigeantes, ainsi que la méthodologie et le contenu des indicateurs de l'index de L. 1142-8 (hors lot). La prise en charge totale sanctionne donc l'employeur dont la BDESE ne comporte aucun de ces indicateurs ; la présence d'une partie d'entre eux suffit, à la lettre (« tout »), à revenir au partage 80/20. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036761908", "analysis": "L2315-80 met l'expertise égalité professionnelle à la charge totale de l'employeur en l'absence de tout indicateur de L. 2312-18."},
+  {"article_id": "LEGIARTI000043975185", "analysis": "L2315-94, 3°, ouvre l'expertise pour préparer la négociation sur l'égalité professionnelle dans les entreprises d'au moins 300 salariés."},
+  {"article_id": "LEGIARTI000052437125", "analysis": "L2312-18 fait figurer dans la BDESE les indicateurs d'égalité professionnelle, dont ceux de l'index de L. 1142-8."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036761908", "LEGIARTI000043975185", "LEGIARTI000052437125"], "facts": "La BDESE d'une entreprise de 500 salariés ne contient aucun indicateur d'égalité ; le CSE désigne un expert.", "source_outcome": "Frais entièrement à la charge de l'employeur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036761908", "LEGIARTI000052437125"], "facts": "La BDESE contient l'index et les écarts de rémunération mais pas la répartition parmi les cadres dirigeants.", "source_outcome": "Partage 80/20 : des indicateurs existent.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043975185"], "facts": "Une entreprise de 250 salariés : le CSE veut un expert pour la négociation égalité.", "source_outcome": "Expertise du 3° non ouverte sous 300 salariés.", "draft_outcome": "Même solution."}
+ ]
+}
