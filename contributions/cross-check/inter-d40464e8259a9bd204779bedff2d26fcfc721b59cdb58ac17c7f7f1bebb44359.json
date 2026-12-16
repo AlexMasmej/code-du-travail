@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d40464e8259a9bd204779bedff2d26fcfc721b59cdb58ac17c7f7f1bebb44359",
+ "conclusion": "garder-distinct",
+ "text": "Oui, les deux données sont distinctes. R. 5134-19 énumère les données personnelles enregistrées pour le suivi du contrat unique d'insertion. Son 8° enregistre, le cas échéant, la qualité de bénéficiaire de l'allocation de solidarité spécifique, de l'allocation aux adultes handicapés (AAH) ou de l'allocation temporaire d'attente et la durée de perception : c'est une donnée sur les minima sociaux perçus. Son 9° enregistre la reconnaissance de la qualité de bénéficiaire de l'obligation d'emploi des travailleurs handicapés, pour les personnes de L. 5212-13 : c'est une donnée de statut au regard de l'obligation d'emploi. L. 5212-13, 11°, rend les titulaires de l'AAH bénéficiaires de cette obligation. Le titulaire de l'AAH relève donc des deux rubriques : le 8° renseigne l'allocation et sa durée, le 9° la qualité de bénéficiaire de l'obligation d'emploi, qui ouvre d'autres droits (aides, comptabilisation dans le quota) et peut résulter d'autres titres. Les deux indications s'enregistrent cumulativement, sans doublon de finalité. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000026566083", "analysis": "R5134-19 enregistre séparément l'AAH (8°) et la qualité de BOETH (9°)."},
+  {"article_id": "LEGIARTI000033220318", "analysis": "L5212-13, 11°, rend les titulaires de l'AAH bénéficiaires de l'obligation d'emploi."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000026566083", "LEGIARTI000033220318"], "facts": "Salarié en CUI titulaire de l'AAH depuis trois ans.", "source_outcome": "Enregistrement au 8° et au 9°.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000026566083", "LEGIARTI000033220318"], "facts": "Salarié reconnu travailleur handicapé par la CDAPH, sans AAH.", "source_outcome": "Enregistrement au 9° seulement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000026566083"], "facts": "Bénéficiaire de l'ASS non handicapé.", "source_outcome": "Enregistrement au 8° seulement.", "draft_outcome": "Même solution."}
+ ]
+}
