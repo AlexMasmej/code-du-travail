@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ef4acc38e709ec09c40e0e3fe7cd9722cd6a89554ed6c0ef9eb0a3bcf11c2d86",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 812-1, issu de l'ancien code du travail (il renvoie aux anciens L. 129-5, L. 143-3, L. 122-3-1, L. 212-4-3), crée dans les départements d'outre-mer et à Saint-Pierre-et-Miquelon un titre de travail simplifié pour les petites entreprises et les services à domicile ; la rémunération portée sur ce titre « inclut une indemnité de congés payés dont le montant est égal à un dixième de la rémunération », sauf régime des caisses de congés payés. L. 3141-24 fixe l'indemnité de droit commun au dixième de la rémunération brute totale perçue pendant la période de référence, en y intégrant l'indemnité de congé de l'année précédente, non celle en cours. Dans L. 812-1, « la rémunération » sur laquelle se calcule le dixième est la rémunération du travail accompli, hors indemnité : l'inclure rendrait le calcul circulaire (l'indemnité dépendrait d'elle-même) et aboutirait à un montant supérieur au dixième. La somme portée sur le titre est donc égale à la rémunération augmentée de 10 % de celle-ci. Les deux mécanismes diffèrent : L. 812-1 verse l'indemnité au fil de l'eau avec chaque rémunération ; L. 3141-24 la calcule à la prise des congés, avec garantie du maintien de salaire. Ils doivent rester distincts ; la survie dans le corpus d'un article de l'ancien code renvoyant à des numéros abrogés mérite d'être signalée.",
+ "sources": [
+  {"article_id": "LEGIARTI000006650986", "analysis": "L812-1 de l'ancien code crée outre-mer un titre de travail simplifié dont la rémunération inclut une indemnité de congés payés d'un dixième."},
+  {"article_id": "LEGIARTI000049461568", "analysis": "L3141-24 calcule l'indemnité de congés au dixième de la rémunération brute totale de la période de référence, avec maintien de salaire garanti."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006650986", "LEGIARTI000049461568"], "facts": "Une aide ménagère à la Réunion payée par titre simplifié effectue un travail rémunéré 200 euros.", "source_outcome": "Titre porte 220 euros, indemnité de congés incluse.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006650986", "LEGIARTI000049461568"], "facts": "L'employeur calcule le dixième sur 220 euros et porte 222 euros.", "source_outcome": "Calcul circulaire erroné : base hors indemnité.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049461568"], "facts": "Un salarié de droit commun a perçu 30 000 euros dont 2 500 euros d'indemnité de congé de l'année précédente.", "source_outcome": "Indemnité calculée sur 30 000 euros, indemnité antérieure comprise.", "draft_outcome": "Même solution."}
+ ]
+}
