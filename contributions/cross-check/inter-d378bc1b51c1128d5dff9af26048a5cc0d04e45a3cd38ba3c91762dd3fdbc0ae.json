@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d378bc1b51c1128d5dff9af26048a5cc0d04e45a3cd38ba3c91762dd3fdbc0ae",
+ "conclusion": "regrouper",
+ "text": "R. 4313-82 énumère les équipements de protection individuelle de la catégorie la plus dangereuse, soumis, « neufs ou considérés comme neufs », à un contrôle de production (garantie de qualité CE ou assurance qualité avec surveillance) : appareils respiratoires filtrants, appareils isolants « et appareils de plongée » (2°), protections chimiques ou contre les rayonnements, ambiances chaudes ou froides, chutes de hauteur, risques électriques. R. 4312-8 interdit la cession d'occasion de plusieurs EPI, dont au 6° les « équipements mentionnés par l'article R. 4313-82, à l'exception des appareils de protection respiratoire destinés à la plongée ». 1) Le renvoi sert à désigner une liste de types d'équipements, non à importer la condition « neufs » qui conditionne seulement la procédure de conformité ; l'interdiction vise bien les équipements d'occasion de ces types. 2) Les « appareils de plongée » du 2° sont, dans le contexte de la protection respiratoire, des appareils respiratoires de plongée (scaphandres autonomes) : l'exception les couvre tous, à l'exclusion d'autres équipements de plongée qui ne seraient pas des EPI de ce 2°. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019760910", "analysis": "R4312-8 interdit la cession d'occasion des EPI de R. 4313-82, sauf appareils respiratoires de plongée."},
+  {"article_id": "LEGIARTI000019760989", "analysis": "R4313-82 liste les EPI soumis à contrôle de production, dont appareils isolants et appareils de plongée."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019760910", "LEGIARTI000019760989"], "facts": "Une entreprise revend des harnais antichute d'occasion.", "source_outcome": "Cession interdite (6°).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019760910", "LEGIARTI000019760989"], "facts": "Un club cède des scaphandres autonomes d'occasion à un centre de plongée professionnelle.", "source_outcome": "Exception de la plongée : cession permise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019760910", "LEGIARTI000019760989"], "facts": "Un appareil respiratoire isolant d'occasion pour pompiers est mis en vente.", "source_outcome": "Cession interdite.", "draft_outcome": "Même solution."}
+ ]
+}
