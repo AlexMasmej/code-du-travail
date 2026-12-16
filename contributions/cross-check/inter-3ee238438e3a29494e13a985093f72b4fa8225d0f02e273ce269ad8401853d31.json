@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3ee238438e3a29494e13a985093f72b4fa8225d0f02e273ce269ad8401853d31",
+ "conclusion": "regrouper",
+ "text": "Le montant socle fixé pour les salariés en insertion recrutés sous CDD. R. 5132-8 fait fixer par arrêté le montant socle de l'aide au poste des entreprises d'insertion, la part modulée et les conditions de versement « respectivement » pour les salariés en insertion recrutés en CDD et pour les personnes détenues ayant signé un contrat d'emploi pénitentiaire, depuis l'ajout de ces dernières en 2022 : deux montants socles coexistent. R. 5132-8-2 (rédaction de 2021) prévoit, pour l'aide de R. 5132-8-1 (hors lot) attachée aux CDI conclus par l'entreprise d'insertion, 100 % puis 70 % « du montant socle de l'aide mentionné à l'article R. 5132-8 », formule écrite quand il n'y en avait qu'un. R. 5132-10-13-2, symétrique pour les entreprises de travail temporaire d'insertion, renvoie lui aussi à un socle unique (R. 5132-10-13, hors lot). Le CDI de R. 5132-8-2 est conclu avec un salarié en insertion, non avec une personne détenue sous contrat d'emploi pénitentiaire, qui n'est pas un contrat de travail : seul le socle des salariés en insertion est pertinent. Les articles se lisent ensemble ; le renvoi mériterait d'être précisé.",
+ "sources": [
+  {"article_id": "LEGIARTI000043996443", "analysis": "R5132-8-2 fixe l'aide CDI des entreprises d'insertion en pourcentage du montant socle de R. 5132-8."},
+  {"article_id": "LEGIARTI000043996459", "analysis": "R5132-10-13-2 fixe symétriquement l'aide CDI des ETTI par rapport à un socle unique."},
+  {"article_id": "LEGIARTI000045950381", "analysis": "R5132-8 prévoit deux montants socles : salariés en insertion en CDD et personnes détenues."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043996443", "LEGIARTI000045950381"], "facts": "Une entreprise d'insertion embauche en CDI un salarié de 58 ans en parcours d'insertion.", "source_outcome": "100 % du socle CDD la première année.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045950381"], "facts": "Une entreprise d'insertion en détention emploie des personnes détenues sous contrat d'emploi pénitentiaire.", "source_outcome": "Socle propre aux personnes détenues.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043996443", "LEGIARTI000043996459"], "facts": "Le CDI entre dans sa deuxième année d'exécution, dans une EI comme dans une ETTI.", "source_outcome": "70 % du socle applicable.", "draft_outcome": "Même solution."}
+ ]
+}
