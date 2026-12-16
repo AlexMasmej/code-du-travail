@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d9439f91dfeb5e7ba94c4c7ad139c7d1325d5ac4a2dde1bec30cc56ab0139a24",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4424-9, premier alinéa, impose des mesures de confinement appropriées à l'évaluation des risques dans les laboratoires, « notamment ceux réalisant des analyses de biologie médicale », contaminés ou susceptibles de l'être par des agents pathogènes. Un laboratoire d'analyses manipule des prélèvements dont la contamination est possible par nature : il entre dans ce champ quel que soit son objectif. R. 4424-10 vise les laboratoires dont l'objectif n'est pas de travailler avec des agents pathogènes et leur impose, en cas d'incertitude sur leur présence, au moins le confinement du groupe 2, voire 3 ou 4 : c'est précisément la situation du laboratoire de biologie médicale, qui ne cherche pas à cultiver un pathogène mais en rencontre dans les échantillons. Les deux articles se cumulent : R. 4424-9 fixe le principe (confinement selon l'évaluation), R. 4424-10 un plancher en cas d'incertitude. R. 4427-4, qui dispense ces laboratoires de la déclaration de première utilisation (hors diagnostic du groupe 4), allège seulement une formalité administrative et n'écarte pas les mesures de prévention. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530400", "analysis": "R4427-4 dispense les laboratoires de biologie médicale de la déclaration, sauf groupe 4."},
+  {"article_id": "LEGIARTI000018530466", "analysis": "R4424-10 impose au moins le confinement du groupe 2 en cas d'incertitude."},
+  {"article_id": "LEGIARTI000018530468", "analysis": "R4424-9 impose un confinement selon l'évaluation des risques, notamment en biologie médicale."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530400", "LEGIARTI000018530466", "LEGIARTI000018530468"], "facts": "Laboratoire de ville analysant des prélèvements sanguins.", "source_outcome": "Confinement selon l'évaluation, au moins groupe 2 ; pas de déclaration.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530400", "LEGIARTI000018530466", "LEGIARTI000018530468"], "facts": "Laboratoire hospitalier proposant un diagnostic de fièvre hémorragique.", "source_outcome": "Confinement groupe 4 et déclaration d'intention.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018530468"], "facts": "Procédé industriel utilisant un agent au classement douteux.", "source_outcome": "Confinement au moins groupe 3.", "draft_outcome": "Même solution."}
+ ]
+}
