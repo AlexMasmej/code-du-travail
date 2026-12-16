@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3d83651026669bb03413adbc5c17e5bc5cbe0362f8ad27a20cdbf9849424bfaf",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui. R. 6123-5 qualifie France compétences, « définie à l'article L. 6123-5 », d'établissement public national à caractère administratif placé sous la tutelle du ministre chargé de la formation professionnelle. Ce renvoi est dynamique : il vise l'article dans sa rédaction en vigueur au moment de l'application. L. 6123-5, dans la version reprise au corpus (en vigueur depuis le 21 février 2026), définit France compétences comme institution nationale publique dotée de la personnalité morale et de l'autonomie financière et énumère ses missions de répartition et de versement des fonds de la formation professionnelle ; cette version cesse d'être valide le 1er janvier 2027. À partir de cette date, le renvoi de R. 6123-5 portera sur une rédaction que le corpus ne contient pas : on ne peut vérifier que la définition et les missions restent compatibles avec la qualification d'établissement public administratif sous tutelle, ni que la dénomination est inchangée. Le corpus doit donc intégrer la version de L. 6123-5 applicable au 1er janvier 2027, dont la teneur, hors lot, n'est pas vérifiable ici. Arbitrage requis : ajouter cette version au corpus.",
+ "sources": [
+  {"article_id": "LEGIARTI000038042975", "analysis": "R6123-5 renvoie à L. 6123-5 pour la définition de France compétences."},
+  {"article_id": "LEGIARTI000053549490", "analysis": "L6123-5, version valide jusqu'au 1er janvier 2027."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038042975", "LEGIARTI000053549490"], "facts": "Statut de France compétences en 2026.", "source_outcome": "EPA défini par la version actuelle.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038042975", "LEGIARTI000053549490"], "facts": "Statut de France compétences en 2027.", "source_outcome": "Version applicable absente du corpus.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053549490"], "facts": "Versement de fonds aux régions pour les CFA en 2026.", "source_outcome": "Mission du 2°.", "draft_outcome": "Même solution."}
+ ]
+}
