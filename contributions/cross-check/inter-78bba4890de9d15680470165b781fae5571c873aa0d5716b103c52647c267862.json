@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-78bba4890de9d15680470165b781fae5571c873aa0d5716b103c52647c267862",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5214-1 confie la gestion du fonds de développement pour l'insertion professionnelle des handicapés (Agefiph) à une association dont « les statuts » sont agréés par l'autorité administrative ; R. 5214-19 désigne cette autorité, le ministre chargé de l'emploi. L'agrément porte sur les statuts eux-mêmes, non sur un acte ponctuel : il garantit que l'association, gestionnaire de fonds d'origine légale, conserve la gouvernance paritaire prévue par la loi (salariés, employeurs, personnes handicapées, personnalités qualifiées). Des statuts modifiés sont des statuts nouveaux qui n'ont pas été agréés ; sauf à priver l'agrément de son objet, la modification doit être agréée par le ministre avant de produire effet à l'égard de l'administration. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018525816", "analysis": "R5214-19 confie l'agrément des statuts au ministre chargé de l'emploi."},
+  {"article_id": "LEGIARTI000048849242", "analysis": "L5214-1 soumet les statuts de l'association gestionnaire à agrément."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018525816", "LEGIARTI000048849242"], "facts": "Statuts initiaux de l'association soumis au ministre.", "source_outcome": "Agrément ministériel.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018525816", "LEGIARTI000048849242"], "facts": "Modification statutaire réduisant la représentation des personnes handicapées.", "source_outcome": "Nouvel agrément requis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048849242"], "facts": "Subvention dépassant les contributions perçues.", "source_outcome": "Interdite : limite des contributions.", "draft_outcome": "Même solution."}
+ ]
+}
