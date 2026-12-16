@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5af66d3ee0fba885d424911b06c169c972b409e9bc7ca1b3f23d7ecb7b8cf662",
+ "conclusion": "arbitrage-requis",
+ "text": "Probablement oui, mais le texte est obsolète. L. 1221-10 subordonne l'embauche à une déclaration nominative préalable de l'employeur auprès des organismes de protection sociale (DPAE). R. 742-39 répute accomplies, pour les marins, « les formalités mentionnées aux articles R. 320-1 à R. 320-5 » dès lors qu'il a été satisfait aux articles 11 à 15-1 du code du travail maritime. Dans l'ancienne numérotation du code du travail (antérieure à la recodification de 2008), R. 320-1 à R. 320-5 étaient les dispositions réglementaires de la déclaration préalable à l'embauche prévue par l'ancien L. 320, devenu L. 1221-10 : la présomption visait donc bien cette déclaration. Mais R. 742-39 renvoie à des articles qui n'existent plus et au code du travail maritime, abrogé et remplacé par le code des transports ; sa portée actuelle dépend d'une correspondance que le texte n'établit pas. Arbitrage requis : actualiser les renvois (vers les articles R. 1221-1 et suivants (hors lot) et le code des transports) ou constater l'abrogation implicite.",
+ "sources": [
+  {"article_id": "LEGIARTI000006900849", "analysis": "L1221-10 impose la déclaration préalable à l'embauche auprès des organismes sociaux."},
+  {"article_id": "LEGIARTI000018519010", "analysis": "R742-39 répute accomplies pour les marins les formalités des anciens R. 320-1 à R. 320-5 si le code du travail maritime est respecté."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006900849"], "facts": "Un employeur terrestre embauche un salarié.", "source_outcome": "DPAE préalable obligatoire.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006900849", "LEGIARTI000018519010"], "facts": "Un armateur embauche un marin et accomplit les formalités maritimes d'embarquement.", "source_outcome": "DPAE réputée accomplie selon l'ancien renvoi ; portée actuelle incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006900849", "LEGIARTI000018519010"], "facts": "L'armateur n'accomplit ni DPAE ni formalité maritime.", "source_outcome": "Embauche irrégulière.", "draft_outcome": "Même solution."}
+ ]
+}
