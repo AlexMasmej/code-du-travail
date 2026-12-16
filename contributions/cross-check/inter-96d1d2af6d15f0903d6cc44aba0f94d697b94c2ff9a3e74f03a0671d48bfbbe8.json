@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-96d1d2af6d15f0903d6cc44aba0f94d697b94c2ff9a3e74f03a0671d48bfbbe8",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4626-20 impose au médecin du travail des établissements publics de santé de consacrer le tiers de son temps à ses missions en milieu de travail, le chef d'établissement devant lui permettre d'effectuer ce tiers-temps « dans le cadre des actions mentionnées à l'article R. 4624-1 ». R. 4624-1 énumère « notamment » les actions sur le milieu de travail, dont, au 6°, la participation aux réunions du comité social et économique : l'énumération est indicative. R. 4626-21 fait assister le médecin, à titre consultatif, aux réunions du comité technique d'établissement et de la commission médicale d'établissement lorsque leur ordre du jour comporte des questions de santé, sécurité et conditions de travail ; ces instances jouent, dans la fonction publique hospitalière, le rôle d'instance représentative que tient le CSE dans le secteur privé. Leur placement dans la même sous-section « Action sur le milieu de travail » confirme qu'il s'agit d'une telle action. Le temps passé à ces réunions, limité aux points relatifs à la santé et à la sécurité, compte donc dans le tiers-temps. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000031571243", "analysis": "R4626-20 fixe le tiers-temps par renvoi aux actions de R. 4624-1."},
+  {"article_id": "LEGIARTI000031571246", "analysis": "R4626-21 fait assister le médecin au CTE et à la CME."},
+  {"article_id": "LEGIARTI000045677151", "analysis": "R4624-1 range les réunions du CSE parmi les actions, liste non limitative."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000031571243", "LEGIARTI000031571246", "LEGIARTI000045677151"], "facts": "Médecin assistant au CTE sur les risques psychosociaux.", "source_outcome": "Temps compté dans le tiers-temps.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000031571243", "LEGIARTI000031571246", "LEGIARTI000045677151"], "facts": "Réunion de la CME sans point de santé au travail.", "source_outcome": "Pas de participation prévue, pas de décompte.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045677151"], "facts": "Visite des services de soins par le médecin.", "source_outcome": "Action sur le milieu de travail.", "draft_outcome": "Même solution."}
+ ]
+}
