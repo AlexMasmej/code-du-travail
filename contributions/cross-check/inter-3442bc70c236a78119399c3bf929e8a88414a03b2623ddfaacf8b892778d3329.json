@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3442bc70c236a78119399c3bf929e8a88414a03b2623ddfaacf8b892778d3329",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 3132-5 admet de plein droit, en application de L. 3132-12 (hors lot), le repos hebdomadaire par roulement dans les catégories d'établissements de son tableau (dont, selon le tableau, certains commerces comme l'ameublement) : c'est une dérogation au repos dominical des salariés en général. L. 3164-5 écarte l'interdiction du travail dominical des apprentis de moins de dix-huit ans seulement « dans les secteurs » dont la liste est fixée par décret, liste que dresse R. 3164-1 (hôtellerie, restauration, traiteurs, cafés-tabacs, boulangerie, pâtisserie, boucherie, charcuterie, fromagerie, poissonnerie, fleurs et jardineries, alimentation de consommation immédiate ou détail alimentaire exclusif). Les deux dérogations ont des fondements distincts : la protection des jeunes travailleurs impose une liste propre et limitative. Qu'un établissement puisse faire travailler ses salariés majeurs le dimanche ne permet pas d'y employer un apprenti mineur ce jour-là si son secteur n'est pas énuméré par R. 3164-1. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902797", "analysis": "L3164-5 limite le travail dominical des apprentis mineurs aux secteurs listés par décret."},
+  {"article_id": "LEGIARTI000018534020", "analysis": "R3164-1 dresse la liste limitative de ces secteurs."},
+  {"article_id": "LEGIARTI000045091207", "analysis": "R3132-5 admet le repos par roulement de droit pour les catégories de son tableau."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902797", "LEGIARTI000018534020", "LEGIARTI000045091207"], "facts": "Un apprenti boulanger de 17 ans travaille le dimanche matin.", "source_outcome": "Autorisé (5° de R. 3164-1).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902797", "LEGIARTI000018534020", "LEGIARTI000045091207"], "facts": "Un magasin d'ameublement ouvert le dimanche veut y employer un apprenti de 16 ans.", "source_outcome": "Interdit : secteur absent de R. 3164-1.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045091207"], "facts": "Le même magasin emploie un vendeur majeur le dimanche.", "source_outcome": "Repos par roulement admis selon le tableau.", "draft_outcome": "Même solution."}
+ ]
+}
