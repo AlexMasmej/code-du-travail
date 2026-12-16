@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9c06194955cc4d10c661bbd653c14920d82f8b1ef0e5f74934e47b2d2cb75143",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2362-2 fait déterminer par le groupe spécial de négociation, par accord écrit, les modalités de l'implication des salariés dans la société coopérative européenne, avec « les dirigeants des personnes morales ou les personnes physiques participant » à sa création. L. 2362-10 précise que « les dirigeants de chacune des personnes morales participantes et, le cas échéant, les personnes physiques participantes » négocient avec le groupe. Le « ou » de L. 2362-2 n'est pas alternatif : il décrit les deux catégories possibles de fondateurs selon la composition de la SCE (personnes morales, personnes physiques, ou les deux). L. 2362-10 lève l'ambiguïté : chaque personne morale participante et, s'il y en a, chaque personne physique participante est partie à la négociation, donc à l'accord. Un accord signé par une partie seulement des fondateurs ne lierait pas les autres. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018050466", "analysis": "L2362-10 fait négocier les dirigeants de chaque personne morale et, le cas échéant, les personnes physiques participantes."},
+  {"article_id": "LEGIARTI000018050470", "analysis": "L2362-2 fait conclure l'accord écrit avec les dirigeants des personnes morales ou les personnes physiques participant à la création."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018050466", "LEGIARTI000018050470"], "facts": "Trois coopératives de pays différents créent une SCE ayant son siège en France.", "source_outcome": "Les dirigeants des trois coopératives signent l'accord.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018050466", "LEGIARTI000018050470"], "facts": "La SCE est créée par deux coopératives et cinq personnes physiques.", "source_outcome": "Coopératives et personnes physiques sont parties à l'accord.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018050466", "LEGIARTI000018050470"], "facts": "Une seule des deux coopératives fondatrices signe l'accord.", "source_outcome": "Accord incomplet : la seconde doit y être partie.", "draft_outcome": "Même solution."}
+ ]
+}
