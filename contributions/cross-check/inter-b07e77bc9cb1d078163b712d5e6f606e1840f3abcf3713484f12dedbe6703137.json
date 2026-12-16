@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b07e77bc9cb1d078163b712d5e6f606e1840f3abcf3713484f12dedbe6703137",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 5212-8 énumère les informations que l'employeur assujetti à l'obligation d'emploi des travailleurs handicapés renseigne annuellement dans sa déclaration sociale nominative ; parmi elles, « le montant de la déduction non-plafonnée liée aux dépenses déductibles, calculé en conformément aux dispositions de l'article D. 5212-23 ». Les alinéas voisins emploient la formule correcte « calculée conformément » ou « calculé conformément » : « en conformément » est une coquille, la préposition « en » étant un reste d'une formule abandonnée (« en conformité avec »). Le sens n'en est pas affecté : le montant déclaré est celui des dépenses de D. 5212-23 (accessibilité des locaux, maintien dans l'emploi et reconversion, accompagnement, sensibilisation et formation), au prix hors taxes. L'alinéa vise la déduction « non-plafonnée », c'est-à-dire avant application de la limite de 10 % de la contribution calculée selon D. 5212-20 que fixe D. 5212-23 ; le plafond s'applique ensuite au calcul de la contribution. Les deux articles se lisent ensemble ; la coquille peut être corrigée sans arbitrage de fond.",
+ "sources": [
+  {"article_id": "LEGIARTI000042502705", "analysis": "D5212-23 définit les dépenses déductibles de la contribution OETH et plafonne leur déduction à 10 % de la contribution."},
+  {"article_id": "LEGIARTI000047480928", "analysis": "D5212-8 liste les montants déclarés en DSN, dont la déduction non plafonnée des dépenses déductibles, avec la coquille « calculé en conformément »."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000042502705", "LEGIARTI000047480928"], "facts": "L'employeur a engagé 8 000 euros HT de travaux d'accessibilité ; sa contribution brute est de 50 000 euros.", "source_outcome": "Déclare 8 000 euros de déduction non plafonnée ; déduction retenue limitée à 5 000 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000042502705", "LEGIARTI000047480928"], "facts": "Les dépenses de maintien dans l'emploi ont été financées par une aide d'un autre organisme.", "source_outcome": "Non déductibles ; non déclarées à ce titre.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000042502705"], "facts": "L'employeur déduit des dépenses au prix TTC.", "source_outcome": "Irrégulier : prix hors taxes.", "draft_outcome": "Même solution."}
+ ]
+}
