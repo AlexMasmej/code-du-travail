@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6c1c1a193e04aba4afab0b91ad7782cb650a41e5e81f523b2975e85a73b32cf5",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 2523-8 confie au ministre chargé du travail, pour un conflit à incidence nationale ou s'étendant à plus d'une région, la désignation du médiateur lorsque les parties ne s'accordent pas dans les trois jours suivant la requête ou lorsque le ministre engage lui-même la procédure, « parmi les personnes figurant sur la liste prévue à l'article », sans numéro. R. 2523-2 établit précisément la liste des médiateurs appelés à être désignés par le ministre pour un conflit à incidence nationale ou interrégionale : au moins trente personnalités, liste commune aux professions agricoles et non agricoles, arrêtée par les ministres du travail et de l'agriculture après observations des organisations représentatives, publiée au Journal officiel. Le champ (conflits nationaux ou interrégionaux), l'autorité qui désigne (le ministre) et la section (désignation du médiateur) coïncident : le renvoi vise R. 2523-2, et non la liste régionale prévue pour les conflits locaux (hors lot). Le numéro manquant est une coquille de recodification à corriger.",
+ "sources": [
+  {"article_id": "LEGIARTI000018534820", "analysis": "R2523-8 fait désigner par le ministre le médiateur d'un conflit national ou interrégional sur « la liste prévue à l'article »."},
+  {"article_id": "LEGIARTI000039652593", "analysis": "R2523-2 établit la liste nationale d'au moins trente médiateurs désignables par le ministre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018534820", "LEGIARTI000039652593"], "facts": "Un conflit national dans le transport aérien ; les parties ne s'accordent pas sur un médiateur en trois jours.", "source_outcome": "Le ministre désigne sur la liste nationale.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018534820", "LEGIARTI000039652593"], "facts": "Le ministre engage lui-même la médiation dans un conflit agricole interrégional.", "source_outcome": "Désignation sur la liste commune de R. 2523-2.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018534820"], "facts": "Les parties s'accordent dans les trois jours sur un médiateur.", "source_outcome": "Pas de désignation ministérielle.", "draft_outcome": "Même solution."}
+ ]
+}
