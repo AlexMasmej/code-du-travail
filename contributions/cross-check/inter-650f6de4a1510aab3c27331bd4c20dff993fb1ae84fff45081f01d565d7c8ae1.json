@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-650f6de4a1510aab3c27331bd4c20dff993fb1ae84fff45081f01d565d7c8ae1",
+ "conclusion": "regrouper",
+ "text": "Oui, en rapprochant les deux articles. D. 1233-48-3 fait émettre un titre de perception de la contribution de revitalisation « en l'absence de convention-cadre nationale signée dans les délais prévus au troisième alinéa » de L. 1233-90-1 (hors lot) ou de L. 1237-19-14. Ce dernier, pour la rupture conventionnelle collective touchant au moins trois départements, fait signer la convention-cadre « dans un délai de six mois à compter de la décision de validation » de L. 1237-19-3, puis les conventions locales dans les quatre mois de sa signature. Le délai sanctionné par D. 1233-48-3 est celui de la signature de la convention-cadre : six mois après la validation. Le pluriel « délais » et la référence à un « alinéa » sont imprécis, car le texte repris au corpus ne marque pas de division en alinéas et contient aussi le délai de quatre mois, qui ne concerne pas la convention-cadre. Une rédaction en clair (« dans le délai de six mois suivant la décision de validation ») lèverait l'hésitation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036703230", "analysis": "L1237-19-14 fixe six mois pour la convention-cadre et quatre mois pour les conventions locales."},
+  {"article_id": "LEGIARTI000048173286", "analysis": "D1233-48-3 sanctionne l'absence de convention-cadre dans les délais du troisième alinéa."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036703230", "LEGIARTI000048173286"], "facts": "RCC validée le 1er mars ; convention-cadre signée le 1er août.", "source_outcome": "Délai respecté ; pas de titre de perception.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036703230", "LEGIARTI000048173286"], "facts": "Aucune convention-cadre signée au 1er octobre.", "source_outcome": "Titre de perception émis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036703230"], "facts": "Suppressions d'emplois dans deux départements seulement.", "source_outcome": "Pas de convention-cadre nationale.", "draft_outcome": "Même solution."}
+ ]
+}
