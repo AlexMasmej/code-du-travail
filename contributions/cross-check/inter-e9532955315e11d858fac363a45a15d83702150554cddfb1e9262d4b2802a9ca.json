@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e9532955315e11d858fac363a45a15d83702150554cddfb1e9262d4b2802a9ca",
+ "conclusion": "garder-distinct",
+ "text": "Non, sauf s'ils siègent aussi à la Commission nationale. R. 2122-56 crée, pour le scrutin TPE, un bureau de vote chargé du contrôle des opérations électorales et du dépouillement ; à la clôture du vote, son secrétaire rédige le procès-verbal « des opérations de vote », signé de tous les membres du bureau. R. 2122-92 fait rédiger, immédiatement après le dépouillement, le procès-verbal « de dépouillement » par le secrétaire de la Commission nationale des opérations de vote, signé de tous les membres de cette commission. Deux procès-verbaux distincts, rédigés par deux organes distincts, ont chacun leurs signataires désignés ; aucun texte n'ajoute les membres du bureau aux signataires du procès-verbal de dépouillement. Le contrôle du dépouillement par le bureau peut être consigné dans son propre procès-verbal. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000024280481", "analysis": "R2122-56 fait signer le PV des opérations de vote par les membres du bureau."},
+  {"article_id": "LEGIARTI000032493137", "analysis": "R2122-92 fait signer le PV de dépouillement par les membres de la commission nationale."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000024280481", "LEGIARTI000032493137"], "facts": "Clôture du vote puis dépouillement national.", "source_outcome": "Deux PV, deux séries de signataires.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024280481", "LEGIARTI000032493137"], "facts": "Membre du bureau absent de la commission demandant à signer le PV de dépouillement.", "source_outcome": "Signature non prévue.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024280481"], "facts": "Défaillance technique en cours de scrutin.", "source_outcome": "Consignée au PV des opérations de vote.", "draft_outcome": "Même solution."}
+ ]
+}
