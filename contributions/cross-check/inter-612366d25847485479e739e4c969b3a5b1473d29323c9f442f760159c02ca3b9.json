@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-612366d25847485479e739e4c969b3a5b1473d29323c9f442f760159c02ca3b9",
+ "conclusion": "regrouper",
+ "text": "Oui, dans la mesure où ils fixent les éléments du tarif minimum. L. 7422-4 interdit au donneur d'ouvrage d'appliquer aux travaux à domicile des tarifs inférieurs aux « tarifs minimaux définis à l'article L. 7422-5 ». L. 7422-5 définit ce tarif comme le produit du salaire fixé selon L. 7422-6 et L. 7422-7 par les temps d'exécution fixés selon L. 7422-1 à L. 7422-3 (hors lot), augmenté des majorations et frais d'atelier et accessoires. R. 7422-14 punit d'une contravention de quatrième classe, autant de fois qu'il y a de travailleurs concernés, la méconnaissance de L. 7422-4 « ou des règlements pris pour leur application ». L'interdiction de L. 7422-4 n'a de contenu que par le tarif de L. 7422-5, qu'elle incorpore ; les actes réglementaires qui fixent les temps d'exécution, les salaires minimaux et les frais constituent donc les règlements pris pour son application. Le pluriel « leur » confirme que le renvoi vise l'ensemble des dispositions combinées. L'interprétation stricte de la loi pénale n'y fait pas obstacle : l'élément matériel reste l'application d'un tarif inférieur au minimum. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904771", "analysis": "L7422-4 interdit les tarifs inférieurs aux tarifs minimaux de L. 7422-5 pour le travail à domicile."},
+  {"article_id": "LEGIARTI000006904772", "analysis": "L7422-5 définit le tarif minimum à partir des salaires, temps d'exécution, majorations et frais fixés selon d'autres articles."},
+  {"article_id": "LEGIARTI000018520957", "analysis": "R7422-14 punit la méconnaissance de L. 7422-4 ou des règlements pris pour leur application."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904771", "LEGIARTI000006904772", "LEGIARTI000018520957"], "facts": "Un donneur d'ouvrage paie trois travailleurs à domicile en dessous du tarif résultant des temps d'exécution fixés par arrêté.", "source_outcome": "Trois contraventions de 4e classe.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904772", "LEGIARTI000018520957"], "facts": "Le tarif payé omet les frais d'atelier prévus par l'arrêté applicable.", "source_outcome": "Tarif inférieur au minimum : contravention.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006904771"], "facts": "Le donneur d'ouvrage applique un tarif supérieur au minimum.", "source_outcome": "Aucune infraction.", "draft_outcome": "Même solution."}
+ ]
+}
