@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-53bab434c7d22fa5cc7ee0d39cd245361b1e78f0afe71af94b6429347ea90ef5",
+ "conclusion": "regrouper",
+ "text": "Oui. Le 6° du II de R. 6411-5 vise « les missions locales mentionnées à l'article L. 5314-1 » sans distinguer selon leur forme. L. 5314-1 définit les missions locales par leur objet (insertion professionnelle et sociale des jeunes) et leurs membres possibles, puis leur ouvre deux formes juridiques, association ou groupement d'intérêt public ; la forme n'est pas un critère de la notion. Le renvoi couvre donc les deux. Seules comptent, pour l'accès aux données VAE, les conditions propres à R. 6411-5 : personnes désignées et habilitées au sein de la mission locale, confidentialité et intégrité des transmissions, limite stricte des besoins de leurs missions. Pour une mission locale constituée en GIP, les personnels propres recrutés sous le régime du code du travail peuvent être habilités comme ceux d'une association. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903775", "analysis": "L5314-1 permet de constituer des missions locales pour l'insertion professionnelle et sociale des jeunes entre l'Etat, des collectivités, des établissements publics, des organisations professionnelles et syndicales et des associations, sous forme d'association ou de groupement d'intérêt public ; dans ce dernier cas, elles peuvent recruter des personnels propres régis par le code du travail. La forme est une modalité, non un élément de définition."},
+  {"article_id": "LEGIARTI000049816509", "analysis": "R6411-5 II rend destinataires des données VAE de R. 6411-4, dans la limite stricte de leurs missions et sous garantie de confidentialité, les personnes désignées et habilitées au sein de divers organismes, dont, au 6°, « les missions locales mentionnées à l'article L. 5314-1 ». Le renvoi, sans restriction de forme, englobe associations et GIP."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903775", "LEGIARTI000049816509"], "facts": "Une mission locale constituée en GIP accompagne un jeune vers une VAE et demande communication des données de son parcours.", "source_outcome": "Elle est destinataire au titre du 6° du II de R. 6411-5, comme une mission locale associative, par ses personnes habilitées.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049816509"], "facts": "Un salarié non habilité d'une mission locale associative demande l'accès aux données.", "source_outcome": "Refus : seules les personnes désignées et habilitées sont destinataires.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903775", "LEGIARTI000049816509"], "facts": "Une structure d'insertion des jeunes constituée en association, mais non reconnue comme mission locale au sens de L. 5314-1, demande les mêmes données.", "source_outcome": "Refus : le 6° vise les missions locales de L. 5314-1, quelle que soit leur forme, non toute structure ayant la même forme juridique.", "draft_outcome": "Même solution."}
+ ]
+}
