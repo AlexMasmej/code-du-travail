@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-936e34b7790dafc2a10e4db8ac60e4d71147cbd3dcb26d0693994aed29162ea3",
+ "conclusion": "regrouper",
+ "text": "Principalement le 2° du I de L. 5312-1. L. 5311-1 inclut dans le service public de l'emploi l'aide à la sécurisation des parcours professionnels de tous les salariés, donc au-delà des seuls demandeurs d'emploi. L. 5312-1, I, 2°, charge France Travail d'accueillir, informer et accompagner les personnes « qu'elles disposent ou non d'un emploi » à la recherche d'un emploi, d'une formation ou d'un conseil professionnel, de prescrire des actions de développement des compétences, de favoriser leur reclassement et leur promotion professionnelle et de faciliter leur mobilité géographique et professionnelle : c'est la déclinaison opérationnelle de la sécurisation des parcours des salariés en poste. Le 1° y concourt en amont (expertise sur l'évolution des emplois, des parcours professionnels et des compétences). Les deux articles se lisent ensemble : la mission générale de L. 5311-1 trouve son support dans les 1° et 2° de L. 5312-1.",
+ "sources": [
+  {"article_id": "LEGIARTI000018767028", "analysis": "L5311-1 inclut la sécurisation des parcours de tous les salariés dans le service public de l'emploi."},
+  {"article_id": "LEGIARTI000053606086", "analysis": "L5312-1, I, 2°, fait accompagner par France Travail les personnes avec ou sans emploi."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018767028", "LEGIARTI000053606086"], "facts": "Un salarié en CDI sollicite France Travail pour un conseil en reconversion.", "source_outcome": "Accueil et accompagnement au titre du 2°.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018767028", "LEGIARTI000053606086"], "facts": "Un salarié en poste demande une prescription de formation pour une promotion.", "source_outcome": "Prescription possible au titre du 2°.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053606086"], "facts": "Un salarié demande le versement d'une allocation sans avoir perdu son emploi.", "source_outcome": "Hors mission d'accompagnement ; pas de revenu de remplacement.", "draft_outcome": "Même solution."}
+ ]
+}
