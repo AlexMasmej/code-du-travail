@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0d23be081d08c786c8a9fb31422fc6ef6c10253fe88aed3825fb0d2b1816d6fa",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui en vertu de R. 8211-4, mais R. 8211-3 est incohérent. L. 8234-2 permet de faire diffuser par le ministère du travail, pour deux ans au plus, la condamnation d'une personne morale pour marchandage. R. 8211-3 fixe les informations mises en ligne : pour les personnes physiques, le i du 1° inclut l'« indication d'un éventuel appel ou d'un éventuel recours en cassation » lorsque l'exécution provisoire a été ordonnée ; pour les personnes morales, le j du 2° ne mentionne que les « références de la juridiction ». R. 8211-4 impose toutefois, sans distinguer entre personnes physiques et morales, la mise à jour de la page en cas d'exécution provisoire, en commençant par « la mention sur la partie dédiée du site d'un recours en appel ou en cassation » (1°). Cette règle générale s'applique à la personne morale qui fait appel : la mention doit figurer, faute de quoi la diffusion d'une condamnation non définitive porterait une atteinte disproportionnée à sa réputation. L'omission au j du 2° de R. 8211-3 crée néanmoins une discordance. Arbitrage requis : aligner le j du 2° sur le i du 1°.",
+ "sources": [
+  {"article_id": "LEGIARTI000031355884", "analysis": "R8211-3 prévoit l'indication d'appel pour les personnes physiques, pas pour les personnes morales."},
+  {"article_id": "LEGIARTI000031355886", "analysis": "R8211-4 impose la mention d'un recours en appel ou cassation, sans distinction."},
+  {"article_id": "LEGIARTI000054335463", "analysis": "L8234-2 permet la diffusion en ligne de la condamnation d'une personne morale pour marchandage."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000031355884", "LEGIARTI000031355886", "LEGIARTI000054335463"], "facts": "Gérant personne physique condamné avec exécution provisoire, qui fait appel.", "source_outcome": "Mention de l'appel sur sa page.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000031355884", "LEGIARTI000031355886", "LEGIARTI000054335463"], "facts": "Société condamnée pour marchandage avec exécution provisoire, qui fait appel.", "source_outcome": "Mention due selon R. 8211-4, absente de R. 8211-3.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000031355886"], "facts": "Cour d'appel infirmant la condamnation.", "source_outcome": "Cessation de la diffusion.", "draft_outcome": "Même solution."}
+ ]
+}
