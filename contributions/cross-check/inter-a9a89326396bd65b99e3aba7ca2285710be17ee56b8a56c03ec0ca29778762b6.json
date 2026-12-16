@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a9a89326396bd65b99e3aba7ca2285710be17ee56b8a56c03ec0ca29778762b6",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne fixe pas la méthode. L. 3423-9 alloue une allocation complémentaire (outre-mer) au salarié dont l'horaire est réduit sous la durée contractuelle pour des causes autres que celles du 1° de L. 3423-8 (suspension du contrat, cessation collective), égale à la différence entre la rémunération minimale et les sommes perçues. R. 3423-9, pour le salarié à temps partiel ou à domicile ayant plusieurs employeurs dans le mois, fait totaliser heures et rémunérations, payer l'allocation par le préfet, puis rembourser par chaque employeur une part « proportionnelle à l'importance de la réduction d'activité imposée au salarié ». L'importance peut se mesurer en heures perdues chez chaque employeur, en pourcentage de l'horaire contractuel de chacun, ou en salaire perdu ; seules comptent les heures perdues pour des causes autres que celles du 1° de L. 3423-8, qui sont exclues du calcul. Les résultats diffèrent selon le critère, notamment entre employeurs aux taux horaires inégaux. Arbitrage requis : préciser l'unité de mesure (heures perdues, de préférence).",
+ "sources": [
+  {"article_id": "LEGIARTI000006903136", "analysis": "L3423-8, 1°, énumère les causes de réduction exclues (suspension, grève)."},
+  {"article_id": "LEGIARTI000006903137", "analysis": "L3423-9 alloue l'allocation complémentaire hors causes du 1° de L. 3423-8."},
+  {"article_id": "LEGIARTI000043128600", "analysis": "R3423-9 répartit la charge entre employeurs proportionnellement à la réduction imposée."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903136", "LEGIARTI000006903137", "LEGIARTI000043128600"], "facts": "Salariée à temps partiel chez deux employeurs ; seul le premier réduit son horaire de 20 heures.", "source_outcome": "Charge entière au premier employeur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903136", "LEGIARTI000006903137", "LEGIARTI000043128600"], "facts": "Réductions de 10 heures chez A (taux 12 €) et 10 heures chez B (taux 20 €).", "source_outcome": "Partage égal ou pondéré selon le critère.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903136"], "facts": "Heures perdues pour congé maladie.", "source_outcome": "Cause exclue ; rémunération minimale réduite.", "draft_outcome": "Même solution."}
+ ]
+}
