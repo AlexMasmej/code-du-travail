@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-00ae01067b5418db6339e87a0f745b452e0bb06fbac5726afb5fb5f07f68482c",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le prévoit pas ; à la lettre, non. L. 6323-11 alimente le compte personnel de formation à taux plein si le salarié a travaillé au moins la moitié de la durée légale ou conventionnelle sur l'année et, en deçà, « à due proportion de la durée de travail effectuée ». Son troisième alinéa ajoute, « en outre », pour le bénéficiaire de l'obligation d'emploi de L. 5212-13 (hors lot : travailleurs handicapés et assimilés), une majoration dont le montant est fixé par décret dans la limite du plafond. D. 6323-3-3 fixe cette majoration à 300 euros par an, dans la limite du plafond de R. 6323-3-1, sans référence à la durée du travail. La proratisation de L. 6323-11 vise l'alimentation de base, non la majoration, qui est distincte et forfaitaire ; ni la loi ni le décret n'en prévoient la réduction. L'objectif de compensation en faveur des travailleurs handicapés, souvent à temps partiel, plaide pour un montant fixe ; la cohérence avec l'alimentation de base plaide pour la proratisation. Arbitrage requis : préciser dans D. 6323-3-3 si les 300 euros sont dus intégralement quelle que soit la durée de travail.",
+ "sources": [
+  {"article_id": "LEGIARTI000038601907", "analysis": "D6323-3-3 fixe la majoration à 300 euros annuels."},
+  {"article_id": "LEGIARTI000038951729", "analysis": "L6323-11 proratise l'alimentation de base et prévoit une majoration distincte."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038601907", "LEGIARTI000038951729"], "facts": "Travailleur handicapé à temps plein.", "source_outcome": "Alimentation de base plus 300 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038601907", "LEGIARTI000038951729"], "facts": "Travailleur handicapé à 30 % de la durée légale.", "source_outcome": "Base proratisée ; majoration non réglée.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038601907"], "facts": "Compte déjà au plafond.", "source_outcome": "Majoration écrêtée.", "draft_outcome": "Même solution."}
+ ]
+}
