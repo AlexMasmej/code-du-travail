@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6fbd039deebc11c7179600e636ac51d0ab2d9719c2cc3611ae82392d0aca8a01",
+ "conclusion": "regrouper",
+ "text": "Sur les deux. Le dernier alinéa de R. 5131-6 permet aux conseils départementaux signataires des conventions pluriannuelles d'objectifs de confier aux missions locales l'accompagnement « des bénéficiaires du revenu de solidarité active et de leur conjoint, concubin ou partenaire lié par un pacte civil de moins de vingt-cinq ans révolus », dans le cadre du parcours contractualisé d'accompagnement vers l'emploi et l'autonomie ou du contrat d'engagement jeune. La syntaxe est ambiguë, mais la condition d'âge s'applique à tous les accompagnés : L. 5131-3 réserve le droit à l'accompagnement vers l'emploi et l'autonomie organisé par l'État aux jeunes de seize à vingt-cinq ans révolus, et les dispositifs vers lesquels l'alinéa oriente (parcours contractualisé, contrat d'engagement jeune) sont des dispositifs pour jeunes. Un bénéficiaire du RSA de quarante ans ne peut être accompagné dans ce cadre ; lire la condition comme visant seulement le conjoint aboutirait à faire entrer des adultes dans un dispositif que la loi réserve aux jeunes. Chaque personne s'apprécie séparément : un allocataire de vingt-trois ans peut être confié à la mission locale sans son conjoint de trente ans. Les deux articles se lisent ensemble ; écrire « âgés de moins de vingt-cinq ans révolus » après l'énumération lèverait l'ambiguïté.",
+ "sources": [
+  {"article_id": "LEGIARTI000033023861", "analysis": "L5131-3 ouvre le droit à l'accompagnement vers l'emploi et l'autonomie, organisé par l'État, aux jeunes de seize à vingt-cinq ans révolus en difficulté."},
+  {"article_id": "LEGIARTI000045207486", "analysis": "R5131-6 fixe le contenu des conventions entre l'État et les missions locales et permet aux départements de confier aux missions locales l'accompagnement des bénéficiaires du RSA et de leur conjoint de moins de vingt-cinq ans révolus, dans le parcours contractualisé ou le contrat d'engagement jeune. Syntaxe ambiguë."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033023861", "LEGIARTI000045207486"], "facts": "Un allocataire du RSA de vingt-deux ans est orienté par le département vers la mission locale.", "source_outcome": "Accompagnement en contrat d'engagement jeune possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033023861", "LEGIARTI000045207486"], "facts": "Le département veut confier à la mission locale un allocataire de trente-cinq ans dont la conjointe a vingt-quatre ans.", "source_outcome": "Seule la conjointe peut être confiée ; l'allocataire, hors limite d'âge, relève d'un autre accompagnement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045207486"], "facts": "Un allocataire atteint vingt-six ans pendant son parcours.", "source_outcome": "Condition d'âge appréciée à l'entrée dans le dispositif ; la suite relève des règles propres au parcours.", "draft_outcome": "Même solution."}
+ ]
+}
