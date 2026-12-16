@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-51f14f6ffd16419557f47e6117a787b29f8e531840eec3323c56e600441f01ab",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2361-2 écarte le titre IV relatif au comité d'entreprise européen pour la société coopérative européenne et ses filiales lorsqu'elle est « une entreprise de dimension communautaire ou un groupe d'entreprises de dimension communautaire au sens de l'article L. 2341-2 », sauf si le groupe spécial de négociation renonce à négocier ou clôt les négociations. L. 2341-1 définit l'entreprise de dimension communautaire : au moins mille salariés dans les États de l'Union ou de l'Espace économique européen et au moins un établissement de cent cinquante salariés dans au moins deux de ces États. L. 2341-2 définit le groupe de dimension communautaire par renvoi aux conditions d'effectifs et d'activité de L. 2341-1, avec au moins une entreprise de cent cinquante salariés dans deux États. Le renvoi de L. 2361-2 au seul L. 2341-2 est elliptique ; mais L. 2341-2 lui-même renvoie à L. 2341-1, et les deux notions forment un couple défini au même chapitre « pour l'application du présent titre ». L'entreprise de dimension communautaire visée par L. 2361-2 s'apprécie donc selon L. 2341-1. Un renvoi « aux articles L. 2341-1 et L. 2341-2 » serait plus exact. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018050341", "analysis": "L2361-2 écarte le titre IV sur le comité d'entreprise européen pour la société coopérative européenne de dimension communautaire, sauf renonciation du groupe spécial de négociation."},
+  {"article_id": "LEGIARTI000025578952", "analysis": "L2341-1 définit l'entreprise de dimension communautaire par des seuils de mille salariés et de cent cinquante salariés dans deux États."},
+  {"article_id": "LEGIARTI000025578983", "analysis": "L2341-2 définit le groupe d'entreprises de dimension communautaire par renvoi aux conditions de L. 2341-1."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018050341", "LEGIARTI000025578952"], "facts": "Une SCE emploie 1 200 salariés, dont 200 en France et 300 en Allemagne, sans filiale.", "source_outcome": "Entreprise de dimension communautaire au sens de L. 2341-1 : titre IV écarté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018050341", "LEGIARTI000025578983"], "facts": "Le groupe spécial de négociation d'une SCE de dimension communautaire décide de ne pas négocier.", "source_outcome": "Titre IV de nouveau applicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000025578952"], "facts": "Une entreprise emploie 1 100 salariés, dont 1 000 dans un seul État et 100 dans un autre.", "source_outcome": "Pas de dimension communautaire : aucun établissement de 150 dans un second État.", "draft_outcome": "Même solution."}
+ ]
+}
