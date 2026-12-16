@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-fdb096f40473f3a3fbe0dff20de21a6a270b13ceea564fd7a0cbd3325c515561",
+ "conclusion": "arbitrage-requis",
+ "text": "Probablement oui, mais le corpus ne permet pas de l'établir. R. 3423-10-1, issu d'un décret de 2018, supprime pour Mayotte « la première phrase du deuxième alinéa » de R. 3243-2. R. 3243-2, réécrit au 1er janvier 2024, fait libeller et ordonner selon un modèle fixé par arrêté les mentions du bulletin de paie (7° à 14° de R. 3243-1, hors lot), puis prévoit l'agrégation de la CSG (L. 136-3 du code de la sécurité sociale) et de la CRDS (article 14 de l'ordonnance du 24 janvier 1996), et l'agrégation des contributions autres que les contributions sociales. Le corpus restitue l'article d'un seul bloc, sans marques d'alinéa. Si, comme dans la rédaction antérieure, le deuxième alinéa commence par la phrase sur l'agrégation de la CSG et de la CRDS, la suppression conserve son objet : à Mayotte, ces contributions ne sont pas prélevées selon le droit commun (hors lot), de sorte que la règle d'agrégation n'y a pas lieu d'être. Mais un renvoi par rang (« première phrase du deuxième alinéa ») est fragile : toute réécriture de R. 3243-2 peut en déplacer la cible, et l'évolution du régime de la CSG à Mayotte peut en ôter la justification. Arbitrage requis : désigner la phrase supprimée par son contenu et vérifier que la suppression reste justifiée.",
+ "sources": [
+  {"article_id": "LEGIARTI000037560766", "analysis": "R3423-10-1 supprime pour Mayotte la première phrase du deuxième alinéa de R. 3243-2."},
+  {"article_id": "LEGIARTI000048841713", "analysis": "R3243-2, réécrit en 2024, fixe le modèle du bulletin de paie et l'agrégation de la CSG, de la CRDS et des autres contributions."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037560766", "LEGIARTI000048841713"], "facts": "Un employeur de Mayotte établit un bulletin de paie selon le modèle réglementaire.", "source_outcome": "Modèle applicable ; phrase sur l'agrégation CSG-CRDS écartée si elle est bien la phrase visée.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037560766", "LEGIARTI000048841713"], "facts": "La réécriture de 2024 a déplacé la phrase CSG-CRDS en fin du premier alinéa.", "source_outcome": "Suppression portant sur une autre phrase ou sans objet.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048841713"], "facts": "En métropole, un bulletin détaille séparément CSG et CRDS.", "source_outcome": "Non conforme : contributions agrégées.", "draft_outcome": "Même solution."}
+ ]
+}
