@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-837f89027c578eae9694039e676ec98f7d6b652aa27b4711efe8b542d15af0d1",
+ "conclusion": "regrouper",
+ "text": "L. 5122-1 ouvre l'activité partielle en cas de fermeture ou de réduction d'horaire et fait verser au salarié une indemnité horaire, l'employeur percevant une allocation. L. 5122-3, II, 3°, prévoit pour les salariés dont la durée du travail est décomptée en jours la conversion en heures des jours ou demi-journées, selon des modalités fixées par décret. D. 5122-15, I, 1°, est ce décret pour les forfaits annuels en jours : une demi-journée non travaillée vaut 3 h 30, un jour 7 heures, une semaine 35 heures. Les jours de congés payés et de repos pris pendant la période, ainsi que les jours fériés chômés correspondant à des jours ouvrés, sont convertis de la même façon et déduits du total, car ils ne résultent pas de l'activité partielle. Le résultat donne le nombre d'heures indemnisables, sur lequel s'appliquent l'indemnité et l'allocation horaires. Les trois articles forment une chaîne loi-décret et se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000044946857", "analysis": "D5122-15, I, 1°, convertit demi-journée, jour et semaine chômés en 3 h 30, 7 h et 35 h, déduction faite des congés, repos et fériés."},
+  {"article_id": "LEGIARTI000044979480", "analysis": "L5122-3, II, 3°, renvoie au décret la conversion en heures pour les salariés décomptés en jours."},
+  {"article_id": "LEGIARTI000046873593", "analysis": "L5122-1 fonde l'activité partielle et l'indemnité horaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000044946857", "LEGIARTI000044979480"], "facts": "Un cadre au forfait jours chôme 4 jours et 1 demi-journée dans le mois au titre de l'activité partielle.", "source_outcome": "31 h 30 indemnisables.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000044946857", "LEGIARTI000046873593"], "facts": "Sur une semaine entière d'activité partielle, le cadre avait posé un jour de congé payé.", "source_outcome": "35 h − 7 h = 28 h indemnisables.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044946857", "LEGIARTI000044979480"], "facts": "Pendant la semaine chômée, un jour férié tombe un lundi ouvré.", "source_outcome": "7 heures déduites : 28 h indemnisables.", "draft_outcome": "Même solution."}
+ ]
+}
