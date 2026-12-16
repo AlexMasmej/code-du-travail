@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-16153815e5ff964f5bd83ba0addf3387eeb98e54f3a56c71471d5ef00a103976",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 4622-9-1 impose au SPSTI de fournir à ses adhérents et à leurs travailleurs « un ensemble socle de services » couvrant l'intégralité de ses missions (prévention des risques, suivi individuel, prévention de la désinsertion), dont la liste est définie par le comité national et approuvée par voie réglementaire, et lui permet de proposer en outre une « offre de services complémentaires ». D. 4622-57, 2° et 3°, fait transmettre à l'administration les données sur la réalisation de « l'offre socle de services » et la gestion financière permettant de calculer le coût moyen national « de l'offre socle ». « Offre socle » est l'expression courante de l'ensemble socle, par opposition à l'« offre » complémentaire du même article ; elle désigne le même ensemble de services. Une harmonisation terminologique serait souhaitable, sans effet sur le fond. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043890101", "analysis": "L4622-9-1 définit l'ensemble socle de services et l'offre complémentaire."},
+  {"article_id": "LEGIARTI000046565194", "analysis": "D4622-57 fait transmettre les données de réalisation et de coût de l'offre socle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043890101", "LEGIARTI000046565194"], "facts": "SPSTI déclarant le nombre de visites de suivi individuel réalisées.", "source_outcome": "Donnée relative à l'offre socle.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043890101", "LEGIARTI000046565194"], "facts": "SPSTI vendant une formation spécifique non prévue dans la liste du socle.", "source_outcome": "Offre complémentaire, hors coût moyen de l'offre socle.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043890101"], "facts": "Absence de décision du comité national dans le délai.", "source_outcome": "Liste fixée par décret en Conseil d'État.", "draft_outcome": "Même solution."}
+ ]
+}
