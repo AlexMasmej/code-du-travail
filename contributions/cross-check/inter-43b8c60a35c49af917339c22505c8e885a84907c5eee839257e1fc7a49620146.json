@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-43b8c60a35c49af917339c22505c8e885a84907c5eee839257e1fc7a49620146",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3332-17-1 fixe les conditions de l'agrément « entreprise solidaire d'utilité sociale » (ESUS) : appartenance à l'économie sociale et solidaire, objectif d'utilité sociale à titre principal inscrit aux statuts, impact significatif sur le compte de résultat, encadrement des rémunérations, absence de cotation ; certaines structures d'insertion en bénéficient de plein droit. D. 3332-21-3-1 fait présenter la demande par téléservice au sens de L. 112-9 du « code des relations entre le public et l'administration » et soumet au même téléservice les formalités de L. 112-11 et R. 112-11-4 du « code des relations du public avec l'administration ». Ce second intitulé n'existe pas : le seul code est le code des relations entre le public et l'administration (CRPA), dont L. 112-11 (accusé de réception des envois électroniques) et R. 112-11-4 relèvent. Il s'agit d'une erreur matérielle de rédaction. Toutes les formalités relèvent du CRPA ; l'intitulé doit être corrigé.",
+ "sources": [
+  {"article_id": "LEGIARTI000049720096", "analysis": "L3332-17-1 fixe les conditions de l'agrément ESUS et les bénéficiaires de plein droit."},
+  {"article_id": "LEGIARTI000053296498", "analysis": "D3332-21-3-1 impose le téléservice pour la demande ESUS en citant deux intitulés du code des relations entre le public et l'administration."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049720096", "LEGIARTI000053296498"], "facts": "Une association d'aide aux personnes en précarité demande l'agrément ESUS par téléservice.", "source_outcome": "Accusé de réception électronique selon L. 112-11 du CRPA.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049720096", "LEGIARTI000053296498"], "facts": "Une entreprise d'insertion, agréée de plein droit, transmet des pièces complémentaires.", "source_outcome": "Transmission par le téléservice.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053296498"], "facts": "L'entreprise invoque l'inexistence du « code des relations du public avec l'administration » pour contester la notification électronique.", "source_outcome": "Erreur matérielle : CRPA applicable.", "draft_outcome": "Même solution."}
+ ]
+}
