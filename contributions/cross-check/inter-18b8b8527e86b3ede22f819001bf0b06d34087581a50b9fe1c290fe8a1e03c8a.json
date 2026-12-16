@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-18b8b8527e86b3ede22f819001bf0b06d34087581a50b9fe1c290fe8a1e03c8a",
+ "conclusion": "regrouper",
+ "text": "Oui, dans le cadre de ce renvoi. R. 4511-3 exclut du régime des entreprises extérieures les chantiers de bâtiment ou de génie civil soumis à coordination et les chantiers clos et indépendants ; toutefois, « le chef de l'entreprise utilisatrice » coopère avec le coordonnateur SPS dans les conditions de R. 4532-14, reçoit copie du plan général de coordination et peut participer au collège interentreprises. R. 4532-14 fait tenir compte par le coordonnateur des interférences avec les activités d'exploitation du site où est implanté le chantier : inspection commune préalable avec « le chef de l'établissement en activité », délimitation du chantier, zones dangereuses, circulations, installations communes, consignes de sécurité et premiers secours. Le chantier étant implanté dans l'établissement de l'entreprise utilisatrice, l'établissement « en activité » est le sien : les deux expressions visent le même acteur, l'une du point de vue du régime des entreprises extérieures, l'autre du point de vue du chantier. Si le chantier se situe à proximité d'un établissement tiers, R. 4532-14 vise aussi son chef, qui n'est pas entreprise utilisatrice. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529825", "analysis": "R4511-3 fait coopérer le chef de l'entreprise utilisatrice avec le coordonnateur selon R. 4532-14."},
+  {"article_id": "LEGIARTI000019993407", "analysis": "R4532-14 fait procéder le coordonnateur à une inspection commune avec le chef de l'établissement en activité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529825", "LEGIARTI000019993407"], "facts": "Une usine en fonctionnement fait construire une extension soumise à coordination sur son site.", "source_outcome": "Inspection commune avec le chef de l'usine.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019993407"], "facts": "Un chantier jouxte un entrepôt tiers en activité.", "source_outcome": "Coordination avec le chef de cet établissement, non utilisateur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529825", "LEGIARTI000019993407"], "facts": "Le chantier est soumis à plan général de coordination.", "source_outcome": "Le chef de l'entreprise utilisatrice reçoit copie du plan.", "draft_outcome": "Même solution."}
+ ]
+}
