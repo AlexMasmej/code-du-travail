@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7c66046edf3ca1143b662e26d4a1a07f87b2f5f3319fe95444d1d5ad02644a44",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5123-3 fixe le contenu de « la convention de coopération » conclue « pour l'application du 5° de l'article R. 5111-2 » : nature des actions de reclassement, champ d'application, montant de la participation de l'État au financement des cellules, dans les limites d'un arrêté. D. 5123-4 permet aux maisons de l'emploi de conclure avec l'État une convention de coopération « portant sur les actions prévues au 5° » de R. 5111-2, pour des cellules de reclassement interentreprises. Les deux articles figurent dans la même section, « Convention de coopération pour la mise en œuvre des cellules de reclassement » ; la convention de D. 5123-4 est une espèce de la convention de R. 5123-3, qui ne distingue pas selon le cocontractant de l'État. Elle doit donc déterminer les actions, leur champ et la participation de l'État, et respecter le taux et la durée maximaux fixés par arrêté. D. 5123-4 ajoute seulement un cocontractant possible (la maison de l'emploi) et un objet particulier (cellules interentreprises). Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018527032", "analysis": "D5123-4 permet aux maisons de l'emploi de conclure avec l'État, pour des cellules de reclassement interentreprises, une convention de coopération portant sur les actions du 5° de R. 5111-2. Il ajoute un cocontractant sans fixer de contenu propre."},
+  {"article_id": "LEGIARTI000018527034", "analysis": "R5123-3 fixe, pour toute convention de coopération appliquant le 5° de R. 5111-2, son contenu (nature des actions, champ, participation de l'État) et renvoie à un arrêté le taux et la durée maximaux. Il ne distingue pas selon le cocontractant."},
+  {"article_id": "LEGIARTI000018527310", "analysis": "R5111-2 énumère les actions d'urgence des conventions de coopération, dont, au 5°, le reclassement des salariés licenciés pour motif économique ou menacés de l'être. C'est l'objet commun des deux autres articles."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018527032", "LEGIARTI000018527034"], "facts": "Une maison de l'emploi conclut avec l'État une convention pour une cellule de reclassement commune à plusieurs PME d'un bassin.", "source_outcome": "La convention précise les actions, leur champ et la participation de l'État, dans les limites de l'arrêté (R. 5123-3).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018527034", "LEGIARTI000018527310"], "facts": "Une entreprise conclut directement avec l'État une convention pour sa propre cellule de reclassement.", "source_outcome": "Même contenu obligatoire (R. 5123-3), hors D. 5123-4 qui ne vise que les maisons de l'emploi.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018527032", "LEGIARTI000018527034"], "facts": "La convention conclue par une maison de l'emploi prévoit une participation de l'État supérieure au taux maximal de l'arrêté.", "source_outcome": "Stipulation contraire à R. 5123-3 : le plafond s'impose aussi à cette convention.", "draft_outcome": "Même solution."}
+ ]
+}
