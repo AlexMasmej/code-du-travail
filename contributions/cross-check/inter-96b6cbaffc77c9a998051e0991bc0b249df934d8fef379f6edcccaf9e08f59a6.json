@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-96b6cbaffc77c9a998051e0991bc0b249df934d8fef379f6edcccaf9e08f59a6",
+ "conclusion": "arbitrage-requis",
+ "text": "En partie seulement ; le renvoi est à actualiser. R. 4121-1-1, 2°, fait consigner en annexe du document unique la proportion de salariés exposés aux facteurs de L. 4161-1 « au-delà des seuils prévus au même article ». Depuis 2017, L. 4161-1 se borne à énumérer dix facteurs (contraintes physiques, environnement agressif, rythmes de travail) et ne fixe plus de seuils. Ceux-ci figurent désormais à D. 4163-2, pris pour le I de L. 4163-1, mais pour les six seuls facteurs donnant lieu à déclaration au titre du compte professionnel de prévention : milieu hyperbare, températures extrêmes, bruit, travail de nuit, équipes alternantes, travail répétitif. Pour ces six facteurs, la proportion se calcule naturellement avec les seuils de D. 4163-2. Pour les quatre autres (manutentions manuelles, postures pénibles, vibrations, agents chimiques dangereux), aucun seuil n'existe plus : la proportion ne peut être calculée « au-delà des seuils » et l'employeur ne peut que recenser les expositions. Arbitrage requis : remplacer le renvoi de R. 4121-1-1, 2°, par un renvoi à D. 4163-2 et préciser le traitement des quatre facteurs sans seuil.",
+ "sources": [
+  {"article_id": "LEGIARTI000031818152", "analysis": "R4121-1-1 renvoie à des seuils de L. 4161-1 qui n'existent plus."},
+  {"article_id": "LEGIARTI000035640669", "analysis": "L4163-1 renvoie à un décret les seuils des facteurs déclarés."},
+  {"article_id": "LEGIARTI000035640694", "analysis": "L4161-1 énumère dix facteurs sans seuils."},
+  {"article_id": "LEGIARTI000047962458", "analysis": "D4163-2 fixe les seuils de six facteurs."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000031818152", "LEGIARTI000035640669", "LEGIARTI000035640694", "LEGIARTI000047962458"], "facts": "Atelier dont 20 % des salariés travaillent plus de 100 nuits par an.", "source_outcome": "Proportion calculée avec le seuil de D. 4163-2.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000031818152", "LEGIARTI000035640669", "LEGIARTI000035640694", "LEGIARTI000047962458"], "facts": "Entrepôt avec manutentions manuelles lourdes.", "source_outcome": "Aucun seuil applicable.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047962458"], "facts": "Salarié exposé à 80 dB(A) 700 heures par an.", "source_outcome": "Sous le seuil de 81 dB(A).", "draft_outcome": "Même solution."}
+ ]
+}
