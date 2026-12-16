@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f5f0ac4257410aec299a8b91e2d244b973840d70fa78d20f851382409d9c83c4",
+ "conclusion": "garder-distinct",
+ "text": "Non, pour l'apprenti mineur la visite doit précéder l'affectation. R. 6222-36 fixe pour tout apprenti un délai maximal de deux mois après l'embauche pour la visite d'information et de prévention « prévue aux articles R. 4624-10 à R. 4624-15 » ou l'examen médical d'embauche des articles R. 4624-22 à R. 4624-27 (le texte écrit « R. 4623-22 », coquille). R. 4624-18, qui n'est pas dans la plage visée, impose pour tout travailleur de moins de dix-huit ans (et tout travailleur de nuit) une visite préalable à son affectation sur le poste. Les deux règles ont des objets différents : l'une aménage le délai pour l'apprenti majeur, l'autre protège le mineur. Elles se cumulent sans conflit : une visite avant l'affectation respecte aussi le délai de deux mois. L'apprenti mineur ne peut donc pas commencer à occuper son poste avant la visite. Pour l'apprenti affecté à un poste à risque relevant du suivi renforcé, l'examen médical d'aptitude reste préalable à l'affectation (hors lot). Les deux articles doivent rester distincts ; corriger la coquille.",
+ "sources": [
+  {"article_id": "LEGIARTI000033769047", "analysis": "R4624-18 impose une visite d'information et de prévention avant l'affectation pour les travailleurs de nuit et les moins de dix-huit ans."},
+  {"article_id": "LEGIARTI000041769788", "analysis": "R6222-36 laisse deux mois après l'embauche pour la visite ou l'examen de l'apprenti, en renvoyant à R. 4624-10 à R. 4624-15."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000041769788"], "facts": "Un apprenti de 20 ans en boulangerie de jour est embauché le 1er septembre.", "source_outcome": "Visite au plus tard le 1er novembre.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033769047", "LEGIARTI000041769788"], "facts": "Un apprenti de 16 ans est embauché le 1er septembre ; l'employeur prévoit la visite en octobre.", "source_outcome": "Irrégulier : visite requise avant l'affectation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769047", "LEGIARTI000041769788"], "facts": "L'apprenti mineur passe deux semaines en centre de formation avant de rejoindre l'entreprise.", "source_outcome": "Visite exigée avant la première affectation sur le poste en entreprise.", "draft_outcome": "Même solution."}
+ ]
+}
