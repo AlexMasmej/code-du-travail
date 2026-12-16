@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9729ff58cc0fd25592c393d8dc9119914e7e95fc395b0ceea8aa77aa0a78a4f5",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 6323-17-6 permet à la commission paritaire interprofessionnelle régionale (Transitions Pro) de financer, « sur la base d'un montant forfaitaire », les dépenses afférentes à la validation des acquis de l'expérience du salarié, dans des conditions réglementaires. D. 6323-14-3-1, en vigueur depuis le 30 juillet 2026, énumère au I les dépenses finançables (transport, repas et hébergement, examen de recevabilité, accompagnement, formations recommandées, session d'évaluation) et fixe au II un forfait de deux mille euros. 1) Orientation du lecteur : oui, la loi renvoyant au règlement, une mention du montant ou un renvoi à D. 6323-14-3-1 serait utile. 2) Versement : le texte ne tranche pas. « Forfait » suggère une somme fixe, versée quelle que soit la dépense réelle ; mais l'objet est de « financer les dépenses » du I, ce qui exclut en principe de verser plus que la dépense engagée, et l'expression « sur la base de » peut désigner un plafond. Selon la lecture, le salarié dont la VAE coûte 1 200 euros reçoit 2 000 ou 1 200 euros. Arbitrage requis : préciser si le forfait est un montant fixe ou un plafond de prise en charge.",
+ "sources": [
+  {"article_id": "LEGIARTI000052437413", "analysis": "L6323-17-6 permet à la commission de financer les dépenses de VAE sur la base d'un montant forfaitaire."},
+  {"article_id": "LEGIARTI000054552585", "analysis": "D6323-14-3-1 liste les dépenses de VAE finançables et fixe un forfait de deux mille euros."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000052437413", "LEGIARTI000054552585"], "facts": "La VAE d'un salarié coûte 2 600 euros.", "source_outcome": "Financement limité à 2 000 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000052437413", "LEGIARTI000054552585"], "facts": "La VAE d'un salarié coûte 1 200 euros.", "source_outcome": "2 000 ou 1 200 euros selon la lecture du forfait.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000054552585"], "facts": "La VAE est financée par mobilisation du CPF.", "source_outcome": "Frais de transport, repas et hébergement non pris en charge par la Caisse des dépôts.", "draft_outcome": "Même solution."}
+ ]
+}
