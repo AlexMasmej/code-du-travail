@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b6c2e113927c3f7742eec695413d2756eb6f815fa132e33237943d87b2422f83",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le dit pas clairement. L. 7233-1 permet à l'organisme qui place des travailleurs auprès de particuliers employeurs ou accomplit pour eux les formalités d'emploi (modes mandataire et placement) de leur demander une contribution représentative de ses frais de gestion ; le particulier reste l'employeur et rémunère lui-même l'intervenant. D. 7233-1 impose une facture détaillée lorsque l'organisme « assure la fourniture aux personnes physiques de prestations de services à la personne » : nom et déclaration de l'organisme, bénéficiaire, nature des services, sommes acquittées, matricule de l'intervenant salarié de l'organisme, taux horaire, décompte du temps, frais de déplacement ; D. 7233-2 fait inclure la TVA dans ces taux et prix. Plusieurs mentions (matricule dans les registres de l'organisme, taux horaire de main-d'œuvre, temps passé) supposent le mode prestataire et sont inadaptées à la contribution de L. 7233-1, qui rémunère une gestion et non la prestation. À l'inverse, la facture de la contribution sert de justificatif pour l'avantage fiscal (hors lot), ce qui plaide pour l'application des mentions pertinentes et de D. 7233-2 si la contribution est soumise à TVA. Arbitrage requis : préciser les mentions exigées pour la facture des frais de gestion en mode mandataire.",
+ "sources": [
+  {"article_id": "LEGIARTI000018521228", "analysis": "D7233-2 fait inclure la TVA dans les taux et prix de D. 7233-1."},
+  {"article_id": "LEGIARTI000022517772", "analysis": "L7233-1 autorise une contribution aux frais de gestion en mode mandataire ou placement."},
+  {"article_id": "LEGIARTI000033747505", "analysis": "D7233-1 impose une facture détaillée pour la fourniture de prestations de services."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018521228", "LEGIARTI000022517772", "LEGIARTI000033747505"], "facts": "Entreprise prestataire facturant 30 heures de ménage.", "source_outcome": "Facture de D. 7233-1, TVA incluse.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018521228", "LEGIARTI000022517772", "LEGIARTI000033747505"], "facts": "Association mandataire facturant ses frais de gestion à un particulier employeur.", "source_outcome": "Application de D. 7233-1 incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000022517772"], "facts": "Organisme de placement ne demandant aucune contribution.", "source_outcome": "Pas de facture.", "draft_outcome": "Même solution."}
+ ]
+}
