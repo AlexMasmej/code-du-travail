@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-884260333ee48f7484cbf83d5120163d9a1e7e8e482277561185c515f862fb01",
+ "conclusion": "regrouper",
+ "text": "Elle en fait partie, sans exigence de forme. R. 4121-1 impose de transcrire et mettre à jour dans un document unique les résultats de l'évaluation des risques, avec un inventaire par unité de travail. R. 4543-9, pour les interventions sur ascenseurs et équipements élévateurs installés à demeure, prévoit que l'étude de sécurité spécifique de chaque équipement « complète » le document unique de l'entreprise intervenante. « Compléter » signifie que l'étude s'incorpore au document unique et en devient une composante, de sorte qu'elle suit son régime (mise à jour, consultation, conservation) ; aucun des deux textes n'impose cependant de la recopier dans le corps du document : une annexe identifiée, référencée dans le document unique, satisfait les deux articles. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019940088", "analysis": "R4543-9 fait compléter le document unique par l'étude de sécurité spécifique."},
+  {"article_id": "LEGIARTI000023795562", "analysis": "R4121-1 impose de transcrire l'évaluation des risques dans un document unique."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019940088", "LEGIARTI000023795562"], "facts": "Ascensoriste annexant l'étude de chaque ascenseur à son document unique.", "source_outcome": "Obligations des deux articles remplies.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019940088", "LEGIARTI000023795562"], "facts": "Étude conservée à part, sans référence dans le document unique.", "source_outcome": "Document unique incomplet.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000023795562"], "facts": "Entreprise sans intervention sur équipement élévateur.", "source_outcome": "Document unique sans étude spécifique.", "draft_outcome": "Même solution."}
+ ]
+}
