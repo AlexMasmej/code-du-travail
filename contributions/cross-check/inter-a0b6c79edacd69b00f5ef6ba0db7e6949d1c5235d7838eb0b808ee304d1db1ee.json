@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a0b6c79edacd69b00f5ef6ba0db7e6949d1c5235d7838eb0b808ee304d1db1ee",
+ "conclusion": "arbitrage-requis",
+ "text": "Pas formellement. R. 2312-55, article réglementaire, rend applicables au comité des activités sociales et culturelles interentreprises « le sous-paragraphe 5 du paragraphe 3 de la sous-section 6 et la sous-section 9 de la section 3 du chapitre V du titre II du livre III de la deuxième partie », dans les conditions de R. 2312-53 et R. 2312-54 (hors lot). L. 2315-64 (obligations comptables du CSE, comptes annuels selon l'Autorité des normes comptables, présentation simplifiée sous seuils) et L. 2315-65 (comptabilité ultra-simplifiée sous un seuil de ressources) figurent bien dans la sous-section 9 de la section 3 du chapitre V, mais de la partie législative. Un décret qui vise des divisions sans préciser la partie renvoie, selon l'usage, aux divisions de la partie réglementaire, qui contiennent les articles R. 2315 correspondants (seuils, modalités) ; et un décret ne peut, par simple renvoi, étendre le champ d'une loi. Or les mesures réglementaires visées n'ont de sens qu'en application de L. 2315-64 et L. 2315-65, que le comité interentreprises gère des fonds d'activités sociales comme un CSE. Arbitrage requis : préciser si et par quel texte législatif ces obligations s'appliquent au comité interentreprises.",
+ "sources": [
+  {"article_id": "LEGIARTI000035627352", "analysis": "L2315-64 soumet le CSE aux obligations comptables et permet une présentation simplifiée sous seuils."},
+  {"article_id": "LEGIARTI000035627354", "analysis": "L2315-65 permet au petit CSE une comptabilité ultra-simplifiée."},
+  {"article_id": "LEGIARTI000036413349", "analysis": "R2312-55 rend applicables au comité interentreprises des divisions du chapitre V sans préciser la partie."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036413349", "LEGIARTI000035627352"], "facts": "Un comité interentreprises gérant un restaurant commun doit établir ses comptes.", "source_outcome": "Obligation comptable de L. 2315-64 incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036413349", "LEGIARTI000035627354"], "facts": "Ce comité a des ressources inférieures au seuil de la comptabilité ultra-simplifiée.", "source_outcome": "Application de L. 2315-65 incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035627352", "LEGIARTI000035627354"], "facts": "Un CSE de 300 salariés établit ses comptes.", "source_outcome": "Comptes annuels selon le règlement ANC.", "draft_outcome": "Même solution."}
+ ]
+}
