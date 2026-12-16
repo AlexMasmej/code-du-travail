@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c0854f1876636e2eeaed51cd23364ded1475fc4234e637bc0bc506bdf98cc1f8",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 7124-6 renvoie au décret les durées journalières et hebdomadaires maximales d'emploi et de sélection de l'enfant mannequin. R. 7124-29, pour les périodes scolaires, fixe une durée journalière maximale de trois heures, dont au plus une heure et demie en continu, de six à onze ans, et de quatre heures, dont au plus deux heures en continu, de douze à seize ans ; il ajoute que « cette durée journalière est réduite de moitié » pour une demi-journée. La réduction porte sur « cette durée journalière », c'est-à-dire le total de trois ou quatre heures, non sur le plafond en continu, limite distincte introduite par « dont ». Pour une demi-journée, la durée totale tombe à une heure et demie ou deux heures, ce qui égale le plafond en continu : celui-ci, non réduit, n'ajoute alors aucune contrainte et l'enfant peut travailler toute la demi-journée d'un seul tenant. Réduire de moitié le plafond en continu (45 minutes ou une heure) ajouterait une pause obligatoire que le texte ne prévoit pas ; les règles de pause générales (hors lot) restent applicables. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904639", "analysis": "L7124-6 renvoie au décret les durées maximales."},
+  {"article_id": "LEGIARTI000018521462", "analysis": "R7124-29 réduit de moitié la seule durée journalière pour une demi-journée."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904639", "LEGIARTI000018521462"], "facts": "Enfant de 9 ans employé une journée de repos.", "source_outcome": "Trois heures, dont une heure et demie en continu.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904639", "LEGIARTI000018521462"], "facts": "Enfant de 14 ans employé une demi-journée.", "source_outcome": "Deux heures, d'un seul tenant possible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018521462"], "facts": "Enfant de 14 ans employé un dimanche en période scolaire.", "source_outcome": "Non autorisé.", "draft_outcome": "Même solution."}
+ ]
+}
