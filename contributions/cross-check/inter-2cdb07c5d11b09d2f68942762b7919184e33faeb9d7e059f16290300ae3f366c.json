@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2cdb07c5d11b09d2f68942762b7919184e33faeb9d7e059f16290300ae3f366c",
+ "conclusion": "regrouper",
+ "text": "Oui, la signature exprime l'accord, mais l'accord doit exister dès la prescription. L. 5135-2 ouvre les périodes de mise en situation en milieu professionnel (PMSMP) aux personnes accompagnées, sur prescription de France Travail, des missions locales, de Cap emploi, du conseil départemental ou d'organismes conventionnés, dont les structures employant les bénéficiaires (5°). D. 5132-43-2 vise la PMSMP « prescrite, en accord avec son employeur », pour un salarié d'un atelier et chantier d'insertion, et la soumet à une convention selon le chapitre V. D. 5135-1, dans ce chapitre, fait de l'employeur du bénéficiaire salarié une partie à la convention. L'accord de l'employeur est donc requis au stade de la prescription, et la convention qu'il signe en est la forme : un employeur qui refuse de signer empêche la période, et sa signature vaut accord. Les deux ne se confondent pas entièrement : une prescription faite sans l'accord de l'employeur est irrégulière et ne peut aboutir, faute de convention signée ; à l'inverse, la signature régularise la période dès lors qu'elle précède son début. Lorsque l'atelier et chantier d'insertion est lui-même prescripteur (5° de L. 5135-2), prescription et accord coïncident. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000029763894", "analysis": "D5135-1 fait de l'employeur d'un bénéficiaire salarié une partie à la convention de PMSMP."},
+  {"article_id": "LEGIARTI000029775768", "analysis": "D5132-43-2 soumet la PMSMP prescrite, en accord avec son employeur, pour un salarié en insertion d'un atelier et chantier d'insertion, à une convention selon le chapitre V."},
+  {"article_id": "LEGIARTI000042674215", "analysis": "L5135-2 ouvre les PMSMP aux personnes accompagnées sur prescription d'organismes limitativement énumérés, dont les structures employant les bénéficiaires conventionnées avec France Travail, les missions locales, Cap emploi ou le département."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000029763894", "LEGIARTI000029775768", "LEGIARTI000042674215"], "facts": "France Travail prescrit une PMSMP pour un salarié d'un atelier et chantier d'insertion ; l'atelier signe la convention avant le début.", "source_outcome": "Accord de l'employeur exprimé par la signature : période régulière.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000029763894", "LEGIARTI000029775768"], "facts": "L'atelier refuse de signer la convention prescrite par la mission locale.", "source_outcome": "Pas d'accord ni de convention : la période ne peut avoir lieu.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000029775768", "LEGIARTI000042674215"], "facts": "L'atelier, conventionné pour prescrire (5° de L. 5135-2), prescrit lui-même la période pour son salarié.", "source_outcome": "Prescription et accord de l'employeur coïncident.", "draft_outcome": "Même solution."}
+ ]
+}
