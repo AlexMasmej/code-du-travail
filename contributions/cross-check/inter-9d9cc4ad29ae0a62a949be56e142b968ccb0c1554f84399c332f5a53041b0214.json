@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9d9cc4ad29ae0a62a949be56e142b968ccb0c1554f84399c332f5a53041b0214",
+ "conclusion": "regrouper",
+ "text": "Non, l'examen d'aptitude la remplace. R. 4426-7 soumet les travailleurs exposés aux agents biologiques des groupes 3 ou 4 au suivi individuel renforcé (R. 4624-22 à R. 4624-28), ceux des groupes 1 ou 2 au suivi individuel ordinaire (R. 4624-10 à R. 4624-21), et impose pour le groupe 2 que la visite d'information et de prévention initiale ait lieu avant l'affectation. R. 4624-24 prévoit que le suivi individuel renforcé comprend un examen médical d'aptitude, réalisé par le médecin du travail avant l'affectation, qui « se substitue » à la visite d'information et de prévention, et dont l'objet inclut l'information sur les risques des expositions au poste et les moyens de prévention. Lorsque le travailleur exposé au groupe 2 relève par ailleurs du suivi renforcé (autre risque particulier), l'examen d'aptitude préalable remplit à la fois la condition de précocité de R. 4426-7 et l'objet de la visite, qu'il absorbe : une visite distincte n'est pas due. L'examen doit alors couvrir aussi l'exposition biologique. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033769104", "analysis": "R4624-24 substitue l'examen médical d'aptitude, préalable à l'affectation, à la visite d'information et de prévention."},
+  {"article_id": "LEGIARTI000033769427", "analysis": "R4426-7 fixe le suivi selon le groupe d'agents biologiques et impose une visite initiale avant affectation pour le groupe 2."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033769427"], "facts": "Une laborantine exposée à des agents du groupe 2 est embauchée.", "source_outcome": "Visite d'information et de prévention avant affectation.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033769104", "LEGIARTI000033769427"], "facts": "Un agent d'un laboratoire exposé au groupe 2 l'est aussi à des rayonnements ionisants relevant du suivi renforcé.", "source_outcome": "Examen d'aptitude préalable seul, couvrant aussi le risque biologique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769104", "LEGIARTI000033769427"], "facts": "Un chercheur exposé à des agents du groupe 3.", "source_outcome": "Suivi renforcé, examen d'aptitude préalable.", "draft_outcome": "Même solution."}
+ ]
+}
