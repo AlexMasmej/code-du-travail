@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-22fb463fb61f204d605bb30fa9d66a6a7c52ad1aa556fb4a40fc318f2ca6c86c",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui, la loi l'impose, mais le décret ne donne pas la règle de conversion. L. 5424-27 1° renvoie au décret le montant forfaitaire et la durée de l'allocation des travailleurs indépendants, et prévoit que si ce montant forfaitaire « est supérieur au montant moyen mensuel des revenus d'activité antérieurs », l'allocation « versée mensuellement » est réduite d'autant, sans descendre sous un minimum fixé par décret. La comparaison est donc mensuelle par construction. D. 5424-74 fixe le forfait à 26,30 euros et le minimum à 19,73 euros « par jour » (19,73 et 13,15 à Mayotte), et D. 5424-75 l'attribue pour 182 jours calendaires. Pour comparer, il faut convertir le forfait journalier en montant mensuel ; aucun des articles ne fixe le coefficient (30 jours, nombre de jours calendaires du mois, 182/6, etc.), et le résultat varie selon le mois. La réduction mensuelle doit ensuite être reconvertie en montant journalier pour appliquer le plancher de 19,73 euros par jour. Arbitrage requis : préciser la règle de conversion entre le forfait journalier et le montant mensuel servant à la comparaison.",
+ "sources": [
+  {"article_id": "LEGIARTI000039122261", "analysis": "D5424-75 fixe à 182 jours calendaires la durée d'attribution de l'allocation."},
+  {"article_id": "LEGIARTI000045178306", "analysis": "L5424-27 1° renvoie au décret le forfait, la durée et le minimum et prévoit une réduction de l'allocation mensuelle si le forfait dépasse le revenu moyen mensuel antérieur."},
+  {"article_id": "LEGIARTI000045455997", "analysis": "D5424-74 fixe le forfait à 26,30 euros par jour et le minimum à 19,73 euros par jour, avec des montants propres à Mayotte."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045178306", "LEGIARTI000045455997"], "facts": "Un indépendant avait un revenu moyen mensuel de 1 500 euros.", "source_outcome": "Forfait mensuel (environ 790 euros) inférieur au revenu : pas de réduction.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045178306", "LEGIARTI000045455997"], "facts": "Le revenu moyen mensuel antérieur était de 700 euros.", "source_outcome": "Forfait mensuel supérieur : réduction dont le montant dépend du coefficient de conversion retenu, sous le plancher de 19,73 euros par jour.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000039122261", "LEGIARTI000045455997"], "facts": "L'allocation est versée à taux plein pendant toute la période.", "source_outcome": "182 jours à 26,30 euros, soit 4 786,60 euros.", "draft_outcome": "Même solution."}
+ ]
+}
