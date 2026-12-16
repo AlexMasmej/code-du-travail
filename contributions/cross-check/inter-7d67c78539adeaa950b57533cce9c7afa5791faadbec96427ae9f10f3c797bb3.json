@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7d67c78539adeaa950b57533cce9c7afa5791faadbec96427ae9f10f3c797bb3",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 3262-37 fait communiquer par chaque émetteur de titres-restaurant, « au secrétariat de la commission » nationale des titres-restaurant, le rapport annuel de l'expert-comptable et, chaque mois, un état récapitulatif des entrées et sorties de titres et un état des mouvements des fonds détenus sur les comptes de titres-restaurant, pour permettre la mission de contrôle de R. 3262-36, 8° (hors lot). R. 3262-43 confie ce secrétariat aux services du ministre chargé de l'économie, le secrétaire général étant désigné en accord avec le ministre du travail. Les services ministériels, en tant que secrétariat, sont donc les destinataires matériels des états mensuels comme du rapport annuel, qu'ils reçoivent pour le compte de la commission et non à titre propre : les documents restent destinés à la mission de contrôle de la commission. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018533428", "analysis": "R3262-43 confie le secrétariat de la Commission nationale des titres-restaurant aux services du ministre de l'économie."},
+  {"article_id": "LEGIARTI000018533442", "analysis": "R3262-37 fait transmettre au secrétariat de la commission le rapport annuel et les états mensuels des émetteurs."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018533428", "LEGIARTI000018533442"], "facts": "Un émetteur envoie son état mensuel des entrées et sorties de titres.", "source_outcome": "Reçu par les services du ministère de l'économie, secrétariat de la commission.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018533442"], "facts": "Un émetteur adresse son rapport annuel au seul ministère du travail.", "source_outcome": "Transmission irrégulière : le secrétariat est le destinataire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018533428", "LEGIARTI000018533442"], "facts": "Les services du ministère de l'économie veulent utiliser les états mensuels pour un contrôle fiscal de l'émetteur.", "source_outcome": "Documents reçus pour la mission de contrôle de la commission.", "draft_outcome": "Même solution."}
+ ]
+}
