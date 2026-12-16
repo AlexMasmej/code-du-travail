@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3793a1032d73293b7ccd785ab66e1d8a25c754673a269e1dbaadf7b719cb96e0",
+ "conclusion": "garder-distinct",
+ "text": "Non. D. 4153-30 interdit d'affecter les jeunes de quinze à dix-huit ans à des travaux temporaires en hauteur sans protection collective (I), puis prévoit deux dérogations de nature différente. Le II permet l'utilisation d'échelles, escabeaux et marchepieds « dans les conditions prévues par le deuxième alinéa de l'article R. 4323-63 » : impossibilité technique de protection collective, ou risque faible et travaux de courte durée non répétitifs — les conditions applicables à tout travailleur. Le III permet les travaux sous équipement de protection individuelle « dans les conditions et selon les modalités prévues à la section III du présent chapitre » et à R. 4323-61, après information et formation. La différence de rédaction est significative : seul le III renvoie à la section 3, dont relève la déclaration préalable de dérogation de R. 4153-41. Le II constitue une dérogation de plein droit, subordonnée aux seules conditions de R. 4323-63. R. 4153-41 vise certes les « travaux interdits susceptibles de dérogation mentionnés à la section 2 », mais la déclaration s'applique aux dérogations organisées par la section 3 ; l'exiger pour l'usage d'un escabeau priverait le II de son autonomie par rapport au III. Les deux dérogations doivent rester distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531385", "analysis": "R4323-63 interdit les échelles, escabeaux et marchepieds comme poste de travail sauf impossibilité technique ou risque faible pour des travaux courts et non répétitifs."},
+  {"article_id": "LEGIARTI000030493270", "analysis": "D4153-30 interdit aux jeunes les travaux en hauteur sans protection collective ; dérogation pour les échelles selon R. 4323-63 (II) et pour les EPI selon la section 3 et R. 4323-61 (III)."},
+  {"article_id": "LEGIARTI000043128597", "analysis": "R4153-41 impose une déclaration de dérogation à l'inspection du travail avant l'affectation des jeunes aux travaux interdits susceptibles de dérogation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531385", "LEGIARTI000030493270"], "facts": "Un apprenti de seize ans utilise un escabeau pour une intervention de dix minutes, l'évaluation ayant conclu à un risque faible.", "source_outcome": "Dérogation du II applicable sans déclaration préalable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000030493270", "LEGIARTI000043128597"], "facts": "Un apprenti travaille en hauteur sous harnais antichute.", "source_outcome": "Dérogation du III : déclaration de R. 4153-41 requise, avec information et formation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531385", "LEGIARTI000030493270"], "facts": "Un apprenti utilise une échelle comme poste de travail pendant plusieurs heures de façon répétée.", "source_outcome": "Conditions de R. 4323-63 non remplies : interdiction du I.", "draft_outcome": "Même solution."}
+ ]
+}
