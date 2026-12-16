@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-82a2715335f1173befc72315a93924a93f6ad6ed00c21dbb7dc337411e834635",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5131-1 définit le public de l'accompagnement personnalisé pour l'accès à l'emploi : les personnes qui, rencontrant des difficultés particulières d'insertion professionnelle, ont besoin d'un accompagnement social et d'une formation ; l'État peut conclure des conventions avec des organismes compétents. R. 5131-1 précise que « les personnes mentionnées à l'article L. 5131-1 sont, notamment » les jeunes de seize à vingt-cinq ans en difficulté d'accès à l'emploi, les chômeurs de longue durée, les chômeurs de plus de cinquante ans, les bénéficiaires du RSA et les personnes handicapées. La formule renvoie aux personnes définies par la loi : le décret illustre les catégories où ces difficultés se rencontrent le plus souvent, sans créer un droit autonome qui dispenserait des conditions légales, ce qu'un texte réglementaire ne pourrait faire. L'adverbe « notamment » confirme le caractère indicatif et non limitatif de la liste. Appartenir à une catégorie de R. 5131-1 constitue un indice fort, mais l'accès suppose que la personne rencontre effectivement des difficultés particulières d'insertion et ait besoin d'un accompagnement social et d'une formation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037386584", "analysis": "L5131-1 définit le public par des difficultés particulières d'insertion."},
+  {"article_id": "LEGIARTI000050929437", "analysis": "R5131-1 illustre ce public par une liste non limitative."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037386584", "LEGIARTI000050929437"], "facts": "Chômeur de longue durée sans qualification ayant besoin d'une formation.", "source_outcome": "Éligible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037386584", "LEGIARTI000050929437"], "facts": "Bénéficiaire du RSA déjà en emploi stable, sans besoin d'accompagnement.", "source_outcome": "Conditions légales non remplies.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050929437"], "facts": "Personne hors catégories mais en grande difficulté d'insertion.", "source_outcome": "Éligible, liste non limitative.", "draft_outcome": "Même solution."}
+ ]
+}
