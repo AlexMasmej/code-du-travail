@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-73f5b8b9f6810025f1ebd20c4b02ddcf9f5d4c0274a5e213883b82ebe0837f4a",
+ "conclusion": "arbitrage-requis",
+ "text": "Vraisemblablement la plus tardive des deux, mais le texte ne le dit pas. L. 2135-13 II fixe l'année de référence pour l'attribution des crédits du fonds paritaire : l'année suivant celle au cours de laquelle est déterminée la représentativité (1°) ou, en cas de restructuration, l'année suivant celle au cours de laquelle « a été publié l'arrêté de fusion des champs conventionnels [...] ou l'arrêté d'extension de l'accord de fusion » « et est appréciée la représentativité et mesurée l'audience » des organisations concernées (2°). La formule suppose que les deux événements surviennent la même année. L. 2261-34 précise que, jusqu'à la mesure de représentativité qui suit la fusion ou le regroupement, sont admises à négocier les organisations représentatives dans au moins une branche préexistante : la représentativité dans la branche fusionnée n'existe donc qu'à compter de la mesure postérieure à la fusion. Lorsque l'arrêté est publié une année et la représentativité appréciée une année ultérieure, retenir l'année de publication conduirait à attribuer les crédits de la branche fusionnée sur la base d'une représentativité non encore mesurée dans son champ ; la cohérence avec L. 2261-34 commande de retenir l'année de la mesure postérieure à la fusion, c'est-à-dire la plus tardive. Le renvoi interne du 2° aux « 1° et 3° du présent article » est en outre imprécis (I ou II). Arbitrage requis : préciser que l'année de référence est celle de la première mesure de représentativité suivant la publication de l'arrêté.",
+ "sources": [
+  {"article_id": "LEGIARTI000033006077", "analysis": "L2261-34 admet à négocier, jusqu'à la mesure de représentativité suivant la fusion, les organisations représentatives dans une branche préexistante."},
+  {"article_id": "LEGIARTI000035609629", "analysis": "L2135-13 II 2° prend en compte l'année suivant celle de la publication de l'arrêté de fusion et de l'appréciation de la représentativité, sans régler le cas où elles diffèrent."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033006077", "LEGIARTI000035609629"], "facts": "L'arrêté de fusion est publié en mars N et la représentativité mesurée dans la branche fusionnée en N.", "source_outcome": "Crédits attribués sur la base de l'année N+1.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033006077", "LEGIARTI000035609629"], "facts": "L'arrêté est publié en N, la représentativité dans la branche fusionnée mesurée en N+2.", "source_outcome": "Texte muet ; lecture cohérente avec L. 2261-34 : référence N+3, les organisations des branches préexistantes négociant jusque-là.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035609629"], "facts": "Aucune fusion : représentativité mesurée en N.", "source_outcome": "1° du II : référence N+1.", "draft_outcome": "Même solution."}
+ ]
+}
