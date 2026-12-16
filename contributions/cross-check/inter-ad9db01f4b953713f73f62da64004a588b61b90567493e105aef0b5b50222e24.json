@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ad9db01f4b953713f73f62da64004a588b61b90567493e105aef0b5b50222e24",
+ "conclusion": "regrouper",
+ "text": "Oui, en substance. L. 1271-11 oblige tout émetteur de chèque emploi-service universel ayant la nature d'un titre spécial de paiement qui « n'est pas soumis aux dispositions des articles L. 312-4 à L. 312-18 du code monétaire et financier » (hors lot : la garantie des dépôts, qui s'applique aux établissements de crédit) à faire ouvrir un compte bancaire ou postal de garantie, où sont versés exclusivement, jusqu'à remboursement, les fonds perçus en contrepartie des titres. R. 1271-24 fait transmettre chaque année au ministre, par l'émetteur habilité « autre qu'un établissement de crédit », un rapport sur la gestion des comptes spécifiques de garantie « prévus par l'article L. 1271-11 ». Les établissements de crédit adhérant au fonds de garantie des dépôts, les deux formules désignent la même catégorie : les émetteurs non bancaires, pour lesquels le compte de garantie protège les fonds des utilisateurs. Le rapport n'a d'ailleurs d'objet que pour ceux qui tiennent ce compte. La formule de R. 1271-24 est une simplification de celle de la loi ; en cas de divergence (établissement soumis à L. 312-4 sans être établissement de crédit), c'est le critère légal qui prime. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901399", "analysis": "L1271-11 impose un compte de garantie à l'émetteur de CESU non soumis à la garantie des dépôts."},
+  {"article_id": "LEGIARTI000029183345", "analysis": "R1271-24 fait rendre compte de la gestion de ce compte par l'émetteur habilité autre qu'un établissement de crédit."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901399", "LEGIARTI000029183345"], "facts": "Une société émettrice de CESU préfinancés, non établissement de crédit, encaisse les fonds des employeurs.", "source_outcome": "Compte de garantie et rapport annuel au ministre.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901399", "LEGIARTI000029183345"], "facts": "Une banque émet des CESU.", "source_outcome": "Ni compte de garantie ni rapport.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000029183345"], "facts": "L'émetteur adresse son rapport le 15 juillet par simple courriel.", "source_outcome": "Délai et forme méconnus.", "draft_outcome": "Même solution."}
+ ]
+}
