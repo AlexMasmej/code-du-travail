@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-780739588f5a00abf8a41f5d949693f54c822b6a48562e18d47cd5c0b1278a51",
+ "conclusion": "garder-distinct",
+ "text": "Oui pour la première, non pour la seconde. R. 5132-40 fait verser par l'Agence de services et de paiement, pour le compte de l'État, l'aide au poste des ateliers et chantiers d'insertion (R. 5132-37 et R. 5132-39, hors lot) et interdit son cumul, « pour un même poste », avec « une autre aide à l'emploi financée par l'État » : une aide de l'État à l'embauche (aide à l'apprentissage, aide jeune, contrat aidé) portant sur le même poste est donc exclue. L. 5132-3-1 prévoit, dans la convention annuelle d'objectifs et de moyens, que le département cofinance les aides financières de l'insertion par l'activité économique (L. 5132-2, hors lot) ou, à défaut d'accord, participe à leur financement pour les ateliers et chantiers recrutant des bénéficiaires du RSA. Cette participation n'est pas « une autre aide » : c'est une modalité de financement de la même aide au poste, versée par l'ASP comme une aide unique. L'interdiction de cumul ne s'y applique pas. Les régimes sont distincts : cumul exclu entre aides d'État différentes, cofinancement départemental interne à l'aide.",
+ "sources": [
+  {"article_id": "LEGIARTI000042674174", "analysis": "L5132-3-1 organise le cofinancement par le département des aides au poste de l'IAE."},
+  {"article_id": "LEGIARTI000043999783", "analysis": "R5132-40 interdit le cumul de l'aide au poste des ACI avec une autre aide à l'emploi financée par l'État sur le même poste."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043999783"], "facts": "Un ACI sollicite pour un même poste l'aide au poste et une aide de l'État à l'embauche d'un jeune.", "source_outcome": "Cumul interdit.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000042674174", "LEGIARTI000043999783"], "facts": "L'aide au poste d'un ACI recrutant un bénéficiaire du RSA est cofinancée par le département.", "source_outcome": "Aide unique cofinancée : pas de cumul prohibé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000042674174", "LEGIARTI000043999783"], "facts": "Le département accorde en outre, sur ses fonds propres, une aide distincte au même poste.", "source_outcome": "Hors interdiction (aide non financée par l'État).", "draft_outcome": "Même solution."}
+ ]
+}
