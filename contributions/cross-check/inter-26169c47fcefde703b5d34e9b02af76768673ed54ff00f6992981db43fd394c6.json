@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-26169c47fcefde703b5d34e9b02af76768673ed54ff00f6992981db43fd394c6",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le dit pas. D. 6222-26 fixe le salaire minimum de l'apprenti par tranche d'âge pour les trois premières années d'exécution (par exemple 55 %, 67 % ou 78 % du SMIC en troisième année), sans pourcentage au-delà. D. 6235-4 applique, lorsque le cycle dépasse trois ans, « une majoration de quinze points au salaire minimum prévu à l'article D. 6222-26 pour chacune des années d'exécution du contrat qui suivent la troisième année », dans la limite du SMIC sauf stipulation plus favorable. La base implicite est le pourcentage de troisième année, seul disponible. Deux lectures restent ouvertes pour la cinquième année : quinze points ajoutés au taux de troisième année pour chaque année suivante (même taux en quatrième et cinquième année), ou majoration cumulative (troisième année + 15 en quatrième, + 30 en cinquième). La formule « pour chacune des années » est compatible avec les deux. Arbitrage requis : préciser la base et le caractère cumulatif.",
+ "sources": [
+  {"article_id": "LEGIARTI000038033238", "analysis": "D6222-26 fixe les pourcentages des trois premières années seulement."},
+  {"article_id": "LEGIARTI000051395699", "analysis": "D6235-4 ajoute quinze points pour chaque année suivant la troisième, plafonné au SMIC."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038033238", "LEGIARTI000051395699"], "facts": "Apprenti de dix-neuf ans en quatrième année d'un cycle de quatre ans.", "source_outcome": "67 % + 15 points = 82 % du SMIC.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038033238", "LEGIARTI000051395699"], "facts": "Même apprenti en cinquième année d'un cycle de cinq ans.", "source_outcome": "82 % ou 97 % selon la lecture.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038033238"], "facts": "Apprenti de vingt-six ans.", "source_outcome": "100 % du SMIC toute la durée du contrat.", "draft_outcome": "Même solution."}
+ ]
+}
