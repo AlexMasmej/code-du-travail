@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e03573334eef956df72574ef10b4c7aff6a5a61a2d87c997b5c33c399fd12a94",
+ "conclusion": "regrouper",
+ "text": "Oui, les deux exigences se cumulent et la plus sévère s'applique de fait. R. 4216-3, disposition générale, impose d'isoler les bâtiments et locaux de travail de ceux occupés par des tiers « conformément aux dispositions applicables à ces derniers » : par exemple, la réglementation des établissements recevant du public ou des immeubles de grande hauteur, si le tiers en relève. R. 4216-24, propre aux bâtiments dont le plancher bas du dernier niveau est à plus de huit mètres, impose en outre un isolement « au minimum » par des parois coupe-feu de degré une heure ou des sas à portes pare-flammes de degré demi-heure avec ferme-porte. Le « au minimum » fait de cette règle un plancher qui ne remplace pas les exigences du régime applicable au tiers. Si celui-ci exige davantage (par exemple deux heures), cette exigence s'impose par R. 4216-3 ; s'il exige moins, R. 4216-24 garantit le minimum d'une heure. Une même paroi peut satisfaire les deux si elle atteint le niveau le plus élevé. Ces textes cessant d'être en vigueur au 1er janvier 2027, la nouvelle rédaction devrait conserver ce cumul. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532384", "analysis": "R4216-24 impose aux bâtiments de plus de huit mètres une stabilité au feu d'une heure et un isolement minimal coupe-feu d'une heure vis-à-vis des tiers."},
+  {"article_id": "LEGIARTI000018532436", "analysis": "R4216-3 impose d'isoler les lieux de travail des locaux de tiers conformément aux règles applicables à ces derniers."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532384", "LEGIARTI000018532436"], "facts": "Des bureaux sur douze mètres jouxtent un logement dont la réglementation exige un coupe-feu d'une demi-heure.", "source_outcome": "Paroi coupe-feu d'une heure exigée par R. 4216-24.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532384", "LEGIARTI000018532436"], "facts": "Les mêmes bureaux jouxtent un établissement recevant du public exigeant un coupe-feu de deux heures.", "source_outcome": "Coupe-feu de deux heures exigé par R. 4216-3.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532436"], "facts": "Un atelier de plain-pied jouxte un local commercial d'un tiers.", "source_outcome": "Isolement selon les règles applicables au commerce.", "draft_outcome": "Même solution."}
+ ]
+}
