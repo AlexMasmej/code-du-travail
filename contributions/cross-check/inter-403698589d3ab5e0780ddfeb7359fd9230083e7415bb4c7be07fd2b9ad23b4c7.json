@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-403698589d3ab5e0780ddfeb7359fd9230083e7415bb4c7be07fd2b9ad23b4c7",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6113-2 dénomme « ministères et organismes certificateurs » les ministères, les commissions paritaires nationales de l'emploi de branche, organismes et instances à l'origine de l'enregistrement de certifications au RNCP ou au répertoire spécifique. R. 6113-16 confie aux « ministères et organismes certificateurs » la préparation aux certifications et l'évaluation des candidats (premier alinéa), puis permet, « à défaut d'assurer eux-mêmes les missions mentionnées au premier alinéa », aux « ministres et organismes certificateurs » d'habiliter des organismes tiers. La locution « à défaut d'assurer eux-mêmes » renvoie nécessairement aux sujets du premier alinéa : le second vise les mêmes autorités. « Ministres » désigne l'autorité qui agit au nom du ministère certificateur ; la notion de « ministre certificateur » n'est pas définie par ailleurs. Il ne s'agit ni d'élargir ni de restreindre le cercle des certificateurs. Les deux articles se lisent ensemble ; harmoniser sur « ministères » serait souhaitable.",
+ "sources": [
+  {"article_id": "LEGIARTI000038951914", "analysis": "L6113-2 définit les ministères et organismes certificateurs."},
+  {"article_id": "LEGIARTI000051705145", "analysis": "R6113-16 confie préparation et évaluation aux ministères et organismes certificateurs et permet aux « ministres » et organismes certificateurs d'habiliter des tiers."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038951914", "LEGIARTI000051705145"], "facts": "Le ministère du travail habilite un centre de formation à organiser les sessions d'un titre professionnel.", "source_outcome": "Habilitation par un ministère certificateur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038951914", "LEGIARTI000051705145"], "facts": "Une CPNE de branche habilite des organismes tiers à évaluer les candidats à son CQP.", "source_outcome": "Habilitation par un organisme certificateur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051705145"], "facts": "Un ministre non à l'origine de l'enregistrement d'une certification prétend habiliter des tiers pour celle-ci.", "source_outcome": "Pas certificateur : habilitation non fondée.", "draft_outcome": "Même solution."}
+ ]
+}
