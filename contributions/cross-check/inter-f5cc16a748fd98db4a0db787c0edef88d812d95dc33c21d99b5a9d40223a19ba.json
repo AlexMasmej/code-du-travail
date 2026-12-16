@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f5cc16a748fd98db4a0db787c0edef88d812d95dc33c21d99b5a9d40223a19ba",
+ "conclusion": "arbitrage-requis",
+ "text": "Les textes ne tranchent pas. L. 6123-8 permet au conseil d'administration de France compétences d'adopter, « à la majorité des deux tiers de ses membres », une délibération demandant la révocation du directeur général. R. 6123-6 compose ce conseil de quinze membres dotés de voix pondérées : État 45 voix (trois représentants à 15 voix), syndicats de salariés 20 voix, organisations d'employeurs 20 voix, régions 15 voix (deux fois 7,5), personnalités qualifiées 10 voix, soit 110 voix. À la lettre, la loi compte en membres : 10 membres sur 15. Mais la pondération du décret existe précisément pour que le poids de chaque collège se reflète dans les délibérations ; compter en voix exige 73,34 voix sur 110. Les résultats divergent : les trois représentants de l'État (45 voix, soit 3 membres) ne peuvent bloquer une majorité de 10 membres, alors qu'en voix ils suffisent à empêcher la révocation (110 − 45 = 65 < 73,34). Le choix est politique et détermine qui peut révoquer le directeur. Arbitrage requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000037374854", "analysis": "L6123-8 permet la demande de révocation du directeur général à la majorité des deux tiers des membres du CA."},
+  {"article_id": "LEGIARTI000038042969", "analysis": "R6123-6 compose le CA de quinze membres totalisant 110 voix pondérées."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037374854", "LEGIARTI000038042969"], "facts": "Tous les membres sauf les trois représentants de l'État votent la révocation.", "source_outcome": "12 membres sur 15 mais 65 voix sur 110 : adoptée en membres, rejetée en voix.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037374854", "LEGIARTI000038042969"], "facts": "L'État, les syndicats et les employeurs votent la révocation.", "source_outcome": "11 membres et 85 voix : adoptée dans les deux lectures.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037374854", "LEGIARTI000038042969"], "facts": "Seuls l'État et les régions votent pour.", "source_outcome": "5 membres et 60 voix : rejetée dans les deux lectures.", "draft_outcome": "Même solution."}
+ ]
+}
