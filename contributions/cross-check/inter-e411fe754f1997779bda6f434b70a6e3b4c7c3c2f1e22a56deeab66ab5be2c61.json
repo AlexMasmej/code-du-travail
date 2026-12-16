@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e411fe754f1997779bda6f434b70a6e3b4c7c3c2f1e22a56deeab66ab5be2c61",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1231-3 rend les règles de rupture du CDI applicables au salarié lié à plusieurs employeurs par des contrats de travail : chaque contrat est rompu selon ces règles, employeur par employeur. L. 1235-3 fixe l'indemnité pour licenciement sans cause réelle et sérieuse, à la charge de « l'employeur », selon un barème fondé sur « l'ancienneté du salarié dans l'entreprise » et, pour les minima dérogatoires, sur l'effectif de l'entreprise qui licencie. L'ancienneté se calcule donc dans l'entreprise de l'employeur auteur du licenciement, sans cumul avec les périodes accomplies chez les autres employeurs, sauf transfert du contrat ou stipulation de reprise d'ancienneté. Les articles se lisent ensemble : application de L. 1235-3 contrat par contrat.",
+ "sources": [
+  {"article_id": "LEGIARTI000006900995", "analysis": "L1231-3 applique les règles de rupture à chaque contrat du salarié pluri-employeurs."},
+  {"article_id": "LEGIARTI000036762052", "analysis": "L1235-3 fonde l'indemnité sur l'ancienneté dans l'entreprise qui licencie."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006900995", "LEGIARTI000036762052"], "facts": "Salarié à temps partiel chez A (cinq ans) et B (deux ans), licencié sans cause par B.", "source_outcome": "Barème calculé sur deux ans chez B.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006900995", "LEGIARTI000036762052"], "facts": "Le contrat chez A, avec reprise conventionnelle d'ancienneté, est rompu sans cause.", "source_outcome": "Ancienneté reprise prise en compte chez A.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036762052"], "facts": "Licenciement par B employant moins de onze salariés.", "source_outcome": "Minima dérogatoires applicables à B.", "draft_outcome": "Même solution."}
+ ]
+}
