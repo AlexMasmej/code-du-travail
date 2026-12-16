@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6dc35375145e273e763432ce522e8f5df2cfb9311a9db034dbbd1fdbcda55b1e",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1271-1 distingue le CESU « titre emploi », qui sert à déclarer certains salariés (A), et le CESU « titre spécial de paiement », qui sert à acquitter des rémunérations ou des prestations, notamment celles des organismes de services à la personne agréés ou déclarés (B, 2°). D. 7233-3 n'ouvre l'aide fiscale de l'article 199 sexdecies du CGI (hors lot) qu'aux « factures acquittées » par les moyens qu'il énumère, dont, au 2°, le « chèque emploi-service universel ». Une facture suppose une prestation d'un organisme, et « acquitter » renvoie au paiement : seul le titre spécial de paiement remplit cette fonction, le titre emploi n'étant qu'un instrument de déclaration qui n'acquitte aucune facture. Le 2° vise donc le CESU dans sa fonction de titre spécial de paiement (CESU préfinancé notamment). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033747500", "analysis": "D7233-3 admet les factures acquittées par CESU pour l'aide fiscale."},
+  {"article_id": "LEGIARTI000048590028", "analysis": "L1271-1 distingue titre emploi (déclaration) et titre spécial de paiement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033747500", "LEGIARTI000048590028"], "facts": "Facture d'un organisme de ménage réglée par CESU préfinancé.", "source_outcome": "Facture éligible à l'aide fiscale.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033747500", "LEGIARTI000048590028"], "facts": "Particulier employeur déclarant son salarié par CESU titre emploi.", "source_outcome": "Pas de facture acquittée au sens de D. 7233-3.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033747500"], "facts": "Facture réglée en espèces.", "source_outcome": "Hors des moyens admis.", "draft_outcome": "Même solution."}
+ ]
+}
