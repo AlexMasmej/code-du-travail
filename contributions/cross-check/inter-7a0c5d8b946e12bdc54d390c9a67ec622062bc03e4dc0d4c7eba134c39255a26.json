@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7a0c5d8b946e12bdc54d390c9a67ec622062bc03e4dc0d4c7eba134c39255a26",
+ "conclusion": "regrouper",
+ "text": "Oui, en pratique. R. 5134-167 permet de prolonger au-delà de trente-six mois, dans la limite de soixante, l'aide attachée à un emploi d'avenir, « afin de permettre au bénéficiaire d'achever la formation professionnelle qu'il a engagée », et renvoie pour les pièces de la demande, « selon le cas », aux articles R. 5134-32 (contrat d'accompagnement dans l'emploi) et R. 5134-57 (contrat initiative-emploi), l'emploi d'avenir étant conclu sous l'une de ces deux formes. Ces deux articles exigent des justificatifs établissant que « l'action de formation professionnelle qualifiante visée à l'article L. 6314-1 » prévue lors de l'aide initiale est en cours et dépasse le terme de l'aide, ainsi que l'organisation des actions pendant la prolongation. Le renvoi incorpore cette exigence de preuve : faute de pouvoir justifier d'une formation qualifiante au sens de L. 6314-1 (hors lot), la demande est incomplète. La formulation plus large de R. 5134-167 désigne la même formation, la finalité qualifiante étant au cœur des emplois d'avenir. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000026563487", "analysis": "R5134-167 permet de prolonger l'aide emploi d'avenir pour achever la formation engagée, avec les pièces de R. 5134-32 ou R. 5134-57."},
+  {"article_id": "LEGIARTI000026565998", "analysis": "R5134-57 exige pour la prolongation du CIE la preuve d'une formation qualifiante de L. 6314-1 en cours."},
+  {"article_id": "LEGIARTI000026566050", "analysis": "R5134-32 exige la même preuve pour la prolongation du CAE."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000026563487", "LEGIARTI000026566050"], "facts": "Un emploi d'avenir en CAE suit un CAP qui s'achève six mois après le terme de l'aide.", "source_outcome": "Prolongation possible sur justificatifs.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000026563487", "LEGIARTI000026565998"], "facts": "Un emploi d'avenir en CIE suit seulement des modules d'adaptation au poste non qualifiants.", "source_outcome": "Justificatifs de R. 5134-57 impossibles : prolongation refusée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000026563487", "LEGIARTI000026566050"], "facts": "La formation qualifiante prend fin avant le terme de l'aide.", "source_outcome": "Pas de prolongation.", "draft_outcome": "Même solution."}
+ ]
+}
