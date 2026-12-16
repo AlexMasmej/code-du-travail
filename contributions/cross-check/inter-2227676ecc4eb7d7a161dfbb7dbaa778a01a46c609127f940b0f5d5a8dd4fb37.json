@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2227676ecc4eb7d7a161dfbb7dbaa778a01a46c609127f940b0f5d5a8dd4fb37",
+ "conclusion": "regrouper",
+ "text": "Non. L. 1252-2 définit l'entrepreneur de travail à temps partagé comme la personne dont « l'activité exclusive », nonobstant L. 8241-1, est de mettre à disposition d'entreprises utilisatrices du personnel qualifié qu'elles ne peuvent recruter elles-mêmes. L. 8241-1 interdit les opérations à but lucratif ayant pour objet exclusif le prêt de main-d'œuvre, sauf notamment celles réalisées dans le cadre des dispositions relatives aux entreprises de travail à temps partagé (1°). L. 1252-12 apporte la seule exception à l'exclusivité : l'entreprise peut apporter « à ses seules entreprises utilisatrices » des conseils en matière de gestion des compétences et de formation. L'adverbe « seules » est délibéré : le conseil n'est admis qu'en accessoire de la mise à disposition. Un conseil fourni à une entreprise qui n'est pas utilisatrice constitue une activité distincte, qui méconnaît l'exclusivité de L. 1252-2 ; l'entreprise sort alors du cadre du travail à temps partagé, et ses mises à disposition à but lucratif perdent la dérogation de L. 8241-1, ce qui les expose à la qualification de prêt illicite de main-d'œuvre. Une entreprise qui veut proposer du conseil à des tiers doit le faire par une structure distincte. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901319", "analysis": "L1252-2 définit l'entrepreneur de travail à temps partagé par l'exclusivité de son activité de mise à disposition de personnel qualifié."},
+  {"article_id": "LEGIARTI000006901330", "analysis": "L1252-12 autorise le conseil en gestion des compétences et formation aux seules entreprises utilisatrices."},
+  {"article_id": "LEGIARTI000030442435", "analysis": "L8241-1 interdit le prêt de main-d'œuvre à but lucratif, sauf notamment dans le cadre du travail à temps partagé."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901319", "LEGIARTI000006901330"], "facts": "L'entreprise conseille une PME à laquelle elle met à disposition un contrôleur de gestion sur son plan de formation.", "source_outcome": "Conseil admis par L. 1252-12.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901319", "LEGIARTI000006901330", "LEGIARTI000030442435"], "facts": "L'entreprise vend une mission de conseil en gestion des compétences à une entreprise qui n'utilise aucun de ses salariés.", "source_outcome": "Activité hors exclusivité : perte du cadre du travail à temps partagé et risque de prêt illicite de main-d'œuvre.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006901330"], "facts": "L'entreprise conseille un ancien utilisateur dont la dernière mise à disposition s'est achevée il y a un an.", "source_outcome": "Plus entreprise utilisatrice : conseil non couvert par L. 1252-12.", "draft_outcome": "Même solution."}
+ ]
+}
