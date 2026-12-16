@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-358cf906d138f395a11b42048364fda0f516bce1b1f7332f7523a24a02217655",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne règle pas le maintien partiel. L. 3142-61 fait indemniser par l'État ou la collectivité, totalement ou partiellement, le cas échéant forfaitairement, la diminution de rémunération du salarié en congé de représentation, l'employeur pouvant maintenir la rémunération « en totalité ou en partie » au-delà de cette indemnité, avec déduction fiscale. R. 3142-49 fait délivrer par l'employeur, si le salaire n'est pas maintenu ou ne l'est que partiellement, une attestation « indiquant le nombre d'heures non rémunérées en raison du congé », qui sert de base à l'indemnisation. Une heure payée à taux réduit n'est, à la lettre, pas « non rémunérée ». Mais si elle n'était pas comptée, le salarié dont l'employeur maintient une partie du salaire perdrait toute indemnisation pour ces heures alors que sa rémunération a diminué, ce que L. 3142-61 entend précisément compenser ; le décret vise d'ailleurs le maintien partiel. Deux solutions sont possibles : compter les heures partiellement payées, ou faire figurer leur équivalent en heures non rémunérées (montant perdu converti). Arbitrage requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000033021769", "analysis": "L3142-61 fait compenser par l'État ou la collectivité la perte de rémunération et permet à l'employeur un maintien total ou partiel."},
+  {"article_id": "LEGIARTI000033510402", "analysis": "R3142-49 fait attester le nombre d'heures non rémunérées en cas de maintien nul ou partiel."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033021769", "LEGIARTI000033510402"], "facts": "L'employeur ne maintient aucun salaire pendant 14 heures de congé de représentation.", "source_outcome": "Attestation de 14 heures non rémunérées.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033021769", "LEGIARTI000033510402"], "facts": "L'employeur maintient 50 % du salaire pendant ces 14 heures.", "source_outcome": "Heures à attester incertaines (0, 7 ou 14).", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033021769"], "facts": "L'employeur maintient l'intégralité du salaire.", "source_outcome": "Pas de diminution, pas d'indemnité ni d'attestation.", "draft_outcome": "Même solution."}
+ ]
+}
