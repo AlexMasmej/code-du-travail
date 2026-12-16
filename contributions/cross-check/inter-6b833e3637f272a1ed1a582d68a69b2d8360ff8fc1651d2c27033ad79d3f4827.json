@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6b833e3637f272a1ed1a582d68a69b2d8360ff8fc1651d2c27033ad79d3f4827",
+ "conclusion": "arbitrage-requis",
+ "text": "En pratique oui, mais le texte ne le dit pas. R. 4163-8 fait déclarer par l'employeur, au plus tard avec la paie de décembre, les expositions de l'année au-delà des seuils ; son IV permet de rectifier la déclaration jusqu'au 5 ou 15 avril de l'année suivante, ou pendant trois ans si la rectification est faite en faveur du salarié. D. 4163-31 fait enregistrer chaque année par l'organisme national les points correspondant aux données déclarées au titre de l'année précédente, l'organisme local informant le salarié au plus tard le 30 juin. Ce calendrier suppose un enregistrement entre la mi-avril, fin du délai de rectification ordinaire, et le 30 juin : enregistrer avant le 5 ou 15 avril reviendrait à créditer des points sur des données encore modifiables. Mais D. 4163-31 ne fixe aucune date et ne mentionne pas les rectifications ; il ne règle pas non plus le sort des rectifications favorables postérieures, ouvertes pendant trois ans, qui supposent une régularisation du compte après l'enregistrement initial. Arbitrage requis : préciser que l'enregistrement intervient après l'expiration du délai du 1° du IV de R. 4163-8 et organiser la régularisation des rectifications du 2°.",
+ "sources": [
+  {"article_id": "LEGIARTI000036407873", "analysis": "D4163-31 fait enregistrer les points chaque année, information au 30 juin."},
+  {"article_id": "LEGIARTI000036409881", "analysis": "R4163-8, IV, permet de rectifier jusqu'au 5 ou 15 avril, ou trois ans en faveur du salarié."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036407873", "LEGIARTI000036409881"], "facts": "Déclaration de décembre non rectifiée.", "source_outcome": "Points enregistrés, information avant le 30 juin.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036407873", "LEGIARTI000036409881"], "facts": "Rectification favorable en septembre de l'année suivante.", "source_outcome": "Régularisation du compte non organisée.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036409881"], "facts": "Rectification défavorable en mai.", "source_outcome": "Hors délai.", "draft_outcome": "Même solution."}
+ ]
+}
