@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4a0da64ad1a6fad28e93d010894043e95b8d2ef29b8401018c5925617a2e5312",
+ "conclusion": "regrouper",
+ "text": "Auprès de France Travail seul. R. 5132-28 énumère le contenu de la convention d'un atelier et chantier d'insertion ; le c du 1° vise la collaboration avec « l'institution mentionnée à l'article L. 5312-1 » et les organismes chargés de l'insertion sociale et professionnelle ; le 5° prévoit « les modalités de dépôt des offres d'emploi auprès de l'institution précitée ». L. 5312-1 désigne cette institution : l'opérateur France Travail, institution nationale publique dotée de la personnalité morale, chargée notamment de « procéder à la collecte des offres d'emploi » et de la mise en relation entre offres et demandes. « L'institution précitée » est singulière et renvoie à cette seule personne morale, non aux autres membres du réseau pour l'emploi (missions locales, Cap emploi, collectivités, hors lot), que le c cite séparément comme « organismes chargés de l'insertion ». La collecte des offres est d'ailleurs une mission propre de l'opérateur. La convention peut prévoir des diffusions complémentaires, mais l'obligation du 5° ne porte que sur le dépôt auprès de France Travail. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000045950370", "analysis": "R5132-28 fixe le contenu de la convention d'atelier et chantier d'insertion, dont les modalités de dépôt des offres auprès de l'institution de L. 5312-1."},
+  {"article_id": "LEGIARTI000053606086", "analysis": "L5312-1 définit l'opérateur France Travail et lui confie notamment la collecte des offres d'emploi."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045950370", "LEGIARTI000053606086"], "facts": "La convention d'un chantier d'insertion prévoit le dépôt de ses offres sur le site de France Travail.", "source_outcome": "Exigence du 5° remplie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045950370", "LEGIARTI000053606086"], "facts": "La convention ne prévoit le dépôt des offres qu'auprès de la mission locale.", "source_outcome": "Insuffisant : dépôt auprès de France Travail requis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045950370"], "facts": "Le chantier est implanté dans un établissement pénitentiaire.", "source_outcome": "Convention mentionnant le contrat d'implantation.", "draft_outcome": "Même solution."}
+ ]
+}
