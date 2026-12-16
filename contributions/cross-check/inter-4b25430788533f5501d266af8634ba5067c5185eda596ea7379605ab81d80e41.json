@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4b25430788533f5501d266af8634ba5067c5185eda596ea7379605ab81d80e41",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 1224-1 s'applique lorsque survient une modification dans la situation juridique de l'employeur (succession, vente, fusion, transformation du fonds, mise en société) : les contrats de travail passent au nouvel employeur. L. 2316-12 règle, pour cette hypothèse, le sort du CSE central de « l'entreprise absorbée » et la représentation de ses établissements au CSE central de l'entreprise d'accueil. Une cession de titres (actions ou parts) change l'actionnaire mais non l'employeur : la société reste la même personne morale, les contrats ne sont pas transférés et il n'y a ni entreprise absorbée ni entreprise d'accueil. La situation juridique de l'employeur n'est pas modifiée au sens de L. 1224-1, de sorte que L. 2316-12 ne joue pas ; le CSE central demeure inchangé. Ce n'est qu'en cas de fusion ou d'apport ultérieur que l'article s'appliquerait. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000006900875", "analysis": "L1224-1 transfère les contrats en cas de modification de la situation juridique de l'employeur."},
+  {"article_id": "LEGIARTI000035631625", "analysis": "L2316-12 règle le sort du CSE central de l'entreprise absorbée."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006900875", "LEGIARTI000035631625"], "facts": "Fusion-absorption d'une société en une autre, qui devient établissement distinct.", "source_outcome": "Désignation de deux représentants au CSE central de l'absorbante pour un an.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006900875", "LEGIARTI000035631625"], "facts": "Un groupe rachète 100 % des actions d'une société sans fusion.", "source_outcome": "Pas de modification au sens de L. 1224-1 ; CSE central inchangé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006900875"], "facts": "Vente d'un fonds de commerce.", "source_outcome": "Transfert des contrats au cessionnaire.", "draft_outcome": "Même solution."}
+ ]
+}
