@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9dd182a737d16de2e04086d53c927189b3b3ce889ee546e793cb8bf7207cef81",
+ "conclusion": "regrouper",
+ "text": "Ils bornent la durée de l'autorisation, non la seule période d'établissement de la tendance. L'appel (5) se rattache à la mesure transitoire « 300 µg/L jusqu'au 31 décembre 2028 » : il aménage cette valeur transitoire pour les hommes exposés avant le 9 avril 2026 dont la plombémie est comprise entre 300 et 400 µg/L. Une dérogation à une valeur transitoire ne peut survivre à celle-ci. À partir du 1er janvier 2029, l'appel (4) prend le relais : la valeur de 150 µg/L s'applique, avec une tolérance pour les plombémies comprises entre 150 et 300 µg/L. Lire « et ce jusqu'au 31 décembre 2028 » comme bornant seulement l'établissement de la tendance permettrait de maintenir indéfiniment à des tâches exposantes un travailleur au-dessus de 300 µg/L, alors que l'appel (4) n'admet plus, après 2028, que des plombémies inférieures à 300 µg/L. L'autorisation de l'appel (5) prend donc fin le 31 décembre 2028 ; au-delà, seul l'appel (4) peut fonder une poursuite. Ces travailleurs occupent des postes au plomb relevant du suivi individuel renforcé (R. 4624-23 I 2°). Proposition : déplacer l'incise (« ceux-ci peuvent être autorisés, jusqu'au 31 décembre 2028, à poursuivre... »).",
+ "sources": [
+  {"article_id": "LEGIARTI000053786005", "analysis": "R4412-152 fixe la VLB du plomb à 150 µg/L avec une mesure transitoire de 300 µg/L jusqu'au 31 décembre 2028 ; l'appel (5) permet aux hommes exposés avant le 9 avril 2026, entre 300 et 400 µg/L, de poursuivre sous surveillance si la tendance baisse « et ce jusqu'au 31 décembre 2028 » ; l'appel (4) organise après 2028 une tolérance entre 150 et 300 µg/L. La structure rattache la borne à l'autorisation."},
+  {"article_id": "LEGIARTI000053786012", "analysis": "R4624-23 I 2° range les postes exposant au plomb parmi les postes à risques particuliers relevant du suivi individuel renforcé. Les travailleurs autorisés à poursuivre au titre des appels (4) et (5) occupent ces postes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000053786005", "LEGIARTI000053786012"], "facts": "En 2027, un ouvrier exposé avant avril 2026 présente 350 µg/L, en baisse régulière.", "source_outcome": "Il peut être autorisé à poursuivre sous surveillance renforcée (appel (5)).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000053786005"], "facts": "En 2029, le même ouvrier présente encore 320 µg/L, toujours en baisse.", "source_outcome": "L'autorisation de l'appel (5) a pris fin ; l'appel (4) ne vise que les plombémies inférieures à 300 µg/L : il ne peut poursuivre les tâches exposantes.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053786005", "LEGIARTI000053786012"], "facts": "En 2029, un ouvrier exposé avant avril 2026 présente 220 µg/L, en baisse.", "source_outcome": "Poursuite possible au titre de l'appel (4), sous surveillance biologique régulière.", "draft_outcome": "Même solution."}
+ ]
+}
