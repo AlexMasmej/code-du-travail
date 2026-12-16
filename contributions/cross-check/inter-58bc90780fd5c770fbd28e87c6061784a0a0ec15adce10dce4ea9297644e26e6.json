@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-58bc90780fd5c770fbd28e87c6061784a0a0ec15adce10dce4ea9297644e26e6",
+ "conclusion": "regrouper",
+ "text": "Oui, dès lors que l'habilitation couvre des opérations au voisinage de la ligne nue. R. 4544-32 renvoie à un arrêté la liste des travaux d'ordre non électrique, dans l'environnement d'ouvrages aériens ou souterrains, exigeant une habilitation en raison du risque de franchir les distances de sécurité ou de pénétrer dans la zone d'approche prudente, et dispose que cette habilitation « est délivrée et renouvelée dans les conditions fixées à l'article R. 4544-10 ». R. 4544-10, dernier alinéa, subordonne la validité de l'habilitation autorisant les opérations au voisinage de pièces nues sous tension à la détention d'une attestation d'absence de contre-indication médicale, que R. 4544-11-1 fait délivrer par le médecin du travail pour cinq ans. Le renvoi global de R. 4544-32 emporte ce dernier alinéa : une ligne aérienne nue est une pièce nue sous tension, et l'habilitation pour des travaux dans sa zone d'approche autorise des opérations à son voisinage. L'attestation est donc requise ; elle ne l'est pas pour la simple formation, ni pour des travaux près d'ouvrages souterrains ou isolés. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049743401", "analysis": "R4544-32 soumet l'habilitation pour travaux non électriques aux conditions de R. 4544-10."},
+  {"article_id": "LEGIARTI000051496288", "analysis": "R4544-11-1 fait délivrer l'attestation médicale pour cinq ans."},
+  {"article_id": "LEGIARTI000051500368", "analysis": "R4544-10 subordonne l'habilitation au voisinage de pièces nues à l'attestation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049743401", "LEGIARTI000051496288", "LEGIARTI000051500368"], "facts": "Conducteur de nacelle habilité pour élaguer près d'une ligne aérienne nue.", "source_outcome": "Attestation médicale requise.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049743401", "LEGIARTI000051496288", "LEGIARTI000051500368"], "facts": "Terrassier habilité pour travaux près d'un câble souterrain isolé.", "source_outcome": "Pas de pièce nue ; attestation non requise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051496288"], "facts": "Attestation délivrée il y a six ans.", "source_outcome": "Périmée ; habilitation invalide au voisinage.", "draft_outcome": "Même solution."}
+ ]
+}
