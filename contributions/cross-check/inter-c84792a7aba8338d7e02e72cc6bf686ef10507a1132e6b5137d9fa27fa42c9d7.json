@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c84792a7aba8338d7e02e72cc6bf686ef10507a1132e6b5137d9fa27fa42c9d7",
+ "conclusion": "regrouper",
+ "text": "Les textes du code du travail ne l'imposent pas. R. 4412-127 fait contrôler, avant les travaux de retrait ou d'encapsulage, l'état initial de l'empoussièrement en fibres d'amiante « conformément aux dispositions de l'article R. 1334-25 du code de la santé publique » (hors lot). R. 4412-140 impose, avant toute restitution de la zone et avant l'enlèvement du confinement, un examen des zones susceptibles d'avoir été polluées, un nettoyage approfondi, une mesure du niveau d'empoussièrement « réalisée conformément à l'article R. 1334-25 » et la fixation des fibres résiduelles. Le renvoi commun porte sur la méthode de mesure (prélèvement et analyse selon les règles de santé publique), qui rend les deux résultats comparables. Mais aucun des deux articles ne fait de l'état initial le critère d'acceptation de la mesure finale : R. 4412-140 exige que la mesure soit faite, non qu'elle atteigne un niveau égal ou inférieur à l'état initial. Le critère de restitution relève du code de la santé publique (hors lot), qui fixe un seuil réglementaire. La comparaison avec l'état initial reste utile pour apprécier une éventuelle pollution due aux travaux, sans être une condition du code du travail. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000025818924", "analysis": "R4412-127 impose le contrôle de l'état initial de l'empoussièrement avant les travaux, selon R. 1334-25 du code de la santé publique."},
+  {"article_id": "LEGIARTI000027677724", "analysis": "R4412-140 impose avant restitution examen, nettoyage, mesure d'empoussièrement selon R. 1334-25 du code de la santé publique et fixation des fibres résiduelles."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000025818924", "LEGIARTI000027677724"], "facts": "État initial mesuré avant retrait ; après nettoyage, la mesure finale est faite selon la même méthode et respecte le seuil sanitaire.", "source_outcome": "Restitution possible après fixation des fibres résiduelles.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000025818924", "LEGIARTI000027677724"], "facts": "La mesure finale, sous le seuil sanitaire, est légèrement supérieure à l'état initial.", "source_outcome": "Le code du travail n'impose pas de retour à l'état initial ; restitution selon le critère de santé publique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000027677724"], "facts": "L'employeur retire le confinement avant d'avoir fait la mesure finale.", "source_outcome": "Méconnaissance de R. 4412-140 : la mesure précède l'enlèvement du confinement.", "draft_outcome": "Même solution."}
+ ]
+}
