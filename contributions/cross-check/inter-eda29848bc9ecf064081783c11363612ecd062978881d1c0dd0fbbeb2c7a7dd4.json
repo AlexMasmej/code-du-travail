@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-eda29848bc9ecf064081783c11363612ecd062978881d1c0dd0fbbeb2c7a7dd4",
+ "conclusion": "garder-distinct",
+ "text": "En partie seulement. R. 6123-3-9 charge le bureau du CREFOP de la concertation entre l'État, la région et « les organisations professionnelles et syndicales représentatives au plan national et interprofessionnel » sur le conseil en évolution professionnelle, l'apprentissage et le compte personnel de formation. R. 6523-16, II, supprime outre-mer les mots « national et » : la concertation associe alors les organisations représentatives « au plan interprofessionnel », qu'elles le soient au niveau national ou au niveau régional. R. 6523-19, 3°, compose le CREFOP ultramarin d'organisations syndicales (a) et patronales (b) de trois catégories chacune : représentatives au niveau national et interprofessionnel, représentatives au niveau régional et interprofessionnel, et, en outre, syndicats des secteurs visés au III de R. 2272-9 (hors lot) ou organisations patronales nationales et multiprofessionnelles. La rédaction modifiée couvre les deux premières catégories du a et du b, non la troisième, qui n'est pas interprofessionnelle. Le cercle de la concertation du bureau reste donc plus étroit que celui des membres du comité. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000046645446", "analysis": "R6123-3-9 fait conduire par le bureau la concertation avec les organisations représentatives au plan national et interprofessionnel."},
+  {"article_id": "LEGIARTI000050746034", "analysis": "R6523-19, 3°, compose le CREFOP ultramarin d'organisations interprofessionnelles nationales, régionales, et sectorielles ou multiprofessionnelles."},
+  {"article_id": "LEGIARTI000050746042", "analysis": "R6523-16, II, supprime outre-mer les mots « national et » dans R. 6123-3-9."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000046645446", "LEGIARTI000050746042"], "facts": "Une organisation syndicale représentative au niveau régional et interprofessionnel à La Réunion.", "source_outcome": "Associée à la concertation du bureau.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000050746034", "LEGIARTI000050746042"], "facts": "Une organisation patronale nationale et multiprofessionnelle membre du CREFOP de Guadeloupe.", "source_outcome": "Membre du comité, hors concertation du bureau.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000046645446", "LEGIARTI000050746034"], "facts": "Une confédération nationale et interprofessionnelle en Martinique.", "source_outcome": "Membre et associée à la concertation.", "draft_outcome": "Même solution."}
+ ]
+}
