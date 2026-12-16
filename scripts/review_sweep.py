@@ -811,10 +811,16 @@ def observe_review(state, repository, pr, base, history, prior, decision, now, r
             and previous.get("last_verdict") == rows[number]["last_verdict"]
             and "priority_checked_at" in previous):
         rows[number]["priority_checked_at"] = previous["priority_checked_at"]
+    gate = filing_pending_gate(pr, repository)
+    exact = bool(not repair and gate and gate["targetUrl"].endswith("#base-" + base))
     if not prior:
-        gate = filing_pending_gate(pr, repository)
-        rows[number]["first_review_ready"] = bool(not repair and gate and gate["description"] == FIRST_REVIEW
-                                                  and gate["targetUrl"].endswith("#base-" + base))
+        rows[number]["first_review_ready"] = exact and gate["description"] == FIRST_REVIEW
+    elif (exact and not decision and corrected_head(prior, head)
+          and gate["description"] == CORRECTED_REVIEW):
+        try:
+            rows[number]["returned_review_ready"] = timestamp(prior[0]["updated_at"]) < timestamp(gate["updatedAt"])
+        except (AttributeError, KeyError, TypeError, ValueError):
+            pass
 
 
 def accepted_priority(state):
@@ -871,6 +877,34 @@ def review_worklist(state, now):
     return selected, max(0, len(ordered) - WORKLIST_LIMIT)
 
 
+def review_admission(items, base, now):
+    """Shadow admission: exact fresh candidates, never a verdict or a wake."""
+    limit = 3
+    selected = []
+    seen = set()
+    if not isinstance(base, str) or not re.fullmatch(SHA, base):
+        return {"mode": "shadow", "complete": False, "candidates": selected}
+    for row in items:
+        if (row["base"] != base or row["gate_repair_required"]
+                or not timedelta(0) <= now - timestamp(row["observed_at"]) <= timedelta(minutes=15)
+                or row["state"] not in ("review_needed", "review_requested", "review_overdue")):
+            continue
+        if row.get("first_review_ready") and row["last_verdict"] is None:
+            reason = "first_review"
+        elif row.get("returned_review_ready") and row["last_verdict"]:
+            reason = "returned_correction"
+        else:
+            continue
+        key = (row["pr"], row["head"], base)
+        if key in seen:
+            continue
+        seen.add(key)
+        selected.append(dict(pr=key[0], head=key[1], base=key[2], reason=reason))
+        if len(selected) == limit:
+            break
+    return {"mode": "shadow", "complete": False, "candidates": selected}
+
+
 def save_review_worklist(state, checkpoint, entries):
     now = datetime.now(timezone.utc)
     items, omitted = review_worklist(state, now)
@@ -886,7 +920,8 @@ def save_review_worklist(state, checkpoint, entries):
                 "last_inspection_at": state.get("last_inspection_at"), "retry_at": state.get("retry_at"),
                 "overdue_after_seconds": int(REVIEW_OVERDUE.total_seconds()),
                 "observation_retention_seconds": int(WORKLIST_RETENTION.total_seconds()),
-                "limit": WORKLIST_LIMIT, "omitted": omitted, "items": items}
+                "limit": WORKLIST_LIMIT, "omitted": omitted, "items": items,
+                "review_admission": review_admission(items, state.get("worklist_main_sha"), now)}
     path = checkpoint.with_name("review-worklist.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
