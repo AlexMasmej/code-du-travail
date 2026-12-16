@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ff1fcb16cc26f3cf5aed5c9a8074c33b4d180b51dafe877b3e84496be718c869",
+ "conclusion": "regrouper",
+ "text": "Pas en termes exprès, mais en substance oui. L'annexe II à R. 4312-6 impose au fabricant d'un système d'arrêt des chutes d'indiquer dans sa notice, notamment, le tirant d'air minimal nécessaire sous l'utilisateur pour éviter tout heurt avec le sol ou un obstacle (paragraphe 3.1.2.2). R. 4323-61, pour les travaux temporaires en hauteur, impose un système d'arrêt de chute ne permettant pas de chute libre de plus d'un mètre (ou en limitant les effets), interdit de laisser seul le travailleur, et fait préciser par l'employeur dans une notice les points d'ancrage, les dispositifs d'amarrage et les modalités d'utilisation de l'équipement. Les points d'ancrage et modalités d'utilisation ne sont appropriés que si, à l'endroit considéré, la hauteur libre sous le travailleur est au moins égale au tirant d'air minimal du fabricant : la notice de l'employeur doit donc en tenir compte et, en pratique, l'indiquer pour chaque poste, faute de quoi le système pourrait laisser le travailleur heurter le sol. Les deux textes se lisent ensemble, l'un en amont (conception), l'autre en aval (utilisation).",
+ "sources": [
+  {"article_id": "LEGIARTI000018531391", "analysis": "R4323-61 fait préciser par l'employeur points d'ancrage, amarrage et modalités d'utilisation du système d'arrêt de chute."},
+  {"article_id": "LEGIARTI000024777415", "analysis": "L'annexe II à R. 4312-6 fait indiquer par le fabricant le tirant d'air minimal du système d'arrêt des chutes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531391", "LEGIARTI000024777415"], "facts": "Un couvreur utilise un antichute dont le fabricant indique 5 mètres de tirant d'air, sur un toit à 8 mètres.", "source_outcome": "Ancrage approprié, tirant d'air repris dans la notice.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531391", "LEGIARTI000024777415"], "facts": "Le même équipement est prévu sur une mezzanine à 3 mètres du sol.", "source_outcome": "Tirant d'air insuffisant : modalités inappropriées.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531391"], "facts": "Un travailleur doit intervenir seul avec son harnais.", "source_outcome": "Interdit.", "draft_outcome": "Même solution."}
+ ]
+}
