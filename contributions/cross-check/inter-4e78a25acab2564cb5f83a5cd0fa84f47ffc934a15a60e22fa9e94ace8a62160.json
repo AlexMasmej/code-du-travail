@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4e78a25acab2564cb5f83a5cd0fa84f47ffc934a15a60e22fa9e94ace8a62160",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le prévoit pas. L. 2315-73 impose au CSE dépassant certains seuils de nommer un commissaire aux comptes et met le coût de la certification à sa charge, « sur sa subvention de fonctionnement ». D. 2316-6 transpose la règle au CSE central, qui ne reçoit pas directement de subvention de l'employeur : il prend en charge le coût de la certification et celui de la mission de présentation des comptes « sur les sommes versées par les comités d'établissement au titre de son fonctionnement ». Le versement des comités d'établissement au comité central est fixé par accord ou à défaut selon des règles hors lot. Si les comités d'établissement n'ont rien versé, D. 2316-6 n'identifie aucune ressource alternative : le comité central ne peut ni imputer la dépense sur son budget des activités sociales et culturelles, ni la faire supporter par l'employeur, sauf à créer une dette envers les comités d'établissement. L'obligation légale de certification subsiste pourtant. Arbitrage requis : prévoir la contribution obligatoire des comités d'établissement à hauteur de ces frais ou une autre source de financement.",
+ "sources": [
+  {"article_id": "LEGIARTI000036434439", "analysis": "D2316-6 fait supporter les frais de certification du CSE central sur les sommes versées par les comités d'établissement."},
+  {"article_id": "LEGIARTI000048539746", "analysis": "L2315-73 met le coût de la certification à la charge du CSE sur sa subvention de fonctionnement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036434439", "LEGIARTI000048539746"], "facts": "Les comités d'établissement versent chacun 10 % de leur subvention au CSE central, qui paie le commissaire aux comptes.", "source_outcome": "Coût imputé sur ces sommes.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036434439", "LEGIARTI000048539746"], "facts": "Aucun comité d'établissement n'a versé de contribution.", "source_outcome": "Aucune ressource prévue pour payer la certification.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048539746"], "facts": "Un CSE d'établissement unique dépassant les seuils.", "source_outcome": "Coût sur sa propre subvention de fonctionnement.", "draft_outcome": "Même solution."}
+ ]
+}
