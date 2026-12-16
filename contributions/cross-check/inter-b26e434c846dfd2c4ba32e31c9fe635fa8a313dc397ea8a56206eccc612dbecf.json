@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b26e434c846dfd2c4ba32e31c9fe635fa8a313dc397ea8a56206eccc612dbecf",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 3332-18 rend applicables « les dispositions de l'article D. 3324-34 », sans distinguer entre ses alinéas, aux fonds communs de placement constitués pour l'emploi des sommes d'un plan d'épargne d'entreprise (PEE). D. 3324-34 soumet les fonds constitués en application d'un accord de participation aux règles des fonds communs de placement d'entreprise du code monétaire et financier (premier alinéa) et permet à leur règlement de prévoir que le fonds reçoit, à la demande d'un salarié titulaire d'un droit de créance sur l'entreprise au titre de la participation (2° de L. 3323-2, hors lot), les sommes correspondantes, versées directement par l'entreprise dans les deux mois de la décision du salarié (second alinéa). Le renvoi global inclut ce second alinéa. La transposition a un sens : les sommes issues de la participation peuvent être affectées à un PEE, et le salarié qui détient un droit de créance (participation bloquée en compte courant de l'entreprise) peut vouloir l'investir dans un fonds du plan. Le second alinéa reste une faculté : il ne joue que si le règlement du fonds du PEE la prévoit. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018533118", "analysis": "R3332-18 rend applicables aux FCP constitués pour un PEE les dispositions de D. 3324-34, sans exclure aucun alinéa."},
+  {"article_id": "LEGIARTI000027799506", "analysis": "D3324-34 soumet les FCP de participation aux règles des FCPE du code monétaire et financier et permet à leur règlement de prévoir la réception des sommes d'un salarié titulaire d'un droit de créance de participation, versées par l'entreprise dans les deux mois."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018533118", "LEGIARTI000027799506"], "facts": "Le règlement d'un FCPE de PEE prévoit la réception des droits de créance ; un salarié demande le transfert de sa participation bloquée en compte courant.", "source_outcome": "L'entreprise verse les sommes au fonds dans les deux mois de la demande.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018533118", "LEGIARTI000027799506"], "facts": "Le règlement du FCPE du PEE ne prévoit pas cette faculté.", "source_outcome": "Le fonds ne peut recevoir le droit de créance ; faculté non ouverte.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000027799506"], "facts": "Le salarié n'a pas de droit de créance, sa participation ayant été placée directement en FCPE de participation.", "source_outcome": "Second alinéa sans objet.", "draft_outcome": "Même solution."}
+ ]
+}
