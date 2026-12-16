@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1dac657bc37b0a20d32a2d1204179a391b8b726e1ba47478fc41870dc7d20d50",
+ "conclusion": "garder-distinct",
+ "text": "En principe non pour l'usage courant, oui pour une véritable conduite. R. 4323-55 réserve « la conduite » des équipements mobiles automoteurs et des équipements servant au levage aux travailleurs ayant reçu une formation adéquate, complétée et réactualisée si nécessaire. R. 4323-107 délimite une section spéciale applicable aux ascenseurs et équipements desservant des niveaux définis à l'aide d'un habitacle, le long d'une course verticale ou guidée ; R. 4323-109 y interdit aux personnes d'utiliser les appareils destinés exclusivement aux objets. Ces appareils servent techniquement au levage, mais leur usage ordinaire (appel et envoi à un niveau par commande à bouton) n'est pas une « conduite » au sens de R. 4323-55, qui suppose la maîtrise des mouvements de l'équipement par un opérateur. Exiger une formation de tout salarié prenant l'ascenseur serait sans objet. En revanche, lorsqu'un monte-charge ou un appareil de chantier à habitacle est manœuvré par un opérateur (commande maintenue, conduite en manuel), il y a conduite et R. 4323-55 s'applique en plus de la section spéciale. Les deux régimes sont distincts et se cumulent dans ce cas.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531407", "analysis": "R4323-55 réserve la conduite des équipements mobiles et de levage aux travailleurs formés."},
+  {"article_id": "LEGIARTI000019940006", "analysis": "R4323-109 interdit aux personnes d'utiliser les appareils à habitacle destinés aux seuls objets."},
+  {"article_id": "LEGIARTI000019940011", "analysis": "R4323-107 définit le champ de la section spéciale aux ascenseurs et équipements à habitacle desservant des niveaux."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531407", "LEGIARTI000019940011"], "facts": "Un employé de bureau prend l'ascenseur de l'immeuble en appuyant sur le bouton d'étage.", "source_outcome": "Pas de conduite : aucune formation exigée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531407", "LEGIARTI000019940011"], "facts": "Un ouvrier manœuvre un ascenseur de chantier à commande maintenue pour monter matériaux et compagnons.", "source_outcome": "Conduite d'un équipement de levage : formation requise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019940006", "LEGIARTI000019940011"], "facts": "Un magasinier monte dans un monte-charge réservé aux objets pour accompagner une palette.", "source_outcome": "Interdit par R. 4323-109.", "draft_outcome": "Même solution."}
+ ]
+}
