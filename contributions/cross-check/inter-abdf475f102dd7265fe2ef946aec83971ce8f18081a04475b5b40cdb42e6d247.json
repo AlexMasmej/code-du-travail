@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-abdf475f102dd7265fe2ef946aec83971ce8f18081a04475b5b40cdb42e6d247",
+ "conclusion": "regrouper",
+ "text": "Le critère est donné par la définition : « essentiellement ». R. 4452-1 définit le laser comme tout dispositif susceptible de produire ou d'amplifier des rayonnements optiques « essentiellement par le procédé de l'émission stimulée contrôlée » (2°), les rayonnements laser comme ceux qui proviennent d'un laser (3°) et les rayonnements incohérents comme tous les autres rayonnements optiques (4°). R. 4452-6 soumet l'exposition aux rayonnements laser aux valeurs limites de l'annexe II ; l'annexe I fixe celles des rayonnements incohérents. Un appareil dont l'émission procède principalement de l'émission stimulée est un laser, même si une part de son rayonnement est incohérente : ses rayonnements relèvent de l'annexe II. Un appareil dont l'émission stimulée n'est que marginale n'est pas un laser au sens du 2° : il relève de l'annexe I. Lorsqu'un appareil émet distinctement un faisceau laser et un rayonnement incohérent (par exemple une lampe de pompage visible), chaque composante relève de l'annexe qui lui correspond. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022442851", "analysis": "R4452-6 applique les valeurs limites de l'annexe II aux rayonnements laser."},
+  {"article_id": "LEGIARTI000022442868", "analysis": "R4452-1 définit le laser par l'émission stimulée « essentiellement » et les rayonnements incohérents par exclusion."},
+  {"article_id": "LEGIARTI000023018851", "analysis": "L'annexe II fixe les valeurs limites des rayonnements laser."},
+  {"article_id": "LEGIARTI000040477365", "analysis": "L'annexe I fixe les valeurs limites des rayonnements incohérents."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022442851", "LEGIARTI000022442868", "LEGIARTI000023018851", "LEGIARTI000040477365"], "facts": "Un laser de découpe industriel CO2.", "source_outcome": "Annexe II.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022442851", "LEGIARTI000022442868", "LEGIARTI000023018851", "LEGIARTI000040477365"], "facts": "Une source superluminescente où l'émission stimulée est marginale.", "source_outcome": "Rayonnement incohérent, annexe I.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000022442868", "LEGIARTI000023018851", "LEGIARTI000040477365"], "facts": "Un laser pompé par lampe flash laissant fuir la lumière de la lampe.", "source_outcome": "Faisceau sous annexe II, fuite de la lampe sous annexe I.", "draft_outcome": "Même solution."}
+ ]
+}
