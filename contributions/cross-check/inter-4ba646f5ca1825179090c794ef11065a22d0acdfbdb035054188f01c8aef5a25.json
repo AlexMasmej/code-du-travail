@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4ba646f5ca1825179090c794ef11065a22d0acdfbdb035054188f01c8aef5a25",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4227-42 3° exclut de la section 6 l'« activité » de fabrication, maniement, utilisation, stockage et transport d'explosifs et de substances chimiques instables : l'exclusion vise le risque propre à ces produits, régi par une réglementation spécifique (pyrotechnie). Elle est énoncée par activités, non par locaux entiers, comme l'atteste la liste (« lieux ou activités »). Une atmosphère explosive de poussières de bois, au sens de R. 4227-43 (mélange avec l'air de substances inflammables sous forme de poussières où la combustion se propage), est un risque distinct, qui ne naît pas du stockage d'explosifs. La présence d'explosifs dans le même local ne fait pas sortir ce risque du champ de la section : les articles R. 4227-44 à R. 4227-54 (évaluation, zonage, mesures de prévention, document relatif à la protection contre les explosions) s'appliquent aux poussières de bois. L'évaluation doit d'ailleurs tenir compte de l'interaction entre les deux risques, l'explosif pouvant constituer une source d'inflammation et inversement. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532045", "analysis": "R4227-43 définit l'atmosphère explosive comme un mélange avec l'air, dans les conditions atmosphériques, de substances inflammables (gaz, vapeurs, brouillards, poussières) où la combustion se propage à tout le mélange. Les poussières de bois en suspension en relèvent."},
+  {"article_id": "LEGIARTI000018532047", "analysis": "R4227-42 écarte de la section 6 certains lieux ou activités, dont, au 3°, la fabrication, le maniement, l'utilisation, le stockage et le transport d'explosifs et de substances instables. L'exclusion porte sur l'activité pyrotechnique, non sur les autres risques d'explosion du même local."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532045"], "facts": "Une menuiserie génère des poussières de bois en suspension près d'une ponceuse.", "source_outcome": "Atmosphère explosive au sens de R. 4227-43 : la section 6 s'applique.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532047"], "facts": "Un dépôt ne contient que des explosifs de carrière, sans autre source d'atmosphère explosive.", "source_outcome": "Section 6 inapplicable (R. 4227-42 3°) ; réglementation pyrotechnique spécifique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532045", "LEGIARTI000018532047"], "facts": "Dans un atelier où sont stockés des explosifs se forment aussi des poussières de bois explosives.", "source_outcome": "La section 6 s'applique aux poussières de bois ; le stockage d'explosifs reste régi par sa réglementation propre.", "draft_outcome": "Même solution."}
+ ]
+}
