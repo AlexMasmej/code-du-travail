@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8b960b2577c21a79d19c5166136fb9516c4db51f11b90ab16ef4c0247b12ef64",
+ "conclusion": "regrouper",
+ "text": "Oui, à une nuance près sur le point de départ. L. 6351-1 A laisse l'employeur libre de confier la formation de ses salariés à un organisme enregistré ou « en cours d'enregistrement ». R. 6351-6 fait délivrer par le préfet de région, dans les deux mois de la réception de la déclaration complète, un récépissé portant numéro d'enregistrement, et répute l'organisme déclaré « jusqu'à la délivrance de ce récépissé ou la notification de la décision de refus ». La période d'enregistrement en cours commence avec le dépôt de la déclaration et s'achève avec le récépissé ou le refus : c'est exactement la période pendant laquelle l'organisme est réputé déclaré. La fiction de R. 6351-6 donne son contenu à la formule légale ; elle explique aussi la dispense de numéro pour la première convention. Un organisme qui n'a déposé aucune déclaration n'est pas « en cours d'enregistrement ». Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000021343600", "analysis": "L6351-1 A permet de recourir à un organisme en cours d'enregistrement."},
+  {"article_id": "LEGIARTI000052016252", "analysis": "R6351-6 répute l'organisme déclaré jusqu'au récépissé ou au refus."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000021343600", "LEGIARTI000052016252"], "facts": "Un employeur confie une formation à un organisme ayant déposé sa déclaration un mois plus tôt.", "source_outcome": "Organisme réputé déclaré, choix licite.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000021343600", "LEGIARTI000052016252"], "facts": "Le préfet notifie un refus d'enregistrement.", "source_outcome": "Fin de la période ; l'organisme n'est plus en cours d'enregistrement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000021343600", "LEGIARTI000052016252"], "facts": "L'organisme n'a encore déposé aucune déclaration.", "source_outcome": "Ni enregistré ni en cours d'enregistrement.", "draft_outcome": "Même solution."}
+ ]
+}
