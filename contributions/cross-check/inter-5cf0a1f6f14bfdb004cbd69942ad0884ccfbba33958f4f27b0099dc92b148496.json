@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5cf0a1f6f14bfdb004cbd69942ad0884ccfbba33958f4f27b0099dc92b148496",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1226-1 est une règle nationale : tout salarié ayant un an d'ancienneté bénéficie, en cas d'absence pour maladie ou accident médicalement constatée, d'une indemnité complémentaire aux indemnités journalières, sous conditions (justification dans les quarante-huit heures, prise en charge par la sécurité sociale, soins dans l'Union ou l'EEE), avec des exclusions (travailleurs à domicile, saisonniers, intermittents, temporaires, fraude). L. 1226-23, propre à la Moselle, au Bas-Rhin et au Haut-Rhin, accorde le maintien du salaire, sans condition d'ancienneté, au salarié dont le contrat est suspendu pour une cause personnelle indépendante de sa volonté et pour une durée « relativement sans importance », sous déduction des prestations sociales. Les deux régimes ne s'excluent pas : L. 1226-23 renvoie lui-même à L. 1226-1 pour la contre-visite, ce qui montre que ce dernier n'est pas écarté dans ces départements. Le régime local, plus favorable, s'applique dans son champ ; au-delà, notamment pour une absence qui n'est pas « relativement sans importance », ou après la période couverte, le salarié peut se prévaloir de L. 1226-1 s'il en remplit les conditions, dont l'ancienneté d'un an. Le salarié ne cumule pas deux indemnisations pour la même période : il bénéficie du régime le plus favorable. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000054331868", "analysis": "L1226-1 accorde au salarié ayant un an d'ancienneté une indemnité complémentaire aux indemnités journalières en cas de maladie ou d'accident, sous conditions et exclusions ; contre-visite et modalités réglementaires."},
+  {"article_id": "LEGIARTI000054336510", "analysis": "L1226-23 (Alsace-Moselle) maintient le salaire, sans condition d'ancienneté, pour une suspension due à une cause personnelle involontaire de durée relativement sans importance, sous déduction des prestations sociales, et renvoie à L. 1226-1 pour la contre-visite."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000054336510"], "facts": "Un salarié strasbourgeois embauché depuis trois mois est en arrêt maladie une semaine.", "source_outcome": "Maintien du salaire au titre de L. 1226-23, sans condition d'ancienneté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000054331868", "LEGIARTI000054336510"], "facts": "Une salariée messine ayant deux ans d'ancienneté est en arrêt quatre mois, durée qui excède une absence relativement sans importance.", "source_outcome": "Au-delà du champ de L. 1226-23, indemnité complémentaire de L. 1226-1.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000054331868", "LEGIARTI000054336510"], "facts": "Un salarié mulhousien de six mois d'ancienneté est en arrêt longue durée.", "source_outcome": "Maintien de L. 1226-23 pour la période couverte, puis aucun droit au titre de L. 1226-1 faute d'un an d'ancienneté.", "draft_outcome": "Même solution."}
+ ]
+}
