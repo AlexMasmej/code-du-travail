@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e31e1e74af1bb2c6b653bcf426eba419d1e4843e615af0e0e6849905960e2dd8",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7231-1 définit le champ des services à la personne par trois catégories générales : garde d'enfants, assistance aux personnes âgées, handicapées ou ayant besoin d'une aide à domicile ou à la mobilité de proximité, services à domicile relatifs aux tâches ménagères ou familiales. D. 7231-1 en dresse la liste détaillée : au I, les activités soumises à agrément (garde d'enfants à domicile sous un âge fixé par arrêté, accompagnement des enfants, assistance aux personnes âgées ou handicapées, conduite de leur véhicule, accompagnement dans leurs déplacements) et, au-delà, les activités soumises à simple déclaration. La liste réglementaire ne contredit pas la loi : elle précise les trois catégories légales, dont elle constitue la mise en œuvre. L. 7233-4 exclut de l'assiette des cotisations et de la CSG les aides du CSE ou de l'entreprise finançant, au 1°, des « activités entrant dans le champ des services à la personne » : ce champ est celui de L. 7231-1, tel que détaillé par D. 7231-1. Une activité absente de la liste de D. 7231-1 ne bénéficie pas de l'exclusion, même si elle paraît rattachable à une catégorie légale. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904693", "analysis": "L7231-1 définit le champ des services à la personne par trois catégories : garde d'enfants, assistance aux personnes en besoin d'aide, tâches ménagères ou familiales."},
+  {"article_id": "LEGIARTI000047850989", "analysis": "D7231-1 dresse la liste détaillée des activités de services à la personne, distinguant celles soumises à agrément."},
+  {"article_id": "LEGIARTI000048589975", "analysis": "L7233-4 exclut de l'assiette sociale les aides du CSE ou de l'entreprise finançant notamment des activités entrant dans le champ des services à la personne."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000047850989", "LEGIARTI000048589975"], "facts": "Le CSE finance le ménage à domicile de salariés.", "source_outcome": "Activité listée par D. 7231-1 : aide exclue de l'assiette.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904693", "LEGIARTI000047850989", "LEGIARTI000048589975"], "facts": "L'entreprise finance un service de coaching sportif en salle, hors domicile.", "source_outcome": "Non listé par D. 7231-1 : pas d'exclusion au titre du 1°.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006904693", "LEGIARTI000047850989"], "facts": "Un organisme assure la garde à domicile d'enfants au-dessus de l'âge fixé par arrêté.", "source_outcome": "Service à la personne au sens de L. 7231-1, mais hors du régime d'agrément du I de D. 7231-1.", "draft_outcome": "Même solution."}
+ ]
+}
