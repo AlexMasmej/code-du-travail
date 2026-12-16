@@ -27896,7 +27896,8 @@
       "web_ticket": "5122a6578b0148f38b72284e96747637",
       "notified": "active",
       "checked_head": "8adc1830c8d6dfe00658593ed4b820a7a497c3cc",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-16T17:42:41Z"
     },
     "3790": {
       "owner": "AlexMasmej",
@@ -40018,7 +40019,8 @@
       "expires_at": "2026-12-16T11:26:11Z",
       "notified": "active",
       "checked_head": "097631f7161095a4cb3e1901c3f59f6a6c446969",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-16T17:42:41Z"
     },
     "5594": {
       "owner": "tguillemaud",
@@ -40031,7 +40033,8 @@
       "expires_at": "2026-12-16T11:30:33Z",
       "notified": "active",
       "checked_head": "4582e66dc798c28b0fc5e600530da3dcd3c75bfb",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-16T17:42:41Z"
     },
     "5596": {
       "owner": "tguillemaud",
@@ -40044,7 +40047,8 @@
       "expires_at": "2026-12-16T11:33:14Z",
       "notified": "active",
       "checked_head": "62d25743eabdc7f07632044eb5ba4f2516ebdb14",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-16T17:42:41Z"
     },
     "5598": {
       "owner": "tguillemaud",
@@ -40057,7 +40061,8 @@
       "expires_at": "2026-12-16T11:35:40Z",
       "notified": "active",
       "checked_head": "c922f7785ac1979b3001f99e05b4e461ebcde6d6",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-16T17:42:41Z"
     },
     "5600": {
       "owner": "tguillemaud",
@@ -45902,15 +45907,28 @@
       "unit": "inter-9e6cac6c6f498e5587e67f6d72e6db1063e9e8be1def5885136c46d0968a50b4",
       "mission": "cross-check",
       "basis": "cross-inter-9e6cac6c6f498e5587e67f6d72e6db1063e9e8be1def5885136c46d0968a50b4",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 6467,
       "assigned_at": "2026-12-16T11:20:55Z",
       "expires_at": "2026-12-18T11:20:55Z",
       "web_ticket": "b32c21f1d9384b219a9bd9acc7cfc113",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "e899ef6d212cddf40d16df08f8f10eea504b5d3d",
+      "file_matches": true
+    },
+    "6468": {
+      "owner": "paulanatolievienne",
+      "unit": "inter-1cc3b320d4d83e6f7c9d3159546d038859b77f0c797340b44732cd3b16f09b1f",
+      "mission": "cross-check",
+      "basis": "cross-inter-1cc3b320d4d83e6f7c9d3159546d038859b77f0c797340b44732cd3b16f09b1f",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-16T11:42:41Z",
+      "expires_at": "2026-12-18T11:42:41Z",
+      "web_ticket": "60c1dbae2c4e4278b356f00e5fa2a6d6"
     }
   },
-  "updated_at": "2026-12-16T11:24:25Z",
+  "updated_at": "2026-12-16T11:43:47Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -71542,12 +71560,20 @@
       "mode": "durable",
       "until": "2026-12-18T11:19:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "6468": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-18T11:00:00Z",
+      "status": "manual-handoff",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-16T11:20:55Z",
+    "observed_at": "2026-12-16T11:42:41Z",
     "complete": true,
     "entries": [
       {
@@ -88237,6 +88263,20 @@
         "owner": "paulanatolievienne",
         "mission": "cross-check",
         "unit": "inter-52bdd65a385b1a5386c113284d7d99ca61cdd7edd18b19112643665bdd4ae1c9"
+      },
+      {
+        "pr": 6467,
+        "head": "e899ef6d212cddf40d16df08f8f10eea504b5d3d",
+        "owner": "Interne52105110",
+        "mission": "cross-check",
+        "unit": "inter-9e6cac6c6f498e5587e67f6d72e6db1063e9e8be1def5885136c46d0968a50b4"
+      },
+      {
+        "pr": 6469,
+        "head": "fd585552e2399955f1ab7f52cb379e77bcc36ff0",
+        "owner": "paulanatolievienne",
+        "mission": "cross-check",
+        "unit": "inter-1cc3b320d4d83e6f7c9d3159546d038859b77f0c797340b44732cd3b16f09b1f"
       }
     ],
     "file_cache": {
