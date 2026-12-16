@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-aacbf6132a4316d633fe372a1b6d5f88085c645d57416df8ac31fcd3e090924f",
+ "conclusion": "regrouper",
+ "text": "Oui, pour la France. L. 2361-5, dans les dispositions générales du titre sur l'implication des salariés dans la société coopérative européenne, impose de décompter les effectifs des sociétés participantes, filiales ou établissements situés en France conformément à L. 1111-2 (hors lot : CDI à temps plein pour une unité, prorata pour les CDD, temps partiels et salariés mis à disposition). D. 2362-16 fait représenter par chaque membre du groupe spécial de négociation un nombre de salariés égal au « nombre total des salariés employés » dans les personnes morales participantes, filiales et établissements de l'État membre, divisé par le nombre de sièges de cet État, pour le calcul des majorités de L. 2362-7 (hors lot). Ce décompte porte sur les mêmes entités que L. 2361-5 vise ; la règle générale du titre s'applique donc au calcul pour la France. Pour les autres États membres, le décompte relève de leur droit national transposant la directive, L. 2361-5 étant limité aux entités situées en France. La réduction prévue au dernier alinéa (siège supplémentaire) se calcule sur le même effectif. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018050503", "analysis": "L2361-5 renvoie à L. 1111-2 pour les effectifs en France."},
+  {"article_id": "LEGIARTI000018776764", "analysis": "D2362-16 répartit le nombre total de salariés par siège."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018050503", "LEGIARTI000018776764"], "facts": "Filiale française avec CDI, CDD et temps partiels.", "source_outcome": "Total calculé selon L. 1111-2.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018050503", "LEGIARTI000018776764"], "facts": "Effectif d'une filiale espagnole.", "source_outcome": "Décompte selon le droit espagnol.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018776764"], "facts": "Siège supplémentaire attribué à une société française.", "source_outcome": "Total français réduit de son effectif.", "draft_outcome": "Même solution."}
+ ]
+}
