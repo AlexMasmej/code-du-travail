@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-50b45546e8db7043fc8ee7a5cba24d9936b2e90e5c26acc14457714a935cedf0",
+ "conclusion": "garder-distinct",
+ "text": "Oui, au regard des articles du lot. Les deux limites ne portent pas sur le même objet. L. 5132-6-1 permet aux ETTI de conclure des CDI intérimaires avec des personnes d'au moins cinquante-sept ans en difficulté et limite à trente-six mois la durée totale « d'une mission » : c'est la mission auprès d'une entreprise utilisatrice qui est plafonnée, non le contrat, qui est à durée indéterminée et peut enchaîner plusieurs missions. R. 5132-10-13-2 fixe l'aide à 100 % du montant socle la première année d'exécution du CDI et à 70 % « à compter de la deuxième année », sans terme. Le taux de 70 % s'applique donc tant que le CDI est exécuté, au-delà même de trente-six mois. Deux tempéraments : l'aide est due « pour chaque poste de travail occupé à temps plein » et réduite à proportion de l'occupation, de sorte que les périodes sans mission la diminuent ; et l'arrêté prévu au dernier alinéa peut encadrer les conditions de versement. La durée de l'aide relève d'un choix assumé de soutien durable à un public âgé proche de la retraite. Les articles gardent des objets distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000042667465", "analysis": "L5132-6-1 autorise les ETTI à conclure des CDI intérimaires avec des personnes d'au moins cinquante-sept ans en difficulté, et limite à trente-six mois la durée totale d'une mission. La limite vise chaque mission, non la durée du contrat."},
+  {"article_id": "LEGIARTI000043996459", "analysis": "R5132-10-13-2 verse l'aide par poste occupé à temps plein, réduite à proportion de l'occupation : 100 % du socle la première année d'exécution du CDI, 70 % à compter de la deuxième, sans terme ; un arrêté fixe les conditions de versement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043996459"], "facts": "Un salarié en CDI intérimaire d'insertion est en mission à temps plein pendant sa troisième année de contrat.", "source_outcome": "Aide à 70 % du montant socle.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000042667465", "LEGIARTI000043996459"], "facts": "Après trente-six mois de mission chez le même utilisateur, le salarié est affecté à une nouvelle mission chez un autre utilisateur, dans la cinquième année du CDI.", "source_outcome": "La première mission ne pouvait durer plus ; la nouvelle mission est permise et l'aide reste à 70 %.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043996459"], "facts": "Pendant la quatrième année, le salarié n'est en mission que six mois sur douze.", "source_outcome": "Aide à 70 % réduite à proportion de l'occupation du poste.", "draft_outcome": "Même solution."}
+ ]
+}
