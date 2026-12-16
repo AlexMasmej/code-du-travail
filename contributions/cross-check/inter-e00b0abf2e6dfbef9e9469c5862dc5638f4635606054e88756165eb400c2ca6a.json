@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e00b0abf2e6dfbef9e9469c5862dc5638f4635606054e88756165eb400c2ca6a",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3342-1 pose que tous les salariés compris dans le champ des plans d'épargne salariale bénéficient de leurs dispositions et ne permet qu'une condition d'ancienneté « qui ne peut excéder trois mois », calculée en tenant compte des contrats de la période et des douze mois précédents, avec des règles propres aux intérimaires et salariés portés ; cette limite remplace de plein droit toute condition plus longue figurant dans un règlement de plan. D. 3332-8-1 fait bénéficier du versement unilatéral de l'employeur en actions de l'entreprise « l'ensemble des adhérents qui satisfont aux conditions d'ancienneté éventuellement prévues par le règlement du plan ». Ces conditions sont celles que le règlement peut légalement fixer, c'est-à-dire dans la limite de L. 3342-1 : le décret ne crée pas de régime d'ancienneté propre au versement unilatéral, il renvoie à celui du plan. Une clause de règlement exigeant six mois serait ramenée à trois mois, pour l'abondement comme pour le versement unilatéral. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048489003", "analysis": "L3342-1 limite à trois mois la condition d'ancienneté des dispositifs d'épargne salariale, en fixe le mode de calcul et remplace de plein droit toute condition plus longue."},
+  {"article_id": "LEGIARTI000049854413", "analysis": "D3332-8-1 réserve le versement unilatéral en actions aux adhérents remplissant les conditions d'ancienneté du règlement du plan et en fixe les plafonds."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048489003", "LEGIARTI000049854413"], "facts": "Le règlement du PEE exige trois mois d'ancienneté ; un salarié a quatre mois.", "source_outcome": "Bénéficiaire du versement unilatéral.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048489003", "LEGIARTI000049854413"], "facts": "Le règlement exige six mois ; un salarié a quatre mois.", "source_outcome": "Condition ramenée à trois mois : bénéficiaire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048489003"], "facts": "Un intérimaire a été mis à disposition 65 jours au cours du dernier exercice.", "source_outcome": "Réputé avoir trois mois d'ancienneté.", "draft_outcome": "Même solution."}
+ ]
+}
