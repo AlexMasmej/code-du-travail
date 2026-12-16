@@ -1,0 +1,19 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b05929aaa875dc7dc1272b351027376cf7f13491c1fe2e53b4e26f13049afef5",
+ "conclusion": "regrouper",
+ "text": "Les articles forment un calcul en trois temps. 1) Début ordinaire : le congé commence, selon le cas, six semaines (L. 1225-17), huit semaines (L. 1225-19, troisième enfant), douze ou vingt-quatre semaines (L. 1225-18, jumeaux ou triplés) avant la date présumée de l'accouchement, ces périodes pouvant être aménagées dans les limites prévues. En cas de naissance avant ce début, aucun congé prénatal n'a encore été pris. 2) Prolongation jusqu'au terme du droit : L. 1225-20 permet de prolonger le congé jusqu'au terme des seize, vingt-six, trente-quatre ou quarante-six semaines auxquelles la salariée a droit ; la durée totale n'est pas réduite par la précocité : la part prénatale non prise s'ajoute après la naissance. 3) Hospitalisation : si l'accouchement intervient plus de six semaines avant la date prévue et exige l'hospitalisation postnatale de l'enfant, L. 1225-23 ajoute le nombre de jours séparant l'accouchement du début théorique du congé ; L. 1225-22 permet en outre, si l'enfant reste hospitalisé au-delà de la sixième semaine, de reporter le reliquat à la fin de l'hospitalisation. Exemple : naissance d'un premier enfant dix semaines avant terme avec hospitalisation : seize semaines plus quatre semaines (28 jours) de prolongation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018764596", "analysis": "L1225-17 fixe le congé de droit commun : six semaines avant, dix après l'accouchement."},
+  {"article_id": "LEGIARTI000006900898", "analysis": "L1225-18 fixe les durées pour naissances multiples."},
+  {"article_id": "LEGIARTI000018764594", "analysis": "L1225-19 fixe le congé à partir du troisième enfant : huit semaines avant, dix-huit après."},
+  {"article_id": "LEGIARTI000006900900", "analysis": "L1225-20 prolonge le congé jusqu'au terme du droit en cas d'accouchement prématuré."},
+  {"article_id": "LEGIARTI000006900902", "analysis": "L1225-22 permet de reporter le reliquat à la fin de l'hospitalisation de l'enfant au-delà de six semaines."},
+  {"article_id": "LEGIARTI000018764604", "analysis": "L1225-23 ajoute les jours entre l'accouchement très prématuré et le début théorique du congé si l'enfant est hospitalisé."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018764596", "LEGIARTI000006900900"], "facts": "Une salariée attendant son premier enfant accouche trois semaines avant terme, après une semaine de congé prénatal.", "source_outcome": "Seize semaines au total, prolongées après la naissance.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018764596", "LEGIARTI000018764604"], "facts": "Elle accouche dix semaines avant terme et l'enfant est hospitalisé.", "source_outcome": "Seize semaines plus 28 jours.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006900898", "LEGIARTI000006900902", "LEGIARTI000018764594"], "facts": "Des jumeaux nés prématurément restent hospitalisés deux mois.", "source_outcome": "Reliquat des 34 semaines reportable à la fin de l'hospitalisation.", "draft_outcome": "Même solution."}
+ ]
+}
