@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b2a30962f01054f046fb50687bb564ff1e333efc22139b2527a2a62646bace44",
+ "conclusion": "regrouper",
+ "text": "Oui, par l'effet du renvoi de L. 3232-6. L. 3232-5 alloue au salarié dont l'horaire est réduit sous la durée légale une allocation complémentaire égale à la différence entre la rémunération mensuelle minimale et ce qu'il a perçu en salaire et indemnité d'activité partielle ; elle est versée par l'employeur, non par France Travail. L. 5428-1 exonère de la taxe sur les salaires et des cotisations de sécurité sociale les prestations versées par France Travail, l'indemnité d'activité partielle et l'allocation de solidarité spécifique, sous réserve des CSG-CRDS et régimes spéciaux visés (L. 131-2, L. 241-2, L. 242-13, L. 711-2 du code de la sécurité sociale, L. 741-9 du code rural), et rend applicables les règles du 5 de l'article 158 du code général des impôts. L. 3232-6 rend « applicables à l'allocation complémentaire » les dispositions fiscales et sociales relatives aux allocations prévues à L. 5428-1 : ce renvoi a précisément pour objet d'étendre à cette allocation un régime qu'elle ne recevrait pas d'elle-même, faute d'être versée par l'opérateur. Le versement par l'employeur n'y fait donc pas obstacle : l'allocation complémentaire bénéficie de l'exonération et des mêmes réserves, comme l'indemnité d'activité partielle qu'elle complète. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902850", "analysis": "L3232-6 étend à l'allocation complémentaire le régime de L. 5428-1."},
+  {"article_id": "LEGIARTI000027565915", "analysis": "L3232-5 crée l'allocation complémentaire."},
+  {"article_id": "LEGIARTI000054334605", "analysis": "L5428-1 exonère de cotisations les prestations visées."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902850", "LEGIARTI000027565915", "LEGIARTI000054334605"], "facts": "Allocation complémentaire de 120 euros versée par l'employeur.", "source_outcome": "Exonérée de cotisations de sécurité sociale, sous réserve CSG-CRDS.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902850", "LEGIARTI000027565915", "LEGIARTI000054334605"], "facts": "Rappel de salaire versé pour la même période.", "source_outcome": "Soumis à cotisations.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000054334605"], "facts": "Retenue de France Travail pour fraude.", "source_outcome": "Limites de saisie écartées.", "draft_outcome": "Même solution."}
+ ]
+}
