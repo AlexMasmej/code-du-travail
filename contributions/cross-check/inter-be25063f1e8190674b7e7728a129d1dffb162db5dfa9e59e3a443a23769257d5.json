@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-be25063f1e8190674b7e7728a129d1dffb162db5dfa9e59e3a443a23769257d5",
+ "conclusion": "arbitrage-requis",
+ "text": "À la lettre, non. R. 5134-61 (contrat initiative-emploi, secteur marchand) et R. 5134-38 (contrat d'accompagnement dans l'emploi, secteur non marchand) sont rédigés en termes identiques : désignation d'un tuteur qualifié, volontaire et justifiant de deux ans d'expérience, et plafond de trois salariés suivis, chacun limité aux salariés « en contrat initiative-emploi » ou « en contrat d'accompagnement dans l'emploi ». Chaque plafond ne compte que les contrats de son dispositif : un même tuteur pourrait suivre trois CIE et trois CAE, soit six salariés. Le cumul est rare, les deux contrats relevant en principe de secteurs différents, mais il reste possible (employeur exerçant des activités relevant des deux secteurs, ou groupement). La finalité du plafond — garantir un accompagnement effectif — plaide pour un plafond global. Arbitrage requis : préciser si le plafond de trois vaut pour l'ensemble des contrats aidés suivis.",
+ "sources": [
+  {"article_id": "LEGIARTI000026565989", "analysis": "R5134-61 limite à trois les salariés en CIE suivis par un tuteur."},
+  {"article_id": "LEGIARTI000026566037", "analysis": "R5134-38 limite à trois les salariés en CAE suivis par un tuteur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000026565989", "LEGIARTI000026566037"], "facts": "Un tuteur suit trois salariés en CIE.", "source_outcome": "Plafond respecté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000026565989", "LEGIARTI000026566037"], "facts": "Le même tuteur suit en outre deux salariés en CAE.", "source_outcome": "Admis à la lettre (plafonds distincts).", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000026566037"], "facts": "Un tuteur suit quatre salariés en CAE.", "source_outcome": "Plafond dépassé.", "draft_outcome": "Même solution."}
+ ]
+}
