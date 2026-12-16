@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ccde3b3a60f873e83704f1f612e2af68c2e60fd753b86462291ed8575d482712",
+ "conclusion": "garder-distinct",
+ "text": "Les deux délais coïncident dans le temps mais restent distincts. L. 2261-19 subordonne l'extension à l'absence, dans le mois suivant la publication de l'avis d'extension au Journal officiel, d'une opposition écrite et motivée d'organisations patronales représentant plus de 50 % des salariés des entreprises adhérentes. L. 2261-27-1 permet au ministre, d'office ou à la demande d'une organisation représentative d'employeurs ou de salariés, de saisir un groupe d'experts sur les effets économiques et sociaux de l'extension. D. 2261-4-3 enferme cette demande dans un délai d'un mois à compter de la même publication. Les délais ont le même point de départ et la même durée, et courent donc simultanément ; mais ils portent sur des actes différents (opposition bloquante réservée aux organisations patronales majoritaires, demande d'expertise ouverte à toute organisation représentative, y compris syndicale), ont des effets différents (obstacle à l'extension contre simple saisine pour avis) et se déposent selon des formes différentes. Une organisation peut exercer l'un sans l'autre ; l'expiration de l'un n'affecte que l'acte qu'il encadre. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000035609246", "analysis": "L2261-27-1 permet la saisine d'un groupe d'experts à la demande d'une organisation représentative."},
+  {"article_id": "LEGIARTI000035609598", "analysis": "L2261-19 ouvre un délai d'un mois d'opposition patronale majoritaire à l'extension."},
+  {"article_id": "LEGIARTI000036206354", "analysis": "D2261-4-3 enferme la demande d'expertise dans un mois à compter du même avis."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035609246", "LEGIARTI000035609598", "LEGIARTI000036206354"], "facts": "Syndicat de salariés demandant l'expertise trois semaines après l'avis.", "source_outcome": "Demande recevable ; pas d'opposition possible pour lui.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035609246", "LEGIARTI000035609598", "LEGIARTI000036206354"], "facts": "Organisations patronales majoritaires formant opposition et demandant aussi l'expertise dans le mois.", "source_outcome": "Deux actes distincts, chacun dans son délai.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035609246"], "facts": "Ministre saisissant le groupe d'experts de sa propre initiative après le mois.", "source_outcome": "Saisine d'office non enfermée dans le délai.", "draft_outcome": "Même solution."}
+ ]
+}
