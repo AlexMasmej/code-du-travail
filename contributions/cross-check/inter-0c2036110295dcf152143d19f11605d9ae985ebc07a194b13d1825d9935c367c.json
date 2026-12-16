@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0c2036110295dcf152143d19f11605d9ae985ebc07a194b13d1825d9935c367c",
+ "conclusion": "regrouper",
+ "text": "Oui, globalement. R. 6332-64 affecte les ressources des fonds d'assurance formation de non-salariés au financement des formations (1°), des études et recherches (2°), de l'information et du conseil (3°) et des frais de gestion (4°), et soumet « les dépenses mentionnées au 2° à 4° » à un plafond fixé par arrêté : la formulation vise l'ensemble de ces dépenses, plafonnées en bloc, et non chacune séparément. R. 6331-65 permet d'affecter les ressources de la formation des artistes auteurs, outre aux frais de formation (1°), à l'information et au conseil (2°) et aux autres frais de gestion (3°), et décide que « les dépenses mentionnées aux 2° et 3° ne peuvent excéder le plafond » fixé pour les fonds de non-salariés. Le renvoi transpose ce plafond global : il s'apprécie sur le total des dépenses des 2° et 3° de R. 6331-65, qui correspondent aux 3° et 4° de R. 6332-64, faute de rubrique « études et recherches » pour les artistes auteurs. Le plafond n'est pas réduit pour autant. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000026739567", "analysis": "R6331-65 plafonne les dépenses d'information, de conseil et de gestion par renvoi à R. 6332-64."},
+  {"article_id": "LEGIARTI000045987435", "analysis": "R6332-64 plafonne globalement par arrêté les dépenses des 2° à 4°."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000026739567", "LEGIARTI000045987435"], "facts": "La section artistes auteurs consacre des sommes au conseil et à sa gestion dont le total reste sous le plafond.", "source_outcome": "Dépenses régulières.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000026739567", "LEGIARTI000045987435"], "facts": "Les frais de gestion seuls dépassent le plafond, le conseil étant nul.", "source_outcome": "Total au-dessus du plafond : irrégulier.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000026739567", "LEGIARTI000045987435"], "facts": "Les dépenses de transport des stagiaires sont élevées.", "source_outcome": "Hors plafond (1°).", "draft_outcome": "Même solution."}
+ ]
+}
