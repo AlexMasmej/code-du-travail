@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c6911e8b2239ed0fdb35bd0b560536ff91929c53b75b6dd197da22247ffc98d8",
+ "conclusion": "arbitrage-requis",
+ "text": "Probablement, mais le renvoi est maladroit. R. 4461-29 ne « désigne » aucun organisme déterminé : il énonce que les formations hyperbares sont réalisées par un organisme habilité (1°, mention B archéologie et secours-sécurité) ou par un organisme certifié par un certificateur accrédité (2°, autres formations). R. 4461-32 organise l'habilitation des organismes du 1° : demande au ministère de l'intérieur ou au département des recherches archéologiques subaquatiques, décision dans les deux mois, acquisition tacite, validité de trois ans, et « en cas d'octroi », information de « l'organisme désigné à l'article R. 4461-29 ». R. 4461-35 parle de l'organisme de formation titulaire de l'habilitation, qui la perd s'il ne forme pas pendant douze mois. La lecture la plus cohérente est que l'organisme informé est l'organisme de formation demandeur, devenu habilité au sens du 1° de R. 4461-29 : c'est lui que la décision intéresse. Mais la formule « l'organisme désigné » suggère un tiers (par exemple un organisme chargé de tenir la liste des organismes habilités), que R. 4461-29 ne désigne pas dans sa version actuelle ; il peut s'agir d'un vestige d'une rédaction antérieure. Arbitrage requis : écrire « en informe l'organisme demandeur » ou désigner l'organisme tiers à informer.",
+ "sources": [
+  {"article_id": "LEGIARTI000023414588", "analysis": "R4461-29 répartit les formations hyperbares entre organismes habilités (1°, mention B archéologie et secours) et organismes certifiés (2°), sans désigner d'organisme déterminé."},
+  {"article_id": "LEGIARTI000023414604", "analysis": "R4461-35 rend caduque l'habilitation de l'organisme de formation qui ne forme pas pendant douze mois."},
+  {"article_id": "LEGIARTI000042634968", "analysis": "R4461-32 organise la demande, l'octroi, la durée et le renouvellement de l'habilitation et fait informer en cas d'octroi l'organisme désigné à R. 4461-29."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000023414588", "LEGIARTI000042634968"], "facts": "Un organisme de formation au secours en milieu hyperbare obtient l'habilitation du ministre de l'intérieur.", "source_outcome": "L'organisme demandeur est informé de l'octroi ; habilitation valable trois ans.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000023414588", "LEGIARTI000023414604", "LEGIARTI000042634968"], "facts": "L'habilitation est acquise tacitement au bout de deux mois, sans information de l'organisme.", "source_outcome": "Habilitation acquise ; l'absence d'information n'empêche pas le délai de caducité de courir.", "draft_outcome": "Solution précisée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000023414588"], "facts": "Un organisme certifié forme à la mention A.", "source_outcome": "Relève du 2° : aucune habilitation ni information au titre de R. 4461-32.", "draft_outcome": "Même solution."}
+ ]
+}
