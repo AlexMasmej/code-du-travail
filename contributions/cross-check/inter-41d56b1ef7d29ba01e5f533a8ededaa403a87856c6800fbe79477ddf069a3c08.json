@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-41d56b1ef7d29ba01e5f533a8ededaa403a87856c6800fbe79477ddf069a3c08",
+ "conclusion": "arbitrage-requis",
+ "text": "Deux réponses. Le marquage ne suffit pas toujours : R. 4541-7 met à la charge de l'employeur des travailleurs une obligation propre, couvrant le poids et, si la charge est excentrée, la position du centre de gravité ou du côté le plus lourd ; R. 4541-10 ne fait marquer que le poids, éventuellement un poids maximum estimé. L'employeur peut s'appuyer sur le marquage pour le poids, mais doit compléter l'information sur le centre de gravité et vérifier qu'un poids maximum est présenté comme estimatif. Quant à « A défaut de l'expéditeur », la formule est ambiguë : elle peut viser l'expéditeur qui n'a pas marqué (le mandataire devenant tenu à titre subsidiaire) ou l'expéditeur qui confie l'expédition à un mandataire (l'obligation étant alors transférée). La phrase suivante, « mandataire chargé par lui de l'expédition », suggère la seconde lecture, mais le texte ne dit pas si l'expéditeur reste tenu. Arbitrage requis sur ce point.",
+ "sources": [
+  {"article_id": "LEGIARTI000018528887", "analysis": "R4541-10 fait marquer le poids des colis lourds par l'expéditeur, à défaut par son mandataire."},
+  {"article_id": "LEGIARTI000018528893", "analysis": "R4541-7 impose à l'employeur d'informer les travailleurs du poids et du centre de gravité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018528887", "LEGIARTI000018528893"], "facts": "Colis de 2 t, poids marqué, charge centrée.", "source_outcome": "Information sur le poids assurée par le marquage.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018528887", "LEGIARTI000018528893"], "facts": "Expéditeur confiant l'envoi à un transitaire ; colis non marqué.", "source_outcome": "Responsabilité de l'expéditeur incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018528893"], "facts": "Charge excentrée dans son emballage.", "source_outcome": "Information sur le côté le plus lourd requise.", "draft_outcome": "Même solution."}
+ ]
+}
