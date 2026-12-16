@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8f6df011546dcd5886d4f3c970a2e9abe2b5a05789f0db33acc48bd520c9434e",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 6113-17-2 oblige les ministères et organismes certificateurs à transmettre au système d'information du compte personnel de formation les données de R. 6113-17-1 (hors lot) sur les titulaires dans les trois mois de la délivrance ; lorsque la Caisse des dépôts constate des erreurs ou est saisie de demandes de correction par les titulaires, le certificateur dispose de trois mois pour « transmettre les données mises à jour » ou expliquer pourquoi la demande est infondée. R. 6113-17-3 ouvre, en cas de « manquement à l'obligation de transmission des informations prévue à l'article R. 6113-17-1 », une mise en demeure d'au moins soixante jours, puis une saisine de France compétences qui peut suspendre ou retirer la certification des répertoires. La transmission des données corrigées porte sur les mêmes informations que celles de R. 6113-17-1 : le silence du certificateur, qui ne transmet ni données mises à jour ni explication, est donc un manquement à cette obligation. La procédure reste graduée : il ne peut y avoir de sanction qu'après mise en demeure, observations et absence de mise en conformité, et France compétences module selon la gravité. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000039797127", "analysis": "R6113-17-3 organise mise en demeure puis suspension ou retrait par France compétences en cas de manquement à l'obligation de transmission."},
+  {"article_id": "LEGIARTI000050924329", "analysis": "R6113-17-2 fixe les délais de transmission initiale et de réponse aux demandes de correction de la Caisse des dépôts."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000039797127", "LEGIARTI000050924329"], "facts": "Un organisme certificateur ne transmet aucune donnée sur ses titulaires six mois après la session.", "source_outcome": "Manquement : mise en demeure puis sanction possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000039797127", "LEGIARTI000050924329"], "facts": "Saisi d'une demande de correction d'un nom mal orthographié, l'organisme ne répond pas en trois mois.", "source_outcome": "Manquement : procédure de R. 6113-17-3 ouverte.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050924329"], "facts": "L'organisme répond dans le délai que la demande est infondée, motifs à l'appui.", "source_outcome": "Pas de manquement.", "draft_outcome": "Même solution."}
+ ]
+}
