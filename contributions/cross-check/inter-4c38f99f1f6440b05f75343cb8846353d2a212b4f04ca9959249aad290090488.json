@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4c38f99f1f6440b05f75343cb8846353d2a212b4f04ca9959249aad290090488",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4724-18, dans le chapitre des organismes de mesures et de vérifications, renvoie à des arrêtés conjoints des ministres du travail et de l'agriculture les conditions d'accréditation et les méthodes de mesurage, notamment des champs électromagnétiques (4°). R. 4722-21-2 permet à l'inspecteur du travail de demander à l'employeur un contrôle technique des valeurs limites d'exposition aux champs électromagnétiques par « un organisme accrédité » ou, à défaut, désigné par arrêté des mêmes ministres. Ce contrôle consiste à mesurer l'exposition ; l'organisme « accrédité » l'est selon les conditions fixées par les arrêtés de R. 4724-18, qui en déterminent aussi les méthodes. Les deux articles s'articulent : le premier fixe le cadre technique, le second le déclenchement. Seul l'organisme désigné à défaut relève d'un arrêté de désignation distinct, mais il applique les mêmes méthodes. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000032980732", "analysis": "R4724-18 renvoie à des arrêtés l'accréditation et les méthodes de mesurage des champs électromagnétiques."},
+  {"article_id": "LEGIARTI000041541541", "analysis": "R4722-21-2 permet de demander un contrôle technique par un organisme accrédité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000032980732", "LEGIARTI000041541541"], "facts": "Inspecteur demandant un contrôle près d'une presse à induction.", "source_outcome": "Organisme accrédité appliquant les méthodes de l'arrêté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000032980732", "LEGIARTI000041541541"], "facts": "Aucun organisme accrédité disponible.", "source_outcome": "Organisme désigné par arrêté, mêmes méthodes.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000032980732"], "facts": "Mesurage du bruit.", "source_outcome": "Arrêté propre au 1°.", "draft_outcome": "Même solution."}
+ ]
+}
