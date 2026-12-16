@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2ab3dee2ab9fe66c034e72e127508dbd7bc266412c6d226e29b1f3575888331d",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7342-10 fait courir le délai de recours de deux mois du travailleur de plateforme contre l'homologation de la charte à compter de la date à laquelle la décision a été portée à sa connaissance « par tout moyen conférant date certaine ». D. 7342-9 fait porter cette décision à la connaissance de chaque travailleur « par voie électronique ou par tout autre moyen permettant de conférer date certaine à la réception de cette information ». Le mot « autre » montre que la voie électronique est elle-même un moyen devant conférer date certaine : le décret ne peut d'ailleurs pas dispenser d'une exigence posée par la loi pour le point de départ du délai. Un courriel simple ou une notification dans l'application sans accusé de réception horodaté ne fait donc pas courir le délai ; un envoi électronique recommandé ou un dispositif d'accusé de lecture horodaté le peut. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000041989089", "analysis": "L7342-10 fait courir le délai de recours du travailleur à compter d'une information par moyen conférant date certaine."},
+  {"article_id": "LEGIARTI000042648416", "analysis": "D7342-9 fait informer les travailleurs de l'homologation par voie électronique ou tout autre moyen conférant date certaine."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000041989089", "LEGIARTI000042648416"], "facts": "La plateforme informe les livreurs par lettre recommandée électronique.", "source_outcome": "Date certaine : le délai de deux mois court.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000041989089", "LEGIARTI000042648416"], "facts": "La plateforme se borne à afficher la décision dans l'application, sans accusé de réception.", "source_outcome": "Pas de date certaine : le délai ne court pas.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000041989089"], "facts": "Un livreur conteste l'homologation quatre mois après un courriel simple.", "source_outcome": "Recours recevable faute de point de départ certain.", "draft_outcome": "Même solution."}
+ ]
+}
