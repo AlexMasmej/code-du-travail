@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f4d031b671ed6ed27fe82743cf067734b15ec2f43e5e26f0346e235eb21a6a36",
+ "conclusion": "regrouper",
+ "text": "Oui, en substance. L. 7112-2 fixe le préavis des journalistes professionnels des entreprises de journaux et périodiques à un mois jusqu'à trois ans d'ancienneté et deux mois au-delà, mais donne au journaliste licencié ayant plus de deux ans et moins de trois ans d'ancienneté « le préavis prévu au 3° de l'article L. 1234-1 », soit deux mois. L. 1234-1, dernier alinéa, précise que les 2° et 3° ne s'appliquent que si la loi, la convention ou l'accord collectif, le contrat ou les usages ne prévoient pas un préavis ou une condition d'ancienneté plus favorables. Cette réserve n'est pas une exception à écarter mais l'expression d'un plancher : le préavis légal est un minimum, auquel une source plus favorable se substitue. Renvoyer au 3° revient à garantir au journaliste ce minimum de deux mois, sans le priver d'une convention collective des journalistes ou d'un contrat prévoyant davantage, conformément au principe de faveur. La réserve s'applique donc aussi. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901112", "analysis": "L1234-1 fixe le préavis légal de licenciement, minimum réservé aux sources plus favorables."},
+  {"article_id": "LEGIARTI000018764983", "analysis": "L7112-2 renvoie au 3° de L. 1234-1 pour le journaliste licencié entre deux et trois ans d'ancienneté."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901112", "LEGIARTI000018764983"], "facts": "Un journaliste d'un quotidien, 2 ans et demi d'ancienneté, est licencié.", "source_outcome": "Préavis de deux mois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901112", "LEGIARTI000018764983"], "facts": "Son contrat prévoit un préavis de trois mois.", "source_outcome": "Préavis contractuel plus favorable de trois mois.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018764983"], "facts": "Le même journaliste démissionne.", "source_outcome": "Préavis d'un mois (1° de L. 7112-2).", "draft_outcome": "Même solution."}
+ ]
+}
