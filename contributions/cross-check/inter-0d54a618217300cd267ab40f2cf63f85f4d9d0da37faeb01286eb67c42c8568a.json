@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0d54a618217300cd267ab40f2cf63f85f4d9d0da37faeb01286eb67c42c8568a",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 5411-2 règle l'inscription initiale sur la liste des demandeurs d'emploi : inscription par la personne elle-même, par voie électronique ou avec l'assistance de France Travail (1° de L. 5411-1), ou par France Travail pour les demandeurs du RSA et les personnes accompagnées (2°, 3° et 4° de L. 5411-1), avec les informations d'identification et la domiciliation ; ses « modalités d'application » relèvent d'un arrêté du seul ministre chargé de l'emploi. Le renouvellement périodique de l'inscription est une opération distincte, régie par L. 5411-2, qui en confie les modalités à un arrêté conjoint des ministres chargés de l'emploi et des solidarités, en fonction des catégories de L. 5411-3. La loi ayant expressément fixé l'autorité compétente pour le renouvellement, un arrêté pris sur le fondement de R. 5411-2 par le seul ministre de l'emploi ne pourrait régler le renouvellement sans méconnaître L. 5411-2. Les modalités d'application de R. 5411-2 se limitent donc à l'inscription : voie électronique, assistance, contenu des informations. Les deux arrêtés coexistent ; garder les deux régimes distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000048590203", "analysis": "L5411-2 impose le renouvellement périodique de l'inscription selon des modalités fixées par arrêté conjoint des ministres de l'emploi et des solidarités, en fonction des catégories de L. 5411-3, et l'obligation de déclarer les changements de situation."},
+  {"article_id": "LEGIARTI000050929401", "analysis": "R5411-2 organise l'inscription initiale (par la personne, par voie électronique ou avec assistance, ou par France Travail selon les catégories de L. 5411-1), son contenu, et renvoie ses modalités à un arrêté du seul ministre chargé de l'emploi. Il ne traite pas du renouvellement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000050929401"], "facts": "Un arrêté du ministre de l'emploi précise les pièces d'identité exigées lors de l'inscription en ligne.", "source_outcome": "Modalité d'application de R. 5411-2 : compétence du ministre de l'emploi.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048590203", "LEGIARTI000050929401"], "facts": "Le même arrêté fixe la périodicité mensuelle de l'actualisation selon les catégories.", "source_outcome": "Renouvellement relevant de L. 5411-2 : arrêté conjoint emploi-solidarités requis ; arrêté du seul ministre de l'emploi incompétent sur ce point.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048590203", "LEGIARTI000050929401"], "facts": "Un demandeur inscrit par France Travail lors de sa demande de RSA déménage.", "source_outcome": "Changement de situation à déclarer (L. 5411-2) ; la domiciliation initiale relevait de R. 5411-2.", "draft_outcome": "Même solution."}
+ ]
+}
