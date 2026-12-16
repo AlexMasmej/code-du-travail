@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-72ed146f6c3f521f6e74768ca7a91f22ec9a9b738fc96ff74efb9b32b989396d",
+ "conclusion": "regrouper",
+ "text": "Oui, les deux expressions désignent le même moment. R. 4624-10 fait réaliser la visite d'information et de prévention au plus tard trois mois « à compter de la prise effective du poste de travail ». R. 4426-7 soumet les travailleurs exposés aux agents biologiques des groupes 1 et 2 au suivi de R. 4624-10 et suivants, mais impose pour le groupe 2 que la visite initiale soit réalisée « avant l'affectation au poste ». L'affectation est le moment où le travailleur commence à occuper le poste et donc à être exposé : c'est la prise effective du poste. R. 4426-7 ne crée pas un autre point de référence ; il remplace, pour le groupe 2, le délai de trois mois après ce moment par une exigence de visite préalable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033769085", "analysis": "R4624-10 fixe la visite dans les trois mois de la prise effective du poste."},
+  {"article_id": "LEGIARTI000033769427", "analysis": "R4426-7 exige la visite avant l'affectation pour le groupe 2."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033769085", "LEGIARTI000033769427"], "facts": "Employé de bureau prenant son poste le 1er mars.", "source_outcome": "Visite au plus tard le 1er juin.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033769085", "LEGIARTI000033769427"], "facts": "Technicien de laboratoire exposé au groupe 2, embauché le 1er mars.", "source_outcome": "Visite avant le 1er mars.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769427"], "facts": "Travailleur exposé au groupe 3.", "source_outcome": "Suivi individuel renforcé.", "draft_outcome": "Même solution."}
+ ]
+}
