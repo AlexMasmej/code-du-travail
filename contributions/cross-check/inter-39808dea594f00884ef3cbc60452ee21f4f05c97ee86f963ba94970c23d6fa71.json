@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-39808dea594f00884ef3cbc60452ee21f4f05c97ee86f963ba94970c23d6fa71",
+ "conclusion": "arbitrage-requis",
+ "text": "Le renvoi du 2° est caduc. R. 4431-2 fixe trois niveaux d'exposition au bruit : valeurs limites (87 dB(A)), valeurs supérieures (85 dB(A)), qui déclenchent notamment l'action de R. 4435-1, et valeurs inférieures (80 dB(A)), qui déclenchent notamment l'examen audiométrique préventif de R. 4435-2. R. 4435-1 (hors lot) est abrogé selon la note de l'article : le renvoi du 2° ne déclenche plus aucune action propre, et la surveillance médicale renforcée qu'il prévoyait n'existe plus en tant que telle. Seul demeure l'examen audiométrique préventif de R. 4435-2, ouvert dès le dépassement des valeurs inférieures, à la demande du travailleur ou du médecin du travail, et donc a fortiori au-dessus des valeurs supérieures. Le corpus devrait signaler ce renvoi comme obsolète, et le texte supprimer la mention de R. 4435-1 au 2°. Arbitrage requis sur la mise à jour du tableau.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530386", "analysis": "R4431-2 fixe les seuils et renvoie au 2° à R. 4435-1, abrogé."},
+  {"article_id": "LEGIARTI000033769441", "analysis": "R4435-2 ouvre l'examen audiométrique préventif au-dessus des valeurs inférieures."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530386", "LEGIARTI000033769441"], "facts": "Travailleur exposé à 82 dB(A) demandant un audiogramme.", "source_outcome": "Examen audiométrique préventif au titre de R. 4435-2.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530386", "LEGIARTI000033769441"], "facts": "Travailleur exposé à 86 dB(A).", "source_outcome": "Renvoi à R. 4435-1 sans objet ; R. 4435-2 applicable.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018530386"], "facts": "Exposition quotidienne de 88 dB(A).", "source_outcome": "Valeur limite dépassée.", "draft_outcome": "Même solution."}
+ ]
+}
