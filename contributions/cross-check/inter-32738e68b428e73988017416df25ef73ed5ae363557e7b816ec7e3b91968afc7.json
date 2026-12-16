@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-32738e68b428e73988017416df25ef73ed5ae363557e7b816ec7e3b91968afc7",
+ "conclusion": "arbitrage-requis",
+ "text": "À la lettre, oui ; la cohérence suggère le contraire. R. 5134-45 prive l'employeur de l'aide à l'insertion professionnelle et l'oblige à reverser l'intégralité des sommes perçues en cas de rupture du contrat à son initiative avant la fin de l'aide, sous réserve des cas de R. 5134-46 et R. 5134-47. R. 5134-47 dispense de reversement, pour le contrat d'accompagnement dans l'emploi à durée déterminée, en cas de rupture anticipée par accord des parties, faute grave, force majeure ou pendant la période d'essai, l'employeur conservant l'aide au prorata des jours travaillés. L. 1243-1 autorise pourtant la rupture anticipée du CDD pour inaptitude constatée par le médecin du travail, et R. 5134-46 3°, selon la question, cite l'inaptitude parmi les cas de dispense pour le CDI. La liste de R. 5134-47 étant limitative, la rupture pour inaptitude d'un CDD n'est pas dispensée : l'employeur reverse tout. Ce résultat est difficile à justifier : la rupture pour inaptitude est imposée par l'état de santé du salarié, comme la force majeure, et elle est dispensée pour le CDI. Il s'explique probablement par une liste calquée sur les seuls motifs de rupture du CDD antérieurs à l'introduction de l'inaptitude dans L. 1243-1. Arbitrage requis : ajouter l'inaptitude constatée par le médecin du travail à R. 5134-47, ou confirmer le reversement.",
+ "sources": [
+  {"article_id": "LEGIARTI000026566025", "analysis": "R5134-47 dispense de reversement de l'aide, pour le CAE à durée déterminée, en cas de rupture anticipée par accord, faute grave, force majeure ou pendant l'essai ; il omet l'inaptitude."},
+  {"article_id": "LEGIARTI000026566030", "analysis": "R5134-45 supprime l'aide et impose le reversement intégral en cas de rupture à l'initiative de l'employeur avant la fin de l'aide, sauf les cas de R. 5134-46 et R. 5134-47."},
+  {"article_id": "LEGIARTI000029946319", "analysis": "L1243-1 autorise la rupture anticipée du CDD en cas d'accord, de faute grave, de force majeure ou d'inaptitude constatée par le médecin du travail."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000026566025", "LEGIARTI000026566030"], "facts": "Un employeur rompt pour faute grave un CAE à durée déterminée.", "source_outcome": "Pas de reversement ; aide conservée au prorata des jours travaillés.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000026566025", "LEGIARTI000026566030", "LEGIARTI000029946319"], "facts": "Un employeur rompt un CAE à durée déterminée pour inaptitude constatée par le médecin du travail.", "source_outcome": "Cas non visé par R. 5134-47 : reversement intégral selon R. 5134-45.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000026566030", "LEGIARTI000029946319"], "facts": "Le CDD prend fin à son terme avant la fin de l'aide.", "source_outcome": "Pas de rupture à l'initiative de l'employeur : R. 5134-45 ne s'applique pas.", "draft_outcome": "Même solution."}
+ ]
+}
