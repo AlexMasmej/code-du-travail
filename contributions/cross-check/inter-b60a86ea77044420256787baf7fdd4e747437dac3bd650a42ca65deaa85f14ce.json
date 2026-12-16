@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b60a86ea77044420256787baf7fdd4e747437dac3bd650a42ca65deaa85f14ce",
+ "conclusion": "regrouper",
+ "text": "Non. R. 4412-51-1 fait réaliser par les organismes accrédités de R. 4724-15 (hors lot) les analyses vérifiant le respect des valeurs limites biologiques ; en cas de dépassement, c'est le médecin du travail qui, s'il l'impute à l'exposition professionnelle, informe l'employeur « sous une forme non nominative » et le travailleur. R. 4724-15-1 soumet le personnel de l'organisme au secret professionnel et impose son indépendance à l'égard des établissements contrôlés. Combinés, ces textes réservent au médecin du travail la communication à l'employeur, sous forme anonymisée : les résultats biologiques individuels sont des données de santé couvertes par le secret, et l'organisme qui les adresserait nominativement à l'employeur méconnaîtrait à la fois son secret et le circuit prévu par R. 4412-51-1. L'organisme transmet les résultats au médecin du travail. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000021490949", "analysis": "R4724-15-1 soumet le personnel de l'organisme au secret et à l'indépendance."},
+  {"article_id": "LEGIARTI000033769365", "analysis": "R4412-51-1 réserve au médecin du travail l'information non nominative de l'employeur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000021490949", "LEGIARTI000033769365"], "facts": "Organisme transmettant les plombémies au médecin du travail, qui informe l'employeur sans nom.", "source_outcome": "Procédure régulière.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000021490949", "LEGIARTI000033769365"], "facts": "Organisme envoyant à l'employeur la liste nominative des salariés en dépassement.", "source_outcome": "Violation du secret et du circuit prévu.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769365"], "facts": "Dépassement attribué par le médecin à une exposition non professionnelle.", "source_outcome": "Pas d'information de l'employeur au titre de R. 4412-51-1.", "draft_outcome": "Même solution."}
+ ]
+}
