@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-372c86d62da347a9193d8ae85fc8bd318993642a4bdce45527867b57c58e37c0",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 518-23 du code monétaire et financier (hors lot) fixe le régime de rémunération des fonds consignés à la Caisse des dépôts : taux et modalités arrêtés par le ministre chargé de l'économie sur proposition du directeur général de la Caisse. R. 7124-36 fait porter les rémunérations des enfants du spectacle et du mannequinat sur un compte de dépôt ouvert à leur nom, dont « le taux et le mode de calcul des intérêts » sont fixés « dans les conditions prévues à l'article L. 518-23 » ; D. 3154-5 fait rémunérer les droits consignés d'un compte épargne-temps « dans les conditions fixées par l'article L. 518-23 ». Les deux formules désignent le même mécanisme ; la formule unique « rémunérées dans les conditions fixées par l'article L. 518-23 du code monétaire et financier » convient aux deux. Deux éléments restent propres à chaque article : le plancher du taux de l'intérêt légal de l'exercice en cours, protecteur des mineurs, dans R. 7124-36 ; le renvoi à la prescription de L. 518-24 dans D. 3154-5.",
+ "sources": [
+  {"article_id": "LEGIARTI000018521446", "analysis": "R7124-36 fait rémunérer le compte de dépôt des enfants du spectacle selon L. 518-23 CMF, avec plancher au taux d'intérêt légal."},
+  {"article_id": "LEGIARTI000033515952", "analysis": "D3154-5 fait rémunérer les droits consignés du compte épargne-temps selon L. 518-23 CMF, sous la prescription de L. 518-24."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018521446", "LEGIARTI000033515952"], "facts": "Le ministre fixe le taux de rémunération des consignations à 0,75 %.", "source_outcome": "Taux applicable au CET consigné ; pour l'enfant, s'applique s'il dépasse l'intérêt légal.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018521446"], "facts": "Le taux de consignation est inférieur au taux de l'intérêt légal de l'année.", "source_outcome": "Le compte du mineur est rémunéré au taux de l'intérêt légal.", "draft_outcome": "Même solution : plancher maintenu."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033515952"], "facts": "Un ancien salarié réclame ses droits de CET consignés trente ans plus tard.", "source_outcome": "Prescription de L. 518-24 CMF.", "draft_outcome": "Même solution."}
+ ]
+}
