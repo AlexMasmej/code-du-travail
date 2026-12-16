@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c174588eb4c02cd285badb85f4da7d0fc9b0b3ddf539bef44076093b6fb86550",
+ "conclusion": "garder-distinct",
+ "text": "Deux réponses. Sur la coquille : « en application au second alinéa » est une faute de construction ; il faut lire « en application du second alinéa du 1° du I de l'article L. 5311-10 ». Ce second alinéa permet effectivement, par dérogation et avec l'accord du préfet de région et du président du conseil régional, au CREFOP de prendre la dénomination de comité régional pour l'emploi : le renvoi vise le bon alinéa, seule la préposition est fautive. Sur la version : la version de L. 5311-10 reprise au corpus cesse d'être valable le 1er janvier 2027. R. 6123-3-16 renvoie à un alinéa précis ; si la version suivante déplace, modifie ou supprime cet alinéa, le renvoi devra être relu, voire corrigé. Le corpus devrait donc intégrer la version applicable à compter de 2027 pour vérifier la persistance de la base légale de la sous-section. Les règles restent distinctes ; correction rédactionnelle à prévoir.",
+ "sources": [
+  {"article_id": "LEGIARTI000048585432", "analysis": "L5311-10, I, 1°, second alinéa, permet au CREFOP de devenir comité régional pour l'emploi ; version valable jusqu'en 2027."},
+  {"article_id": "LEGIARTI000049752432", "analysis": "R6123-3-16 renvoie à cet alinéa avec une préposition fautive."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048585432", "LEGIARTI000049752432"], "facts": "Région ayant obtenu l'accord du préfet et du conseil régional en 2025.", "source_outcome": "Comité régional pour l'emploi soumis à la section, sous réserve de la sous-section.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048585432", "LEGIARTI000049752432"], "facts": "Même comité en 2027 après modification de L. 5311-10.", "source_outcome": "Renvoi à relire selon la nouvelle version.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048585432"], "facts": "Comité départemental faisant auditer un opérateur du réseau.", "source_outcome": "Audit permis par le II.", "draft_outcome": "Même solution."}
+ ]
+}
