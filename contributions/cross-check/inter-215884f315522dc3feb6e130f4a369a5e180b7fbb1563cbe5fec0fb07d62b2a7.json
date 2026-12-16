@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-215884f315522dc3feb6e130f4a369a5e180b7fbb1563cbe5fec0fb07d62b2a7",
+ "conclusion": "regrouper",
+ "text": "Le renvoi vise les trois cas. R. 4451-111 impose une organisation de la radioprotection lorsque l'employeur doit mettre en œuvre au moins l'une des mesures suivantes : 1° une surveillance dosimétrique individuelle « en application du I de l'article R. 4451-64 » ; 2° une délimitation de zone ; 3° des vérifications. Dans sa rédaction antérieure, R. 4451-64 comportait un I (surveillance dosimétrique individuelle des travailleurs classés et des travailleurs exposés au radon au-delà de 6 mSv) et un II (simple contrôle par moyens appropriés de l'exposition des autres travailleurs accédant aux zones). La version en vigueur depuis le 29 décembre 2025 n'a plus de subdivision : elle impose la surveillance dosimétrique individuelle au travailleur classé (1°), exposé au radon au-delà de 6 mSv (2°) ou affecté à l'un des groupes d'intervention en situation d'urgence de R. 4451-99 (3°, hors lot). Le I visé correspondait exactement à l'obligation de surveillance dosimétrique individuelle, distincte du II ; le renvoi doit se lire comme visant tout l'actuel R. 4451-64, dont les trois cas déclenchent cette surveillance. Le restreindre au 1° exclurait sans raison le radon, déjà couvert auparavant. Renvoi à corriger en « de l'article R. 4451-64 ».",
+ "sources": [
+  {"article_id": "LEGIARTI000047715574", "analysis": "R4451-111 impose une organisation de la radioprotection notamment en cas de surveillance dosimétrique au titre du I de R. 4451-64."},
+  {"article_id": "LEGIARTI000053220704", "analysis": "R4451-64, non subdivisé, impose la surveillance dosimétrique individuelle pour les travailleurs classés, exposés au radon ou affectés aux groupes d'urgence."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000047715574", "LEGIARTI000053220704"], "facts": "Un service de radiologie emploie des manipulateurs classés en catégorie B.", "source_outcome": "Surveillance dosimétrique et organisation de la radioprotection requises.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000047715574", "LEGIARTI000053220704"], "facts": "Des salariés d'une cave en zone granitique sont exposés au radon au-delà de 6 mSv par an, sans zone délimitée.", "source_outcome": "Surveillance dosimétrique (2°) : organisation de la radioprotection requise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047715574", "LEGIARTI000053220704"], "facts": "Un salarié non classé est affecté au groupe d'intervention d'urgence de R. 4451-99.", "source_outcome": "Surveillance dosimétrique (3°) : organisation requise selon la lecture globale du renvoi.", "draft_outcome": "Même solution."}
+ ]
+}
