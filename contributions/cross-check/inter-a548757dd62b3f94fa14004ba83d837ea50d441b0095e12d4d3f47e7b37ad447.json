@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a548757dd62b3f94fa14004ba83d837ea50d441b0095e12d4d3f47e7b37ad447",
+ "conclusion": "garder-distinct",
+ "text": "Non. D. 6243-2, I, subordonne l'aide unique aux employeurs d'apprentis à deux éléments : « la transmission du contrat par l'employeur à l'opérateur de compétences au plus tard six mois après sa conclusion » et « le dépôt de celui-ci par l'opérateur » auprès du ministre. La syntaxe rattache le délai de six mois à la seule transmission par l'employeur ; le dépôt par l'opérateur est une condition sans délai. D. 6224-4 fait déposer le contrat par l'opérateur, par voie dématérialisée, sans délai chiffré, et informer simultanément du refus de prise en charge le cas échéant. Étendre le délai de six mois au dépôt ferait dépendre l'aide de l'employeur d'une diligence de l'opérateur qu'il ne maîtrise pas, ce que le texte n'a pas voulu en distinguant les deux actes. Le dépôt doit seulement être intervenu pour que l'aide soit attribuée ; l'opérateur reste tenu de déposer sans retard dans le cadre de la procédure de D. 6224-1 et suivants (hors lot). Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000039789643", "analysis": "D6224-4 fait déposer le contrat par l'OPCO sans délai chiffré."},
+  {"article_id": "LEGIARTI000052476041", "analysis": "D6243-2 enferme la seule transmission par l'employeur dans six mois."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000039789643", "LEGIARTI000052476041"], "facts": "Contrat transmis à l'OPCO au troisième mois, déposé au septième.", "source_outcome": "Aide due.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000039789643", "LEGIARTI000052476041"], "facts": "Contrat transmis par l'employeur au huitième mois.", "source_outcome": "Aide refusée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000039789643"], "facts": "Refus de prise en charge par l'OPCO.", "source_outcome": "Refus transmis avec le dépôt.", "draft_outcome": "Même solution."}
+ ]
+}
