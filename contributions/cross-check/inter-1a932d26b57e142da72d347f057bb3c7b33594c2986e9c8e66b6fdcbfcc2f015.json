@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1a932d26b57e142da72d347f057bb3c7b33594c2986e9c8e66b6fdcbfcc2f015",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 6411-1 décrit les missions du service public de la VAE et précise que l'information est délivrée « par l'intermédiaire du portail numérique mentionné à l'article R. 6411-2 » (hors lot) : R. 6411-1 ne crée pas de portail propre, il renvoie à celui de R. 6411-2. R. 6412-2 fait s'inscrire les candidats sur « le portail numérique mentionné à l'article R. 6411-2 », puis, dans son deuxième alinéa, met la liste des accompagnateurs à disposition sur « le portail mentionné à l'article R. 6411-1 ». D. 6323-7, 1°, subordonne la prise en charge par le CPF à l'inscription préalable des prestataires sur cette liste « mise à disposition sur ce portail », celui de R. 6411-2. Les deux renvois désignent donc le même portail national France VAE ; la mention de R. 6411-1 n'est qu'un renvoi indirect. Il serait plus clair d'harmoniser le deuxième alinéa de R. 6412-2 sur R. 6411-2. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048698968", "analysis": "R6411-1 délivre l'information VAE par le portail de R. 6411-2."},
+  {"article_id": "LEGIARTI000048700005", "analysis": "R6412-2 renvoie tantôt à R. 6411-2, tantôt à R. 6411-1 pour le portail."},
+  {"article_id": "LEGIARTI000051926774", "analysis": "D6323-7 exige l'inscription des accompagnateurs sur la liste du portail de R. 6411-2."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048698968", "LEGIARTI000048700005", "LEGIARTI000051926774"], "facts": "Un candidat s'inscrit sur France VAE et choisit un accompagnateur dans la liste.", "source_outcome": "Même portail ; prise en charge CPF possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048698968", "LEGIARTI000048700005", "LEGIARTI000051926774"], "facts": "Un prestataire non inscrit sur la liste accompagne un candidat pour une certification proposée sur le portail.", "source_outcome": "Pas de prise en charge CPF.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051926774"], "facts": "Certification non proposée sur le portail.", "source_outcome": "Inscription sur la liste non exigée.", "draft_outcome": "Même solution."}
+ ]
+}
