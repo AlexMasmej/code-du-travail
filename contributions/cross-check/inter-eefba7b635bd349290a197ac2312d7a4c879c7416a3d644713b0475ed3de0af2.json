@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-eefba7b635bd349290a197ac2312d7a4c879c7416a3d644713b0475ed3de0af2",
+ "conclusion": "regrouper",
+ "text": "Avec l'impôt réellement dû, donc indépendamment de la rectification. L. 3324-1, 1°, calcule la réserve de participation sur le bénéfice fiscal diminué de « l'impôt correspondant », dont la détermination pour les entreprises à l'impôt sur le revenu est renvoyée au décret. L. 3324-3 définit, pour ces entreprises, le bénéfice à retenir comme le bénéfice imposable diminué de la rémunération normale du chef d'entreprise non déduite et de certains déficits antérieurs imputés sur d'autres revenus. R. 3324-7 obtient l'impôt à retenir en appliquant au bénéfice imposable rectifié selon L. 3324-3 le taux moyen d'imposition de l'exploitant, égal à cent fois le rapport entre « l'impôt sur le revenu dû pour l'exercice considéré » et les revenus soumis à cet impôt, plafonné au taux normal de l'impôt sur les sociétés. Le décret distingue donc l'assiette, qui est rectifiée, et le taux, calculé sur l'impôt effectivement dû par le foyer de l'exploitant : la rectification n'est qu'une opération de calcul propre à la participation et ne modifie pas l'impôt dû. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903018", "analysis": "L3324-3 rectifie le bénéfice des entreprises à l'impôt sur le revenu pour la participation."},
+  {"article_id": "LEGIARTI000018533278", "analysis": "R3324-7 applique au bénéfice rectifié le taux moyen calculé sur l'impôt sur le revenu dû."},
+  {"article_id": "LEGIARTI000053544617", "analysis": "L3324-1 calcule la réserve sur le bénéfice diminué de l'impôt correspondant fixé par décret."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903018", "LEGIARTI000018533278", "LEGIARTI000053544617"], "facts": "Exploitant individuel : bénéfice imposable 200 000, rectifié à 160 000 ; taux moyen effectif 25 %.", "source_outcome": "Impôt à retenir : 40 000.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903018", "LEGIARTI000018533278", "LEGIARTI000053544617"], "facts": "Le taux moyen effectif de l'exploitant atteint 30 %.", "source_outcome": "Taux limité au taux normal de l'impôt sur les sociétés.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053544617"], "facts": "Société soumise à l'impôt sur les sociétés.", "source_outcome": "Impôt sur les sociétés correspondant, sans taux moyen.", "draft_outcome": "Même solution."}
+ ]
+}
