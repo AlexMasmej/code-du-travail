@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c2500ca5e67874970f248d12df7e1e91606023ed96faa80910bff7a329dd9c16",
+ "conclusion": "regrouper",
+ "text": "Non. L. 4641-4 place auprès du préfet de région un comité régional d'orientation des conditions de travail qui « participe à l'élaboration et au suivi des politiques publiques régionales » en santé, sécurité et conditions de travail, et à la coordination des acteurs. Cette formule générale fixe la mission du comité sans instituer de consultation obligatoire sur chaque mesure. R. 4641-18 la décline : participation aux diagnostics territoriaux (1°) et au plan régional santé au travail (2°), consultation sur la mise en œuvre régionale des politiques publiques « qui lui sont soumises par les autorités publiques » (3°), consultation sur les instruments régionaux d'orientation et information sur la mise en œuvre de ces politiques (5°). La participation exigée par la loi est assurée par l'ensemble de ces missions : la consultation sur les instruments d'orientation est obligatoire, et l'information sur la mise en œuvre est générale (5°), tandis que la consultation sur telle mesure de mise en œuvre relève du choix de l'autorité qui la soumet (3°). La loi n'impose donc pas de soumettre au comité toute mise en œuvre régionale. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043894233", "analysis": "L4641-4 fait participer le comité régional à l'élaboration et au suivi des politiques publiques régionales de santé et sécurité au travail et à la coordination des acteurs."},
+  {"article_id": "LEGIARTI000044804677", "analysis": "R4641-18 détaille ses missions : diagnostics, plan régional, consultation sur les mises en œuvre qui lui sont soumises, consultation sur les instruments d'orientation et information sur la mise en œuvre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043894233", "LEGIARTI000044804677"], "facts": "Le préfet adopte le plan régional santé au travail.", "source_outcome": "Participation du comité à son élaboration et à son suivi requise.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043894233", "LEGIARTI000044804677"], "facts": "La DREETS lance une campagne de contrôle régionale sans la soumettre au comité.", "source_outcome": "Consultation non obligatoire (3°) ; information du comité sur la mise en œuvre (5°).", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044804677"], "facts": "Un nouvel instrument régional d'orientation est adopté sans consultation du comité.", "source_outcome": "Méconnaissance du 5° de R. 4641-18.", "draft_outcome": "Même solution."}
+ ]
+}
