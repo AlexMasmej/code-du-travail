@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-38e112feda16a5b79a6e92e908e49ea8eff2a6dc4f6ee7eff9186b5266a13b99",
+ "conclusion": "regrouper",
+ "text": "Non, elle suit les réunions périodiques du premier alinéa, non toutes les réunions tenues. R. 2312-4 fixe la fréquence des inspections du CSE en matière de santé, sécurité et conditions de travail au moins à celle « des réunions prévues au premier alinéa » de L. 2315-27. Ce premier alinéa prévoit au moins quatre réunions annuelles consacrées en tout ou partie à ces attributions, « plus fréquemment en cas de besoin », notamment dans les branches à risques. Les réunions du deuxième alinéa (après accident grave, événement grave, demande motivée de deux membres) et celles convoquées par l'agent de contrôle sont exclues du renvoi. Le plancher est donc de quatre inspections par an ; si, en raison du besoin, davantage de réunions périodiques sont programmées (calendrier communiqué à l'inspection du travail), le minimum d'inspections augmente d'autant. Une réunion extraordinaire après accident n'impose pas une inspection supplémentaire au titre de R. 2312-4, même si une enquête peut être conduite par ailleurs. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036411550", "analysis": "R2312-4 aligne la fréquence minimale des inspections SSCT sur celle des réunions du premier alinéa de L. 2315-27."},
+  {"article_id": "LEGIARTI000036761943", "analysis": "L2315-27 prévoit au moins quatre réunions SSCT par an, plus en cas de besoin, et des réunions extraordinaires."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036411550", "LEGIARTI000036761943"], "facts": "Le CSE tient quatre réunions SSCT périodiques dans l'année.", "source_outcome": "Au moins quatre inspections.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036411550", "LEGIARTI000036761943"], "facts": "Dans une usine chimique, six réunions SSCT périodiques sont programmées.", "source_outcome": "Au moins six inspections.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036411550", "LEGIARTI000036761943"], "facts": "Quatre réunions périodiques plus deux réunions extraordinaires après accidents graves.", "source_outcome": "Minimum de quatre inspections.", "draft_outcome": "Même solution."}
+ ]
+}
