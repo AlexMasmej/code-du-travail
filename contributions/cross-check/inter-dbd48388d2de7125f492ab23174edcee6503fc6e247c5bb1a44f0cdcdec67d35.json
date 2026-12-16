@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-dbd48388d2de7125f492ab23174edcee6503fc6e247c5bb1a44f0cdcdec67d35",
+ "conclusion": "regrouper",
+ "text": "Non, le document de l'ASP en tient lieu pour ces mentions. R. 3243-1 énumère les mentions du bulletin de paie, dont, au 16°, celles relatives à l'activité partielle (nombre d'heures indemnisées, taux appliqué et sommes versées au titre de l'indemnité). R. 5122-17 prévoit que, dans les cas de R. 5122-16 (hors lot), où l'allocation est versée directement au salarié par l'Agence de services et de paiement (notamment en cas de procédure collective ou de difficultés financières de l'employeur), c'est l'ASP qui remet au salarié un document comportant les mentions du 16°. Le bulletin de paie retrace les sommes que l'employeur verse : lorsqu'il n'est pas le payeur de l'indemnité, il ne peut en attester le paiement, et le document de l'ASP se substitue à lui sur ce point. Le bulletin de l'employeur reste dû pour le reste de la rémunération et peut mentionner les heures chômées, mais sans les mentions de paiement du 16°. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000041757485", "analysis": "R5122-17 fait remettre par l'ASP un document portant les mentions du 16° en cas de paiement direct."},
+  {"article_id": "LEGIARTI000048841718", "analysis": "R3243-1 fixe les mentions du bulletin de paie, dont celles de l'activité partielle au 16°."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000041757485", "LEGIARTI000048841718"], "facts": "L'employeur verse l'indemnité d'activité partielle et se fait rembourser.", "source_outcome": "Mentions du 16° sur le bulletin de paie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000041757485", "LEGIARTI000048841718"], "facts": "Employeur en redressement judiciaire ; l'ASP paie directement l'allocation.", "source_outcome": "Document de l'ASP portant les mentions du 16°.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048841718"], "facts": "Salarié travaillant partiellement le même mois.", "source_outcome": "Bulletin de l'employeur pour les heures travaillées.", "draft_outcome": "Même solution."}
+ ]
+}
