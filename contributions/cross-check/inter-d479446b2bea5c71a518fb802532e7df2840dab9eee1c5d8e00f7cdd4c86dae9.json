@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d479446b2bea5c71a518fb802532e7df2840dab9eee1c5d8e00f7cdd4c86dae9",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1422-3 fait créer ou supprimer les conseils de prud'hommes et fixer, modifier ou transférer leur ressort et leur siège par décrets en Conseil d'État. R. 1431-3 fait consulter le Conseil supérieur de la prud'homie sur les projets de loi et de règlement relatifs, au 4°, « aux décrets pris en application de l'article L. 1422-3 ». Lue littéralement, la formule viserait des projets de textes « relatifs » à des décrets existants, ce qui n'a guère de sens ; le Conseil supérieur est consulté en amont, sur les projets de décrets eux-mêmes portant création, suppression ou modification des conseils et de leur ressort. La lecture « les projets de décrets pris en application de l'article L. 1422-3 » est la seule cohérente avec la fonction consultative ; une reformulation du 4° supprimerait l'ambiguïté sans changer le droit. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901466", "analysis": "L1422-3 renvoie à des décrets la création, la suppression et le ressort des conseils."},
+  {"article_id": "LEGIARTI000033232209", "analysis": "R1431-3, 4°, fait consulter le Conseil supérieur sur ces décrets."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901466", "LEGIARTI000033232209"], "facts": "Projet de décret supprimant un conseil de prud'hommes.", "source_outcome": "Consultation préalable du Conseil supérieur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901466", "LEGIARTI000033232209"], "facts": "Projet de décret modifiant seulement le ressort de deux conseils.", "source_outcome": "Consultation préalable également requise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033232209"], "facts": "Projet de décret sur la formation des conseillers.", "source_outcome": "Consultation au titre du 2°.", "draft_outcome": "Même solution."}
+ ]
+}
