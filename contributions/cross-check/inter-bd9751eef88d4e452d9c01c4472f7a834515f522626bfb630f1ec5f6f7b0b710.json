@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bd9751eef88d4e452d9c01c4472f7a834515f522626bfb630f1ec5f6f7b0b710",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 7422-3 permet à l'autorité administrative de fixer, spontanément ou sur demande, pour tout ou partie du territoire, les temps d'exécution de certains travaux à domicile. R. 7422-6 fait prendre l'arrêté correspondant après avis des commissions départementales ou, pour l'ensemble du territoire, d'une commission nationale des temps d'exécution, dont la composition est fixée « dans chaque cas par arrêté du ministre chargé du travail », sans autre condition. R. 7422-9 règle une autre procédure, celle des taux horaires de salaires des professions de L. 7422-7 (hors lot), après avis des commissions départementales ou de la commission nationale des salaires, dont la composition est fixée par arrêté « après consultation des organisations d'employeurs et de travailleurs intéressées représentatives au niveau national ». Les deux commissions sont distinctes, composées dans chaque cas par un arrêté propre ; la consultation imposée pour l'une ne vaut pas pour l'autre, et son absence dans R. 7422-6 n'est pas une lacune que l'interprète peut combler. La consultation des organisations reste possible pour la commission des temps d'exécution, mais elle n'est pas obligatoire. Les articles doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904769", "analysis": "L7422-3 permet à l'autorité administrative de fixer les temps d'exécution de certains travaux à domicile."},
+  {"article_id": "LEGIARTI000018520973", "analysis": "R7422-9 fixe les taux horaires de salaires après avis de commissions et impose la consultation des organisations représentatives sur la composition de la commission nationale des salaires."},
+  {"article_id": "LEGIARTI000018520981", "analysis": "R7422-6 fait fixer les temps d'exécution après avis de commissions, la composition de la commission nationale étant arrêtée par le ministre sans consultation prévue."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904769", "LEGIARTI000018520981"], "facts": "Le ministre fixe pour tout le territoire les temps d'exécution de travaux de couture à domicile.", "source_outcome": "Avis de la commission nationale des temps d'exécution, composée par arrêté sans consultation obligatoire.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018520973", "LEGIARTI000018520981"], "facts": "Le ministre compose la commission des temps d'exécution sans consulter les organisations représentatives.", "source_outcome": "Régulier : la consultation de R. 7422-9 ne vaut que pour la commission des salaires.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018520973"], "facts": "Le ministre compose la commission nationale des salaires sans consultation.", "source_outcome": "Arrêté de composition irrégulier.", "draft_outcome": "Même solution."}
+ ]
+}
