@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4a40c1f906ec5cc5836337bebd74480c69c5fd1a5a04c8594d5b4aacac89b652",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3261-9 rend « définitivement périmés » les titres-mobilité non présentés au remboursement par un organisme de L. 3261-7 (hors lot : commerçants et prestataires acceptant les titres) avant la fin du deuxième mois suivant l'expiration de « leur période d'utilisation », la contre-valeur des titres périmés étant versée au budget des activités sociales et culturelles de l'entreprise. R. 3261-13-4 fixe la « durée de validité » des titres, déterminée par l'émetteur, au moins jusqu'au dernier jour de l'année civile d'émission. La période d'utilisation est celle pendant laquelle le salarié peut utiliser le titre auprès des prestataires, c'est-à-dire sa durée de validité : les deux expressions désignent le même intervalle, la loi renvoyant au décret pour en fixer les modalités. Pour un titre émis en mars 2025 avec la validité minimale, le salarié peut l'utiliser jusqu'au 31 décembre 2025 et le prestataire doit le présenter avant le 28 février 2026 ; une validité plus longue fixée par l'émetteur reporte d'autant le délai de présentation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000039785061", "analysis": "L3261-9 fixe la péremption deux mois après la période d'utilisation."},
+  {"article_id": "LEGIARTI000044507372", "analysis": "R3261-13-4 fixe la durée de validité par l'émetteur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000039785061", "LEGIARTI000044507372"], "facts": "Titre valable jusqu'au 31 décembre présenté le 15 février.", "source_outcome": "Remboursement dû.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000039785061", "LEGIARTI000044507372"], "facts": "Titre présenté le 15 mars suivant.", "source_outcome": "Périmé, contre-valeur au budget ASC.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044507372"], "facts": "Émetteur fixant une validité au 30 juin de l'année suivante.", "source_outcome": "Validité admise.", "draft_outcome": "Même solution."}
+ ]
+}
