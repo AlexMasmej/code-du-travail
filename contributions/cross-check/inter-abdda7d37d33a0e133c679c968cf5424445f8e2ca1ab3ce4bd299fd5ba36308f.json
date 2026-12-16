@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-abdda7d37d33a0e133c679c968cf5424445f8e2ca1ab3ce4bd299fd5ba36308f",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 2122-34, pour la mesure d'audience dans les entreprises de moins de onze salariés, fait fixer par un arrêté du ministre du travail la période de dépôt des candidatures et des documents de propagande ainsi que le modèle des documents de candidature. Pour le scrutin des travailleurs des plateformes, R. 7343-23 renvoie à un arrêté du ministre du travail les modalités et la période de dépôt des candidatures et le modèle des documents, et R. 7343-35 à un arrêté du même ministre les conditions de présentation des documents de propagande, la date limite de leur dépôt et le délai de validation par l'Autorité des relations sociales des plateformes d'emploi. Les deux arrêtés ont le même auteur, la même nature et portent sur le même scrutin ; rien n'impose deux actes distincts, et la pratique de R. 2122-34 montre l'intérêt d'un arrêté unique fixant un calendrier cohérent. Un seul arrêté peut donc satisfaire les deux renvois, à condition de traiter chacun des objets exigés. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000032493086", "analysis": "R2122-34 fait fixer par un même arrêté dépôt des candidatures et de la propagande pour le scrutin TPE."},
+  {"article_id": "LEGIARTI000044630214", "analysis": "R7343-23 renvoie à un arrêté ministériel le dépôt des candidatures du scrutin des plateformes."},
+  {"article_id": "LEGIARTI000044630247", "analysis": "R7343-35 renvoie à un arrêté ministériel la présentation et la date de dépôt des documents de propagande."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000044630214", "LEGIARTI000044630247"], "facts": "Le ministre prend un arrêté unique fixant le calendrier des candidatures et de la propagande du scrutin des plateformes.", "source_outcome": "Les deux renvois sont satisfaits.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000044630214", "LEGIARTI000044630247"], "facts": "Le ministre prend deux arrêtés successifs.", "source_outcome": "Également régulier.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000032493086", "LEGIARTI000044630247"], "facts": "L'arrêté unique omet le délai de validation des documents de propagande.", "source_outcome": "R. 7343-35 non entièrement mis en œuvre.", "draft_outcome": "Même solution."}
+ ]
+}
