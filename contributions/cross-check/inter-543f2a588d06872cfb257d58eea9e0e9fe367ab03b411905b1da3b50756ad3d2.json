@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-543f2a588d06872cfb257d58eea9e0e9fe367ab03b411905b1da3b50756ad3d2",
+ "conclusion": "garder-distinct",
+ "text": "Pas directement. R. 7345-2 et R. 7345-12 déclarent gratuit le mandat des membres du conseil d'administration (hors président, sous réserve du remboursement des frais) et du conseil des acteurs des plateformes de l'Autorité des relations sociales des plateformes d'emploi (ARPE). D. 7343-75 indemnise le temps passé par les représentants des travailleurs des plateformes désignés en application de L. 7343-12 (hors lot) : le temps des réunions de la commission de négociation, et, au prorata, l'exercice des autres fonctions de représentation dans la limite de 144 heures par an, portée à 198 heures pour ceux qui participent aux séances des deux conseils de l'ARPE. La gratuité porte sur le mandat de membre de l'établissement public : aucune rémunération n'est due par l'ARPE à ce titre. L'indemnisation de D. 7343-75 compense, pour le travailleur indépendant, la perte d'activité liée à ses fonctions de représentant, au titre de L. 7343-12. Le plafond majoré tient compte du temps de séance aux conseils sans le rémunérer comme mandat : les deux règles ont des causes différentes et se cumulent sans contradiction. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000045658086", "analysis": "R7345-12 : conseil des acteurs gratuit."},
+  {"article_id": "LEGIARTI000048723539", "analysis": "R7345-2 : CA gratuit."},
+  {"article_id": "LEGIARTI000049781944", "analysis": "D7343-75 : 144 ou 198 heures."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045658086", "LEGIARTI000048723539", "LEGIARTI000049781944"], "facts": "Livreur représentant siégeant au conseil des acteurs.", "source_outcome": "Indemnisé jusqu'à 198 heures, mandat gratuit.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045658086", "LEGIARTI000048723539", "LEGIARTI000049781944"], "facts": "Personnalité qualifiée au conseil des acteurs.", "source_outcome": "Pas d'indemnisation D. 7343-75.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049781944"], "facts": "Représentant ne siégeant à aucun conseil.", "source_outcome": "Plafond de 144 heures.", "draft_outcome": "Même solution."}
+ ]
+}
