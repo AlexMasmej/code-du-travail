@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2aac4faf393f2e9139846178d6ca7f303105d8de7ce088fe51368ecf78edcaea",
+ "conclusion": "regrouper",
+ "text": "Oui, en pratique. R. 4211-3, 5°, impose au dossier de maintenance de préciser les dispositions prises « pour la localisation des espaces d'attente sécurisés au sens des articles R. 4216-2-1, R. 4216-2-2 et R. 4216-2-3 » et leurs caractéristiques. En visant R. 4216-2-3, qui exempte un niveau soit situé en rez-de-chaussée avec des dégagements accessibles, soit comportant deux compartiments suffisants, le texte intègre l'exemption au périmètre des dispositions à décrire. Lorsque tous les niveaux en bénéficient, il n'y a pas d'espace à localiser, mais les dispositions prises pour l'évacuation des personnes handicapées (dégagements accessibles, compartiments et passage sécurisé) sont l'équivalent à décrire. Le dossier mentionne donc l'exemption et ses fondements, ce qui permet à l'utilisateur de maintenir les conditions qui la justifient. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000024768822", "analysis": "R4216-2-3 : exemption par niveau."},
+  {"article_id": "LEGIARTI000024769357", "analysis": "R4211-3, 5° : dossier de maintenance."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000024768822", "LEGIARTI000024769357"], "facts": "Bâtiment compartimenté sur tous les niveaux.", "source_outcome": "Dossier décrivant compartiments et exemption.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024768822", "LEGIARTI000024769357"], "facts": "Étage doté d'un espace d'attente sécurisé.", "source_outcome": "Localisation et caractéristiques.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024768822"], "facts": "Rez-de-chaussée sans dégagement accessible.", "source_outcome": "Pas d'exemption.", "draft_outcome": "Même solution."}
+ ]
+}
