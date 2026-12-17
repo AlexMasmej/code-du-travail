@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9cd5fa2e82c698d562db8cf950313d9c3a3274fcd406609f6459b8b1cee1210a",
+ "conclusion": "garder-distinct",
+ "text": "Le gabarit de R. 4324-41 est celui de l'équipement en configuration de déplacement. R. 4324-41 impose aux équipements de travail mobiles comportant des éléments qui, « pendant le travail, dépassent le gabarit » (bras, flèches, stabilisateurs, outils latéraux), d'être munis, pendant le transport ou le déplacement, de dispositifs maintenant ces éléments en position de sécurité, vérifiables par le conducteur. La comparaison entre la position de travail et la position de transport n'a de sens que rapportée à l'enveloppe propre de l'engin lorsqu'il roule : c'est cette enveloppe que les éléments déployés dépassent, et dans laquelle ils doivent être ramenés. R. 4323-50 emploie le même mot pour une autre chose : le gabarit suffisant des voies de circulation, c'est-à-dire l'espace libre offert par l'infrastructure. Les deux notions s'articulent (l'équipement replié doit tenir dans le gabarit de la voie) mais ne se confondent pas : un élément peut dépasser le gabarit de l'engin sans excéder celui d'une voie large, et l'obligation de R. 4324-41 s'applique quand même. Les deux notions restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531174", "analysis": "R4324-41 vise le gabarit de l'équipement."},
+  {"article_id": "LEGIARTI000018531419", "analysis": "R4323-50 vise le gabarit des voies."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531174", "LEGIARTI000018531419"], "facts": "Pelle déplaçant sur chantier sa flèche verrouillée en position transport.", "source_outcome": "Conforme.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531174", "LEGIARTI000018531419"], "facts": "Stabilisateurs non verrouillés sur une voie très large.", "source_outcome": "Méconnaissance de R. 4324-41.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531419"], "facts": "Voie encombrée de palettes.", "source_outcome": "Méconnaissance de R. 4323-50.", "draft_outcome": "Même solution."}
+ ]
+}
