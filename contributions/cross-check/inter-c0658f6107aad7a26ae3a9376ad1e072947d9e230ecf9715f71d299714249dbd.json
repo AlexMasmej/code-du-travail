@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c0658f6107aad7a26ae3a9376ad1e072947d9e230ecf9715f71d299714249dbd",
+ "conclusion": "arbitrage-requis",
+ "text": "Le renvoi est ambigu. D. 6323-21-1 applique « les règles et les sanctions prévues aux articles R. 6332-27 à R. 6332-29 » à la gestion « des fonds dont la commission paritaire interprofessionnelle régionale peut disposer au 31 décembre » au titre de sa section financière (1° de D. 6323-20-6, hors lot), celle du financement des projets de transition professionnelle. R. 6332-27 comporte deux règles distinctes pour les opérateurs de compétences : la première plafonne à 10 % des produits de formation de l'exercice les fonds propres de chaque section comptable dédiée à l'alternance, aux périodes de reconversion ou au plan de développement des compétences ; la seconde plafonne les disponibilités au tiers des charges du dernier exercice clos. Le vocabulaire de D. 6323-21-1 (« fonds dont [elle] peut disposer au 31 décembre ») reprend celui de la seconde phrase ; la première vise nommément trois sections propres aux OPCO, dont aucune n'est la section des CPIR. Lecture stricte : seule la règle des disponibilités s'applique. Lecture large : le renvoi global aux « règles » de R. 6332-27 transpose aussi le plafond de fonds propres à la section des CPIR. Arbitrage requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000051777188", "analysis": "D6323-21-1 applique aux fonds disponibles des CPIR les règles et sanctions de R. 6332-27 à R. 6332-29."},
+  {"article_id": "LEGIARTI000055061716", "analysis": "R6332-27 plafonne les fonds propres des sections OPCO et les disponibilités au 31 décembre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000051777188", "LEGIARTI000055061716"], "facts": "Une CPIR dispose au 31 décembre de disponibilités supérieures au tiers de ses charges.", "source_outcome": "Plafond des disponibilités applicable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000051777188", "LEGIARTI000055061716"], "facts": "Les fonds propres de la section financière d'une CPIR dépassent 10 % de ses produits.", "source_outcome": "Application du plafond de fonds propres incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000055061716"], "facts": "La section alternance d'un OPCO dépasse le plafond de fonds propres.", "source_outcome": "Plafond de la première phrase applicable.", "draft_outcome": "Même solution."}
+ ]
+}
