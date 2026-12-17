@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3406decfadd80a321f420714757dbaef69530d0aa6020baddbff19fd78f20518",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2352-5, pour la société européenne, fait désigner les membres du groupe spécial de négociation par les organisations syndicales parmi leurs élus au CSE ou leurs représentants syndicaux, et prévoit que la désignation est notifiée par l'organisation syndicale « à l'employeur » selon des modalités réglementaires. D. 2362-7, applicable à la société coopérative européenne, impose la notification à l'employeur par lettre recommandée avec avis de réception. Une société coopérative européenne peut être constituée par des personnes physiques, qui participent alors à la constitution au même titre que les entités juridiques (régime de la SCE, hors lot). L'employeur au sens de ces textes est celui des salariés représentés, destinataire naturel de l'information puisqu'il doit organiser la participation de ses salariés et supporter les frais : lorsque le participant est une personne physique employant des salariés, c'est elle-même. Elle reçoit donc la notification par lettre recommandée. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018776794", "analysis": "D2362-7 impose la notification à l'employeur par LRAR."},
+  {"article_id": "LEGIARTI000035653175", "analysis": "L2352-5 fait notifier la désignation à l'employeur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018776794", "LEGIARTI000035653175"], "facts": "Société participante employant 200 salariés en France.", "source_outcome": "Notification à la société par LRAR.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018776794", "LEGIARTI000035653175"], "facts": "Agriculteur personne physique participant, employant cinq salariés.", "source_outcome": "Notification à l'agriculteur lui-même.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035653175"], "facts": "Membre désigné par une société participante d'un autre État membre.", "source_outcome": "Règles de cet État.", "draft_outcome": "Même solution."}
+ ]
+}
