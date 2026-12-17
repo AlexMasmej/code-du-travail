@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2d5a6aac90a0ad82c6443c5371698637119a8f75dbf4ef6364168939d7321d65",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5312-19 permet au directeur général de France Travail, et R. 5312-25 au directeur régional ou d'établissement, de déléguer leurs pouvoirs « dans le cadre fixé par une délibération du conseil d'administration ». Aucun des deux textes n'exige une délibération distincte ; l'article indéfini « une délibération » désigne l'acte par lequel le conseil fixe le cadre, non un acte propre à chaque délégant. Une délibération unique peut donc encadrer les deux niveaux de délégation, à condition de distinguer, pour chacun, les pouvoirs délégables, les délégataires possibles (personnels placés sous l'autorité du délégant) et les limites applicables, de sorte que chaque cadre soit identifiable. Elle peut aussi organiser la cohérence entre délégation du directeur général et subdélégation régionale. Une délibération qui ne fixerait de cadre que pour le directeur général ne permettrait pas au directeur régional de déléguer ses pouvoirs. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049816419", "analysis": "R5312-25 : délégation du directeur régional."},
+  {"article_id": "LEGIARTI000049816426", "analysis": "R5312-19 : délégation du directeur général."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049816419", "LEGIARTI000049816426"], "facts": "Délibération unique à deux volets.", "source_outcome": "Cadres valables.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049816419", "LEGIARTI000049816426"], "facts": "Délibération ne visant que le directeur général.", "source_outcome": "Pas de délégation régionale de pouvoirs.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049816419"], "facts": "Délégation de signature régionale.", "source_outcome": "Sans délibération.", "draft_outcome": "Même solution."}
+ ]
+}
