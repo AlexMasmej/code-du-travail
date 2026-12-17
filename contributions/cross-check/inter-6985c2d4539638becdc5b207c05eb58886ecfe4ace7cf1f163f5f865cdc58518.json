@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6985c2d4539638becdc5b207c05eb58886ecfe4ace7cf1f163f5f865cdc58518",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 3332-30 rend applicables aux investissements réalisés dans les plans d'épargne d'entreprise les articles D. 3324-37 à D. 3324-39 (hors lot), « selon les modalités précisées par le règlement de ces plans ». R. 3334-1 étend au plan d'épargne pour la retraite collectif (PERCO) les dispositions de R. 3332-30 à R. 3332-32 relatives à l'indisponibilité et au régime social et fiscal. L'extension d'une disposition à un autre plan emporte la transposition de ses termes : « ces plans » désigne, pour le PERCO, le plan auquel la règle est appliquée, donc le règlement du PERCO lui-même. Un renvoi au règlement du PEE serait d'ailleurs impossible lorsque l'entreprise dispose d'un PERCO sans PEE propre (PEI, PEG). Les articles se lisent ensemble ; on notera que le PERCO a depuis laissé place au PER collectif (hors lot), ce qui peut rendre ces articles largement résiduels.",
+ "sources": [
+  {"article_id": "LEGIARTI000018533066", "analysis": "R3334-1 étend R. 3332-30 au PERCO."},
+  {"article_id": "LEGIARTI000018533088", "analysis": "R3332-30 renvoie au règlement de ces plans."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018533066", "LEGIARTI000018533088"], "facts": "PERCO dont le règlement prévoit les modalités d'investissement.", "source_outcome": "Modalités du règlement du PERCO.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018533066", "LEGIARTI000018533088"], "facts": "Entreprise ayant un PERCO sans PEE.", "source_outcome": "Règlement du PERCO seul applicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018533088"], "facts": "Investissement dans un PEE.", "source_outcome": "Règlement du PEE.", "draft_outcome": "Même solution."}
+ ]
+}
