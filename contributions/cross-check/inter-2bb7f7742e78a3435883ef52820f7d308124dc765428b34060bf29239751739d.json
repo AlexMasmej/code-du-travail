@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2bb7f7742e78a3435883ef52820f7d308124dc765428b34060bf29239751739d",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7343-26 dispose que les organisations reconnues représentatives des plateformes en application de L. 7343-24 (hors lot) désignent « un nombre de représentants déterminé par décret ». D. 7343-88, pris pour son application, fixe ce nombre à huit, pour les mêmes organisations. Le décret complète exactement la loi, sans rien y ajouter ni retrancher ; la loi seule est incomplète pour le lecteur, qui ignore combien de représentants les plateformes envoient dans le dialogue social de secteur. Un renvoi à D. 7343-88, ou la mention du nombre dans la fiche, donne la règle complète. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000045524499", "analysis": "L7343-26 renvoie le nombre au décret."},
+  {"article_id": "LEGIARTI000046322141", "analysis": "D7343-88 fixe huit représentants."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045524499", "LEGIARTI000046322141"], "facts": "Organisations de plateformes VTC désignant leurs représentants.", "source_outcome": "Huit représentants.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045524499", "LEGIARTI000046322141"], "facts": "Organisations voulant en désigner dix.", "source_outcome": "Limité à huit.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045524499"], "facts": "Organisation non reconnue représentative.", "source_outcome": "Ne désigne pas de représentant.", "draft_outcome": "Même solution."}
+ ]
+}
