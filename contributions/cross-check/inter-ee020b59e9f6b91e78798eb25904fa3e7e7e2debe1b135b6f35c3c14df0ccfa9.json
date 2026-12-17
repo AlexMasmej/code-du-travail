@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ee020b59e9f6b91e78798eb25904fa3e7e7e2debe1b135b6f35c3c14df0ccfa9",
+ "conclusion": "regrouper",
+ "text": "Oui, en principe. D. 3131-7 permet, en cas de surcroît d'activité et à défaut d'accord collectif, de réduire le repos quotidien « dans les conditions définies aux articles D. 3121-5 à D. 3121-7 ». D. 3121-5 fait adresser par l'employeur à l'inspecteur du travail une demande, accompagnée des justifications utiles et de l'avis du CSE s'il existe, sur laquelle l'inspecteur statue dans les quinze jours ; D. 3121-6 permet, en cas d'urgence, d'anticiper sous sa responsabilité, à charge de présenter immédiatement une demande de régularisation ou d'informer l'inspecteur si une demande est pendante ; D. 3121-7 ouvre un recours hiérarchique d'un mois devant le DREETS. Le renvoi transpose ces règles mutatis mutandis : on lit « réduction du repos quotidien » là où les textes disent « dépassement de la durée quotidienne maximale ». La réduction suppose donc une demande motivée, l'avis du CSE et une autorisation de l'inspecteur rendue dans les quinze jours, sauf urgence régularisée a posteriori, avec possibilité de recours. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033509368", "analysis": "D3121-6 organise l'urgence et la régularisation."},
+  {"article_id": "LEGIARTI000033510039", "analysis": "D3131-7 renvoie à D. 3121-5 à D. 3121-7 pour la réduction du repos."},
+  {"article_id": "LEGIARTI000033516338", "analysis": "D3121-7 ouvre le recours hiérarchique."},
+  {"article_id": "LEGIARTI000036483289", "analysis": "D3121-5 impose demande, avis du CSE et décision en quinze jours."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033509368", "LEGIARTI000033510039", "LEGIARTI000033516338", "LEGIARTI000036483289"], "facts": "Pic de commandes, demande de réduction du repos avec avis du CSE.", "source_outcome": "Autorisation de l'inspecteur dans les quinze jours.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033509368", "LEGIARTI000033510039", "LEGIARTI000033516338", "LEGIARTI000036483289"], "facts": "Panne urgente imposant une réduction immédiate.", "source_outcome": "Réduction anticipée, demande de régularisation immédiate.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033516338"], "facts": "Refus de l'inspecteur contesté six semaines après notification.", "source_outcome": "Recours tardif.", "draft_outcome": "Même solution."}
+ ]
+}
