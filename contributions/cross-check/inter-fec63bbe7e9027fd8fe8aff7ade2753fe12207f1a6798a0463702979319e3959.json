@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-fec63bbe7e9027fd8fe8aff7ade2753fe12207f1a6798a0463702979319e3959",
+ "conclusion": "regrouper",
+ "text": "Oui ; le renvoi à L. 2315-37 est une erreur de numérotation. R. 2312-56 fixe, pour le comité des activités sociales et culturelles interentreprises, l'assiette des ressources prises en compte pour l'appréciation des seuils « mentionnés à l'article L. 2315-37 et à la sous-section 9 » (établissement et contrôle des comptes du CSE). Or L. 2315-37 concerne la création d'une CSSCT imposée par l'inspecteur dans les entreprises de moins de trois cents salariés : il ne comporte aucun seuil de ressources. La sous-section 9 en contient deux, fixés par décret : L. 2315-64, II (présentation simplifiée des comptes, au regard de deux des trois critères salariés, ressources, bilan) et L. 2315-65 (comptabilité ultra-simplifiée sous un seuil de ressources). Le renvoi pertinent désigne donc ces articles ; la mention de L. 2315-37 provient vraisemblablement de l'ancienne numérotation du projet d'ordonnance et devrait être corrigée. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000035627352", "analysis": "L2315-64 : comptes simplifiés."},
+  {"article_id": "LEGIARTI000035627354", "analysis": "L2315-65 : livre de recettes."},
+  {"article_id": "LEGIARTI000036262445", "analysis": "L2315-37 : CSSCT, sans seuil de ressources."},
+  {"article_id": "LEGIARTI000036413351", "analysis": "R2312-56 : renvoi erroné."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035627352", "LEGIARTI000035627354", "LEGIARTI000036262445", "LEGIARTI000036413351"], "facts": "CASC interentreprises vérifiant son droit au livre de recettes.", "source_outcome": "Toutes ressources prises en compte (L2315-65).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035627352", "LEGIARTI000035627354", "LEGIARTI000036262445", "LEGIARTI000036413351"], "facts": "CSSCT imposée par l'inspecteur.", "source_outcome": "Sans lien avec les ressources.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035627352"], "facts": "Un seul des trois critères dépassé.", "source_outcome": "Présentation simplifiée possible.", "draft_outcome": "Même solution."}
+ ]
+}
