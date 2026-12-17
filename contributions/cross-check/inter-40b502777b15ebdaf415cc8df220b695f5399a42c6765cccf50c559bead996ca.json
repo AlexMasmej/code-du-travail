@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-40b502777b15ebdaf415cc8df220b695f5399a42c6765cccf50c559bead996ca",
+ "conclusion": "garder-distinct",
+ "text": "Non, l'arrêt ne suffit pas. R. 4324-14 impose un organe de service d'arrêt prioritaire qui interrompt l'alimentation des actionneurs : c'est une fonction d'arrêt opérationnel, que l'ordre de marche suivant peut lever. R. 4323-15 exige, avant tous travaux de maintenance à l'arrêt, que « toutes mesures » soient prises pour empêcher la remise en marche inopinée. R. 4324-18 et R. 4324-19 prévoient à cette fin des dispositifs identifiables et accessibles d'isolation de chaque source d'énergie, permettant aux opérateurs intervenant en zone dangereuse de s'assurer de la séparation. L'interruption par l'organe d'arrêt ne garantit ni la séparation de toutes les énergies (pneumatique, hydraulique, énergie résiduelle) ni l'impossibilité d'une remise en marche par un tiers ou un automatisme : pour les travaux de R. 4323-15, l'isolation par les dispositifs de R. 4324-18 et R. 4324-19, complétée par la condamnation (consignation), est nécessaire. Les fonctions d'arrêt et d'isolation restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531230", "analysis": "R4324-19 : séparation vérifiable."},
+  {"article_id": "LEGIARTI000018531232", "analysis": "R4324-18 : dispositifs d'isolation."},
+  {"article_id": "LEGIARTI000018531244", "analysis": "R4324-14 : organe d'arrêt."},
+  {"article_id": "LEGIARTI000018531501", "analysis": "R4323-15 : empêcher la remise en marche."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531230", "LEGIARTI000018531232", "LEGIARTI000018531244", "LEGIARTI000018531501"], "facts": "Débourrage d'un convoyeur arrêté par le bouton d'arrêt.", "source_outcome": "Isolation et consignation requises.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531230", "LEGIARTI000018531232", "LEGIARTI000018531244", "LEGIARTI000018531501"], "facts": "Réglage impossible à l'arrêt.", "source_outcome": "Dispositions particulières et instruction écrite.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531244"], "facts": "Arrêt d'urgence en production.", "source_outcome": "Priorité sur la mise en marche.", "draft_outcome": "Même solution."}
+ ]
+}
