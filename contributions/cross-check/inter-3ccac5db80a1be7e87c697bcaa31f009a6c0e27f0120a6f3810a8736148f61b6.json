@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3ccac5db80a1be7e87c697bcaa31f009a6c0e27f0120a6f3810a8736148f61b6",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5311-6, 1°, fait délibérer le Comité national pour l'emploi sur les orientations stratégiques nationales « proposées par le bureau ». R. 5311-12, II, confie au bureau la proposition de ces orientations et, en son dernier alinéa, prévoit qu'en l'absence de proposition ou de décision du bureau, le président du comité ou son représentant exerce les prérogatives du II. Cette substitution a pour objet d'éviter le blocage de la procédure : la proposition du président tient lieu de celle du bureau, et le comité délibère sur elle au titre du 1°, dans les conditions de R. 5311-11 (hors lot). Lire le 1° comme exigeant une proposition émanant formellement du bureau priverait le mécanisme de suppléance de tout effet. La substitution ne vaut toutefois qu'en cas de carence du bureau, non lorsque celui-ci a formulé une proposition que le président désapprouve. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049316775", "analysis": "R5311-6, 1° : orientations proposées par le bureau."},
+  {"article_id": "LEGIARTI000049316789", "analysis": "R5311-12 : suppléance du président."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049316775", "LEGIARTI000049316789"], "facts": "Bureau sans proposition, président propose les orientations.", "source_outcome": "Le comité délibère au titre du 1°.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049316775", "LEGIARTI000049316789"], "facts": "Bureau a proposé, président veut substituer sa version.", "source_outcome": "Pas de substitution, proposition du bureau.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049316789"], "facts": "Bureau n'arrête pas le calendrier des travaux.", "source_outcome": "Le président l'arrête.", "draft_outcome": "Même solution."}
+ ]
+}
