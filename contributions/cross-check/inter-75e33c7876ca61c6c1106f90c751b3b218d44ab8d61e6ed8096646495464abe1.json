@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-75e33c7876ca61c6c1106f90c751b3b218d44ab8d61e6ed8096646495464abe1",
+ "conclusion": "garder-distinct",
+ "text": "Non, le texte ne l'exige pas. R. 4511-10 impose aux chefs des entreprises extérieures de faire connaître « par écrit » à l'entreprise utilisatrice, avant l'intervention, les éléments d'organisation : date d'arrivée et durée, nombre prévisible de travailleurs, responsable de l'intervention, sous-traitants et travaux sous-traités. R. 4513-6, en cours d'opération, oblige le chef de l'entreprise extérieure à informer le chef de l'entreprise utilisatrice de l'affectation de nouveaux travailleurs, et à leur délivrer l'information de R. 4512-15 (hors lot), sans exiger de forme. Le formalisme écrit de R. 4511-10 vise l'information préalable, qui sert à l'inspection commune et au plan de prévention ; il ne s'étend pas d'office à l'information ponctuelle de R. 4513-6. Toutefois, si l'arrivée des nouveaux travailleurs porte le nombre au-delà de celui déclaré par écrit, la mise à jour du 2° de R. 4511-10 justifie un écrit, et la preuve de l'information plaide de toute façon pour cette forme. Les deux régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529809", "analysis": "R4511-10 impose une information écrite préalable, dont le nombre prévisible de travailleurs."},
+  {"article_id": "LEGIARTI000020398167", "analysis": "R4513-6 impose d'informer l'entreprise utilisatrice de l'affectation de nouveaux travailleurs, sans forme prescrite."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529809"], "facts": "Une entreprise de maintenance annonce avant le chantier six intervenants.", "source_outcome": "Information écrite obligatoire.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000020398167"], "facts": "En cours d'opération, un intervenant malade est remplacé ; le chef d'entreprise prévient par téléphone.", "source_outcome": "Information orale suffisante.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529809", "LEGIARTI000020398167"], "facts": "En cours d'opération, quatre travailleurs supplémentaires s'ajoutent aux six annoncés.", "source_outcome": "Nombre prévisible dépassé : mise à jour écrite conseillée.", "draft_outcome": "Même solution."}
+ ]
+}
