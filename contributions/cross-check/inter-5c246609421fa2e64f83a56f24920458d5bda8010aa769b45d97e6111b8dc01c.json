@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5c246609421fa2e64f83a56f24920458d5bda8010aa769b45d97e6111b8dc01c",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4624-15, 3°, et R. 4624-27, 3°, dispensent d'une nouvelle visite d'information et de prévention ou d'un nouvel examen d'aptitude à l'embauche lorsque, notamment, « aucune mesure formulée au titre de l'article L. 4624-3 ou aucun avis d'inaptitude rendu en application L. 4624-4 n'a été émis » pendant la période de référence (cinq ou trois ans pour la visite, deux ans pour l'examen). L'omission de « de l'article » est une coquille évidente : le premier membre de la phrase emploie la forme complète, et L. 4624-4 est précisément l'article qui organise l'avis d'inaptitude (étude de poste, échange avec le salarié et l'employeur, constat qu'aucun aménagement n'est possible, conclusions écrites assorties d'indications de reclassement). Aucune autre lecture n'est concevable. Il faut lire « rendu en application de l'article L. 4624-4 » ; la correction rédactionnelle est souhaitable mais n'emporte aucune difficulté de fond. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033024926", "analysis": "L4624-4 organise l'avis d'inaptitude."},
+  {"article_id": "LEGIARTI000033769066", "analysis": "R4624-15, 3°, renvoie à L. 4624-4 avec une coquille."},
+  {"article_id": "LEGIARTI000033769096", "analysis": "R4624-27, 3°, comporte la même coquille."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033024926", "LEGIARTI000033769066", "LEGIARTI000033769096"], "facts": "Salarié sans avis d'inaptitude depuis cinq ans, même emploi.", "source_outcome": "Pas de nouvelle visite.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033024926", "LEGIARTI000033769066", "LEGIARTI000033769096"], "facts": "Avis d'inaptitude rendu il y a un an.", "source_outcome": "Nouvelle visite ou examen requis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769096"], "facts": "Salarié en suivi renforcé, dernier examen il y a trois ans.", "source_outcome": "Nouvel examen d'aptitude requis.", "draft_outcome": "Même solution."}
+ ]
+}
