@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1b36b999999ae8d833a71e5a94bc2574fe98ce661bb9f59438485f9cefc6c083",
+ "conclusion": "regrouper",
+ "text": "R. 5426-15 et R. 5426-17 confient au « directeur mentionné à l'article R. 5312-26 » le prononcé de la pénalité administrative de L. 5426-5 (hors lot) pour fraude délibérée, après procédure contradictoire, et la décision motivée dans les quinze jours. R. 5312-26 mentionne deux directeurs de France Travail : le directeur régional, qui prend notamment les décisions de sanction des demandeurs d'emploi et de gestion des droits, prestations et aides ; et le directeur d'un établissement créé sur le fondement du 7° de R. 5312-6, qui prend les décisions opposables entrant dans le champ des missions que lui confient les délibérations. Le renvoi est à lire en fonction de la compétence matérielle : la pénalité est prononcée par le directeur régional, compétent de droit commun pour les sanctions et les prestations, sauf si la délibération créant un établissement lui a confié les missions en cause (par exemple le traitement de certaines prestations ou du contrôle), auquel cas son directeur est compétent. Une rédaction distinguant ces deux cas lèverait l'ambiguïté du singulier « le directeur ». Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000038033006", "analysis": "R5426-15 : pénalité par le directeur."},
+  {"article_id": "LEGIARTI000038033013", "analysis": "R5426-17 : décision motivée."},
+  {"article_id": "LEGIARTI000049794800", "analysis": "R5312-26 : deux directeurs, compétences."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038033006", "LEGIARTI000038033013", "LEGIARTI000049794800"], "facts": "Fraude aux allocations dans une région.", "source_outcome": "Directeur régional prononce.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038033006", "LEGIARTI000038033013", "LEGIARTI000049794800"], "facts": "Fraude relevant d'un établissement national dédié.", "source_outcome": "Directeur de l'établissement prononce.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038033013"], "facts": "Audition demandée.", "source_outcome": "Quinze jours après l'audition.", "draft_outcome": "Même solution."}
+ ]
+}
