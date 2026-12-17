@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c9c5e2b76990f1cd5828577b3ebea6b8d312e4b2fe1ba6316fdb852c5e0f59f5",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7343-26 fait désigner, par les organisations reconnues représentatives des plateformes (L. 7343-24), un nombre de représentants fixé par décret, sans dire à quelle fin. L. 7343-54 donne cette fin : ces représentants, avec ceux des travailleurs désignés selon L. 7343-12, composent dans chaque secteur la commission de négociation, instituée par accord de secteur ou, à défaut d'accord homologué, selon un décret, pour négocier des accords, dialoguer sur les conditions de travail et échanger des informations. Sans ce lien, la lecture de L. 7343-26 reste incomplète : le lecteur ignore l'instance où siègent les représentants désignés, et donc la portée de la désignation. Un renvoi (« ... en vue de siéger à la commission de négociation prévue à l'article L. 7343-54 ») orienterait utilement le lecteur. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000045524499", "analysis": "L7343-26 : désignation des représentants."},
+  {"article_id": "LEGIARTI000045524571", "analysis": "L7343-54 : commission de négociation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045524499", "LEGIARTI000045524571"], "facts": "Organisation de plateformes VTC désignant ses représentants.", "source_outcome": "Siège à la commission du secteur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045524499", "LEGIARTI000045524571"], "facts": "Absence d'accord de secteur homologué.", "source_outcome": "Composition fixée par décret.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045524499"], "facts": "Organisation non représentative.", "source_outcome": "Pas de désignation.", "draft_outcome": "Même solution."}
+ ]
+}
