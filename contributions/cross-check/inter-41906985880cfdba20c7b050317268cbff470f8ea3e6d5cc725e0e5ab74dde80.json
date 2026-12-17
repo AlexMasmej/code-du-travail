@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-41906985880cfdba20c7b050317268cbff470f8ea3e6d5cc725e0e5ab74dde80",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 320-4 est un article de l'ancienne numérotation du code du travail, conservé dans le corpus, qui impose à l'employeur une déclaration annuelle avant le 31 janvier à l'organisme de recouvrement (préretraites, cessations anticipées, mises à la retraite d'office « dans les conditions de l'article L. 122-14-13 », licenciements de salariés de soixante ans et plus), sous peine d'une pénalité de six cents fois le SMIC horaire. L. 1221-18, issu de la recodification, reprend la même obligation en visant les mises à la retraite « dans les conditions des articles L. 1237-5 à L. 1237-10 » et en l'étendant aux salariés de cinquante-cinq ans et plus licenciés ou ayant conclu une rupture conventionnelle. L'ancien L. 122-14-13, qui régissait la mise à la retraite, a été recodifié dans L. 1237-5 et suivants : L. 1237-5 définit la mise à la retraite à l'âge du taux plein automatique et la procédure d'interrogation annuelle du salarié. Le renvoi de L. 320-4 vise donc ces articles. Les deux textes portent la même obligation ; L. 1221-18, plus récent et plus large, est celui qui s'applique, L. 320-4 devant être tenu pour une version antérieure. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037064951", "analysis": "L320-4 renvoie à l'ancien L. 122-14-13."},
+  {"article_id": "LEGIARTI000037064963", "analysis": "L1221-18 renvoie à L. 1237-5 à L. 1237-10."},
+  {"article_id": "LEGIARTI000052437183", "analysis": "L1237-5 régit la mise à la retraite par l'employeur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037064951", "LEGIARTI000037064963", "LEGIARTI000052437183"], "facts": "Salarié mis à la retraite à 67 ans en 2025.", "source_outcome": "Déclaré avant le 31 janvier 2026.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037064951", "LEGIARTI000037064963", "LEGIARTI000052437183"], "facts": "Rupture conventionnelle d'un salarié de 57 ans.", "source_outcome": "Déclaration au titre de L. 1221-18, non de L. 320-4.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000052437183"], "facts": "Salarié refusant de partir à l'interrogation annuelle.", "source_outcome": "Pas de mise à la retraite pendant un an.", "draft_outcome": "Même solution."}
+ ]
+}
