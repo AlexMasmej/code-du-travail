@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-258d7d26c0e69c19226f3439790ebb01ae21bf81e36729c36a782358c4618c85",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4625-10, dans la sous-section consacrée au suivi individuel des travailleurs temporaires, permet que les visites « réalisées en application de la sous-section 1 de la section 2 du présent chapitre » soient effectuées pour plusieurs emplois, dans la limite de trois. Au chapitre V, la sous-section 1 de la section 2 ne contient que R. 4625-2, sans rapport avec des visites. Au chapitre IV, la sous-section 1 de la section 2 (« Dispositions relatives au suivi de l'état de santé des travailleurs ») organise la visite d'information et de prévention, dont R. 4624-10 fixe le principe et le délai de trois mois, ainsi que le suivi individuel renforcé. C'est à ces visites que s'applique logiquement la règle des trois emplois, qui permet à une visite de valoir pour plusieurs missions d'intérim. « Du présent chapitre » est une erreur pour « du chapitre IV » ; la rédaction devrait être corrigée. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033769085", "analysis": "R4624-10 : VIP, ch. IV."},
+  {"article_id": "LEGIARTI000033769162", "analysis": "R4625-10 : renvoi erroné au ch. V."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033769085", "LEGIARTI000033769162"], "facts": "Intérimaire vu une fois pour cariste, magasinier et préparateur.", "source_outcome": "Visite valable pour les trois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033769085", "LEGIARTI000033769162"], "facts": "Quatrième emploi.", "source_outcome": "Nouvelle visite.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769085"], "facts": "VIP au quatrième mois.", "source_outcome": "Délai dépassé.", "draft_outcome": "Même solution."}
+ ]
+}
