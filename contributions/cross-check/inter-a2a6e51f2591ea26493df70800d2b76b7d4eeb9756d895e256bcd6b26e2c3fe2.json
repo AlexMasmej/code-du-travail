@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a2a6e51f2591ea26493df70800d2b76b7d4eeb9756d895e256bcd6b26e2c3fe2",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas sur le fondement de ce texte. D. 5422-4-1, I, ouvre l'accès aux données du traitement de bonus-malus de l'assurance chômage (D. 5422-4) à deux catégories : 1° les organismes de recouvrement des contributions mentionnés à L. 5427-1 (Urssaf, CGSS, MSA, France Travail, caisse de Saint-Pierre-et-Miquelon selon les cas) ; 2° le cas échéant, l'organisme du dernier alinéa du I de D. 5422-4 (hors lot). L'alinéa suivant autorise « l'organisme mentionné à l'alinéa précédent » à sous-traiter par convention le stockage, données rendues illisibles pour le sous-traitant. Le renvoi désigne le seul organisme du 2°, au singulier ; les organismes du 1°, pluriels et désignés par une autre formule, n'en bénéficient pas. Une faculté de sous-traitance de données personnelles, dérogation à l'accès strictement limité, s'interprète strictement. Ces organismes restent soumis à leurs propres règles (RGPD, article 28, et textes de la sécurité sociale) pour recourir à des sous-traitants. Les deux régimes doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000047869060", "analysis": "D5422-4-1, I : accès et sous-traitance."},
+  {"article_id": "LEGIARTI000048600544", "analysis": "L5427-1 : organismes de recouvrement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000047869060", "LEGIARTI000048600544"], "facts": "Urssaf voulant externaliser le stockage.", "source_outcome": "Non couvert par D5422-4-1.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000047869060", "LEGIARTI000048600544"], "facts": "Organisme du 2° externalisant avec chiffrement.", "source_outcome": "Autorisé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047869060"], "facts": "Employeur consultant les données.", "source_outcome": "Contrôle d'exactitude seul.", "draft_outcome": "Même solution."}
+ ]
+}
