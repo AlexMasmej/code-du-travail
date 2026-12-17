@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bc628b37fb4a4e22135eb8779782d6a75408b572396f34825d46d8116a2e934c",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 1142-10, deuxième alinéa, laisse à l'employeur un mois pour présenter ses observations et justifier sa défaillance avant la pénalité pour absence d'index d'égalité professionnelle ; ce délai « peut être prorogé d'un mois » à sa demande. D. 1142-14 fait courir le délai de deux mois de notification motivée du taux de pénalité « à compter de l'expiration du délai prévu au deuxième alinéa de l'article D. 1142-10 ». Le délai prorogé reste le délai prévu à cet alinéa, qui organise lui-même la prorogation : son expiration est celle du délai effectivement applicable. Cette lecture est la seule compatible avec la fonction du dispositif, qui veut que le taux soit fixé au vu des observations et justifications de l'employeur ; faire courir le délai de notification avant la fin du délai prorogé permettrait de sanctionner sans les avoir reçues. Le point de départ est donc reporté d'un mois en cas de prorogation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000038026047", "analysis": "D1142-10 : délai d'un mois prorogeable."},
+  {"article_id": "LEGIARTI000038026063", "analysis": "D1142-14 : notification sous deux mois."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038026047", "LEGIARTI000038026063"], "facts": "Pas de prorogation, observations au 30e jour.", "source_outcome": "Notification dans les deux mois suivants.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038026047", "LEGIARTI000038026063"], "facts": "Prorogation accordée d'un mois.", "source_outcome": "Point de départ reporté.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038026063"], "facts": "Revenus non communiqués sous deux mois.", "source_outcome": "Base forfaitaire.", "draft_outcome": "Même solution."}
+ ]
+}
