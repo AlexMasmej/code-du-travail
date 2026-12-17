@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-550f395d5ade09c51636339bc9d2a5393165e6b0352b6208da129d4d5bc04c1a",
+ "conclusion": "regrouper",
+ "text": "Du jour de la transmission du bilan. R. 6352-23 fait adresser par le prestataire déclaré son bilan pédagogique et financier au préfet de région, le cas échéant au ministère, avant le 30 avril de chaque année, éventuellement par le téléservice Mon Activité Formation. R. 6351-17, III, conserve les données personnelles « collectées dans le cadre de la transmission du bilan » pendant quatre ans pour les besoins du contrôle de L. 6361-2, en renvoyant les modalités de conservation et de suppression à un arrêté. Le texte rattache la durée à la collecte, qui se réalise par la transmission : en l'absence de précision contraire de l'arrêté, les quatre ans courent de la date à laquelle chaque bilan est effectivement transmis, et non du 30 avril ni de la clôture de l'exercice qu'il retrace. Un bilan transmis tardivement fait courir le délai à sa date de réception. Ce délai de quatre ans est cohérent avec celui de I pour les données de la déclaration ; le IV porte à douze ans la conservation pour la finalité statistique de R. 6351-14, 8° (hors lot). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043766609", "analysis": "R6352-23 : transmission avant le 30 avril."},
+  {"article_id": "LEGIARTI000052016206", "analysis": "R6351-17 : quatre ans depuis la collecte."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043766609", "LEGIARTI000052016206"], "facts": "Bilan transmis le 15 avril 2026.", "source_outcome": "Conservation jusqu'au 15 avril 2030.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043766609", "LEGIARTI000052016206"], "facts": "Bilan transmis en retard le 10 juin.", "source_outcome": "Délai couru du 10 juin.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000052016206"], "facts": "Données utilisées pour des statistiques.", "source_outcome": "Conservation douze ans.", "draft_outcome": "Même solution."}
+ ]
+}
