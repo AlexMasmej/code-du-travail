@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0921b5e34af5daa89ab708415e6a2dc2734fecda20607cfb8df6aebccced6367",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4163-12 fait consommer les points du compte professionnel de prévention point par point pour la formation (1° de R. 4163-11, hors lot) et par tranche de 10 points pour les deux autres utilisations, dont le passage à temps partiel. D. 4163-26 calcule, pour ce passage à temps partiel (2° du I de L. 4163-7), le nombre de jours de complément de rémunération par la formule « nombre de points utilisés / 10 × 60 / coefficient de réduction de la durée du travail », arrondie au jour entier. Les points étant consommés par tranches de dix pour cette utilisation, le « nombre de points utilisés » est nécessairement un multiple de dix, et le quotient par dix donne un nombre entier de tranches, chacune valant 60 jours avant application du coefficient. Le seul arrondi nécessaire porte donc sur la division par le coefficient, ce que prévoit le texte. Les articles se lisent ensemble ; la formule pourrait être exprimée en « nombre de tranches de dix points ».",
+ "sources": [
+  {"article_id": "LEGIARTI000036331818", "analysis": "R4163-12 impose la consommation par tranche de 10 points."},
+  {"article_id": "LEGIARTI000047962455", "analysis": "D4163-26 divise le nombre de points par 10."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036331818", "LEGIARTI000047962455"], "facts": "Salarié utilisant 20 points pour un mi-temps (coefficient 0,5).", "source_outcome": "Deux tranches, 240 jours.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036331818", "LEGIARTI000047962455"], "facts": "Salarié voulant utiliser 25 points pour un temps partiel.", "source_outcome": "Seuls 20 points consommables.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036331818"], "facts": "Utilisation de 7 points pour une formation.", "source_outcome": "Consommation point par point.", "draft_outcome": "Même solution."}
+ ]
+}
