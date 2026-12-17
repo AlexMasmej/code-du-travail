@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2a41bee269c630a25b99ec659f7fe7589069ecab1639e509a199d1b12b3068b0",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4322-3 fait tenir la notice d'instructions des équipements de travail et moyens de protection à la disposition de l'inspection du travail, des services de prévention de la sécurité sociale et de « l'organisme agréé saisi conformément à l'article R. 4722-26 ». Dans la numérotation actuelle, R. 4722-26 permet de faire vérifier par un organisme accrédité la conformité des installations électriques, qui ne sont ni des équipements de travail ni des moyens de protection et n'ont pas de notice d'instructions au sens du chapitre. R. 4722-5 permet à l'agent de contrôle de faire vérifier par un organisme accrédité la conformité des équipements de travail de L. 4321-1 : c'est cet organisme qui a besoin de la notice pour apprécier la conformité. Le renvoi à R. 4722-26 est un vestige de la numérotation de 2008, non mis à jour lors des réécritures de 2020-2021 ; il faut lire R. 4722-5, et « accrédité » au lieu d'« agréé ». Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531539", "analysis": "R4322-3 : renvoi périmé."},
+  {"article_id": "LEGIARTI000041541450", "analysis": "R4722-5 : équipements de travail."},
+  {"article_id": "LEGIARTI000043128412", "analysis": "R4722-26 : installations électriques."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531539", "LEGIARTI000041541450", "LEGIARTI000043128412"], "facts": "Organisme vérifiant une presse demandant la notice.", "source_outcome": "Notice communiquée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531539", "LEGIARTI000041541450", "LEGIARTI000043128412"], "facts": "Vérification d'une installation électrique.", "source_outcome": "Pas de notice d'équipement en cause.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000041541450"], "facts": "Organisme saisi après le délai fixé.", "source_outcome": "Manquement.", "draft_outcome": "Même solution."}
+ ]
+}
