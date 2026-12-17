@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-067e78fee2f03545bf749e0a1c8d86969245e879abff64072570acc70f946990",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 5213-2-1, dans sa rédaction en vigueur depuis le 1er janvier 2025, fait mettre en œuvre le dispositif d'emploi accompagné « sur décision » de la CDAPH « ou sur prescription » des organismes de L. 5214-3-1, L. 5312-1 et L. 5314-1 (Cap emploi, France Travail, missions locales), et prévoit une convention individuelle conclue entre l'organisme gestionnaire, la personne et « son employeur ». D. 5213-93, en vigueur depuis 2017, ne connaît que la décision d'admission de la CDAPH (I) et prévoit sa notification à l'intéressé, au gestionnaire et, « le cas échéant », à l'employeur (III). 1° « Le cas échéant » renvoie à l'existence d'un employeur : lorsque le travailleur en a un, la notification est due, d'autant que l'employeur doit signer la convention individuelle. 2° Le décret n'est pas à jour : il ignore la prescription par les organismes du service public de l'emploi, ajoutée par la loi. 3° Faute de texte, la notification du III ne s'applique pas littéralement à une prescription ; la loi prévoit seulement que ces organismes informent la commission. La logique du dispositif (convention signée par l'employeur) commanderait une information de l'employeur dans les deux cas, mais elle n'est pas organisée. Arbitrage requis : actualiser D. 5213-93 pour la prescription et ses notifications.",
+ "sources": [
+  {"article_id": "LEGIARTI000033730547", "analysis": "D5213-93 ne vise que la décision de la CDAPH."},
+  {"article_id": "LEGIARTI000048590283", "analysis": "L5213-2-1 ajoute la prescription des organismes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033730547", "LEGIARTI000048590283"], "facts": "Décision de la CDAPH pour un salarié en poste.", "source_outcome": "Notification à l'employeur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033730547", "LEGIARTI000048590283"], "facts": "Prescription par Cap emploi pour un salarié en poste.", "source_outcome": "Notification non organisée.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033730547"], "facts": "Décision pour un demandeur d'emploi sans employeur.", "source_outcome": "Pas de notification à un employeur.", "draft_outcome": "Même solution."}
+ ]
+}
