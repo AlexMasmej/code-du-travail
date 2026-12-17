@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c32122590dd8bc0f5db1fb33020800ff579e07e76ac6b8418b291e2412abb93d",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1442-13-3 permet au ministre de la justice ou au premier président de la cour d'appel de saisir la Commission nationale de discipline des conseillers prud'hommes « après audition de celui-ci par le premier président » ; L. 1442-16 permet de proposer la suspension d'un conseiller « qui a été préalablement entendu par le premier président ». L'audition est ainsi une condition légale de la saisine et de la suspension. R. 1442-22-8 impose à l'autorité qui saisit la commission ou son président de transmettre « toutes les pièces afférentes à la poursuite ». Le compte rendu de l'audition est une pièce afférente à la poursuite au premier chef : il établit que la condition préalable a été remplie et recueille les explications du conseiller, nécessaires au respect des droits de la défense et à l'appréciation des faits par la commission. Son absence empêcherait la commission de vérifier la régularité de sa saisine. Le compte rendu doit donc être transmis, y compris lorsque la saisine émane du ministre, l'audition ayant été conduite par le premier président. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000030996607", "analysis": "L1442-13-3 subordonne la saisine à l'audition."},
+  {"article_id": "LEGIARTI000031091200", "analysis": "L1442-16 subordonne la suspension à l'audition."},
+  {"article_id": "LEGIARTI000033748174", "analysis": "R1442-22-8 impose la transmission de toutes les pièces."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000030996607", "LEGIARTI000031091200", "LEGIARTI000033748174"], "facts": "Premier président saisissant la commission après audition.", "source_outcome": "Compte rendu transmis avec les pièces.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000030996607", "LEGIARTI000031091200", "LEGIARTI000033748174"], "facts": "Saisine par le ministre sans compte rendu d'audition au dossier.", "source_outcome": "Dossier incomplet, régularité non vérifiable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000031091200"], "facts": "Conseiller poursuivi pénalement.", "source_outcome": "Suspension possible jusqu'à la décision pénale.", "draft_outcome": "Même solution."}
+ ]
+}
