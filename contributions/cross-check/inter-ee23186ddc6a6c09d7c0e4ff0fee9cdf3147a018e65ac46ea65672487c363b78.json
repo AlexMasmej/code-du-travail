@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ee23186ddc6a6c09d7c0e4ff0fee9cdf3147a018e65ac46ea65672487c363b78",
+ "conclusion": "arbitrage-requis",
+ "text": "Le plan de prévention, selon la logique des textes, mais R. 4462-5 ne le dit pas. R. 4462-5, III, fait reporter les conclusions de l'étude de sécurité des chargements et déchargements d'explosifs par une entreprise extérieure dans le « protocole de sécurité prévu à l'article R. 4515-4 ». Or ce protocole, qui remplace le plan de prévention, n'existe que dans le champ de R. 4515-1 : opérations d'entreprises extérieures transportant des marchandises en provenance ou à destination d'un lieu extérieur à l'enceinte de l'entreprise d'accueil. Un chargement entre deux installations du même site n'entre pas dans ce champ : aucun protocole n'est établi et le régime de droit commun des entreprises extérieures s'applique, avec inspection commune et plan de prévention (R. 4512-6, hors lot). Le I de R. 4462-5 prévoit déjà l'annexion des conclusions au plan de prévention pour les activités pyrotechniques internes. Le renvoi du III, général, laisse un vide pour ce cas ; il conviendrait de le limiter aux opérations relevant de R. 4515-1 et de viser le plan de prévention pour les autres. Un arbitrage est requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529684", "analysis": "R4515-4 : protocole de sécurité."},
+  {"article_id": "LEGIARTI000036483788", "analysis": "R4462-5, III : report au protocole."},
+  {"article_id": "LEGIARTI000036483935", "analysis": "R4515-1 : opérations externes seulement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529684", "LEGIARTI000036483788", "LEGIARTI000036483935"], "facts": "Sous-traitant déplaçant des munitions entre deux ateliers du site.", "source_outcome": "Pas de protocole ; plan de prévention.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529684", "LEGIARTI000036483788", "LEGIARTI000036483935"], "facts": "Transporteur livrant des explosifs depuis l'extérieur.", "source_outcome": "Conclusions au protocole.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036483788"], "facts": "Chantier soumis à coordination.", "source_outcome": "Annexe au PPSPS.", "draft_outcome": "Même solution."}
+ ]
+}
