@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c918e7adeea99dc5e4e8a05015313ac686e4f3124db11b4bab1a80353a8868cd",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6211-2 soumet les formations par apprentissage conduisant à un diplôme à un contrôle pédagogique associant les corps d'inspection ou agents habilités des ministres certificateurs et « des représentants désignés par les branches professionnelles et les chambres consulaires », selon des modalités fixées par décret en Conseil d'État. R. 6251-1, pris « pour l'application du dernier alinéa de l'article L. 6211-2 », compose les missions de contrôle d'inspecteurs ou agents publics (1°), d'experts désignés par les commissions paritaires régionales de l'emploi ou, à défaut, nationales (2°) et d'experts désignés par les chambres consulaires (3°). Les commissions paritaires de l'emploi étant les instances paritaires des branches, le décret organise par leur intermédiaire la désignation des représentants des branches visés par la loi : les experts du 2° sont ces représentants. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037386056", "analysis": "L6211-2 : représentants des branches."},
+  {"article_id": "LEGIARTI000037872712", "analysis": "R6251-1, 2° : experts des CPE."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037386056", "LEGIARTI000037872712"], "facts": "Expert désigné par la CPRE de la métallurgie.", "source_outcome": "Représentant de la branche.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037386056", "LEGIARTI000037872712"], "facts": "Absence de désignation par la CPRE.", "source_outcome": "Désignation par la CPNE, mise en demeure.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037872712"], "facts": "Expert administrateur d'un CFA.", "source_outcome": "Incompatibilité.", "draft_outcome": "Même solution."}
+ ]
+}
