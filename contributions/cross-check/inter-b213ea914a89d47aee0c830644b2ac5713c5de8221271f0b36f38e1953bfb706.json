@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b213ea914a89d47aee0c830644b2ac5713c5de8221271f0b36f38e1953bfb706",
+ "conclusion": "regrouper",
+ "text": "Non, pas une VAE systématique. L. 5134-22 fait indiquer dans la demande d'aide à l'insertion professionnelle pour un contrat d'accompagnement dans l'emploi (CAE) les modalités d'orientation et d'accompagnement, et prévoir « des actions de formation professionnelle et de validation des acquis de l'expérience nécessaires à la réalisation de son projet professionnel ». R. 5134-17, 4°, a, fait mentionner dans la demande « la nature des actions prévues » en matière d'orientation, d'accompagnement, de formation et de VAE, « en application de l'article L. 5134-22 ». Le décret ne crée pas d'obligation autonome : il fixe le contenu du formulaire et renvoie à la loi, qui conditionne les actions à leur nécessité pour le projet professionnel du salarié. La demande doit donc toujours se prononcer sur les actions de VAE, mais une action de VAE n'est requise que si elle est nécessaire au projet ; un salarié sans expérience valorisable ou dont le projet ne passe pas par une certification n'en reçoit pas. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000026549801", "analysis": "L5134-22 : actions nécessaires au projet."},
+  {"article_id": "LEGIARTI000026566093", "analysis": "R5134-17 4° a : nature des actions."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000026549801", "LEGIARTI000026566093"], "facts": "Salarié visant un CAP d'aide à domicile.", "source_outcome": "VAE prévue.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000026549801", "LEGIARTI000026566093"], "facts": "Jeune sans expérience professionnelle.", "source_outcome": "Pas de VAE, formation prévue.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000026566093"], "facts": "Changement de taux d'aide en cours de contrat.", "source_outcome": "Accord des trois parties.", "draft_outcome": "Même solution."}
+ ]
+}
