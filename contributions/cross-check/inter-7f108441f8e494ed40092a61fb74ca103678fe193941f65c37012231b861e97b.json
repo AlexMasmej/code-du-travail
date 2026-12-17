@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7f108441f8e494ed40092a61fb74ca103678fe193941f65c37012231b861e97b",
+ "conclusion": "regrouper",
+ "text": "Oui, c'est leur fonction. L. 3314-2, 2°, permet, pour bénéficier des exonérations, une formule d'intéressement fondée sur les résultats d'une ou plusieurs filiales au sens de L. 233-16 du code de commerce, à condition qu'à la date de conclusion de l'accord au moins deux tiers des salariés de ces filiales situées en France soient couverts par un accord d'intéressement. D. 3313-3, au titre du dépôt et du contrôle administratif, fait annexer à l'accord la liste des entreprises liées dont le siège est en France, avec pour chacune son adresse, ses effectifs et les dates de conclusion, d'effet et de dépôt de l'accord d'intéressement qui y est en vigueur. Ces mentions sont exactement celles qui permettent à l'administration de vérifier la condition des deux tiers : effectifs de chaque filiale et existence d'un accord. Les effectifs à retenir sont ceux à la date de conclusion de l'accord, et la proportion se calcule sur les salariés couverts. D. 3313-3 emploie « entreprises liées » quand L. 3314-2 dit « filiales », mais tous deux renvoient à L. 233-16. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018533391", "analysis": "D3313-3 fait annexer à l'accord la liste des entreprises liées en France avec effectifs et dates de leurs accords d'intéressement."},
+  {"article_id": "LEGIARTI000038589716", "analysis": "L3314-2 admet une formule fondée sur les résultats de filiales si deux tiers de leurs salariés en France sont couverts par un accord."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018533391", "LEGIARTI000038589716"], "facts": "Une société mère retient les résultats de trois filiales de 100, 200 et 300 salariés ; les deux plus grandes ont un accord.", "source_outcome": "500 sur 600 couverts : condition remplie, vérifiée sur la liste annexée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018533391", "LEGIARTI000038589716"], "facts": "Seule la filiale de 300 salariés a un accord.", "source_outcome": "Moitié seulement : pas d'exonération.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038589716"], "facts": "Une filiale conclut son accord d'intéressement un mois après la conclusion de l'accord de la mère.", "source_outcome": "Non prise en compte : condition appréciée à la date de conclusion.", "draft_outcome": "Même solution."}
+ ]
+}
