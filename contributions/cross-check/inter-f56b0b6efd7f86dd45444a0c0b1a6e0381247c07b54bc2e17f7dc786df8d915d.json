@@ -1,0 +1,18 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f56b0b6efd7f86dd45444a0c0b1a6e0381247c07b54bc2e17f7dc786df8d915d",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7121-12 permet à l'agent artistique de produire un spectacle vivant s'il est « titulaire d'une licence d'entrepreneur de spectacles vivants », sans percevoir alors de commission sur les artistes de la distribution ; L. 7121-15 et L. 7121-16 punissent, en cas de récidive, de six mois d'emprisonnement et 3 750 euros d'amende la production sans licence et la perception de commissions. Depuis la réforme de 2019, L. 7122-3 a remplacé le régime de licence par une déclaration d'activité donnant lieu à un récépissé « valant licence », l'administration pouvant s'opposer à sa délivrance. D. 7122-1 classe les producteurs de spectacles ayant la responsabilité d'employeur du plateau artistique dans la 2° catégorie. La formule « valant licence » assure la continuité des renvois antérieurs : le récépissé de déclaration pour la catégorie de producteur est la licence visée par L. 7121-12, L. 7121-15 et L. 7121-16. L'agent qui produit sans récépissé de la catégorie appropriée commet l'infraction de L. 7121-15. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022517422", "analysis": "L7121-16 : commission interdite."},
+  {"article_id": "LEGIARTI000022517425", "analysis": "L7121-15 : production sans licence."},
+  {"article_id": "LEGIARTI000022517496", "analysis": "L7121-12 : agent producteur licencié."},
+  {"article_id": "LEGIARTI000038723890", "analysis": "L7122-3 : récépissé valant licence."},
+  {"article_id": "LEGIARTI000039159654", "analysis": "D7122-1 : producteurs, 2° catégorie."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022517422", "LEGIARTI000022517425", "LEGIARTI000022517496", "LEGIARTI000038723890", "LEGIARTI000039159654"], "facts": "Agent titulaire d'un récépissé de producteur.", "source_outcome": "Peut produire sans commission.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022517422", "LEGIARTI000022517425", "LEGIARTI000022517496", "LEGIARTI000038723890", "LEGIARTI000039159654"], "facts": "Agent récidiviste produisant sans déclaration.", "source_outcome": "Délit de L. 7121-15.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000039159654"], "facts": "Récépissé de diffuseur seulement.", "source_outcome": "Catégorie inadaptée à la production.", "draft_outcome": "Même solution."}
+ ]
+}
