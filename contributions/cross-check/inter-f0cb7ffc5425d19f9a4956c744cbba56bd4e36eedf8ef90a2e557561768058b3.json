@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f0cb7ffc5425d19f9a4956c744cbba56bd4e36eedf8ef90a2e557561768058b3",
+ "conclusion": "garder-distinct",
+ "text": "Oui, les régimes sont distincts. L. 1237-7 fixe l'indemnité de mise à la retraite, rupture à l'initiative de l'employeur, à un montant au moins égal à l'indemnité légale de licenciement de L. 1234-9, et précise qu'un salarié ne perçoit qu'une seule indemnité de départ ou de mise à la retraite, attribuée lors de la première liquidation complète. D. 1237-1 fixe le barème de l'indemnité de départ volontaire à la retraite de L. 1237-9 : un demi-mois après dix ans, un mois après quinze ans, un mois et demi après vingt ans, deux mois après trente ans, montants nettement inférieurs. Le barème réglementaire ne s'applique pas à la mise à la retraite ; un lecteur qui le rapprocherait de L. 1237-7 sous-évaluerait l'indemnité due. Un renvoi signalant que D. 1237-1 vise le seul départ volontaire serait utile. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018537484", "analysis": "D1237-1 : barème du départ volontaire."},
+  {"article_id": "LEGIARTI000047453558", "analysis": "L1237-7 : mise à la retraite, indemnité de licenciement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018537484", "LEGIARTI000047453558"], "facts": "Salarié mis à la retraite après vingt ans.", "source_outcome": "Indemnité de licenciement au minimum.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018537484", "LEGIARTI000047453558"], "facts": "Départ volontaire après vingt ans.", "source_outcome": "Un mois et demi.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047453558"], "facts": "Seconde liquidation après cumul emploi-retraite.", "source_outcome": "Pas de seconde indemnité.", "draft_outcome": "Même solution."}
+ ]
+}
