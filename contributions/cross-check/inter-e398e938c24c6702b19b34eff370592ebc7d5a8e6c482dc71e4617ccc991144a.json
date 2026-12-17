@@ -1,0 +1,46 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-e398e938c24c6702b19b34eff370592ebc7d5a8e6c482dc71e4617ccc991144a",
+  "conclusion": "garder-distinct",
+  "text": "La durée de six ans de l’article R. 5323-11 s’applique aux données qu’un organisme privé de placement enregistre dans un traitement qu’il met seul en œuvre, y compris celles qu’il reçoit de l’opérateur France Travail dans le cadre de la convention : le délai court de leur enregistrement dans ce traitement. Elle ne s’applique pas aux données que l’organisme transmet et que l’opérateur France Travail enregistre dans ses propres traitements, ni à un traitement mis en œuvre conjointement avec lui, puisque le texte vise les traitements mis en œuvre « par les seuls organismes privés de placement ». L’article R. 5411-16 confie aux conventions les modalités d’échange d’information (4°) sans fixer de durée de conservation ; une clause de convention ne peut donc pas allonger le plafond réglementaire de six ans. Rédaction commune testée, ajoutée au 4° de l’article R. 5411-16 : « Les données ainsi échangées ne peuvent être conservées au-delà de six ans à compter de leur enregistrement. » Elle est rejetée : elle étendrait le plafond aux traitements de l’opérateur France Travail et aux traitements conjoints, que l’article R. 5323-11 ne régit pas, et ces deux articles n’ont pas le même objet. Les deux textes restent distincts.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018525272",
+      "analysis": "R. 5323-11 (version du 1er mai 2008) interdit de conserver au-delà de six ans à compter de leur enregistrement les données relatives aux personnes à la recherche d’un emploi enregistrées dans un traitement mis en œuvre « par les seuls organismes privés de placement ». Il fixe un plafond, non une durée minimale. Il ne distingue pas selon l’origine des données : celles qu’un organisme reçoit d’un tiers et enregistre dans son propre traitement y sont soumises. Il ne vise ni les traitements d’autres organismes ni un traitement mis en œuvre conjointement."
+    },
+    {
+      "article_id": "LEGIARTI000050929359",
+      "analysis": "R. 5411-16 (version du 1er janvier 2025, entrée en vigueur fixée par le I de l’article 6 du décret n° 2024-1242, sous réserve de ses II à V) fait définir par les conventions entre l’opérateur France Travail et les organismes du réseau pour l’emploi au titre du III de L. 5311-7 le suivi du contrat d’engagement, l’offre de service, le suivi de la recherche d’emploi et, au 4°, les modalités d’échange d’information, d’évaluation et de suivi des résultats. Il impose aussi d’informer l’opérateur des manquements constatés. Il ne fixe aucune durée de conservation et ne déroge pas aux règles qui régissent chaque traitement."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000018525272", "LEGIARTI000050929359"],
+      "facts": "Un organisme privé de placement, partie à une convention avec l’opérateur France Travail au titre du III de L. 5311-7, reçoit de celui-ci le dossier d’un demandeur d’emploi dont l’accompagnement lui est confié. Il l’enregistre le 2 mars 2026 dans l’outil de suivi qu’il exploite seul.",
+      "source_outcome": "R. 5323-11 s’applique à ce traitement mis en œuvre par le seul organisme privé : les données ne peuvent être conservées au-delà du 2 mars 2032. R. 5411-16 ne fixe aucune autre durée.",
+      "draft_outcome": "La rédaction testée retient aussi six ans à compter de l’enregistrement : conservation jusqu’au 2 mars 2032 au plus. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018525272", "LEGIARTI000050929359"],
+      "facts": "Le même organisme transmet à l’opérateur France Travail, au titre des modalités d’échange du 4°, un compte rendu de suivi de la recherche d’emploi enregistré le 2 mars 2026. L’opérateur l’intègre le 5 mars 2026 dans son propre système d’information ; l’organisme garde sa copie.",
+      "source_outcome": "La copie de l’organisme reste soumise au plafond de six ans à compter du 2 mars 2026. Celle de l’opérateur France Travail figure dans un traitement qui n’est pas mis en œuvre par le seul organisme privé : R. 5323-11 ne s’y applique pas et R. 5411-16 ne lui fixe aucune durée.",
+      "draft_outcome": "La rédaction testée imposerait le plafond de six ans aussi à la copie de l’opérateur France Travail, à compter du 5 mars 2026. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000018525272", "LEGIARTI000050929359"],
+      "facts": "La convention prévoit une plateforme de suivi mise en œuvre conjointement par l’opérateur France Travail et l’organisme privé, dans laquelle celui-ci saisit directement les entretiens des demandeurs d’emploi qui lui sont confiés.",
+      "source_outcome": "Le traitement n’est pas mis en œuvre par les seuls organismes privés de placement : R. 5323-11 ne s’y applique pas selon ses termes, et R. 5411-16 ne fixe aucune durée.",
+      "draft_outcome": "La rédaction testée appliquerait le plafond de six ans aux données de la plateforme conjointe. Le résultat diffère des sources."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018525272", "LEGIARTI000050929359"],
+      "facts": "Une convention conclue en 2026 stipule que l’organisme privé conserve huit ans, dans l’outil qu’il exploite seul, les dossiers reçus de l’opérateur France Travail. Un dossier y a été enregistré le 2 mars 2026.",
+      "source_outcome": "R. 5411-16 laisse à la convention les modalités d’échange, non le pouvoir de déroger au plafond réglementaire : la conservation au-delà du 2 mars 2032 est interdite par R. 5323-11, malgré la clause.",
+      "draft_outcome": "La rédaction testée fixe le même plafond : conservation interdite au-delà du 2 mars 2032. Le résultat est le même."
+    }
+  ]
+}
