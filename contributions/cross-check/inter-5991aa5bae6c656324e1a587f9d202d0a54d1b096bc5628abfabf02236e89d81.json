@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5991aa5bae6c656324e1a587f9d202d0a54d1b096bc5628abfabf02236e89d81",
+ "conclusion": "garder-distinct",
+ "text": "Oui, l'exclusion mérite d'être signalée, sans fusion des régimes. L. 6231-1 applique aux centres de formation d'apprentis le titre V du livre III (organismes de formation), « à l'exception des articles L. 6353-3 à L. 6353-7 », qui organisent le contrat de formation conclu par une personne physique entreprenant une formation à titre individuel et à ses frais : conclusion avant inscription et paiement (L. 6353-3), contenu, délai de rétractation, paiement échelonné (L. 6353-4 à L. 6353-6, hors lot), rupture pour force majeure avec rémunération des seules prestations dispensées (L. 6353-7). L'exclusion est cohérente : l'apprenti ne finance pas sa formation et n'est pas lié au CFA par un contrat de formation à ses frais ; sa relation relève du contrat d'apprentissage et du financement par l'opérateur de compétences. Mais le lecteur de L. 6353-3 ou L. 6353-7 ne voit pas l'exception, prévue dans un autre titre. Une mention de renvoi éviterait d'appliquer ces règles au CFA. Les deux ensembles restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904417", "analysis": "L6353-7 permet au stagiaire de rompre pour force majeure, en ne payant que les prestations dispensées."},
+  {"article_id": "LEGIARTI000021342990", "analysis": "L6353-3 impose un contrat entre la personne physique finançant sa formation et le dispensateur."},
+  {"article_id": "LEGIARTI000037386092", "analysis": "L6231-1 applique le titre V aux CFA sauf L. 6353-3 à L. 6353-7."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000021342990", "LEGIARTI000006904417"], "facts": "Une personne paie elle-même une formation en comptabilité, puis tombe gravement malade.", "source_outcome": "Contrat de formation ; rupture pour force majeure, paiement au prorata.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037386092", "LEGIARTI000021342990"], "facts": "Un apprenti entre dans un CFA ; on lui demande de signer un contrat de formation de L. 6353-3.", "source_outcome": "Contrat non requis : L. 6353-3 exclu pour les CFA.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037386092", "LEGIARTI000006904417"], "facts": "Un CFA dispense aussi une formation continue payée par un particulier.", "source_outcome": "Pour cette activité hors apprentissage, L. 6353-3 à L. 6353-7 s'appliquent.", "draft_outcome": "Même solution."}
+ ]
+}
