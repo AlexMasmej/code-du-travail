@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0f5435fd00df9451fae7daba101bbe4a55f8887f9e48d844a767d61422fbbef3",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas du seul fait de l'affectation. R. 4424-8 renvoie à un arrêté interministériel les mesures d'isolement ou de confinement dans les services accueillant des patients ou les locaux abritant des animaux « susceptibles d'être contaminés » par des agents des groupes 3 ou 4 : c'est une mesure collective de prévention, déclenchée par un risque potentiel attaché au lieu. R. 4426-1 fait établir par l'employeur, après avis du médecin du travail, la liste des travailleurs « exposés » à ces agents, avec le type de travail, l'agent et les données d'exposition, d'accident et d'incident, pour leur suivi individuel. L'inscription repose sur une exposition propre au travailleur, appréciée par l'évaluation des risques et l'avis du médecin du travail, non sur la seule appartenance au service. Un soignant affecté à un service soumis à isolement sera généralement inscrit s'il prend en charge des patients contaminés ou manipule des prélèvements ; un agent du même service sans contact effectif peut ne pas l'être. Les textes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530440", "analysis": "R4426-1 : liste des travailleurs exposés."},
+  {"article_id": "LEGIARTI000018530470", "analysis": "R4424-8 : mesures d'isolement du service."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530440", "LEGIARTI000018530470"], "facts": "Infirmière soignant un patient tuberculeux en chambre isolée.", "source_outcome": "Inscription sur la liste.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530440", "LEGIARTI000018530470"], "facts": "Secrétaire du même service sans contact patient.", "source_outcome": "Inscription non automatique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018530440"], "facts": "Incident d'exposition au sang.", "source_outcome": "Mention dans la liste.", "draft_outcome": "Même solution."}
+ ]
+}
