@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d90d4bacf53c2ab9ebc9c97e1eb61e71cb6be120ff6957080bff21bcce9a96bd",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 4532-43 définit le plan général de coordination (PGC) des opérations de première et deuxième catégories comme le document écrit définissant « l'ensemble des mesures » propres à prévenir les risques d'interférence entre intervenants ou de succession lorsqu'une intervention laisse subsister des risques pour les autres entreprises. R. 4532-52 impose, pour les opérations de troisième catégorie à plusieurs entreprises comportant des travaux à risques particuliers inscrits sur la liste de l'arrêté (L. 4532-8, hors lot), un plan général simplifié établi avant la consultation des entreprises, qui prend en considération les mesures contre les risques d'interférence de ces travaux avec les autres activités, ou de succession lorsqu'une intervention laisse subsister l'un des risques particuliers de la liste. Les deux définitions partagent la logique d'interférence et de succession, mais diffèrent par leur champ (toute opération de catégorie 1 ou 2 contre la seule présence de travaux à risques particuliers), leur objet (l'ensemble des risques contre les seuls risques particuliers listés) et leur contenu (« définit l'ensemble » contre « prend en considération »). Les réunir effacerait le caractère allégé du plan simplifié. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529472", "analysis": "R4532-52 : plan simplifié, risques listés."},
+  {"article_id": "LEGIARTI000018529492", "analysis": "R4532-43 : PGC, ensemble des risques."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529472", "LEGIARTI000018529492"], "facts": "Opération de deuxième catégorie.", "source_outcome": "PGC complet.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529472", "LEGIARTI000018529492"], "facts": "Petit chantier avec travaux en hauteur listés.", "source_outcome": "Plan simplifié.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529472"], "facts": "Troisième catégorie sans travaux listés.", "source_outcome": "Pas de plan simplifié.", "draft_outcome": "Même solution."}
+ ]
+}
