@@ -1,0 +1,43 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-d031e41992ab6083d810500ff98d94300a4d656c54f8e946a80a5a5fc395c736",
+  "conclusion": "regrouper",
+  "text": "Oui. R. 5132-37 et R. 5132-39 plafonnent chacun l’aide par « le nombre de postes d’insertion fixé par la convention ». Or la convention d’atelier ou chantier d’insertion ne fixe qu’un seul nombre : selon le 3° de R. 5132-28, « le nombre de postes d’insertion susceptibles d’être conventionnés ouvrant droit à l’aide financière prévue à l’article R. 5132-37 ». R. 5132-39 ne renvoie à aucun autre nombre ; il se réfère donc à celui-là. Les postes aidés au titre d’un contrat à durée déterminée d’insertion, d’un contrat d’emploi pénitentiaire ou d’un contrat à durée indéterminée conclu en application de L. 5132-15-1-1 s’imputent sur le même total, et R. 5132-40 interdit de cumuler pour un même poste l’aide avec une autre aide à l’emploi de l’État. Rédaction commune proposée : à la fin de R. 5132-39, après « dans la limite du nombre de postes d’insertion fixé par la convention », ajouter « en application du 3° de l’article R. 5132-28, sur lequel s’imputent aussi les postes aidés au titre de l’article R. 5132-37 » ; au 3° de R. 5132-28, remplacer « à l’aide financière prévue à l’article R. 5132-37 » par « aux aides financières prévues aux articles R. 5132-37 et R. 5132-39 ». Le montant de l’aide de R. 5132-39 et ses conditions de versement restent fixés par les textes qui les régissent ; L. 5132-15-1-1 est inchangé.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000042667487",
+      "analysis": "L. 5132-15-1-1 (version du 16 décembre 2020) permet aux ateliers et chantiers d’insertion de conclure des contrats à durée indéterminée avec des personnes d’au moins cinquante-sept ans rencontrant des difficultés sociales et professionnelles particulières, selon des modalités réglementaires. D. 5132-43-11 subordonne ce contrat à un délai minimal de douze mois de parcours d’insertion."
+    },
+    {
+      "article_id": "LEGIARTI000043999764",
+      "analysis": "R. 5132-39 (version du 1er septembre 2021) ouvre une aide financière pour l’embauche en contrat à durée indéterminée des personnes de L. 5132-15-1-1, « dans la limite du nombre de postes d’insertion fixé par la convention ». Il ne crée pas de nombre propre. La note renvoie aux V et VI de l’article 2 du décret n° 2021-1128 du 30 août 2021 pour son application."
+    },
+    {
+      "article_id": "LEGIARTI000045950362",
+      "analysis": "R. 5132-37 (version du 23 juin 2022) ouvre l’aide, composée d’un montant socle et d’un montant modulé, pour l’embauche en contrat à durée déterminée des personnes de L. 5132-1 ou l’emploi de personnes détenues sous contrat d’emploi pénitentiaire, dans la même limite. C’est à cette aide que le 3° de R. 5132-28 rattache le nombre de postes inscrit dans la convention. R. 5132-38 verse l’aide par poste occupé à temps plein, réduite à due proportion. Même note d’application."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000042667487", "LEGIARTI000043999764", "LEGIARTI000045950362"],
+      "facts": "La convention d’un chantier d’insertion fixe dix postes d’insertion. Il emploie à temps plein huit salariés en contrat à durée déterminée d’insertion et deux personnes de cinquante-huit ans en contrat à durée indéterminée conclu, après quinze mois de parcours, en application de L. 5132-15-1-1.",
+      "source_outcome": "Dix postes sont occupés pour un plafond unique de dix : chacun ouvre droit à l’aide de R. 5132-37 ou de R. 5132-39.",
+      "draft_outcome": "Les dix postes s’imputent sur le même nombre : toutes les aides sont dues. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000042667487", "LEGIARTI000043999764", "LEGIARTI000045950362"],
+      "facts": "Même convention de dix postes. Le chantier emploie à temps plein dix salariés en contrat à durée déterminée d’insertion et recrute en outre à temps plein une personne de cinquante-neuf ans en contrat à durée indéterminée, après quatorze mois de parcours, en application de L. 5132-15-1-1.",
+      "source_outcome": "Onze postes sont occupés pour un plafond de dix fixé par la convention : l’aide n’est due que dans la limite de dix postes, quels que soient les contrats. Le onzième poste n’ouvre pas d’aide, sauf modification de la convention.",
+      "draft_outcome": "Le plafond commun de dix postes s’applique : un poste n’ouvre pas d’aide. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000042667487", "LEGIARTI000043999764", "LEGIARTI000045950362"],
+      "facts": "Même convention de dix postes, huit postes occupés à temps plein en contrat à durée déterminée. Le chantier conclut un contrat à durée indéterminée avec une personne de cinquante-cinq ans.",
+      "source_outcome": "La personne n’a pas cinquante-sept ans : le contrat ne relève pas de L. 5132-15-1-1 et n’ouvre pas l’aide de R. 5132-39, bien que le plafond ne soit pas atteint.",
+      "draft_outcome": "La rédaction ne touche pas les conditions d’âge : pas d’aide au titre de R. 5132-39. Le résultat est le même."
+    }
+  ]
+}
