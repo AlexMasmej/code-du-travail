@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-665318e3664dc3682290b94963a425b2335688bdba7270166edf6048b981f527",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2353-23 et L. 2353-26 soumettent les représentants au comité de la société européenne et leurs experts au « secret professionnel et à l'obligation de discrétion prévus à l'article L. 2325-5 ». L. 2325-5 (hors lot) était l'article qui, pour le comité d'entreprise, imposait le secret professionnel sur les procédés de fabrication et la discrétion sur les informations confidentielles présentées comme telles par l'employeur. Depuis la fusion des institutions dans le comité social et économique, ces deux obligations figurent, dans les mêmes termes, à L. 2315-3 : secret professionnel sur les procédés de fabrication, discrétion sur les informations confidentielles présentées comme telles. Le renvoi des articles relatifs à la société européenne, non mis à jour, doit se lire comme visant L. 2315-3 ; le contenu des obligations est inchangé. Les articles se lisent ensemble ; la mise à jour du renvoi est souhaitable.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902270", "analysis": "L2353-23 renvoie à L. 2325-5."},
+  {"article_id": "LEGIARTI000006902273", "analysis": "L2353-26 renvoie à L. 2325-5."},
+  {"article_id": "LEGIARTI000035651256", "analysis": "L2315-3 reprend secret et discrétion pour le CSE."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902270", "LEGIARTI000006902273", "LEGIARTI000035651256"], "facts": "Membre du comité SE divulguant un procédé de fabrication.", "source_outcome": "Violation du secret professionnel.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902270", "LEGIARTI000006902273", "LEGIARTI000035651256"], "facts": "Expert diffusant une information présentée comme confidentielle.", "source_outcome": "Violation de la discrétion.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035651256"], "facts": "Information non présentée comme confidentielle.", "source_outcome": "Pas d'obligation de discrétion.", "draft_outcome": "Même solution."}
+ ]
+}
