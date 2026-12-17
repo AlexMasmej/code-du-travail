@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3f38e512a4b6e16e55e246a70df11d9f17c50af0148e36fd1fb49dfc45fea4c9",
+ "conclusion": "regrouper",
+ "text": "Oui, mais sans double comptage du même facteur. R. 5132-8 verse l'aide aux entreprises d'insertion pour chaque poste occupé à temps plein et la réduit « à due proportion de l'occupation des postes » ; R. 5132-10-13 pose la même règle pour les entreprises de travail temporaire d'insertion. R. 5132-10, propre aux entreprises d'insertion, précise le calcul pour un poste dont la durée contractuelle est inférieure à trente-cinq heures : application du rapport entre cette durée et la durée collective (ou trente-cinq heures si elle est inférieure). Les deux réductions portent sur des dimensions différentes : la première sur la période pendant laquelle le poste est occupé (vacance, arrivée ou départ en cours de période), la seconde sur l'intensité horaire de l'occupation. Elles se cumulent donc sur un même poste (par exemple, poste à mi-temps occupé six mois sur douze), R. 5132-10 n'étant que la modalité de la proportion horaire visée par R. 5132-8. R. 5132-10 ne s'applique pas aux entreprises de travail temporaire d'insertion, pour lesquelles la seule règle de proportion de R. 5132-10-13 vaut. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000028650443", "analysis": "R5132-10-13 : proportion, ETTI."},
+  {"article_id": "LEGIARTI000045950378", "analysis": "R5132-10 : réduction horaire, EI."},
+  {"article_id": "LEGIARTI000045950381", "analysis": "R5132-8 : proportion de l'occupation, EI."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000028650443", "LEGIARTI000045950378", "LEGIARTI000045950381"], "facts": "Poste EI à 17,5 h, occupé six mois sur douze.", "source_outcome": "Aide réduite à un quart.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000028650443", "LEGIARTI000045950378", "LEGIARTI000045950381"], "facts": "Poste ETTI à temps partiel.", "source_outcome": "Proportion de R. 5132-10-13 seule.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045950378", "LEGIARTI000045950381"], "facts": "Durée collective de 32 h, contrat de 32 h.", "source_outcome": "Rapport 32/35.", "draft_outcome": "Même solution."}
+ ]
+}
