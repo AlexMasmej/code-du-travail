@@ -1,0 +1,53 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-b67787a3cef11cbf5486ce0384c1d9e3d6b6cdcef530d4492c7922efc33cc69e",
+  "conclusion": "regrouper",
+  "text": "Réponse à la question : oui. La validation de R. 7343-51 rend définitif le vote exprimé dans le scrutin d’un secteur. Elle ne ferme pas le scrutin de l’autre secteur, auquel l’électeur peut participer s’il y remplit la condition d’ancienneté. La « voix » de L. 7343-9 s’entend d’une voix par scrutin. L. 7343-9 prévoit que le scrutin a lieu par vote électronique et que « chaque travailleur dispose d’une voix ». La disposition est rédigée au singulier, pour « le scrutin ». R. 7343-2 organise « un scrutin pour chacun des secteurs d’activité » de L. 7343-1 (hors dossier) : la conduite de voitures de transport avec chauffeur, et la livraison de marchandises en deux ou trois roues. Les travailleurs peuvent participer au scrutin de chaque secteur où ils exercent, s’ils y justifient l’ancienneté de L. 7343-7 (hors dossier). Il y a donc autant de scrutins que de secteurs, et un même travailleur peut être électeur dans les deux. R. 7343-51 décrit les opérations de vote électronique : connexion, identification, expression et validation du vote, chiffrement, émargement à date certaine et accusé de réception. Il ajoute que « la validation du vote le rend définitif et empêche toute modification ». Cette règle porte sur le vote validé, dans le scrutin où il est exprimé. Elle interdit de modifier ce vote ou d’en émettre un second dans ce même scrutin, mais ne dit rien des autres scrutins. Lus ensemble, les trois textes donnent une voix par travailleur dans chaque scrutin sectoriel auquel il a droit de participer. Le vote validé dans un secteur est définitif, et le vote dans l’autre secteur reste ouvert. Rédaction commune proposée pour L. 7343-9 : « Le scrutin a lieu par vote électronique. Chaque travailleur dispose d’une voix dans chacun des scrutins sectoriels auxquels il est électeur. » Issue : identique dans les trois cas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000043405435",
+      "analysis": "L. 7343-9 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043405435), version en vigueur depuis le 23 avril 2021, sans note. Rang législatif. Le scrutin de mesure de l’audience des organisations de travailleurs des plateformes a lieu par vote électronique, et chaque travailleur dispose d’une voix. Le texte, au singulier, vise le scrutin."
+    },
+    {
+      "article_id": "LEGIARTI000044630147",
+      "analysis": "R. 7343-2 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000044630147), version en vigueur depuis le 27 décembre 2021, sans note. Rang réglementaire. Un scrutin est organisé pour chacun des secteurs de L. 7343-1. Les travailleurs peuvent participer au scrutin de chaque secteur où ils exercent, s’ils y remplissent la condition d’ancienneté de L. 7343-7."
+    },
+    {
+      "article_id": "LEGIARTI000044630293",
+      "analysis": "R. 7343-51 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000044630293), version en vigueur depuis le 27 décembre 2021, sans note. Rang réglementaire. Opérations de vote électronique : connexion, identification (R. 7343-44), expression et validation, chiffrement, émargement à date certaine et accusé de réception. La validation rend le vote définitif et empêche toute modification, dans le scrutin où il est exprimé."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000044630147",
+        "LEGIARTI000044630293",
+        "LEGIARTI000043405435"
+      ],
+      "facts": "Une travailleuse exerce depuis un an, sur des plateformes, la conduite de VTC et la livraison à vélo, avec l’ancienneté requise dans les deux secteurs. Elle vote et valide son vote dans le scrutin VTC, puis se connecte au scrutin livraison.",
+      "source_outcome": "Il y a un scrutin par secteur (R. 7343-2), et elle est électrice dans les deux. La validation rend définitif son vote VTC (R. 7343-51) sans fermer le scrutin livraison. Elle y dispose d’une voix (L. 7343-9) et peut voter.",
+      "draft_outcome": "Une voix dans chacun des scrutins où elle est électrice : vote possible. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000044630293",
+        "LEGIARTI000043405435"
+      ],
+      "facts": "Après avoir validé son vote dans le scrutin livraison, la même travailleuse tente de voter une seconde fois dans ce scrutin pour une autre organisation.",
+      "source_outcome": "La validation a rendu son vote définitif et empêche toute modification (R. 7343-51). Elle ne dispose que d’une voix dans ce scrutin (L. 7343-9) : le second vote est impossible.",
+      "draft_outcome": "Une voix par scrutin : second vote impossible. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000044630147",
+        "LEGIARTI000043405435"
+      ],
+      "facts": "Un livreur a commencé la conduite de VTC deux mois avant la date d’appréciation de l’ancienneté.",
+      "source_outcome": "Il n’a pas l’ancienneté requise dans le secteur VTC (R. 7343-2, L. 7343-7) : il n’y est pas électeur, et sa voix ne s’exerce que dans le scrutin livraison (L. 7343-9).",
+      "draft_outcome": "Électeur dans un seul scrutin : une seule voix. Même issue."
+    }
+  ]
+}
