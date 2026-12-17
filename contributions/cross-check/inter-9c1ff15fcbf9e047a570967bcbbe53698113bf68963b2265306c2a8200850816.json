@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9c1ff15fcbf9e047a570967bcbbe53698113bf68963b2265306c2a8200850816",
+ "conclusion": "arbitrage-requis",
+ "text": "La question excède la lettre de l'habilitation. R. 4451-1, 4°, b, vise l'exposition au radon dans des lieux de travail spécifiques (travaux souterrains, mines, carrières). R. 4451-22 impose l'identification des zones où les niveaux d'exposition dépassent 0,08 mSv par mois (organisme entier), 4 mSv par mois (extrémités, peau) ou le niveau de référence radon, l'évaluation des deux premiers seuils se faisant « en considérant le lieu de travail occupé de manière permanente ». R. 4451-4 renvoie à un arrêté interministériel la liste de ces lieux et les « modalités particulières d'application » de R. 4451-22. L'hypothèse d'occupation permanente est une règle d'évaluation, qui peut être regardée comme une modalité d'application adaptable à des lieux occupés par intermittence (galeries, chantiers souterrains). Mais elle conditionne le niveau de protection : l'écarter abaisserait la portée de l'obligation, ce qu'une simple modalité ne peut faire. Elle ne vise en outre que les seuils des 1° et 2°, non le radon du 3°. Le degré d'adaptation permis à l'arrêté est à arbitrer.",
+ "sources": [
+  {"article_id": "LEGIARTI000043948550", "analysis": "R4451-4 : arrêté, modalités particulières."},
+  {"article_id": "LEGIARTI000043948560", "analysis": "R4451-1, 4°, b : lieux spécifiques radon."},
+  {"article_id": "LEGIARTI000050927545", "analysis": "R4451-22 : zonage, occupation permanente."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043948550", "LEGIARTI000043948560", "LEGIARTI000050927545"], "facts": "Galerie de mine fréquentée deux heures par jour.", "source_outcome": "Adaptation de l'hypothèse incertaine.", "draft_outcome": "À arbitrer."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043948550", "LEGIARTI000043948560", "LEGIARTI000050927545"], "facts": "Atelier de surface ordinaire.", "source_outcome": "Occupation permanente retenue.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050927545"], "facts": "Concentration de radon au-dessus du niveau de référence.", "source_outcome": "Zone identifiée sans hypothèse d'occupation.", "draft_outcome": "Même solution."}
+ ]
+}
