@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8522a7f99c3b56f88b0edce7729fb66131566aaa50d4dd3c18f35b9b8f29b26e",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 7112-1 présume salarié le journaliste professionnel dont une entreprise de presse s'assure le concours moyennant rémunération, quel que soit le mode de rémunération, ce qui inclut le pigiste. D. 5122-13 fixe le taux horaire de l'allocation d'activité partielle et écarte son minimum de 8,57 euros notamment pour « les journalistes pigistes en collaboration régulière entrant dans le champ de L. 7112-1 », sans définir la régularité. D. 5122-15, II, 3°, organise le calcul de l'indemnité et de l'allocation pour les pigistes ayant reçu au moins trois bulletins de pige sur douze mois. Les deux textes emploient des critères différents : la « collaboration régulière » n'est pas définie et ne se confond pas nécessairement avec trois bulletins. Un pigiste régulier ayant reçu moins de trois bulletins (collaboration récente, piges espacées) relèverait de D. 5122-13 sans disposer de règle de calcul ; à l'inverse, trois bulletins peuvent correspondre à une collaboration ponctuelle. La lecture cohérente ferait du seuil de trois bulletins la mesure de la régularité, mais aucun texte ne le dit. Arbitrage requis : aligner ou articuler les deux critères.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904515", "analysis": "L7112-1 présume salarié le pigiste."},
+  {"article_id": "LEGIARTI000044946857", "analysis": "D5122-15 exige trois bulletins de pige."},
+  {"article_id": "LEGIARTI000053419237", "analysis": "D5122-13 vise la collaboration régulière."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904515", "LEGIARTI000044946857", "LEGIARTI000053419237"], "facts": "Pigiste mensuel depuis deux ans.", "source_outcome": "Calcul selon D. 5122-15, sans minimum.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904515", "LEGIARTI000044946857", "LEGIARTI000053419237"], "facts": "Pigiste régulier depuis deux mois, deux bulletins.", "source_outcome": "Pas de règle de calcul.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053419237"], "facts": "Apprenti en activité partielle.", "source_outcome": "Minimum non applicable.", "draft_outcome": "Même solution."}
+ ]
+}
