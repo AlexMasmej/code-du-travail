@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ea1d804f876039fda9cd035038b03b4ade4f2c01e37aa15d1e88ec29b8bb2e56",
+ "conclusion": "garder-distinct",
+ "text": "Oui, elles lui sont fermées. R. 4153-40 permet à l'employeur ou au chef d'établissement de formation, pour trois ans après déclaration à l'inspection du travail (R. 4153-41, hors lot), d'affecter des jeunes en formation professionnelle aux « travaux interdits susceptibles de dérogation mentionnés à la section 2 », sous conditions d'évaluation des risques, de prévention, d'information et de formation, d'encadrement et d'avis médical. Dans la section 2, chaque article ouvrant une dérogation l'énonce expressément (« il peut être dérogé... dans les conditions de la section 3 ») ; les interdictions qui n'en prévoient pas sont absolues. R. 4153-22-1 interdit d'affecter les moins de dix-huit ans à des travaux les exposant à des champs électromagnétiques susceptibles de dépasser les valeurs limites d'exposition de R. 4453-3 (hors lot), sans aucune mention de dérogation. Cette interdiction n'est donc pas « susceptible de dérogation » et R. 4153-40 ne s'y applique pas, ce qui est cohérent : les valeurs limites d'exposition ne peuvent être dépassées pour quiconque. Les deux articles restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000032980742", "analysis": "R4153-22-1 interdit, sans dérogation, d'exposer les moins de 18 ans à des champs électromagnétiques pouvant dépasser les VLE."},
+  {"article_id": "LEGIARTI000033769318", "analysis": "R4153-40 ouvre des dérogations pour les seuls travaux interdits susceptibles de dérogation de la section 2."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000032980742", "LEGIARTI000033769318"], "facts": "Un lycée professionnel déclare une dérogation pour affecter des élèves à un poste de soudage par induction pouvant dépasser les VLE.", "source_outcome": "Dérogation inopérante : interdiction absolue.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000032980742"], "facts": "L'évaluation montre que le poste ne peut pas dépasser les VLE.", "source_outcome": "Hors interdiction : affectation possible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769318"], "facts": "Un apprenti de seize ans est affecté à une machine dangereuse dont l'interdiction est dérogeable, après déclaration et avis médical.", "source_outcome": "Dérogation admise.", "draft_outcome": "Même solution."}
+ ]
+}
