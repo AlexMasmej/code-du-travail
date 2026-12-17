@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a56425f7c07ec215f7827fa17cc97cf3b24572b1bfba51b8d898976be20c8b76",
+ "conclusion": "garder-distinct",
+ "text": "Ni l'un contre l'autre : les deux ordres du jour se cumulent. L. 2343-10 confie au seul président du comité d'entreprise européen institué en l'absence d'accord le soin de fixer l'ordre du jour à défaut d'accord avec le secrétaire. L. 2353-17, pour le comité de la société européenne, retient une formule différente : à défaut d'accord sur l'ordre du jour de la réunion obligatoire, celui-ci est fixé « par le président ou le secrétaire ». Cette alternative, reprise de la directive 2001/86/CE et distincte du régime du CEE, n'institue pas de primauté : chacun peut faire inscrire les questions qu'il estime nécessaires, de sorte que l'ordre du jour communiqué dix jours au moins avant la réunion comprend les points retenus par le président et ceux retenus par le secrétaire. Cette lecture préserve l'information et la consultation du comité sans permettre à l'un d'écarter les questions de l'autre. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902182", "analysis": "L2343-10 : président seul à défaut d'accord."},
+  {"article_id": "LEGIARTI000006902262", "analysis": "L2353-17 : président ou secrétaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902182", "LEGIARTI000006902262"], "facts": "Désaccord au comité de SE.", "source_outcome": "Points de chacun inscrits.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902182", "LEGIARTI000006902262"], "facts": "Désaccord au CEE institué sans accord.", "source_outcome": "Ordre du jour fixé par le président.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902262"], "facts": "Ordre du jour communiqué cinq jours avant.", "source_outcome": "Délai non respecté.", "draft_outcome": "Même solution."}
+ ]
+}
