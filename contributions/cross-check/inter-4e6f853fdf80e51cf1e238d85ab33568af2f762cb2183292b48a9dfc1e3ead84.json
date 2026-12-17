@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4e6f853fdf80e51cf1e238d85ab33568af2f762cb2183292b48a9dfc1e3ead84",
+ "conclusion": "regrouper",
+ "text": "Oui, lorsque l'arrêté existe. R. 4321-4 oblige l'employeur à fournir les EPI « appropriés » et à veiller à leur utilisation effective. R. 4323-91 précise qu'un EPI est approprié aux risques à prévenir et aux conditions de travail, sans créer de risque supplémentaire et en restant portable. R. 4323-92 renvoie à des arrêtés, « en tant que de besoin », la valeur de l'exposition quotidienne admissible que l'EPI peut laisser subsister. Lorsqu'un arrêté fixe cette valeur pour un risque, elle constitue le critère objectif du caractère approprié : un équipement qui laisse subsister une exposition supérieure n'est pas approprié aux risques à prévenir, et l'employeur méconnaît R. 4321-4. En l'absence d'arrêté, l'appréciation reste concrète, au regard des valeurs limites propres à chaque risque (bruit, rayonnements, agents chimiques). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531312", "analysis": "R4323-92 : exposition résiduelle admissible."},
+  {"article_id": "LEGIARTI000018531314", "analysis": "R4323-91 : EPI approprié."},
+  {"article_id": "LEGIARTI000018531553", "analysis": "R4321-4 : obligation de l'employeur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531312", "LEGIARTI000018531314", "LEGIARTI000018531553"], "facts": "Masque laissant une exposition résiduelle au-dessus de la valeur fixée par arrêté.", "source_outcome": "EPI inapproprié.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531312", "LEGIARTI000018531314", "LEGIARTI000018531553"], "facts": "Risque sans arrêté fixant l'exposition résiduelle.", "source_outcome": "Appréciation concrète.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531314"], "facts": "EPI créant un risque de chaleur excessive.", "source_outcome": "Inapproprié.", "draft_outcome": "Même solution."}
+ ]
+}
