@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8d59dd58a3524be440c37a4be2152e3f177fe8723da40a91ac346f7f66bb6eb4",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 2242-3 oblige l'agent de contrôle à mettre en demeure l'employeur, avec un délai d'au moins un mois, lorsque l'entreprise n'est pas couverte par un accord ou un plan d'action sur l'égalité professionnelle, n'a pas publié l'index de l'égalité salariale (L. 1142-8) ou n'a pas défini de mesures de correction (L. 1142-9) (hors lot). D. 1142-9, en vigueur jusqu'en mars 2029, prévoit que lorsque l'agent constate que le niveau de résultat de l'index (D. 1142-3, hors lot) est inférieur à soixante-quinze points depuis trois ans, il transmet un rapport au directeur régional, préalable à une éventuelle pénalité financière. Les deux procédures sont complémentaires et portent sur des manquements différents : la première sanctionne l'absence de publication ou de mesures, la seconde la persistance d'un mauvais résultat malgré les mesures. Une entreprise peut relever successivement des deux. Le lecteur de R. 2242-3, qui ne traite que de la mise en demeure, gagnerait à être orienté vers D. 1142-9 pour l'hypothèse du résultat insuffisant persistant. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000038026043", "analysis": "D1142-9 : rapport après trois ans sous 75."},
+  {"article_id": "LEGIARTI000038430946", "analysis": "R2242-3 : mise en demeure."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038026043", "LEGIARTI000038430946"], "facts": "Index non publié.", "source_outcome": "Mise en demeure d'un mois au moins.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038026043", "LEGIARTI000038430946"], "facts": "Index publié à 70 depuis trois ans.", "source_outcome": "Rapport au directeur régional.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038026043"], "facts": "Index à 70 depuis deux ans.", "source_outcome": "Pas encore de rapport.", "draft_outcome": "Même solution."}
+ ]
+}
