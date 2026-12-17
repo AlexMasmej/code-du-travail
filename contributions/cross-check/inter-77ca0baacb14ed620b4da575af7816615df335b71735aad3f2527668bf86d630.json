@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-77ca0baacb14ed620b4da575af7816615df335b71735aad3f2527668bf86d630",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 1262-9 rend applicables aux salariés détachés en France, sous réserve des adaptations de R. 1262-10 à R. 1262-15 (hors lot), notamment le suivi individuel de l'état de santé « prévu aux articles R. 4624-10 à R. 4624-45 » (4°) et, au 5°, l'avis d'inaptitude de L. 4624-4 et la contestation de L. 4624-7 (hors lot). L. 4624-4 encadre l'avis d'inaptitude, rendu après étude de poste et échange avec le salarié et l'employeur, éclairé par des conclusions écrites. R. 4624-45 fixe à quinze jours à compter de la notification le délai de saisine du conseil de prud'hommes, statuant selon la procédure accélérée au fond, pour contester les avis et mesures du médecin du travail, ces modalités et délai devant figurer sur l'avis. Le 4° englobe expressément R. 4624-45, et le 5° rend applicable la contestation elle-même : le délai court donc contre le salarié détaché dans les mêmes conditions, à compter de la notification, pourvu que l'avis mentionne les voies et délai de recours. Les adaptations des articles suivants, réservées par le texte, ne visent pas ce délai dans le lot. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033024926", "analysis": "L4624-4 : avis d'inaptitude."},
+  {"article_id": "LEGIARTI000033769266", "analysis": "R1262-9 : extension aux détachés."},
+  {"article_id": "LEGIARTI000039726043", "analysis": "R4624-45 : quinze jours."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033024926", "LEGIARTI000033769266", "LEGIARTI000039726043"], "facts": "Détaché déclaré inapte, avis mentionnant le recours.", "source_outcome": "Quinze jours dès la notification.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033024926", "LEGIARTI000033769266", "LEGIARTI000039726043"], "facts": "Avis sans mention du délai.", "source_outcome": "Délai non opposable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000039726043"], "facts": "Saisine au vingtième jour, avis régulier.", "source_outcome": "Tardive.", "draft_outcome": "Même solution."}
+ ]
+}
