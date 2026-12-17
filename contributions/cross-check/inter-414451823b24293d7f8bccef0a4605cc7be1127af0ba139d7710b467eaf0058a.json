@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-414451823b24293d7f8bccef0a4605cc7be1127af0ba139d7710b467eaf0058a",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3122-11 fait bénéficier tout travailleur de nuit d'un suivi individuel régulier de son état de santé dans les conditions de L. 4624-1 (hors lot), qui organise le suivi par les professionnels de santé au travail. R. 4624-18 adapte ce suivi en imposant, pour les travailleurs de nuit, une visite d'information et de prévention préalable à l'affectation sur le poste, réalisée par un professionnel de santé de l'équipe. R. 3122-11 fixe l'objet du suivi des travailleurs de nuit : permettre au médecin du travail d'apprécier les conséquences du travail de nuit sur la santé et la sécurité, notamment chronobiologiques, et ses répercussions sur la vie sociale. La visite préalable est le premier acte de ce suivi individuel régulier : elle relève du même dispositif et poursuit le même objet, l'adverbe « notamment » n'en limitant pas le contenu. Les visites périodiques suivantes, dont la périodicité est fixée par le médecin du travail, en assurent la continuité. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033020153", "analysis": "L3122-11 : suivi individuel régulier."},
+  {"article_id": "LEGIARTI000033539821", "analysis": "R3122-11 : objet du suivi."},
+  {"article_id": "LEGIARTI000033769047", "analysis": "R4624-18 : visite préalable à l'affectation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033020153", "LEGIARTI000033539821", "LEGIARTI000033769047"], "facts": "Embauche d'un agent de sécurité de nuit.", "source_outcome": "Visite préalable incluse dans le suivi.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033020153", "LEGIARTI000033539821", "LEGIARTI000033769047"], "facts": "Affectation de nuit sans visite préalable.", "source_outcome": "Manquement au suivi.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769047"], "facts": "Travailleur de moins de 18 ans de jour.", "source_outcome": "Visite préalable aussi requise.", "draft_outcome": "Même solution."}
+ ]
+}
