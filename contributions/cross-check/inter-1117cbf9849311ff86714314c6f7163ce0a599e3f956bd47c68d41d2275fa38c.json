@@ -1,0 +1,18 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1117cbf9849311ff86714314c6f7163ce0a599e3f956bd47c68d41d2275fa38c",
+ "conclusion": "regrouper",
+ "text": "Ces articles forment un dispositif unique, qui se présente en trois temps. 1) Champ (R. 8291-1) : employeurs du BTP établis en France, entreprises de travail temporaire établies en France, employeurs établis hors de France détachant des salariés, entreprises étrangères cotisant en France. 2) Validité (R. 8292-3) : pour les salariés des premiers et quatrièmes employeurs, la carte est valide pour la durée du contrat ou des contrats successifs ; pour les intérimaires et les détachés, elle est valide cinq ans. 3) Activation : pour ces deux dernières catégories seulement, la validité ne suffit pas ; la carte n'est « active » que pendant les périodes de mission ou de détachement. L'activation résulte de la déclaration de l'employeur, modifiée préalablement à chaque mission (dates, entreprise utilisatrice) ou détachement (numéro de déclaration de détachement), à réception de laquelle CIBTP France active la carte (R. 8295-3-1). Le code de la carte (R. 8292-1, 3°) permet aux agents de contrôle de vérifier la validité de la carte et, selon le cas, l'existence d'une mission ou d'un détachement en cours ; le maître d'ouvrage ou le donneur d'ordre l'utilise pour vérifier la déclaration et l'émission des cartes (R. 8294-6). Une carte valide mais inactive signale un intérimaire ou un détaché sans mission ou détachement déclaré. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049153139", "analysis": "R8291-1 : quatre catégories d'employeurs."},
+  {"article_id": "LEGIARTI000049153168", "analysis": "R8292-3 : validité et activation."},
+  {"article_id": "LEGIARTI000049153176", "analysis": "R8292-1 : code de vérification."},
+  {"article_id": "LEGIARTI000049153224", "analysis": "R8294-6 : vérification par le donneur d'ordre."},
+  {"article_id": "LEGIARTI000049153249", "analysis": "R8295-3-1 : déclaration qui active."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049153139", "LEGIARTI000049153168", "LEGIARTI000049153176", "LEGIARTI000049153224", "LEGIARTI000049153249"], "facts": "Intérimaire avec mission déclarée.", "source_outcome": "Carte valide et active.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049153139", "LEGIARTI000049153168", "LEGIARTI000049153176", "LEGIARTI000049153224", "LEGIARTI000049153249"], "facts": "Détaché sans déclaration modifiée.", "source_outcome": "Carte valide mais inactive.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049153139", "LEGIARTI000049153168"], "facts": "Salarié en CDI d'une entreprise française.", "source_outcome": "Validité sans activation.", "draft_outcome": "Même solution."}
+ ]
+}
