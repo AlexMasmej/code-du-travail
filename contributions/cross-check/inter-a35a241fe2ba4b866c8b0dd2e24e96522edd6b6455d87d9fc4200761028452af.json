@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a35a241fe2ba4b866c8b0dd2e24e96522edd6b6455d87d9fc4200761028452af",
+ "conclusion": "regrouper",
+ "text": "Oui, mais les listes ne sont pas identiques. L. 2312-21 fait définir par accord l'organisation, l'architecture, le contenu et le fonctionnement de la BDESE, qui comporte « au moins » : investissement social, investissement matériel et immatériel, égalité professionnelle, fonds propres, endettement, rémunération des salariés et dirigeants, activités sociales et culturelles, rémunération des financeurs, flux financiers à destination de l'entreprise, conséquences environnementales. L. 2312-23 renvoie, à défaut d'accord, au régime supplétif, dont L. 2312-36 énumère dix thèmes détaillés. Huit rubriques coïncident ; mais L. 2312-36 ajoute la sous-traitance (8°) et, le cas échéant, les transferts commerciaux et financiers entre entités du groupe (9°), absents du plancher conventionnel. Une liste commune peut donc être rédigée une fois, à trois conditions : la présenter comme plancher pour l'accord ; réserver au régime supplétif le détail (contenu de l'investissement social, diagnostic d'égalité, aides publiques, période de référence) ; et ne rattacher la sous-traitance et les transferts intra-groupe qu'au régime supplétif, sauf à étendre le plancher, ce qui ne serait plus à droit constant. Regroupement possible sous ces réserves.",
+ "sources": [
+  {"article_id": "LEGIARTI000043975325", "analysis": "L2312-23 renvoie au régime supplétif à défaut d'accord."},
+  {"article_id": "LEGIARTI000043975329", "analysis": "L2312-21 fixe le plancher de thèmes en cas d'accord."},
+  {"article_id": "LEGIARTI000048533625", "analysis": "L2312-36 détaille dix thèmes, dont sous-traitance et flux intra-groupe."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043975325", "LEGIARTI000043975329", "LEGIARTI000048533625"], "facts": "Entreprise sans accord BDESE.", "source_outcome": "Dix thèmes détaillés de L. 2312-36.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043975325", "LEGIARTI000043975329", "LEGIARTI000048533625"], "facts": "Accord BDESE omettant la sous-traitance.", "source_outcome": "Accord conforme au plancher.", "draft_outcome": "Même solution si 8° et 9° restent supplétifs."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043975329"], "facts": "Accord omettant l'égalité professionnelle.", "source_outcome": "Contraire au plancher.", "draft_outcome": "Même solution."}
+ ]
+}
