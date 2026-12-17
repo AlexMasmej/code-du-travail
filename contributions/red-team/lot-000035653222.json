@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000035653222",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000035652877",
+        "LEGIARTI000045680873",
+        "LEGIARTI000036411558"
+      ],
+      "facts": "En 2024, dans une entreprise d'au moins 1 000 salariés dotée d'un CSE (sans accord collectif aménageant la procédure au titre de l'article L. 1233-24-2, sans aucun accord applicable fixant le délai de consultation au titre de l'article L. 2312-16, et sans recours à un expert), l'employeur consulte le CSE sur une offre de reprise à laquelle il souhaite donner suite et lui communique intégralement le 1er mars les motifs de son choix et l'ensemble des informations requises. Au 2 avril, le CSE n'a toujours pas rendu d'avis.",
+      "expected": "Au 2 avril, le délai supplétif d'un mois prévu par les articles R. 2312-5 et R. 2312-6, I est expiré et le CSE est réputé avoir été consulté et avoir rendu un avis négatif (si les informations complètes n'avaient été communiquées que le 12 mars, le délai d'un mois ne serait pas encore écoulé au 2 avril).",
+      "reasoning": "Bien que l'article L. 1233-57-19 renvoie à l'article L. 2323-3 abrogé (et non expressément à l'article L. 2312-16), aucun délai spécifique n'étant fixé par la loi ni par aucun accord applicable au titre de l'article L. 2312-16 pour cette consultation hors accord L. 1233-24-2, le régime supplétif général des articles R. 2312-5 et R. 2312-6, I s'applique à toutes les consultations du code dépourvues de délai légal ou conventionnel spécifique et fait courir le délai d'un mois (sans expert) à compter de la communication complète des informations."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035652894"
+      ],
+      "facts": "Dans une entreprise soumise à l'obligation de rechercher un repreneur, l'employeur reçoit une offre de reprise formalisée le 4 mars et en informe le comité social et économique le 15 mars.",
+      "expected": "Le délai légal d'information du CSE n'est pas respecté.",
+      "reasoning": "L'article L. 1233-57-15 impose d'informer le comité social et économique des offres de reprise formalisées au plus tard huit jours après leur réception ; entre le 4 mars et le 15 mars, onze jours se sont écoulés."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036261741"
+      ],
+      "facts": "Une entreprise de 80 salariés en liquidation judiciaire envisage le licenciement économique de 15 salariés. La dernière réunion du comité social et économique a lieu un lundi 6 mai ; le liquidateur transmet la demande d'homologation du document unilatéral le jour même et l'autorité administrative ne notifie aucune décision dans les jours suivants (hors jours fériés).",
+      "expected": "L'homologation est réputée acquise à l'expiration du délai de quatre jours à compter de la dernière réunion du CSE, soit à l'issue du vendredi 10 mai.",
+      "reasoning": "Aux termes du II de l'article L. 1233-58, en cas de liquidation judiciaire, les délais prévus au premier alinéa de l'article L. 1233-57-4 sont ramenés à quatre jours à compter de la dernière réunion du comité social et économique, et le liquidateur peut procéder à la rupture des contrats à l'expiration de ce délai."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000028723386"
+      ],
+      "facts": "Une entreprise en redressement judiciaire propose à un salarié, par lettre recommandée avec avis de réception reçue le 2 avril, une modification d'un élément essentiel de son contrat de travail pour motif économique, en mentionnant le délai légal de refus. Le salarié ne répond pas avant le 20 avril.",
+      "expected": "Le salarié est réputé avoir accepté la modification proposée.",
+      "reasoning": "En application de l'article L. 1233-60-1, en cas de redressement ou de liquidation judiciaire, le salarié dispose d'un délai de quinze jours à compter de la réception de la lettre recommandée pour faire connaître son refus ; à défaut de réponse dans ce délai (expiré le 17 avril), il est réputé avoir accepté la modification."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035652877",
+        "LEGIARTI000045680873",
+        "LEGIARTI000036411558"
+      ],
+      "facts": "En 2024, dans une entreprise d'au moins 1 000 salariés dotée d'un CSE et dépourvue de délégué syndical (sans accord collectif aménageant la procédure de transfert au titre de l'article L. 1233-24-2 ni recours à un expert), un accord valable conclu entre l'employeur et le CSE à la majorité des membres titulaires de la délégation du personnel en application de l'article L. 2312-16 fixe à six semaines le délai d'avis du CSE sur l'offre de reprise. L'employeur communique intégralement le 1er mars 2024 les motifs de son choix et l'ensemble des informations requises. Au 2 avril 2024, le CSE n'a pas encore rendu d'avis.",
+      "expected": "Au 2 avril 2024, le délai conventionnel de six semaines n'est pas expiré : le CSE dispose encore de temps et aucun avis négatif ne lui est imputé à cette date.",
+      "reasoning": "L'article R. 2312-6, I ne fixe le délai d'un mois qu'« à défaut d'accord » au sens de l'article L. 2312-16 ; en présence d'un accord employeur-CSE valablement adopté en l'absence de délégué syndical fixant un délai de six semaines, ce délai conventionnel s'applique et écarte le délai supplétif d'un mois."
+    }
+  ]
+}
