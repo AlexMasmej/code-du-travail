@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-c0856904aa744bdb7058f6db6b8cc8f4ddf5520b00459d19a7d09ace883ad267",
+  "conclusion": "arbitrage-requis",
+  "text": "Les articles R. 5312-39 (catalogue des démarches et formalités offertes via les services dématérialisés de France Travail) et R. 5312-42-2 (droits d'accès direct des titulaires d'un compte sur ces services) relèvent d'objets distincts au sein de la section 4 relative au système d'information France Travail et appellent un arbitrage réglementaire sur la portée de la condition « à des fins de recrutement » posée au troisième alinéa de R. 5312-42-2.\n\nLe troisième alinéa de R. 5312-42-2 dispose que « Les employeurs titulaires d'un tel compte disposent également d'un accès direct aux données d'identification et de contact ainsi que, à des fins de recrutement, aux données relatives au parcours professionnel des demandeurs d'emploi ». Or la place de l'incise « à des fins de recrutement » après la locution « ainsi que » — combinée à l'absence de mention explicite des personnes dont les données d'identification et de contact sont accessibles et à l'absence de la restriction « aux seules fins de consultation » ou « avec lesquels ils sont mis en relation » qui figure pourtant au deuxième alinéa pour les demandeurs d'emploi — ouvre deux lectures inconciliables :\n1. Lecture littérale / dissociée : la finalité « à des fins de recrutement » ne qualifie que le second membre de phrase (les données de parcours professionnel des demandeurs d'emploi), tandis que l'accès direct des employeurs aux données d'identification et de contact n'est assorti d'aucune finalité expresse dans R. 5312-42-2. Cette lecture permet à l'employeur d'accéder aux données de contact nécessaires aux autres démarches de R. 5312-39 (notamment le 9° relatif aux déclarations et au recouvrement des contributions, ou les échanges avec un conseiller), mais si le complément final « des demandeurs d'emploi » se rapporte aux deux membres, elle laisse l'accès direct aux coordonnées des demandeurs d'emploi sans limitation explicite de finalité ni de mise en relation — en tension avec le principe de limitation des finalités du RGPD (rappelé à R. 5312-38) et avec R. 5312-43 (1°, f et g).\n2. Lecture finaliste / globale par référence au 8° de R. 5312-39 : la finalité de recrutement (« rechercher des candidats et aider les employeurs dans leurs recrutements », R. 5312-39, 8°) conditionne l'ensemble de l'accès direct aux données des demandeurs d'emploi (identification, contact et parcours professionnel), ce qui assure la conformité au principe de minimisation des données mais prive R. 5312-42-2 al. 3 d'une base explicite pour l'accès direct des employeurs aux données d'identification et de contact étrangères au recrutement (telles que les coordonnées d'un conseiller France Travail ou les démarches du 9° de R. 5312-39).\n\nUn arbitrage du pouvoir réglementaire (décret en Conseil d'État) est nécessaire pour préciser clairement si la finalité de recrutement conditionne aussi l'accès aux données d'identification et de contact des demandeurs d'emploi, pour distinguer le cas échéant les coordonnées des conseillers ou partenaires de celles des demandeurs d'emploi, et pour aligner les garanties d'accès (consultation seule, mise en relation) entre les alinéas 2 et 3 de R. 5312-42-2.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000050940449",
+      "analysis": "Article R. 5312-42-2 (décret en Conseil d'État, entré en vigueur le 1er janvier 2025 selon sa note) : ouvre au 3e alinéa aux employeurs titulaires d'un compte sur les services R. 5312-39 un accès direct « aux données d'identification et de contact ainsi que, à des fins de recrutement, aux données relatives au parcours professionnel des demandeurs d'emploi ». La syntaxe laisse incertain si l'incise « à des fins de recrutement » gouverne aussi les données d'identification et de contact, et si celles-ci concernent uniquement les demandeurs d'emploi (et lesquels) ou également les conseillers France Travail."
+    },
+    {
+      "article_id": "LEGIARTI000050943207",
+      "analysis": "Article R. 5312-39 (décret en Conseil d'État, entré en vigueur le 1er janvier 2025 selon sa note) : énumère les démarches accomplies sur les services dématérialisés de France Travail, dont deux visent spécifiquement les employeurs : le 8° (« Rechercher des candidats et aider les employeurs dans leurs recrutements ») et le 9° (« Effectuer les déclarations incombant aux employeurs et recouvrer leurs contributions »), sans fixer lui-même les règles d'accès direct aux données personnelles."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000050940449",
+        "LEGIARTI000050943207"
+      ],
+      "facts": "Un employeur titulaire d'un compte sur les services dématérialisés de France Travail (R. 5312-39) consulte les données d'identification et de contact de demandeurs d'emploi sans projet de recrutement en cours (par exemple à des fins de prospection commerciale ou pour vérifier la situation d'un ancien salarié), sans consulter leur parcours professionnel.",
+      "source_outcome": "Les textes produisent une incertitude rédactionnelle : la lettre stricte du 3e alinéa de R. 5312-42-2 ne rattache l'incise « à des fins de recrutement » qu'au second groupe (« aux données relatives au parcours professionnel »), semblant laisser l'accès direct aux données d'identification et de contact sans condition de finalité explicite ; à l'inverse, une lecture conforme à la finalité du 8° de R. 5312-39 et aux exigences RGPD (R. 5312-38) subordonne l'ensemble de l'accès aux données des demandeurs d'emploi à une finalité de recrutement (ou à une base dédiée telle que R. 5312-43, 1°, f et g).",
+      "draft_outcome": "Les deux articles sont maintenus distincts sans réécriture à droit constant et l'ambiguïté syntaxique du 3e alinéa de R. 5312-42-2 est signalée pour arbitrage réglementaire."
+    },
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000050940449",
+        "LEGIARTI000050943207"
+      ],
+      "facts": "Un employeur titulaire d'un compte sur le site de France Travail dépose une offre d'emploi et recherche des candidats dans le cadre du 8° de R. 5312-39 ; il consulte directement le parcours professionnel ainsi que les données d'identification et de contact des demandeurs d'emploi candidats pour organiser des entretiens d'embauche.",
+      "source_outcome": "Dans le cadre d'un recrutement effectif (8° de R. 5312-39), les deux lectures convergent : l'employeur dispose légalement d'un accès direct tant aux données d'identification et de contact qu'aux données relatives au parcours professionnel des demandeurs d'emploi en application du 3e alinéa de R. 5312-42-2.",
+      "draft_outcome": "En maintenant R. 5312-39 et R. 5312-42-2 distincts, l'accès direct de l'employeur à des fins de recrutement demeure pleinement sécurisé et inchangé."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000050940449",
+        "LEGIARTI000050943207"
+      ],
+      "facts": "Un employeur utilise son compte sur les services dématérialisés uniquement pour accomplir les déclarations et le recouvrement de contributions prévus au 9° de R. 5312-39, et accède dans ce cadre aux données d'identification et de contact de son conseiller entreprise France Travail (ou d'un salarié concerné par une déclaration) sans aucune démarche de recrutement.",
+      "source_outcome": "Si l'incise « à des fins de recrutement » de R. 5312-42-2 al. 3 était étendue globalement à l'ensemble des données d'identification et de contact, cet accès hors recrutement perdrait son fondement dans le 3e alinéa (qui ne mentionne pas explicitement le conseiller, contrairement au 2e alinéa pour les demandeurs d'emploi) ; ce contraste confirme qu'une simple suppression ou déplacement de virgule ne suffit pas et qu'un arbitrage réglementaire est nécessaire pour distinguer les personnes et finalités.",
+      "draft_outcome": "Le maintien en l'état des deux articles préserve le fonctionnement actuel du 9° de R. 5312-39 tout en renvoyant au pouvoir réglementaire la clarification des catégories de données de contact visées au 3e alinéa de R. 5312-42-2."
+    }
+  ]
+}
