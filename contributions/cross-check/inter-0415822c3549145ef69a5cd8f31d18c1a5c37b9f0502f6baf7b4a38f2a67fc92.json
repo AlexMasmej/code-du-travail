@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0415822c3549145ef69a5cd8f31d18c1a5c37b9f0502f6baf7b4a38f2a67fc92",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 4624-3 permet au médecin du travail de proposer par écrit, après échange avec le salarié et l'employeur, des mesures individuelles d'aménagement, d'adaptation ou de transformation du poste ou du temps de travail ; L. 4624-4 régit l'avis d'inaptitude. R. 4625-11 et R. 4625-13 dispensent le travailleur temporaire d'une nouvelle visite d'information et de prévention ou d'un nouvel examen d'aptitude avant une nouvelle mission, notamment si « aucun avis médical formulé au titre des articles L. 4624-3 » ni avis d'inaptitude n'a été émis dans les deux dernières années. L. 4624-3 ne prévoit pas d'autre acte que ces propositions écrites : le renvoi n'aurait pas d'objet s'il ne les visait pas. La proposition écrite d'aménagement est donc l'« avis médical » visé ; son existence fait obstacle à la dispense, le suivi devant tenir compte de la restriction. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033024926", "analysis": "L4624-4 : inaptitude."},
+  {"article_id": "LEGIARTI000033746747", "analysis": "R4625-13 : dispense d'examen."},
+  {"article_id": "LEGIARTI000045676884", "analysis": "R4625-11 : dispense de visite."},
+  {"article_id": "LEGIARTI000052437117", "analysis": "L4624-3 : propositions écrites."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033024926", "LEGIARTI000033746747", "LEGIARTI000045676884", "LEGIARTI000052437117"], "facts": "Intérimaire avec proposition d'aménagement il y a un an.", "source_outcome": "Pas de dispense.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033024926", "LEGIARTI000033746747", "LEGIARTI000045676884", "LEGIARTI000052437117"], "facts": "Aucune proposition ni inaptitude en deux ans, même emploi.", "source_outcome": "Dispense.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033746747"], "facts": "Nouvel emploi aux risques différents.", "source_outcome": "Nouvel examen.", "draft_outcome": "Même solution."}
+ ]
+}
