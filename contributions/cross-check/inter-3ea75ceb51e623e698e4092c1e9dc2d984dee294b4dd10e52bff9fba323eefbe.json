@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3ea75ceb51e623e698e4092c1e9dc2d984dee294b4dd10e52bff9fba323eefbe",
+ "conclusion": "regrouper",
+ "text": "L. 5311-7, II, 3°, b), range parmi les opérateurs spécialisés du réseau pour l'emploi « les organismes de placement spécialisés dans l'insertion professionnelle des personnes en situation de handicap mentionnés à l'article L. 5214-3-1 ». L. 5214-3-1 définit ces organismes (Cap emploi) par leurs missions — préparation, accompagnement, suivi durable et maintien dans l'emploi des personnes handicapées —, dispose qu'ils « sont des opérateurs spécialisés du réseau » et qu'ils « sont conventionnés au titre de l'exercice de ces missions », la mobilisation des aides de l'Agefiph et du FIPHFP étant subordonnée à cette condition. Le conventionnement fait partie de la définition légale de l'organisme : il n'existe pas d'organisme de placement spécialisé au sens de L. 5214-3-1 qui ne soit pas conventionné, l'article décrivant le statut des organismes participant au dispositif public. Un organisme privé qui accompagne des personnes handicapées sans convention n'est pas un « organisme mentionné à l'article L. 5214-3-1 » et n'est pas opérateur spécialisé ; il peut seulement participer au réseau au titre du III. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048585377", "analysis": "L5311-7 : opérateurs spécialisés."},
+  {"article_id": "LEGIARTI000048597549", "analysis": "L5214-3-1 : organismes conventionnés."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048585377", "LEGIARTI000048597549"], "facts": "Cap emploi conventionné.", "source_outcome": "Opérateur spécialisé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048585377", "LEGIARTI000048597549"], "facts": "Association non conventionnée accompagnant des handicapés.", "source_outcome": "Pas opérateur spécialisé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048585377"], "facts": "Mission locale.", "source_outcome": "Opérateur spécialisé au titre du a.", "draft_outcome": "Même solution."}
+ ]
+}
