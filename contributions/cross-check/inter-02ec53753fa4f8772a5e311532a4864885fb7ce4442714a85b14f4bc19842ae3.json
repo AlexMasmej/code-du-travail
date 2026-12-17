@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-02ec53753fa4f8772a5e311532a4864885fb7ce4442714a85b14f4bc19842ae3",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3261-4 fait déterminer le montant, les modalités et les critères de la prise en charge des frais de carburant et d'alimentation des véhicules électriques par accord d'entreprise, interentreprises ou de branche, et à défaut par décision unilatérale après consultation du CSE. R. 3261-13 impose à l'employeur, « en cas de changement des modalités de remboursement », d'avertir les salariés au moins un mois avant la date du changement. Ce texte vise le changement quelle qu'en soit la source et ne distingue pas selon que les modalités résultent d'un accord ou d'une décision unilatérale : l'obligation d'information pèse sur l'employeur, qui applique le dispositif. Un accord collectif modifiant ces modalités ne dispense donc pas du préavis d'un mois, la date d'effet devant être fixée en conséquence. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000039785077", "analysis": "L3261-4 : accord ou décision."},
+  {"article_id": "LEGIARTI000041865026", "analysis": "R3261-13 : préavis d'un mois."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000039785077", "LEGIARTI000041865026"], "facts": "Accord d'entreprise réduisant la prime carburant au 1er mars.", "source_outcome": "Information avant le 1er février.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000039785077", "LEGIARTI000041865026"], "facts": "Décision unilatérale modifiant le barème.", "source_outcome": "Préavis d'un mois aussi.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000039785077"], "facts": "Décision unilatérale sans consulter le CSE existant.", "source_outcome": "Irrégulière.", "draft_outcome": "Même solution."}
+ ]
+}
