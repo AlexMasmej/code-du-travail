@@ -418,7 +418,7 @@ PULL_FIELDS = """number body state createdAt updatedAt mergedAt
 PULL_PAGE = """query($owner:String!, $name:String!, $states:[PullRequestState!]!, $after:String,
     $order:IssueOrder!) {
   repository(owner:$owner,name:$name) {
-    pullRequests(first:50,after:$after,states:$states,orderBy:$order) {
+    pullRequests(first:100,after:$after,states:$states,orderBy:$order) {
       totalCount
       nodes { """ + PULL_FIELDS + """ } pageInfo { hasNextPage endCursor }
     }
@@ -500,30 +500,37 @@ class GitHub:
             raise RuntimeError("Inventaire GraphQL incomplet. Registre conservé.")
         return result["data"]["repository"]
 
-    def pull_pages(self, states):
+    def pull_pages(self):
+        # Membership must not change when a PR closes, merges or reopens during a
+        # multi-page scan. New PRs append to the creation-ordered all-state list.
+        states = ["OPEN", "CLOSED", "MERGED"]
+        order = {"field": "CREATED_AT", "direction": "ASC"}
         after, seen, numbers, total = None, set(), set(), None
-        open_scan = states == ["OPEN"]
-        order = {"field": "CREATED_AT", "direction": "ASC"} if open_scan else {"field": "UPDATED_AT", "direction": "DESC"}
         while True:
             page = self.graph(PULL_PAGE, states=states, after=after, order=order)["pullRequests"]
-            if open_scan:
-                count = page.get("totalCount")
-                if type(count) is not int or count < 0 or (total is not None and count != total):
-                    raise ValueError("Inventaire des PR ouvertes modifié pendant la lecture. Registre conservé.")
-                total = count
-            for row in page["nodes"]:
-                if row["number"] in numbers:
-                    raise ValueError("PR répétée dans l'inventaire. Registre conservé.")
-                numbers.add(row["number"])
-                yield pull_record(row)
+            count = page.get("totalCount")
+            if type(count) is not int or count < 0 or (total is not None and count < total):
+                raise ValueError("Inventaire des PR modifié de façon incohérente. Registre conservé.")
+            total = count
+            nodes = page["nodes"]
             info = page["pageInfo"]
+            if not isinstance(nodes, list) or type(info["hasNextPage"]) is not bool:
+                raise ValueError("Pagination des PR incomplète. Registre conservé.")
+            for row in nodes:
+                number = row["number"]
+                if type(number) is not int or number <= 0 or number in numbers:
+                    raise ValueError("PR invalide ou répétée dans l'inventaire. Registre conservé.")
+                numbers.add(number)
+                if len(numbers) > total or row["state"] not in states:
+                    raise ValueError("Inventaire des PR incohérent. Registre conservé.")
+                yield pull_record(row)
             if info["hasNextPage"] is False:
-                if open_scan and len(numbers) != total:
-                    raise ValueError("Inventaire des PR ouvertes incomplet. Registre conservé.")
+                if len(numbers) != total:
+                    raise ValueError("Inventaire des PR incomplet. Registre conservé.")
                 return
             after = info["endCursor"]
-            if info["hasNextPage"] is not True or not after or after in seen:
-                raise ValueError("Pagination des PR incomplète.")
+            if not nodes or not isinstance(after, str) or not after or after in seen:
+                raise ValueError("Pagination des PR incomplète. Registre conservé.")
             seen.add(after)
 
     def pinned_pulls(self, numbers):
@@ -586,19 +593,16 @@ class GitHub:
     def relevant_pulls(self, records, now):
         pending = [r for r in records.values() if r["status"] in ("active", "review")]
         pinned = {r["pr"] for r in pending if r["pr"] is not None}
-        for pr in self.pull_pages(["OPEN"]):
-            pinned.discard(pr["number"])
-            yield pr
-        if not pending:
-            return
-        # A closed PR can arrive between two sweeps before its number is pinned. Scan back to
-        # the oldest unsubmitted assignment, without replaying the history of long-running reviews.
-        cutoff = min([utc_string(now - timedelta(hours=1))] + [r["assigned_at"] for r in pending if not r["pr"]])
-        for pr in self.pull_pages(["CLOSED", "MERGED"]):
-            if pr["updated_at"] < cutoff:
-                break
-            pinned.discard(pr["number"])
-            yield pr
+        # A PR may close before it is pinned. Keep recent closures (back to the
+        # oldest unsubmitted assignment), and always keep pinned PRs.
+        cutoff = min([utc_string(now - timedelta(hours=1))] +
+                     [r["assigned_at"] for r in pending if not r["pr"]])
+        for pr in self.pull_pages():
+            number = pr["number"]
+            if (pr["state"] == "open" or number in pinned
+                    or (pending and pr["updated_at"] >= cutoff)):
+                yield pr
+            pinned.discard(number)
         yield from self.pinned_pulls(pinned)
 
     def open_contributions(self, pulls, default_branch, previous, now):
