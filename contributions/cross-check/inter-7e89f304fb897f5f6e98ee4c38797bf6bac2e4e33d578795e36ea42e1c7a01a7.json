@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7e89f304fb897f5f6e98ee4c38797bf6bac2e4e33d578795e36ea42e1c7a01a7",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3121-48 permet, à la demande des salariés et après avis conforme du CSE, un dispositif d'horaires individualisés autorisant « un report d'heures d'une semaine à une autre », dans les limites fixées par accord ou, à défaut, par décret. R. 3121-30, disposition supplétive, plafonne « le report d'heures » à trois heures d'une semaine à l'autre et le cumul des reports à dix heures. Ni la loi ni le décret ne distinguent selon le sens du report : le mécanisme vise aussi bien les heures accomplies en plus, à récupérer, que les heures non accomplies, à rattraper. Les plafonds s'appliquent donc dans les deux sens, ce qui limite à la fois le crédit et le débit d'heures ; un accord collectif peut fixer d'autres limites, y compris distinctes selon le sens. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033453006", "analysis": "R3121-30 : trois et dix heures."},
+  {"article_id": "LEGIARTI000035653033", "analysis": "L3121-48 : report d'heures."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033453006", "LEGIARTI000035653033"], "facts": "Salarié travaillant 32 h une semaine pour rattraper ensuite.", "source_outcome": "Report limité à 3 h.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033453006", "LEGIARTI000035653033"], "facts": "Accord prévoyant un débit maximal de 5 h.", "source_outcome": "Accord applicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035653033"], "facts": "Heures au-delà de 35 h choisies par le salarié.", "source_outcome": "Pas d'heures supplémentaires.", "draft_outcome": "Même solution."}
+ ]
+}
