@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f1181420171d9ca8e40b5b23d8c9bc98853e739087a0fcd15eb46274bb33277c",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5213-65-1 maintient, à titre conservatoire, les stipulations financières de l'avenant annuel au CPOM d'une entreprise adaptée après le terme de l'année qu'elles couvrent, jusqu'à la signature du nouvel avenant et au plus tard jusqu'à une date fixée par arrêté, qui « ne peut pas dépasser le 31 mai de l'année concernée » ; à défaut de signature avant le 30 septembre « de l'année concernée », les aides versées « au titre de cette même année » sont reversées, compte tenu des actions réalisées depuis le 1er janvier. L'année concernée est nécessairement celle qui suit l'avenant expiré : la seule pour laquelle un 31 mai et un 30 septembre postérieurs à son terme ont un sens, et celle que doit couvrir le nouvel avenant. R. 5213-76 confie à l'avenant annuel la fixation du montant maximal de l'aide pour l'année qu'il couvre. Il s'agit donc de l'année du nouvel avenant, dont celui-ci fixe le plafond d'aide. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048711975", "analysis": "R5213-65-1 : année concernée."},
+  {"article_id": "LEGIARTI000049127323", "analysis": "R5213-76 : plafond fixé par l'avenant."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048711975", "LEGIARTI000049127323"], "facts": "Avenant 2026 non signé au 31 mai 2026.", "source_outcome": "Versements suspendus.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048711975", "LEGIARTI000049127323"], "facts": "Avenant 2026 signé le 15 avril.", "source_outcome": "Nouveau plafond applicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048711975"], "facts": "Aucun avenant au 30 septembre 2026.", "source_outcome": "Reversement des aides 2026.", "draft_outcome": "Même solution."}
+ ]
+}
