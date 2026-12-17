@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-22d91d098fa7a2ff15f0ba16468d944c81f7a1e9ea9e5f4b75ae3b979a876f8f",
+ "conclusion": "regrouper",
+ "text": "Le service de la collectivité qui convoque l'instance. L. 3142-60 ouvre le congé de représentation au salarié désigné par une association ou une mutuelle pour siéger dans une instance instituée par un texte auprès d'une autorité de l'État ou d'une collectivité territoriale. R. 3142-48 fait délivrer l'attestation de présence par « le service responsable de la convocation des membres de cette instance ». La formule est fonctionnelle et neutre : elle ne désigne pas une administration de l'État mais l'organe qui, en fait et en droit, convoque. Lorsque l'instance est placée auprès d'une collectivité territoriale (commission départementale, conseil régional consultatif), ce service est celui de la collectivité chargé du secrétariat de l'instance, que désigne le texte constitutif ou, à défaut, l'organisation de la collectivité. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033021773", "analysis": "L3142-60 : instances auprès de l'État ou d'une collectivité."},
+  {"article_id": "LEGIARTI000033510377", "analysis": "R3142-48 : attestation par le service de convocation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033021773", "LEGIARTI000033510377"], "facts": "Représentant associatif à une commission départementale présidée par le président du conseil départemental.", "source_outcome": "Attestation par le service du département.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033021773", "LEGIARTI000033510377"], "facts": "Commission placée auprès du préfet.", "source_outcome": "Attestation par la préfecture.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033021773"], "facts": "Instance créée par simple délibération sans base textuelle.", "source_outcome": "Pas de congé de représentation.", "draft_outcome": "Même solution."}
+ ]
+}
