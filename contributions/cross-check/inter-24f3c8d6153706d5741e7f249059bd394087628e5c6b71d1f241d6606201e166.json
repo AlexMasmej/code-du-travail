@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-24f3c8d6153706d5741e7f249059bd394087628e5c6b71d1f241d6606201e166",
+ "conclusion": "regrouper",
+ "text": "Les deux textes ont le même sens. En procédure de sauvegarde, le mandataire judiciaire justifie à l'organisme de garantie (AGS) que l'insuffisance des fonds disponibles est caractérisée. L. 3253-20 précise que « ces institutions peuvent contester » cette insuffisance devant le juge-commissaire ; l'ancien L. 143-11-7 écrivait « Il peut contester », pronom qui renvoie grammaticalement au mandataire mais qui ne peut viser que l'organisme : le mandataire ne saurait contester l'insuffisance qu'il vient lui-même de justifier. La recodification a corrigé cette maladresse sans changer la règle ; le pronom désigne l'organisme. « Dans ce cas » renvoie à l'hypothèse de la contestation : l'autorisation du juge-commissaire n'est requise que si l'organisme conteste dans le délai réglementaire. À défaut de contestation, l'avance est versée sur la seule justification du mandataire, dans les délais de paiement prévus. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018124885", "analysis": "L143-11-7 : ancien texte, pronom ambigu."},
+  {"article_id": "LEGIARTI000018764769", "analysis": "L3253-20 : institutions contestent."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018124885", "LEGIARTI000018764769"], "facts": "AGS contestant l'insuffisance en sauvegarde.", "source_outcome": "Avance sur autorisation du juge-commissaire.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018124885", "LEGIARTI000018764769"], "facts": "Aucune contestation dans le délai.", "source_outcome": "Avance sans autorisation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018764769"], "facts": "Redressement judiciaire.", "source_outcome": "Pas de justification d'insuffisance.", "draft_outcome": "Même solution."}
+ ]
+}
