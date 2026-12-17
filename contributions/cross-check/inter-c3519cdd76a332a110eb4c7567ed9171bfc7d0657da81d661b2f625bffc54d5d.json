@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c3519cdd76a332a110eb4c7567ed9171bfc7d0657da81d661b2f625bffc54d5d",
+ "conclusion": "regrouper",
+ "text": "Le directeur régional de France Travail. L. 5131-6 prévoit que le contrat d'engagement jeune est mis en œuvre par les missions locales et France Travail, et peut l'être par tout organisme public ou privé d'insertion ; l'allocation peut être suspendue ou supprimée en cas d'inobservation des engagements. R. 5412-4 attribue par principe les décisions de sanction au directeur régional de France Travail et, par exception, à la mission locale lorsqu'elle assure l'accompagnement. Aucune compétence n'est donnée aux autres organismes : l'exception, d'interprétation stricte, ne s'étend pas à eux, et le pouvoir de sanction, prérogative de puissance publique, ne peut être exercé par un organisme privé sans texte. Lorsque l'accompagnement est confié à un tel organisme, celui-ci signale les manquements et la décision revient au directeur régional de France Travail, sous réserve du régime propre aux bénéficiaires du RSA. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048590598", "analysis": "L5131-6 : opérateurs du CEJ, suspension de l'allocation."},
+  {"article_id": "LEGIARTI000051679618", "analysis": "R5412-4 : compétence de principe de France Travail."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048590598", "LEGIARTI000051679618"], "facts": "Jeune accompagné par une association, absences répétées.", "source_outcome": "Suspension par le directeur régional de France Travail.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048590598", "LEGIARTI000051679618"], "facts": "Jeune accompagné par une mission locale.", "source_outcome": "Suspension par la mission locale.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051679618"], "facts": "Demandeur d'emploi bénéficiaire du RSA.", "source_outcome": "Régime du code de l'action sociale réservé.", "draft_outcome": "Même solution."}
+ ]
+}
