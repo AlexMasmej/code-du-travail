@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a288b0ea3957c0e5a94518c5a37bfbce4d057b03cc75f00bfe4eb6c06a6738af",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4434-7, 2°, oblige l'employeur à veiller à l'utilisation effective des protecteurs auditifs lorsque l'exposition égale ou dépasse les valeurs d'exposition supérieures « définies au 2° l'article R. 4431-2 ». L'omission du mot « de » est une coquille sans portée : le 2° de R. 4431-2 définit précisément les valeurs d'exposition supérieures (85 dB(A) quotidiens ou 137 dB(C) en crête) et renvoie lui-même en retour au 2° de R. 4434-7. Le renvoi croisé est donc cohérent : 80 dB(A) / 135 dB(C) déclenchent la mise à disposition (1° de R. 4434-7 et 3° de R. 4431-2), 85 dB(A) / 137 dB(C) l'obligation de port effectif. Une correction rédactionnelle (« au 2° de l'article ») suffit. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530337", "analysis": "R4434-7 : protecteurs auditifs, renvoi mal rédigé."},
+  {"article_id": "LEGIARTI000018530386", "analysis": "R4431-2 : seuils, renvoi réciproque."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530337", "LEGIARTI000018530386"], "facts": "Exposition quotidienne de 86 dB(A).", "source_outcome": "Port effectif à faire respecter.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530337", "LEGIARTI000018530386"], "facts": "Exposition de 82 dB(A).", "source_outcome": "Mise à disposition seulement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018530386"], "facts": "Exposition de 88 dB(A).", "source_outcome": "Valeur limite dépassée.", "draft_outcome": "Même solution."}
+ ]
+}
