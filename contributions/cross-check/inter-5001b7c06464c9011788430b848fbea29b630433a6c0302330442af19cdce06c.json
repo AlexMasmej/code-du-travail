@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5001b7c06464c9011788430b848fbea29b630433a6c0302330442af19cdce06c",
+ "conclusion": "regrouper",
+ "text": "Par semaine. L. 3423-6 réserve la rémunération mensuelle minimale aux salariés dont le contrat comporte un horaire hebdomadaire d'au moins vingt heures de travail effectif. R. 3423-2 en fixe le calcul lorsqu'un accord de mensualisation ou un contrat à temps partiel prévoit une base mensuelle uniforme « comprise entre vingt heures et la durée légale du travail » : la RMM est alors le SMIC horaire multiplié par le nombre d'heures mensuelles prévu. Les bornes reprennent celles de la loi : vingt heures hebdomadaires (seuil de L. 3423-6) et durée légale de 35 heures, elle-même hebdomadaire. Une lecture mensuelle (vingt heures par mois) contredirait le seuil légal et rendrait la RMM applicable à des contrats que la loi exclut. Exprimée en base mensuelle, la fourchette correspond à environ 86,67 à 151,67 heures par mois. Une rédaction précisant « correspondant à un horaire hebdomadaire compris entre vingt heures et la durée légale » serait plus claire. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903134", "analysis": "L3423-6 : seuil hebdomadaire."},
+  {"article_id": "LEGIARTI000018532954", "analysis": "R3423-2 : calcul."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903134", "LEGIARTI000018532954"], "facts": "Temps partiel de 24 h/semaine, base 104 h/mois.", "source_outcome": "RMM = SMIC x 104.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903134", "LEGIARTI000018532954"], "facts": "Contrat de 15 h/semaine.", "source_outcome": "Pas de RMM.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903134"], "facts": "Salarié indemnisé au titre de l'activité partielle.", "source_outcome": "Exclu.", "draft_outcome": "Même solution."}
+ ]
+}
