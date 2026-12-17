@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8fdce381ed7a39dabd9bdd0be469755dbf147b37ecf983729185ce0e81460b49",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2421-3 renvoie deux fois à la section 3 du chapitre II du titre Ier du livre III de la deuxième partie : au premier alinéa, pour les conditions dans lesquelles le CSE donne son avis sur le licenciement d'un élu, d'un représentant syndical au CSE ou d'un représentant de proximité ; au quatrième, pour définir l'établissement compétent en cas de motif économique, celui doté d'un CSE disposant des attributions de cette section. Les deux formules ne diffèrent que par la typographie (« titre Ier » / « titre I », virgules) ; elles désignent la même subdivision, intitulée « Attributions du comité social et économique dans les entreprises d'au moins cinquante salariés », qui comprend L. 2312-8 (attributions générales : information et consultation sur la marche générale de l'entreprise). Conséquence : la consultation du CSE sur le licenciement d'un salarié protégé suppose un CSE d'entreprise d'au moins cinquante salariés ; en deçà, l'inspecteur du travail est saisi directement. Une harmonisation typographique serait souhaitable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036262703", "analysis": "L2421-3 : deux renvois à la même section."},
+  {"article_id": "LEGIARTI000043975196", "analysis": "L2312-8 : section 3, attributions générales."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036262703", "LEGIARTI000043975196"], "facts": "Licenciement économique d'un élu, entreprise de 200 salariés à trois établissements.", "source_outcome": "Avis du CSE, inspecteur de l'établissement doté du CSE.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036262703", "LEGIARTI000043975196"], "facts": "Entreprise de 30 salariés.", "source_outcome": "Pas de consultation, saisine directe de l'inspecteur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036262703"], "facts": "Motif personnel.", "source_outcome": "Inspecteur du lieu de travail principal.", "draft_outcome": "Même solution."}
+ ]
+}
