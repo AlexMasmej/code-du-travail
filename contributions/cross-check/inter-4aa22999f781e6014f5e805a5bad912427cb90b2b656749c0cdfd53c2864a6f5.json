@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4aa22999f781e6014f5e805a5bad912427cb90b2b656749c0cdfd53c2864a6f5",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4534-73 rend obligatoire le port du casque de protection pour les travaux de démolition. Ce casque est un équipement de protection individuelle : il est porté par le travailleur pour le protéger contre un risque (chute d'objets, chocs). R. 4321-4 oblige l'employeur à mettre à disposition les EPI appropriés « en tant que de besoin » et à veiller à leur utilisation effective ; l'obligation de port posée par R. 4534-73 établit ce besoin pour la démolition. R. 4323-95 impose de fournir gratuitement ces EPI et d'en assurer l'entretien et le remplacement, sous réserve du régime propre aux intérimaires (L. 1251-23). Le casque de démolition est donc fourni gratuitement, entretenu par l'employeur, qui veille à son port. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529165", "analysis": "R4534-73 : casque obligatoire."},
+  {"article_id": "LEGIARTI000018531306", "analysis": "R4323-95 : fourniture gratuite."},
+  {"article_id": "LEGIARTI000018531553", "analysis": "R4321-4 : mise à disposition."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529165", "LEGIARTI000018531306", "LEGIARTI000018531553"], "facts": "Ouvrier de démolition sommé d'acheter son casque.", "source_outcome": "Fourniture gratuite due.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529165", "LEGIARTI000018531306", "LEGIARTI000018531553"], "facts": "Casque fourni mais non porté.", "source_outcome": "Employeur veille au port.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531306"], "facts": "Intérimaire sur chantier de démolition.", "source_outcome": "Régime de L. 1251-23.", "draft_outcome": "Même solution."}
+ ]
+}
