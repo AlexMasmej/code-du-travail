@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d8e508be08d9d0b99bbba1a2d706d97e0c5961549f5291a8956357d440733ada",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7122-22 délimite le champ de la section « Guichet unique pour le spectacle vivant » : les personnes de L. 7122-19 (hors lot, organisateurs occasionnels de spectacles, non inscrits comme entrepreneurs) et celles dont l'activité principale ou l'objet n'est pas l'exploitation de lieux de spectacles, de parcs de loisirs ou d'attraction, ni la production ou la diffusion de spectacles. R. 7122-19 fait adresser par ces « employeurs mentionnés à l'article L. 7122-22 » la déclaration unique et simplifiée à l'organisme habilité. R. 7122-14, placé dans la même section réglementaire, fait procéder « l'employeur » aux déclarations obligatoires de L. 7122-23 (hors lot) au moyen de cette même déclaration, dans les conditions de L. 133-9 du code de la sécurité sociale (hors lot). L'article défini renvoie à l'employeur dont traite la section, c'est-à-dire celui de L. 7122-22 : les déclarations de L. 7122-23 sont celles des employeurs relevant du guichet unique. Les entrepreneurs de spectacles à titre principal en sont exclus et déclarent selon le droit commun. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904586", "analysis": "L7122-22 définit les personnes relevant du guichet unique pour le spectacle vivant."},
+  {"article_id": "LEGIARTI000039159686", "analysis": "R7122-19 fait adresser par les employeurs de L. 7122-22 la déclaration unique et simplifiée."},
+  {"article_id": "LEGIARTI000044212146", "analysis": "R7122-14 fait procéder l'employeur aux déclarations de L. 7122-23 par la déclaration unique et simplifiée."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904586", "LEGIARTI000039159686", "LEGIARTI000044212146"], "facts": "Une mairie organise un concert et engage deux musiciens.", "source_outcome": "Employeur du guichet unique : déclarations par la déclaration unique et simplifiée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904586", "LEGIARTI000044212146"], "facts": "Une société de production de spectacles engage des artistes pour une tournée.", "source_outcome": "Hors guichet unique : déclarations de droit commun.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006904586", "LEGIARTI000039159686"], "facts": "Un restaurant organise un concert ponctuel avec un groupe.", "source_outcome": "Activité principale autre que le spectacle : guichet unique.", "draft_outcome": "Même solution."}
+ ]
+}
