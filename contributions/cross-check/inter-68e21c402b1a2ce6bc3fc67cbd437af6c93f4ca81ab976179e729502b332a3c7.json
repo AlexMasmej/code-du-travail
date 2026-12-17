@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-68e21c402b1a2ce6bc3fc67cbd437af6c93f4ca81ab976179e729502b332a3c7",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2352-9 (société européenne) et L. 2362-4 (société coopérative européenne) transposent la même règle des directives 2001/86/CE et 2003/72/CE : les dirigeants des participants invitent le groupe spécial de négociation et communiquent l'identité des participants et le nombre de salariés, avant une négociation de six mois prorogeable jusqu'à un an ; L. 2352-10 et la dernière phrase de L. 2362-4 font du temps de réunion du temps de travail. La différence « comprennent » / « emploient » s'explique par l'ouverture de la SCE aux personnes physiques, qui « emploient » des salariés sans les « comprendre » comme le ferait une société. L'information a la même fonction : permettre la composition du groupe spécial de négociation, proportionnée aux effectifs. Les deux formules désignent le même nombre, celui des salariés liés aux participants par un contrat de travail. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902220", "analysis": "L2352-9 : salariés qu'elles comprennent."},
+  {"article_id": "LEGIARTI000006902225", "analysis": "L2352-10 : temps de réunion."},
+  {"article_id": "LEGIARTI000018050478", "analysis": "L2362-4 : salariés qu'elles emploient."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902220", "LEGIARTI000006902225", "LEGIARTI000018050478"], "facts": "SCE constituée par trois coopératives et un exploitant individuel.", "source_outcome": "Effectifs salariés de chacun communiqués.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902220", "LEGIARTI000006902225", "LEGIARTI000018050478"], "facts": "Participant sans salarié.", "source_outcome": "Effectif nul communiqué.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018050478"], "facts": "Réunion du groupe hors horaire.", "source_outcome": "Temps de travail payé.", "draft_outcome": "Même solution."}
+ ]
+}
