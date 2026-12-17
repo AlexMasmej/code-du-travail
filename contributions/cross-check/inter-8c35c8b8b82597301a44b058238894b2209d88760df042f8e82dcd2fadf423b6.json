@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8c35c8b8b82597301a44b058238894b2209d88760df042f8e82dcd2fadf423b6",
+ "conclusion": "garder-distinct",
+ "text": "Oui. R. 1234-4 fixe, pour l'indemnité légale de licenciement de droit commun, le salaire de référence selon la formule la plus avantageuse : moyenne des douze derniers mois ou tiers des trois derniers mois, avant le licenciement. L. 1226-14 accorde au salarié licencié pour inaptitude d'origine professionnelle une indemnité spéciale égale au double de l'indemnité de L. 1234-9 (hors lot), et L. 1226-16 impose une base propre : le salaire moyen « qui aurait été perçu » au cours des trois derniers mois s'il avait continué à travailler au poste occupé avant la suspension provoquée par l'accident ou la maladie, incluant primes, avantages et gratifications. Cette règle spéciale, de valeur législative, neutralise la baisse de rémunération due à l'arrêt de travail ; elle ne laisse pas place à la comparaison de R. 1234-4, qui porte sur des salaires effectivement perçus avant le licenciement. R. 1234-4 continue de régir l'indemnité de droit commun et sert seulement à déterminer, par ses autres règles (ancienneté, taux), le montant de L. 1234-9 qui est ensuite doublé. Les deux bases restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000006900981", "analysis": "L1226-14 double l'indemnité de L. 1234-9."},
+  {"article_id": "LEGIARTI000006900983", "analysis": "L1226-16 impose une base de trois mois reconstitués."},
+  {"article_id": "LEGIARTI000035644695", "analysis": "R1234-4 compare douze et trois mois réels."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006900981", "LEGIARTI000006900983", "LEGIARTI000035644695"], "facts": "Inapte après accident du travail, salaire reconstitué de 2 500 euros.", "source_outcome": "Double de l'indemnité calculée sur 2 500 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006900981", "LEGIARTI000006900983", "LEGIARTI000035644695"], "facts": "Moyenne réelle sur douze mois supérieure au salaire reconstitué.", "source_outcome": "Base de L. 1226-16 retenue.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035644695"], "facts": "Licenciement économique de droit commun.", "source_outcome": "Formule la plus avantageuse de R. 1234-4.", "draft_outcome": "Même solution."}
+ ]
+}
