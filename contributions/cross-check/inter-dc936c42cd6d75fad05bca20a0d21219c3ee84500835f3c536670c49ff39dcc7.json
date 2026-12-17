@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-dc936c42cd6d75fad05bca20a0d21219c3ee84500835f3c536670c49ff39dcc7",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte est ambigu. R. 6332-17 définit les frais de gestion, d'information et de missions des opérateurs de compétences. Ces dépenses sont plafonnées par la convention d'objectifs et de moyens (D. 6332-18, hors lot) ou, à défaut de convention, par un arrêté ministériel (R. 6332-21). R. 6332-22 ouvre une procédure de mise en demeure puis de sanctions (mesures correctives, reversement au Trésor, administrateur provisoire, retrait d'agrément) « en cas de dépassement des plafonds ou lorsque les objectifs définis à l'article D. 6332-18 ne sont pas atteints », et son 1° vise « les plafonds et objectifs définis à l'article D. 6332-18 ». Une lecture fait porter la référence sur les seuls objectifs, laissant « des plafonds » général, ce qui inclut le plafond de R. 6332-21 ; l'autre la rattache aux deux termes. La procédure étant répressive, l'interprétation stricte milite pour la seconde, au risque de priver de sanction le plafond par défaut, ce qui serait incohérent. Il convient d'arbitrer en visant expressément R. 6332-21.",
+ "sources": [
+  {"article_id": "LEGIARTI000037934388", "analysis": "R6332-22 : procédure, référence ambiguë."},
+  {"article_id": "LEGIARTI000053603213", "analysis": "R6332-17 : frais plafonnés."},
+  {"article_id": "LEGIARTI000053603244", "analysis": "R6332-21 : plafond par arrêté."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037934388", "LEGIARTI000053603213", "LEGIARTI000053603244"], "facts": "OPCO sans convention dépassant le plafond de l'arrêté.", "source_outcome": "Sanction incertaine.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037934388", "LEGIARTI000053603213", "LEGIARTI000053603244"], "facts": "OPCO dépassant le plafond de sa convention.", "source_outcome": "Mise en demeure et sanctions.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037934388"], "facts": "Objectifs non atteints sans dépassement.", "source_outcome": "Procédure applicable.", "draft_outcome": "Même solution."}
+ ]
+}
