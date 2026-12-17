@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b62d1c8bcbaf01ef1089064383bc062b7688ae58b7b8aa901a038a63bf044020",
+ "conclusion": "regrouper",
+ "text": "Non. Deux conventions distinctes se superposent. L. 5132-5 permet que, pendant le CDD d'insertion, une ou plusieurs conventions conclues en vertu de L. 5135-4 prévoient une période de mise en situation en milieu professionnel (PMSMP) auprès d'un autre employeur ; L. 5135-4 définit cette convention individuelle, quadripartite (bénéficiaire, structure d'accueil, prescripteur, structure d'accompagnement). D. 5132-10-1 porte sur une autre convention : celle conclue entre l'État et l'entreprise d'insertion (L. 5132-2, hors lot) ; elle « peut prévoir la possibilité » pour l'entreprise de mettre en place des PMSMP et en fixe alors le cadre (effectifs prévus, structures d'accueil, accompagnement, objets). Cette convention d'agrément est la condition préalable : l'entreprise d'insertion dont la convention L. 5132-2 ne prévoit pas cette possibilité ne peut pas, de sa propre initiative, conclure des conventions L. 5135-4 pour ses salariés en insertion ; elle doit faire modifier sa convention par avenant. Une PMSMP prescrite par un autre organisme (France Travail, par exemple) reste possible selon le droit commun du chapitre V. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000028687435", "analysis": "L5135-4 : convention individuelle."},
+  {"article_id": "LEGIARTI000029775717", "analysis": "D5132-10-1 : convention d'agrément."},
+  {"article_id": "LEGIARTI000042674165", "analysis": "L5132-5 : CDDI et PMSMP."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000028687435", "LEGIARTI000029775717", "LEGIARTI000042674165"], "facts": "Convention État-EI prévoyant les PMSMP.", "source_outcome": "PMSMP possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000028687435", "LEGIARTI000029775717", "LEGIARTI000042674165"], "facts": "Convention muette.", "source_outcome": "Avenant nécessaire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000028687435"], "facts": "PMSMP prescrite par France Travail.", "source_outcome": "Droit commun.", "draft_outcome": "Même solution."}
+ ]
+}
