@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from review_sweep import filing_signal, direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing, observe_review, review_worklist, save_review_worklist
-from review_sweep import reviewer_lease_transition, reviewer_lease_json, reviewer_lease_confirm, reviewer_verdict_preflight, REVIEWER_LEASE_MAX_GENERATION
+from review_sweep import reviewer_lease_transition, reviewer_lease_json, reviewer_lease_confirm, reviewer_verdict_preflight, REVIEWER_LEASE_CHECK_AGE, REVIEWER_LEASE_MAX_GENERATION, REVIEWER_LEASE_RETRY_LIMIT
 from review_sweep import simplify_admission_candidate, simplify_lane_matches
 from orchestrator_gate import (GitHub, GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, WEBSITE_STATUS)
@@ -71,6 +71,7 @@ class ReviewerLeaseTests(unittest.TestCase):
                 with self.subTest(actor=actor, operation=operation):
                     extra = {"expected_generation": 1} if operation == "check" else {}
                     outcome = self.plan(operation, actor=actor, nonce=nonce, **extra)
+                    self.assertEqual(outcome["action"], "stop")
                     self.assertEqual(outcome["reason"], "not-holder")
                     self.assertFalse(outcome["can_publish"])
 
@@ -106,20 +107,78 @@ class ReviewerLeaseTests(unittest.TestCase):
 
     def test_check_requires_confirmed_generation_and_recent_renewal(self):
         self.cas(self.plan("acquire"))
+        self.assertEqual(self.plan("check")["action"], "stop")
         self.assertFalse(self.plan("check")["can_publish"])
-        self.assertEqual(self.plan("check", expected_generation=0)["reason"], "generation-changed")
-        self.assertTrue(self.plan("check", 29, expected_generation=1)["can_publish"])
-        self.assertEqual(self.plan("check", 30, expected_generation=1)["reason"], "renew-required")
-        self.cas(self.plan("renew", 31))
-        self.assertFalse(self.plan("check", 31, expected_generation=1)["can_publish"])
-        self.assertTrue(self.plan("check", 31, expected_generation=2)["can_publish"])
+        changed = self.plan("check", expected_generation=0)
+        self.assertEqual(changed["action"], "stop")
+        self.assertEqual(changed["reason"], "generation-changed")
+        self.assertFalse(changed["can_publish"])
+        inside = self.plan("check", REVIEWER_LEASE_CHECK_AGE - 1, expected_generation=1)
+        self.assertEqual(inside["action"], "checked")
+        self.assertTrue(inside["can_publish"])
+        missed = self.plan("check", REVIEWER_LEASE_CHECK_AGE, expected_generation=1)
+        self.assertEqual(missed["action"], "retry")
+        self.assertEqual(missed["reason"], "renew-required")
+        self.assertFalse(missed["can_publish"])
+        self.cas(self.plan("renew", REVIEWER_LEASE_CHECK_AGE + 1))
+        stale = self.plan("check", REVIEWER_LEASE_CHECK_AGE + 1, expected_generation=1)
+        self.assertEqual(stale["action"], "stop")
+        self.assertEqual(stale["reason"], "generation-changed")
+        self.assertFalse(stale["can_publish"])
+        self.assertTrue(self.plan("check", REVIEWER_LEASE_CHECK_AGE + 1, expected_generation=2)["can_publish"])
+
+    def test_recoverable_timing_miss_asks_for_a_bounded_renew_not_a_stop(self):
+        self.assertEqual(REVIEWER_LEASE_CHECK_AGE, 90)
+        self.assertEqual(REVIEWER_LEASE_RETRY_LIMIT, 2)
+        self.cas(self.plan("acquire"))
+        inside = self.plan("check", REVIEWER_LEASE_CHECK_AGE - 1, expected_generation=1)
+        self.assertEqual(inside["action"], "checked")
+        self.assertTrue(inside["can_publish"])
+        self.assertEqual(inside["recheck_by"], self.stamp(REVIEWER_LEASE_CHECK_AGE))
+        for seconds in (REVIEWER_LEASE_CHECK_AGE, REVIEWER_LEASE_CHECK_AGE + 1):
+            missed = self.plan("check", seconds, expected_generation=1)
+            self.assertEqual(missed["action"], "retry")
+            self.assertNotEqual(missed["action"], "stop")
+            self.assertEqual(missed["reason"], "renew-required")
+            self.assertFalse(missed["can_publish"])
+            self.assertEqual(missed["retry_limit"], 2)
+            self.assertNotIn("content", missed)
+            self.assertNotIn("expected_sha", missed)
+        renewed = self.plan("renew", REVIEWER_LEASE_CHECK_AGE + 1)
+        self.assertEqual(renewed["action"], "write")
+        self.assertFalse(renewed["can_publish"])
+        self.cas(renewed)
+        recovered = self.plan("check", REVIEWER_LEASE_CHECK_AGE + 1, expected_generation=2)
+        self.assertEqual(recovered["action"], "checked")
+        self.assertTrue(recovered["can_publish"])
+        lost = self.plan("check", REVIEWER_LEASE_CHECK_AGE + 1, "other", "2" * 32,
+                         expected_generation=2)
+        self.assertEqual(lost["action"], "stop")
+        self.assertEqual(lost["reason"], "not-holder")
+        self.assertFalse(lost["can_publish"])
+        # A generation change stays a stop even when the renew is also too old.
+        both = self.plan("check", 2 * REVIEWER_LEASE_CHECK_AGE + 1, expected_generation=1)
+        self.assertEqual(both["action"], "stop")
+        self.assertEqual(both["reason"], "generation-changed")
+        self.assertFalse(both["can_publish"])
 
     def test_publication_margin_includes_two_minutes_plus_clock_skew(self):
         self.cas(self.plan("acquire", ttl_seconds=180))
         check = self.plan("check", 29, expected_generation=1)
+        self.assertEqual(check["action"], "checked")
         self.assertTrue(check["can_publish"])
+        # The short lease binds recheck_by to the margin, not the wider age window.
         self.assertEqual(check["recheck_by"], self.stamp(30))
-        self.assertFalse(self.plan("check", 30, expected_generation=1)["can_publish"])
+        self.assertLess(30, REVIEWER_LEASE_CHECK_AGE)
+        missed = self.plan("check", 30, expected_generation=1)
+        self.assertEqual(missed["action"], "retry")
+        self.assertEqual(missed["reason"], "renew-required")
+        self.assertFalse(missed["can_publish"])
+        self.assertEqual(missed["retry_limit"], REVIEWER_LEASE_RETRY_LIMIT)
+        expired = self.plan("check", 150, expected_generation=1)
+        self.assertEqual(expired["action"], "stop")
+        self.assertEqual(expired["reason"], "expired-or-uncertain")
+        self.assertFalse(expired["can_publish"])
 
     def test_bad_ttl_is_rejected_without_changing_state(self):
         for ttl in (179, 1201, True, 1200.0, "1200", None, -1):
@@ -130,7 +189,10 @@ class ReviewerLeaseTests(unittest.TestCase):
     def test_future_and_regressed_clocks_fail_closed(self):
         self.cas(self.plan("acquire", 20))
         self.assertEqual(self.plan("renew", 0)["reason"], "clock-regressed")
-        self.assertEqual(self.plan("check", 0, expected_generation=1)["reason"], "clock-regressed")
+        regressed = self.plan("check", 0, expected_generation=1)
+        self.assertEqual(regressed["action"], "stop")
+        self.assertEqual(regressed["reason"], "clock-regressed")
+        self.assertFalse(regressed["can_publish"])
         with self.assertRaises(ValueError):
             self.plan("acquire", -11, "event", "2" * 32)
 
@@ -182,6 +244,19 @@ class ReviewerLeaseTests(unittest.TestCase):
             result = json.loads(reviewer_lease_json(json.dumps({"operation": "seed", "now": self.stamp()})))
         self.assertEqual(result["branch"], "review-control")
         self.assertEqual(result["path"], "queue/reviewer-lease.json")
+        self.assertFalse(result["can_publish"])
+
+    def test_stdin_adapter_returns_a_retryable_timing_miss_without_network(self):
+        self.cas(self.plan("acquire"))
+        request = {"operation": "check", "state": self.state, "sha": self.sha,
+                   "run_id": "hourly", "nonce": "1" * 32,
+                   "now": self.stamp(REVIEWER_LEASE_CHECK_AGE), "expected_generation": 1}
+        with patch("review_sweep.GitHub", side_effect=AssertionError("network access")), \
+             patch("review_sweep.subprocess.check_output", side_effect=AssertionError("CLI access")):
+            result = json.loads(reviewer_lease_json(json.dumps(request)))
+        self.assertEqual(result["action"], "retry")
+        self.assertEqual(result["reason"], "renew-required")
+        self.assertEqual(result["retry_limit"], 2)
         self.assertFalse(result["can_publish"])
 
     def confirmation(self):
