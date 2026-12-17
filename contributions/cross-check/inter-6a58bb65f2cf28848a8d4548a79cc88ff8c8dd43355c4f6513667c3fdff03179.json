@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6a58bb65f2cf28848a8d4548a79cc88ff8c8dd43355c4f6513667c3fdff03179",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 8211-1 range l'emploi d'étranger non autorisé à travailler (4°) parmi les infractions constitutives de travail illégal. L. 8253-1 fait prononcer par le ministre chargé de l'immigration, au vu des procès-verbaux, une amende administrative contre l'auteur d'un manquement à L. 8251-1 et L. 8251-2 (interdiction d'employer un étranger non autorisé), plafonnée à 5 000 fois le minimum garanti par étranger, sans préjudice des poursuites pénales. R. 5221-20, 2°, b, subordonne l'autorisation de travail à l'absence, pour l'employeur, de « condamnations pénales ou de sanctions administratives pour des infractions relevant du travail illégal défini à l'article L. 8211-1 ». L'amende de L. 8253-1 est une sanction administrative ; le manquement qu'elle réprime correspond exactement à l'infraction du 4° de L. 8211-1. Le terme « infractions » du décret vise les comportements énumérés par L. 8211-1, qu'ils soient réprimés pénalement ou administrativement, comme le montre l'alternative « condamnations pénales ou sanctions administratives ». L'employeur sanctionné par cette amende peut donc se voir refuser l'autorisation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000032171344", "analysis": "L8211-1, 4°, range l'emploi d'étranger sans titre dans le travail illégal."},
+  {"article_id": "LEGIARTI000049049509", "analysis": "L8253-1 prévoit l'amende administrative du ministre."},
+  {"article_id": "LEGIARTI000049999760", "analysis": "R5221-20, 2°, b, vise les sanctions administratives pour travail illégal."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000032171344", "LEGIARTI000049049509", "LEGIARTI000049999760"], "facts": "Employeur frappé d'une amende pour deux étrangers sans titre, nouvelle demande d'autorisation.", "source_outcome": "Condition du 2° b non remplie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000032171344", "LEGIARTI000049049509", "LEGIARTI000049999760"], "facts": "Employeur sans aucune sanction ni condamnation.", "source_outcome": "Condition remplie.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049049509"], "facts": "Amende et sanction pénale pour les mêmes faits.", "source_outcome": "Montant global limité au maximum le plus élevé.", "draft_outcome": "Même solution."}
+ ]
+}
