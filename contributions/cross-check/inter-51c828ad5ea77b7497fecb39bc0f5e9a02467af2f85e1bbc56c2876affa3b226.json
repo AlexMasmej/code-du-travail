@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-51c828ad5ea77b7497fecb39bc0f5e9a02467af2f85e1bbc56c2876affa3b226",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4624-45-9 conserve le dossier médical en santé au travail quarante ans à compter de la dernière visite, dans la limite de dix ans après le décès, puis proroge cette conservation, lorsqu'elle « devrait s'achever avant la durée mentionnée aux articles R. 4412-55, R. 4426-9 et R. 4451-83 », « jusqu'aux échéances prévues par ces articles ». Ces durées sont : au moins cinquante ans après la fin de l'exposition aux agents chimiques dangereux (R. 4412-55) ; jusqu'à quarante ans après la cessation de l'exposition à certains agents biologiques à longue incubation (R. 4426-9) ; jusqu'aux soixante-quinze ans du travailleur et au moins cinquante ans après la fin de l'exposition aux rayonnements ionisants (R. 4451-83, II). Ces règles spéciales s'ajoutent les unes aux autres : chacune impose une durée minimale propre au risque qu'elle couvre, et la conservation d'un dossier unique ne peut cesser tant que l'une d'elles est en cours. Le dossier exposé à plusieurs risques est donc conservé jusqu'à la plus tardive des échéances ; le pluriel « jusqu'aux échéances » ne s'y oppose pas. La limite de dix ans après le décès ne joue que pour la règle générale. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033769361", "analysis": "R4412-55 : cinquante ans après exposition chimique."},
+  {"article_id": "LEGIARTI000046563102", "analysis": "R4624-45-9 proroge jusqu'aux échéances spéciales."},
+  {"article_id": "LEGIARTI000046563777", "analysis": "R4426-9 : quarante ans pour agents biologiques."},
+  {"article_id": "LEGIARTI000053220652", "analysis": "R4451-83 : 75 ans d'âge et cinquante ans d'exposition."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033769361", "LEGIARTI000046563102", "LEGIARTI000046563777", "LEGIARTI000053220652"], "facts": "Travailleur exposé aux seuls agents chimiques.", "source_outcome": "Conservation cinquante ans après l'exposition.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033769361", "LEGIARTI000046563102", "LEGIARTI000046563777", "LEGIARTI000053220652"], "facts": "Travailleur exposé aux agents chimiques puis aux rayonnements.", "source_outcome": "Conservation jusqu'à l'échéance la plus tardive.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000046563102"], "facts": "Travailleur non exposé, décédé depuis dix ans.", "source_outcome": "Fin de conservation.", "draft_outcome": "Même solution."}
+ ]
+}
