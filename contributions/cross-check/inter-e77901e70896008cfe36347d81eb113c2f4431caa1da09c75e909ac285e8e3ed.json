@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e77901e70896008cfe36347d81eb113c2f4431caa1da09c75e909ac285e8e3ed",
+ "conclusion": "garder-distinct",
+ "text": "Formellement oui, matériellement non. R. 6332-63, 5°, rend applicables aux fonds d'assurance formation de non-salariés (FAF) les articles « R. 6332-23 à R. 6332-26 », relatifs à la prise en charge et au paiement des frais de formation (publication des critères de prise en charge par R. 6332-23, notamment). Un renvoi par plage inclut en principe les articles intercalés ; R. 6332-25-1 et R. 6332-25-2, insérés en 2025, se trouvent dans la plage. Mais ils ont un objet propre aux opérateurs de compétences : la participation forfaitaire de l'employeur (750 euros, 200 euros en cas de nouveau contrat après rupture) aux contrats d'apprentissage pris en charge au titre de L. 6332-14, facturée par le CFA. Les FAF financent la formation des travailleurs indépendants eux-mêmes et ne prennent pas en charge les contrats d'apprentissage, qui relèvent des opérateurs de compétences de la branche de l'employeur. Les deux articles, insérés après la rédaction du renvoi de 2022, sont donc sans objet pour les FAF : ils n'y trouvent pas d'application. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000037934375", "analysis": "R6332-23 : publication des critères."},
+  {"article_id": "LEGIARTI000045987445", "analysis": "R6332-63 : renvoi par plage."},
+  {"article_id": "LEGIARTI000051818943", "analysis": "R6332-25-1 : participation apprentissage."},
+  {"article_id": "LEGIARTI000051818948", "analysis": "R6332-25-2 : facture du CFA."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037934375", "LEGIARTI000045987445", "LEGIARTI000051818943", "LEGIARTI000051818948"], "facts": "FAF publiant ses critères de prise en charge.", "source_outcome": "R. 6332-23 applicable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037934375", "LEGIARTI000045987445", "LEGIARTI000051818943", "LEGIARTI000051818948"], "facts": "Artisan employant un apprenti en licence.", "source_outcome": "Participation via l'OPCO, non le FAF.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051818943"], "facts": "Rupture pendant les 45 premiers jours.", "source_outcome": "Participation proratisée.", "draft_outcome": "Même solution."}
+ ]
+}
