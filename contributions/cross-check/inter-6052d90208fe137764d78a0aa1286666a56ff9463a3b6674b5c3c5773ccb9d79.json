@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6052d90208fe137764d78a0aa1286666a56ff9463a3b6674b5c3c5773ccb9d79",
+ "conclusion": "regrouper",
+ "text": "Par la moyenne des voix des candidats de la liste. L. 2314-29 organise l'élection du CSE au scrutin de liste à la proportionnelle à la plus forte moyenne et neutralise les ratures inférieures à 10 % des suffrages exprimés en faveur de la liste ; au-delà, elles sont prises en compte et peuvent modifier l'ordre de proclamation des élus. R. 2314-19 attribue à chaque liste autant de sièges que « le nombre de voix recueilli par elle » contient de fois le quotient électoral. Lorsque des ratures comptent, les candidats d'une même liste n'ont plus le même nombre de voix : la jurisprudence et la pratique administrative retiennent alors comme nombre de voix de la liste la moyenne des voix obtenues par chacun de ses candidats (total des voix des candidats divisé par leur nombre). Les ratures affectent ainsi d'abord le classement interne, ensuite, marginalement, le nombre de voix servant à la répartition des sièges. Le suffrage exprimé en faveur de la liste reste celui de l'électeur, raturé ou non. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000035651029", "analysis": "L2314-29 : seuil de 10 % des ratures."},
+  {"article_id": "LEGIARTI000036481928", "analysis": "R2314-19 : voix de la liste, quotient."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035651029", "LEGIARTI000036481928"], "facts": "Ratures à 5 %.", "source_outcome": "Ignorées, voix égales aux bulletins.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035651029", "LEGIARTI000036481928"], "facts": "Liste de trois, 100 bulletins, un candidat raturé 20 fois.", "source_outcome": "Moyenne de 93,33 voix.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035651029"], "facts": "Ratures à 10 % exactement.", "source_outcome": "Prises en compte.", "draft_outcome": "Même solution."}
+ ]
+}
