@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e518e2d1739ccee417490cadd8f3db862f3c07897efcf43367dfa0cf01598071",
+ "conclusion": "regrouper",
+ "text": "Oui, pour l'essentiel. R. 6323-36 désigne comme destinataires des données du traitement du CPF (R. 6323-32) « les personnes et les agents habilités des organismes » chargés de la gestion des droits, de la mise en relation avec les prestataires, de l'analyse et de l'évaluation, du partage de données, du référencement des prestataires et des conditions générales d'utilisation, la liste des organismes étant fixée par arrêté. R. 6323-39, II, conserve dix-huit mois à compter de la suppression de leur habilitation les données relatives aux « personnes et agents des organismes habilités à accéder au traitement », sauf les prestataires référencés (cinq ans après la fin du référencement, un an en cas de refus). Les deux formules visent la même population : les agents habilités des organismes listés par l'arrêté, dont l'habilitation conditionne à la fois l'accès et la qualité de destinataire, et dont la suppression fait courir le délai. La différence de vocabulaire (« destinataires » / « habilités à accéder ») ne crée pas deux catégories, l'accès étant le mode de communication des données. Seuls les prestataires de L. 6351-1 suivent un régime propre. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000050924152", "analysis": "R6323-39, II, conserve dix-huit mois les données des agents habilités."},
+  {"article_id": "LEGIARTI000050924174", "analysis": "R6323-36 liste les destinataires habilités."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000050924152", "LEGIARTI000050924174"], "facts": "Agent d'un opérateur dont l'habilitation est retirée le 1er mars.", "source_outcome": "Données conservées jusqu'au 1er septembre de l'année suivante.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000050924152", "LEGIARTI000050924174"], "facts": "Organisme de formation déréférencé.", "source_outcome": "Conservation cinq ans.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050924152"], "facts": "Données utiles à une enquête de fraude.", "source_outcome": "Conservation possible vingt ans.", "draft_outcome": "Même solution."}
+ ]
+}
