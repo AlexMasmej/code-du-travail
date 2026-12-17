@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-25cd14bf6f1ab7d8b6f887dde91b0bcd689c3d941a821f472586aabaf9aec0bc",
+ "conclusion": "regrouper",
+ "text": "Oui, pour l'essentiel. L. 3121-11 confie à l'accord collectif l'organisation des astreintes, les modalités d'information, les délais de prévenance et la compensation. À défaut d'accord, L. 3121-12 fait fixer l'organisation et la compensation par l'employeur (1°), renvoie à un décret en Conseil d'État les modalités d'information des salariés et fixe lui-même le délai de prévenance : quinze jours, sauf circonstances exceptionnelles avec au moins un jour franc (2°). R. 3121-3, pris pour ce renvoi, impose de communiquer la programmation individuelle des astreintes « par tout moyen conférant date certaine », dans le respect de ces délais. Le délai relevant de la loi, la seule modalité restant à définir était la forme de l'information : R. 3121-3 l'épuise. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033020471", "analysis": "L3121-11 : champ de l'accord."},
+  {"article_id": "LEGIARTI000033442091", "analysis": "R3121-3 : date certaine."},
+  {"article_id": "LEGIARTI000035653046", "analysis": "L3121-12 : renvoi au décret, délais."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033020471", "LEGIARTI000033442091", "LEGIARTI000035653046"], "facts": "Planning d'astreinte envoyé par courriel horodaté quinze jours avant.", "source_outcome": "Information régulière.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033020471", "LEGIARTI000033442091", "LEGIARTI000035653046"], "facts": "Accord d'entreprise fixant d'autres modalités.", "source_outcome": "Modalités conventionnelles.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035653046"], "facts": "Panne majeure imprévue.", "source_outcome": "Prévenance d'un jour franc.", "draft_outcome": "Même solution."}
+ ]
+}
