@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5b0de653be9f041d2a53affdd49dad7c75a0ac82edac21a708ba9d151ab9443e",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3262-4 prévoit qu'en cas de sauvegarde, redressement ou liquidation judiciaire de l'émetteur, les salariés détenteurs de titres non utilisés et encore valables se font rembourser immédiatement, par priorité, sur les fonds déposés aux comptes de titres-restaurant de L. 3262-2 (hors lot). R. 3262-17 impose à l'établissement bancaire d'adresser chaque mois à la Commission nationale des titres-restaurant le relevé de « tous les mouvements de fonds » affectant ces comptes, « à l'exception des seuls » paiements aux restaurateurs et assimilés et aux détaillants en fruits et légumes. L'exception est limitative et d'interprétation stricte ; les remboursements aux salariés, qui sont des débits des comptes, n'y figurent pas. Ils doivent donc apparaître au relevé mensuel, ce qui permet à la Commission de contrôler l'usage des fonds dans une situation où leur affectation est précisément en jeu. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902946", "analysis": "L3262-4 : remboursement prioritaire des salariés."},
+  {"article_id": "LEGIARTI000021926383", "analysis": "R3262-17 : relevé, exception limitative."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902946", "LEGIARTI000021926383"], "facts": "Remboursement de salariés après liquidation de l'émetteur.", "source_outcome": "Mouvement porté au relevé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000021926383"], "facts": "Paiement d'un restaurateur.", "source_outcome": "Exclu du relevé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902946"], "facts": "Titres périmés au jugement.", "source_outcome": "Pas de remboursement prioritaire.", "draft_outcome": "Même solution."}
+ ]
+}
