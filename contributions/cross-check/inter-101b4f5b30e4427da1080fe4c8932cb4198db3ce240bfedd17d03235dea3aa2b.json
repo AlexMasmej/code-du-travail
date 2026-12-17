@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-101b4f5b30e4427da1080fe4c8932cb4198db3ce240bfedd17d03235dea3aa2b",
+ "conclusion": "regrouper",
+ "text": "R. 6341-36 fait fixer et notifier au stagiaire le montant de sa rémunération, « selon le cas », par l'organisme auquel la gestion a été confiée, par l'Agence de services et de paiement ou par le président du conseil régional. L. 6341-6 confie aux collectivités territoriales responsables de la gestion de la rémunération des stagiaires l'accueil, l'information, le paiement rapide, l'archivage et la transmission d'informations à l'État et à France Travail. Le président du conseil régional fixe le montant lorsque le stage est agréé et rémunéré par la région et que celle-ci assure elle-même la gestion de la rémunération, sans la confier à un organisme (ni à l'ASP par convention). Lorsque la région confie la gestion à un organisme, celui-ci fixe le montant ; l'ASP intervient pour les stages rémunérés par l'État ou lorsque la région lui délègue la gestion. Les articles se lisent ensemble : la responsabilité de gestion de L. 6341-6 détermine l'autorité compétente de R. 6341-36.",
+ "sources": [
+  {"article_id": "LEGIARTI000021431121", "analysis": "R6341-36 : trois autorités selon le cas."},
+  {"article_id": "LEGIARTI000048600376", "analysis": "L6341-6 : collectivités gestionnaires."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000021431121", "LEGIARTI000048600376"], "facts": "Stage agréé par la région, gestion en régie.", "source_outcome": "Président du conseil régional.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000021431121", "LEGIARTI000048600376"], "facts": "Région confiant la gestion à l'ASP.", "source_outcome": "ASP.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048600376"], "facts": "Stagiaire inscrit comme demandeur d'emploi.", "source_outcome": "Transmission mensuelle à France Travail.", "draft_outcome": "Même solution."}
+ ]
+}
