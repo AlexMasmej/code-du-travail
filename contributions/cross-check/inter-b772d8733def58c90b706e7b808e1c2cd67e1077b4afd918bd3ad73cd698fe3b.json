@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b772d8733def58c90b706e7b808e1c2cd67e1077b4afd918bd3ad73cd698fe3b",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le désigne pas. L. 7233-9 renvoie à un décret les conditions d'application de l'aide financière versée par l'employeur pour les services à la personne (L. 7233-4 et L. 7233-5, hors lot). D. 7233-8 fixe le plafond de cette aide à 1 830 € par année civile et par bénéficiaire et prévoit qu'il « est révisé annuellement en fonction de l'évolution de l'indice des prix à la consommation des ménages », sans dire par quel acte. Deux lectures : une revalorisation automatique, constatée par simple publication administrative du montant indexé ; ou une modification annuelle du décret lui-même, le montant étant inscrit dans le texte réglementaire pris en application de L. 7233-9. La version en vigueur au 1er janvier 2026, qui inscrit le montant révisé dans l'article, suggère la seconde pratique, mais le texte ne l'impose pas. Un arbitrage est requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904711", "analysis": "L7233-9 : renvoi au décret."},
+  {"article_id": "LEGIARTI000053302496", "analysis": "D7233-8 : révision annuelle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904711", "LEGIARTI000053302496"], "facts": "Indice en hausse de 2 %, aucun décret modificatif.", "source_outcome": "Plafond applicable incertain.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904711", "LEGIARTI000053302496"], "facts": "Décret modificatif publié.", "source_outcome": "Nouveau plafond applicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053302496"], "facts": "Coût des services de 1 200 €.", "source_outcome": "Aide plafonnée à 1 200 €.", "draft_outcome": "Même solution."}
+ ]
+}
