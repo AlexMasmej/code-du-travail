@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-839f026c35ae18393ef29cac906f285925cccd6343791a029a144962d43f966a",
+  "conclusion": "garder-distinct",
+  "text": "Les articles L. 1111-2 (livre Ier : règle générale de calcul des effectifs applicable à l'ensemble du Code du travail) et L. 1254-29 (livre II, chapitre IV : règle spéciale de calcul des effectifs des entreprises de portage salarial) doivent être gardés distincts : ils s'articulent comme règle de droit commun et régime spécial sans contradiction.\n\n1. Portée de l'expression « salariés permanents fonctionnels [...] déterminés conformément à l'article L. 1111-2 » (L. 1254-29, 1°) : construite en miroir de L. 1251-54 (qui vise les « salariés permanents » des entreprises de travail temporaire), cette expression désigne le personnel interne de structure qui assure le fonctionnement propre de l'entreprise de portage salarial (fonctions administratives, gestion, paie, commercial, accompagnement), par opposition aux « salariés portés » visés au 2° (qui exécutent des prestations chez des entreprises clientes, y compris lorsqu'ils sont titulaires d'un CDI de portage salarial). Le renvoi à L. 1111-2 ne définit pas la qualité de « permanent fonctionnel » mais précise comment ce personnel interne est décompté : intégralement pour les CDI à temps plein (L. 1111-2, 1°), au prorata du temps de présence sur les douze mois précédents pour les CDD non remplaçants, intermittents ou salariés mis à disposition présents depuis un an (2°), et au prorata de leur horaire pour les temps partiels (3°), sous réserve des exclusions de L. 1111-3.\n\n2. Sens de « la dernière année civile » (L. 1254-29, 2°) : il s'agit de la dernière année civile achevée (du 1er janvier au 31 décembre de l'année N-1 précédant la date de calcul), et non de l'année civile en cours. Cette lecture est imposée tant par le sens juridique constant de l'expression (cf. également L. 1251-54, 2° pour le travail temporaire et D. 4626-4) que par l'effet utile du texte : si l'année en cours était retenue, aucun salarié porté ne pourrait atteindre le seuil de trois mois de prestations lors d'un calcul effectué en janvier ou février. Les deux alinéas de L. 1254-29 combinent ainsi volontairement le calcul de droit commun de L. 1111-2 (fenêtre glissante des douze mois précédents pour les CDD du personnel fonctionnel) au 1°, et une période fixe de référence (dernière année civile achevée, avec condition de trois mois de prestations) pour les salariés portés au 2°.\n\nRegrouper ces deux articles altérerait la portée générale de L. 1111-2 sur tout le Code du travail comme la spécificité du régime du portage salarial.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000019353569",
+      "analysis": "Article L. 1111-2 (loi, livre Ier) : fixe la méthode de droit commun de décompte des effectifs pour l'ensemble du Code du travail (1° CDI temps plein et travailleurs à domicile intégralement ; 2° CDD, intermittents, mis à disposition présents depuis un an et intérimaires au prorata du temps de présence sur les douze mois précédents, hors remplacements ; 3° temps partiels au prorata des horaires contractuels). Il n'emploie pas la notion de « permanents fonctionnels », propre au portage salarial, mais fournit la méthode de décompte à laquelle renvoie L. 1254-29, 1°."
+    },
+    {
+      "article_id": "LEGIARTI000030436645",
+      "analysis": "Article L. 1254-29 (loi, livre II, portage salarial) : adapte le calcul des effectifs aux entreprises de portage salarial en additionnant (1°) leurs « salariés permanents fonctionnels » (personnel interne de structure, décompté selon L. 1111-2) et (2°) les « salariés portés » ayant effectué des prestations de portage salarial pendant au moins trois mois au cours de la « dernière année civile » (année civile achevée N-1), évitant ainsi tout double comptage avec le 1° et dérogeant sciemment à la fenêtre glissante des douze mois de L. 1111-2, 2°."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000019353569",
+        "LEGIARTI000030436645"
+      ],
+      "facts": "En février de l'année N, une entreprise de portage salarial calcule son effectif. Elle emploie 6 salariés administratifs internes en CDI temps plein, 1 assistant de gestion interne en CDD non remplaçant présent 6 mois au cours des douze derniers mois, et 18 salariés portés (dont certains en CDI de portage) ayant réalisé chacun au moins 3 mois de prestations au cours de l'année civile N-1.",
+      "source_outcome": "Au titre du 1° de L. 1254-29 combiné avec L. 1111-2, le personnel interne fonctionnel représente 6,5 unités (6 CDI temps plein + 0,5 pour le CDD interne sur les 12 mois précédents). Au titre du 2° de L. 1254-29, les 18 salariés portés ayant totalisé au moins 3 mois de prestations au cours de la dernière année civile achevée (N-1) sont pris en compte sans être décomptés une seconde fois au 1° (même s'ils sont en CDI de portage), soit un effectif total de 24,5.",
+      "draft_outcome": "En maintenant L. 1111-2 et L. 1254-29 distincts, l'addition du personnel interne fonctionnel décompté selon L. 1111-2 et des salariés portés qualifiés sur la dernière année civile achevée produit exactement le même effectif."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000019353569",
+        "LEGIARTI000030436645"
+      ],
+      "facts": "Un salarié porté en CDI de portage salarial a commencé son activité en septembre N-1 et n'a effectué que deux mois de prestations en N-1, mais a ensuite réalisé quatre mois de prestations entre janvier et mai N ; l'effectif est calculé en juin N.",
+      "source_outcome": "Le salarié porté ne relève pas du 1° de L. 1254-29 (il n'est pas un salarié permanent fonctionnel interne, bien qu'en CDI) et ne remplit pas non plus la condition du 2° sur la dernière année civile achevée (N-1 : seulement 2 mois < 3 mois), alors même qu'il aurait cumulé 6 mois sur les douze mois glissants de L. 1111-2, 2° : il n'est donc pas pris en compte au titre de ce calcul.",
+      "draft_outcome": "Le maintien séparé des deux articles conserve exactement cette divergence voulue par la loi entre la fenêtre glissante des 12 mois de L. 1111-2, 2° (pour le personnel interne) et la dernière année civile achevée de L. 1254-29, 2° (pour les salariés portés)."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000019353569",
+        "LEGIARTI000030436645"
+      ],
+      "facts": "Une entreprise de portage salarial recrute un comptable interne en CDD de remplacement d'une salariée en congé de maternité, ainsi qu'un chargé de gestion interne en CDI à mi-temps (17,5 h / 35 h).",
+      "source_outcome": "En vertu du renvoi de L. 1254-29, 1° à L. 1111-2, le CDD de remplacement est exclu du décompte des effectifs (L. 1111-2, 2°, seconde phrase) et le salarié fonctionnel à mi-temps est compté pour 0,5 (L. 1111-2, 3°), ce qui illustre que le renvoi à L. 1111-2 détermine précisément les règles de pondération et d'exclusion du personnel fonctionnel.",
+      "draft_outcome": "En gardant L. 1111-2 et L. 1254-29 distincts, toutes les règles de pondération et d'exclusion de L. 1111-2 s'appliquent intégralement au personnel fonctionnel du 1° de L. 1254-29."
+    }
+  ]
+}
