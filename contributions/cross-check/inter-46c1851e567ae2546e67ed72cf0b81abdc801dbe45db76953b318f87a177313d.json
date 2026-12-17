@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-46c1851e567ae2546e67ed72cf0b81abdc801dbe45db76953b318f87a177313d",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4213-3, adressé au maître d'ouvrage, impose que les locaux destinés au travail comportent à hauteur des yeux des baies transparentes donnant sur l'extérieur, sauf incompatibilité avec l'activité. R. 4223-7, adressé à l'employeur, impose de protéger les postes de travail du rayonnement solaire gênant « soit par la conception des ouvertures, soit par des protections fixes ou mobiles appropriées ». L'alternative est expresse : une conception adaptée suffit si elle protège effectivement du rayonnement gênant (orientation, débords de toiture, brise-soleil intégrés, vitrages à contrôle solaire, profondeur des tableaux), et elle reste compatible avec l'exigence de baies transparentes à hauteur des yeux, qui ne vise que la vue sur l'extérieur. Les deux obligations se cumulent sans se contredire : la baie doit exister, et le poste doit être protégé ; si la conception ne suffit pas en pratique (éblouissement, surchauffe à certaines heures), l'employeur doit ajouter une protection fixe ou mobile. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532259", "analysis": "R4223-7 admet la conception des ouvertures."},
+  {"article_id": "LEGIARTI000018532541", "analysis": "R4213-3 impose des baies transparentes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532259", "LEGIARTI000018532541"], "facts": "Bureau orienté nord avec baies à hauteur des yeux.", "source_outcome": "Conception suffisante.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532259", "LEGIARTI000018532541"], "facts": "Baie plein sud éblouissant l'après-midi.", "source_outcome": "Protection fixe ou mobile nécessaire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532541"], "facts": "Laboratoire photographique sans baie.", "source_outcome": "Incompatibilité, baie non exigée.", "draft_outcome": "Même solution."}
+ ]
+}
