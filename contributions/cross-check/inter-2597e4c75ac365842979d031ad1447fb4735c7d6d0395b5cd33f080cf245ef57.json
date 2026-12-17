@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2597e4c75ac365842979d031ad1447fb4735c7d6d0395b5cd33f080cf245ef57",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5316-3 permet aux personnes accompagnées par les organismes de repérage et de remobilisation des publics éloignés de l'emploi de bénéficier, selon leurs ressources, de la rémunération des stagiaires de la formation professionnelle (L. 6341-1). D. 5316-14 fixe cette rémunération sur une base mensuelle et la fait verser « dans les mêmes conditions » que celles résultant notamment des articles R. 6341-30 à R. 6341-32. R. 6341-30 prévoit la déduction des indemnités journalières (hors celles servies en combinaison des articles L. 432-9 et L. 433-1 du code de la sécurité sociale) de la rémunération de stage, avec notification par les organismes payeurs ; R. 6341-32 organise la notification du montant aux CAF et caisses de MSA. Le renvoi expresse rend la règle de non-cumul applicable : la rémunération versée au bénéficiaire de l'accompagnement est diminuée des indemnités journalières perçues pour la même période. Les notifications prévues à R. 6341-30 (préfet, ASP, région) se transposent à l'autorité chargée du paiement. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022059193", "analysis": "R6341-32 : notification aux caisses."},
+  {"article_id": "LEGIARTI000030520593", "analysis": "R6341-30 : déduction des indemnités journalières."},
+  {"article_id": "LEGIARTI000048587817", "analysis": "L5316-3 : accès à la rémunération de stagiaire."},
+  {"article_id": "LEGIARTI000049776800", "analysis": "D5316-14 : renvoi aux R. 6341-30 à R. 6341-32."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022059193", "LEGIARTI000030520593", "LEGIARTI000048587817", "LEGIARTI000049776800"], "facts": "Bénéficiaire en arrêt maladie indemnisé pendant l'accompagnement.", "source_outcome": "Indemnités déduites de la rémunération.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022059193", "LEGIARTI000030520593", "LEGIARTI000048587817", "LEGIARTI000049776800"], "facts": "Indemnité servie en application combinée de L. 432-9 et L. 433-1 CSS.", "source_outcome": "Non déduite.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048587817", "LEGIARTI000049776800"], "facts": "Revalorisation au 1er avril.", "source_outcome": "Coefficient de L. 161-25 CSS.", "draft_outcome": "Même solution."}
+ ]
+}
