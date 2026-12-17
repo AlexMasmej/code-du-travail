@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-00091e65d55625e439df17e479b8d2c827eedae86f8e15344ae063076dd5dd41",
+ "conclusion": "arbitrage-requis",
+ "text": "R. 2122-69, pour le vote électronique à distance de la mesure d'audience dans les TPE, remet après scellement de l'urne une clé de dépouillement distincte au président du bureau de vote et à deux assesseurs tirés au sort, et fait conserver « deux autres clés » par deux tiers indépendants choisis par le ministère : cinq clés au total. R. 2122-78 fait procéder au dépouillement public par le président et les assesseurs, qui « activent deux des trois clés de dépouillement mentionnées à l'article R. 2122-69 ». 1) Les « trois clés » ne peuvent être que celles du président et des deux assesseurs, seuls acteurs du dépouillement : le seuil de deux sur trois évite qu'un seul détienne le pouvoir d'ouvrir l'urne et permet de pallier l'absence d'un détenteur. 2) Le texte ne dit pas à quoi servent les deux clés des tiers ; on peut présumer une fonction de secours (perte ou indisponibilité des clés du bureau), mais aucune règle ne fixe les conditions de leur utilisation, ce qui fragilise la sécurité et le contrôle du scrutin. Arbitrage requis : préciser le rôle et les conditions d'activation des clés détenues par les tiers.",
+ "sources": [
+  {"article_id": "LEGIARTI000024280510", "analysis": "R2122-69 répartit cinq clés : trois au bureau, deux aux tiers."},
+  {"article_id": "LEGIARTI000024280534", "analysis": "R2122-78 fait activer deux des trois clés du bureau."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000024280510", "LEGIARTI000024280534"], "facts": "Président et un assesseur activent leurs clés.", "source_outcome": "Dépouillement valable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024280510", "LEGIARTI000024280534"], "facts": "Deux des trois clés du bureau perdues.", "source_outcome": "Usage des clés des tiers non réglé.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024280534"], "facts": "Présentation des résultats.", "source_outcome": "Par région, branche et collège.", "draft_outcome": "Même solution."}
+ ]
+}
