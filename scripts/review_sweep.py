@@ -83,7 +83,11 @@ REVIEWER_LEASE_MAX_TTL = 20 * 60
 REVIEWER_LEASE_MIN_TTL = 3 * 60
 REVIEWER_LEASE_CLOCK_SKEW = 30
 REVIEWER_LEASE_PUBLISH_MARGIN = 2 * 60
-REVIEWER_LEASE_CHECK_AGE = 30
+# Confirmed-renew freshness at check time. A slow Contents confirmation,
+# preflight and post still fit; recheck_by also caps the publish margin.
+REVIEWER_LEASE_CHECK_AGE = 90
+# Renew-and-check cycles the protocol allows per verdict after renew-required.
+REVIEWER_LEASE_RETRY_LIMIT = 2
 REVIEWER_LEASE_MAX_GENERATION = 2**53 - 1
 
 
@@ -128,6 +132,9 @@ def reviewer_lease_transition(request):
 
     The adapter must use a fresh Contents read and confirm every write. A successful
     plan is not an acquired lease. GitHub comments have no server-side fencing.
+    A check that fails only the renew age or the publish margin returns action
+    retry (renew by CAS, then check again). Generation, holder, expiry and clock
+    failures still return action stop.
     """
     if not isinstance(request, dict):
         raise ValueError("Requête de coordination invalide.")
@@ -186,9 +193,14 @@ def reviewer_lease_transition(request):
         if type(expected) is not int or expected != generation:
             return decline("generation-changed")
         margin = REVIEWER_LEASE_PUBLISH_MARGIN + REVIEWER_LEASE_CLOCK_SKEW
+        # Age and publish margin are recoverable. recheck_by on success is the
+        # earlier of the freshness window and expires-margin, so posting before
+        # it still leaves the lease valid with that margin.
         if ((now - updated).total_seconds() >= REVIEWER_LEASE_CHECK_AGE
                 or (expires - now).total_seconds() <= margin):
-            return decline("renew-required")
+            return {**binding, "action": "retry", "reason": "renew-required",
+                    "generation": generation, "can_publish": False,
+                    "retry_limit": REVIEWER_LEASE_RETRY_LIMIT}
         return {**binding, "action": "checked", "can_publish": True, "generation": generation,
                 "checked_at": stamp(now), "recheck_by": stamp(min(
                     updated + timedelta(seconds=REVIEWER_LEASE_CHECK_AGE),
