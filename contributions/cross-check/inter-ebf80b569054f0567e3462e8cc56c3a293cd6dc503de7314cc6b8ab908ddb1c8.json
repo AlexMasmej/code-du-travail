@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ebf80b569054f0567e3462e8cc56c3a293cd6dc503de7314cc6b8ab908ddb1c8",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4512-6 fait arrêter d'un commun accord par les chefs des entreprises utilisatrice et extérieures, « avant le début des travaux », un plan de prévention définissant les mesures contre les risques d'interférence identifiés lors de l'inspection commune préalable. R. 4514-3 fait émettre par les membres du CSE désignés pour cette inspection un avis « sur les mesures de prévention », porté sur le plan lorsqu'il doit être écrit. Cet avis, issu de l'inspection préalable et portant sur les mesures à arrêter, n'a d'utilité que s'il peut être pris en compte : il doit être recueilli avant que le plan soit arrêté et figurer sur le plan écrit, donc nécessairement avant le début des travaux. Les employeurs ne sont pas liés par l'avis, mais ne peuvent arrêter le plan sans l'avoir sollicité lorsque des membres ont été désignés. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529785", "analysis": "R4512-6 : plan avant travaux."},
+  {"article_id": "LEGIARTI000036483980", "analysis": "R4514-3 : avis porté au plan."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529785", "LEGIARTI000036483980"], "facts": "Plan écrit pour 450 heures de travaux, membres du CSE à l'inspection.", "source_outcome": "Avis recueilli et porté avant arrêt.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529785", "LEGIARTI000036483980"], "facts": "CSE ne désignant aucun membre.", "source_outcome": "Pas d'avis requis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529785"], "facts": "Absence de risque d'interférence.", "source_outcome": "Pas de plan de prévention.", "draft_outcome": "Même solution."}
+ ]
+}
