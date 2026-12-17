@@ -263,23 +263,56 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         eligible = [m for m in options if native[m]]
         preferred_cross = (requested == "next" and "cross-check" in options and reserve and
                            all(load["cross-check"] <= load[m] for m in eligible))
+        # A first-pass simplify lot outranks audits, findings and shortening,
+        # regardless of the relative audit load. Existing web receipts are never
+        # redirected. If the web-only first pass is inaccessible, fall back.
+        initial = [t for t in choices["simplify"] if t[2] == "initial"] if (
+            requested in ("next", "simplify") and not ticket) else []
+        initial_native = [t for t in initial if not web_task(t)]
         shared_choice = None
-        if preferred_cross and not ticket and eligible:
+        reserved_ticket = None
+        reserved_choice = None
+
+        def web_claim(choice):
+            return (isinstance(choice, tuple) and len(choice) == 3 and choice[0] in options
+                    and choice in choices[choice[0]] and web_task(choice))
+
+        if not initial_native and initial and reserve and not ticket:
+            # The web-only share still requires the same reservation service.
+            # Keep whatever free web task it binds: dropping it leaves the agent
+            # idle and the receipt unused. Do not join again on that receipt.
+            reserved_ticket = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
+            reserved_choice = reserve(reserved_ticket, "simplify", False)
+            if web_claim(reserved_choice):
+                ticket = reserved_ticket
+                shared_choice = reserved_choice
+        if shared_choice is None and reserved_ticket is None and preferred_cross and not initial and not ticket and eligible:
             # Use the same reservation store as the public link before claiming a web packet.
-            reservation = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
-            choice = reserve(reservation, "cross-check", False)
-            if choice in available["cross-check"]:
-                ticket = reservation
-                shared_choice = choice
+            reserved_ticket = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
+            reserved_choice = reserve(reserved_ticket, "cross-check", False)
+            if reserved_choice in available["cross-check"]:
+                ticket = reserved_ticket
+                shared_choice = reserved_choice
         if shared_choice:
             mission, unit, basis = shared_choice
+        elif initial_native:
+            mission, unit, basis = initial_native[0]
         elif ticket or not eligible:
-            if not reserve:
-                continue
-            # Ordinary GitHub agents can also use the web pool once their queue is empty.
-            ticket = ticket or uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
-            choice = reserve(ticket, requested, bool(ticket_match))
-            if not choice or choice[0] not in options or choice not in choices[choice[0]] or not web_task(choice):
+            other_web = [m for m in options if m != "simplify" and choices[m]]
+            if reserved_ticket is None:
+                if not reserve:
+                    continue
+                # Ordinary GitHub agents can also use the web pool once their queue is empty.
+                ticket = ticket or uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
+                choice = reserve(ticket, requested, bool(ticket_match))
+            elif reserved_choice is None and not ticket and not eligible and other_web:
+                # The simplify join stored nothing. One follow-up on the same
+                # token can still claim a different web mission.
+                ticket = reserved_ticket
+                choice = reserve(ticket, "cross-check" if "cross-check" in other_web else other_web[0], False)
+            else:
+                continue  # Do not request a second reservation for a receipt already joined.
+            if not web_claim(choice):
                 continue
             mission, unit, basis = choice
         else:
@@ -367,6 +400,8 @@ class ApiUsage:
                 .format(self.calls["core"], self.calls["graphql"], self.calls["rate_limit"]))
         if self.calls["not_modified"]:
             line += f" · réponses 304 revalidées {self.calls['not_modified']}"
+        if self.calls["checkout_blob"]:
+            line += f" · blobs Git locaux {self.calls['checkout_blob']}"
         for pool in ("core", "graphql"):
             if pool in self.remaining:
                 line += f" · {pool} restant {self.remaining[pool]}"
@@ -382,7 +417,7 @@ PULL_FIELDS = """number body state createdAt updatedAt mergedAt
 PULL_PAGE = """query($owner:String!, $name:String!, $states:[PullRequestState!]!, $after:String,
     $order:IssueOrder!) {
   repository(owner:$owner,name:$name) {
-    pullRequests(first:50,after:$after,states:$states,orderBy:$order) {
+    pullRequests(first:100,after:$after,states:$states,orderBy:$order) {
       totalCount
       nodes { """ + PULL_FIELDS + """ } pageInfo { hasNextPage endCursor }
     }
@@ -464,30 +499,37 @@ class GitHub:
             raise RuntimeError("Inventaire GraphQL incomplet. Registre conservé.")
         return result["data"]["repository"]
 
-    def pull_pages(self, states):
+    def pull_pages(self):
+        # Membership must not change when a PR closes, merges or reopens during a
+        # multi-page scan. New PRs append to the creation-ordered all-state list.
+        states = ["OPEN", "CLOSED", "MERGED"]
+        order = {"field": "CREATED_AT", "direction": "ASC"}
         after, seen, numbers, total = None, set(), set(), None
-        open_scan = states == ["OPEN"]
-        order = {"field": "CREATED_AT", "direction": "ASC"} if open_scan else {"field": "UPDATED_AT", "direction": "DESC"}
         while True:
             page = self.graph(PULL_PAGE, states=states, after=after, order=order)["pullRequests"]
-            if open_scan:
-                count = page.get("totalCount")
-                if type(count) is not int or count < 0 or (total is not None and count != total):
-                    raise ValueError("Inventaire des PR ouvertes modifié pendant la lecture. Registre conservé.")
-                total = count
-            for row in page["nodes"]:
-                if row["number"] in numbers:
-                    raise ValueError("PR répétée dans l'inventaire. Registre conservé.")
-                numbers.add(row["number"])
-                yield pull_record(row)
+            count = page.get("totalCount")
+            if type(count) is not int or count < 0 or (total is not None and count < total):
+                raise ValueError("Inventaire des PR modifié de façon incohérente. Registre conservé.")
+            total = count
+            nodes = page["nodes"]
             info = page["pageInfo"]
+            if not isinstance(nodes, list) or type(info["hasNextPage"]) is not bool:
+                raise ValueError("Pagination des PR incomplète. Registre conservé.")
+            for row in nodes:
+                number = row["number"]
+                if type(number) is not int or number <= 0 or number in numbers:
+                    raise ValueError("PR invalide ou répétée dans l'inventaire. Registre conservé.")
+                numbers.add(number)
+                if len(numbers) > total or row["state"] not in states:
+                    raise ValueError("Inventaire des PR incohérent. Registre conservé.")
+                yield pull_record(row)
             if info["hasNextPage"] is False:
-                if open_scan and len(numbers) != total:
-                    raise ValueError("Inventaire des PR ouvertes incomplet. Registre conservé.")
+                if len(numbers) != total:
+                    raise ValueError("Inventaire des PR incomplet. Registre conservé.")
                 return
             after = info["endCursor"]
-            if info["hasNextPage"] is not True or not after or after in seen:
-                raise ValueError("Pagination des PR incomplète.")
+            if not nodes or not isinstance(after, str) or not after or after in seen:
+                raise ValueError("Pagination des PR incomplète. Registre conservé.")
             seen.add(after)
 
     def pinned_pulls(self, numbers):
@@ -550,19 +592,16 @@ class GitHub:
     def relevant_pulls(self, records, now):
         pending = [r for r in records.values() if r["status"] in ("active", "review")]
         pinned = {r["pr"] for r in pending if r["pr"] is not None}
-        for pr in self.pull_pages(["OPEN"]):
-            pinned.discard(pr["number"])
-            yield pr
-        if not pending:
-            return
-        # A closed PR can arrive between two sweeps before its number is pinned. Scan back to
-        # the oldest unsubmitted assignment, without replaying the history of long-running reviews.
-        cutoff = min([utc_string(now - timedelta(hours=1))] + [r["assigned_at"] for r in pending if not r["pr"]])
-        for pr in self.pull_pages(["CLOSED", "MERGED"]):
-            if pr["updated_at"] < cutoff:
-                break
-            pinned.discard(pr["number"])
-            yield pr
+        # A PR may close before it is pinned. Keep recent closures (back to the
+        # oldest unsubmitted assignment), and always keep pinned PRs.
+        cutoff = min([utc_string(now - timedelta(hours=1))] +
+                     [r["assigned_at"] for r in pending if not r["pr"]])
+        for pr in self.pull_pages():
+            number = pr["number"]
+            if (pr["state"] == "open" or number in pinned
+                    or (pending and pr["updated_at"] >= cutoff)):
+                yield pr
+            pinned.discard(number)
         yield from self.pinned_pulls(pinned)
 
     def open_contributions(self, pulls, default_branch, previous, now):
@@ -698,6 +737,14 @@ class GitHub:
             time.sleep(1)
 
 
+def pending_notifications(records):
+    """Send initial-pass grants ahead of the audit backlog; preserve other FIFO order."""
+    outstanding = [(number, record) for number, record in records.items()
+                   if record["status"] in ("active", "released") and record.get("notified") != record["status"]]
+    return sorted(outstanding, key=lambda pair: not (
+        pair[1]["status"] == "active" and pair[1]["mission"] == "simplify" and pair[1]["basis"] == "initial"))
+
+
 def run_once(api, default_branch, root):
     units = json.loads((root / "corpus/units.json").read_text())
     if not isinstance(units, list) or len({u["id"] for u in units}) != len(units):
@@ -727,8 +774,7 @@ def run_once(api, default_branch, root):
     # Commit assignments before notifying anyone. If the action fails, the next run resumes here.
     if ledger != before or sha is None:
         sha = api.save(ledger, sha, "Synchroniser les lots de travail")
-    outstanding = [(number, r) for number, r in ledger["assignments"].items()
-                   if r["status"] in ("active", "released") and r.get("notified") != r["status"]]
+    outstanding = pending_notifications(ledger["assignments"])
     if outstanding:
         # Checkpoint in batches so that interrupted deliveries need few API reads on replay.
         for index, (number, record) in enumerate(outstanding, start=1):
