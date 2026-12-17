@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-aaa91ee9db84cad37585d62e26d2e3a88cd437defac534e18c8fd617e423282a",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 2351-1 étend le titre relatif à l'implication des salariés dans la société européenne aux SE ayant leur siège en France (1°), aux sociétés participantes ayant leur siège en France (2°) et aux filiales et établissements situés en France d'une SE établie dans un autre État (3°). D. 2351-1 ne règle qu'une hypothèse : lorsque les dirigeants décident d'établir le siège de la future SE en France, le projet de constitution précise que le groupe spécial de négociation (GSN) est constitué au lieu de ce siège. Quand le siège est fixé hors de France, le lieu de constitution du GSN et la procédure de négociation relèvent du droit de l'État membre du futur siège, conformément à la directive 2001/86/CE (hors lot) ; le droit français ne s'applique alors aux sociétés participantes françaises que pour la désignation ou l'élection de leurs représentants au GSN. D. 2351-1 n'a pas vocation à couvrir ce cas, et son silence est cohérent avec la répartition européenne des compétences. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902205", "analysis": "L2351-1, 2°, vise les sociétés participantes françaises."},
+  {"article_id": "LEGIARTI000018535074", "analysis": "D2351-1 ne vise que le siège en France."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902205", "LEGIARTI000018535074"], "facts": "SE dont le siège est fixé à Lyon.", "source_outcome": "GSN constitué à Lyon.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902205", "LEGIARTI000018535074"], "facts": "SE dont le siège est fixé à Munich, participante française.", "source_outcome": "Lieu du GSN selon le droit allemand.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902205"], "facts": "Établissement français d'une SE néerlandaise.", "source_outcome": "Titre applicable au titre du 3°.", "draft_outcome": "Même solution."}
+ ]
+}
