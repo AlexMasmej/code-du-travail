@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2e86bea2a605a45f274521fd63a57f3e42d1f5925737238db6d6df6fe3ea755b",
+ "conclusion": "regrouper",
+ "text": "Le règlement du comité départemental. R. 5311-45 fait adopter par les comités départementaux et locaux pour l'emploi un règlement intérieur chacun (organisation des réunions, secrétariat, convocations, commissions), le comité régional appliquant celui du CREFOP. R. 5311-3-6 figure dans la sous-section « Audits diligentés par les comités départementaux pour l'emploi » : il fait préciser par « le règlement intérieur prévu à l'article R. 5311-45 » les modalités d'information de la collectivité ou du groupement concerné par la demande d'audit et de recueil de son accord prévu au I de L. 5311-7 (hors lot). Puisque seule le comité départemental diligente ces audits, le règlement visé est le sien : le renvoi à R. 5311-45 désigne l'article qui institue ce règlement, non les deux règlements indifféremment. Le comité local, qui ne demande pas d'audit au titre de cette sous-section, n'a pas à prévoir ces modalités, même si rien ne lui interdit de régler la transmission de propositions au comité départemental. Les articles se lisent ensemble ; écrire « le règlement intérieur du comité départemental » serait plus clair.",
+ "sources": [
+  {"article_id": "LEGIARTI000049752369", "analysis": "R5311-45 prévoit un règlement pour chaque comité départemental et local."},
+  {"article_id": "LEGIARTI000053718958", "analysis": "R5311-3-6 renvoie à ce règlement pour les audits départementaux."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049752369", "LEGIARTI000053718958"], "facts": "Comité départemental demandant l'audit d'un délégataire d'une commune.", "source_outcome": "Modalités fixées par le règlement départemental.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049752369", "LEGIARTI000053718958"], "facts": "Comité local souhaitant un audit.", "source_outcome": "Pas de demande propre, règlement local non visé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049752369"], "facts": "Comité régional pour l'emploi.", "source_outcome": "Règlement du CREFOP applicable.", "draft_outcome": "Même solution."}
+ ]
+}
