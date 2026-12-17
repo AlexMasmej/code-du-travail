@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-710f4d724521e0ff944ac74087bf7df8850850ed3f68be704afb457096281520",
+ "conclusion": "regrouper",
+ "text": "Sous l'un d'eux suffit. L. 2341-1 définit l'entreprise de dimension communautaire par deux conditions cumulatives : au moins mille salariés dans les États membres et au moins un établissement de cent cinquante salariés dans au moins deux États. L. 2341-2 applique au groupe les mêmes conditions d'effectifs, avec une entreprise de cent cinquante salariés dans deux États. L. 2345-1 permet la suppression du comité d'entreprise européen, par accord ou, à défaut, sur autorisation administrative, lorsque l'entreprise ou le groupe « ne remplit plus les conditions de seuils » de L. 2341-1. Des conditions cumulatives cessent d'être remplies dès que l'une manque : l'entreprise qui tombe sous mille salariés, ou qui ne compte plus qu'un seul État avec cent cinquante salariés, perd la dimension communautaire. À défaut d'accord, l'autorisation suppose en outre une réduction « importante et durable » du personnel, condition propre au second alinéa ; la baisse dans un seul État peut y répondre si elle ramène l'effectif sous l'un des seuils. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902202", "analysis": "L2345-1 permet la suppression quand les seuils ne sont plus remplis."},
+  {"article_id": "LEGIARTI000025578952", "analysis": "L2341-1 pose deux seuils cumulatifs."},
+  {"article_id": "LEGIARTI000025578983", "analysis": "L2341-2 applique ces seuils au groupe."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902202", "LEGIARTI000025578952", "LEGIARTI000025578983"], "facts": "Groupe tombant à 800 salariés dans l'Union.", "source_outcome": "Suppression possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902202", "LEGIARTI000025578952", "LEGIARTI000025578983"], "facts": "1 200 salariés mais un seul État avec 150 salariés après fermeture.", "source_outcome": "Suppression possible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902202"], "facts": "Baisse ponctuelle d'effectifs, sans accord.", "source_outcome": "Autorisation refusée faute de réduction durable.", "draft_outcome": "Même solution."}
+ ]
+}
