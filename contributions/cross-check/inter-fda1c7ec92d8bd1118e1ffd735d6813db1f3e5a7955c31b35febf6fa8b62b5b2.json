@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-fda1c7ec92d8bd1118e1ffd735d6813db1f3e5a7955c31b35febf6fa8b62b5b2",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 2312-78 charge le comité social et économique d'assurer, contrôler ou participer à la gestion des activités sociales et culturelles, et renvoie au décret les conditions de délégation à des organismes créés par lui et l'octroi de la personnalité civile. R. 2312-40 vise les activités sociales et culturelles dotées de la personnalité civile, dont le conseil d'administration nomme un bureau comprenant « au moins un membre désigné par le comité » : il s'agit d'un membre du bureau, qui y siège avec voix délibérative. R. 2312-41 vise d'autres institutions, organismes de sécurité sociale et mutuelles de l'entreprise, activités de logement et de jardins familiaux, auprès desquelles le comité est représenté par deux délégués, dont l'un « assiste aux réunions du bureau » ; ces délégués sont des représentants chargés d'informer le comité, non des membres du bureau. Les champs d'application diffèrent (activités sociales et culturelles personnalisées d'un côté, institutions énumérées de l'autre) et les fonctions aussi (membre du bureau contre délégué qui assiste). Une institution de logement personnalisée créée par le comité pourrait relever des deux textes : le membre désigné au titre de R. 2312-40 et le délégué de R. 2312-41 peuvent alors être la même personne, mais ce cumul n'est pas imposé. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000035611311", "analysis": "L2312-78 : gestion des activités sociales."},
+  {"article_id": "LEGIARTI000036413310", "analysis": "R2312-40 : membre du bureau désigné."},
+  {"article_id": "LEGIARTI000036413312", "analysis": "R2312-41 : délégué qui assiste au bureau."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035611311", "LEGIARTI000036413310", "LEGIARTI000036413312"], "facts": "Association de loisirs personnalisée créée par le CSE.", "source_outcome": "Un membre du bureau désigné par le comité.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035611311", "LEGIARTI000036413310", "LEGIARTI000036413312"], "facts": "Mutuelle d'entreprise.", "source_outcome": "Deux délégués, l'un assistant au bureau.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036413312"], "facts": "Création d'une activité nouvelle par la mutuelle.", "source_outcome": "Consultation préalable du comité.", "draft_outcome": "Même solution."}
+ ]
+}
