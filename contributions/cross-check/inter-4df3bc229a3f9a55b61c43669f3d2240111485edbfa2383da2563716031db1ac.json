@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-4df3bc229a3f9a55b61c43669f3d2240111485edbfa2383da2563716031db1ac",
+  "conclusion": "regrouper",
+  "text": "Réponse à la question : non. Le solde dont R. 3261-13-3 garantit l’accès est celui que le salarié peut encore utiliser, c’est-à-dire les titres dont la période d’utilisation n’a pas expiré. Le délai de deux mois de L. 3261-9 ne prolonge pas l’utilisation par le salarié. Il laisse aux entreprises agréées le temps de présenter au remboursement les titres déjà utilisés en paiement pendant leur période de validité. L. 3261-9 déclare définitivement périmés les titres qui n’ont pas été présentés au remboursement « par un organisme mentionné à l’article L. 3261-7 », c’est-à-dire par une entreprise agréée, avant la fin du deuxième mois suivant l’expiration de leur période d’utilisation. La contre-valeur des titres périmés va au budget des activités sociales et culturelles des entreprises qui ont acquis les titres. Le délai vise donc la présentation par le commerçant, non l’usage par le salarié. R. 3261-13-4 (hors dossier) fixe la durée de validité des titres jusqu’au dernier jour de l’année civile d’émission au moins. Une fois cette durée expirée, le salarié ne peut plus payer avec ses titres. R. 3261-13-3 impose à l’émetteur d’assurer au salarié l’accès permanent et gratuit au solde de son compte personnel de titre-mobilité. Le dispositif doit indiquer, le cas échéant, « le montant qui n’est plus susceptible d’être utilisé que dans un délai de moins d’un mois ». Cette alerte montre que le solde est conçu comme un montant utilisable, qui avertit le salarié avant la fin de la validité. Un titre dont la période d’utilisation a expiré n’a plus d’usage pour le salarié, même s’il n’est pas encore « périmé » au sens de L. 3261-9. Il ne fait donc pas partie du solde garanti. Rien n’interdit à l’émetteur d’afficher à titre d’information les titres expirés, à condition de ne pas les présenter comme utilisables. Rédaction commune proposée pour R. 3261-13-3 : « […] l’accès permanent et gratuit au solde des titres-mobilité de son compte personnel dont la période d’utilisation n’a pas expiré. […] » Issue : identique dans les trois cas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000039785061",
+      "analysis": "L. 3261-9 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000039785061), version en vigueur depuis le 1er janvier 2020. Note : entrée en vigueur au 1er janvier 2020 (loi n° 2019-1428, art. 82, VI). Rang législatif. Titres non présentés au remboursement par une entreprise agréée (L. 3261-7) avant la fin du deuxième mois suivant l’expiration de leur période d’utilisation : définitivement périmés. Contre-valeur versée au budget des activités sociales et culturelles."
+    },
+    {
+      "article_id": "LEGIARTI000044507367",
+      "analysis": "R. 3261-13-3 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000044507367), version en vigueur depuis le 1er janvier 2022. Note : entrée en vigueur au 1er janvier 2022 (décret n° 2021-1663). Rang réglementaire. Mentions affichées sur les terminaux, accès permanent et gratuit au solde du compte personnel de titre-mobilité, et alerte sur le montant utilisable seulement pendant moins d’un mois. Le solde n’est pas défini."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000044507367",
+        "LEGIARTI000039785061"
+      ],
+      "facts": "Le 5 décembre, un salarié a 60 euros de titres-mobilité valables jusqu’au 31 décembre.",
+      "source_outcome": "Le solde affiché est de 60 euros, avec l’alerte d’utilisation dans moins d’un mois (R. 3261-13-3). La péremption de L. 3261-9 n’est pas en cause.",
+      "draft_outcome": "Solde des titres non expirés : 60 euros, avec alerte. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000039785061",
+        "LEGIARTI000044507367"
+      ],
+      "facts": "Le 15 janvier, le même salarié a 30 euros de titres non utilisés dont la période d’utilisation a expiré le 31 décembre.",
+      "source_outcome": "Il ne peut plus payer avec ces titres. Leur péremption définitive n’interviendra qu’à la fin février pour la présentation par les commerçants (L. 3261-9). Ils ne font pas partie du solde utilisable garanti (R. 3261-13-3).",
+      "draft_outcome": "Titres expirés exclus du solde. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000044507367",
+        "LEGIARTI000039785061"
+      ],
+      "facts": "Le 30 décembre, le salarié a réglé un vélo avec ses titres. Le vendeur agréé présente la transaction au remboursement le 20 janvier.",
+      "source_outcome": "Le solde du salarié a été débité au paiement (R. 3261-13-3). La présentation par le vendeur intervient dans les deux mois suivant l’expiration (L. 3261-9) et doit être remboursée.",
+      "draft_outcome": "Solde débité au paiement ; présentation dans le délai, remboursement dû. Même issue."
+    }
+  ]
+}
