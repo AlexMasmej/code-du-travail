@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-cac5b725210595d887a0e2431dc2e3adc9e6d79cce32204b588c0d3db2932669",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4512-16 assimile à du temps de travail effectif le temps consacré à l'information des travailleurs d'une entreprise extérieure intervenant dans une entreprise utilisatrice (plan de prévention). L. 3121-18 plafonne à dix heures la « durée quotidienne de travail effectif », sauf dérogation de l'inspecteur du travail, urgence ou accord collectif. L'assimilation emporte toutes les conséquences attachées au temps de travail effectif, rémunération comme décompte des durées maximales : le temps d'information s'ajoute aux heures de travail de la journée pour apprécier le respect des dix heures. Une séance d'information d'une heure le jour où le salarié travaille dix heures porte sa journée à onze heures et suppose une dérogation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529761", "analysis": "R4512-16 : assimilation."},
+  {"article_id": "LEGIARTI000033020428", "analysis": "L3121-18 : dix heures."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529761", "LEGIARTI000033020428"], "facts": "Information d'une heure et neuf heures de travail.", "source_outcome": "Dix heures, conforme.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529761", "LEGIARTI000033020428"], "facts": "Information d'une heure et dix heures de travail.", "source_outcome": "Dépassement sauf dérogation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033020428"], "facts": "Accord collectif portant la durée à douze heures.", "source_outcome": "Plafond conventionnel.", "draft_outcome": "Même solution."}
+ ]
+}
