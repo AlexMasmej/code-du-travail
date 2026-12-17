@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0359a5b6aa2f2d14d98456bd09eaeea8ce20d224dbd7dfe04f5ba7d69885b0f2",
+ "conclusion": "garder-distinct",
+ "text": "Non, il s'expose à ce risque. R. 4313-49 oblige le fabricant de machines dont le système d'assurance qualité complète est approuvé à informer l'organisme notifié de « tout projet de modification » ; l'organisme examine les modifications proposées et décide si le système continue de répondre aux exigences de R. 4313-45 (hors lot), sa décision étant notifiée et susceptible de réclamation. R. 4313-56 fait retirer l'approbation lorsque l'organisme estime que les conditions ne sont plus remplies, ce qui interdit la mise sur le marché de la machine. Le terme « projet » et l'examen préalable des « modifications proposées » impliquent que la modification n'est mise en œuvre qu'après la décision favorable : jusque-là, seul le système approuvé tel qu'il existait est couvert par l'approbation. Le fabricant qui applique la modification avant la décision le fait à ses risques ; si l'organisme conclut que le système modifié ne remplit plus les conditions, le retrait est encouru, sans que l'information préalable l'en protège. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000019761101", "analysis": "R4313-56 : retrait de l'approbation."},
+  {"article_id": "LEGIARTI000019761123", "analysis": "R4313-49 : examen préalable du projet."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019761101", "LEGIARTI000019761123"], "facts": "Modification appliquée après décision favorable.", "source_outcome": "Approbation maintenue.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019761101", "LEGIARTI000019761123"], "facts": "Modification appliquée avant décision, puis jugée non conforme.", "source_outcome": "Retrait, mise sur le marché interdite.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019761123"], "facts": "Fabricant contestant la décision.", "source_outcome": "Réclamation selon R. 4313-35.", "draft_outcome": "Même solution."}
+ ]
+}
