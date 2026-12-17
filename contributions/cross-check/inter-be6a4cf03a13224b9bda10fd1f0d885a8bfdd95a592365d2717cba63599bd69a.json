@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-be6a4cf03a13224b9bda10fd1f0d885a8bfdd95a592365d2717cba63599bd69a",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6332-14, I, 4°, met à la charge de l'opérateur de compétences les dépenses exposées par l'entreprise « pour chaque salarié, ou pour tout employeur de moins de onze salariés », formé en qualité de tuteur ou de maître d'apprentissage, dans la limite d'un plafond horaire et d'une durée maximale. La virgule isole la seconde branche : la condition d'effectif (moins de onze salariés) ne qualifie que l'employeur qui se forme lui-même, puisque seul un petit employeur exerce couramment en personne la fonction de tuteur ; la formation d'un salarié tuteur est prise en charge quelle que soit la taille de l'entreprise. D. 6332-92 fixe ce plafond (15 euros de l'heure) et cette durée (40 heures) en reprenant la formule sans virgule, mais il ne fait que déterminer les montants « prévus au 4° de l'article L. 6332-14 » et ne peut restreindre le champ fixé par la loi. Le plafond vaut donc pour le salarié tuteur d'une entreprise de onze salariés et plus. Les articles se lisent ensemble ; la ponctuation du décret mériterait d'être alignée.",
+ "sources": [
+  {"article_id": "LEGIARTI000038033331", "analysis": "D6332-92 fixe 15 euros par heure et 40 heures, sans virgule."},
+  {"article_id": "LEGIARTI000052437380", "analysis": "L6332-14, I, 4°, vise chaque salarié, ou tout employeur de moins de onze salariés."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038033331", "LEGIARTI000052437380"], "facts": "Salarié tuteur d'une entreprise de 200 salariés formé 30 heures.", "source_outcome": "Prise en charge dans la limite de 15 euros par heure.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038033331", "LEGIARTI000052437380"], "facts": "Dirigeant d'une entreprise de 50 salariés se formant comme maître d'apprentissage.", "source_outcome": "Hors du 4°, employeur de onze salariés et plus.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038033331"], "facts": "Formation de 60 heures.", "source_outcome": "Prise en charge limitée à 40 heures.", "draft_outcome": "Même solution."}
+ ]
+}
