@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9c1382be016981b3e97e02a1f3a347880cd6d3d4e4efd19345d33329a7e904f0",
+ "conclusion": "regrouper",
+ "text": "Le parrainage porte sur l'établissement organisateur. L. 3132-30 soustrait à la fermeture hebdomadaire imposée par arrêté préfectoral (L. 3132-29, hors lot) les stands des exposants dans les expositions, foires ou salons figurant sur une liste fixée par arrêté conjoint des ministres du travail et du commerce, les exposants pouvant donner le repos par roulement. R. 3132-23 limite cette liste aux manifestations d'au plus trois semaines « organisées par des établissements publics, reconnus d'utilité publique ou ayant obtenu, pendant cinq années consécutives, le parrainage du ministre chargé du commerce ». Grammaticalement, les trois qualificatifs coordonnés (publics, reconnus d'utilité publique, ayant obtenu le parrainage) se rapportent tous à « établissements » : le décret décrit la qualité de l'organisateur, gage de sérieux, la manifestation étant pour sa part caractérisée par sa durée. Une manifestation nouvelle organisée par un établissement parrainé cinq ans de suite peut donc être inscrite ; un établissement nouvellement parrainé ne le peut pas, même pour un salon ancien. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902609", "analysis": "L3132-30 : liste des foires et salons."},
+  {"article_id": "LEGIARTI000018534357", "analysis": "R3132-23 : qualité de l'organisateur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902609", "LEGIARTI000018534357"], "facts": "Salon de dix jours organisé par une CCI.", "source_outcome": "Inscription possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902609", "LEGIARTI000018534357"], "facts": "Nouveau salon d'un organisateur parrainé depuis six ans.", "source_outcome": "Inscription possible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018534357"], "facts": "Foire de quatre semaines.", "source_outcome": "Exclue.", "draft_outcome": "Même solution."}
+ ]
+}
