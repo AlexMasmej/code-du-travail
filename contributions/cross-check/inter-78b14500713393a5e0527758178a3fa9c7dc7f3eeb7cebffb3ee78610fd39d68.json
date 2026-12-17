@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-78b14500713393a5e0527758178a3fa9c7dc7f3eeb7cebffb3ee78610fd39d68",
+ "conclusion": "regrouper",
+ "text": "Oui, en pratique. D. 1143-4 plafonne l'aide de l'État à la convention d'étude pour l'égalité professionnelle à 70 % des frais d'intervention « hors taxe » du consultant, dans la limite de 10 700 euros. D. 1143-12 calcule la participation de l'État au contrat pour la mixité des emplois et l'égalité professionnelle sur les dépenses directement imputables, « déduction faite de la taxe sur la valeur ajoutée », selon des taux de 50 % (investissements, autres coûts) ou 30 % (rémunérations des salariés en formation). Les deux formules visent à exclure de l'assiette la taxe récupérable par l'entreprise, afin que l'aide ne finance pas un montant déductible. Pour des prestations de services comme les honoraires d'un consultant, la seule taxe facturée est la TVA : « hors taxe » et « TVA déduite » désignent la même base. La formule de D. 1143-12 est plus précise parce que l'assiette comprend des rémunérations, non soumises à TVA, et des investissements ; elle n'exclut pas d'autres taxes éventuellement supportées, ce qui ne crée qu'un écart marginal. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018538056", "analysis": "D1143-4 : frais hors taxe."},
+  {"article_id": "LEGIARTI000024936877", "analysis": "D1143-12 : TVA déduite."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018538056", "LEGIARTI000024936877"], "facts": "Étude facturée 12 000 euros TTC.", "source_outcome": "Assiette 10 000 euros HT.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018538056", "LEGIARTI000024936877"], "facts": "Achat de matériel grevé d'une écotaxe.", "source_outcome": "Seule la TVA déduite.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024936877"], "facts": "Rémunérations de salariés en formation.", "source_outcome": "30 %, sans TVA.", "draft_outcome": "Même solution."}
+ ]
+}
