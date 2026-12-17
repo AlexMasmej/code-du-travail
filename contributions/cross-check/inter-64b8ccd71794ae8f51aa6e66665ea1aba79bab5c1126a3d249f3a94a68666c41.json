@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-64b8ccd71794ae8f51aa6e66665ea1aba79bab5c1126a3d249f3a94a68666c41",
+  "conclusion": "arbitrage-requis",
+  "text": "Réponse à la question : le texte admet deux points de départ, qui ne donnent pas toujours le même résultat ; il faut un arbitrage. R. 4451-6 fixe les valeurs limites sur « douze mois consécutifs » : 20 mSv pour l’organisme entier et pour le cristallin, 500 mSv pour la peau et les extrémités. R. 4451-94 permet, par dérogation, de réaffecter à des travaux exposés le travailleur dont la dose reste supérieure à ces limites après une exposition exceptionnelle autorisée. Il faut un nouvel avis d’aptitude, l’accord du travailleur informé et le classement en catégorie A. La dose efficace « susceptible d’être reçue dans les cinq années à venir, incluant la dose reçue dans le cadre du dépassement » ne doit pas excéder 100 mSv. Option A, départ à l’exposition exceptionnelle. La période de cinq ans commence à la date du dépassement, et la dose de dépassement s’y trouve naturellement incluse. C’est la logique de R. 4451-90 (hors dossier), qui encadre l’exposition exceptionnelle sur « cinq années consécutives, y compris les années au cours desquelles la limite a été dépassée » : en moyenne 20 mSv par an, soit 100 mSv. Option B, départ à la nouvelle affectation. « Les cinq années à venir » se comptent à partir de la décision d’affectation, qui est préalable. La dose de dépassement, antérieure, est ajoutée à la dose prévisionnelle : c’est ce que signifie « incluant ». C’est la lecture littérale. Avec l’option B, la fenêtre glisse : elle couvre en plus le temps écoulé entre le dépassement et la réaffectation, qui peut atteindre près de douze mois. Elle est donc plus exigeante pour un travailleur dont l’exposition prévue est régulière. Les options divergent quand la dose prévue est proche du plafond (cas 2). Elles concordent avec une marge suffisante (cas 1) et après la fin de la période de dépassement (cas 3). Rédaction proposée pour R. 4451-94, dernier alinéa. Option A : « La dose efficace reçue sur la période de cinq années consécutives qui débute à la date de l’exposition exceptionnelle, y compris la dose reçue dans le cadre du dépassement, n’excède pas 100 millisieverts. » Option B : « La dose efficace susceptible d’être reçue dans les cinq années qui suivent la nouvelle affectation, augmentée de la dose reçue dans le cadre du dépassement, n’excède pas 100 millisieverts. » Issue : identique dans les cas 1 et 3, différente dans le cas 2.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000037024364",
+      "analysis": "R. 4451-94 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000037024364), version en vigueur depuis le 1er juillet 2018, sans note. Rang réglementaire. Après une exposition exceptionnelle autorisée (R. 4451-89 à R. 4451-93), et tant que la dose reste supérieure à une valeur limite de R. 4451-6, le travailleur peut être réaffecté à des travaux exposés à plusieurs conditions : nouvel avis d’aptitude, accord après information, catégorie A. La dose « dans les cinq années à venir, incluant la dose reçue dans le cadre du dépassement » doit rester inférieure ou égale à 100 mSv. Le texte ne fixe pas le point de départ de la période."
+    },
+    {
+      "article_id": "LEGIARTI000037024991",
+      "analysis": "R. 4451-6 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000037024991), version en vigueur depuis le 1er juillet 2018 (décret n° 2018-437). Selon la note, la limite du cristallin ne s’applique que depuis le 1er juillet 2023, avec un régime transitoire de 100 mSv cumulés. Rang réglementaire. Valeurs limites sur douze mois consécutifs : 20 mSv en dose efficace (organisme entier), 500 mSv pour les extrémités et la peau, 20 mSv pour le cristallin. Ces limites définissent la période pendant laquelle s’applique la dérogation de R. 4451-94."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000037024364",
+        "LEGIARTI000037024991"
+      ],
+      "facts": "Un intervenant reçoit 30 mSv lors d’une exposition exceptionnelle autorisée le 1er mars 2026. Il n’est plus exposé ensuite jusqu’à sa réaffectation, le 1er mai 2026. Les travaux prévus l’exposeraient à 5 mSv par an.",
+      "source_outcome": "Sa dose dépasse 20 mSv sur douze mois consécutifs (R. 4451-6) : la dérogation de R. 4451-94 est nécessaire. Avec le départ au dépassement : 30 + environ 24 = 54 mSv. Avec le départ à l’affectation : 30 + 25 = 55 mSv. Le plafond de 100 mSv est respecté dans les deux lectures.",
+      "draft_outcome": "Option A : 54 mSv. Option B : 55 mSv. Réaffectation possible dans les deux options. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000037024364",
+        "LEGIARTI000037024991"
+      ],
+      "facts": "Un autre intervenant reçoit 45 mSv le 1er mars 2026. Il n’est plus exposé jusqu’à sa réaffectation, le 1er septembre 2026. Les travaux prévus l’exposeraient à 12 mSv par an.",
+      "source_outcome": "Avec le départ au dépassement, la fenêtre court du 1er mars 2026 au 28 février 2031 : 45 + 4,5 ans × 12 = 99 mSv, sous le plafond. Avec le départ à l’affectation, elle court du 1er septembre 2026 au 31 août 2031 : 45 + 5 × 12 = 105 mSv, au-dessus. Les textes ne permettent pas de trancher.",
+      "draft_outcome": "Option A : 99 mSv, réaffectation possible. Option B : 105 mSv, réaffectation impossible à ce niveau d’exposition. L’issue change : c’est le contre-exemple qui rend l’arbitrage nécessaire."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000037024991",
+        "LEGIARTI000037024364"
+      ],
+      "facts": "Un intervenant reçoit 25 mSv le 1er mars 2026 et n’est réaffecté que le 1er avril 2027, sans exposition intermédiaire.",
+      "source_outcome": "Au 1er avril 2027, la dose sur les douze derniers mois consécutifs est nulle et ne dépasse plus les valeurs de R. 4451-6. La période visée par R. 4451-94 (« pendant la période où la dose reçue demeure supérieure ») est close. La réaffectation relève du droit commun et du plafond de 20 mSv sur douze mois.",
+      "draft_outcome": "Option A comme option B : R. 4451-94 ne s’applique plus, R. 4451-6 s’applique. Même issue."
+    }
+  ]
+}
