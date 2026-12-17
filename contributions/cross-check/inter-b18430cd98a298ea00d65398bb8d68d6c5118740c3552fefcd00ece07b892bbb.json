@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b18430cd98a298ea00d65398bb8d68d6c5118740c3552fefcd00ece07b892bbb",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 3141-24, d'ordre public, fixe l'indemnité de congé au dixième de la rémunération brute totale de la période de référence (I), sans qu'elle puisse être inférieure à la rémunération qu'aurait perçue le salarié s'il avait travaillé (II), et renvoie à un arrêté les modalités d'application dans les professions relevant de caisses de congés (L. 3141-32, hors lot) (III). D. 7121-37, propre aux artistes du spectacle, retient une autre méthode : indemnité journalière égale à la rémunération journalière moyenne perçue chez les différents employeurs, plafonnée par les conventions collectives ou une sentence arbitrale, et à défaut au triple du salaire minimum de la catégorie. La méthode de la moyenne journalière peut se concilier avec le dixième ; le plafond, en revanche, peut conduire à une indemnité inférieure à la fois au dixième et au maintien de salaire, pour les artistes les mieux rémunérés. Le III de L. 3141-24 autorise des modalités d'application, non une dérogation au montant minimal ; et D. 7121-37 est un décret antérieur à la rédaction actuelle de la loi, non l'arrêté prévu. Arbitrage requis : préciser si le plafond est compatible avec les planchers de L. 3141-24.",
+ "sources": [
+  {"article_id": "LEGIARTI000018521837", "analysis": "D7121-37 plafonne l'indemnité journalière."},
+  {"article_id": "LEGIARTI000049461568", "analysis": "L3141-24 fixe dixième et maintien de salaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018521837", "LEGIARTI000049461568"], "facts": "Artiste à rémunération modeste.", "source_outcome": "Moyenne journalière sous le plafond.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018521837", "LEGIARTI000049461568"], "facts": "Artiste dont la moyenne dépasse le plafond conventionnel.", "source_outcome": "Indemnité possiblement inférieure au dixième.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018521837"], "facts": "Absence de convention collective.", "source_outcome": "Plafond au triple du salaire minimum.", "draft_outcome": "Même solution."}
+ ]
+}
