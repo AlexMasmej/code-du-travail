@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e7a3c6595a2b332fabfd6a6066c4fdd9dd5082040eb8e2ffe603d2fdc7ce5f72",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le précise pas. R. 7122-13 fixe à six représentations le « plafond annuel » permettant d'exercer l'activité d'entrepreneur de spectacles vivants à titre accessoire sans déclaration (L. 7122-3). R. 7122-25 fait transmettre au préfet de région, par l'organisme habilité (guichet unique du spectacle occasionnel), les informations utiles à la vérification de ce plafond. Aucun des deux textes ne définit l'année de référence : année civile, plus simple à contrôler et cohérente avec les déclarations du guichet unique, ou période glissante de douze mois, plus fidèle à l'objectif d'empêcher la concentration de représentations de part et d'autre du 1er janvier. L'année civile paraît la lecture la plus naturelle pour un plafond « annuel » vérifié à partir de données périodiques, mais le texte ne l'impose pas. Un arbitrage est requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000039157752", "analysis": "R7122-25 : transmission au préfet."},
+  {"article_id": "LEGIARTI000039159740", "analysis": "R7122-13 : six représentations par an."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000039157752", "LEGIARTI000039159740"], "facts": "Quatre représentations en décembre, quatre en janvier.", "source_outcome": "Dépassement selon la période retenue.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000039157752", "LEGIARTI000039159740"], "facts": "Cinq représentations réparties sur l'année.", "source_outcome": "Sous le plafond.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000039159740"], "facts": "Sept représentations dans l'année civile.", "source_outcome": "Déclaration requise.", "draft_outcome": "Même solution."}
+ ]
+}
