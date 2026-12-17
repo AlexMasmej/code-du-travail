@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7af7bc2b822417bbc7ff353ed4162e0ed82194c61467a40e954c1f9be32fd7bf",
+ "conclusion": "regrouper",
+ "text": "Le collège interentreprises du chantier. R. 4534-148, dans les prescriptions applicables aux chantiers du BTP (hébergement), fait consulter sur les installations de logement les CSE des entreprises intervenantes et « le comité interentreprises de sécurité, de santé et des conditions de travail ». L. 4532-10 et R. 4532-77 font constituer par le maître d'ouvrage, sur les chantiers de plus de 10 000 hommes-jours réunissant plus de dix entreprises (bâtiment) ou cinq (génie civil), un « collège interentreprises de sécurité, de santé et des conditions de travail » : même intitulé à un mot près, même cadre (le chantier). Le comité interentreprises de santé et de sécurité au travail de L. 4524-1 est institué par l'autorité administrative dans le périmètre d'un PPRT autour d'installations classées ; il n'a pas vocation à connaître de l'hébergement sur un chantier. Le mot « comité » est une impropriété, à remplacer par « collège », et la consultation n'a lieu que lorsque ce collège existe. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903272", "analysis": "L4532-10 : collège de chantier."},
+  {"article_id": "LEGIARTI000018529411", "analysis": "R4532-77 : seuils."},
+  {"article_id": "LEGIARTI000035652660", "analysis": "L4524-1 : comité PPRT, hors sujet."},
+  {"article_id": "LEGIARTI000036483775", "analysis": "R4534-148 : consultation sur l'hébergement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903272", "LEGIARTI000018529411", "LEGIARTI000035652660", "LEGIARTI000036483775"], "facts": "Grand chantier avec collège et base vie.", "source_outcome": "Collège consulté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903272", "LEGIARTI000018529411", "LEGIARTI000035652660", "LEGIARTI000036483775"], "facts": "Chantier sous les seuils.", "source_outcome": "CSE seuls consultés.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035652660"], "facts": "Site Seveso dans un PPRT.", "source_outcome": "Comité de L4524-1 compétent pour les interférences.", "draft_outcome": "Même solution."}
+ ]
+}
