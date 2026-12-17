@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f0cf477861bce9c6949bed4727e307fe7c905f65cc53b6b4a54ed699cccbb450",
+ "conclusion": "garder-distinct",
+ "text": "L. 3253-18, avec son renvoi à L. 5422-16. L. 143-11-6 et L. 351-5-1 appartiennent à l'ancienne numérotation du code du travail, abrogée par la recodification entrée en vigueur le 1er mai 2008 et maintenue seulement dans le corpus pour des usages résiduels (territoires ou dispositifs qui y renvoient encore). L. 3253-18, en vigueur depuis le 1er mai 2008, reprend la même règle : l'assurance de garantie des salaires est financée par des cotisations patronales assises sur les rémunérations servant au calcul des contributions d'assurance chômage, recouvrées, contrôlées et contentieuses selon les règles de L. 5422-16. Ce dernier, dans sa rédaction en vigueur depuis le 1er janvier 2024, confie le recouvrement aux organismes de L. 5427-1 (URSSAF) selon les règles du régime général, sous réserve des dérogations agricole (MSA) et de Saint-Pierre-et-Miquelon, et prévoit en outre la faculté de remise de L. 244-9 du code de la sécurité sociale. Les deux renvois sont substantiellement identiques, mais pour une cotisation due en 2026 seul le texte en vigueur s'applique : L. 3253-18 et L. 5422-16. Les dispositions anciennes restent distinctes et ne régissent pas ce recouvrement.",
+ "sources": [
+  {"article_id": "LEGIARTI000018124360", "analysis": "L143-11-6, ancienne numérotation, renvoie à L. 351-5-1."},
+  {"article_id": "LEGIARTI000018767219", "analysis": "L3253-18 renvoie à L. 5422-16."},
+  {"article_id": "LEGIARTI000038314413", "analysis": "L351-5-1, ancien régime de recouvrement."},
+  {"article_id": "LEGIARTI000048600606", "analysis": "L5422-16, régime en vigueur depuis 2024."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018124360", "LEGIARTI000018767219", "LEGIARTI000038314413", "LEGIARTI000048600606"], "facts": "Cotisation AGS due en 2026 par un employeur industriel.", "source_outcome": "Recouvrement par l'URSSAF selon L. 5422-16.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018124360", "LEGIARTI000018767219", "LEGIARTI000038314413", "LEGIARTI000048600606"], "facts": "Employeur agricole redevable en 2026.", "source_outcome": "Recouvrement par la MSA.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048600606"], "facts": "Contentieux sur une contribution à Saint-Pierre-et-Miquelon.", "source_outcome": "Juridictions de l'ordonnance de 1977.", "draft_outcome": "Même solution."}
+ ]
+}
