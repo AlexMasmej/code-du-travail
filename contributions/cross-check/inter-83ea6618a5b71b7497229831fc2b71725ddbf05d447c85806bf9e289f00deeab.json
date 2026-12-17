@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-83ea6618a5b71b7497229831fc2b71725ddbf05d447c85806bf9e289f00deeab",
+  "conclusion": "regrouper",
+  "text": "Réponse à la question : il s’agit de la période d’attribution en cours, de six mois ou d’un an selon R. 5423-8. Les mois de cumul de R. 5425-2 en font partie, mais ne la délimitent pas. R. 5425-7 vise la cessation d’activité « pendant ou au terme de la période de versement de l’allocation ». L’allocation de solidarité spécifique (ASS) est attribuée par périodes de six mois renouvelables, ou d’un an pour les bénéficiaires d’une dispense de recherche d’emploi (R. 5423-8). C’est pour cette période que l’allocation est attribuée et versée, et c’est à son terme que se pose la question du renouvellement. L’expression « période de versement de l’allocation » renvoie naturellement à elle. Les trois mois de R. 5425-2 (hors dossier) sont d’une autre nature. Ce ne sont pas une période de versement, mais une règle de cumul : pendant trois mois, consécutifs ou non, la rémunération d’une activité reprise se cumule intégralement avec l’ASS, « dans la limite des droits aux allocations restants ». Ces mois s’inscrivent dans une période d’attribution. Lire « période de versement » comme désignant seulement ces mois ajouterait au texte une restriction qu’il ne contient pas, et en exclurait le bénéficiaire qui cesse son activité après le troisième mois de cumul mais avant la fin de sa période d’attribution. La règle de R. 5425-7 s’articule avec R. 5425-1 (hors dossier). Celui-ci permet la reprise du versement de l’ASS après une activité, à condition qu’elle n’intervienne pas plus de quatre ans après l’admission ou le dernier renouvellement. R. 5425-7 écarte ce délai pour le bénéficiaire qui cesse son activité pendant ou au terme de la période d’attribution, à condition qu’il demande la reprise avant la fin du mois suivant la cessation. Si la demande est plus tardive, R. 5425-7 ne joue pas, et la reprise reste soumise aux conditions de R. 5425-1. Rédaction commune proposée pour R. 5425-7 : « … cesse son activité pendant ou au terme de la période pour laquelle l’allocation lui a été attribuée en application de l’article R. 5423-8… ». Issue : identique dans les trois cas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018525068",
+      "analysis": "R. 5423-8 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018525068), version en vigueur depuis le 1er mai 2008, sans note. Rang réglementaire. L’ASS est attribuée pour six mois renouvelables, ou par périodes d’un an pour les bénéficiaires de la dispense de recherche d’emploi. Ces périodes sont celles pour lesquelles l’allocation est attribuée et versée."
+    },
+    {
+      "article_id": "LEGIARTI000034643944",
+      "analysis": "R. 5425-7 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000034643944), version en vigueur depuis le 1er septembre 2017, sans note. Rang réglementaire. Le bénéficiaire de l’ASS qui cesse son activité « pendant ou au terme de la période de versement de l’allocation » échappe au délai de quatre ans de R. 5425-1, s’il demande la reprise avant la fin du mois suivant la cessation. L’expression vise la période d’attribution."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000018525068",
+        "LEGIARTI000034643944"
+      ],
+      "facts": "Un allocataire dont la période d’attribution court de janvier à juin reprend une activité en février et la cesse en mars, pendant ses mois de cumul. Il demande la reprise de l’ASS le 20 avril.",
+      "source_outcome": "La cessation intervient pendant la période d’attribution (R. 5423-8), et la demande est faite avant la fin du mois suivant. R. 5425-7 s’applique : la reprise du versement n’est pas soumise au délai de quatre ans.",
+      "draft_outcome": "Période d’attribution de R. 5423-8 : R. 5425-7 s’applique. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000034643944",
+        "LEGIARTI000018525068"
+      ],
+      "facts": "Même période d’attribution. L’allocataire reprend une activité en janvier, épuise ses trois mois de cumul fin mars, poursuit son activité et la cesse le 10 mai. Il demande la reprise le 15 juin.",
+      "source_outcome": "Les mois de cumul de R. 5425-2 sont épuisés, mais la cessation intervient pendant la période d’attribution de janvier à juin, et la demande est faite avant la fin du mois suivant. R. 5425-7 s’applique.",
+      "draft_outcome": "La référence expresse à la période d’attribution de R. 5423-8 couvre ce cas : R. 5425-7 s’applique. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000034643944",
+        "LEGIARTI000018525068"
+      ],
+      "facts": "Dans la situation du cas 1, l’allocataire ne demande la reprise de l’ASS que le 10 juin, plus d’un mois après la fin du mois suivant la cessation.",
+      "source_outcome": "La condition de délai de R. 5425-7 n’est pas remplie, et la dispense du délai de quatre ans ne joue pas. La reprise reste possible dans les conditions de R. 5425-1, dont le délai de quatre ans depuis le dernier renouvellement n’est pas expiré.",
+      "draft_outcome": "Délai de demande non respecté : R. 5425-1 s’applique. Même issue."
+    }
+  ]
+}
