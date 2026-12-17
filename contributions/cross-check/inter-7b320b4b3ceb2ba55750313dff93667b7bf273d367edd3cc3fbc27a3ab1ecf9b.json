@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7b320b4b3ceb2ba55750313dff93667b7bf273d367edd3cc3fbc27a3ab1ecf9b",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 4154-1 interdit de recourir à des salariés en CDD ou intérimaires pour les travaux particulièrement dangereux figurant sur une liste réglementaire. D. 4154-1, 1°, y inscrit, pour l'amiante, les « travaux de confinement, de retrait ou et de démolition ». La coquille « ou et » n'affecte pas le sens : la liaison énumère des travaux alternatifs, chacun suffisant, et non une démolition subordonnée à un retrait préalable. La démolition d'un ouvrage contenant de l'amiante expose les salariés aux fibres, qu'un retrait ait ou non précédé l'opération ; c'est précisément ce risque que vise l'interdiction. La démolition d'un ouvrage amianté sans retrait préalable entre donc dans la liste, et le recours à des CDD ou intérimaires y est interdit, sauf dérogation administrative exceptionnelle. Une correction de la coquille est souhaitable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903189", "analysis": "L4154-1 : interdiction, liste réglementaire."},
+  {"article_id": "LEGIARTI000037001003", "analysis": "D4154-1 : démolition amiantée listée."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903189", "LEGIARTI000037001003"], "facts": "Intérimaire affecté à la démolition d'un bâtiment amianté.", "source_outcome": "Recours interdit.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903189", "LEGIARTI000037001003"], "facts": "Dérogation administrative accordée.", "source_outcome": "Recours possible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037001003"], "facts": "Démolition d'un ouvrage sans amiante.", "source_outcome": "Hors du 1°.", "draft_outcome": "Même solution."}
+ ]
+}
