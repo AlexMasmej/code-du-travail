@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-6478920ae91c0462e2645c398a6c24a069db120e54b8d327a0beb5cc07ab96ea",
+  "conclusion": "arbitrage-requis",
+  "text": "Le corpus ne définit pas « l’organisme de prise en charge du travailleur handicapé » de l’article R. 5213-11, qui règle l’admission provisoire en urgence dans un centre d’éducation, de rééducation ou de formation professionnelle. Lecture A : il s’agit de l’organisme qui finance la prise en charge, par exemple la caisse qui supporte les frais de la rééducation ; l’expression « prise en charge » désigne alors le financement. Lecture B : il s’agit de l’organisme gestionnaire du centre qui accueille le travailleur. Les deux lectures s’accordent sur un point : la caisse partie à la convention de rééducation professionnelle en entreprise de l’article L. 5213-3-1 n’agit pas dans ce cadre. Cette convention n’organise ni admission dans un centre ni saisine de la commission des droits et de l’autonomie ; la caisse y verse l’indemnité journalière, sans prononcer d’admission au titre de R. 5213-11. Rédaction proposée de R. 5213-11, à arrêter par le pouvoir réglementaire : remplacer « l’organisme de prise en charge du travailleur handicapé » par « l’organisme qui prend en charge les frais de rééducation » (lecture A) ou par « le centre » (lecture B).",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018526060",
+      "analysis": "R. 5213-11 (version du 1er mai 2008), dans la sous-section relative aux centres d’éducation, de rééducation et de formation professionnelle, permet en cas d’urgence à « l’organisme de prise en charge du travailleur handicapé » de prononcer à titre provisoire l’admission, à charge de transmettre le dossier dans les trois jours à la commission, qui statue en urgence. Il ne définit pas cet organisme et ne le distingue pas expressément du centre."
+    },
+    {
+      "article_id": "LEGIARTI000044797308",
+      "analysis": "L. 5213-3-1 (version du 1er juillet 2022) organise la convention de rééducation professionnelle en entreprise entre l’employeur, le salarié et la caisse primaire, la caisse générale de sécurité sociale ou la caisse de mutualité sociale agricole, qui verse l’indemnité journalière. La rééducation a lieu chez l’employeur, par avenant, ou par mise à disposition auprès d’une autre entreprise. Il ne prévoit ni admission dans un centre ni intervention de la commission, et ne qualifie pas la caisse d’organisme de prise en charge au sens de R. 5213-11."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000018526060", "LEGIARTI000044797308"],
+      "facts": "Un travailleur handicapé doit entrer d’urgence dans un centre de rééducation professionnelle géré par une association ; les frais de son séjour sont supportés par sa caisse primaire. La commission n’a pas encore statué sur son orientation.",
+      "source_outcome": "R. 5213-11 permet une admission provisoire par l’organisme de prise en charge, mais n’indique pas s’il s’agit de la caisse ou de l’association.",
+      "draft_outcome": "Lecture A : la caisse prononce l’admission provisoire. Lecture B : l’association gestionnaire la prononce. Les lectures divergent."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018526060", "LEGIARTI000044797308"],
+      "facts": "L’admission provisoire est prononcée le lundi 2 mars 2026, mais le dossier n’est transmis à la commission que le vendredi 6 mars 2026.",
+      "source_outcome": "La transmission n’a pas eu lieu dans les trois jours exigés par R. 5213-11 : la condition de l’admission provisoire n’est pas respectée.",
+      "draft_outcome": "Lectures A et B : le délai de trois jours est le même, quelle que soit l’identité de l’organisme. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000018526060", "LEGIARTI000044797308"],
+      "facts": "Un salarié en arrêt de travail conclut avec son employeur et sa caisse primaire une convention de rééducation professionnelle en entreprise ; la rééducation a lieu chez l’employeur.",
+      "source_outcome": "L. 5213-3-1 s’applique : avenant au contrat et indemnité journalière versée par la caisse. Aucune admission dans un centre n’est en cause, et R. 5213-11 ne joue pas.",
+      "draft_outcome": "Lectures A et B : R. 5213-11 est hors de cause ; la caisse verse l’indemnité sans prononcer d’admission. Le résultat est le même."
+    }
+  ]
+}
