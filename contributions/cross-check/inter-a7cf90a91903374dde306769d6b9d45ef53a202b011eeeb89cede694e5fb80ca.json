@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a7cf90a91903374dde306769d6b9d45ef53a202b011eeeb89cede694e5fb80ca",
+ "conclusion": "garder-distinct",
+ "text": "Oui, ils sont exclus. L. 3332-16 permet d'affecter les sommes d'un PEE à un fonds dédié au rachat de l'entreprise par ses salariés ; ces sommes doivent être détenues jusqu'au terme de l'opération de rachat, au moins trois ans, et ne peuvent être débloquées avant que dans les cas « exceptionnels » fixés par décret. R. 3332-29, pris pour ce texte, limite ces cas à l'invalidité, la mise à la retraite et le décès du salarié. R. 3332-28, qui renvoie à la liste générale de R. 3324-22 (mariage, naissance, achat de la résidence principale, etc.), régit le déblocage des sommes du PEE de droit commun soumises à l'indisponibilité de cinq ans. Le régime spécial du fonds de rachat, conçu pour stabiliser l'actionnariat pendant l'opération, déroge à la règle générale : l'achat de la résidence principale n'autorise pas le déblocage des sommes placées dans ce fonds. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018533090", "analysis": "R3332-29 : trois cas pour le fonds de rachat."},
+  {"article_id": "LEGIARTI000020464946", "analysis": "R3332-28 : liste générale du PEE."},
+  {"article_id": "LEGIARTI000038587586", "analysis": "L3332-16 : fonds de rachat, déblocage exceptionnel."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018533090", "LEGIARTI000020464946", "LEGIARTI000038587586"], "facts": "Salarié du fonds de rachat achetant sa résidence principale.", "source_outcome": "Pas de déblocage.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018533090", "LEGIARTI000020464946", "LEGIARTI000038587586"], "facts": "Même achat avec sommes du PEE classique.", "source_outcome": "Déblocage possible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018533090"], "facts": "Invalidité de deuxième catégorie.", "source_outcome": "Déblocage.", "draft_outcome": "Même solution."}
+ ]
+}
