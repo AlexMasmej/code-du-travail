@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ad3a8406ccb19da2c9487db8708c7dc3d5b71f364ceed1422c9144e3df33370c",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas en tant que telle. R. 4222-26, dans la section consacrée à la protection individuelle contre les atmosphères polluées, impose que les équipements de protection individuelle soient effectivement utilisés, maintenus en bon état et « désinfectés avant d'être attribués à un nouveau titulaire » : la désinfection est liée au changement de titulaire, pour éviter la transmission d'agents d'un travailleur à l'autre. R. 4323-95 met à la charge de l'employeur la fourniture gratuite des EPI et leur « maintien dans un état hygiénique satisfaisant par les entretiens, réparations et remplacements nécessaires ». Entre deux utilisations par le même titulaire, c'est cette obligation générale d'hygiène qui s'applique : elle peut imposer nettoyage ou désinfection selon le type d'équipement et l'exposition (masque respiratoire en atmosphère contaminée, par exemple), mais ce résultat découle de l'évaluation des risques et de la notice du fabricant, non de R. 4222-26. Les deux obligations ont des déclencheurs différents. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531306", "analysis": "R4323-95 impose un état hygiénique satisfaisant."},
+  {"article_id": "LEGIARTI000018532277", "analysis": "R4222-26 impose la désinfection avant attribution à un nouveau titulaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531306", "LEGIARTI000018532277"], "facts": "Masque respiratoire réattribué à un autre salarié.", "source_outcome": "Désinfection obligatoire.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531306", "LEGIARTI000018532277"], "facts": "Même salarié réutilisant son casque le lendemain.", "source_outcome": "Entretien hygiénique, sans désinfection systématique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531306"], "facts": "Intérimaire équipé par l'entreprise de travail temporaire.", "source_outcome": "Règles de fourniture de L. 1251-23.", "draft_outcome": "Même solution."}
+ ]
+}
