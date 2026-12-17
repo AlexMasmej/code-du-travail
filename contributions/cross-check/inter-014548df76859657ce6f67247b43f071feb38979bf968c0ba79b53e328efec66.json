@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-014548df76859657ce6f67247b43f071feb38979bf968c0ba79b53e328efec66",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 4624-2-1 prévoit lui-même les deux surveillances : après la visite de fin d'exposition ou de départ en retraite des travailleurs en suivi individuel renforcé, le médecin du travail « met en place une surveillance post-exposition ou post-professionnelle » en cas d'exposition à certains risques dangereux. R. 4624-28-3, qui l'applique, écrit au quatrième alinéa « la surveillance post-exposition mentionnée à l'article L. 4624-2-1 ou post-professionnelle mentionnée à l'article L. 4624-2-1 » : les deux renvois visent le même article et la même phrase ; la formule « la surveillance post-exposition ou post-professionnelle mentionnée à l'article L. 4624-2-1 » a exactement le même sens. En revanche, la dernière phrase de R. 4624-28-3 distingue deux sources : la surveillance post-exposition de L. 4624-2-1 et la surveillance post-professionnelle « définie sur le fondement de l'article L. 461-7 du code de la sécurité sociale » (hors lot), prise en charge par l'assurance maladie. Cette double référence doit être conservée ; seule la répétition du quatrième alinéa peut être simplifiée.",
+ "sources": [
+  {"article_id": "LEGIARTI000043893967", "analysis": "L4624-2-1 prévoit la visite de fin d'exposition et la mise en place d'une surveillance post-exposition ou post-professionnelle par le médecin du travail."},
+  {"article_id": "LEGIARTI000045370981", "analysis": "R4624-28-3 fixe l'état des lieux des expositions et renvoie deux fois à L. 4624-2-1 pour les deux surveillances, puis à L. 461-7 CSS pour la post-professionnelle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043893967", "LEGIARTI000045370981"], "facts": "Un soudeur exposé à des agents chimiques dangereux cesse cette exposition ; le médecin du travail constate le risque.", "source_outcome": "Surveillance post-exposition mise en place au titre de L. 4624-2-1.", "draft_outcome": "Même solution avec renvoi unique."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045370981"], "facts": "Le salarié part à la retraite et remplit les conditions de la surveillance post-professionnelle de l'assurance maladie.", "source_outcome": "Le médecin l'informe des démarches au titre de L. 461-7 CSS.", "draft_outcome": "Même solution : double référence conservée."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043893967", "LEGIARTI000045370981"], "facts": "L'examen révèle un risque professionnel non listé à L. 4161-1.", "source_outcome": "Surveillance possible « le cas échéant » selon R. 4624-28-3.", "draft_outcome": "Même solution."}
+ ]
+}
