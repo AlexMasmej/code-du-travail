@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6a03ee7ba8811110fcc43077f6d5781773a074d86533202e1dda5cd972b1d33c",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5311-10, III, fait coprésider chaque comité territorial pour l'emploi par le représentant de l'État et, au niveau régional, par le président du conseil régional ; au niveau départemental, par le président du conseil départemental ou son représentant ; au niveau local, par un ou plusieurs représentants de collectivités désignés par le préfet. La distinction du III porte sur le mode de désignation du coprésident, non sur sa qualité : le président du conseil départemental reste un élu représentant une collectivité. R. 5311-3-11 fait adresser les décisions d'audit au ministre et, le cas échéant, aux préfets et « aux représentants de collectivités qui coprésident les comités territoriaux pour l'emploi concernés ». La formule est générique et vise tous les coprésidents issus des collectivités, quel que soit l'échelon. Elle inclut donc le président du conseil départemental (ou son représentant), coprésident du comité départemental qui décide l'audit, et, le cas échéant, le président du conseil régional et les coprésidents locaux concernés. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048585432", "analysis": "L5311-10, III, fixe les coprésidences par échelon."},
+  {"article_id": "LEGIARTI000053719009", "analysis": "R5311-3-11 fait adresser la décision aux coprésidents des collectivités."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048585432", "LEGIARTI000053719009"], "facts": "Audit décidé par le comité départemental.", "source_outcome": "Décision adressée au président du conseil départemental.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048585432", "LEGIARTI000053719009"], "facts": "Audit visant un opérateur d'un comité local.", "source_outcome": "Décision adressée aussi aux coprésidents locaux.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048585432"], "facts": "Audit d'un délégataire d'une commune sans son accord.", "source_outcome": "Impossible.", "draft_outcome": "Même solution."}
+ ]
+}
