@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8d6f4a732a716a11a14c0332fffd3878c0fede5c83ac310653f9c78f895e6d56",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5427-1 confie le recouvrement des contributions d'assurance chômage, pour le compte de l'organisme gestionnaire (Unédic), aux Urssaf et CGSS et, par dérogation, à d'autres organismes : France Travail pour les expatriés, certains frontaliers et marins (a) et pour les intermittents du spectacle (e), la MSA (b), la caisse de prévoyance sociale de Saint-Pierre-et-Miquelon (d). Tous sont des « organismes chargés du recouvrement des contributions d'assurance chômage, mentionnés à l'article L. 5427-1 ». D. 5422-3 permet à ces organismes de transmettre à l'employeur la liste des fins de contrat qui lui sont imputées pour le bonus-malus, par un téléservice ; D. 5422-4 les fait responsables, « chacun pour ce qui les concerne », du traitement de données correspondant. France Travail relève donc des deux articles pour les contributions qu'il recouvre. En pratique, la portée est limitée par le champ de la modulation (L. 5422-12, hors lot) : seuls les employeurs des secteurs soumis au bonus-malus sont concernés, ce qui exclut l'essentiel des contributions dues au titre des intermittents. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000047869146", "analysis": "D5422-3 : transmission de la liste."},
+  {"article_id": "LEGIARTI000048600544", "analysis": "L5427-1 : organismes de recouvrement, dont France Travail."},
+  {"article_id": "LEGIARTI000049816597", "analysis": "D5422-4 : responsables du traitement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000047869146", "LEGIARTI000048600544", "LEGIARTI000049816597"], "facts": "Employeur d'expatriés, secteur soumis au bonus-malus, demandant la liste.", "source_outcome": "France Travail transmet et traite.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000047869146", "LEGIARTI000048600544", "LEGIARTI000049816597"], "facts": "Employeur ordinaire en métropole.", "source_outcome": "Urssaf compétente.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049816597"], "facts": "Sous-traitance du traitement par le GIP-MDS.", "source_outcome": "Possible.", "draft_outcome": "Même solution."}
+ ]
+}
