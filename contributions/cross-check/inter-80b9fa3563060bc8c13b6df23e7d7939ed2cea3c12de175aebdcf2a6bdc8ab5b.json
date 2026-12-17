@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-80b9fa3563060bc8c13b6df23e7d7939ed2cea3c12de175aebdcf2a6bdc8ab5b",
+ "conclusion": "arbitrage-requis",
+ "text": "Deux questions. Âge : L. 3253-11 couvre par l'AGS les arrérages de préretraite dus en application d'un accord collectif « lorsque l'accord ou la convention prévoit le départ en préretraite à cinquante-cinq ans au plus tôt » ; la condition porte sur la stipulation de l'accord, c'est-à-dire l'âge minimal qu'il fixe, non sur l'âge effectif de chaque départ. Un accord autorisant un départ à 53 ans exclut la garantie, même pour un salarié parti à 56 ans. Date : D. 3253-3 subordonne la garantie à une conclusion de l'accord antérieure de six mois au jugement d'ouverture d'une sauvegarde ou d'un redressement judiciaire, sans viser la liquidation judiciaire ouverte d'emblée. La lettre conduirait à n'exiger aucune antériorité dans ce cas, ce qui contredit l'objectif anti-fraude de la règle ; l'application de la même condition au jugement d'ouverture de la liquidation est probable mais non écrite. Arbitrage requis pour compléter D. 3253-3.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902906", "analysis": "L3253-11 : âge prévu par l'accord."},
+  {"article_id": "LEGIARTI000018533643", "analysis": "D3253-3 : six mois, liquidation omise."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902906", "LEGIARTI000018533643"], "facts": "Accord conclu deux mois avant une liquidation directe.", "source_outcome": "Garantie incertaine.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902906", "LEGIARTI000018533643"], "facts": "Accord conclu un an avant un redressement, départ à 57 ans.", "source_outcome": "Garantie AGS.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902906"], "facts": "Accord permettant le départ à 53 ans.", "source_outcome": "Pas de garantie.", "draft_outcome": "Même solution."}
+ ]
+}
