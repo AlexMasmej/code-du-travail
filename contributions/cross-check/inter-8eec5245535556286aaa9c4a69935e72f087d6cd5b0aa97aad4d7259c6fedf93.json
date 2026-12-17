@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8eec5245535556286aaa9c4a69935e72f087d6cd5b0aa97aad4d7259c6fedf93",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4431-2 fixe trois niveaux de valeurs d'exposition au bruit (valeurs limites, valeurs supérieures et inférieures déclenchant l'action), chacun exprimé par un niveau d'exposition quotidienne en dB(A) « ou » un niveau de pression acoustique de crête en dB(C) : 87 dB(A) ou 140 dB(C), 85 ou 137, 80 ou 135. R. 4433-1, 2°, fait évaluer et mesurer le bruit pour constater si ces valeurs sont dépassées. Les deux paramètres mesurent des risques différents (dose cumulée sur la journée, bruit impulsionnel) ; le « ou » est alternatif et la valeur est dépassée dès que l'un des deux seuils l'est, conformément à la directive 2003/10/CE (hors lot) dont ces articles assurent la transposition. Un poste à 82 dB(A) exposé à des impulsions de 138 dB(C) dépasse ainsi la valeur supérieure d'action. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530370", "analysis": "R4433-1 : constat du dépassement."},
+  {"article_id": "LEGIARTI000018530386", "analysis": "R4431-2 : seuils alternatifs quotidien ou crête."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530370", "LEGIARTI000018530386"], "facts": "Poste à 82 dB(A), crêtes de 138 dB(C).", "source_outcome": "Valeur supérieure d'action dépassée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530370", "LEGIARTI000018530386"], "facts": "Poste à 78 dB(A), crêtes de 130 dB(C).", "source_outcome": "Aucune valeur dépassée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018530386"], "facts": "Poste à 88 dB(A).", "source_outcome": "Valeur limite dépassée.", "draft_outcome": "Même solution."}
+ ]
+}
