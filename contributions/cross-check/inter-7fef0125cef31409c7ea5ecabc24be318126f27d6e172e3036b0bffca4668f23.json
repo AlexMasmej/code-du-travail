@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7fef0125cef31409c7ea5ecabc24be318126f27d6e172e3036b0bffca4668f23",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5312-42-3 autorise les titulaires d'un compte sur le service numérique commun, dont les régions (5°), à consulter et mettre à jour les données du système d'information France Travail relatives aux personnes auxquelles « ils ont prescrit ou financé une formation », dans la limite de leurs attributions et du besoin d'en connaître, pour la seule finalité de suivi des parcours de formation. L. 6121-1, 2°, permet à la région, dans le cadre du service public régional de la formation, d'accorder des aides individuelles à la formation et de coordonner les financements au bénéfice des demandeurs d'emploi. L'aide individuelle finance une formation au profit d'une personne déterminée : la région qui l'accorde a « financé une formation » à cette personne au sens du décret, qui ne distingue pas entre achat collectif de formations et aide individuelle. L'accès reste limité aux données des bénéficiaires de l'aide et à la finalité prévue. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000046774777", "analysis": "L6121-1, 2° : aides individuelles régionales."},
+  {"article_id": "LEGIARTI000050940453", "analysis": "R5312-42-3 : accès des financeurs."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000046774777", "LEGIARTI000050940453"], "facts": "Région accordant une aide individuelle à un demandeur d'emploi pour une formation de cariste.", "source_outcome": "Accès aux données de ce bénéficiaire.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000046774777", "LEGIARTI000050940453"], "facts": "Demandeur d'emploi non aidé par la région.", "source_outcome": "Pas d'accès.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050940453"], "facts": "Consultation pour une finalité de contrôle des droits.", "source_outcome": "Hors finalité autorisée.", "draft_outcome": "Même solution."}
+ ]
+}
