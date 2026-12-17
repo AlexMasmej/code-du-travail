@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7063f15976b690728dc75f5e9620e95b27b15bb35c6a9db30cda9e2478d87833",
+ "conclusion": "regrouper",
+ "text": "Oui, si l'employeur ne tire pas les conséquences de l'annulation. L. 1225-5 annule le licenciement d'une salariée qui, dans les quinze jours de sa notification, justifie de sa grossesse par certificat médical, sauf faute grave non liée à la grossesse ou impossibilité de maintenir le contrat pour un motif étranger à celle-ci. L. 1225-71 permet l'attribution d'une indemnité, déterminée selon L. 1235-3-1, en cas d'inobservation de L. 1225-1 à L. 1225-28, qui incluent L. 1225-5. L. 1235-3-1, 6°, range parmi les nullités ouvrant droit à l'indemnité d'au moins six mois de salaire le licenciement prononcé en méconnaissance des protections de L. 1225-71, lorsque la salariée ne demande pas sa réintégration ou que celle-ci est impossible, sans préjudice du salaire de la période couverte par la nullité. L'annulation de L. 1225-5 opère de plein droit : si l'employeur réintègre la salariée, le licenciement est effacé et seul le salaire de l'intervalle est dû ; s'il maintient la rupture, il méconnaît L. 1225-5 et la salariée qui ne demande pas sa réintégration a droit à l'indemnité minimale de six mois. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006900884", "analysis": "L1225-5 : annulation sur certificat de grossesse."},
+  {"article_id": "LEGIARTI000035643521", "analysis": "L1225-71 : indemnité selon L. 1235-3-1."},
+  {"article_id": "LEGIARTI000036762026", "analysis": "L1235-3-1 : six mois minimum, 6°."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006900884", "LEGIARTI000035643521", "LEGIARTI000036762026"], "facts": "Certificat envoyé au dixième jour, employeur maintient la rupture.", "source_outcome": "Indemnité d'au moins six mois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006900884", "LEGIARTI000035643521", "LEGIARTI000036762026"], "facts": "Employeur réintègre immédiatement.", "source_outcome": "Salaire de l'intervalle seul.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006900884"], "facts": "Licenciement pour faute grave non liée à la grossesse.", "source_outcome": "Pas d'annulation.", "draft_outcome": "Même solution."}
+ ]
+}
