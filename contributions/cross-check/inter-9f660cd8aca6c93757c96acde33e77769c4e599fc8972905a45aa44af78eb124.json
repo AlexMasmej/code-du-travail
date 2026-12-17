@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9f660cd8aca6c93757c96acde33e77769c4e599fc8972905a45aa44af78eb124",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 4161-1, I, 1°, c), range parmi les contraintes physiques marquées les « vibrations mécaniques mentionnées à l'article R. 4441-1 ». R. 4441-1 définit deux catégories : vibrations transmises aux mains et aux bras (troubles vasculaires, ostéo-articulaires, neurologiques) et vibrations transmises à l'ensemble du corps (lombalgies, microtraumatismes de la colonne). Le renvoi, sans restriction, englobe les deux. Le facteur de risques couvre donc l'une et l'autre, la traçabilité de l'exposition s'appréciant au regard des seuils propres à chaque catégorie fixés par ailleurs (hors lot). Depuis 2017, ce facteur ne relève plus du compte professionnel de prévention mais reste un facteur de risques au sens de L. 4161-1, pris en compte notamment pour la prévention. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530289", "analysis": "R4441-1 : deux catégories de vibrations."},
+  {"article_id": "LEGIARTI000036410055", "analysis": "D4161-1 : facteur de risques par renvoi."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530289", "LEGIARTI000036410055"], "facts": "Conducteur d'engin de chantier exposé aux vibrations du siège.", "source_outcome": "Facteur de risques, corps entier.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530289", "LEGIARTI000036410055"], "facts": "Opérateur de marteau-piqueur.", "source_outcome": "Facteur de risques, mains et bras.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036410055"], "facts": "Travail de nuit.", "source_outcome": "Autre facteur.", "draft_outcome": "Même solution."}
+ ]
+}
