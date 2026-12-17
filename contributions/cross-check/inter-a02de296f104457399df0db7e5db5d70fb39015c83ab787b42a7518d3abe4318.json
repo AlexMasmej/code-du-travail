@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a02de296f104457399df0db7e5db5d70fb39015c83ab787b42a7518d3abe4318",
+ "conclusion": "arbitrage-requis",
+ "text": "Non, pas expressément. L. 2344-1 renvoie à un décret en Conseil d'État deux éléments distincts : le nombre de sièges au groupe spécial de négociation et au comité d'entreprise européen institué à défaut d'accord, et « le nombre minimum et maximum de représentants du personnel » de ce comité. R. 2344-1 fixe seulement la répartition des sièges par État selon la part de l'effectif (1 siège par tranche de 10 %, jusqu'à 10 sièges). On peut en déduire un minimum implicite (un siège par État où le groupe emploie des salariés) et un plafond par État de dix sièges, mais aucun minimum ni maximum global du comité n'est posé. Depuis la directive 2009/38/CE, qui a supprimé les bornes de 3 et 30, la répartition proportionnelle suffit peut-être, et le renvoi législatif serait devenu partiellement sans objet. Il faut soit compléter le décret, soit supprimer ce membre de phrase de L. 2344-1. Un arbitrage est requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902193", "analysis": "L2344-1 : renvoi min et max."},
+  {"article_id": "LEGIARTI000024740026", "analysis": "R2344-1 : sièges par État seulement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902193", "LEGIARTI000024740026"], "facts": "Groupe présent dans 25 États.", "source_outcome": "Pas de plafond global.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902193", "LEGIARTI000024740026"], "facts": "État employant 35 % de l'effectif.", "source_outcome": "4 sièges.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902193"], "facts": "Représentants d'un État tiers associés.", "source_outcome": "Sans droit de vote.", "draft_outcome": "Même solution."}
+ ]
+}
