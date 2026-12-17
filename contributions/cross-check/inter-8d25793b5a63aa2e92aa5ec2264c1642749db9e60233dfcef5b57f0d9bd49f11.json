@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8d25793b5a63aa2e92aa5ec2264c1642749db9e60233dfcef5b57f0d9bd49f11",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le règle pas. R. 4451-6 fixe des valeurs limites appréciées « sur douze mois consécutifs » : 20 mSv pour la dose efficace (1°), 20 mSv pour le cristallin (2°, b), 500 mSv pour les extrémités et la peau (2°, a). R. 4451-95 permet d'y déroger, pour la dose efficace et le cristallin, « au cours d'un vol spatial », sous réserve d'un niveau de référence de 500 mSv sur la durée du vol. La dérogation est bornée dans le temps (« au cours » du vol) mais le texte ne dit pas si la dose reçue est ensuite neutralisée dans la fenêtre glissante de douze mois. Si elle compte, l'astronaute serait exclu de toute exposition professionnelle pendant près d'un an après son retour, ce qui est cohérent avec la protection de sa santé ; si elle ne compte pas, la dérogation produirait un effet au-delà du vol que le texte ne prévoit pas expressément. La lecture protectrice (prise en compte de la dose, avec un éventuel suivi médical spécifique) paraît plus sûre, mais un arbitrage est requis. La limite peau et extrémités (2°, a) n'est pas concernée par la dérogation.",
+ "sources": [
+  {"article_id": "LEGIARTI000037024358", "analysis": "R4451-95 : dérogation au cours du vol."},
+  {"article_id": "LEGIARTI000037024991", "analysis": "R4451-6 : douze mois consécutifs."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037024358", "LEGIARTI000037024991"], "facts": "Astronaute ayant reçu 150 mSv, affecté au retour à un poste exposé.", "source_outcome": "Prise en compte incertaine.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037024358", "LEGIARTI000037024991"], "facts": "Dose de 600 mSv pendant le vol.", "source_outcome": "Niveau de référence dépassé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037024991"], "facts": "Dose à la peau de 520 mSv en vol.", "source_outcome": "Limite non dérogée, dépassement.", "draft_outcome": "Même solution."}
+ ]
+}
