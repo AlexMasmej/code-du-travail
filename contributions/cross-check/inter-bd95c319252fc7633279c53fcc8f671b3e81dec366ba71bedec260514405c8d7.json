@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bd95c319252fc7633279c53fcc8f671b3e81dec366ba71bedec260514405c8d7",
+ "conclusion": "regrouper",
+ "text": "Oui, un renvoi serait utile. L. 6323-17-1 permet à tout salarié de mobiliser son CPF pour un projet de transition professionnelle (PTP) avec congé spécifique, et renvoie à un décret en Conseil d'État les conditions d'ouverture et de prise en charge pour les intérimaires et les intermittents du spectacle. R. 6323-9-1 fixe ces conditions d'ancienneté propres : pour les intermittents, 220 jours ou cachets sur deux à cinq ans, plus un seuil par profil (techniciens du spectacle enregistré ou vivant, artistes) sur 12 ou 24 mois ; pour les intérimaires, 1 600 heures dans la branche dont 600 dans l'entreprise de travail temporaire, sur dix-huit mois ; ancienneté appréciée au départ en formation. Le lecteur de la loi, qui ne voit qu'un renvoi générique au décret, ignore que des seuils en jours, cachets ou heures remplacent l'ancienneté de droit commun. La mention « dans les conditions prévues à l'article R. 6323-9-1 » ne peut figurer dans la loi, mais une note ou un renvoi dans la codification améliorerait l'accès. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000040340619", "analysis": "R6323-9-1 : anciennetés spécifiques."},
+  {"article_id": "LEGIARTI000047452269", "analysis": "L6323-17-1 : PTP et renvoi."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000040340619", "LEGIARTI000047452269"], "facts": "Technicien du spectacle vivant, 90 jours sur 24 mois et 230 jours sur 4 ans.", "source_outcome": "Éligible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000040340619", "LEGIARTI000047452269"], "facts": "Intérimaire avec 1 200 heures.", "source_outcome": "Inéligible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000040340619"], "facts": "Intérimaire en CDI, périodes d'intermission.", "source_outcome": "Comptées.", "draft_outcome": "Même solution."}
+ ]
+}
