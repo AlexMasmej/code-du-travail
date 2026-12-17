@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-949d82312b99d769dd47337cb4cf89f2014b9f1c6a3e7c4fbbafa345b3f08e7e",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 2135-13, I, 2°, prévoit pour la mission de conception et de gestion des politiques paritaires une base forfaitaire identique pour chaque organisation représentative au niveau national et interprofessionnel et une base forfaitaire identique « d'un montant inférieur » pour les syndicats nationaux et interprofessionnels ayant recueilli plus de 3 % des suffrages et les organisations d'employeurs multiprofessionnelles (L. 2152-2, hors lot). D. 2135-30 répartit 80 % des crédits entre les premières et 20 % entre les secondes, à parts égales. 3° Le renvoi au « 2° de l'article L. 2135-13 » vise sans doute le 2° du I : le II ne traite que de l'année de prise en compte, et la répartition forfaitaire correspond au I, 2°. 1° Le décret ne fixe pas un montant mais une enveloppe : la part unitaire du second groupe dépend du nombre d'organisations ; s'il est réduit (par exemple une ou deux organisations contre huit dans le premier groupe), la part peut dépasser celle d'une organisation représentative, contrairement à l'exigence d'un montant inférieur. 2° La loi vise les syndicats ayant plus de 3 % ; le décret ne retient que ceux ayant entre 3 % et 8 %, excluant un syndicat non représentatif ayant dépassé 8 % (représentativité refusée pour un autre critère), que la loi inclut. Arbitrage requis sur ces deux écarts.",
+ "sources": [
+  {"article_id": "LEGIARTI000030172751", "analysis": "D2135-30 répartit 80/20 et borne à 8 %."},
+  {"article_id": "LEGIARTI000035609629", "analysis": "L2135-13 exige un montant inférieur, seuil de 3 %."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000030172751", "LEGIARTI000035609629"], "facts": "Huit organisations représentatives, six du second groupe.", "source_outcome": "Parts 10 % et 3,3 %, montant inférieur respecté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000030172751", "LEGIARTI000035609629"], "facts": "Un seul syndicat dans le second groupe.", "source_outcome": "Part de 20 % supérieure à 10 %.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000030172751", "LEGIARTI000035609629"], "facts": "Syndicat à 9 % non représentatif.", "source_outcome": "Exclu par le décret, inclus par la loi.", "draft_outcome": "Solution fixée par l'arbitrage."}
+ ]
+}
