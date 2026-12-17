@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4f27b8e4f34cfa9460118b6b14efb4fb1dbce1e61a0f0eb4473e1255589b296d",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 4624-8 fait de l'identifiant national de santé (L. 1111-8-1 du code de la santé publique) l'identifiant du dossier médical en santé au travail, « lorsqu'il dispose d'un tel identifiant ». R. 4624-45-4, 1°, inclut dans les données d'identité du dossier cet identifiant, sans reprendre la réserve. Le décret d'application ne peut imposer ce que la loi subordonne à l'existence de l'identifiant : la mention réglementaire se lit sous la réserve légale. Le dossier d'un travailleur qui ne dispose pas d'identifiant national de santé (par exemple certains travailleurs étrangers ou détachés non immatriculés) est complet s'il comporte les autres données d'identité, médico-administratives et, le cas échéant, celles du médecin traitant. Une reprise de la réserve dans le décret clarifierait le texte. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043908383", "analysis": "L4624-8 : INS lorsqu'il existe."},
+  {"article_id": "LEGIARTI000053979704", "analysis": "R4624-45-4 : contenu du dossier, INS inclus."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043908383", "LEGIARTI000053979704"], "facts": "Travailleur détaché sans immatriculation française.", "source_outcome": "Dossier complet sans INS.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043908383", "LEGIARTI000053979704"], "facts": "Salarié immatriculé disposant d'un INS.", "source_outcome": "INS obligatoire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043908383"], "facts": "Ancien employeur demandant les données d'exposition.", "source_outcome": "Confidentielles.", "draft_outcome": "Même solution."}
+ ]
+}
