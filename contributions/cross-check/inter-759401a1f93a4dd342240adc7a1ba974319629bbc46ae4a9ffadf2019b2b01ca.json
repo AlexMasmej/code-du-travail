@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-759401a1f93a4dd342240adc7a1ba974319629bbc46ae4a9ffadf2019b2b01ca",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1251-50 fait résulter la garantie financière de l'entreprise de travail temporaire d'un engagement de caution pris par une société de caution mutuelle, un organisme de garantie collective, une compagnie d'assurance, une banque ou un établissement financier habilité, calculé en pourcentage du chiffre d'affaires et au moins égal à un minimum annuel. R. 1251-11 précise que la garantie « ne peut résulter que d'un engagement de caution unique ». L'unicité porte sur l'engagement, non sur le garant : elle interdit de fractionner la garantie entre plusieurs actes, qu'ils émanent de garants différents ou du même garant. Cette règle assure aux salariés et aux organismes sociaux un interlocuteur et un titre uniques, couvrant l'intégralité du montant exigé, sans débat sur la répartition entre engagements. Deux engagements successifs du même garant, chacun partiel, ne satisfont donc pas l'exigence ; seul un engagement unique couvrant tout le montant, éventuellement modifié par avenant, la remplit. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901306", "analysis": "L1251-50 énumère les garants."},
+  {"article_id": "LEGIARTI000018537364", "analysis": "R1251-11 exige un engagement unique."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901306", "LEGIARTI000018537364"], "facts": "Une banque donne caution pour le montant entier.", "source_outcome": "Garantie valable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901306", "LEGIARTI000018537364"], "facts": "Même banque, deux engagements partiels.", "source_outcome": "Exigence d'unicité non remplie.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018537364"], "facts": "Organisme de garantie collective non agréé.", "source_outcome": "Engagement irrecevable.", "draft_outcome": "Même solution."}
+ ]
+}
