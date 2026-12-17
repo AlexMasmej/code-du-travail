@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e999f25719ad391b5247fc6d950d4e96cbfc6472c6e3f244cc1b08fcd18d1d6e",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas pour son activité propre. L. 6316-1 impose la certification qualité à tout prestataire de formation financé notamment par la Caisse des dépôts et consignations. R. 6333-6-3 dispense de cette certification (et des certifications ou habilitations professionnelles) le sous-traitant micro-entrepreneur, sous le plafond de chiffre d'affaires, « partie à un contrat mentionné à l'article R. 6333-6-2 » : la dispense est attachée à sa qualité de sous-traitant dans ce contrat, le donneur d'ordre référencé portant la certification. Lorsque ce même micro-entrepreneur se fait lui-même référencer sur le service dématérialisé du CPF pour vendre ses propres actions, il devient prestataire financé directement par la CDC et relève de l'obligation de L. 6316-1 ; la dispense ne le suit pas. Il peut cumuler les deux positions : dispensé pour ses interventions sous-traitées, certifié pour ses offres propres. Les deux régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000048600506", "analysis": "L6316-1 : certification des prestataires financés."},
+  {"article_id": "LEGIARTI000048810210", "analysis": "R6333-6-3 : dispense du sous-traitant."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048600506", "LEGIARTI000048810210"], "facts": "Micro-entrepreneur sous-traitant et référencé en propre sur le CPF.", "source_outcome": "Certification requise pour ses offres propres.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048600506", "LEGIARTI000048810210"], "facts": "Micro-entrepreneur seulement sous-traitant.", "source_outcome": "Dispensé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048810210"], "facts": "Sous-traitant dépassant le plafond de chiffre d'affaires.", "source_outcome": "Pas de dispense.", "draft_outcome": "Même solution."}
+ ]
+}
