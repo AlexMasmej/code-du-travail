@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6ed0bc4bbca1e3f2da04a4860147310e1ee4479ceae4af7c1d0eebfbb649e931",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4412-149 fixe dans un tableau les valeurs limites d'exposition professionnelle contraignantes (8 heures et court terme) que les concentrations ne doivent pas dépasser. R. 4412-150 ne fixe lui-même aucune valeur : il permet à un arrêté conjoint des ministres du travail et de l'agriculture de fixer des valeurs indicatives, « objectifs de prévention ». R. 4724-8 confie à un organisme accrédité les contrôles techniques vérifiant, en application de R. 4412-27 et R. 4412-76 (hors lot), le respect des valeurs « fixées par les articles R. 4412-149 et R. 4412-150 ». Le renvoi à R. 4412-150 n'a de sens que s'il vise les valeurs fixées par l'arrêté pris sur son fondement ; à défaut, il serait vide. Le contrôle accrédité porte donc aussi sur les valeurs indicatives de l'arrêté, avec cette nuance que leur dépassement n'est pas une infraction mais impose à l'employeur de réévaluer les risques et de renforcer la prévention. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530556", "analysis": "R4412-150 : valeurs indicatives par arrêté."},
+  {"article_id": "LEGIARTI000021490940", "analysis": "R4724-8 : contrôle par organisme accrédité."},
+  {"article_id": "LEGIARTI000053786000", "analysis": "R4412-149 : valeurs contraignantes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530556", "LEGIARTI000021490940", "LEGIARTI000053786000"], "facts": "Mesure de benzène dans un atelier.", "source_outcome": "Contrôle accrédité, valeur contraignante.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530556", "LEGIARTI000021490940", "LEGIARTI000053786000"], "facts": "Solvant à valeur indicative fixée par arrêté.", "source_outcome": "Contrôle accrédité aussi.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053786000"], "facts": "Acrylonitrile avant avril 2026.", "source_outcome": "Mesure transitoire applicable.", "draft_outcome": "Même solution."}
+ ]
+}
