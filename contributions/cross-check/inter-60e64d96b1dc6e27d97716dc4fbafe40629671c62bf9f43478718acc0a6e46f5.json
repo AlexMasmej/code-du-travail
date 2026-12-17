@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-60e64d96b1dc6e27d97716dc4fbafe40629671c62bf9f43478718acc0a6e46f5",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas comme critère de l'intervention. R. 4412-149 fixe des valeurs limites d'exposition professionnelle (VLEP) que les concentrations d'agents chimiques « présents dans l'atmosphère des lieux de travail » ne doivent pas dépasser dans la zone de respiration : c'est une règle de qualité de l'atmosphère, appréciée sans tenir compte des équipements de protection individuelle, et qui régit le fonctionnement normal. R. 4412-36 organise un régime propre à l'accident ou à l'incident : seuls les travailleurs indispensables au rétablissement de la situation entrent dans la zone affectée, munis d'EPI appropriés qu'ils doivent porter, et leur exposition ne peut être permanente et doit être limitée au strict nécessaire. Ce régime suppose précisément que l'atmosphère de la zone puisse dépasser les VLEP ; l'exigence d'EPI et de limitation au strict nécessaire en est la contrepartie. Le dépassement constaté pendant l'incident ne rend donc pas l'intervention illicite, mais il reste un manquement à corriger dès le rétablissement, et la protection doit être telle que l'exposition réelle sous EPI soit la plus faible possible. Les deux règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530869", "analysis": "R4412-36 encadre l'intervention en zone accidentée."},
+  {"article_id": "LEGIARTI000053786000", "analysis": "R4412-149 fixe des valeurs atmosphériques."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530869", "LEGIARTI000053786000"], "facts": "Atelier en fonctionnement normal.", "source_outcome": "VLEP à respecter dans l'atmosphère.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530869", "LEGIARTI000053786000"], "facts": "Fuite d'ammoniac, réparateurs sous appareil respiratoire.", "source_outcome": "Intervention licite, exposition limitée au strict nécessaire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018530869"], "facts": "Salarié non protégé resté dans la zone.", "source_outcome": "Présence interdite.", "draft_outcome": "Même solution."}
+ ]
+}
