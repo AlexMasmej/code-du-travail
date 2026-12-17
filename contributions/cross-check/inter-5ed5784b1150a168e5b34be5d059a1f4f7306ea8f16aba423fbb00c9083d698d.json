@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5ed5784b1150a168e5b34be5d059a1f4f7306ea8f16aba423fbb00c9083d698d",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 2152-6 fait attester par le commissaire aux comptes, dans une phrase introductive suivie d'une énumération, le nombre d'entreprises adhérentes (1°), le nombre de salariés qu'elles emploient (2°) et le nombre d'entreprises employant au moins un salarié ou moins de onze salariés (3° et 4°) ; un alinéa suivant organise l'accès aux données agrégées des DSN. R. 2152-6-1, dans sa rédaction de 2016, règle le décompte des salariés « pour l'application des dispositions du premier alinéa de l'article R. 2152-6 » : salariés titulaires d'un contrat en décembre de l'année précédente et figurant sur les DSN, avec des règles de répartition pour les sociétés civiles de moyens, les sociétés d'exercice libéral et les groupements agricoles. Ce renvoi vise l'ensemble constitué par la phrase introductive et ses items, seul passage où figure le nombre de salariés ; il serait privé d'objet s'il ne portait pas sur le 2°. Il vaut aussi pour les déclarations du 5° de R. 2152-14, qui reprennent ce nombre. Une rédaction plus précise (« du 2° ») serait utile. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033287547", "analysis": "R2152-6-1 : décompte des salariés."},
+  {"article_id": "LEGIARTI000041671574", "analysis": "R2152-14, 5° : déclarations."},
+  {"article_id": "LEGIARTI000041671585", "analysis": "R2152-6 : attestation, 2°."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033287547", "LEGIARTI000041671574", "LEGIARTI000041671585"], "facts": "Attestation du nombre de salariés des adhérents.", "source_outcome": "Effectif de décembre selon DSN.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033287547", "LEGIARTI000041671574", "LEGIARTI000041671585"], "facts": "Associé d'une société civile de moyens.", "source_outcome": "Effectif divisé par le nombre d'associés.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000041671585"], "facts": "Entreprise adhérente sans salarié.", "source_outcome": "Comptée au 1°, pas au 3°.", "draft_outcome": "Même solution."}
+ ]
+}
