@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bc2041a28c05a21e3699c6f0a6942c9d762838f4021ecc4be670fa399bd0080a",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 1226-9 protège le salarié contre la rupture de son contrat pendant la suspension consécutive à un accident du travail ou une maladie professionnelle, sauf faute grave ou impossibilité de maintenir le contrat pour un motif étranger à l'accident. L. 1226-6 écarte l'ensemble de la section dans les rapports entre un employeur et son salarié victime d'un accident survenu au service d'un autre employeur. L. 1231-3 rend applicables les règles de rupture du CDI au salarié lié à plusieurs employeurs, sans déroger à L. 1226-6. Le salarié blessé chez l'un de ses deux employeurs bénéficie donc de L. 1226-9 envers celui-ci seulement ; envers l'autre, son absence relève du régime de la maladie non professionnelle, qui interdit le licenciement fondé sur l'état de santé mais non la protection renforcée. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006900972", "analysis": "L1226-6 : exclusion autre employeur."},
+  {"article_id": "LEGIARTI000006900975", "analysis": "L1226-9 : protection pendant suspension."},
+  {"article_id": "LEGIARTI000006900995", "analysis": "L1231-3 : pluralité d'employeurs."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006900972", "LEGIARTI000006900975", "LEGIARTI000006900995"], "facts": "Salarié à temps partiel blessé chez A, absent chez B.", "source_outcome": "Pas de protection renforcée envers B.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006900972", "LEGIARTI000006900975", "LEGIARTI000006900995"], "facts": "Licenciement par A pendant l'arrêt.", "source_outcome": "Protection de L. 1226-9.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006900975"], "facts": "Faute grave pendant l'arrêt.", "source_outcome": "Rupture possible.", "draft_outcome": "Même solution."}
+ ]
+}
