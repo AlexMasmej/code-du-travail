@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-cf616bda6dfd7a21be7b207d57497481e04a66243c70ece59fd6e6d86790a180",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 6523-19 compose le comité régional de l'emploi, de la formation et de l'orientation professionnelles (CREFOP) en Guadeloupe, Guyane, Martinique et à La Réunion : préfet et président de l'exécutif local, représentants de l'État (1°), de la collectivité (2°), des partenaires sociaux (3°), des réseaux consulaires (3° bis), des principaux opérateurs de l'emploi, de la formation et de l'orientation (4°) et d'autres membres (5°), ces derniers siégeant sans voix délibérative. R. 5523-15-5 désigne comme membres pouvant être invités aux travaux du comité régional pour l'emploi « ceux mentionnés à l'article R. 6523-19 » ; R. 5523-15-13 permet d'inviter au comité territorial pour l'emploi, sans vote, d'autres membres du CREFOP « mentionnés à l'article R. 6523-19 ». Les renvois visent l'article entier, sans distinguer selon la voix délibérative : les membres des 4° et 5° sont des membres du CREFOP « mentionnés » à cet article. L'absence de voix délibérative au CREFOP est sans incidence puisque, invités, ils ne prennent pas part aux votes. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000050742298", "analysis": "R5523-15-5 permet d'inviter au comité régional pour l'emploi les membres du CREFOP de R. 6523-19."},
+  {"article_id": "LEGIARTI000050742320", "analysis": "R5523-15-13 permet d'inviter au comité territorial, sans vote, d'autres membres du CREFOP de R. 6523-19."},
+  {"article_id": "LEGIARTI000050746034", "analysis": "R6523-19 compose le CREFOP ultramarin, dont des membres sans voix délibérative aux 4° et 5°."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000050742298", "LEGIARTI000050746034"], "facts": "Le comité régional pour l'emploi de La Réunion invite le représentant syndical membre du CREFOP.", "source_outcome": "Invitation possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000050742320", "LEGIARTI000050746034"], "facts": "Le comité territorial invite le représentant des missions locales, membre du CREFOP au titre du 4°.", "source_outcome": "Invitation possible, sans vote.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050742298", "LEGIARTI000050742320"], "facts": "Une association d'insertion, non membre du CREFOP, souhaite participer.", "source_outcome": "Invitable au comité territorial au titre du 3°, non comme membre du CREFOP.", "draft_outcome": "Même solution."}
+ ]
+}
