@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-47ebffe988af373e90e9f4ce9f58413447fe62c5d50245ba3fb33e7aeee5548e",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 6332-63 rend applicables aux fonds d'assurance formation de non-salariés « habilités au titre de la présente section » diverses règles des OPCO (administrateur provisoire, dévolution des biens, prise en charge des formations, comptabilité, ressources). R. 6332-69 fait accorder l'« agrément » de ces fonds par arrêté du ministre après avis de France compétences ; R. 6332-71 en organise le retrait (mise en demeure, collecte insuffisante, observations sous deux mois, arrêté publié). La section 3 ne connaît pas d'autre acte d'habilitation que cet agrément : le fonds « habilité au titre de la présente section » est le fonds agréé selon R. 6332-69, et il perd cette qualité au retrait de l'agrément. Le terme « habilités » est une variation de vocabulaire, que l'harmonisation sur « agréés » supprimerait (la mention « présente-section » comporte en outre un trait d'union fautif). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000045987410", "analysis": "R6332-71 : retrait."},
+  {"article_id": "LEGIARTI000045987420", "analysis": "R6332-69 : agrément."},
+  {"article_id": "LEGIARTI000045987445", "analysis": "R6332-63 : fonds habilités."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045987410", "LEGIARTI000045987420", "LEGIARTI000045987445"], "facts": "FAF agréé par arrêté.", "source_outcome": "Règles de R6332-63 applicables.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045987410", "LEGIARTI000045987420", "LEGIARTI000045987445"], "facts": "Agrément retiré.", "source_outcome": "Plus habilité.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045987410"], "facts": "Collecte sous le seuil un an.", "source_outcome": "Pas de retrait.", "draft_outcome": "Même solution."}
+ ]
+}
