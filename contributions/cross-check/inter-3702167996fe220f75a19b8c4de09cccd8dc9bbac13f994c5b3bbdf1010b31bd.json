@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3702167996fe220f75a19b8c4de09cccd8dc9bbac13f994c5b3bbdf1010b31bd",
+ "conclusion": "regrouper",
+ "text": "Oui, si l'air y est effectivement renouvelé. R. 4212-2, à la charge du maître d'ouvrage lors de la conception, impose que les installations de ventilation assurent le renouvellement de l'air « en tous points des locaux » sans gêne ni bruit excessif. R. 4222-7, qui s'adresse à l'employeur pour l'utilisation des locaux à pollution non spécifique, permet de ventiler les locaux de circulation et ceux occupés de manière épisodique par l'intermédiaire des locaux adjacents à pollution non spécifique sur lesquels ils ouvrent. Il ne déroge pas à l'exigence de résultat : il fixe un mode de ventilation admis (transfert d'air depuis le local voisin) pour des locaux à faible occupation. La conformité suppose que le transfert assure réellement le renouvellement de l'air en tous points du local de circulation, ce qui implique des ouvertures ou passages d'air adaptés. Les deux textes se combinent : le second précise les moyens, le premier le résultat. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532326", "analysis": "R4222-7 : ventilation indirecte."},
+  {"article_id": "LEGIARTI000018532561", "analysis": "R4212-2 : renouvellement en tous points."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532326", "LEGIARTI000018532561"], "facts": "Couloir ventilé par transfert depuis des bureaux.", "source_outcome": "Conforme si l'air circule.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532326", "LEGIARTI000018532561"], "facts": "Couloir borgne sans passage d'air.", "source_outcome": "Non conforme.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532326"], "facts": "Local adjacent à pollution spécifique.", "source_outcome": "Transfert exclu.", "draft_outcome": "Même solution."}
+ ]
+}
