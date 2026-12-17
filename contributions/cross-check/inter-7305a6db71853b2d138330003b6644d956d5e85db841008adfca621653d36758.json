@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7305a6db71853b2d138330003b6644d956d5e85db841008adfca621653d36758",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5151-2 ouvre le compte personnel d'activité notamment à la personne ayant fait valoir l'ensemble de ses droits à la retraite (4°). L. 6323-3 interdit la mobilisation du CPF une fois remplies les conditions de retraite de L. 5421-4, mais maintient, par dérogation, la mobilisation des droits acquis au titre du compte d'engagement citoyen pour les formations permettant aux volontaires, bénévoles et sapeurs-pompiers volontaires d'exercer leurs missions. D. 5151-12 renvoie la prise en charge de ces actions aux règles du CPF et précise que, lorsque le titulaire ne relève pas des 1° à 3° de L. 5151-2 (ni actif, ni demandeur d'emploi, ni ESAT), un organisme désigné par arrêté l'assure. Le retraité relevant du 4°, cet organisme prend en charge ses formations de bénévole financées par le CEC. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000038033574", "analysis": "D5151-12 : organisme désigné."},
+  {"article_id": "LEGIARTI000038923483", "analysis": "L6323-3 : dérogation CEC."},
+  {"article_id": "LEGIARTI000046454647", "analysis": "L5151-2, 4° : retraité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038033574", "LEGIARTI000038923483", "LEGIARTI000046454647"], "facts": "Retraité bénévole suivant une formation de secourisme.", "source_outcome": "Prise en charge par l'organisme désigné.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038033574", "LEGIARTI000038923483", "LEGIARTI000046454647"], "facts": "Retraité visant une formation sans lien avec son bénévolat.", "source_outcome": "Droits non mobilisables.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000046454647"], "facts": "Apprenti de 15 ans.", "source_outcome": "Compte ouvert.", "draft_outcome": "Même solution."}
+ ]
+}
