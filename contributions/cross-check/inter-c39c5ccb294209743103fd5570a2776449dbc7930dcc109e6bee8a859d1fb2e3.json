@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c39c5ccb294209743103fd5570a2776449dbc7930dcc109e6bee8a859d1fb2e3",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1242-6, 2°, interdit de conclure un CDD pour effectuer certains travaux particulièrement dangereux figurant sur une liste réglementaire, « dans les conditions prévues à l'article L. 4154-1 », l'autorité administrative pouvant exceptionnellement y déroger. D. 1242-4 précise que cette liste, commune à L. 1242-6 et L. 4154-1, « figure à l'article D. 4154-1 », qui énumère les travaux exposant à certains agents chimiques ou rayonnements ionisants (amiante, benzidine, béryllium, chlore gazeux, etc.). D. 4154-2 dispose que « les interdictions prévues à l'article D. 4154-1 ne s'appliquent pas » aux travaux accomplis à l'intérieur d'appareils hermétiquement clos en marche normale. Il n'existe qu'une interdiction, définie par une seule liste et assortie de cette limite : le renvoi de L. 1242-6 aux « conditions prévues à l'article L. 4154-1 » inclut le régime réglementaire de ce dernier, dérogations comprises. Il serait incohérent qu'un même travail soit interdit au titre du droit du contrat et permis au titre de la santé et sécurité. L'exception vaut donc pour l'interdiction de conclure le CDD. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901199", "analysis": "L1242-6, 2°, interdit le CDD pour les travaux de la liste."},
+  {"article_id": "LEGIARTI000018532596", "analysis": "D4154-2 exclut les appareils hermétiquement clos."},
+  {"article_id": "LEGIARTI000018537444", "analysis": "D1242-4 renvoie à la liste de D. 4154-1."},
+  {"article_id": "LEGIARTI000037001003", "analysis": "D4154-1 fixe la liste des travaux interdits."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901199", "LEGIARTI000018532596", "LEGIARTI000018537444", "LEGIARTI000037001003"], "facts": "CDD pour un retrait de flocage d'amiante.", "source_outcome": "Interdit.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901199", "LEGIARTI000018532596", "LEGIARTI000018537444", "LEGIARTI000037001003"], "facts": "CDD pour conduire un réacteur au chlore hermétiquement clos en marche normale.", "source_outcome": "Interdiction non applicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006901199"], "facts": "CDD pour remplacer un gréviste.", "source_outcome": "Interdit au titre du 1°.", "draft_outcome": "Même solution."}
+ ]
+}
