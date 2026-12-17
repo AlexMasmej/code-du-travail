@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-680bea8396b87d0f22a748d9964b859c44f363ebaad66cf696fcb16226ca305f",
+ "conclusion": "garder-distinct",
+ "text": "Les deux régimes sont distincts mais se lisent de la même façon sur les deux points. R. 4625-13, pour les travailleurs temporaires en suivi renforcé, dispense de nouvel examen d'aptitude si le médecin a pris connaissance d'un avis d'aptitude pour le même emploi « dans les deux années précédant l'embauche », pour un emploi identique et sans avis d'inaptitude ou d'aménagement dans les deux dernières années. D. 4625-22 rend obligatoire l'examen d'embauche des saisonniers recrutés pour au moins 45 jours sur un poste à risques particuliers, sauf recrutement sur un emploi équivalent « si aucune inaptitude n'a été reconnue lors du dernier examen médical intervenu au cours des vingt-quatre mois précédents ». 1) Les vingt-quatre mois précèdent l'acte que l'examen conditionne, c'est-à-dire le recrutement : ils se comptent jusqu'à l'embauche du saisonnier, comme les deux années de R. 4625-13. 2) L'exception suppose l'existence d'un « dernier examen médical intervenu » dans cette période, sans inaptitude : le saisonnier qui n'a passé aucun examen au cours des vingt-quatre mois n'en bénéficie pas et doit être examiné. L'absence d'inaptitude reconnue ne peut se déduire de l'absence d'examen. Les conditions d'aptitude positive de R. 4625-13 restent propres à l'intérim. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000033746747", "analysis": "R4625-13 exige un avis d'aptitude dans les deux ans précédant l'embauche."},
+  {"article_id": "LEGIARTI000045676746", "analysis": "D4625-22 dispense si le dernier examen dans les 24 mois n'a pas conclu à l'inaptitude."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033746747", "LEGIARTI000045676746"], "facts": "Saisonnier examiné sans inaptitude 18 mois avant son nouveau recrutement.", "source_outcome": "Pas de nouvel examen.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033746747", "LEGIARTI000045676746"], "facts": "Saisonnier sans aucun examen depuis trois ans.", "source_outcome": "Examen d'embauche obligatoire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033746747"], "facts": "Intérimaire avec avis d'aptitude 20 mois avant, emploi identique.", "source_outcome": "Pas de nouvel examen.", "draft_outcome": "Même solution."}
+ ]
+}
