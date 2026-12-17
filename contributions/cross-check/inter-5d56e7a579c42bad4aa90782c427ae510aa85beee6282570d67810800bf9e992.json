@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5d56e7a579c42bad4aa90782c427ae510aa85beee6282570d67810800bf9e992",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5311-26 charge la commission spécialisée du comité départemental pour l'emploi d'émettre « les avis » relatifs aux demandes de conventionnement des structures d'insertion par l'activité économique. R. 5132-10-6 (entreprises de travail temporaire d'insertion) et R. 5132-11 (associations intermédiaires) prévoient que le préfet « peut conclure » les conventions « après consultation » de cette commission, en tenant compte de la qualité du projet et de l'offre existante. La consultation est obligatoire, mais l'avis est simple : aucun texte ne le rend conforme ni n'exige un avis favorable. Le préfet peut donc conclure malgré un avis défavorable, sous réserve que la consultation ait été régulière et que sa décision repose sur les critères légaux (qualité du projet, équilibre de l'offre), ce que la motivation doit faire apparaître ; inversement, il peut refuser malgré un avis favorable. L'absence de consultation entacherait la convention d'un vice de procédure. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049752202", "analysis": "R5311-26 : avis de la commission."},
+  {"article_id": "LEGIARTI000049754352", "analysis": "R5132-11 : AI, après consultation."},
+  {"article_id": "LEGIARTI000049754354", "analysis": "R5132-10-6 : ETTI, après consultation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049752202", "LEGIARTI000049754352", "LEGIARTI000049754354"], "facts": "Avis favorable, convention ETTI.", "source_outcome": "Convention conclue.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049752202", "LEGIARTI000049754352", "LEGIARTI000049754354"], "facts": "Avis défavorable, projet de qualité.", "source_outcome": "Préfet peut conclure.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049754352"], "facts": "Convention sans consultation.", "source_outcome": "Vice de procédure.", "draft_outcome": "Même solution."}
+ ]
+}
