@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ada3dc0daa2a41e11ca518f1228f9ac9635980584adf0917fdcfe73d6c5a79b3",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6113-6-1, dans sa version en vigueur depuis le 27 juin 2026, permet à France compétences de contrôler sur pièces les ministères certificateurs, et sur pièces et sur place les organismes certificateurs et les organismes habilités à préparer aux certifications enregistrées, avec faculté d'identité d'emprunt, secret professionnel des agents et droit de communication de tout document sans opposabilité du secret professionnel. R. 6113-16-8, antérieur, ne mentionne que des contrôles sur pièces auprès des ministères et organismes certificateurs, pour vérifier les critères d'enregistrement et les obligations des certificateurs. La loi, de rang supérieur et postérieure, fonde directement le contrôle sur place, qui n'est subordonné à aucun décret d'application spécifique : le décret doit être lu comme complété par la loi, sans que son silence restreigne les pouvoirs de France compétences. Une mise à jour du décret serait souhaitable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000051704513", "analysis": "R6113-16-8 : contrôle sur pièces."},
+  {"article_id": "LEGIARTI000054318232", "analysis": "L6113-6-1 : contrôle sur place."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000051704513", "LEGIARTI000054318232"], "facts": "Visite inopinée chez un organisme certificateur privé.", "source_outcome": "Contrôle sur place permis par la loi.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000051704513", "LEGIARTI000054318232"], "facts": "Contrôle sur place d'un ministère certificateur.", "source_outcome": "Contrôle sur pièces seulement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000054318232"], "facts": "Organisme opposant le secret professionnel.", "source_outcome": "Inopposable.", "draft_outcome": "Même solution."}
+ ]
+}
