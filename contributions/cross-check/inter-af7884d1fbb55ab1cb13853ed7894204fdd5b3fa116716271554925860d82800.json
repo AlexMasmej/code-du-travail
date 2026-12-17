@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-af7884d1fbb55ab1cb13853ed7894204fdd5b3fa116716271554925860d82800",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 4822-1 prévoit qu'à Saint-Pierre-et-Miquelon, pour l'application de L. 4622-2-1 (information par le service de santé au travail du contrôle médical, des « organismes locaux et régionaux d'assurance maladie » et du service social), ces mots sont remplacés par « la caisse de prévoyance sociale de Saint-Pierre-et-Miquelon », seul organisme existant sur l'archipel. L. 4622-8-1, relatif à la cellule de prévention de la désinsertion professionnelle, emploie les mêmes mots pour désigner ses partenaires, et son 5° la charge de l'information de L. 4622-2-1. La substitution vaut donc indirectement lorsque la cellule procède à cette information. Pour la collaboration générale, la logique impose la même lecture : il n'existe pas d'organismes locaux et régionaux d'assurance maladie à Saint-Pierre-et-Miquelon, et la caisse de prévoyance sociale y exerce leurs missions. Mais les mesures d'adaptation outre-mer sont d'interprétation stricte et L. 4622-8-1 n'est pas cité, sa rédaction actuelle (2026) étant postérieure à celle de L. 4822-1. Arbitrage requis : étendre expressément la substitution à L. 4622-8-1.",
+ "sources": [
+  {"article_id": "LEGIARTI000043890553", "analysis": "L4622-2-1 vise les organismes d'assurance maladie."},
+  {"article_id": "LEGIARTI000043908761", "analysis": "L4822-1 adapte L. 4622-2-1 seul."},
+  {"article_id": "LEGIARTI000054140243", "analysis": "L4622-8-1 emploie les mêmes mots, non adapté."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043890553", "LEGIARTI000043908761", "LEGIARTI000054140243"], "facts": "Information d'un travailleur signalé, à Saint-Pierre.", "source_outcome": "Information de la caisse de prévoyance sociale.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043890553", "LEGIARTI000043908761", "LEGIARTI000054140243"], "facts": "Collaboration de la cellule sur un cas individuel.", "source_outcome": "Partenaire non désigné par la lettre.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043908761"], "facts": "Aucun médecin du travail sur l'archipel.", "source_outcome": "Autorisation d'un médecin non spécialiste.", "draft_outcome": "Même solution."}
+ ]
+}
