@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b0e857af0c8ffc616796064efc26ffff88ca8c744858e0b4cacec020bfa36a99",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4412-1 applique la section 1 à toute activité exposant à des agents chimiques dangereux. R. 4412-59 soumet à la section 2 les activités exposant à des agents cancérogènes, mutagènes ou toxiques pour la reproduction (CMR) et les soustrait à la section 1, sauf les dispositions qu'il énumère. Cette soustraction s'explique par le régime plus exigeant de la section 2, qui couvre le risque CMR ; elle n'a pas pour objet de priver de protection les travailleurs exposés, dans la même activité, à d'autres agents dangereux non CMR, que la section 2 ne régit pas. Pour ces agents, l'activité reste dans le champ de R. 4412-1 : l'ensemble de la section 1 s'applique (évaluation, valeurs limites, mesures de prévention), cumulativement avec la section 2 pour l'agent CMR. Les articles se lisent ensemble, par agent.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530954", "analysis": "R4412-1 : section 1."},
+  {"article_id": "LEGIARTI000033769354", "analysis": "R4412-59 : section 2, exclusion."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530954", "LEGIARTI000033769354"], "facts": "Atelier utilisant du benzène et de l'acétone.", "source_outcome": "Section 2 pour le benzène, section 1 pour l'acétone.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530954", "LEGIARTI000033769354"], "facts": "Activité exposant au seul benzène.", "source_outcome": "Section 2 et dispositions listées.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769354"], "facts": "Accident lors de l'usage du CMR.", "source_outcome": "Sous-section 6 de la section 1.", "draft_outcome": "Même solution."}
+ ]
+}
