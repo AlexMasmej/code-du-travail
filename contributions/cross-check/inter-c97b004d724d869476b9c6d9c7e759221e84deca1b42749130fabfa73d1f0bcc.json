@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c97b004d724d869476b9c6d9c7e759221e84deca1b42749130fabfa73d1f0bcc",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 4461-14 impose que les interventions en milieu hyperbare soient pratiquées en respirant de l'air, un mélange ou de l'oxygène dans les conditions de la sous-section, « sauf pour les interventions en apnée mentionnées à l'article R. 4461-42 ». R. 4461-42 autorise l'apnée pour les titulaires de la mention B « activités physiques ou sportives », selon le code du sport (I), et pour les titulaires d'une autre mention B « sous réserve que la pression relative d'exposition ne soit pas supérieure à 1 000 hectopascals » (II). L'exception de R. 4461-14 vise les interventions « mentionnées » à R. 4461-42, c'est-à-dire celles que cet article autorise, dans ses limites. Une apnée pratiquée au-delà de 1 000 hPa par un titulaire d'une autre mention B n'est pas une intervention mentionnée au II : elle n'est pas autorisée et ne bénéficie pas de l'exception. Elle n'en devient pas pour autant conforme à R. 4461-14, qui suppose la respiration d'un gaz : elle est simplement interdite. Les deux articles se complètent sans se confondre : l'un délimite l'apnée permise, l'autre régit les gaz respirés hors apnée. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000023414546", "analysis": "R4461-14 : exception apnée mentionnée."},
+  {"article_id": "LEGIARTI000023414630", "analysis": "R4461-42 : plafond de 1 000 hPa au II."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000023414546", "LEGIARTI000023414630"], "facts": "Scaphandrier mention B en apnée à 800 hPa.", "source_outcome": "Apnée autorisée, hors R. 4461-14.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000023414546", "LEGIARTI000023414630"], "facts": "Même travailleur en apnée à 1 500 hPa.", "source_outcome": "Apnée interdite, exception inapplicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000023414630"], "facts": "Moniteur sportif mention activités physiques en apnée profonde.", "source_outcome": "Règles du code du sport.", "draft_outcome": "Même solution."}
+ ]
+}
