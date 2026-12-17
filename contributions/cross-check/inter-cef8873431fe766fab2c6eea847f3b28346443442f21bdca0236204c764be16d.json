@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-cef8873431fe766fab2c6eea847f3b28346443442f21bdca0236204c764be16d",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5123-31, deuxième alinéa, fait cesser l'allocation de cessation anticipée d'activité lorsque, « à partir de prévu à l'article L. 161-17-2 du code de la sécurité sociale », les bénéficiaires remplissent les conditions d'une retraite à taux plein. La phrase est grammaticalement incomplète : un mot manque entre « de » et « prévu ». L. 161-17-2 du code de la sécurité sociale (hors corpus) fixe l'âge légal d'ouverture du droit à pension. R. 5522-90, qui réécrit le même alinéa pour Mayotte, porte « à partir de l'âge prévu à l'article 2 de l'ordonnance » applicable à Mayotte : la structure est identique, avec le mot « l'âge ». Le renvoi à un article fixant un âge et le texte parallèle mahorais confirment qu'il s'agit d'une omission matérielle : hors de Mayotte, il faut lire « à partir de l'âge prévu à l'article L. 161-17-2 ». Une rectification du texte s'impose. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000024113189", "analysis": "R5123-31 : mot « l'âge » omis."},
+  {"article_id": "LEGIARTI000037561611", "analysis": "R5522-90 : rédaction mahoraise complète."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000024113189", "LEGIARTI000037561611"], "facts": "Bénéficiaire atteignant l'âge légal avec trimestres.", "source_outcome": "Allocation cesse.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024113189", "LEGIARTI000037561611"], "facts": "Bénéficiaire à Mayotte.", "source_outcome": "Âge de l'ordonnance mahoraise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024113189"], "facts": "Reprise d'activité.", "source_outcome": "Versement interrompu.", "draft_outcome": "Même solution."}
+ ]
+}
