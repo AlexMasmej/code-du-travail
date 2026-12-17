@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e76e1fce4d3fe025b505bb3501b7c05e72a64e9040c02167607fe792d82b1d21",
+ "conclusion": "arbitrage-requis",
+ "text": "R. 7343-47 permet de voter par voie électronique à « tout électeur pour lequel sont connues toutes les données mentionnées à l'article R. 7343-3 ». Or R. 7343-3, I, énumère des catégories relevant de personnes différentes : identité et activité professionnelle des travailleurs pour la liste électorale (1°) ; identité du mandataire des candidatures (2°) ; identité, coordonnées et activité des travailleurs pour la communication électorale (3°) ; données du protocole d'authentification de R. 7343-44 (hors lot) et identité des membres du bureau de vote et des agents du scrutin (4°). Pris à la lettre, le renvoi exigerait pour chaque électeur des données qui ne le concernent pas (mandataire, membres du bureau), ce qui est absurde. La lecture utile retient les seules données relatives à l'électeur : identité et activité (1°), coordonnées permettant de lui transmettre ses informations de vote (3°) et données d'authentification (4°, première branche). Elle reste une reconstruction, alors que la condition commande l'exercice du droit de vote et que l'absence d'une donnée (coordonnée manquante par exemple) priverait l'électeur de suffrage. Arbitrage requis : préciser les catégories du I de R. 7343-3 exigées par R. 7343-47.",
+ "sources": [
+  {"article_id": "LEGIARTI000044630285", "analysis": "R7343-47 exige toutes les données de R. 7343-3."},
+  {"article_id": "LEGIARTI000048723520", "analysis": "R7343-3 mêle données d'électeurs et de tiers."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000044630285", "LEGIARTI000048723520"], "facts": "Livreur inscrit avec identité, coordonnées et identifiants.", "source_outcome": "Vote électronique possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000044630285", "LEGIARTI000048723520"], "facts": "Électeur sans adresse électronique connue.", "source_outcome": "Droit de vote incertain.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048723520"], "facts": "Données du mandataire d'une organisation candidate.", "source_outcome": "Traitées pour les candidatures.", "draft_outcome": "Même solution."}
+ ]
+}
