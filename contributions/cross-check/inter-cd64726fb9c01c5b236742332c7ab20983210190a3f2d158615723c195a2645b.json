@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-cd64726fb9c01c5b236742332c7ab20983210190a3f2d158615723c195a2645b",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 1263-4-1 (prestataire étranger) et R. 1263-6-1 (entreprise de travail temporaire étrangère) font adresser la déclaration de détachement, par le téléservice SIPSI, à « l'unité départementale mentionnée à l'article R. 8122-2 » (hors lot) du lieu de la prestation, ou du premier lieu d'exécution si elle se déroule en plusieurs lieux. R. 1263-13 fait adresser la déclaration subsidiaire du maître d'ouvrage ou du donneur d'ordre, lorsque son cocontractant ne lui a pas remis l'accusé de réception, à « l'unité territoriale compétente mentionnée aux articles R. 1263-4-1 et R. 1263-6-1 ». Le renvoi exprès à ces deux articles désigne le service qu'ils visent : l'expression « unité territoriale » est l'ancienne dénomination des unités départementales des DIRECCTE, devenues DREETS (hors lot), et ne désigne aucun service distinct. La déclaration du donneur d'ordre est d'ailleurs destinée au même service que celle qu'elle supplée, par le même téléservice. Les articles se lisent ensemble ; l'harmonisation du terme serait utile.",
+ "sources": [
+  {"article_id": "LEGIARTI000032961327", "analysis": "R1263-6-1 vise l'unité départementale."},
+  {"article_id": "LEGIARTI000032961331", "analysis": "R1263-4-1 vise l'unité départementale."},
+  {"article_id": "LEGIARTI000042168286", "analysis": "R1263-13 renvoie à ces articles."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000032961327", "LEGIARTI000032961331", "LEGIARTI000042168286"], "facts": "Prestataire polonais déclarant un chantier à Lyon.", "source_outcome": "Unité départementale du Rhône.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000032961327", "LEGIARTI000032961331", "LEGIARTI000042168286"], "facts": "Donneur d'ordre suppléant la déclaration manquante.", "source_outcome": "Même unité départementale.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000032961331"], "facts": "Prestation à Lille puis à Arras.", "source_outcome": "Unité du premier lieu.", "draft_outcome": "Même solution."}
+ ]
+}
