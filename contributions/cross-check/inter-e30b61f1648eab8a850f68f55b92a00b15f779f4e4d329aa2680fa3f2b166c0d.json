@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-e30b61f1648eab8a850f68f55b92a00b15f779f4e4d329aa2680fa3f2b166c0d",
+  "conclusion": "arbitrage-requis",
+  "text": "Réponse à la question : les textes ne tranchent pas, d’où la conclusion d’arbitrage. L. 2352-5 et D. 2352-9 parlent du « nombre d’élus » obtenus par chaque organisation syndicale dans un collège, sans distinguer titulaires et suppléants. La même formule se retrouve dans les règles analogues (L. 2333-4, D. 2362-9, D. 2372-9, hors dossier), sans plus de précision. L. 2352-5 fait désigner les membres du groupe spécial de négociation de la société européenne par les organisations syndicales, « parmi leurs élus » aux comités sociaux et économiques ou leurs représentants syndicaux, sur la base des dernières élections. Les sièges sont répartis entre collèges selon leur importance numérique, puis entre organisations à la proportionnelle au plus fort reste, « proportionnellement au nombre d’élus qu’elles ont obtenu dans ces collèges ». D. 2352-9 précise le calcul. Le quotient est égal au « nombre total d’élus de ce collège » dans les comités, divisé par le nombre de sièges. Chaque organisation reçoit autant de sièges que son nombre d’élus contient de fois le quotient, et le reste est attribué au plus fort reste, puis, à égalité, au plus grand nombre de suffrages cumulés. Option A : titulaires seulement. Les titulaires mesurent la représentation effective au sein du comité, et les suppléants ne siègent qu’en remplacement. Compter les suppléants ferait dépendre la répartition du nombre de candidats suppléants élus, qui peut varier d’une liste à l’autre sans refléter l’audience. Rédaction : « […] proportionnellement au nombre d’élus titulaires qu’elles ont obtenu dans ces collèges ». Option B : titulaires et suppléants. Les suppléants sont élus, et le texte ne distingue pas. Le même mot « élus » définit, au premier alinéa de L. 2352-5, le vivier où les membres sont désignés, qui comprend les suppléants. Le lire autrement quelques lignes plus loin romprait la cohérence de l’article. Rédaction : « […] au nombre d’élus, titulaires et suppléants, […] ». Les options coïncident lorsque chaque organisation a autant de suppléants que de titulaires. Elles divergent lorsque les proportions diffèrent. Le vivier de désignation, qui comprend les élus suppléants, n’est pas en cause. Issue : identique dans les cas 1 et 3, différente dans le cas 2.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000035653175",
+      "analysis": "L. 2352-5 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000035653175), version en vigueur depuis le 1er janvier 2018. Rang législatif. Les membres français du groupe spécial de négociation sont désignés par les syndicats parmi leurs élus aux CSE ou leurs représentants syndicaux. Les sièges sont répartis entre collèges, puis entre syndicats à la proportionnelle au plus fort reste, selon le nombre d’élus obtenus. Titulaires et suppléants ne sont pas distingués."
+    },
+    {
+      "article_id": "LEGIARTI000036483424",
+      "analysis": "D. 2352-9 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000036483424), version en vigueur depuis le 1er janvier 2018, sans note. Rang réglementaire (décret simple). Le quotient est le nombre total d’élus du collège dans les CSE, divisé par le nombre de sièges. Chaque syndicat reçoit autant de sièges que son nombre d’élus contient le quotient, le reste va au plus fort reste et, à égalité, aux suffrages cumulés du premier tour. Titulaires et suppléants ne sont pas distingués."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000035653175",
+        "LEGIARTI000036483424"
+      ],
+      "facts": "Un collège dispose de 3 sièges au groupe spécial de négociation. Le syndicat X a 2 titulaires et 2 suppléants élus, le syndicat Y 1 titulaire et 1 suppléant.",
+      "source_outcome": "Répartition proportionnelle au nombre d’élus (L. 2352-5) par quotient et plus fort reste (D. 2352-9).",
+      "draft_outcome": "Option A : 3 titulaires, quotient 1, X obtient 2 sièges et Y 1. Option B : 6 élus, quotient 2, X obtient 2 sièges et Y 1. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000036483424",
+        "LEGIARTI000035653175"
+      ],
+      "facts": "Un collège dispose de 3 sièges. X a 3 titulaires et 1 suppléant élus, Y 2 titulaires et 4 suppléants.",
+      "source_outcome": "Les textes comptent les « élus » sans préciser si les suppléants en font partie.",
+      "draft_outcome": "Option A : 5 titulaires, quotient 1,67. X a 1 siège (reste 1,33), Y 1 siège (reste 0,33), et le troisième va à X : X 2, Y 1. Option B : 10 élus, quotient 3,33. X a 1 siège (reste 0,67), Y 1 siège (reste 2,67), et le troisième va à Y : X 1, Y 2. Issue différente."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000035653175",
+        "LEGIARTI000036483424"
+      ],
+      "facts": "Le syndicat X, attributaire d’un siège, désigne un élu suppléant au comité social et économique.",
+      "source_outcome": "L. 2352-5 fait désigner les membres « parmi leurs élus », et un suppléant est un élu. La désignation est régulière, et le calcul de D. 2352-9 n’est pas en cause.",
+      "draft_outcome": "Option A : vivier inchangé, régulière. Option B : régulière. Même issue."
+    }
+  ]
+}
