@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6d342de6b83aca38f2ac28cde06cd0591cecf3d183d8111ed18606ad6348fd66",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui, mais son contenu n'est pas dans le lot. R. 4451-33, I, 2°, impose de définir une contrainte de dose efficace sur la durée de l'intervention notamment en zone d'opération « lorsque des appareils de radiologie industrielle nécessitant un certificat d'aptitude mentionné à l'article R. 4451-61 sont utilisés ». R. 4451-61, dans la version reprise, réserve la manipulation des appareils listés par arrêté aux titulaires d'un certificat délivré par l'IRSN. Cette version cesse d'être valide le 1er juillet 2027 ; la modification, probablement liée à la réorganisation de la sûreté nucléaire et de la radioprotection (fusion de l'IRSN dans l'autorité de sûreté, hors lot), peut changer l'organisme délivrant le certificat, voire le champ des appareils concernés. Le renvoi de R. 4451-33, qui vise l'article et non une version, se lira à compter de cette date au regard de la nouvelle rédaction. Le corpus doit la reprendre pour que la contrainte de dose du 2° reste correctement déterminée ; l'analyse du nouveau texte reste à faire.",
+ "sources": [
+  {"article_id": "LEGIARTI000037024582", "analysis": "R4451-61 : version expirant le 1er juillet 2027."},
+  {"article_id": "LEGIARTI000050927522", "analysis": "R4451-33, I, 2° : renvoi au certificat."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037024582", "LEGIARTI000050927522"], "facts": "Chantier de gammagraphie en septembre 2027.", "source_outcome": "Version suivante applicable, non reprise.", "draft_outcome": "À arbitrer."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037024582", "LEGIARTI000050927522"], "facts": "Même chantier en 2026.", "source_outcome": "Certificat IRSN, contrainte définie avant l'intervention.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050927522"], "facts": "Activité régulière en zone contrôlée.", "source_outcome": "Contrainte sur douze mois.", "draft_outcome": "Même solution."}
+ ]
+}
