@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-61c581dd22e163f60c80febb6325a8965aa4349c978f6af1303c09575dc20a74",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6227-12 rend l'ensemble des dispositions sur l'apprentissage applicable au secteur public non industriel et commercial, à l'exception notamment de L. 6222-13, L. 6222-16 et L. 6222-31. L. 6222-13 permet de suspendre un CDI pendant un contrat d'apprentissage conclu avec le même employeur ; L. 6222-16 exclut la période d'essai et reprend l'ancienneté lorsque l'apprentissage est suivi d'un contrat de travail dans la même entreprise ; L. 6222-31 permet, pour certaines formations, d'affecter l'apprenti à tous les travaux nécessaires sur déclaration à la DREETS. Aucun de ces trois articles ne mentionne sa propre exclusion : lus seuls, ils paraissent valoir pour tout employeur d'apprenti, alors qu'une collectivité ou un établissement public administratif ne peut s'en prévaloir, ses agents relevant du statut et non d'un CDI de droit privé, et la santé-sécurité des apprentis publics obéissant à des règles propres. La règle d'ensemble se lit sur les quatre articles ; un renvoi à L. 6227-12 dans chacun d'eux avertirait le lecteur. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904009", "analysis": "L6222-13 : suspension du CDI."},
+  {"article_id": "LEGIARTI000021342709", "analysis": "L6222-31 : travaux dérogatoires."},
+  {"article_id": "LEGIARTI000024422125", "analysis": "L6222-16 : pas de période d'essai."},
+  {"article_id": "LEGIARTI000054140273", "analysis": "L6227-12 : exclusions secteur public."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904009", "LEGIARTI000021342709", "LEGIARTI000024422125", "LEGIARTI000054140273"], "facts": "Entreprise privée embauchant son apprenti en CDI.", "source_outcome": "Pas de période d'essai.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904009", "LEGIARTI000021342709", "LEGIARTI000024422125", "LEGIARTI000054140273"], "facts": "Commune recrutant son ancien apprenti comme contractuel.", "source_outcome": "L. 6222-16 inapplicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000021342709"], "facts": "Apprenti couvreur dans une entreprise privée.", "source_outcome": "Déclaration à la DREETS.", "draft_outcome": "Même solution."}
+ ]
+}
