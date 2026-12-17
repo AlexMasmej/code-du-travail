@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9477ec05383d02b637ac2090dc96c9808bf8c142576f852b055721311440ce07",
+ "conclusion": "arbitrage-requis",
+ "text": "Le corpus ne permet pas de l'affirmer. L. 3232-5 accorde au salarié dont l'horaire est réduit une allocation complémentaire égale à la différence entre la rémunération mensuelle minimale et la somme perçue (salaire et indemnité d'activité partielle). L. 3232-7 la met à la charge de l'employeur, et L. 3232-2 prévoit un rapport annuel sur son coût. R. 3232-3 fixe à 50 % de l'allocation l'aide de l'État « prévue à l'article L. 3232-8 », mais cet article ne figure pas au corpus : sa base légale semble avoir disparu, et aucun article en vigueur du lot ne prévoit de remboursement par l'État. Sans fondement législatif identifiable, R. 3232-3 est privé d'objet, et l'employeur supporte seul la charge prévue par L. 3232-7 ; une vérification de l'abrogation et, le cas échéant, l'abrogation formelle de R. 3232-3 relèvent d'un arbitrage.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902851", "analysis": "L3232-7 : charge employeur."},
+  {"article_id": "LEGIARTI000018533840", "analysis": "R3232-3 : aide de 50 %."},
+  {"article_id": "LEGIARTI000027565915", "analysis": "L3232-5 : allocation complémentaire."},
+  {"article_id": "LEGIARTI000027565921", "analysis": "L3232-2 : rapport annuel."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902851", "LEGIARTI000018533840", "LEGIARTI000027565915", "LEGIARTI000027565921"], "facts": "Employeur demandant le remboursement de 50 % de l'allocation.", "source_outcome": "Base légale incertaine.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902851", "LEGIARTI000018533840", "LEGIARTI000027565915", "LEGIARTI000027565921"], "facts": "Salarié percevant plus que la rémunération minimale.", "source_outcome": "Pas d'allocation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000027565915"], "facts": "Indemnités intempéries perçues.", "source_outcome": "Assimilées à l'activité partielle.", "draft_outcome": "Même solution."}
+ ]
+}
