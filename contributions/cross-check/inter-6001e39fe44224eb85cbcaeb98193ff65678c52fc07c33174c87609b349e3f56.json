@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6001e39fe44224eb85cbcaeb98193ff65678c52fc07c33174c87609b349e3f56",
+ "conclusion": "arbitrage-requis",
+ "text": "Probablement, mais la discordance doit être levée. R. 6313-1 et D. 6353-1 désignent comme financeurs les organismes habilités à percevoir la contribution « mentionnée aux articles L. 6331-48 et L. 6331-54 » ; L. 6361-2, 1°, b, dans sa rédaction de 2026, soumet au contrôle de l'État les organismes habilités à percevoir la contribution « mentionnée aux articles L. 6331-48 et L. 6331-57 ». Le premier renvoi (L. 6331-48, contribution des travailleurs indépendants) est commun ; le second diffère. L. 6331-54 étant absent du corpus, il s'agit vraisemblablement d'un renvoi devenu obsolète après réécriture de la section (fonds d'assurance formation des non-salariés), la loi récente visant L. 6331-57. Si tel est le cas, les mêmes organismes sont visés et les textes réglementaires doivent être mis à jour ; à défaut, un organisme pourrait être financeur sans être contrôlé, ou l'inverse. Arbitrage requis pour aligner les renvois.",
+ "sources": [
+  {"article_id": "LEGIARTI000038014099", "analysis": "R6313-1 : financeurs, renvoi à L. 6331-54."},
+  {"article_id": "LEGIARTI000051819671", "analysis": "D6353-1 : même renvoi."},
+  {"article_id": "LEGIARTI000054336470", "analysis": "L6361-2 : renvoi à L. 6331-57."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038014099", "LEGIARTI000051819671", "LEGIARTI000054336470"], "facts": "FAF des non-salariés finançant une formation.", "source_outcome": "Financeur et contrôlé, sous réserve des renvois.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038014099", "LEGIARTI000051819671", "LEGIARTI000054336470"], "facts": "OPCO finançant une action.", "source_outcome": "Financeur et contrôlé, sans ambiguïté.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051819671"], "facts": "Formation financée par le CPF via la CDC.", "source_outcome": "CGU tiennent lieu de convention.", "draft_outcome": "Même solution."}
+ ]
+}
