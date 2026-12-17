@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-de5fc359e45449618b212cdfc8f820901e34a87fee724f2832db9f76bf1d3c0a",
+ "conclusion": "regrouper",
+ "text": "Non, le renvoi suffit. D. 1142-15 fixe les indicateurs de représentation équilibrée des femmes et des hommes (loi Rixain) : pourcentages de chaque sexe parmi les cadres dirigeants « au sens de l'article L. 3111-2 » et parmi les membres des instances dirigeantes au sens de L. 23-12-1 du code de commerce. L. 3111-2 définit les cadres dirigeants par trois critères cumulatifs : responsabilités impliquant une grande indépendance dans l'organisation de l'emploi du temps, pouvoir de décision largement autonome, rémunération dans les niveaux les plus élevés de l'entreprise. Le renvoi exprès à cette définition unique garantit une notion identique pour la durée du travail et pour l'indicateur, et évite qu'une paraphrase dans le décret ne s'en écarte ou ne devienne obsolète si la loi évolue. Le lecteur trouve les critères en un seul renvoi ; les rappeler n'apporterait qu'une redondance. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902439", "analysis": "L3111-2 : trois critères."},
+  {"article_id": "LEGIARTI000045669609", "analysis": "D1142-15 : renvoi pour l'indicateur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902439", "LEGIARTI000045669609"], "facts": "Directrice financière remplissant les trois critères.", "source_outcome": "Comptée comme cadre dirigeant.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902439", "LEGIARTI000045669609"], "facts": "Cadre autonome mais à rémunération médiane.", "source_outcome": "Exclu de l'indicateur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045669609"], "facts": "Administratrice non salariée.", "source_outcome": "Comptée au titre des instances dirigeantes.", "draft_outcome": "Même solution."}
+ ]
+}
