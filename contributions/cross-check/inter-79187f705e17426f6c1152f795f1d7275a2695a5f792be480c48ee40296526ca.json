@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-79187f705e17426f6c1152f795f1d7275a2695a5f792be480c48ee40296526ca",
+ "conclusion": "regrouper",
+ "text": "Oui, pour l'essentiel. D. 1271-29 vise successivement deux destinataires désignés de la même manière. D'abord l'entreprise qui finance des CESU préfinancés (titres spéciaux de paiement du B de L. 1271-1, hors lot) : l'émetteur lui adresse le modèle d'attestation fiscale qu'elle remet chaque année aux bénéficiaires des titres. Ensuite la personne morale ou l'entrepreneur individuel qui fournit des services et a des « clients » : l'émetteur lui adresse le modèle d'« attestation de dépenses » à leur fournir chaque fin d'année. Ce second acteur est le prestataire de services à la personne déclaré, que D. 7233-4 oblige à délivrer à chaque client une attestation fiscale annuelle mentionnant notamment le « montant effectivement acquitté » pour l'avantage fiscal de l'article 199 sexdecies du CGI. Il n'y a pas deux documents annuels distincts : le modèle de l'émetteur sert à établir l'attestation de D. 7233-4 lorsque le client a payé en CESU préfinancé, pour faire apparaître la part réellement supportée par lui, distincte de celle financée par l'entreprise. La terminologie divergente mériterait d'être harmonisée. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033747494", "analysis": "D7233-4 impose l'attestation fiscale annuelle aux prestataires."},
+  {"article_id": "LEGIARTI000038251726", "analysis": "D1271-29 fournit le modèle d'attestation de dépenses."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033747494", "LEGIARTI000038251726"], "facts": "Client payant le ménage en virement.", "source_outcome": "Attestation fiscale annuelle de D. 7233-4.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033747494", "LEGIARTI000038251726"], "facts": "Client payant en partie en CESU préfinancé.", "source_outcome": "Attestation sur le modèle de l'émetteur, part acquittée seule.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038251726"], "facts": "Entreprise finançant des CESU pour ses salariés.", "source_outcome": "Attestation fiscale aux bénéficiaires.", "draft_outcome": "Même solution."}
+ ]
+}
