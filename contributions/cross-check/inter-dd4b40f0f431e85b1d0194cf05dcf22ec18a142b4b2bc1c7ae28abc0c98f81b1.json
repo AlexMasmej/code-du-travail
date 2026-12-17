@@ -1,0 +1,21 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-dd4b40f0f431e85b1d0194cf05dcf22ec18a142b4b2bc1c7ae28abc0c98f81b1",
+ "conclusion": "regrouper",
+ "text": "Oui, à condition d'énumérer précisément les livres (les deux questions sont identiques). L. 1511-1 précise, pour la première partie, que les mots « national », « France », « territoire français » ou « ensemble du territoire » visent les départements de métropole, la Guadeloupe, la Guyane, la Martinique, Mayotte, La Réunion, Saint-Barthélemy, Saint-Martin et Saint-Pierre-et-Miquelon, et que l'interdiction du territoire français vaut sur tout le territoire de la République. L. 2611-1, L. 3411-1, L. 4811-1, L. 5511-1, L. 6511-1, L. 7511-1 et L. 8311-1 répètent chacun que ces dispositions générales « sont également applicables aux dispositions du présent livre », c'est-à-dire du livre consacré à l'outre-mer de leur partie (livre VI de la deuxième partie, livre IV de la troisième, livre VIII de la quatrième, livre V des cinquième, sixième et septième, livre III de la huitième). Le champ de chacun est limité à ce livre et non à toute la partie : un article unique doit donc viser expressément ces sept livres, et non les « deuxième à huitième parties », sous peine d'étendre la règle. Ainsi rédigé, il conserve exactement le champ de chaque article. Le regroupement est possible.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902430", "analysis": "L2611-1 étend L. 1511-1 au livre VI de la deuxième partie."},
+  {"article_id": "LEGIARTI000006903124", "analysis": "L3411-1 étend L. 1511-1 au livre IV de la troisième partie."},
+  {"article_id": "LEGIARTI000006903448", "analysis": "L4811-1 étend L. 1511-1 au livre VIII de la quatrième partie."},
+  {"article_id": "LEGIARTI000006903933", "analysis": "L5511-1 étend L. 1511-1 au livre V de la cinquième partie."},
+  {"article_id": "LEGIARTI000006904490", "analysis": "L6511-1 étend L. 1511-1 au livre V de la sixième partie."},
+  {"article_id": "LEGIARTI000006904786", "analysis": "L7511-1 étend L. 1511-1 au livre V de la septième partie."},
+  {"article_id": "LEGIARTI000006904904", "analysis": "L8311-1 étend L. 1511-1 au livre III de la huitième partie."},
+  {"article_id": "LEGIARTI000035902382", "analysis": "L1511-1 définit le territoire national pour la première partie."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902430", "LEGIARTI000006903124", "LEGIARTI000006903448", "LEGIARTI000006903933", "LEGIARTI000006904490", "LEGIARTI000006904786", "LEGIARTI000006904904", "LEGIARTI000035902382"], "facts": "Disposition du livre V de la cinquième partie visant le territoire national.", "source_outcome": "Inclut Mayotte et Saint-Pierre-et-Miquelon.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902430", "LEGIARTI000006903124", "LEGIARTI000006903448", "LEGIARTI000006903933", "LEGIARTI000006904490", "LEGIARTI000006904786", "LEGIARTI000006904904", "LEGIARTI000035902382"], "facts": "Article unique rédigé pour les deuxième à huitième parties entières.", "source_outcome": "Champ étendu au-delà des livres d'outre-mer.", "draft_outcome": "Rédaction à éviter : énumérer les livres."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035902382"], "facts": "Interdiction du territoire français prononcée.", "source_outcome": "Vaut sur tout le territoire de la République.", "draft_outcome": "Même solution."}
+ ]
+}
