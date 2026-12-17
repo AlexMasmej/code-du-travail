@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-62286ee8a01300e43f20ec10d84e56e1c042eef38ae3495f17e7d8ce42b01ed9",
+ "conclusion": "regrouper",
+ "text": "Oui, pour le travail temporaire. L. 1251-6, 3°, autorise le recours à l'intérim pour les emplois saisonniers et pour les emplois pour lesquels, « dans certains secteurs définis par décret ou par voie de convention ou d'accord collectif étendu », il est d'usage constant de ne pas recourir au CDI. D. 1251-1 se présente expressément comme pris « en application du 3° de l'article L. 1251-6 » et dresse la liste des quatorze secteurs concernés (exploitations forestières, réparation navale, déménagement, hôtellerie-restauration, centres de loisirs, sport professionnel, spectacles, enseignement, information et sondages, entreposage de la viande, BTP à l'étranger, coopération à l'étranger, recherche internationale, sessions d'institutions internationales). C'est le seul texte réglementaire du lot qui définisse ces secteurs pour le contrat de mission ; la liste parallèle pour le CDD d'usage (D. 1242-1, hors lot) en est distincte, même si elle est proche, et ne vaut pas pour l'intérim. Les autres secteurs ne peuvent résulter que d'un accord collectif étendu. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019668669", "analysis": "D1251-1 liste les secteurs en application de L. 1251-6, 3°."},
+  {"article_id": "LEGIARTI000035652955", "analysis": "L1251-6, 3°, renvoie au décret ou à l'accord étendu."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019668669", "LEGIARTI000035652955"], "facts": "Intérim d'usage dans la restauration.", "source_outcome": "Secteur listé, recours possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019668669", "LEGIARTI000035652955"], "facts": "Intérim d'usage dans un secteur prévu par accord étendu seulement.", "source_outcome": "Recours possible par l'accord.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035652955"], "facts": "Intérim pour accroissement temporaire d'activité.", "source_outcome": "Cas du 2°, sans liste.", "draft_outcome": "Même solution."}
+ ]
+}
