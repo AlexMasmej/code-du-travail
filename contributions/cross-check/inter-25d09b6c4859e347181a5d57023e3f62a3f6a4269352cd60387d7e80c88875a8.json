@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-25d09b6c4859e347181a5d57023e3f62a3f6a4269352cd60387d7e80c88875a8",
+ "conclusion": "regrouper",
+ "text": "Parmi les employeurs affiliés au régime d'assurance. L. 5424-1 énumère les employeurs publics et assimilés dont les agents ont droit à l'allocation d'assurance ; L. 5424-2 pose qu'ils en assurent eux-mêmes la charge (auto-assurance), sauf adhésion au régime d'assurance, ouverte notamment aux employeurs du 2° (agents non titulaires des collectivités territoriales). R. 5424-2 règle la coordination lorsque l'intéressé a travaillé pour les deux catégories : la charge incombe à France Travail si les emplois chez des employeurs « affiliés au régime d'assurance » ont été plus longs, sinon à l'employeur « relevant de L. 5424-1 » en auto-assurance. Ce partage repose sur le financement : l'employeur adhérent verse les contributions au régime, qui supporte en contrepartie l'indemnisation de ses agents. Le classer parmi les employeurs relevant de L. 5424-1 lui ferait supporter une charge déjà couverte par ses contributions. L'expression « relevant de l'article L. 5424-1 » doit s'entendre des employeurs en auto-assurance. Une précision rédactionnelle (« non adhérents ») lèverait l'ambiguïté. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000038951954", "analysis": "L5424-1 : employeurs publics."},
+  {"article_id": "LEGIARTI000048600589", "analysis": "L5424-2 : auto-assurance ou adhésion."},
+  {"article_id": "LEGIARTI000049816588", "analysis": "R5424-2 : coordination."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038951954", "LEGIARTI000048600589", "LEGIARTI000049816588"], "facts": "Contractuel d'une commune adhérente puis salarié privé.", "source_outcome": "Périodes cumulées côté régime, charge à France Travail.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038951954", "LEGIARTI000048600589", "LEGIARTI000049816588"], "facts": "Commune en auto-assurance, période la plus longue.", "source_outcome": "Charge à la commune.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048600589"], "facts": "SEM revenant sur son option.", "source_outcome": "Option irrévocable.", "draft_outcome": "Même solution."}
+ ]
+}
