@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ac0cdab299e7813282af9025f49b5aac37cd557c6f234e3d94f97e48b86f7f45",
+ "conclusion": "regrouper",
+ "text": "Cinquante-cinq. D. 5424-14 fixe à cinquante-cinq le nombre maximal d'indemnités journalières d'intempéries attribuables par année civile. D. 5424-48 fait entrer dans ce calcul les journées directement indemnisées par l'État pour les salariés employés en régie, mais renvoie au « maximum de soixante jours prévus à l'article D. 5424-14 ». Le renvoi est exprès à D. 5424-14 : il a pour objet d'imputer les journées indemnisées en régie sur le plafond fixé par cet article, non d'en créer un autre. Le chiffre de soixante est un vestige d'une rédaction antérieure du plafond, non mis à jour lors de sa modification. Le salarié qui cumule, sur une même année civile, des journées indemnisées en régie et des indemnités en entreprise privée est donc limité à cinquante-cinq jours au total. D. 5424-48 devrait être corrigé (« du maximum prévu à l'article D. 5424-14 »). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018524838", "analysis": "D5424-48 : renvoi chiffré erroné."},
+  {"article_id": "LEGIARTI000018524918", "analysis": "D5424-14 : cinquante-cinq jours."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018524838", "LEGIARTI000018524918"], "facts": "20 jours en régie puis 40 en entreprise privée.", "source_outcome": "Indemnisation limitée à 55 jours.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018524838", "LEGIARTI000018524918"], "facts": "30 jours en entreprise privée seulement.", "source_outcome": "Intégralement indemnisés.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018524918"], "facts": "Jours répartis sur deux années civiles.", "source_outcome": "Plafond apprécié par année.", "draft_outcome": "Même solution."}
+ ]
+}
