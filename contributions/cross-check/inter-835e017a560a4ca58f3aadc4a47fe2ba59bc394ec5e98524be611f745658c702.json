@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-835e017a560a4ca58f3aadc4a47fe2ba59bc394ec5e98524be611f745658c702",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 5132-8 fait revaloriser chaque année l'aide aux entreprises d'insertion par arrêté des ministres de l'emploi et du budget, en fonction de l'évolution du SMIC. R. 5522-91 permet de fixer pour Mayotte, par arrêté conjoint incluant le ministre des outre-mer, un montant spécifique de cette aide et prévoit, en son second alinéa, sa revalorisation annuelle en fonction du SMIC applicable à Mayotte, distinct du SMIC national. La règle spéciale mahoraise remplace, pour le montant spécifique, la règle générale de revalorisation : appliquer les deux reviendrait à indexer deux fois le même montant, sur deux SMIC différents. La revalorisation de R. 5132-8 porte sur le montant national ; elle ne s'applique à Mayotte que si aucun montant spécifique n'a été fixé, l'aide nationale y étant alors versée. Les textes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000037561615", "analysis": "R5522-91 : montant et revalorisation propres à Mayotte."},
+  {"article_id": "LEGIARTI000045950381", "analysis": "R5132-8 : revalorisation nationale."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037561615", "LEGIARTI000045950381"], "facts": "Montant mahorais fixé, SMIC de Mayotte en hausse de 2 %.", "source_outcome": "Revalorisation de 2 % seulement.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037561615", "LEGIARTI000045950381"], "facts": "Aucun montant spécifique fixé.", "source_outcome": "Montant national revalorisé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045950381"], "facts": "Poste occupé à mi-temps.", "source_outcome": "Aide réduite de moitié.", "draft_outcome": "Même solution."}
+ ]
+}
