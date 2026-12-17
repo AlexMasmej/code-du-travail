@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d748e6e16fe9fd60f03abd57ce0b3d9ba06020a6a08f1d7b50dac53ad58166ba",
+ "conclusion": "regrouper",
+ "text": "Par les deux, chacun pour son objet. R. 4227-29 impose des extincteurs en nombre suffisant et « maintenus en bon état de fonctionnement ». R. 4224-17 fait entretenir et vérifier selon une périodicité appropriée les installations et dispositifs de sécurité des lieux de travail, et consigner la périodicité des contrôles et les interventions dans un dossier, annexé le cas échéant au dossier de maintenance : les extincteurs, dispositifs de sécurité, y entrent pour leur maintenance technique (vérification annuelle, recharges, remplacements). R. 4227-39 fait prévoir par la consigne incendie des essais et visites périodiques du matériel et des exercices au moins semestriels, dont la date et les observations sont portées sur un registre tenu à la disposition de l'inspection : il retrace l'usage et la vérification d'aptitude opérationnelle dans le cadre des exercices. Le bon état de fonctionnement se prouve donc d'abord par le dossier de R. 4224-17 (maintenance), complété par le registre de R. 4227-39 (essais et exercices). Rien n'interdit de tenir un document unique répondant aux deux exigences. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532079", "analysis": "R4227-29 : bon état."},
+  {"article_id": "LEGIARTI000018532197", "analysis": "R4224-17 : dossier de maintenance."},
+  {"article_id": "LEGIARTI000024769386", "analysis": "R4227-39 : registre des essais."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532079", "LEGIARTI000018532197", "LEGIARTI000024769386"], "facts": "Contrôle de l'inspection sur les extincteurs.", "source_outcome": "Dossier de maintenance et registre produits.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532079", "LEGIARTI000018532197", "LEGIARTI000024769386"], "facts": "Registre tenu, aucune maintenance consignée.", "source_outcome": "Preuve insuffisante.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024769386"], "facts": "Exercice tous les huit mois.", "source_outcome": "Périodicité méconnue.", "draft_outcome": "Même solution."}
+ ]
+}
