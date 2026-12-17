@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f5a233122294eca586451f6a89739f69936d9fcb727b6117b03c5361c9867b4f",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6222-12-1 permet à un jeune de seize à vingt-neuf ans, sans employeur, de commencer un cycle de formation en apprentissage pendant trois mois au plus, sous statut de stagiaire de la formation professionnelle ; s'il signe ensuite un contrat d'apprentissage, la durée du contrat est réduite du nombre de mois écoulés depuis le début du cycle. D. 6222-28-1 tire la conséquence salariale de cette réduction : l'apprenti dont le contrat est plus court que le cycle de formation en application de cet article est réputé, pour sa rémunération, avoir accompli une durée d'apprentissage égale au cycle. Sans ce renvoi, le lecteur de la loi pourrait croire que l'apprenti entré en cours de cycle est rémunéré comme un débutant de première année, alors qu'il bénéficie de la progression correspondant à l'ensemble du cycle. La rédaction du corpus présente l'article en un seul bloc ; la référence au « troisième alinéa » doit être lue comme visant la phrase relative à la réduction de durée. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037385961", "analysis": "L6222-12-1 : réduction de la durée du contrat."},
+  {"article_id": "LEGIARTI000041769591", "analysis": "D6222-28-1 : rémunération sur le cycle entier."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037385961", "LEGIARTI000041769591"], "facts": "Cycle de deux ans, contrat signé après trois mois en CFA.", "source_outcome": "Rémunération calculée sur deux ans.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037385961", "LEGIARTI000041769591"], "facts": "Contrat signé dès le début du cycle.", "source_outcome": "Pas de réduction, règle générale.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037385961"], "facts": "Jeune sans employeur après trois mois.", "source_outcome": "Fin du statut de stagiaire.", "draft_outcome": "Même solution."}
+ ]
+}
