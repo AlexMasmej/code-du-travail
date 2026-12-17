@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-17023d3336baf7d5d9211c39b38e2dfc9dd969e2a761e2300c8bf7b5172c7b99",
+ "conclusion": "regrouper",
+ "text": "Les deux. L. 5427-9 renvoie au pouvoir réglementaire les conditions du contrôle auquel est soumis l'organisme gestionnaire de l'assurance chômage mentionné à L. 5427-1. D. 5427-12, placé dans la même section, fait partie de ces conditions : il renvoie à un décret pris sur le rapport du ministre chargé des finances le montant et les modalités des versements que « les organismes contrôlés » doivent faire pour couvrir les frais du contrôle. Le pluriel vise l'ensemble des organismes soumis au contrôle organisé par la section, y compris ceux énumérés par D. 5427-4 (hors lot) ; il n'exclut pas l'organisme de L. 5427-1, dont le contrôle est la raison d'être même de ces dispositions. Une lecture restreinte aux seuls organismes de D. 5427-4 laisserait sans financement le contrôle de l'organisme principal. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018524670", "analysis": "D5427-12 : versements des organismes contrôlés."},
+  {"article_id": "LEGIARTI000018767153", "analysis": "L5427-9 : contrôle de l'organisme gestionnaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018524670", "LEGIARTI000018767153"], "facts": "Frais du contrôle de l'organisme gestionnaire.", "source_outcome": "Versement selon le décret.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018524670", "LEGIARTI000018767153"], "facts": "Organisme non soumis au contrôle de la section.", "source_outcome": "Pas de versement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018767153"], "facts": "Fixation des modalités du contrôle.", "source_outcome": "Voie réglementaire.", "draft_outcome": "Même solution."}
+ ]
+}
