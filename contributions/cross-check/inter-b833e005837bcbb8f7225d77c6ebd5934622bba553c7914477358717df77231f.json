@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b833e005837bcbb8f7225d77c6ebd5934622bba553c7914477358717df77231f",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 2141-9 fait bénéficier les syndicats représentatifs « dans l'entreprise » des dispositions relatives à la section syndicale et au délégué syndical. L. 2143-3 permet à chaque organisation représentative « dans l'entreprise ou l'établissement » d'au moins cinquante salariés de désigner un délégué syndical, la désignation pouvant intervenir au niveau de l'établissement constituant une communauté de travail. La représentativité s'apprécie au périmètre où elle est mesurée, les suffrages exprimés aux élections du CSE à ce niveau (L. 2122-1, hors lot). Un syndicat représentatif dans un seul établissement peut y désigner un délégué syndical et exercer les prérogatives attachées à la représentativité dans ce périmètre ; il ne l'est pas, de ce seul fait, dans l'entreprise entière, où sa représentativité dépend de l'agrégation des résultats de tous les établissements. Il ne peut donc ni désigner un délégué syndical central ni négocier les accords d'entreprise à ce titre. Les deux niveaux restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901610", "analysis": "L2141-9 : représentatifs dans l'entreprise."},
+  {"article_id": "LEGIARTI000052437195", "analysis": "L2143-3 : entreprise ou établissement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901610", "LEGIARTI000052437195"], "facts": "Syndicat à 12 % dans un établissement, 6 % au niveau de l'entreprise.", "source_outcome": "Délégué dans l'établissement seulement.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901610", "LEGIARTI000052437195"], "facts": "Syndicat représentatif au niveau de l'entreprise.", "source_outcome": "Prérogatives dans toute l'entreprise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000052437195"], "facts": "Établissement de moins de cinquante salariés.", "source_outcome": "Pas de désignation à ce niveau.", "draft_outcome": "Même solution."}
+ ]
+}
