@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-940b303185c87a0cd57daae219a7956fe98fa030fc4a74408da81f42d960cdae",
+ "conclusion": "regrouper",
+ "text": "Un examen approprié des yeux et de la vue, en sus de l'objet général de la visite. R. 4624-11 décrit l'objet de la visite d'information et de prévention, individuelle : interroger le salarié sur sa santé, l'informer des risques de son poste, le sensibiliser aux moyens de prévention, apprécier la nécessité d'une orientation vers le médecin du travail, l'informer du suivi. Le mot « notamment » permet d'y ajouter des examens spécifiques. R. 4542-17 subordonne l'affectation à un travail sur écran à « un examen et approprié des yeux et de la vue » dans le cadre de cette visite. La rédaction est fautive : le texte antérieur à 2017 visait « un examen préalable et approprié » ; la réécriture a supprimé « préalable » en laissant « et ». Le sens demeure : un examen adapté aux exigences du travail sur écran, avant l'affectation, et, si son résultat le justifie, un examen ophtalmologique complémentaire (« il bénéficie », l'accord au pluriel étant une coquille). Une correction rédactionnelle est nécessaire. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033769083", "analysis": "R4624-11 : objet de la VIP."},
+  {"article_id": "LEGIARTI000033769529", "analysis": "R4542-17 : examen des yeux, coquilles."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033769083", "LEGIARTI000033769529"], "facts": "Comptable embauché, VIP avec test de vision.", "source_outcome": "Affectation possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033769083", "LEGIARTI000033769529"], "facts": "Test révélant une baisse d'acuité.", "source_outcome": "Examen ophtalmologique prescrit.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769083"], "facts": "VIP sans question sur la santé.", "source_outcome": "Visite incomplète.", "draft_outcome": "Même solution."}
+ ]
+}
