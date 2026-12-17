@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1838c8eec04abb3575b2669d322400d60a74b13a5ce2307807af46113539c42e",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 233-89-1 (ancien code, toujours présent dans le corpus) répute conformes aux règles techniques applicables aux équipements d'occasion les machines qui étaient conformes, lors de leur mise en service à l'état neuf, aux règles de la période transitoire du décret du 29 juillet 1992 et qui ont été maintenues en état de conformité. R. 4313-14 (code recodifié) impose au responsable de la vente, location ou mise à disposition d'un équipement d'occasion de remettre un certificat attestant sa conformité « aux règles techniques qui lui sont applicables ». Pour une machine relevant de la présomption, les règles applicables s'apprécient au regard de cette présomption : le certificat peut attester sa conformité aux obligations visées, en se fondant sur sa conformité initiale aux règles transitoires et sur son maintien en état. Le certificat doit alors mentionner ce fondement. Les articles se lisent ensemble ; la coexistence de R. 233-89-1 avec le code recodifié appelle toutefois une vérification de sa vigueur.",
+ "sources": [
+  {"article_id": "LEGIARTI000018519007", "analysis": "R233-89-1 : présomption pour machines de la période transitoire."},
+  {"article_id": "LEGIARTI000019761264", "analysis": "R4313-14 : certificat de conformité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018519007", "LEGIARTI000019761264"], "facts": "Presse de 1994 conforme aux règles transitoires, entretenue, revendue.", "source_outcome": "Certificat de conformité possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018519007", "LEGIARTI000019761264"], "facts": "Même presse dont les protecteurs ont été retirés.", "source_outcome": "Présomption tombée, certificat impossible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019761264"], "facts": "Location d'un équipement d'occasion.", "source_outcome": "Certificat dû.", "draft_outcome": "Même solution."}
+ ]
+}
