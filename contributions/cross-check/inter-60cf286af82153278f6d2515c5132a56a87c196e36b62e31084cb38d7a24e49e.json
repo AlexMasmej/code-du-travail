@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-60cf286af82153278f6d2515c5132a56a87c196e36b62e31084cb38d7a24e49e",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 2135-4 permet aux syndicats et associations professionnels dont les ressources sont inférieures à 2 000 euros à la clôture d'un exercice d'établir leurs comptes sous la forme d'un simple livre chronologique des recettes et dépenses. D. 2135-3 permet à ceux dont les ressources n'excèdent pas 230 000 euros d'établir un bilan, un compte de résultat et une annexe simplifiés. Les deux textes emploient le verbe « peuvent » : ils ouvrent des facultés d'allègement, chacune réservée à un seuil, sans imposer la forme la plus légère. Une organisation sous 2 000 euros remplit aussi la condition de D. 2135-3 et peut donc choisir les comptes simplifiés, voire les comptes complets de droit commun. Les seuils s'emboîtent : livre en dessous de 2 000 euros, comptes simplifiés jusqu'à 230 000 euros, la faculté de D. 2135-3 cessant après deux exercices consécutifs au-dessus du seuil. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000030190833", "analysis": "D2135-4 : livre facultatif sous 2 000 euros."},
+  {"article_id": "LEGIARTI000030190841", "analysis": "D2135-3 : comptes simplifiés jusqu'à 230 000 euros."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000030190833", "LEGIARTI000030190841"], "facts": "Syndicat local à 1 500 euros de ressources.", "source_outcome": "Livre ou comptes simplifiés au choix.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000030190833", "LEGIARTI000030190841"], "facts": "Syndicat à 50 000 euros.", "source_outcome": "Pas de livre ; comptes simplifiés.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000030190841"], "facts": "Deux exercices à 250 000 euros.", "source_outcome": "Comptes complets.", "draft_outcome": "Même solution."}
+ ]
+}
