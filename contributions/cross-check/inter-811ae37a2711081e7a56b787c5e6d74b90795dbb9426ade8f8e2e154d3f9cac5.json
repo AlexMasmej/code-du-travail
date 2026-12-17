@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-811ae37a2711081e7a56b787c5e6d74b90795dbb9426ade8f8e2e154d3f9cac5",
+ "conclusion": "regrouper",
+ "text": "Oui, mais il n'en est qu'un élément, de portée limitée. R. 5421-3 ouvre le revenu de remplacement au travailleur étranger dans les mêmes conditions qu'au Français s'il est « en situation régulière au regard des dispositions réglementant son activité professionnelle salariée ». Ces dispositions sont celles du titre II du livre II de la cinquième partie (emploi des étrangers), dont L. 5221-2, qui exige pour entrer en France en vue d'un emploi salarié les documents et visas requis et un contrat visé ou une autorisation de travail. L. 5221-2 relève donc de ce corpus, mais il régit l'entrée sur le territoire : la régularité s'apprécie, pour l'indemnisation, au regard du droit actuel d'exercer une activité salariée, c'est-à-dire de la détention d'un titre de séjour ou d'une autorisation permettant de travailler (L. 5221-5 et R. 5221-48, hors lot, ce dernier listant les titres permettant l'inscription comme demandeur d'emploi). Une irrégularité d'entrée, régularisée depuis par un titre autorisant le travail, ne fait pas obstacle à l'indemnisation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903732", "analysis": "L5221-2 : conditions d'entrée."},
+  {"article_id": "LEGIARTI000018525143", "analysis": "R5421-3 : régularité au regard de l'activité salariée."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903732", "LEGIARTI000018525143"], "facts": "Étranger titulaire d'une carte de résident licencié.", "source_outcome": "Indemnisé comme un Français.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903732", "LEGIARTI000018525143"], "facts": "Étranger sans titre permettant de travailler.", "source_outcome": "Pas de revenu de remplacement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903732"], "facts": "Entrée sans visa, puis régularisation.", "source_outcome": "Situation appréciée à la date de la demande.", "draft_outcome": "Même solution."}
+ ]
+}
