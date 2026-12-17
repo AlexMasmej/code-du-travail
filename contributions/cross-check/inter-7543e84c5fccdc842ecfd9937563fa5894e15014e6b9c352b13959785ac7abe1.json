@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7543e84c5fccdc842ecfd9937563fa5894e15014e6b9c352b13959785ac7abe1",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6243-1 réserve l'aide unique aux employeurs d'apprentis de moins de 250 salariés aux contrats préparant un diplôme ou titre équivalant « au plus au baccalauréat ». L. 6522-4, dans sa rédaction en vigueur depuis le 1er janvier 2020, remplace outre-mer ces mots par « au niveau 5 », étendant l'aide jusqu'au bac+2. Cette rédaction est postérieure au décret du 8 janvier 2019 qui a créé le cadre national des certifications professionnelles, dans lequel le baccalauréat correspond au niveau 4 et le niveau 5 au bac+2 (BTS, DUT). Le même cadre est celui auquel L. 6332-14, I, 1°, se réfère expressément pour le niveau 6. Lire « niveau 5 » selon l'ancienne nomenclature de 1969, où le niveau V désignait le CAP, restreindrait l'aide outre-mer en deçà du droit commun, à rebours de l'objectif d'extension. Le niveau 5 s'entend donc du cadre national des certifications professionnelles. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037386341", "analysis": "L6243-1 : au plus le baccalauréat."},
+  {"article_id": "LEGIARTI000038983745", "analysis": "L6522-4 : niveau 5 outre-mer."},
+  {"article_id": "LEGIARTI000052437380", "analysis": "L6332-14 : référence au cadre national."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037386341", "LEGIARTI000038983745", "LEGIARTI000052437380"], "facts": "Apprenti en BTS à La Réunion.", "source_outcome": "Aide unique due.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037386341", "LEGIARTI000038983745", "LEGIARTI000052437380"], "facts": "Apprenti en licence pro en Martinique.", "source_outcome": "Pas d'aide unique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037386341"], "facts": "Apprenti en BTS en métropole.", "source_outcome": "Pas d'aide unique.", "draft_outcome": "Même solution."}
+ ]
+}
