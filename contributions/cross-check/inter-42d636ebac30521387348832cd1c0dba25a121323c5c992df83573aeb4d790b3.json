@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-42d636ebac30521387348832cd1c0dba25a121323c5c992df83573aeb4d790b3",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 3162-1 limite le travail effectif des jeunes travailleurs à huit heures par jour et trente-cinq heures par semaine, et permet d'y déroger, soit pour des activités fixées par décret lorsque l'organisation collective du travail le justifie (jusqu'à deux heures par jour et cinq par semaine, avec repos compensateur), soit à titre exceptionnel par l'inspecteur du travail après avis conforme du médecin (cinq heures par semaine). D. 4153-3 fixe, pour le mineur de quatorze à seize ans employé pendant les vacances scolaires, un régime spécial plus protecteur : trente-cinq heures par semaine et sept heures par jour au plus. Les dérogations de L. 3162-1 portent sur les durées maximales de huit heures et trente-cinq heures « fixées au premier alinéa » de cet article ; elles ne touchent pas le plafond propre de sept heures, qui encadre un emploi dérogatoire à l'interdiction de travail avant seize ans. Le mineur en vacances scolaires ne peut donc dépasser sept heures par jour ni trente-cinq par semaine, même dans les activités ouvertes aux dérogations. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532736", "analysis": "D4153-3 limite le mineur employé pendant les vacances scolaires à sept heures par jour et trente-cinq par semaine."},
+  {"article_id": "LEGIARTI000037385958", "analysis": "L3162-1 limite les jeunes travailleurs à huit heures par jour et trente-cinq par semaine, avec dérogations encadrées."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532736"], "facts": "Un collégien de quinze ans est employé en juillet dans un commerce.", "source_outcome": "Sept heures par jour, trente-cinq par semaine au plus.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037385958"], "facts": "Un apprenti de dix-sept ans travaille sur un chantier dont l'activité figure au décret de dérogation.", "source_outcome": "Jusqu'à dix heures par jour avec repos compensateur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532736", "LEGIARTI000037385958"], "facts": "Le mineur de quinze ans employé l'été travaille dans une activité visée par ce décret.", "source_outcome": "Plafond de sept heures maintenu : pas de dérogation.", "draft_outcome": "Même solution."}
+ ]
+}
