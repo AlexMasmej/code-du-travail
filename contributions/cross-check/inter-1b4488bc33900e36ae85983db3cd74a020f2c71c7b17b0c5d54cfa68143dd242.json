@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1b4488bc33900e36ae85983db3cd74a020f2c71c7b17b0c5d54cfa68143dd242",
+ "conclusion": "arbitrage-requis",
+ "text": "Le renvoi est vraisemblablement mal numéroté. R. 4228-34 impose des cabinets d'aisance et des urinoirs à proximité des pièces d'hébergement « dans les conditions déterminées par les articles R. 4228-11 et suivants ». La sous-section consacrée aux cabinets d'aisance s'ouvre pourtant par R. 4228-10, qui fixe le ratio minimal (un cabinet et un urinoir pour vingt hommes, deux cabinets pour vingt femmes), le poste d'eau, la séparation par sexe et le récipient pour garnitures périodiques ; R. 4228-11 et suivants (hors lot) portent sur l'aménagement et l'entretien. Littéralement, le renvoi exclut R. 4228-10 et laisse sans ratio les sanitaires de l'hébergement. La finalité du texte, qui est de garantir des installations suffisantes aux travailleurs hébergés, et la cohérence de la sous-section plaident pour inclure R. 4228-10, l'écart provenant probablement de la recodification de 2008 (décalage d'une unité). Le ratio fondé sur l'effectif présent simultanément dans l'établissement s'adapte toutefois mal à l'hébergement. Une correction du renvoi (« R. 4228-10 et suivants ») ou une règle propre est à arbitrer.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531928", "analysis": "R4228-34 : renvoi à R. 4228-11 et suivants."},
+  {"article_id": "LEGIARTI000018531982", "analysis": "R4228-10 : ratio, premier article de la sous-section."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531928", "LEGIARTI000018531982"], "facts": "Hébergement de 40 ouvriers hommes ; nombre de cabinets.", "source_outcome": "Ratio applicable seulement si R. 4228-10 inclus.", "draft_outcome": "À arbitrer."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531928", "LEGIARTI000018531982"], "facts": "Hébergement mixte.", "source_outcome": "Séparation par sexe incertaine.", "draft_outcome": "À arbitrer."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531982"], "facts": "Établissement de 20 femmes, sans hébergement.", "source_outcome": "Deux cabinets.", "draft_outcome": "Même solution."}
+ ]
+}
