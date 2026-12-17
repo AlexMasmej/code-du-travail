@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bd89db473f71663d8585715047e9bd30ebee3feba28e14ca978dee13df869e06",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5316-1 permet de charger des organismes publics ou privés, dans les conditions de L. 5316-2 (hors lot : conventionnement par l'État), du repérage et de l'accompagnement des personnes les plus éloignées de l'emploi ; ils participent au réseau pour l'emploi. D. 5316-8 fait publier une fois par an la liste des organismes « ayant la qualité » d'organisme mentionné à L. 5316-1. D. 5316-9 impose à l'organisme de transmettre au préfet de région, au plus tard le 31 décembre, ses prévisions d'exécution, son budget et le nombre prévisionnel de bénéficiaires ; à défaut, « l'application de la convention est suspendue » jusqu'à la transmission. La suspension n'est ni une résiliation ni un non-renouvellement : la convention subsiste, seule son exécution (notamment le financement) est gelée, et elle reprend de plein droit dès la transmission. L'organisme conserve donc la qualité qui résulte de la convention et figure sur la liste ; il n'en serait retiré qu'en cas de dénonciation ou d'expiration de la convention (règles hors lot). L'arrêté de publication peut utilement signaler les conventions suspendues. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048587805", "analysis": "L5316-1 : qualité issue du conventionnement."},
+  {"article_id": "LEGIARTI000049776782", "analysis": "D5316-8 : liste annuelle des organismes."},
+  {"article_id": "LEGIARTI000049776784", "analysis": "D5316-9 : suspension, non retrait."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048587805", "LEGIARTI000049776782", "LEGIARTI000049776784"], "facts": "Organisme conventionné à jour de ses transmissions.", "source_outcome": "Inscrit sur la liste.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048587805", "LEGIARTI000049776782", "LEGIARTI000049776784"], "facts": "Budget prévisionnel non transmis au 31 décembre.", "source_outcome": "Convention suspendue, organisme toujours listé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049776784"], "facts": "Transmission faite en février.", "source_outcome": "Reprise de la convention.", "draft_outcome": "Même solution."}
+ ]
+}
