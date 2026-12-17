@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-80bc9ed57d31cdb449f01d33c651c7e8005ab430c8cad77622cadf5af2f80001",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 8241-2 autorise le prêt de main-d'œuvre à but non lucratif et y rend applicables L. 1251-21 à L. 1251-24 du travail temporaire. L. 1251-24 ouvre aux salariés l'accès aux installations collectives de l'entreprise utilisatrice, notamment de restauration, et prévoit le remboursement des dépenses supplémentaires du CSE « suivant des modalités définies au contrat de mise à disposition ». Transposé au prêt de main-d'œuvre, ce contrat est la convention de mise à disposition du 2° de L. 8241-2, conclue entre l'entreprise prêteuse et l'entreprise utilisatrice. Le contenu minimal énuméré au 2° (durée, identité, salaires, charges, frais) n'est pas limitatif ; la convention doit en outre définir les modalités de remboursement au CSE lorsque l'accès aux installations génère des dépenses supplémentaires. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000035652858", "analysis": "L1251-24 : accès et remboursement au CSE."},
+  {"article_id": "LEGIARTI000036262964", "analysis": "L8241-2 : renvoi et convention du 2°."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035652858", "LEGIARTI000036262964"], "facts": "Salarié prêté déjeunant au restaurant d'entreprise subventionné par le CSE.", "source_outcome": "Remboursement selon la convention.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035652858", "LEGIARTI000036262964"], "facts": "Accès sans dépense supplémentaire pour le CSE.", "source_outcome": "Aucun remboursement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036262964"], "facts": "Salarié refusant la mise à disposition.", "source_outcome": "Pas de sanction.", "draft_outcome": "Même solution."}
+ ]
+}
