@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e197849fcdc40f33baeb554dd47623a3bb7a7f2ec05d84e66795a30607b06e3e",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 6222-26 fixe le salaire minimum de l'apprenti en pourcentage du SMIC (ou, à partir de 21 ans, du minimum conventionnel s'il est supérieur), selon l'âge et l'année d'exécution du contrat : de 27 % à 100 %. D. 6272-2 permet aux employeurs publics non industriels et commerciaux de « majorer la rémunération prévue par l'article D. 6222-26 de 10 points ou 20 points ». Le mot « points » ne peut viser que les points de pourcentage de la grille : un apprenti de 18 ans en première année passe de 43 % à 53 % ou 63 % du SMIC, et non de 43 % à 47,3 % ou 51,6 % (majoration relative de 10 % ou 20 %). La base de calcul reste celle de D. 6222-26 : pour les apprentis de 21 ans et plus, les points s'ajoutent au pourcentage du SMIC ou du minimum conventionnel retenu. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000038033238", "analysis": "D6222-26 fixe le salaire minimum de l'apprenti en pourcentage du SMIC selon âge et année."},
+  {"article_id": "LEGIARTI000041824965", "analysis": "D6272-2 permet aux employeurs publics de majorer cette rémunération de 10 ou 20 points."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038033238", "LEGIARTI000041824965"], "facts": "Une commune emploie un apprenti de 18 ans en première année et majore de 10 points.", "source_outcome": "53 % du SMIC.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038033238", "LEGIARTI000041824965"], "facts": "Un hôpital public majore de 20 points un apprenti de 17 ans en deuxième année.", "source_outcome": "59 % du SMIC.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038033238"], "facts": "Une entreprise privée emploie un apprenti de 26 ans.", "source_outcome": "100 % du SMIC, sans majoration de D. 6272-2.", "draft_outcome": "Même solution."}
+ ]
+}
