@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-fb15f1e144d83bb7ccdc177951214c30a87100fcabd2d2292dc6cf519680fbb7",
+ "conclusion": "arbitrage-requis",
+ "text": "R. 4216-2-1 impose dans les bâtiments neufs des espaces d'attente sécurisés pour les personnes handicapées, protégeant une heure au moins des fumées, flammes, rayonnement et ruine, et permet de les situer dans tous les espaces accessibles « à l'exception des sous-sols et des locaux à risques particuliers au sens des articles R. 4227-22 et R. 4227-24 ». R. 4227-22 vise « les locaux ou les emplacements » où sont entreposées ou manipulées des substances explosives, comburantes ou extrêmement inflammables, qui ne doivent contenir aucune source d'ignition et doivent être ventilés. R. 4216-2-1 n'exclut que des « locaux », alors que R. 4227-22 distingue local et emplacement. Une première lecture limite l'exclusion à l'emplacement de stockage lui-même, le reste du local pouvant accueillir l'espace d'attente s'il en remplit les exigences de protection. Une seconde lecture, protectrice, tient tout local contenant un tel emplacement pour un local à risques particuliers, l'espace d'attente devant préserver des personnes incapables de fuir pendant une heure à proximité d'une source d'incendie ou d'explosion. Arbitrage requis : préciser si l'emplacement disqualifie le local entier.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532097", "analysis": "R4227-22 vise locaux ou emplacements."},
+  {"article_id": "LEGIARTI000024768818", "analysis": "R4216-2-1 n'exclut que les locaux."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532097", "LEGIARTI000024768818"], "facts": "Local dédié au stockage de solvants.", "source_outcome": "Pas d'espace d'attente.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532097", "LEGIARTI000024768818"], "facts": "Armoire de solvants dans un grand atelier.", "source_outcome": "Exclusion de l'atelier incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024768818"], "facts": "Espace d'attente prévu en sous-sol.", "source_outcome": "Exclu.", "draft_outcome": "Même solution."}
+ ]
+}
