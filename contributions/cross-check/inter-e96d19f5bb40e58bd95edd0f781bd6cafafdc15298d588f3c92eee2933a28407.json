@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e96d19f5bb40e58bd95edd0f781bd6cafafdc15298d588f3c92eee2933a28407",
+ "conclusion": "garder-distinct",
+ "text": "Oui, au titre du régime spécial du CDD tremplin. L. 1243-2 ne permet au salarié en CDD de droit commun de rompre avant le terme que s'il justifie d'un CDI, avec un préavis. R. 5213-79-2, propre au CDD tremplin en entreprise adaptée, permet de suspendre le contrat pour une PMSMP ou une action d'insertion (1°), ou pour une période d'essai liée à une offre de CDI ou de CDD d'au moins six mois (2°), et prévoit qu'« en cas d'embauche à l'issue » de l'une de ces périodes le contrat est rompu sans préavis. La condition de durée de six mois ne figure qu'au 2° et ne concerne que la période d'essai ; pour l'embauche qui suit une PMSMP ou une action d'insertion, le texte n'exige aucune forme ni durée de contrat. La rupture sans préavis joue donc même pour un CDD de moins de six mois conclu à l'issue d'une PMSMP. Ce régime spécial, conçu pour favoriser la sortie vers l'emploi ordinaire, déroge à L. 1243-2, qui reste applicable aux CDD de droit commun. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000031087476", "analysis": "L1243-2 : rupture si CDI."},
+  {"article_id": "LEGIARTI000049123778", "analysis": "R5213-79-2 : rupture après PMSMP sans condition."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000031087476", "LEGIARTI000049123778"], "facts": "Salarié en CDD tremplin embauché en CDD de 3 mois après une PMSMP.", "source_outcome": "Rupture sans préavis.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000031087476", "LEGIARTI000049123778"], "facts": "Période d'essai pour un CDD de 3 mois.", "source_outcome": "Suspension non ouverte, 2°.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000031087476"], "facts": "CDD ordinaire, embauche en CDD ailleurs.", "source_outcome": "Pas de rupture anticipée.", "draft_outcome": "Même solution."}
+ ]
+}
