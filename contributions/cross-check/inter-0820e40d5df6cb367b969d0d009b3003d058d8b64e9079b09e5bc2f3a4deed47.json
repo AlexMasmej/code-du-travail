@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-0820e40d5df6cb367b969d0d009b3003d058d8b64e9079b09e5bc2f3a4deed47",
+  "conclusion": "regrouper",
+  "text": "Réponse à la question : oui. Le taux réduit de 45 % s’applique quand la décision d’attribution de l’aide prévoit, par dérogation, une durée hebdomadaire de sept heures. La « convention individuelle » de D. 5134-41 désigne l’acte que la loi appelle aujourd’hui « décision d’attribution de l’aide ». L. 5134-26 fixe à vingt heures la durée hebdomadaire minimale du contrat d’accompagnement dans l’emploi (CAE), « sauf lorsque la décision d’attribution de l’aide le prévoit » pour répondre à des difficultés particulièrement importantes. L. 5134-19-1 (hors dossier) confirme que l’aide à l’insertion professionnelle du contrat unique d’insertion est attribuée par une « décision d’attribution ». Pour un bénéficiaire du RSA financé par le département, elle est prise par le président du conseil départemental. La loi ne connaît plus de « convention individuelle » pour ce contrat. D. 5134-41 fixe la participation du département prévue par L. 5134-30-2 (hors dossier) à 88 % du montant forfaitaire du RSA pour une personne seule, dans la limite de l’aide versée. Il la réduit à 45 % « lorsque la convention individuelle […] prévoit une prise en charge de la durée hebdomadaire de travail égale à sept heures en application de la dérogation prévue à l’article L. 5134-26 ». Ce renvoi exprès à la dérogation de L. 5134-26, qui ne peut résulter que de la décision d’attribution, montre que l’acte visé est cette décision. Le mot « convention individuelle » est un vestige de l’ancien régime. Il ne crée pas une condition supplémentaire qui priverait la réduction d’objet. Le taux réduit ne vaut que pour une durée « égale à sept heures ». Une dérogation fixant une autre durée inférieure à vingt heures laisse le taux à 88 %. Rédaction commune proposée pour D. 5134-41, seconde phrase : « Toutefois, lorsque la décision d’attribution de l’aide mentionnée à l’article L. 5134-19-1 prévoit une prise en charge de la durée hebdomadaire de travail égale à sept heures en application de la dérogation prévue à l’article L. 5134-26, le taux de la participation mensuelle du département mentionné à l’alinéa précédent est réduit à 45 %. » Issue : identique dans les trois cas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000026549784",
+      "analysis": "L. 5134-26 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000026549784), version en vigueur depuis le 1er novembre 2012, sans note. Rang législatif. La durée hebdomadaire du CAE ne peut être inférieure à vingt heures, « sauf lorsque la décision d’attribution de l’aide le prévoit » en raison de difficultés particulièrement importantes du salarié. Avec une personne publique et en CDD, la durée peut varier sans dépasser la durée légale."
+    },
+    {
+      "article_id": "LEGIARTI000031694898",
+      "analysis": "D. 5134-41 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000031694898), version en vigueur depuis le 1er janvier 2016, sans note. Rang réglementaire. La participation mensuelle du département (L. 5134-30-2) est fixée à 88 % du montant forfaitaire du RSA pour une personne seule, dans la limite de l’aide versée. Elle est réduite à 45 % lorsque « la convention individuelle » prévoit une prise en charge de sept heures hebdomadaires en application de la dérogation de L. 5134-26."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000026549784",
+        "LEGIARTI000031694898"
+      ],
+      "facts": "Une commune recrute en CAE un bénéficiaire du RSA en grande difficulté. La décision d’attribution du président du conseil départemental prévoit une durée hebdomadaire de sept heures.",
+      "source_outcome": "La dérogation aux vingt heures résulte de la décision d’attribution (L. 5134-26). D. 5134-41 vise la prise en charge de sept heures « en application de la dérogation prévue à l’article L. 5134-26 », donc cette décision : la participation du département est de 45 % du montant forfaitaire.",
+      "draft_outcome": "Décision d’attribution prévoyant sept heures : 45 %. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000031694898",
+        "LEGIARTI000026549784"
+      ],
+      "facts": "La décision d’attribution concernant un autre bénéficiaire du RSA prévoit vingt heures hebdomadaires, sans dérogation.",
+      "source_outcome": "Aucune dérogation n’est appliquée (L. 5134-26). La participation du département reste fixée à 88 % du montant forfaitaire (D. 5134-41, premier alinéa), dans la limite de l’aide effectivement versée.",
+      "draft_outcome": "Pas de prise en charge de sept heures : 88 %. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000026549784",
+        "LEGIARTI000031694898"
+      ],
+      "facts": "La décision d’attribution prévoit, par dérogation, douze heures hebdomadaires.",
+      "source_outcome": "La dérogation de L. 5134-26 est utilisée, mais la durée n’est pas « égale à sept heures ». Le taux réduit de D. 5134-41 ne s’applique pas : la participation reste à 88 %.",
+      "draft_outcome": "Réduction réservée à une durée de sept heures : 88 %. Même issue."
+    }
+  ]
+}
