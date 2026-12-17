@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ba063b720c7a074c8842825024a30032951d29e80601175dca0629cbf31b21f6",
+ "conclusion": "arbitrage-requis",
+ "text": "Aucune règle propre n'est fixée. R. 2135-28, I, 2°, fait répartir la deuxième dotation du fonds paritaire entre organisations représentatives « dans les branches, au niveau national et multiprofessionnel » et interprofessionnel, mais ses alinéas ne répartissent les crédits que par branche : uniformément entre syndicats de salariés et selon l'audience pour les employeurs, pondérés par la part de contribution des entreprises de la ou des branches où l'organisation est représentative ; la contribution des entreprises hors branche va aux organisations interprofessionnelles, et un régime dérogatoire vise le secteur du cinéma, de l'audiovisuel et du spectacle. L. 2152-2 rend représentatives au niveau multiprofessionnel les organisations d'employeurs de l'économie sociale et solidaire, du spectacle et de l'agriculture, dont la représentativité repose sur celle acquise par elles ou leurs adhérents dans des branches hors champ interprofessionnel. À défaut de règle expresse, la part d'une organisation multiprofessionnelle ne peut être calculée que par les branches où elle-même est représentative, ce qui la confond avec une organisation de branche et prive la mention du niveau multiprofessionnel d'effet utile (hors spectacle). Une clé de répartition expresse est nécessaire.",
+ "sources": [
+  {"article_id": "LEGIARTI000037537473", "analysis": "R2135-28 : répartition par branche seulement."},
+  {"article_id": "LEGIARTI000051374362", "analysis": "L2152-2 : représentativité multiprofessionnelle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037537473", "LEGIARTI000051374362"], "facts": "Organisation multiprofessionnelle de l'ESS.", "source_outcome": "Pas de clé propre.", "draft_outcome": "À arbitrer."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037537473"], "facts": "Organisation d'employeurs du spectacle.", "source_outcome": "Régime dérogatoire du secteur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037537473", "LEGIARTI000051374362"], "facts": "Organisation multiprofessionnelle aussi représentative dans une branche.", "source_outcome": "Part au titre de la branche.", "draft_outcome": "Même solution."}
+ ]
+}
