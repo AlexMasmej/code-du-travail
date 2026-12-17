@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d0c39ecd2d242807bcbb9c5a06c00c6c8003241fd129682b95c33d2dffae47df",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4462-16 impose à l'employeur d'une installation pyrotechnique de limiter les projections de masses importantes et de s'assurer que parois, portes, fenêtres et vitrages des bâtiments « situés dans les zones d'effets » et pouvant être occupés par des travailleurs ne produisent pas d'éclats tranchants en cas de surpression, ainsi que d'éviter la chute d'éléments de toiture lors d'un événement dans une installation voisine. R. 4462-4, 2°, qualifie de notable la modification de « l'étendue des zones d'effets pyrotechniques retenues pour l'installation pyrotechnique considérée ». Les deux articles appartiennent au même chapitre consacré à la prévention du risque pyrotechnique, dont les zones d'effets sont déterminées par l'étude de sécurité de chaque installation (R. 4462-3, hors lot). Les zones de R. 4462-16 sont donc celles retenues par cette étude ; leur extension, modification notable, peut faire entrer de nouveaux bâtiments dans le champ des exigences sur les vitrages. Les articles se lisent ensemble ; un renvoi explicite à l'étude de sécurité clarifierait R. 4462-16.",
+ "sources": [
+  {"article_id": "LEGIARTI000028140617", "analysis": "R4462-16 vise les bâtiments situés dans les zones d'effets."},
+  {"article_id": "LEGIARTI000036483693", "analysis": "R4462-4, 2°, vise les zones d'effets retenues pour l'installation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000028140617", "LEGIARTI000036483693"], "facts": "Bureau occupé situé dans la zone d'effets retenue par l'étude.", "source_outcome": "Vitrages sans éclats tranchants exigés.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000028140617", "LEGIARTI000036483693"], "facts": "Extension de la zone d'effets englobant un atelier voisin.", "source_outcome": "Modification notable, atelier soumis aux exigences.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000028140617"], "facts": "Entrepôt hors zone, jamais occupé.", "source_outcome": "Exigence sur les vitrages non applicable.", "draft_outcome": "Même solution."}
+ ]
+}
