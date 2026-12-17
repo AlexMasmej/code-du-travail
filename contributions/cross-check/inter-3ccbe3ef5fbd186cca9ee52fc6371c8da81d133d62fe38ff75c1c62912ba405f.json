@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3ccbe3ef5fbd186cca9ee52fc6371c8da81d133d62fe38ff75c1c62912ba405f",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5134-57 permet au salarié en contrat jeune en entreprise de rompre sans préavis, par dérogation à L. 1237-1, pour être embauché en apprentissage ou en professionnalisation (1°) ou pour suivre « l'une des actions de formation professionnelle continue mentionnées à l'article L. 6313-1 » (2°). Depuis la loi du 5 septembre 2018, L. 6313-1 énumère les « actions concourant au développement des compétences » : actions de formation (1°), bilans de compétences (2°), validation des acquis (3°), apprentissage (4°). Le renvoi, rédigé en 2008, désignait l'ensemble des actions alors énumérées par cet article ; il doit se lire comme visant la liste actuelle, qui en a pris la place. Les actions de formation du 1° en relèvent à l'évidence, puisqu'elles en sont le noyau ; l'apprentissage est en outre déjà couvert par le 1° de L. 5134-57. L'expression désuète ne restreint pas le renvoi. Les articles se lisent ensemble ; la mise à jour de L. 5134-57 (dispositif d'ailleurs fermé aux nouvelles embauches) serait souhaitable.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903590", "analysis": "L5134-57 renvoie aux actions de formation professionnelle continue."},
+  {"article_id": "LEGIARTI000037385660", "analysis": "L6313-1 énumère les actions concourant au développement des compétences."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903590", "LEGIARTI000037385660"], "facts": "Salarié quittant son contrat pour une formation qualifiante.", "source_outcome": "Rupture sans préavis.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903590", "LEGIARTI000037385660"], "facts": "Salarié quittant son contrat pour un bilan de compétences.", "source_outcome": "Rupture sans préavis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903590"], "facts": "Salarié démissionnant pour un CDI ordinaire.", "source_outcome": "Préavis de droit commun.", "draft_outcome": "Même solution."}
+ ]
+}
