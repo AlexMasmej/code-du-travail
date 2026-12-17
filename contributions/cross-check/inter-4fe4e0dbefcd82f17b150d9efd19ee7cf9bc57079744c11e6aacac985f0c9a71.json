@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4fe4e0dbefcd82f17b150d9efd19ee7cf9bc57079744c11e6aacac985f0c9a71",
+ "conclusion": "arbitrage-requis",
+ "text": "Pas exactement. L. 1142-10 plafonne la pénalité pour défaut d'égalité professionnelle à 1 % des rémunérations et gains au sens de L. 242-1 CSS et L. 741-10 du code rural « versés » aux salariés au cours de l'année civile précédant l'expiration du délai de trois ans. D. 1142-13 calcule la pénalité sur les revenus d'activité pris en compte pour l'assiette de ces cotisations, « dus » au cours de cette même année. Les deux notions coïncident le plus souvent, mais divergent pour les rémunérations rattachées à une période et payées sur une autre (rappels de salaire, primes annuelles versées en janvier, décalage de paie) : « dus » renvoie au fait générateur, « versés » au paiement, qui est le critère de rattachement des cotisations de sécurité sociale. Le décret ne peut retenir une assiette plus large que le plafond légal. Il convient d'aligner le décret sur le terme « versés » de la loi.",
+ "sources": [
+  {"article_id": "LEGIARTI000038026059", "analysis": "D1142-13 : revenus dus."},
+  {"article_id": "LEGIARTI000051289090", "analysis": "L1142-10 : rémunérations versées, 1 %."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038026059", "LEGIARTI000051289090"], "facts": "Prime de l'année N payée en janvier N+1.", "source_outcome": "Rattachement à l'année discuté.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038026059", "LEGIARTI000051289090"], "facts": "Salaires mensuels payés dans le mois.", "source_outcome": "Assiettes identiques.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051289090"], "facts": "Délai supplémentaire d'un an accordé.", "source_outcome": "Pénalité différée.", "draft_outcome": "Même solution."}
+ ]
+}
