@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f36efd38e6f0656a1c15dfe8237332a7145dd74fca8b467aaad5496033c42e75",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5313-1 définit les missions des maisons de l'emploi et ouvre une aide de l'État à celles qui les respectent, selon un cahier des charges et des conditions fixées par décret en Conseil d'État. L. 5313-3 indique seulement qu'elles « peuvent » prendre la forme de groupements d'intérêt public, ce qui laisse croire à une liberté de forme. R. 5313-3, pris pour l'application de L. 5313-1, subordonne pourtant l'aide de l'État, attribuée par le préfet de région pour l'anticipation des mutations, le développement de l'emploi local et la réduction des obstacles à l'accès à l'emploi, à une constitution en association ou en GIP, avec majorité des voix aux membres fondateurs obligatoires. La forme reste libre en droit, mais conditionne le financement : le lecteur de L. 5313-1 et L. 5313-3 doit être orienté vers R. 5313-3, faute de quoi une structure sous une autre forme se croirait éligible. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018767088", "analysis": "L5313-1 : missions, aide de l'État."},
+  {"article_id": "LEGIARTI000021501207", "analysis": "R5313-3 : condition de forme."},
+  {"article_id": "LEGIARTI000024040883", "analysis": "L5313-3 : faculté de GIP."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018767088", "LEGIARTI000021501207", "LEGIARTI000024040883"], "facts": "Maison de l'emploi constituée en GIP.", "source_outcome": "Aide possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018767088", "LEGIARTI000021501207", "LEGIARTI000024040883"], "facts": "Maison de l'emploi gérée en régie par une intercommunalité.", "source_outcome": "Pas d'aide de l'État.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000021501207"], "facts": "Fondateurs obligatoires minoritaires au conseil.", "source_outcome": "Aide refusée.", "draft_outcome": "Même solution."}
+ ]
+}
