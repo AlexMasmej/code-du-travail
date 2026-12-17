@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d2b48242b65fc127b02f5424d3a7d3c043a417eac3fc337651341e37f3cd3fca",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 6342-1 attribue les obligations de l'employeur au titre des législations de sécurité sociale à la personne ou à l'organisme qui verse la rémunération du stagiaire, « sous réserve de l'application des dispositions du présent titre ». Ce titre (titre IV du livre III de la sixième partie) comprend, dans sa partie législative, L. 6342-2 et L. 6342-3, qui figurent dans le même chapitre consacré à la protection sociale du stagiaire. L. 6342-2 fait participer l'État aux cotisations de l'employeur qui rémunère le stagiaire, dans la même proportion qu'aux rémunérations ; L. 6342-3 fait prendre intégralement en charge par l'État, l'opérateur de compétences ou la région (ou les fonds pour les personnes handicapées) les cotisations du stagiaire qu'ils rémunèrent ou qui n'est pas rémunéré, sur des taux forfaitaires. Ces règles déterminent qui supporte la charge des cotisations et dérogent au principe du payeur de rémunération, notamment pour le stagiaire non rémunéré. Elles sont donc des réserves au sens de R. 6342-1. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904380", "analysis": "L6342-2 : participation de l'État."},
+  {"article_id": "LEGIARTI000018522408", "analysis": "R6342-1 : payeur de la rémunération, sous réserve du titre."},
+  {"article_id": "LEGIARTI000042195119", "analysis": "L6342-3 : prise en charge intégrale."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904380", "LEGIARTI000018522408", "LEGIARTI000042195119"], "facts": "Stagiaire non rémunéré d'une formation financée par la région.", "source_outcome": "Cotisations prises en charge par la région.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904380", "LEGIARTI000018522408", "LEGIARTI000042195119"], "facts": "Salarié en formation rémunéré par l'employeur avec aide de l'État.", "source_outcome": "Employeur redevable, État participe.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000042195119"], "facts": "Formation financée par le fonds pour l'insertion des handicapés.", "source_outcome": "Prise en charge par le fonds.", "draft_outcome": "Même solution."}
+ ]
+}
