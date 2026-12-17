@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-9f3ea3cf84559d3f047aa6d2a4ad85403a83ef7f67daa86da7a8100a2e8432ad",
+  "conclusion": "garder-distinct",
+  "text": "Première question. Les sources consultées ne montrent pas que la garantie soit encore versée, mais ne permettent pas non plus de l’exclure pour tous les salariés. Hors Mayotte, la loi n° 2003-47 du 17 janvier 2003 a fait converger la garantie de l’article 32 de la loi du 19 janvier 2000 et le SMIC afin de la rendre sans objet au 1er juillet 2005. À Mayotte, la garantie du II de l’article 35 de l’ordonnance n° 2017-1491 est distincte : 169 fois le taux horaire de 7,37 €, soit 1 245,53 € par mois. Pour un horaire collectif de 151,67 heures par mois et un plancher fixé à ce montant, celui de 85 % du SMIC devient plus élevé dès que le SMIC horaire dépasse 8,21 €, sans que la règle soit abrogée. Seconde question. Oui : une mention « À Mayotte, voir l’article R. 1524-6 » sous R. 1233-32 avertirait le lecteur. Rédaction commune testée : supprimer R. 1524-6 et laisser à R. 1233-32, pour tout le territoire, le seul renvoi à l’article 32 de la loi du 19 janvier 2000. Elle est rejetée, car elle retire le plancher propre à Mayotte. Supprimer la garantie des deux articles relèverait d’une décision de réforme, après vérification qu’aucun salarié n’en bénéficie.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000037560608",
+      "analysis": "R. 1524-6 (version du 7 novembre 2018) remplace, pour l’application de R. 1233-32 à Mayotte, la référence à l’article 32 de la loi du 19 janvier 2000 par celle du II de l’article 35 de l’ordonnance n° 2017-1491 du 25 octobre 2017. Selon la direction chargée du travail à Mayotte, ce II garantit aux salariés dont la durée du travail a été réduite un plancher mensuel de 169 fois le taux horaire en vigueur au 31 décembre 2017, soit 7,37 € (https://mayotte.deets.gouv.fr/sites/mayotte.deets.gouv.fr/IMG/pdf/smic_et_l_application_des_35_heures_a_mayotte-2.pdf). Le texte intégral de l’ordonnance (https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000035879962) n’a pas pu être ouvert : une éventuelle revalorisation ou un terme de la garantie reste à vérifier."
+    },
+    {
+      "article_id": "LEGIARTI000043521814",
+      "analysis": "R. 1233-32 (version du 1er juillet 2021, note d’entrée en vigueur à cette date) fixe la rémunération du congé de reclassement au-delà du préavis : au moins 65 % de la rémunération brute moyenne, avec deux planchers, 85 % du SMIC pour l’horaire collectif et 85 % de la garantie « versée par l’employeur » au titre de l’article 32 de la loi du 19 janvier 2000. Ce second plancher ne joue donc que si une garantie est effectivement versée. Le projet devenu la loi n° 2003-47 organisait une hausse annuelle du SMIC en vue de rendre la garantie sans objet au 1er juillet 2005 (https://www.senat.fr/leg/pjl02-021.html) ; cet objectif n’est pas à lui seul une abrogation."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000037560608", "LEGIARTI000043521814"],
+      "facts": "Une salariée d’un établissement situé à Lyon est en congé de reclassement au-delà de son préavis. Sa rémunération brute moyenne des douze derniers mois est de 3 000 €. Son employeur ne lui verse aucune garantie de rémunération. Le plancher de 85 % du SMIC est inférieur à 1 950 €.",
+      "source_outcome": "R. 1524-6 ne concerne que Mayotte. La rémunération est d’au moins 65 % de 3 000 €, soit 1 950 €. Le plancher lié à la garantie ne joue pas, faute de garantie versée (R. 1233-32).",
+      "draft_outcome": "La rédaction testée laisse R. 1233-32 inchangé hors de Mayotte. Le minimum est de 1 950 €. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000037560608", "LEGIARTI000043521814"],
+      "facts": "À Mayotte, un salarié à temps complet en congé de reclassement au-delà de son préavis relève du plancher du II de l’article 35 de l’ordonnance n° 2017-1491, que son employeur lui verse : 1 245,53 € par mois. Sa rémunération brute moyenne est de ce montant. Pour les besoins du test, le SMIC horaire est de 8 € et l’horaire collectif de 151,67 heures par mois.",
+      "source_outcome": "65 % de la moyenne font 809,59 € et 85 % du SMIC 1 031,36 €. Par l’effet de R. 1524-6, le second plancher est de 85 % de 1 245,53 €, soit 1 058,70 €. Le salarié a droit à 1 058,70 € au moins.",
+      "draft_outcome": "La garantie versée ne l’est pas au titre de l’article 32 de la loi du 19 janvier 2000, seul visé. Le second plancher disparaît et le minimum tombe à 1 031,36 €. Le résultat diffère des sources."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000037560608", "LEGIARTI000043521814"],
+      "facts": "Même salarié à Mayotte et même garantie versée de 1 245,53 €, avec un SMIC horaire de 9 € pour les besoins du test et un horaire collectif de 151,67 heures par mois.",
+      "source_outcome": "85 % du SMIC font 1 160,28 €, plus que les 1 058,70 € du plancher lié à la garantie. Le minimum est de 1 160,28 € : la garantie existe encore mais n’augmente plus la rémunération.",
+      "draft_outcome": "Le plancher de 85 % du SMIC donne aussi 1 160,28 €. Le résultat concorde à ce niveau de SMIC, sans rendre les deux règles équivalentes en dessous de 8,21 €."
+    }
+  ]
+}
