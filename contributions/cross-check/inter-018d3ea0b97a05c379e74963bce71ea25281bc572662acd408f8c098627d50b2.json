@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-018d3ea0b97a05c379e74963bce71ea25281bc572662acd408f8c098627d50b2",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 6222-26 fixe le salaire minimum de l'apprenti par tranche d'âge (16-17 ans, 18-20 ans, 21-25 ans, 26 ans et plus) et par année d'exécution du contrat (27 à 78 % du SMIC ou du minimum conventionnel, 100 % à partir de 26 ans). R. 6222-60 permet de porter à quatre ans le contrat du sportif de haut niveau et dispose que la rémunération de la quatrième année est « identique à celle prévue à l'article D. 6222-26 pour la troisième année ». Le renvoi vise le barème de troisième année, qui varie selon l'âge, et non un montant figé à la fin de la troisième année : pendant la quatrième année, l'apprenti perçoit le pourcentage de troisième année correspondant à sa tranche d'âge du moment. Un changement de tranche survenu en quatrième année (passage à 21 ans, par exemple) entraîne donc l'application du pourcentage de troisième année de la nouvelle tranche, à la date prévue pour les changements de tranche (règle hors lot). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033601837", "analysis": "R6222-60 aligne la quatrième année sur la troisième."},
+  {"article_id": "LEGIARTI000038033238", "analysis": "D6222-26 fixe le barème par âge et par année."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033601837", "LEGIARTI000038033238"], "facts": "Sportif de 19 ans en quatrième année.", "source_outcome": "67 % du SMIC.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033601837", "LEGIARTI000038033238"], "facts": "Sportif atteignant 21 ans en cours de quatrième année.", "source_outcome": "Passage à 78 % du SMIC ou du minimum conventionnel.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038033238"], "facts": "Apprenti de 26 ans.", "source_outcome": "100 % du SMIC ou du minimum conventionnel.", "draft_outcome": "Même solution."}
+ ]
+}
