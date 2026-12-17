@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b666a6cef16a83d59d4f4cb724f9a659e32d6b4a8bfcff152e459284a7222fc0",
+ "conclusion": "regrouper",
+ "text": "Non : elles reçoivent les études et rapports qui en sont tirés. R. 7345-10, 12°, charge le directeur général de l'Autorité des relations sociales des plateformes d'emploi (ARPE) de s'assurer de la collecte des statistiques de L. 7345-1, 5° (hors lot), et de « leur mise à disposition auprès des organisations représentatives sous un format lisible et compréhensible ». D. 7345-27, pris sur la collecte de données, habilite l'ARPE à exploiter ces données « pour produire exclusivement des études et rapports statistiques » ; ceux-ci ne peuvent présenter de données par secteur ou par plateforme que si aucune plateforme n'est identifiable, et sont mis à disposition des organisations représentatives de plateformes et de travailleurs. Le « format lisible et compréhensible » du 12° est précisément ces études et rapports : la mise à disposition des données brutes contredirait l'exclusivité d'usage et la protection contre l'identification. Le II de D. 7345-27, qui parle de « données communiquées », vise celles contenues dans les études, à usage limité aux missions des organisations et couvertes par une obligation de discrétion. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000047908385", "analysis": "R7345-10, 12°, charge le directeur général de l'ARPE de collecter les statistiques et de les mettre à disposition des organisations sous un format lisible."},
+  {"article_id": "LEGIARTI000049482369", "analysis": "D7345-27 limite l'exploitation des données à des études et rapports anonymisés mis à disposition des organisations représentatives."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000047908385", "LEGIARTI000049482369"], "facts": "L'ARPE publie un rapport annuel sur la rémunération des livreurs, agrégé sur le secteur.", "source_outcome": "Rapport mis à disposition des organisations représentatives.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000047908385", "LEGIARTI000049482369"], "facts": "Un syndicat de travailleurs demande le fichier brut transmis par une plateforme.", "source_outcome": "Refus : seules les études et rapports sont mis à disposition.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049482369"], "facts": "Un secteur ne compte que deux plateformes et un tableau sectoriel permettrait d'identifier l'une d'elles.", "source_outcome": "Présentation sectorielle exclue.", "draft_outcome": "Même solution."}
+ ]
+}
