@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4a025a3bdf5f61305afab5acc4304ceb3972c187083caf987fff03e4decc83de",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 3253-2 garantit par un superprivilège, en cas de sauvegarde, redressement ou liquidation judiciaire, les rémunérations de toute nature dues aux salariés « pour les soixante derniers jours de travail », dans la limite d'un plafond mensuel. L. 3253-5 fait payer aux façonniers, par priorité sur toute créance sauf celles de L. 3253-2, les sommes dues par leur donneur d'ordres en procédure collective, à concurrence des rémunérations dues à leurs propres salariés « au titre des soixante derniers jours de travail ou d'apprentissage précédant l'ouverture de la procédure ». Les deux textes emploient la même expression et doivent recevoir la même lecture. Ni l'un ni l'autre ne précise s'il s'agit de jours calendaires ou de jours effectivement travaillés. La référence à un plafond mensuel dans L. 3253-2 et la précision « précédant l'ouverture » dans L. 3253-5 orientent vers une période calendaire d'environ deux mois ; la mention « de travail » et, pour L. 3253-5, « ou d'apprentissage » orientent vers un décompte des jours effectivement accomplis, qui étend la période pour un salarié à temps partiel ou absent. Arbitrage requis : préciser le mode de décompte, commun aux deux articles.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902896", "analysis": "L3253-2 : soixante derniers jours de travail."},
+  {"article_id": "LEGIARTI000006902899", "analysis": "L3253-5 : même expression, avant l'ouverture."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902896", "LEGIARTI000006902899"], "facts": "Salarié à temps plein impayé depuis deux mois.", "source_outcome": "Superprivilège sur deux mois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902896", "LEGIARTI000006902899"], "facts": "Salarié travaillant deux jours par semaine.", "source_outcome": "Période couverte incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902896"], "facts": "Rémunération au-delà du plafond mensuel.", "source_outcome": "Excédent hors superprivilège.", "draft_outcome": "Même solution."}
+ ]
+}
