@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-23affd2cda03407e516bf7fbf17974fbe2c9e45af4cab4acf5f2b794bf59e5ab",
+  "conclusion": "garder-distinct",
+  "text": "Réponse à la question : oui. L’échelle de couvreur doit à la fois être fixée de manière à ne pouvoir ni glisser ni basculer (R. 4534-91) et être placée de manière que ses échelons soient horizontaux (R. 4323-82). Les deux exigences sont distinctes et se cumulent. R. 4323-82 s’applique à toutes « les échelles, escabeaux et marchepieds » utilisés pour des travaux temporaires en hauteur. Il exige une stabilité assurée pendant l’accès et l’utilisation, et des échelons ou marches horizontaux. R. 4534-91 relève des prescriptions propres au bâtiment et aux travaux publics (chapitre IV du titre III). Pour les échelles plates de couvreur, posées sur le versant de la toiture, il impose une fixation qui empêche le glissement et le basculement. Cette exigence est plus stricte que la simple stabilité, mais elle ne règle pas l’orientation des échelons. Les prescriptions du chapitre BTP s’appliquent aux employeurs dont les travailleurs accomplissent ces travaux (R. 4534-1, hors dossier). Elles ne déclarent pas écartées les règles générales applicables aux équipements de travail : la règle spéciale ajoute une exigence sans retirer celle de R. 4323-82. Sur une toiture en pente, des échelons horizontaux supposent en pratique que l’échelle de couvreur suive la ligne de plus grande pente du versant. Posée en biais pour atteindre un point latéral, elle présente des échelons inclinés, même si elle est solidement fixée. Une échelle posée dans la pente mais seulement appuyée, sans fixation, méconnaît R. 4534-91 même si ses échelons sont horizontaux. Rédaction commune proposée pour R. 4534-91 : « Les échelles plates, dites “échelles de couvreurs”, sont fixées de manière à ne pouvoir ni glisser ni basculer, sans préjudice des dispositions de l’article R. 4323-82. » Issue : identique dans les trois cas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018529121",
+      "analysis": "R. 4534-91 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018529121), version en vigueur depuis le 1er mai 2008, sans note. Rang réglementaire, prescriptions BTP sur les travaux sur toitures. Les échelles plates dites « de couvreurs » sont fixées de manière à ne pouvoir ni glisser ni basculer. L’article ne traite pas de l’orientation des échelons."
+    },
+    {
+      "article_id": "LEGIARTI000018531338",
+      "analysis": "R. 4323-82 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018531338), version en vigueur depuis le 1er mai 2008, sans note. Rang réglementaire, règles générales des équipements de travail pour les travaux temporaires en hauteur. Échelles, escabeaux et marchepieds sont placés de manière que leur stabilité soit assurée pendant l’accès et l’utilisation, et que leurs échelons ou marches soient horizontaux. Le texte ne prévoit pas d’exception pour les échelles de couvreur."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000018529121",
+        "LEGIARTI000018531338"
+      ],
+      "facts": "Un couvreur pose une échelle de toit dans le sens de la pente, accrochée au faîtage par son crochet, pour remplacer des tuiles.",
+      "source_outcome": "Le crochet empêche le glissement et le basculement (R. 4534-91). Posée selon la ligne de plus grande pente, l’échelle a des échelons horizontaux (R. 4323-82). Les deux exigences sont remplies.",
+      "draft_outcome": "Fixation et horizontalité des échelons : conforme. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000018531338",
+        "LEGIARTI000018529121"
+      ],
+      "facts": "Pour atteindre un châssis de toit décalé, l’échelle de couvreur est accrochée au faîtage mais posée en biais sur le versant. Ses échelons sont nettement inclinés.",
+      "source_outcome": "La fixation de R. 4534-91 est assurée, mais les échelons ne sont pas horizontaux. R. 4323-82, qui s’applique à toutes les échelles, n’est pas respecté : l’installation n’est pas conforme.",
+      "draft_outcome": "R. 4534-91 ne dispense pas de R. 4323-82 : non conforme. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000018529121",
+        "LEGIARTI000018531338"
+      ],
+      "facts": "L’échelle de couvreur est posée dans le sens de la pente, échelons horizontaux, mais simplement appuyée sur les tuiles, sans crochet ni ancrage.",
+      "source_outcome": "L’horizontalité des échelons et une stabilité apparente (R. 4323-82) ne suffisent pas. R. 4534-91 exige une fixation qui empêche glissement et basculement : non conforme.",
+      "draft_outcome": "Les deux exigences sont cumulatives, et l’absence de fixation rend l’installation non conforme. Même issue."
+    }
+  ]
+}
