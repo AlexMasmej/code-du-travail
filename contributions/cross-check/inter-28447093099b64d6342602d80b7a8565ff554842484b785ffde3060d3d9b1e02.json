@@ -1,0 +1,18 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-28447093099b64d6342602d80b7a8565ff554842484b785ffde3060d3d9b1e02",
+ "conclusion": "regrouper",
+ "text": "Les textes s'emboîtent. L. 8323-2 interdit à Saint-Pierre-et-Miquelon d'engager, conserver ou employer, directement ou par personne interposée, un étranger non muni d'un titre l'autorisant à travailler. L. 8323-2-1 adapte l'amende administrative de L. 8253-1 en remplaçant la référence à L. 8251-1 et L. 8251-2 par L. 8323-2 ; R. 8323-2 opère la même substitution pour R. 8253-1 (amende due par travailleur) et R. 8253-2 (montant, réitération). L. 5523-6 dispense de l'autorisation de travail de L. 8323-2 l'étranger venu exercer une activité salariée de trois mois au plus dans un domaine figurant sur la liste du décret pris pour L. 5221-2-1. L'emploi d'un tel étranger, dans les conditions de la dispense, ne méconnaît donc pas L. 8323-2 et ne donne pas lieu à l'amende ; elle redevient encourue, par travailleur, si la durée excède trois mois ou si l'activité ne figure pas sur la liste. Faute d'équivalent local de L. 8251-2, le simple recours aux services d'un employeur fautif n'est pas visé. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904908", "analysis": "L8323-2 : interdiction locale."},
+  {"article_id": "LEGIARTI000037379602", "analysis": "L5523-6 : dispense trois mois."},
+  {"article_id": "LEGIARTI000049048044", "analysis": "L8323-2-1 : adaptation de L. 8253-1."},
+  {"article_id": "LEGIARTI000049996553", "analysis": "R8323-2 : adaptation réglementaire."},
+  {"article_id": "LEGIARTI000050030999", "analysis": "R8253-1 : amende par travailleur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904908", "LEGIARTI000037379602", "LEGIARTI000049048044", "LEGIARTI000049996553", "LEGIARTI000050030999"], "facts": "Étranger employé deux mois dans un domaine de la liste, sans titre.", "source_outcome": "Pas d'amende.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904908", "LEGIARTI000037379602", "LEGIARTI000049048044", "LEGIARTI000049996553", "LEGIARTI000050030999"], "facts": "Mission prolongée à cinq mois sans titre.", "source_outcome": "Amende par travailleur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006904908"], "facts": "Emploi par prête-nom.", "source_outcome": "Interdiction applicable.", "draft_outcome": "Même solution."}
+ ]
+}
