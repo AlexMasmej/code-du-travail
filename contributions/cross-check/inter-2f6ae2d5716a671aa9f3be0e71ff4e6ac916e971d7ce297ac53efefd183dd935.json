@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2f6ae2d5716a671aa9f3be0e71ff4e6ac916e971d7ce297ac53efefd183dd935",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5423-8 attribue l'allocation de solidarité spécifique par périodes de six mois renouvelables (un an pour les dispensés de recherche d'emploi). R. 5425-1 permet la reprise du versement après une activité professionnelle ou une formation rémunérée, à l'expiration des droits à l'assurance chômage et à condition qu'elle intervienne au plus quatre ans « après la date d'admission à l'allocation considérée ou la date de son dernier renouvellement ». L'alternative couvre les deux situations : l'allocataire jamais renouvelé, pour qui seule la date d'admission existe, et celui dont le droit a été renouvelé, pour qui le « dernier » renouvellement est par construction postérieur à l'admission. Le texte désignant le dernier acte d'attribution, le délai court de la date la plus récente, ce qui assure la cohérence avec l'attribution par périodes et favorise la reprise. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018525068", "analysis": "R5423-8 : périodes renouvelables."},
+  {"article_id": "LEGIARTI000038893004", "analysis": "R5425-1 : quatre ans depuis admission ou dernier renouvellement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018525068", "LEGIARTI000038893004"], "facts": "Admission en 2020, dernier renouvellement en 2022, reprise demandée en 2025.", "source_outcome": "Délai couru depuis 2022, reprise possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018525068", "LEGIARTI000038893004"], "facts": "Admission en 2020 sans renouvellement, reprise en 2025.", "source_outcome": "Plus de quatre ans, reprise exclue.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038893004"], "facts": "Droits à l'assurance chômage non épuisés.", "source_outcome": "Reprise différée.", "draft_outcome": "Même solution."}
+ ]
+}
