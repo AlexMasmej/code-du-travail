@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-fe3e13a9588bd44483f77e8a88a6b34c55fdcd0c56750c0c29426a503a964350",
+ "conclusion": "garder-distinct",
+ "text": "Oui : les deux textes visent des populations complémentaires. R. 5411-9 définit la disponibilité immédiate de droit commun : la personne sans activité professionnelle, sans formation et dont la situation personnelle permet d'occuper sans délai un emploi est « considérée » comme disponible. L. 5411-7 vise au contraire les personnes qui ne peuvent pas occuper un emploi sans délai (activité occasionnelle ou réduite, formation…) et permet de les « réputer » disponibles par fiction, dans les conditions fixées par décret ; R. 5411-10 en dresse la liste (activité réduite jusqu'à 78 heures, formation de 40 heures au plus, absence de 35 jours, maladie ou incarcération de 15 jours au plus). R. 5411-9 ne met donc pas en œuvre L. 5411-7 : il vise les personnes réellement disponibles, que la loi ne couvre pas, tandis que R. 5411-10 applique la fiction légale. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903813", "analysis": "L5411-7 : disponibilité réputée."},
+  {"article_id": "LEGIARTI000050929387", "analysis": "R5411-9 : disponibilité réelle."},
+  {"article_id": "LEGIARTI000055155235", "analysis": "R5411-10 : cas réputés."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903813", "LEGIARTI000050929387", "LEGIARTI000055155235"], "facts": "Demandeur sans activité ni formation.", "source_outcome": "Disponible au titre de R. 5411-9.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903813", "LEGIARTI000050929387", "LEGIARTI000055155235"], "facts": "Demandeur travaillant 50 heures par mois.", "source_outcome": "Réputé disponible, R. 5411-10.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000055155235"], "facts": "Arrêt maladie de trois semaines.", "source_outcome": "Non réputé disponible.", "draft_outcome": "Même solution."}
+ ]
+}
