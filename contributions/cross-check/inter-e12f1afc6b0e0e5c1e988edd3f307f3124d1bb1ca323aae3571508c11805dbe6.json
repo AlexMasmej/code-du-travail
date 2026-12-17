@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e12f1afc6b0e0e5c1e988edd3f307f3124d1bb1ca323aae3571508c11805dbe6",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5221-19 porte devant le ministre chargé de l'immigration les recours hiérarchiques dirigés contre les décisions de R. 5221-17 (hors lot) et des articles « R. 5221-32 et suivants », c'est-à-dire la section relative au renouvellement de l'autorisation de travail. R. 5221-36 figure dans cette section et permet de refuser le premier renouvellement lorsque le contrat a été rompu dans les six mois suivant l'embauche, sauf privation involontaire d'emploi ou violation grave par l'employeur. Ce refus est une décision de renouvellement au sens du renvoi : il relève donc du recours hiérarchique auprès du ministre chargé de l'immigration, sans préjudice du recours contentieux. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033333034", "analysis": "R5221-19 : recours au ministre."},
+  {"article_id": "LEGIARTI000055027224", "analysis": "R5221-36 : refus de premier renouvellement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033333034", "LEGIARTI000055027224"], "facts": "Refus après démission au quatrième mois.", "source_outcome": "Recours hiérarchique au ministre.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033333034", "LEGIARTI000055027224"], "facts": "Licenciement économique au troisième mois.", "source_outcome": "Refus non fondé, privation involontaire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000055027224"], "facts": "Rupture au huitième mois.", "source_outcome": "Motif inapplicable.", "draft_outcome": "Même solution."}
+ ]
+}
