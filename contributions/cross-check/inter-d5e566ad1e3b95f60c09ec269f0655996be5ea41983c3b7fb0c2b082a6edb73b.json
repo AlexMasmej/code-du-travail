@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d5e566ad1e3b95f60c09ec269f0655996be5ea41983c3b7fb0c2b082a6edb73b",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4451-1, 4°, a, inclut dans le champ du chapitre l'exposition au radon dans les lieux de travail en sous-sol et rez-de-chaussée « en tenant compte » des zones à potentiel radon de L. 1333-22 du code de la santé publique (hors lot). La formule ne limite pas le champ à ces zones : elle fait du zonage un élément de l'évaluation des risques, non une condition d'application. R. 4451-15, I, 4°, impose des mesurages lorsque l'évaluation montre que la concentration de radon est susceptible d'atteindre ou dépasser 300 Bq/m³ en moyenne annuelle pour les activités du 4°. Hors zone, la probabilité est plus faible et l'évaluation pourra généralement conclure à l'absence de risque sans mesurage ; mais si des éléments concrets (nature du sol, mesure antérieure, local confiné) indiquent un dépassement possible, le seuil déclenche les mesurages. La comparaison avec la rédaction du b, qui vise des lieux spécifiques sans zonage, confirme que le zonage module sans exclure. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037024909", "analysis": "R4451-15, I, 4° : seuil de 300 Bq/m³."},
+  {"article_id": "LEGIARTI000043948560", "analysis": "R4451-1, 4°, a : en tenant compte des zones."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037024909", "LEGIARTI000043948560"], "facts": "Atelier en sous-sol hors zone, mesure de dépistage à 450 Bq/m³.", "source_outcome": "Mesurages obligatoires.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037024909", "LEGIARTI000043948560"], "facts": "Bureau au rez-de-chaussée hors zone, ventilé, sans indice.", "source_outcome": "Évaluation sans mesurage.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037024909"], "facts": "Dose de 2 mSv par an à l'organisme entier.", "source_outcome": "Mesurages au titre du 1°.", "draft_outcome": "Même solution."}
+ ]
+}
