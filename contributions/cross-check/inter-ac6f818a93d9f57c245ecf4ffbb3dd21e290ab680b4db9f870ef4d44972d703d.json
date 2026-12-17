@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ac6f818a93d9f57c245ecf4ffbb3dd21e290ab680b4db9f870ef4d44972d703d",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le dit pas. R. 1251-13, pour les entreprises de travail temporaire, règle trois opérations : absorption ou fusion (garantie au moins égale au cumul), apport partiel d'actif (garantie de la bénéficiaire augmentée à proportion du chiffre d'affaires apporté) et scission (ventilation au prorata du chiffre d'affaires). R. 7123-22, pour les agences de mannequins, reprend la fusion et la scission, cette dernière ventilée au prorata de la masse salariale, mais omet l'apport partiel d'actif. L'analogie conduirait à augmenter la garantie de l'agence bénéficiaire en fonction de l'augmentation de sa masse salariale (critère propre aux agences de mannequins) ; à défaut, la garantie de droit commun se recalcule à l'échéance annuelle sur la base de la nouvelle activité (règles de montant hors lot), laissant un décalage pendant lequel les mannequins transférés seraient moins couverts. Le silence, entre deux textes pourtant calqués l'un sur l'autre, ne permet pas de trancher entre oubli et choix. Arbitrage requis : compléter R. 7123-22 pour l'apport partiel d'actif.",
+ "sources": [
+  {"article_id": "LEGIARTI000018521586", "analysis": "R7123-22 omet l'apport partiel d'actif."},
+  {"article_id": "LEGIARTI000018537360", "analysis": "R1251-13 règle l'apport par le chiffre d'affaires."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018521586", "LEGIARTI000018537360"], "facts": "Fusion de deux agences de mannequins.", "source_outcome": "Garantie au moins cumulée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018521586", "LEGIARTI000018537360"], "facts": "Apport de la branche défilés d'une agence à une autre.", "source_outcome": "Ajustement de garantie non prévu.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018521586"], "facts": "Scission inégale en masse salariale.", "source_outcome": "Ventilation proportionnelle.", "draft_outcome": "Même solution."}
+ ]
+}
