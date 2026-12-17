@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-911f24cc468c11be8f5363ce143a98d1aed86e6c4d065a28fd2060543b4d8c24",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7124-13 interdit de publier sur les mineurs engagés ou produits « dans les conditions prévues aux articles L. 7124-1 et L. 7124-4 » des informations autres que celles concernant leur création artistique ; L. 7124-27 punit cette méconnaissance de 6 000 euros d'amende et, en récidive, de deux ans d'emprisonnement. L. 7124-4-1, issu de la loi du 19 octobre 2020 sur les enfants influenceurs, précise que lorsque l'enfant est engagé en application du 5° de L. 7124-1 (activité de vidéos en ligne, hors lot), l'autorisation individuelle prend la forme d'un agrément. Cet article ne crée pas un régime d'engagement distinct : il fixe seulement la forme de l'autorisation exigée par L. 7124-1, 5°. Le mineur engagé avec cet agrément l'est donc « dans les conditions prévues à l'article L. 7124-1 », au sens de L. 7124-13 et L. 7124-27. L'interprétation stricte de la loi pénale n'y fait pas obstacle, le texte d'incrimination visant déjà L. 7124-1. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904647", "analysis": "L7124-13 vise les mineurs engagés selon L7124-1."},
+  {"article_id": "LEGIARTI000006904664", "analysis": "L7124-27 sanctionne avec le même renvoi."},
+  {"article_id": "LEGIARTI000042440637", "analysis": "L7124-4-1 fixe seulement la forme de l'autorisation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904647", "LEGIARTI000006904664", "LEGIARTI000042440637"], "facts": "Article de presse sur la vie privée d'un enfant influenceur agréé.", "source_outcome": "Amende de 6 000 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904647", "LEGIARTI000006904664", "LEGIARTI000042440637"], "facts": "Critique de la vidéo de l'enfant.", "source_outcome": "Publication licite.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006904664"], "facts": "Récidive de publication interdite.", "source_outcome": "Deux ans d'emprisonnement.", "draft_outcome": "Même solution."}
+ ]
+}
