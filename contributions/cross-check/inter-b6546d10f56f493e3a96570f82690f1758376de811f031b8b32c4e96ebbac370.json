@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b6546d10f56f493e3a96570f82690f1758376de811f031b8b32c4e96ebbac370",
+ "conclusion": "regrouper",
+ "text": "Oui, R. 4412-56 est un cas particulier de la règle générale. L. 4624-8 institue le dossier médical en santé au travail de tout travailleur et prévoit sa transmission par le médecin du travail au médecin inspecteur du travail « en cas de risque pour la santé publique ou à sa demande ». R. 4412-56, propre au suivi des travailleurs exposés aux agents chimiques dangereux, prévoit la communication du dossier au médecin inspecteur « sur sa demande » et, avec l'accord du travailleur, à un médecin de son choix. Le dossier visé est le même, enrichi des données d'exposition chimique ; la communication sur demande correspond au second cas de L. 4624-8. Le règlement ne reprend pas le cas du risque pour la santé publique, qui reste applicable en vertu de la loi, même pour ces travailleurs. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530817", "analysis": "R4412-56 : communication sur demande."},
+  {"article_id": "LEGIARTI000043908383", "analysis": "L4624-8 : transmission au MIT."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530817", "LEGIARTI000043908383"], "facts": "Médecin inspecteur demandant le dossier d'un salarié exposé au benzène.", "source_outcome": "Communication.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530817", "LEGIARTI000043908383"], "facts": "Cluster de pathologies menaçant la santé publique.", "source_outcome": "Transmission spontanée, L. 4624-8.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043908383"], "facts": "Futur employeur demandant les expositions.", "source_outcome": "Refus, confidentialité.", "draft_outcome": "Même solution."}
+ ]
+}
