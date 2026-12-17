@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-93ed65ac58aaad2c68e7f23c0cd14fff075586d9f122b086ee3b31cfe25f958e",
+ "conclusion": "regrouper",
+ "text": "Seulement une prime due au titre de l'ancien régime. Dans sa rédaction antérieure au 1er septembre 2017, L. 5425-3 instituait une prime forfaitaire pour le bénéficiaire de l'ASS reprenant une activité ; depuis cette date, il se borne à réputer formulée une demande de prime d'activité (L. 841-1 du code de la sécurité sociale, hors lot). L. 5312-1, 4°, charge France Travail de verser, pour le compte de l'État, la prime forfaitaire de L. 5425-3 « dans sa rédaction antérieure au 1er septembre 2017 », ce qui confirme que cette prime ne subsiste qu'à titre transitoire, pour les droits nés avant la réforme. Le 6° de R. 5423-3, qui exclut des ressources prises en compte pour l'ASS « les primes forfaitaires instituées » par L. 5425-3, vise nécessairement cette même prime : la version actuelle de l'article n'en institue aucune. Une somme versée après le 1er septembre 2017 au titre de droits ouverts antérieurement reste exclue ; aucune autre somme ne l'est. La prime d'activité elle-même n'entre pas dans le 6°. Le renvoi devrait préciser « dans sa rédaction antérieure au 1er septembre 2017 ».",
+ "sources": [
+  {"article_id": "LEGIARTI000033813698", "analysis": "L5425-3, depuis 2017, répute formulée par le bénéficiaire de l'ASS qui reprend une activité une demande de prime d'activité."},
+  {"article_id": "LEGIARTI000045920175", "analysis": "R5423-3, 6°, exclut des ressources pour l'ASS les primes forfaitaires instituées par L. 5425-3."},
+  {"article_id": "LEGIARTI000053606086", "analysis": "L5312-1 fait verser par France Travail la prime forfaitaire de L. 5425-3 dans sa rédaction antérieure au 1er septembre 2017."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045920175", "LEGIARTI000053606086"], "facts": "Un allocataire perçoit en 2018 le solde d'une prime forfaitaire ouverte en 2017 sous l'ancien régime.", "source_outcome": "Somme exclue des ressources pour l'ASS.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033813698", "LEGIARTI000045920175"], "facts": "Un allocataire de l'ASS reprend une activité en 2025 et perçoit la prime d'activité.", "source_outcome": "Hors 6° : pas une prime forfaitaire de L. 5425-3.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033813698", "LEGIARTI000053606086"], "facts": "Un allocataire invoque en 2025 une prime forfaitaire de L. 5425-3 pour une reprise d'activité récente.", "source_outcome": "Aucune prime instituée par la version actuelle.", "draft_outcome": "Même solution."}
+ ]
+}
