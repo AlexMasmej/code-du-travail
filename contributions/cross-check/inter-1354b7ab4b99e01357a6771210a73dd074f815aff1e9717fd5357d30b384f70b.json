@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1354b7ab4b99e01357a6771210a73dd074f815aff1e9717fd5357d30b384f70b",
+ "conclusion": "garder-distinct",
+ "text": "Non sur les deux points. R. 5221-46 impose de présenter l'autorisation de travail sans délai « à toute demande des autorités mentionnées à l'article L. 8271-17 ». Celui-ci énumère limitativement, pour l'emploi d'étrangers sans titre : les agents de contrôle de l'inspection du travail (le « Outre » introduisant seulement cette première catégorie), les agents et officiers de police judiciaire, les agents des douanes et les agents du CNAPS commissionnés par son directeur et assermentés. L. 8271-1-2 dresse une liste plus large, pour le travail illégal en général, incluant au 4° les agents agréés et assermentés des organismes de sécurité sociale et de la MSA. 1° Ces derniers ne figurent pas à L. 8271-17 : ils ne sont pas des autorités au sens de R. 5221-46, même s'ils peuvent, dans leurs propres contrôles de travail illégal, demander d'autres documents. 2° L'agent du CNAPS n'est visé que s'il est commissionné et assermenté : tant qu'il ne l'est pas, il n'a pas la qualité d'autorité de contrôle, et le refus de lui présenter l'autorisation n'est pas un manquement à R. 5221-46. Les listes restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000018525686", "analysis": "R5221-46 renvoie aux autorités de L. 8271-17."},
+  {"article_id": "LEGIARTI000049049547", "analysis": "L8271-17 liste limitée, CNAPS assermenté."},
+  {"article_id": "LEGIARTI000054334961", "analysis": "L8271-1-2 inclut la sécurité sociale au 4°."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018525686", "LEGIARTI000049049547", "LEGIARTI000054334961"], "facts": "Inspecteur du travail demandant l'autorisation de travail.", "source_outcome": "Présentation sans délai.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018525686", "LEGIARTI000049049547", "LEGIARTI000054334961"], "facts": "Inspecteur URSSAF demandant l'autorisation de travail.", "source_outcome": "Pas une autorité de L. 8271-17.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049049547"], "facts": "Agent du CNAPS non encore assermenté.", "source_outcome": "Pas compétent.", "draft_outcome": "Même solution."}
+ ]
+}
