@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-73bfee700590b9386112cacc1ad0be74b636b965121762d40a0191ee3f6b4bea",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7232-6 distingue trois modes d'exercice des services à la personne : le placement (mode mandataire, 1°), la mise à disposition à titre onéreux de travailleurs recrutés par l'organisme (2°) et la fourniture de prestations de services (3°). D. 7233-1 impose une facture détaillée lorsque l'organisme assure « la fourniture aux personnes physiques de prestations de services à la personne ». Cette formule vise les services à la personne fournis contre rémunération par l'organisme, et non le seul 3° de L. 7232-6 : dans la mise à disposition, l'organisme reste l'employeur de l'intervenant, dont le numéro d'immatriculation (6°), le taux horaire et le décompte du temps (7° et 8°) figurent naturellement sur la facture, et la personne doit pouvoir justifier des sommes acquittées pour l'avantage fiscal de L. 7233-2. La facture est donc due pour la mise à disposition. Dans le mode mandataire, où la personne est l'employeur et rémunère directement le salarié, la facture porte sur les frais de gestion facturés par l'organisme. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022517789", "analysis": "L7232-6 : trois modes d'exercice."},
+  {"article_id": "LEGIARTI000033747505", "analysis": "D7233-1 : mentions de la facture."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022517789", "LEGIARTI000033747505"], "facts": "Association mettant à disposition une aide à domicile.", "source_outcome": "Facture détaillée due.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022517789", "LEGIARTI000033747505"], "facts": "Mode mandataire.", "source_outcome": "Facture des frais de gestion.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033747505"], "facts": "Organisme agréé non déclaré.", "source_outcome": "Mention de l'absence d'avantage fiscal.", "draft_outcome": "Même solution."}
+ ]
+}
