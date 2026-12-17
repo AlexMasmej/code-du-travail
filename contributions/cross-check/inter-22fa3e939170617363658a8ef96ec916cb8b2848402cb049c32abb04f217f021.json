@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-22fa3e939170617363658a8ef96ec916cb8b2848402cb049c32abb04f217f021",
+ "conclusion": "regrouper",
+ "text": "Oui, depuis 2025. D. 5213-92, issu du décret de 2016 entré en vigueur en 2017, laisse l'agence régionale de santé définir librement, dans son appel à candidatures, « le ou les territoires d'intervention » du dispositif d'emploi accompagné. L. 5213-2-1, I, dans sa rédaction issue de la loi pour le plein emploi applicable au 1er janvier 2025, organise désormais ce dispositif « sous la forme de plateformes départementales de services intégrés ». La loi postérieure encadre la compétence réglementaire antérieure : l'ARS conserve le pouvoir de définir les territoires d'intervention et de sélectionner les gestionnaires, mais doit le faire de façon à constituer une plateforme par département, couvrant l'ensemble de son territoire. Un territoire peut être découpé en sites à l'intérieur du département, mais ne peut ni excéder le département ni laisser une partie du département sans plateforme. D. 5213-92 doit être lu à la lumière de la loi nouvelle et gagnerait à être actualisé. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033730549", "analysis": "D5213-92 : territoires fixés par l'ARS."},
+  {"article_id": "LEGIARTI000048590283", "analysis": "L5213-2-1 : plateformes départementales."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033730549", "LEGIARTI000048590283"], "facts": "Appel à candidatures pour un département.", "source_outcome": "Plateforme départementale.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033730549", "LEGIARTI000048590283"], "facts": "Territoire interdépartemental unique.", "source_outcome": "Contraire à la loi.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033730549"], "facts": "Deux gestionnaires dans un département.", "source_outcome": "Possible au sein de la plateforme.", "draft_outcome": "Même solution."}
+ ]
+}
