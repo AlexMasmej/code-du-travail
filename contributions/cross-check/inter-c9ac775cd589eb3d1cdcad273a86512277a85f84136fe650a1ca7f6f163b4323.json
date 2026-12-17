@@ -1,0 +1,46 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-c9ac775cd589eb3d1cdcad273a86512277a85f84136fe650a1ca7f6f163b4323",
+  "conclusion": "regrouper",
+  "text": "Oui à la première question, non à la seconde. Dans sa version du 28 mai 2026, l’article L. 1321-4 exige que la date d’entrée en vigueur du règlement intérieur soit postérieure d’un mois à l’accomplissement des « formalités de publicité », la communication à l’inspecteur du travail intervenant en même temps ; il ne mentionne aucun dépôt. L’article R. 1321-3 fait courir ce délai de la dernière des formalités « de publicité et de dépôt » : lorsque le dépôt est postérieur à la publicité, il reporterait la date minimale au-delà de ce que la loi exige. Le décret d’application ne peut ajouter cette condition : le délai court de la publicité. Rédaction proposée de R. 1321-3 : « Le délai prévu au deuxième alinéa de l’article L. 1321-4 court à compter de la dernière en date des formalités de publicité. » Le renvoi aux articles R. 1321-1 et R. 1321-2, absents du corpus, est à ajuster pour ne viser que les formalités de publicité ; l’obligation de dépôt qu’ils prévoiraient n’est pas en cause ici, seule son incidence sur le délai.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018536913",
+      "analysis": "R. 1321-3 (version du 1er mai 2008) fait courir le délai du deuxième alinéa de L. 1321-4 à compter de la dernière en date des formalités de publicité et de dépôt définies à R. 1321-1 et R. 1321-2. Il inclut ainsi le dépôt dans le point de départ, ce que le texte légal en vigueur ne prévoit pas."
+    },
+    {
+      "article_id": "LEGIARTI000054140230",
+      "analysis": "L. 1321-4 (version du 28 mai 2026) subordonne l’introduction du règlement intérieur à l’avis du comité social et économique, impose l’indication de sa date d’entrée en vigueur, « postérieure d’un mois à l’accomplissement des formalités de publicité », et sa communication à l’inspecteur du travail en même temps que la publicité. Ces règles valent aussi pour la modification ou le retrait de clauses. Il ne mentionne pas de dépôt."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000018536913", "LEGIARTI000054140230"],
+      "facts": "Un règlement intérieur, soumis à l’avis du comité, fait l’objet le 1er septembre 2026 de ses formalités de publicité et de sa communication à l’inspecteur du travail ; il est déposé le même jour. Il fixe son entrée en vigueur au 2 octobre 2026.",
+      "source_outcome": "Toutes les formalités ont eu lieu le 1er septembre : la date du 2 octobre respecte le délai d’un mois.",
+      "draft_outcome": "Le délai court de la publicité du 1er septembre : date régulière. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018536913", "LEGIARTI000054140230"],
+      "facts": "La publicité et la communication à l’inspecteur ont lieu le 1er septembre 2026, mais le dépôt n’intervient que le 15 septembre. Le règlement fixe son entrée en vigueur au 2 octobre 2026.",
+      "source_outcome": "Selon L. 1321-4, le délai court de la publicité et la date du 2 octobre est régulière ; R. 1321-3, lu à la lettre, le ferait courir du 15 septembre et exigerait une date postérieure au 15 octobre. La loi prévaut : l’entrée en vigueur au 2 octobre est régulière.",
+      "draft_outcome": "La rédaction proposée fait courir le délai de la publicité : date régulière. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000018536913", "LEGIARTI000054140230"],
+      "facts": "Le dépôt a lieu le 1er septembre 2026, mais les formalités de publicité ne sont accomplies que le 20 septembre. Le règlement fixe son entrée en vigueur au 5 octobre 2026.",
+      "source_outcome": "Moins d’un mois sépare la publicité de la date choisie : celle-ci ne respecte pas L. 1321-4, ni R. 1321-3.",
+      "draft_outcome": "Le délai court du 20 septembre : la date du 5 octobre est trop précoce. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018536913", "LEGIARTI000054140230"],
+      "facts": "Une clause du règlement intérieur est modifiée après avis du comité ; la modification est publiée le 1er septembre 2026 et prévoit une entrée en vigueur au 15 septembre 2026.",
+      "source_outcome": "Les règles de L. 1321-4 s’appliquent à la modification : la date du 15 septembre ne respecte pas le délai d’un mois.",
+      "draft_outcome": "Même délai à compter de la publicité : date trop précoce. Le résultat est le même."
+    }
+  ]
+}
