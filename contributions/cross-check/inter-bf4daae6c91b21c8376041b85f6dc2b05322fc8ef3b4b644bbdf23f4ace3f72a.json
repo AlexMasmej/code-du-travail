@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bf4daae6c91b21c8376041b85f6dc2b05322fc8ef3b4b644bbdf23f4ace3f72a",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6325-23 permet aux entreprises de travail temporaire de conclure des contrats de professionnalisation à durée déterminée, les activités pratiques étant exercées dans le cadre de missions d'intérim. D. 6325-10 organise un double tutorat : l'entreprise utilisatrice désigne un tuteur chargé, pendant les mises à disposition, des missions des 1° à 3° de D. 6325-7 (hors lot : accueil, organisation de l'activité, liaison avec l'organisme de formation) ; l'entreprise de travail temporaire, l'association intermédiaire ou le groupement d'employeurs désigne « également un tuteur » chargé des missions des 4° et 5° (suivi et évaluation). La dernière phrase écarte pour « ce tuteur » les conditions de D. 6325-6 et D. 6325-9 (hors lot : qualification, expérience, nombre de salariés suivis). Par sa place et son antécédent immédiat, « ce tuteur » désigne le tuteur de l'entreprise de travail temporaire ; la dispense se justifie par le caractère limité de ses missions. Le tuteur de l'entreprise utilisatrice, qui encadre l'activité quotidienne, reste soumis à ces conditions. Une rédaction plus explicite lèverait l'ambiguïté. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904275", "analysis": "L6325-23 : professionnalisation en intérim."},
+  {"article_id": "LEGIARTI000042906810", "analysis": "D6325-10 : double tutorat, dispense du tuteur ETT."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904275", "LEGIARTI000042906810"], "facts": "Tuteur désigné par l'agence d'intérim sans deux ans d'expérience.", "source_outcome": "Dispensé des conditions.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904275", "LEGIARTI000042906810"], "facts": "Tuteur de l'entreprise utilisatrice sans qualification requise.", "source_outcome": "Conditions applicables.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000042906810"], "facts": "Groupement d'employeurs désignant un tuteur.", "source_outcome": "Même dispense.", "draft_outcome": "Même solution."}
+ ]
+}
