@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-566ffaf47318b7f2cd711daff12bc5e077a9b54b4a80700dd430788206e5b62c",
+ "conclusion": "regrouper",
+ "text": "Non. L. 4311-7, 6°, renvoie au décret en Conseil d'État les conditions dans lesquelles le respect de normes est réputé satisfaire aux règles techniques ; il ne qualifie pas lui-même ces normes. R. 4313-76 et R. 4313-77, pour les machines de R. 4313-78 (hors lot, machines dangereuses de l'annexe IV de la directive 2006/42/CE), visent les « normes harmonisées » : ouvrent la voie du contrôle interne de la fabrication les seules machines fabriquées conformément à des normes harmonisées couvrant l'ensemble des règles techniques pertinentes ; à défaut, examen CE de type ou assurance qualité complète. Le décret a usé de l'habilitation du 6° en réservant la présomption de conformité aux normes harmonisées européennes, dont les références sont publiées au Journal officiel de l'Union, conformément à la directive. Une norme nationale non harmonisée n'emporte pas cette présomption et ne permet pas la procédure de contrôle interne ; le fabricant doit recourir à l'une des procédures de R. 4313-77. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019761013", "analysis": "R4313-77 : procédures hors normes harmonisées."},
+  {"article_id": "LEGIARTI000019761018", "analysis": "R4313-76 : contrôle interne avec normes harmonisées."},
+  {"article_id": "LEGIARTI000043894051", "analysis": "L4311-7, 6° : habilitation sur les normes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019761013", "LEGIARTI000019761018", "LEGIARTI000043894051"], "facts": "Scie circulaire conçue selon une norme NF non harmonisée.", "source_outcome": "Examen CE de type ou assurance qualité.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019761013", "LEGIARTI000019761018", "LEGIARTI000043894051"], "facts": "Même scie selon une norme EN harmonisée complète.", "source_outcome": "Contrôle interne possible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019761013", "LEGIARTI000019761018"], "facts": "Norme harmonisée couvrant partiellement les exigences.", "source_outcome": "Procédures de R. 4313-77.", "draft_outcome": "Même solution."}
+ ]
+}
