@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-73c12316afdc922560f4f56f9b08c2cc09a3c5766871a52fd483e79c6e79afda",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3142-30 répute acquis l'accord de l'employeur sur le congé sabbatique à défaut de réponse dans les trente jours « à compter de la présentation de la demande ». D. 3142-14 fait courir de la même « présentation de la demande » prévue à D. 3142-19 (hors lot) les délais de L. 3142-29 permettant de différer le départ. Les deux textes retiennent le même point de départ, et le mot « présentation » a un sens précis en matière de lettre recommandée : c'est la date à laquelle le pli est présenté au domicile du destinataire, non celle du retrait. Le destinataire qui ne retire pas la lettre ne peut se prévaloir de sa propre carence pour retarder le cours du délai ; la date de première présentation, portée sur l'avis de réception, fait donc courir les deux délais. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033509328", "analysis": "D3142-14 fait courir les délais de report de la présentation."},
+  {"article_id": "LEGIARTI000036262899", "analysis": "L3142-30 fait courir le délai de réponse de la présentation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033509328", "LEGIARTI000036262899"], "facts": "Lettre présentée et retirée le jour même.", "source_outcome": "Délais courant de ce jour.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033509328", "LEGIARTI000036262899"], "facts": "Lettre présentée le 2 mai, non réclamée.", "source_outcome": "Délais courant du 2 mai.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036262899"], "facts": "Employeur muet trente-et-un jours après la présentation.", "source_outcome": "Accord réputé acquis.", "draft_outcome": "Même solution."}
+ ]
+}
