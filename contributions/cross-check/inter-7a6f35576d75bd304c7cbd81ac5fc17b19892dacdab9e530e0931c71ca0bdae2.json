@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7a6f35576d75bd304c7cbd81ac5fc17b19892dacdab9e530e0931c71ca0bdae2",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5134-72-1 fixe un plafond général : le montant de l'aide à l'insertion professionnelle versée au titre d'un contrat initiative-emploi « ne peut excéder » 47 % du SMIC brut horaire, dans la limite de la durée légale. R. 5134-65 fait fixer les taux de prise en charge par arrêté du préfet de région, en référence à ce même article. L. 5134-19-4 permet au département qui participe au financement de majorer ces taux, et rappelle le plafond de L. 5134-72-1 lorsque l'aide est entièrement à sa charge. Ce rappel ne signifie pas que le plafond est écarté dans l'hypothèse du cofinancement : L. 5134-72-1 vise l'aide versée au titre du contrat, quel qu'en soit le financeur, et la majoration départementale ne modifie pas la nature de l'aide. Le plafond s'applique donc au taux majoré ; la mention expresse dans le cas du financement intégral s'explique par le fait que le département y fixe seul le taux, sans arrêté préfectoral. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000021338328", "analysis": "R5134-65 fait fixer les taux par le préfet."},
+  {"article_id": "LEGIARTI000026549834", "analysis": "L5134-72-1 plafonne toute aide à 47 %."},
+  {"article_id": "LEGIARTI000027573690", "analysis": "L5134-19-4 permet la majoration départementale."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000021338328", "LEGIARTI000026549834", "LEGIARTI000027573690"], "facts": "Taux préfectoral de 35 % pour un CIE.", "source_outcome": "Aide sous le plafond.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000021338328", "LEGIARTI000026549834", "LEGIARTI000027573690"], "facts": "Département majorant à 55 % pour un bénéficiaire du RSA.", "source_outcome": "Plafonné à 47 %.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000026549834"], "facts": "Salarié travaillant 39 heures.", "source_outcome": "Aide limitée à 35 heures.", "draft_outcome": "Même solution."}
+ ]
+}
