@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ac1c0c4ca6fdca452cc199b84470970e2b3204406b3da5c9681721ea8b1205f1",
+ "conclusion": "regrouper",
+ "text": "Les trois conditions se cumulent. L. 5123-2, 4°, permet à l'État d'accorder, par convention d'aide au passage à temps partiel conclue pour éviter des licenciements économiques, une allocation aux salariés acceptant la transformation de leur temps plein en temps partiel, et plafonne les ressources nettes garanties à 90 % de la rémunération nette antérieure. R. 5123-40 fixe la condition d'accès : une durée de travail inférieure d'au moins un cinquième à la durée légale. R. 5123-41 prévoit une allocation dégressive versée deux ans au plus, son montant, sa durée exacte, le partage du financement entre l'État et l'employeur et les garanties des salariés étant fixés par arrêté (hors lot). L'articulation est donc la suivante : le salarié doit passer à 28 heures hebdomadaires au plus pour être éligible ; l'allocation, dégressive, complète son salaire à temps partiel sans que l'ensemble dépasse 90 % de sa rémunération nette antérieure ; elle cesse au plus tard au bout de deux ans. Les trois règles portent sur des éléments différents (accès, montant, durée) d'un même dispositif. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018526940", "analysis": "R5123-41 : deux ans maximum, dégressif."},
+  {"article_id": "LEGIARTI000018526942", "analysis": "R5123-40 : réduction d'un cinquième au moins."},
+  {"article_id": "LEGIARTI000025076605", "analysis": "L5123-2 : plafond de 90 %."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018526940", "LEGIARTI000018526942", "LEGIARTI000025076605"], "facts": "Passage de 35 à 24 heures.", "source_outcome": "Allocation dans la limite de 90 %, deux ans.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018526940", "LEGIARTI000018526942", "LEGIARTI000025076605"], "facts": "Passage de 35 à 30 heures.", "source_outcome": "Réduction insuffisante, pas d'allocation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018526940"], "facts": "Troisième année de temps partiel.", "source_outcome": "Plus de versement.", "draft_outcome": "Même solution."}
+ ]
+}
