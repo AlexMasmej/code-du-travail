@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f61d0ef5cf4feab301888ed5d3c70d84a51ee296f864fa3828ac02bdf2969d83",
+ "conclusion": "regrouper",
+ "text": "Oui aux deux questions. L. 6323-13, dans sa version valable jusqu'au 1er janvier 2027, impose aux entreprises d'au moins cinquante salariés, lorsque le salarié n'a bénéficié en huit ans ni des entretiens professionnels de L. 6315-1 ni d'une formation non obligatoire, un abondement correctif de son compte personnel de formation et le versement d'une somme fixée par décret dans la limite de six fois le montant annuel d'alimentation, sous peine d'un versement au Trésor majoré de 100 %. R. 6323-3, en vigueur sans limite de date, fixe cet abondement à 3 000 euros, versés à la Caisse des dépôts avec les informations nécessaires, au plus tard le dernier jour du trimestre civil suivant l'entretien. 1) Le décret ne se lit qu'avec la loi : pour qu'il reste intelligible après le 1er janvier 2027, le corpus doit reprendre la version de L. 6323-13 en vigueur à cette date (ou signaler son abrogation, qui priverait R. 6323-3 de base). 2) Le lecteur de la loi, qui n'y trouve qu'un plafond, doit être renvoyé à R. 6323-3 pour le montant et l'échéance. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000052437094", "analysis": "L6323-13 impose l'abondement correctif du CPF, plafonné à six fois le montant annuel, jusqu'au 1er janvier 2027."},
+  {"article_id": "LEGIARTI000053428063", "analysis": "R6323-3 fixe l'abondement à 3 000 euros, versés à la CDC au plus tard le dernier jour du trimestre suivant l'entretien."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000052437094", "LEGIARTI000053428063"], "facts": "Une entreprise de 80 salariés constate lors de l'entretien de mars 2026 qu'un salarié n'a eu ni entretien ni formation en huit ans.", "source_outcome": "3 000 euros versés à la CDC au plus tard le 30 juin 2026.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000052437094", "LEGIARTI000053428063"], "facts": "L'entreprise ne verse rien et est contrôlée.", "source_outcome": "Mise en demeure puis versement au Trésor majoré de 100 %.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000052437094", "LEGIARTI000053428063"], "facts": "Un entretien en février 2027 révèle la même situation.", "source_outcome": "Lecture dépendant de la version de L. 6323-13 en vigueur en 2027.", "draft_outcome": "Corpus à compléter de cette version."}
+ ]
+}
