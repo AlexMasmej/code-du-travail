@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6ad423552da4f7605e81b3e8ef17606c8f325b694f4133b9a650351d50cbe530",
+ "conclusion": "garder-distinct",
+ "text": "Oui. R. 4313-24 interdit d'introduire une demande d'examen CE de type auprès de plus d'un organisme notifié pour un même modèle : la règle vise les demandes concurrentes et suppose un organisme habilité saisi. R. 4313-34 organise un cas distinct : l'organisme toujours habilité qui ne statue pas dans le délai ; le changement d'organisme passe alors par une réclamation au ministre, qui peut l'autoriser. R. 4313-88 prévoit le retrait d'habilitation par arrêté, qui règle le sort des dossiers détenus. Lorsque l'habilitation est retirée, l'organisme ne peut plus délivrer d'attestation : la demande initiale devient sans objet et il n'existe plus de demande pendante auprès d'un organisme notifié. Le demandeur peut donc saisir un autre organisme sans l'autorisation de R. 4313-34, réservée à la carence d'un organisme habilité ; l'arrêté de retrait peut organiser le transfert des dossiers. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000019761188", "analysis": "R4313-34 : carence, autorisation du ministre."},
+  {"article_id": "LEGIARTI000019761222", "analysis": "R4313-24 : organisme unique."},
+  {"article_id": "LEGIARTI000033699336", "analysis": "R4313-88 : retrait d'habilitation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019761188", "LEGIARTI000019761222", "LEGIARTI000033699336"], "facts": "Habilitation retirée en cours d'examen d'un modèle de presse.", "source_outcome": "Nouvel organisme saisi librement.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019761188", "LEGIARTI000019761222", "LEGIARTI000033699336"], "facts": "Organisme habilité silencieux au-delà du délai.", "source_outcome": "Réclamation et autorisation du ministre.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019761222"], "facts": "Demande déposée simultanément auprès de deux organismes.", "source_outcome": "Interdite.", "draft_outcome": "Même solution."}
+ ]
+}
