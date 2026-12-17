@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-df8c59fff5880f3b77f5b06fe02a30d5975df2d338afae24b1005a756e62ae1b",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4641-2, 2°, en présentant les formations du Conseil d'orientation des conditions de travail, indique que la commission générale est présidée par le président de la section sociale du Conseil d'État. R. 4641-10, consacré à la commission générale, répète cette règle et la complète par deux suppléances successives : un président de commission spécialisée, puis le directeur général du travail ou son représentant. Les deux mentions sont concordantes et ne créent aucun conflit ; la règle complète figure à R. 4641-10. Une rédaction unique est possible en ne conservant à R. 4641-2 que la désignation des formations et de leurs fonctions (orientation, consultation), la présidence et ses suppléances étant fixées par R. 4641-10, ou en remplaçant la mention de R. 4641-2 par un renvoi à cet article. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000044804693", "analysis": "R4641-10 : présidence et suppléances."},
+  {"article_id": "LEGIARTI000044804723", "analysis": "R4641-2 : présidence répétée."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000044804693", "LEGIARTI000044804723"], "facts": "Séance présidée par le président de la section sociale.", "source_outcome": "Règle identique aux deux articles.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000044804693", "LEGIARTI000044804723"], "facts": "Président de la section sociale absent.", "source_outcome": "Président de commission spécialisée (R. 4641-10).", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044804693"], "facts": "Présidents de commission absents.", "source_outcome": "Directeur général du travail.", "draft_outcome": "Même solution."}
+ ]
+}
