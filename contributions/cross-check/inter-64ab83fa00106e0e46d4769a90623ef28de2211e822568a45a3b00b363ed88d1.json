@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-64ab83fa00106e0e46d4769a90623ef28de2211e822568a45a3b00b363ed88d1",
+ "conclusion": "arbitrage-requis",
+ "text": "R. 7124-33 fait porter la fraction de rémunération de l'enfant affectée au pécule sur « le salaire et la rémunération perçue par l'enfant conformément aux articles L. 7123-6 et L. 7123-12 à L. 7123-16 ». L. 7123-6 définit la rémunération du mannequin pour l'exploitation de l'enregistrement de sa présentation, qui n'est pas un salaire lorsque sa présence n'est plus requise et qu'elle dépend du produit de l'exploitation ; L. 7124-11 soumet cette rémunération d'image de l'enfant aux règles de la sous-section sur la rémunération des enfants. En revanche, L. 7123-12 définit l'activité d'agence de mannequins (mise à disposition à titre onéreux de mannequins qu'elle embauche) et les articles suivants (hors lot pour L. 7123-13 à L. 7123-16) régissent la licence : ils ne définissent aucune rémunération. Le renvoi en bloc paraît issu de la recodification de 2008 et peut se lire de deux façons : viser, outre la rémunération d'image, les salaires versés par une agence de mannequins à l'enfant qu'elle emploie ; ou n'avoir d'effet utile que par L. 7123-6, la plage L. 7123-12 à L. 7123-16 étant une erreur de renvoi. Arbitrage requis : rectifier ou préciser le renvoi.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904602", "analysis": "L7123-6 définit la rémunération d'image."},
+  {"article_id": "LEGIARTI000006904610", "analysis": "L7123-12 définit l'agence, pas une rémunération."},
+  {"article_id": "LEGIARTI000006904645", "analysis": "L7124-11 applique L7123-6 à l'enfant."},
+  {"article_id": "LEGIARTI000018521452", "analysis": "R7124-33 renvoie à une plage inadaptée."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904602", "LEGIARTI000006904610", "LEGIARTI000006904645", "LEGIARTI000018521452"], "facts": "Enfant mannequin rémunéré pour l'exploitation d'une photo.", "source_outcome": "Fraction au pécule.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904602", "LEGIARTI000006904610", "LEGIARTI000006904645", "LEGIARTI000018521452"], "facts": "Salaire versé par l'agence de mannequins.", "source_outcome": "Portée du renvoi incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006904602"], "facts": "Rémunération d'image indexée sur le salaire.", "source_outcome": "Reste un salaire.", "draft_outcome": "Même solution."}
+ ]
+}
