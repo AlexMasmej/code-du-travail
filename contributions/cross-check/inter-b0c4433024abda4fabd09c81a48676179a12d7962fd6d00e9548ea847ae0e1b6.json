@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b0c4433024abda4fabd09c81a48676179a12d7962fd6d00e9548ea847ae0e1b6",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5311-3-3 renvoie au règlement intérieur du Comité national pour l'emploi le soin de préciser l'information de la collectivité concernée par une demande d'audit et le recueil de « l'accord mentionné au I de l'article L. 5311-7 ». L. 5311-7, I, définit les missions du réseau pour l'emploi et ne mentionne aucun accord. C'est L. 5311-9, I, dernier alinéa, qui permet au comité de faire auditer les organismes délégataires des collectivités et groupements « sous réserve de l'accord de la collectivité ou du groupement concerné sur le principe et les modalités de l'audit ». R. 5311-3-3 figure dans une sous-section consacrée aux audits diligentés par ce comité : son objet ne peut viser que cet accord. Le renvoi à L. 5311-7 est une erreur matérielle, qui doit se lire comme visant L. 5311-9, I ; une rectification est souhaitable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048585377", "analysis": "L5311-7 : missions, aucun accord."},
+  {"article_id": "LEGIARTI000048585417", "analysis": "L5311-9 : accord de la collectivité à l'audit."},
+  {"article_id": "LEGIARTI000053718949", "analysis": "R5311-3-3 : renvoi erroné."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048585377", "LEGIARTI000048585417", "LEGIARTI000053718949"], "facts": "Audit d'un délégataire départemental.", "source_outcome": "Accord du département requis.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048585377", "LEGIARTI000048585417", "LEGIARTI000053718949"], "facts": "Département refusant les modalités.", "source_outcome": "Audit impossible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048585417"], "facts": "Audit d'une mission locale.", "source_outcome": "Pas d'accord requis.", "draft_outcome": "Même solution."}
+ ]
+}
