@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-406dddd9c2dc0add954934c814b757b6d4a7e54a8d1bcad1039e8da1c4a79ee1",
+ "conclusion": "regrouper",
+ "text": "Oui, au moins, sans s'y limiter. R. 4426-11, au chapitre des agents biologiques, prévoit que des informations et conseils sont donnés aux travailleurs sur le suivi individuel de leur état de santé dont ils devraient pouvoir bénéficier après la fin de l'exposition. L. 4624-2-1 organise une visite médicale dans les meilleurs délais après la cessation de l'exposition (ou avant le départ à la retraite) pour les travailleurs bénéficiant ou ayant bénéficié d'un suivi individuel renforcé, afin d'établir l'état des lieux des expositions et, le cas échéant, mettre en place une surveillance post-exposition ou post-professionnelle avec le médecin traitant et le médecin conseil ; R. 4624-28-1 en fixe les catégories, dont les travailleurs exposés à des agents biologiques des groupes 3 et 4 relevant du suivi renforcé. Cette visite est le moment naturel où le médecin du travail délivre les informations et conseils de R. 4426-11 et organise la surveillance post-exposition. L'obligation de R. 4426-11 reste cependant autonome : elle vaut aussi pour les travailleurs exposés hors suivi renforcé et peut être remplie dès le cours de l'exposition. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000034082960", "analysis": "R4426-11 : informations sur le suivi post-exposition."},
+  {"article_id": "LEGIARTI000043893967", "analysis": "L4624-2-1 : visite de fin d'exposition."},
+  {"article_id": "LEGIARTI000045370991", "analysis": "R4624-28-1 : catégories concernées."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000034082960", "LEGIARTI000043893967", "LEGIARTI000045370991"], "facts": "Laborantin exposé à un agent du groupe 3 quittant son poste.", "source_outcome": "Visite de fin d'exposition avec conseils.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000034082960", "LEGIARTI000043893967", "LEGIARTI000045370991"], "facts": "Travailleur exposé à un agent du groupe 2, sans suivi renforcé.", "source_outcome": "Pas de visite L. 4624-2-1, information due.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045370991"], "facts": "Exposition antérieure à la création du suivi renforcé.", "source_outcome": "Visite organisée, 2°.", "draft_outcome": "Même solution."}
+ ]
+}
