@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3ff54ed59c952149071a304bb376f44a059b05e55069c538dab0280e219f9ca6",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5134-23-1, premier alinéa, permet de déroger à la durée maximale de l'aide à l'insertion professionnelle du CUI-CAE pour deux catégories alternatives de personnes : le salarié de cinquante ans et plus rencontrant des difficultés particulières, ou la personne reconnue travailleur handicapé ; il ajoute un cas tiré de l'achèvement d'une formation. R. 5134-33 porte la durée de l'aide, pour « les personnes mentionnées au premier alinéa » de cet article, jusqu'à soixante mois par décisions successives d'un an au plus, et précise que la condition d'âge s'apprécie à l'échéance de la durée maximale. La condition d'âge ne concerne que la première catégorie ; le travailleur handicapé bénéficie de la prolongation sans condition d'âge, la précision sur l'appréciation de l'âge n'ayant pas d'objet à son égard. La prolongation pour achever une formation reste limitée au terme de l'action. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000026566046", "analysis": "R5134-33 : prolongation jusqu'à soixante mois."},
+  {"article_id": "LEGIARTI000031087284", "analysis": "L5134-23-1 : catégories alternatives."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000026566046", "LEGIARTI000031087284"], "facts": "Travailleur handicapé de 30 ans en CAE.", "source_outcome": "Prolongation jusqu'à 60 mois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000026566046", "LEGIARTI000031087284"], "facts": "Salarié de 48 ans non handicapé.", "source_outcome": "Pas de prolongation à ce titre.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000031087284"], "facts": "Formation en cours à l'échéance.", "source_outcome": "Prolongation jusqu'au terme.", "draft_outcome": "Même solution."}
+ ]
+}
