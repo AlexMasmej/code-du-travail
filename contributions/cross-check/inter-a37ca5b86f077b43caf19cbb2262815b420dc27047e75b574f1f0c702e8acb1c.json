@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a37ca5b86f077b43caf19cbb2262815b420dc27047e75b574f1f0c702e8acb1c",
+ "conclusion": "regrouper",
+ "text": "De R. 3124-15. L. 3163-2 interdit le travail de nuit des jeunes travailleurs, sauf dérogations limitées ; L. 3163-3 permet d'y déroger pour les jeunes de seize à dix-huit ans en cas d'extrême urgence, faute d'adultes disponibles, pour des travaux passagers de prévention ou de réparation d'accidents, avec un repos compensateur équivalent dans les trois semaines. R. 3124-15 punit de la contravention de cinquième classe la méconnaissance des règles du travail de nuit, dont L. 3163-1 et L. 3163-2 ; R. 3124-16 punit de la quatrième classe la méconnaissance de L. 3163-3. Un travail de nuit accompli hors des conditions de L. 3163-3 (pas d'urgence, adultes disponibles, travaux non passagers) ne bénéficie d'aucune dérogation : c'est l'interdiction de L. 3163-2 qui est violée, et R. 3124-15 s'applique. R. 3124-16 vise les manquements propres au régime d'urgence régulièrement invoqué, notamment le défaut de repos compensateur. Les deux textes s'articulent sans cumul pour un même fait. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902790", "analysis": "L3163-2 : interdiction."},
+  {"article_id": "LEGIARTI000006902792", "analysis": "L3163-3 : extrême urgence."},
+  {"article_id": "LEGIARTI000018534454", "analysis": "R3124-16 : quatrième classe."},
+  {"article_id": "LEGIARTI000033471412", "analysis": "R3124-15 : cinquième classe."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902790", "LEGIARTI000006902792", "LEGIARTI000018534454", "LEGIARTI000033471412"], "facts": "Apprenti de 17 ans faisant un inventaire de nuit sans urgence.", "source_outcome": "Cinquième classe (R. 3124-15).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902790", "LEGIARTI000006902792", "LEGIARTI000018534454", "LEGIARTI000033471412"], "facts": "Réparation urgente d'une fuite, repos compensateur non accordé.", "source_outcome": "Quatrième classe (R. 3124-16).", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033471412"], "facts": "Récidive.", "source_outcome": "Code pénal, art. 132-11.", "draft_outcome": "Même solution."}
+ ]
+}
