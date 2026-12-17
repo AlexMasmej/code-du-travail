@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f4de97381e2d63196c783803c9acfa5f5b19a189e197c3e14c65f371b44aa8e2",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6362-1-1 permet à une longue liste d'autorités (administration fiscale, organismes de sécurité sociale, DGCCRF, France compétences, ASP, collectivités, ministères certificateurs, services de contrôle de la formation, organismes financeurs, certificateurs, etc.) d'échanger, spontanément ou sur demande, tous documents et informations utiles à leurs missions, sans que le secret professionnel puisse être opposé aux demandes des autorités publiques, au besoin sous forme dématérialisée. L. 6353-10, troisième alinéa, fait « partager » par ces mêmes personnes les données relatives à la fraude recueillies dans la gestion des actions de formation ou lors des contrôles, et le quatrième alinéa impose que ce partage passe par le système d'information du compte personnel de formation. Les deux dispositifs ont les mêmes acteurs et se complètent : le premier fonde un échange général, ponctuel ou spontané ; le second organise une mutualisation systématique des données de fraude dans un outil commun. Les rapprocher éviterait de croire que l'un exclut l'autre, et indiquerait que le partage par le système d'information bénéficie des garanties de L. 6362-1-1, notamment l'inopposabilité du secret professionnel. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000051829498", "analysis": "L6362-1-1 organise l'échange général d'informations entre autorités."},
+  {"article_id": "LEGIARTI000054336585", "analysis": "L6353-10 fait partager les données de fraude via le système du CPF."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000051829498", "LEGIARTI000054336585"], "facts": "Caisse des dépôts détectant de fausses attestations d'un organisme.", "source_outcome": "Partage dans le système d'information du CPF.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000051829498", "LEGIARTI000054336585"], "facts": "DGCCRF demandant ponctuellement des pièces à un financeur.", "source_outcome": "Échange sur demande, secret inopposable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000054336585"], "facts": "Organisme de formation signalant l'interruption d'un stage.", "source_outcome": "Information du financeur.", "draft_outcome": "Même solution."}
+ ]
+}
