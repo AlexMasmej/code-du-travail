@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-47b0f20a69755590efd30d5224b3b8e6eed6c3e0f5a7299636021d24e879e95b",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5213-65-1 maintient à titre conservatoire les stipulations financières de l'avenant annuel jusqu'au nouvel avenant, suspend les aides à défaut de signature à l'échéance, puis, faute d'avenant avant le 30 septembre, prévoit une demande de reversement des aides de l'année « qui tient compte des actions réalisées depuis le 1er janvier conformément au contrat pluriannuel d'objectifs et de moyens ». R. 5213-86-1 rend cet article applicable au CPOM valant agrément d'entreprise adaptée de travail temporaire. R. 5213-86-2 décrit le contenu propre de ce CPOM : autorisation et garantie financière d'entreprise de travail temporaire, projet économique et social, moyens, aides de l'État, engagements d'accès et de retour à l'emploi durable et indicateurs. Par l'effet du renvoi, le « contrat pluriannuel d'objectifs et de moyens » de R. 5213-65-1 s'entend, pour ces entreprises, du contrat de R. 5213-86-2 : le reversement tient compte des actions réalisées conformément à ses engagements, mesurées par ses indicateurs. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048711975", "analysis": "R5213-65-1 : reversement tenant compte des actions."},
+  {"article_id": "LEGIARTI000049127251", "analysis": "R5213-86-1 : renvoi aux EATT."},
+  {"article_id": "LEGIARTI000049127253", "analysis": "R5213-86-2 : contenu du CPOM EATT."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048711975", "LEGIARTI000049127251", "LEGIARTI000049127253"], "facts": "EATT sans avenant au 30 septembre, missions réalisées.", "source_outcome": "Reversement réduit d'autant.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048711975", "LEGIARTI000049127251", "LEGIARTI000049127253"], "facts": "EATT sans aucune action conforme.", "source_outcome": "Reversement intégral.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048711975"], "facts": "Avenant signé le 15 septembre.", "source_outcome": "Pas de reversement.", "draft_outcome": "Même solution."}
+ ]
+}
