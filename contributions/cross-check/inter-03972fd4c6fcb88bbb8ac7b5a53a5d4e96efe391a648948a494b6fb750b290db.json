@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-03972fd4c6fcb88bbb8ac7b5a53a5d4e96efe391a648948a494b6fb750b290db",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1225-47 ouvre au salarié, après le congé de maternité ou d'adoption, un congé parental d'éducation ou une réduction de sa durée de travail (au moins seize heures hebdomadaires). L. 1225-52 règle les conséquences du décès de l'enfant ou d'une baisse importante des ressources du foyer : le 2° vise le salarié qui « travaille à temps partiel pour élever un enfant », c'est-à-dire précisément celui qui bénéficie du temps partiel de L. 1225-47, et lui permet de reprendre son activité initiale avant le terme prévu ou, avec l'accord de l'employeur, d'en modifier la durée. Ce n'est pas un temps partiel distinct mais une sortie anticipée ou un aménagement du même dispositif. L. 6315-1 prévoit l'entretien de parcours professionnel proposé au salarié qui reprend son activité à l'issue « d'une période d'activité à temps partiel au sens de l'article L. 1225-47 », sauf entretien dans les douze mois précédents. La reprise anticipée du 2° met fin à cette période et ouvre donc l'entretien ; si la durée est seulement modifiée sans retour à l'activité initiale, la période se poursuit et l'entretien intervient à son terme. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006900937", "analysis": "L1225-52, 2°, vise le temps partiel parental."},
+  {"article_id": "LEGIARTI000047293352", "analysis": "L1225-47 ouvre le temps partiel parental."},
+  {"article_id": "LEGIARTI000053279288", "analysis": "L6315-1 ouvre l'entretien à l'issue de ce temps partiel."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006900937", "LEGIARTI000047293352", "LEGIARTI000053279288"], "facts": "Fin normale du temps partiel parental.", "source_outcome": "Entretien proposé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006900937", "LEGIARTI000047293352", "LEGIARTI000053279288"], "facts": "Reprise anticipée à temps plein après le décès de l'enfant.", "source_outcome": "Entretien proposé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053279288"], "facts": "Entretien réalisé huit mois avant la reprise.", "source_outcome": "Pas de nouvel entretien obligatoire.", "draft_outcome": "Même solution."}
+ ]
+}
