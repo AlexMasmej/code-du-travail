@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-068aaeb8c43061101263a2600f20a1312ea5c42f3e9dbd46101c5e9b62063c88",
+ "conclusion": "garder-distinct",
+ "text": "Oui, comme objet autonome. L. 6314-1 reconnaît le droit à la qualification professionnelle en visant trois catégories : qualifications enregistrées au répertoire national des certifications professionnelles (1°), reconnues dans les classifications d'une convention collective nationale de branche (2°), ouvrant droit à un certificat de qualification professionnelle de branche ou interbranche (3°). L. 6324-1 donne pour objet à la période de reconversion « l'acquisition d'une des qualifications prévues aux 1° et 3° » de cet article, d'un ou plusieurs blocs de compétences, ou du socle de connaissances et de compétences. L'omission du 2° est délibérée : la période de reconversion, financée sur fonds mutualisés, est réservée à des qualifications certifiées et vérifiables, alors que les qualifications du 2° résultent d'une simple reconnaissance conventionnelle sans certification. Une formation visant uniquement une qualification de classification conventionnelle ne peut donc fonder une période de reconversion, sauf si elle correspond aussi à une certification du RNCP, à un CQP ou à des blocs de compétences. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000038951760", "analysis": "L6314-1 vise trois catégories de qualifications."},
+  {"article_id": "LEGIARTI000052437351", "analysis": "L6324-1 ne retient que les 1° et 3°."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038951760", "LEGIARTI000052437351"], "facts": "Salarié préparant un titre inscrit au RNCP en reconversion.", "source_outcome": "Période de reconversion ouverte.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038951760", "LEGIARTI000052437351"], "facts": "Formation visant seulement un coefficient de la grille conventionnelle.", "source_outcome": "Hors période de reconversion.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000052437351"], "facts": "Formation au socle de connaissances et de compétences.", "source_outcome": "Admise.", "draft_outcome": "Même solution."}
+ ]
+}
