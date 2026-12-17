@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-459a6c1f8001716a81d2deb9b4e3fb0d97d9c59d795dabf0fb0b578a4f464cd3",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 2315-81 permet au CSE, par dérogation aux règles de financement des expertises (L. 2315-78 et L. 2315-80), de faire appel à tout type d'expertise rémunérée sur son propre budget pour préparer ses travaux : il s'agit d'une expertise libre, hors des cas légaux. R. 2315-51 définit l'habilitation, certification délivrée par un organisme accrédité, exigée de l'expert auquel le CSE recourt « en application de l'article L. 2315-94 » (risque grave, projet important modifiant les conditions de travail, en matière de santé, sécurité et conditions de travail). Ce renvoi limite l'exigence d'habilitation aux expertises légales de L. 2315-94, financées par l'employeur ; l'expert libre choisi au titre de L. 2315-81 n'y est pas soumis. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000036262523", "analysis": "L2315-81 : expertise libre."},
+  {"article_id": "LEGIARTI000036434304", "analysis": "R2315-51 : habilitation, L. 2315-94."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036262523", "LEGIARTI000036434304"], "facts": "CSE payant un juriste pour analyser un accord.", "source_outcome": "Pas d'habilitation requise.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036262523", "LEGIARTI000036434304"], "facts": "Expertise pour risque grave.", "source_outcome": "Expert habilité requis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036434304"], "facts": "Certification par un organisme non accrédité.", "source_outcome": "Habilitation invalide.", "draft_outcome": "Même solution."}
+ ]
+}
