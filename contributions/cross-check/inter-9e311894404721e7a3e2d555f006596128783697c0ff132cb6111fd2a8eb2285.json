@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9e311894404721e7a3e2d555f006596128783697c0ff132cb6111fd2a8eb2285",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1252-9 soumet la rupture du contrat de travail à temps partagé aux règles de rupture du CDI du titre III, dont L. 1234-1 qui fixe le préavis selon l'ancienneté de services continus chez le même employeur. Le contrat de travail à temps partagé est un contrat à durée indéterminée conclu avec l'entreprise de travail à temps partagé, qui demeure l'employeur pendant toute sa durée, y compris entre deux mises à disposition auprès d'entreprises clientes. Les périodes sans mission ne suspendent ni ne rompent ce contrat : le salarié reste lié à son employeur, sauf stipulation ou cause de suspension particulière. L'ancienneté de services continus se compte donc depuis la conclusion du contrat avec l'entreprise de travail à temps partagé, périodes intermissions comprises. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901112", "analysis": "L1234-1 : préavis selon ancienneté."},
+  {"article_id": "LEGIARTI000006901327", "analysis": "L1252-9 : renvoi au titre III."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901112", "LEGIARTI000006901327"], "facts": "Salarié en CDI de temps partagé depuis 30 mois, 6 mois sans mission.", "source_outcome": "Préavis de deux mois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901112", "LEGIARTI000006901327"], "facts": "Licenciement pour faute grave.", "source_outcome": "Pas de préavis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006901112"], "facts": "Convention prévoyant un préavis plus long.", "source_outcome": "Préavis conventionnel.", "draft_outcome": "Même solution."}
+ ]
+}
