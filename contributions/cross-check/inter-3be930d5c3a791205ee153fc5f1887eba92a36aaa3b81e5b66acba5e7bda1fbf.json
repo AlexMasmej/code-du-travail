@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3be930d5c3a791205ee153fc5f1887eba92a36aaa3b81e5b66acba5e7bda1fbf",
+ "conclusion": "regrouper",
+ "text": "Sur l'ensemble de la période transitoire. R. 4451-6, 2°, b, fixe pour le cristallin une valeur limite de 20 mSv sur douze mois consécutifs ; la note de l'article, issue du régime transitoire du décret de 2018 (hors lot), lui substitue du 1er juillet 2018 au 30 juin 2023 une valeur « cumulée » de 100 mSv. Cette période de cinq ans correspond à la règle de la directive 2013/59/Euratom (hors lot), qui admet pour le cristallin 100 mSv sur cinq années consécutives, avec un maximum de 50 mSv sur une seule année. La valeur cumulée s'apprécie donc sur la durée de la période transitoire, le cumul partant du 1er juillet 2018 ; le maximum annuel de la directive, s'il est repris par la disposition transitoire, s'apprécie en outre sur douze mois. R. 4451-80 s'applique dès que ce cumul (ou le maximum annuel) est franchi pendant la période : cessation de l'exposition, recherche des causes, évaluation des doses, adaptation de la prévention, information du CSE, de l'inspection et de l'autorité de sûreté. Depuis le 1er juillet 2023, seul le seuil de 20 mSv sur douze mois s'applique. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037024991", "analysis": "R4451-6 : cristallin, note transitoire."},
+  {"article_id": "LEGIARTI000050927422", "analysis": "R4451-80 : mesures en cas de dépassement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037024991", "LEGIARTI000050927422"], "facts": "Cumul de 105 mSv atteint en mars 2023.", "source_outcome": "Dépassement, mesures de R. 4451-80.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037024991", "LEGIARTI000050927422"], "facts": "Cumul de 80 mSv sur la période.", "source_outcome": "Pas de dépassement de la valeur cumulée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037024991", "LEGIARTI000050927422"], "facts": "25 mSv sur douze mois en 2024.", "source_outcome": "Dépassement de 20 mSv.", "draft_outcome": "Même solution."}
+ ]
+}
