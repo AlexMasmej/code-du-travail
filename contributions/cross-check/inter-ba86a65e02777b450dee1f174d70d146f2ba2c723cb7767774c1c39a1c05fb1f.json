@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ba86a65e02777b450dee1f174d70d146f2ba2c723cb7767774c1c39a1c05fb1f",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5422-2, I, ouvre à l'épuisement d'un reliquat de nouveaux droits si l'intéressé justifie d'au moins 910 heures ou 130 jours d'affiliation au titre d'activités antérieures. R. 5424-6 règle, pour les agents du secteur public relevant de L. 5424-1, la charge de l'allocation lors de cette réadmission : elle incombe à l'employeur public en auto-assurance ou à France Travail pour le compte de l'Unédic, selon qui décide de la nouvelle admission, après application des règles de coordination de R. 5424-2 à R. 5424-5 (hors lot). Ces règles de coordination supposent précisément que les périodes d'emploi chez des employeurs publics non adhérents soient prises en compte, en totalisant les activités relevant du régime d'assurance et celles relevant de l'auto-assurance, la charge étant ensuite attribuée à l'employeur ou au régime de la période la plus longue. L. 5424-1 rattache ces agents au droit à l'allocation d'assurance « dans les conditions prévues » à L. 5422-2 : leurs heures constituent une affiliation au sens de R. 5422-2. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000029134371", "analysis": "R5424-6 : charge de la réadmission."},
+  {"article_id": "LEGIARTI000038893018", "analysis": "R5422-2 : 910 heures d'affiliation."},
+  {"article_id": "LEGIARTI000038951954", "analysis": "L5424-1 : agents publics bénéficiaires."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000029134371", "LEGIARTI000038893018", "LEGIARTI000038951954"], "facts": "600 heures en mairie et 400 heures dans le privé.", "source_outcome": "Affiliation de 1 000 heures.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000029134371", "LEGIARTI000038893018", "LEGIARTI000038951954"], "facts": "Heures toutes chez un EPA non adhérent.", "source_outcome": "Charge de l'employeur public.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038893018"], "facts": "Activités totalisant 800 heures.", "source_outcome": "Pas de nouveaux droits.", "draft_outcome": "Même solution."}
+ ]
+}
