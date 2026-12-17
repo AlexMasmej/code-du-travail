@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bddd33b12abbedd268944013bbbc9e0f1c081145e0ef40ce62f2adb38d35695c",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4624-24 prévoit, dans le suivi individuel renforcé, un examen médical d'aptitude « effectué par le médecin du travail » avant l'affectation. R. 4623-14 pose le principe de l'exercice personnel des fonctions par le médecin du travail (I) puis l'autorise à confier, par protocoles écrits, « les visites et examens relevant du suivi individuel des travailleurs » aux collaborateurs médecins et aux internes, sans exclusion ; pour l'infirmier seulement, il exclut l'examen d'aptitude, son renouvellement et la visite de R. 4624-28-1, et réserve au médecin les avis reposant sur des éléments médicaux (II). R. 4623-25-1 fait remplir au collaborateur médecin les missions confiées par le médecin du travail qui l'encadre, dans le protocole de R. 4623-14, le protocole définissant notamment les conditions des examens du suivi individuel. La mention de R. 4624-24 désigne le titulaire de la compétence, que R. 4623-14 permet de déléguer ; l'exclusion expresse limitée à l'infirmier confirme, a contrario, que l'examen d'aptitude peut être confié au collaborateur médecin, sous la responsabilité du médecin du travail et dans les limites du protocole (IV). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033240078", "analysis": "R4623-25-1 : missions par protocole."},
+  {"article_id": "LEGIARTI000033769104", "analysis": "R4624-24 : examen d'aptitude par le médecin."},
+  {"article_id": "LEGIARTI000045676616", "analysis": "R4623-14 : délégation, exclusion infirmier."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033240078", "LEGIARTI000033769104", "LEGIARTI000045676616"], "facts": "Protocole confiant les examens d'embauche SIR au collaborateur médecin.", "source_outcome": "Examen valablement réalisé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033240078", "LEGIARTI000033769104", "LEGIARTI000045676616"], "facts": "Examen d'aptitude réalisé sans protocole écrit.", "source_outcome": "Délégation irrégulière.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045676616"], "facts": "Infirmier en santé au travail réalisant l'examen d'aptitude.", "source_outcome": "Exclu.", "draft_outcome": "Même solution."}
+ ]
+}
