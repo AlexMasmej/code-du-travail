@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-79a76dbdaf3949ab2c69c7f98dffd7393b1d68edfea6dc5177378fd70cb48fba",
+ "conclusion": "regrouper",
+ "text": "Oui, une fois éliminés. R. 4423-3 impose, lors de l'évaluation des risques biologiques, une attention particulière aux agents présents dans l'organisme des patients, des personnes décédées et des animaux, et dans les échantillons, prélèvements et déchets qui en proviennent. R. 4424-11 définit l'objet perforant comme tout objet ou instrument à usage médical ou de soins de conservation susceptible de couper ou piquer et de transmettre un agent infectieux lorsqu'il est souillé par du sang ou un produit biologique, et renvoie à un arrêté les mesures de prévention propres aux établissements de soins. Un objet perforant souillé jeté après usage est un déchet provenant du patient au sens de R. 4423-3, et doit être intégré à l'évaluation des risques, notamment pour les personnels de collecte et d'élimination ; avant élimination, il relève en outre du régime de R. 4424-11 en tant qu'équipement de travail. Les deux textes se cumulent. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530494", "analysis": "R4423-3 : déchets issus des patients."},
+  {"article_id": "LEGIARTI000027689990", "analysis": "R4424-11 : objets perforants."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530494", "LEGIARTI000027689990"], "facts": "Aiguilles usagées collectées par un agent de service hospitalier.", "source_outcome": "Risque à évaluer.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530494", "LEGIARTI000027689990"], "facts": "Aiguilles neuves non utilisées.", "source_outcome": "Pas d'agent biologique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000027689990"], "facts": "Thanatopracteur se piquant.", "source_outcome": "Prise en charge selon l'arrêté.", "draft_outcome": "Même solution."}
+ ]
+}
