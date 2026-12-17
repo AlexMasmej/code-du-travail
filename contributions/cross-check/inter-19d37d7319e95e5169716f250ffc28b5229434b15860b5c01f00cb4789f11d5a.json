@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-19d37d7319e95e5169716f250ffc28b5229434b15860b5c01f00cb4789f11d5a",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5412-1 pose le principe des sanctions des demandeurs d'emploi : suspension, suppression ou radiation selon les manquements au contrat d'engagement (I), suppression et radiation après deux refus d'offre raisonnable d'emploi (III), et renvoie au décret en Conseil d'État (VI) les durées et parts concernées. R. 5412-1 fixe, pour les manquements du I, une suspension d'au moins 30 % pendant un à deux mois, portée à un à quatre mois en cas de persistance, avec fin anticipée en cas de régularisation et suppression de quatre mois avec radiation en cas de défaut de mise en œuvre du projet de reconversion. R. 5412-3 fixe, pour le III, une suppression totale et une radiation de deux mois, quatre en cas de réitération. Sans ces textes, la loi ne permet pas de connaître l'ampleur des sanctions ; le lecteur doit y être orienté, R. 5412-1 sous le I et R. 5412-3 sous le III. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048590558", "analysis": "L5412-1 : principe, renvoi au décret."},
+  {"article_id": "LEGIARTI000051679596", "analysis": "R5412-1 : barème du I."},
+  {"article_id": "LEGIARTI000052568285", "analysis": "R5412-3 : barème du III."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048590558", "LEGIARTI000051679596", "LEGIARTI000052568285"], "facts": "Absence répétée aux ateliers prévus au contrat.", "source_outcome": "Suspension 30 % un à deux mois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048590558", "LEGIARTI000051679596", "LEGIARTI000052568285"], "facts": "Deux refus d'offres raisonnables.", "source_outcome": "Suppression et radiation deux mois.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051679596"], "facts": "Régularisation avant le terme.", "source_outcome": "Fin de la suspension.", "draft_outcome": "Même solution."}
+ ]
+}
