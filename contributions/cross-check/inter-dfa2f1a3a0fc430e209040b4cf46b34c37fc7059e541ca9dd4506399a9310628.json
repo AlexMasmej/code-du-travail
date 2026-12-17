@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-dfa2f1a3a0fc430e209040b4cf46b34c37fc7059e541ca9dd4506399a9310628",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5131-22, 3°, range parmi les ressources partiellement déductibles pour l'allocation du contrat d'engagement jeune « les indemnités perçues à l'occasion des congés légaux de maternité, de paternité, d'adoption ou supplémentaire de naissance ». L. 1225-46-2 ouvre ce congé supplémentaire au salarié, mais la formule de R. 5131-22 n'est pas limitée aux salariés : pour la maternité, la paternité et l'adoption, elle vise déjà indistinctement les indemnités servies aux salariés et aux non-salariés au titre de congés légaux, de même que le 1° couvre les revenus d'activité salariée ou non salariée. Les indemnités versées à un parent non salarié au titre d'un congé supplémentaire de naissance prévu par la loi pour cette catégorie (hors lot) ont la même nature de revenu de remplacement d'une activité et relèvent du 3°. Un traitement plus favorable des non-salariés, par déduction totale ou exclusion, n'aurait pas de justification. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000053271696", "analysis": "L1225-46-2 : congé du salarié."},
+  {"article_id": "LEGIARTI000054167633", "analysis": "R5131-22 : indemnités de congés légaux."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000053271696", "LEGIARTI000054167633"], "facts": "Jeune salariée en congé supplémentaire indemnisé.", "source_outcome": "Ressource partiellement déductible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000053271696", "LEGIARTI000054167633"], "facts": "Jeune travailleur indépendant indemnisé.", "source_outcome": "Même traitement au 3°.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000054167633"], "facts": "Congé parental conventionnel non légal.", "source_outcome": "Hors 3°.", "draft_outcome": "Même solution."}
+ ]
+}
