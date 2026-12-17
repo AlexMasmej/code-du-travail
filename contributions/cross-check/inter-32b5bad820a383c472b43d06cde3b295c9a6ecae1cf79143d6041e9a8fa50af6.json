@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-32b5bad820a383c472b43d06cde3b295c9a6ecae1cf79143d6041e9a8fa50af6",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 8113-3-3 réserve le droit de communication auprès de tiers (L. 8113-5-2, hors lot), dans les enquêtes sur le travail illégal, « aux agents de contrôle de l'inspection du travail en fonction » soit au groupe national de veille, d'appui et de contrôle, soit dans une unité régionale d'appui et de contrôle, et en encadre l'exercice (demande écrite, critères pour les personnes non identifiées, période de dix-huit mois au plus, conservation de trois ans). R. 8121-15 précise que des inspecteurs et contrôleurs du travail sont affectés au groupe national, placé sous l'autorité d'un inspecteur ; il n'exclut pas d'autres personnels d'appui. R. 8122-8 institue les unités régionales sans en définir la composition, qui peut comprendre des agents administratifs ou d'autres corps. La formule de R. 8113-3-3 combine deux conditions cumulatives : la qualité d'agent de contrôle (L. 8112-1, hors lot) et l'affectation à l'une de ces structures. L'affectation seule ne confère pas cette qualité ; les autres agents affectés ne peuvent exercer le droit de communication. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000028753071", "analysis": "R8121-15 : inspecteurs et contrôleurs affectés."},
+  {"article_id": "LEGIARTI000031564857", "analysis": "R8122-8 : unité régionale, composition non fixée."},
+  {"article_id": "LEGIARTI000038580941", "analysis": "R8113-3-3 : agents de contrôle en fonction."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000028753071", "LEGIARTI000031564857", "LEGIARTI000038580941"], "facts": "Inspecteur du travail de l'URACTI demande des données à une plateforme.", "source_outcome": "Droit de communication valable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000028753071", "LEGIARTI000031564857", "LEGIARTI000038580941"], "facts": "Assistant administratif de l'unité signe la demande.", "source_outcome": "Demande irrégulière.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038580941"], "facts": "Demande portant sur vingt-quatre mois.", "source_outcome": "Au-delà de dix-huit mois.", "draft_outcome": "Même solution."}
+ ]
+}
