@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-173c24c6b5c598c022e0882a470b963379f55b37618dc1977def265c8021b9ea",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4412-15, pour les agents chimiques dangereux, fait supprimer le risque et, à défaut, le réduire au minimum par substitution. Pour les agents cancérogènes, mutagènes ou toxiques pour la reproduction (CMR), R. 4412-67 dispose que l'exposition « est évitée » lorsque l'évaluation révèle un risque ; R. 4412-69 prévoit que, lorsque l'application d'un système clos n'est pas réalisable, l'employeur réduit l'exposition « à un niveau aussi bas qu'il est techniquement possible ». La sous-section organise une hiérarchie : substitution, système clos (R. 4412-66 et R. 4412-68, hors lot), puis réduction de l'exposition résiduelle. R. 4412-67 énonce l'objectif, non une interdiction absolue d'exposition, faute de quoi R. 4412-69 serait privé d'objet. L'exposition résiduelle est donc admise lorsque les mesures supérieures sont techniquement impossibles, à condition d'être réduite au niveau le plus bas techniquement possible ; elle ne peut résulter d'une considération de coût. La logique est celle de R. 4412-15, renforcée pour les CMR. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530781", "analysis": "R4412-69 : réduction au plus bas."},
+  {"article_id": "LEGIARTI000018530785", "analysis": "R4412-67 : exposition évitée."},
+  {"article_id": "LEGIARTI000018530921", "analysis": "R4412-15 : suppression puis réduction."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530781", "LEGIARTI000018530785", "LEGIARTI000018530921"], "facts": "Solvant CMR substituable.", "source_outcome": "Substitution, exposition évitée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530781", "LEGIARTI000018530785", "LEGIARTI000018530921"], "facts": "Décapage amiante sans système clos possible.", "source_outcome": "Exposition réduite au plus bas.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018530781"], "facts": "Système clos écarté pour son coût.", "source_outcome": "Non justifié.", "draft_outcome": "Même solution."}
+ ]
+}
