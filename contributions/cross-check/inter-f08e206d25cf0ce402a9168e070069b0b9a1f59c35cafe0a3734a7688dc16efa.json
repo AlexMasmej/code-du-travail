@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f08e206d25cf0ce402a9168e070069b0b9a1f59c35cafe0a3734a7688dc16efa",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2352-3 répartit les sièges du groupe spécial de négociation entre les États membres en proportion des salariés employés dans chacun d'eux par rapport aux effectifs totaux, leur nombre étant « fixé par décret en Conseil d'État ». R. 2352-5 est ce décret : un siège par tranche de 10 % de l'effectif total, de un à dix sièges par État. L. 2353-8 fixe le nombre de sièges du comité de la société européenne (comité institué en l'absence d'accord) « conformément aux dispositions de l'article L. 2352-3 » ; ce renvoi porte sur l'ensemble de l'article, y compris la fixation du nombre par décret, et le seul décret pris pour son application est R. 2352-5. Le barème s'applique donc au comité de la SE, calculé sur les effectifs de la société européenne, de ses filiales et établissements. Cette solution est conforme aux dispositions de référence de la directive 2001/86/CE, qui retient la même clé pour les deux instances. Les trois articles se lisent ensemble ; R. 2352-5 pourrait le dire.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902214", "analysis": "L2352-3 répartit les sièges du GSN au prorata des effectifs par État, nombre fixé par décret."},
+  {"article_id": "LEGIARTI000006902250", "analysis": "L2353-8 fixe le nombre de sièges du comité de la SE conformément à L. 2352-3."},
+  {"article_id": "LEGIARTI000018535056", "analysis": "R2352-5 fixe un siège par tranche de 10 % de l'effectif total par État membre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902214", "LEGIARTI000018535056"], "facts": "Une SE en formation emploie 55 % de ses salariés en France, 30 % en Allemagne, 15 % en Italie.", "source_outcome": "GSN : 6, 3 et 2 sièges.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902250", "LEGIARTI000018535056"], "facts": "Faute d'accord, un comité de la SE est institué avec la même répartition d'effectifs.", "source_outcome": "Comité : 6, 3 et 2 sièges.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902250", "LEGIARTI000018535056"], "facts": "Un État membre emploie 3 % de l'effectif de la SE.", "source_outcome": "Un siège au comité.", "draft_outcome": "Même solution."}
+ ]
+}
