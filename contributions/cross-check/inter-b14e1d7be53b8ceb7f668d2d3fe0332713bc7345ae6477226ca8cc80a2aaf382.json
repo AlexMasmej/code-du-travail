@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b14e1d7be53b8ceb7f668d2d3fe0332713bc7345ae6477226ca8cc80a2aaf382",
+ "conclusion": "garder-distinct",
+ "text": "De tous les salariés déclarés, en l'état du texte. L. 7123-19 impose aux agences de mannequins une garantie financière couvrant, en cas de défaillance, salaires, accessoires, cotisations obligatoires et sommes dues au mannequin. R. 7123-20 limite « exclusivement » l'objet de la garantie aux sommes dues aux mannequins mis à disposition et aux cotisations dues pour eux. R. 7123-21 fixe son montant minimal à 6 % de « la masse salariale résultant des déclarations annuelles » de R. 243-14 du code de la sécurité sociale, et au moins 15 200 euros. Ces déclarations portent sur l'ensemble des rémunérations versées par l'agence, sans distinction entre mannequins et personnel permanent, et R. 7123-21 n'opère aucune restriction. L'assiette de calcul du plancher (masse salariale totale déclarée) et l'objet de la garantie (sommes dues aux mannequins) sont deux notions distinctes : le personnel permanent entre dans le calcul du montant, mais la garantie ne peut être mise en jeu qu'au profit des mannequins et des organismes sociaux pour leurs cotisations. Une précision serait utile si une assiette limitée aux mannequins était voulue.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904618", "analysis": "L7123-19 : garantie financière."},
+  {"article_id": "LEGIARTI000018521588", "analysis": "R7123-21 : 6 % de la masse salariale déclarée."},
+  {"article_id": "LEGIARTI000018521590", "analysis": "R7123-20 : objet limité aux mannequins."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904618", "LEGIARTI000018521588"], "facts": "Masse salariale de 500 000 euros dont 300 000 pour les mannequins.", "source_outcome": "Plancher de 30 000 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018521590"], "facts": "Salaire impayé d'un booker de l'agence.", "source_outcome": "Hors garantie.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018521588"], "facts": "Petite agence à 100 000 euros de masse salariale.", "source_outcome": "Minimum de 15 200 euros.", "draft_outcome": "Même solution."}
+ ]
+}
