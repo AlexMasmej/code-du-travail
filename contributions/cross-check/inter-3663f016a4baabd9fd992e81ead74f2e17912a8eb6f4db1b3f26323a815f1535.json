@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3663f016a4baabd9fd992e81ead74f2e17912a8eb6f4db1b3f26323a815f1535",
+ "conclusion": "regrouper",
+ "text": "R. 6332-25-1 fixe la participation de l'employeur au coût d'un contrat d'apprentissage de niveau 6 au moins à 750 euros forfaitaires ; en cas de rupture pendant les 45 premiers jours (L. 6222-18), elle est fixée, dans la limite de 750 euros, à 50 % du montant de prise en charge « retenu au prorata temporis du nombre de jours effectués » ; elle tombe à 200 euros en cas de nouveau contrat après rupture anticipée. R. 6332-25, III, fait verser au CFA, pour chaque année d'exécution, le montant de prise en charge proratisé et les frais annexes, selon un échéancier : 1° avance de 40 % « du montant annuel, déduction faite, le cas échéant, pour la seule première année ... de la participation » ; 2° 30 % au septième mois ; 3° 20 % au dixième mois ; 4° solde. 1) Oui : le niveau de prise en charge est annuel, et le prorata du deuxième alinéa s'applique à ce montant annuel, rapporté aux jours effectués sur l'année. 2) La participation se déduit de l'avance : la proposition « déduction faite » se rattache à « une avance de 40 % du montant annuel » ; les 40 % se calculent sur le montant annuel entier, puis la participation de 750 euros est retranchée du montant de l'avance, l'employeur la versant directement au CFA. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000051818943", "analysis": "R6332-25-1 fixe la participation et son prorata."},
+  {"article_id": "LEGIARTI000051821081", "analysis": "R6332-25, III, déduit la participation de l'avance de 40 %."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000051818943", "LEGIARTI000051821081"], "facts": "Montant annuel 8 000 euros, master en apprentissage.", "source_outcome": "Avance de 3 200 moins 750, soit 2 450 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000051818943", "LEGIARTI000051821081"], "facts": "Rupture au 20e jour, montant annuel 7 300 euros.", "source_outcome": "Participation de 50 % de 400 euros, soit 200 euros.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051818943"], "facts": "Nouveau contrat après rupture anticipée.", "source_outcome": "Participation de 200 euros.", "draft_outcome": "Même solution."}
+ ]
+}
