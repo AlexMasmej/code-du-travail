@@ -263,23 +263,57 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         eligible = [m for m in options if native[m]]
         preferred_cross = (requested == "next" and "cross-check" in options and reserve and
                            all(load["cross-check"] <= load[m] for m in eligible))
+        # Prefer a first-pass simplify lot over audits, findings and shortening.
+        # An under-loaded cross-check is still reserved once before a native
+        # first-pass lot, so a reviewed lead is not skipped while those lots
+        # remain. Existing web receipts are never redirected.
+        initial = [t for t in choices["simplify"] if t[2] == "initial"] if (
+            requested in ("next", "simplify") and not ticket) else []
+        initial_native = [t for t in initial if not web_task(t)]
         shared_choice = None
-        if preferred_cross and not ticket and eligible:
+        reserved_ticket = None
+        reserved_choice = None
+
+        def web_claim(choice):
+            return (isinstance(choice, tuple) and len(choice) == 3 and choice[0] in options
+                    and choice in choices[choice[0]] and web_task(choice))
+
+        if not initial_native and initial and reserve and not ticket:
+            # The web-only share still requires the same reservation service.
+            # Keep whatever free web task it binds: dropping it leaves the agent
+            # idle and the receipt unused. Do not join again on that receipt.
+            reserved_ticket = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
+            reserved_choice = reserve(reserved_ticket, "simplify", False)
+            if web_claim(reserved_choice):
+                ticket = reserved_ticket
+                shared_choice = reserved_choice
+        if shared_choice is None and reserved_ticket is None and preferred_cross and not ticket and eligible:
             # Use the same reservation store as the public link before claiming a web packet.
-            reservation = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
-            choice = reserve(reservation, "cross-check", False)
-            if choice in available["cross-check"]:
-                ticket = reservation
-                shared_choice = choice
+            reserved_ticket = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
+            reserved_choice = reserve(reserved_ticket, "cross-check", False)
+            if reserved_choice in available["cross-check"]:
+                ticket = reserved_ticket
+                shared_choice = reserved_choice
         if shared_choice:
             mission, unit, basis = shared_choice
+        elif initial_native:
+            mission, unit, basis = initial_native[0]
         elif ticket or not eligible:
-            if not reserve:
-                continue
-            # Ordinary GitHub agents can also use the web pool once their queue is empty.
-            ticket = ticket or uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
-            choice = reserve(ticket, requested, bool(ticket_match))
-            if not choice or choice[0] not in options or choice not in choices[choice[0]] or not web_task(choice):
+            other_web = [m for m in options if m != "simplify" and choices[m]]
+            if reserved_ticket is None:
+                if not reserve:
+                    continue
+                # Ordinary GitHub agents can also use the web pool once their queue is empty.
+                ticket = ticket or uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
+                choice = reserve(ticket, requested, bool(ticket_match))
+            elif reserved_choice is None and not ticket and not eligible and other_web:
+                # The simplify join stored nothing. One follow-up on the same
+                # token can still claim a different web mission.
+                ticket = reserved_ticket
+                choice = reserve(ticket, "cross-check" if "cross-check" in other_web else other_web[0], False)
+            else:
+                continue  # Do not request a second reservation for a receipt already joined.
+            if not web_claim(choice):
                 continue
             mission, unit, basis = choice
         else:
@@ -367,6 +401,8 @@ class ApiUsage:
                 .format(self.calls["core"], self.calls["graphql"], self.calls["rate_limit"]))
         if self.calls["not_modified"]:
             line += f" · réponses 304 revalidées {self.calls['not_modified']}"
+        if self.calls["checkout_blob"]:
+            line += f" · blobs Git locaux {self.calls['checkout_blob']}"
         for pool in ("core", "graphql"):
             if pool in self.remaining:
                 line += f" · {pool} restant {self.remaining[pool]}"

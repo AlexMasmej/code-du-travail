@@ -57,6 +57,32 @@
       "facts": "Dans une entreprise B de 100 suffrages exprimés au premier tour des titulaires au CSE, un syndicat local S2 affilié à la confédération C omet d'indiquer cette affiliation lors du dépôt de sa liste et obtient 12 suffrages, tandis qu'une autre liste S3 déclare son affiliation à C lors du dépôt et recueille 8 suffrages.",
       "expected": "Pour la mesure de l'audience dans l'entreprise B, la confédération C est privée des 12 suffrages de S2 mais recueille les 8 suffrages de S3 (8 %).",
       "reasoning": "L'article L. 2122-3-1 prive l'organisation syndicale des seuls suffrages exprimés en faveur du syndicat qui n'a pas indiqué son affiliation lors du dépôt de la liste (S2), sans la priver des suffrages d'une autre liste ayant régulièrement déclaré son affiliation (S3)."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033023181",
+        "LEGIARTI000035652769"
+      ],
+      "facts": "Deux entreprises A et B constituent le périmètre d’un accord de groupe négocié en septembre 2026. Les dernières élections des titulaires du CSE se sont tenues à des dates différentes. Au premier tour, le syndicat S a obtenu 20 suffrages sur 120 chez A et 12 sur 280 chez B. Lors des dernières élections du cycle précédent, il avait obtenu 28 sur 120 chez A et 16 sur 280 chez B. Les autres critères de représentativité sont satisfaits. Le seul accord conclu au cours du cycle précédent couvrait A, B et C. Dans la variante, il couvrait A et B seulement.",
+      "expected": "Dans les deux textes, S n’atteint pas le seuil dans le scénario principal, avec 32 sur 400 voix, soit 8 %. Dans la variante, il l’atteint avec 44 sur 400, soit 11 %.",
+      "reasoning": "Le périmètre a changé dans le scénario principal. La règle retient alors les dernières élections de A et B et additionne les suffrages avant le calcul du pourcentage. Dans la variante, le périmètre identique et les dates d’élection différentes conduisent aux dernières élections du cycle précédent. Le seuil de 10 % est conservé dans les deux rédactions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000022926939"
+      ],
+      "facts": "Pour un scrutin de l’année S dans une branche éligible, une salariée majeure et jouissant de ses droits civiques a été sous contrat du 2 au 15 décembre de l’année S − 1. L’employeur compte dix salariés au 31 décembre de S − 1 et douze à la date du scrutin. Dans la variante, l’effectif au 31 décembre est de onze. Les effectifs selon les règles applicables sont des données du cas.",
+      "expected": "La salariée remplit les conditions de l’article dans le scénario à dix salariés au 31 décembre. Elle ne les remplit pas dans la variante. Les deux rédactions donnent les mêmes résultats.",
+      "reasoning": "Le jour du 31 décembre est la date de référence de l’effectif. La condition contractuelle est remplie dès lors que la salariée a été sous contrat au cours du mois de décembre. Ni la fin du contrat avant le 31 décembre ni la hausse de l’effectif après cette date ne modifient le premier résultat."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000022926921",
+        "LEGIARTI000022926923"
+      ],
+      "facts": "À l’occasion du scrutin des très petites entreprises, une salariée vote depuis son lieu de travail pendant dix minutes comprises dans son horaire. Elle exerce ensuite, en tant qu’assesseure régulièrement désignée, pendant une heure hors de l’entreprise qui commence trente minutes avant la fin de son horaire et finit trente minutes après. Son employeur lui inflige un avertissement dont le seul motif est l’exercice de cette fonction après la fin de son horaire.",
+      "expected": "Dans les deux rédactions, les dix minutes de vote et les trente minutes de fonction pendant l’horaire sont du temps de travail payé à l’échéance normale. L’article L. 2122-10-10 ne rend pas due, à lui seul, la rémunération des trente minutes hors horaire. L’avertissement fondé sur l’exercice de la fonction est interdit.",
+      "reasoning": "Les règles de paiement du vote et des fonctions retiennent le temps compris dans l’horaire de travail. L’exercice hors de l’entreprise n’exclut pas le paiement de la tranche comprise dans l’horaire. L’interdiction de sanction liée à la fonction ne reprend pas la condition d’horaire du paiement."
     }
   ],
   "cross_lot": [
