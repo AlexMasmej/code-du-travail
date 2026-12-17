@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-31b967a79898aa0d8a7a720e510a45eb0a2be8b40e3c717596864e137d590a25",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 4544-9 réserve les opérations sur les installations électriques ou à leur voisinage aux « travailleurs habilités », et R. 4544-10 fait délivrer l'habilitation par l'employeur, après s'être assuré de la formation du travailleur, en fonction des normes de R. 4544-3, avec remise d'un carnet de prescriptions et, pour le voisinage de pièces nues sous tension, une attestation médicale. Ce régime suppose un lien de subordination : il organise la relation entre un employeur et ses salariés. R. 4535-12, applicable aux chantiers du BTP, impose aux travailleurs indépendants et employeurs intervenant eux-mêmes un « niveau de connaissance des risques » équivalent à celui des travailleurs auxquels sont confiées ces opérations. C'est la règle spéciale qui les concerne : une exigence de compétence équivalente, sans habilitation formelle, puisque personne ne peut la leur délivrer. L'indépendant n'a donc pas à être habilité ; il doit seulement justifier d'un niveau de connaissance équivalent, ce qui en pratique passe par la même formation. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000022849102", "analysis": "R4544-9 réserve les opérations aux travailleurs habilités."},
+  {"article_id": "LEGIARTI000027691159", "analysis": "R4535-12 exige des indépendants une compétence équivalente."},
+  {"article_id": "LEGIARTI000051500368", "analysis": "R4544-10 fait délivrer l'habilitation par l'employeur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022849102", "LEGIARTI000027691159", "LEGIARTI000051500368"], "facts": "Électricien salarié intervenant sur un tableau.", "source_outcome": "Habilitation par l'employeur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022849102", "LEGIARTI000027691159", "LEGIARTI000051500368"], "facts": "Artisan seul raccordant un chantier.", "source_outcome": "Connaissance équivalente, sans habilitation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051500368"], "facts": "Salarié travaillant au voisinage de pièces nues sous tension.", "source_outcome": "Attestation médicale requise.", "draft_outcome": "Même solution."}
+ ]
+}
