@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-560f0d4d372e282d816256baa51b5953c476954ce84ddccb5f2070d9c7431047",
+ "conclusion": "regrouper",
+ "text": "Les deux phrases fondent, cumulativement, la même obligation. R. 4215-16 impose que les matériels de sectionnement et de protection (surintensités, chocs électriques) soient conformes aux normes homologuées ou à des spécifications européennes équivalentes. R. 4226-6, première phrase, l'applique aux installations nouvelles, aux adjonctions et modifications de structure d'installations existantes et aux installations temporaires, au titre de la conception ; la seconde phrase l'applique, avec R. 4215-14 et R. 4215-15, à toute installation réalisée par ou pour l'employeur. Un matériel de protection posé lors d'une adjonction à l'installation existante de l'employeur entre dans les deux champs : la première phrase vise l'opération (adjonction), la seconde la qualité du maître d'ouvrage. La règle étant identique, le cumul ne crée pas de conflit ; la première phrase suffit, la seconde couvre aussi les interventions hors adjonction (remplacement de matériel). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022765030", "analysis": "R4215-16 : conformité des matériels de protection."},
+  {"article_id": "LEGIARTI000022765085", "analysis": "R4226-6 : double renvoi."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022765030", "LEGIARTI000022765085"], "facts": "Ajout d'un tableau divisionnaire avec disjoncteurs différentiels.", "source_outcome": "Matériels conformes, au titre des deux phrases.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022765030", "LEGIARTI000022765085"], "facts": "Remplacement d'un disjoncteur défectueux à l'identique.", "source_outcome": "Seconde phrase.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000022765030"], "facts": "Disjoncteur conforme à une norme allemande équivalente.", "source_outcome": "Admis.", "draft_outcome": "Même solution."}
+ ]
+}
