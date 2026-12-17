@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a9a70966460be646fd560dfbb014e90b0a1188c39f6cbd349c84a904d9e74848",
+ "conclusion": "regrouper",
+ "text": "D. 6222-26 fixe le salaire minimum de l'apprenti en pourcentage du SMIC selon l'âge (16-17, 18-20, 21-25, 26 ans et plus) et l'année d'exécution, la base étant, à partir de 21 ans, le salaire minimum conventionnel de l'emploi s'il est supérieur au SMIC. D. 6222-31 majore ces montants à compter du premier jour du mois suivant le 18e, 21e ou 26e anniversaire, plafonne les majorations à 100 % du SMIC « sous réserve de dispositions contractuelles ou conventionnelles plus favorables », et tient compte des années déjà exécutées. 1) Tranches d'âge : le passage d'une tranche à l'autre est précisément la « majoration » de D. 6222-31 ; il prend effet le premier jour du mois suivant l'anniversaire, non au jour même. 2) Plafond : lorsque D. 6222-26 retient le minimum conventionnel supérieur au SMIC, c'est une disposition conventionnelle plus favorable, réservée par D. 6222-31 ; le plafond de 100 % du SMIC ne s'y oppose pas. Un apprenti de 26 ans perçoit donc 100 % du minimum conventionnel s'il dépasse le SMIC. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000038033238", "analysis": "D6222-26 fixe le salaire de l'apprenti en pourcentage du SMIC ou du minimum conventionnel selon âge et année."},
+  {"article_id": "LEGIARTI000041770354", "analysis": "D6222-31 fait jouer les majorations au mois suivant l'anniversaire et les plafonne à 100 % du SMIC sauf dispositions plus favorables."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038033238", "LEGIARTI000041770354"], "facts": "Un apprenti en première année fête ses 18 ans le 12 mars.", "source_outcome": "27 % jusqu'au 31 mars, 43 % à compter du 1er avril.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038033238", "LEGIARTI000041770354"], "facts": "Un apprenti de 26 ans relève d'une branche dont le minimum conventionnel dépasse le SMIC de 8 %.", "source_outcome": "100 % du minimum conventionnel, non plafonné au SMIC.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000041770354"], "facts": "Un apprenti de 21 ans en troisième année atteint 78 % du SMIC ; une majoration contractuelle porterait au-delà de 100 %.", "source_outcome": "Plafond levé par la stipulation contractuelle plus favorable.", "draft_outcome": "Même solution."}
+ ]
+}
