@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ecd6149343f01c8f26e5fc1feeb6ab26e75dc0b76ee925025744defc5dcc7f2d",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4512-6 fait arrêter le plan de prévention « d'un commun accord » par les chefs de l'entreprise utilisatrice et des entreprises extérieures, avant le début des travaux, au vu de l'analyse commune des risques d'interférence. R. 4513-4 impose que les mesures prises lors de la coordination pendant l'exécution des opérations fassent l'objet d'une mise à jour de ce plan. La mise à jour modifie le même document, qui définit les mesures prises par chaque entreprise : elle ne peut être décidée unilatéralement par l'une d'elles sans priver d'effet le caractère concerté du plan. Elle procède des mesures arrêtées lors de la coordination, à laquelle participent les employeurs concernés, et s'arrête donc selon la même règle du commun accord. L'entreprise utilisatrice, qui assure la coordination générale (R. 4511-5, hors lot), en assure la formalisation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529749", "analysis": "R4513-4 : mise à jour du plan."},
+  {"article_id": "LEGIARTI000018529785", "analysis": "R4512-6 : plan arrêté en commun."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529749", "LEGIARTI000018529785"], "facts": "Nouvelle mesure décidée en réunion de coordination.", "source_outcome": "Plan mis à jour en commun.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529749", "LEGIARTI000018529785"], "facts": "Utilisatrice modifiant seule le plan.", "source_outcome": "Mise à jour irrégulière.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529785"], "facts": "Absence de risque d'interférence.", "source_outcome": "Pas de plan requis.", "draft_outcome": "Même solution."}
+ ]
+}
