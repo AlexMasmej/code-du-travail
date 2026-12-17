@@ -41603,7 +41603,7 @@
       "notified": "active",
       "checked_head": "4c90cf513c500358bb567854899df35346d95436",
       "file_matches": true,
-      "next_status_check": "2026-12-17T16:59:07Z"
+      "next_status_check": "2026-12-17T22:59:54Z"
     },
     "5810": {
       "owner": "VivaldyCEO",
@@ -70814,12 +70814,14 @@
       "unit": "inter-7c6cae538792d7bcbfc437c811b6fb5d4df67abccda1e94e73c34685f112a013",
       "mission": "cross-check",
       "basis": "cross-inter-7c6cae538792d7bcbfc437c811b6fb5d4df67abccda1e94e73c34685f112a013",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 10525,
       "assigned_at": "2026-12-17T16:28:24Z",
       "expires_at": "2026-12-19T16:28:24Z",
       "web_ticket": "d3b3f83dd55f48b0b8744e76e3278e55",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "088e72af6d6c1345d331efd0e4b39f77b31cf80a",
+      "file_matches": true
     },
     "10506": {
       "owner": "paulanatolievienne",
@@ -70906,9 +70908,31 @@
       "expires_at": "2026-12-19T16:56:52Z",
       "web_ticket": "bfb919674e8343f7bc3fe876d6602863",
       "notified": "active"
+    },
+    "10524": {
+      "owner": "gregoirebozon-lang",
+      "unit": "lot-000055060520",
+      "mission": "simplify",
+      "basis": "initial",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-17T16:59:54Z",
+      "expires_at": "2026-12-19T16:59:54Z",
+      "web_ticket": "6efec5366cd248b5ac96318164479391"
+    },
+    "10526": {
+      "owner": "AlexMasmej",
+      "unit": "inter-10c3a7714a06139431fe8b1e028f47e41776db13e0d4573ff5e01ccf9b5457ba",
+      "mission": "cross-check",
+      "basis": "cross-inter-10c3a7714a06139431fe8b1e028f47e41776db13e0d4573ff5e01ccf9b5457ba",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-17T16:59:54Z",
+      "expires_at": "2026-12-19T16:59:54Z",
+      "web_ticket": "0399a42e3f8e415ead5301ef212590f4"
     }
   },
-  "updated_at": "2026-12-17T16:58:28Z",
+  "updated_at": "2026-12-17T17:00:44Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -112708,7 +112732,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "10506": {
       "evidence": "self-declared",
@@ -112765,11 +112789,27 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "10524": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-19T17:00:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
+    },
+    "10526": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-17T16:56:52Z",
+    "observed_at": "2026-12-17T16:59:54Z",
     "complete": true,
     "entries": [
       {
@@ -143438,6 +143478,20 @@
         "owner": "AlexMasmej",
         "mission": "cross-check",
         "unit": "inter-beb1f9e7c9e0619d96122b8661d59e596ce7bf49a90b1d84d87ff1b7e7d354ba"
+      },
+      {
+        "pr": 10525,
+        "head": "088e72af6d6c1345d331efd0e4b39f77b31cf80a",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-7c6cae538792d7bcbfc437c811b6fb5d4df67abccda1e94e73c34685f112a013"
+      },
+      {
+        "pr": 10527,
+        "head": "e2cc888166cc1cebe06c213ef2670638bfedfbd2",
+        "owner": "gregoirebozon-lang",
+        "mission": "simplify",
+        "unit": "lot-000055060520"
       }
     ],
     "file_cache": {
