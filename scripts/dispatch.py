@@ -263,10 +263,9 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         eligible = [m for m in options if native[m]]
         preferred_cross = (requested == "next" and "cross-check" in options and reserve and
                            all(load["cross-check"] <= load[m] for m in eligible))
-        # Prefer a first-pass simplify lot over audits, findings and shortening.
-        # An under-loaded cross-check is still reserved once before a native
-        # first-pass lot, so a reviewed lead is not skipped while those lots
-        # remain. Existing web receipts are never redirected.
+        # A first-pass simplify lot outranks audits, findings and shortening,
+        # regardless of the relative audit load. Existing web receipts are never
+        # redirected. If the web-only first pass is inaccessible, fall back.
         initial = [t for t in choices["simplify"] if t[2] == "initial"] if (
             requested in ("next", "simplify") and not ticket) else []
         initial_native = [t for t in initial if not web_task(t)]
@@ -287,7 +286,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             if web_claim(reserved_choice):
                 ticket = reserved_ticket
                 shared_choice = reserved_choice
-        if shared_choice is None and reserved_ticket is None and preferred_cross and not ticket and eligible:
+        if shared_choice is None and reserved_ticket is None and preferred_cross and not initial and not ticket and eligible:
             # Use the same reservation store as the public link before claiming a web packet.
             reserved_ticket = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/AlexMasmej/code-du-travail/issues/{number}").hex
             reserved_choice = reserve(reserved_ticket, "cross-check", False)
@@ -738,6 +737,14 @@ class GitHub:
             time.sleep(1)
 
 
+def pending_notifications(records):
+    """Send initial-pass grants ahead of the audit backlog; preserve other FIFO order."""
+    outstanding = [(number, record) for number, record in records.items()
+                   if record["status"] in ("active", "released") and record.get("notified") != record["status"]]
+    return sorted(outstanding, key=lambda pair: not (
+        pair[1]["status"] == "active" and pair[1]["mission"] == "simplify" and pair[1]["basis"] == "initial"))
+
+
 def run_once(api, default_branch, root):
     units = json.loads((root / "corpus/units.json").read_text())
     if not isinstance(units, list) or len({u["id"] for u in units}) != len(units):
@@ -767,8 +774,7 @@ def run_once(api, default_branch, root):
     # Commit assignments before notifying anyone. If the action fails, the next run resumes here.
     if ledger != before or sha is None:
         sha = api.save(ledger, sha, "Synchroniser les lots de travail")
-    outstanding = [(number, r) for number, r in ledger["assignments"].items()
-                   if r["status"] in ("active", "released") and r.get("notified") != r["status"]]
+    outstanding = pending_notifications(ledger["assignments"])
     if outstanding:
         # Checkpoint in batches so that interrupted deliveries need few API reads on replay.
         for index, (number, record) in enumerate(outstanding, start=1):
