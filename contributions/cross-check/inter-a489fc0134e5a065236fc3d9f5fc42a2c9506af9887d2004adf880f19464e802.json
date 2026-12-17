@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a489fc0134e5a065236fc3d9f5fc42a2c9506af9887d2004adf880f19464e802",
+ "conclusion": "regrouper",
+ "text": "Oui, quant à son objet, avec une limite tenant aux destinataires. L. 5426-1 confie le contrôle des engagements des demandeurs d'emploi à France Travail, mais celui des bénéficiaires du RSA au président du conseil départemental (sauf lorsque France Travail est leur référent) et celui des jeunes accompagnés aux missions locales. R. 5323-13 impose à l'organisme privé de placement de transmettre à l'organisme commanditaire et, dans tous les cas, à France Travail les informations nécessaires notamment, 4°, « à l'exercice effectif des opérations de suivi de la recherche d'emploi prévues aux articles L. 5426-1 à L. 5426-4 ». Le renvoi vise l'article dans son ensemble, sans distinguer selon l'autorité de contrôle : il couvre donc le contrôle exercé par le président du conseil départemental. Mais le décret ne désigne comme destinataires que le commanditaire et France Travail : le département ne reçoit directement les informations que s'il a lui-même commandé la prestation ; à défaut, elles transitent par France Travail, qui l'informe dans les conditions de L. 262-42 du code de l'action sociale et des familles (hors lot). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048590536", "analysis": "L5426-1 répartit le contrôle entre France Travail, département et missions locales."},
+  {"article_id": "LEGIARTI000049816330", "analysis": "R5323-13, 4°, renvoie au contrôle de L. 5426-1 à L. 5426-4."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048590536", "LEGIARTI000049816330"], "facts": "Prestataire mandaté par France Travail signalant des absences répétées.", "source_outcome": "Information à France Travail pour le contrôle.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048590536", "LEGIARTI000049816330"], "facts": "Bénéficiaire du RSA suivi par un prestataire mandaté par le département.", "source_outcome": "Information au département commanditaire et à France Travail.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048590536"], "facts": "Jeune accompagné par une mission locale.", "source_outcome": "Contrôle par la mission locale.", "draft_outcome": "Même solution."}
+ ]
+}
