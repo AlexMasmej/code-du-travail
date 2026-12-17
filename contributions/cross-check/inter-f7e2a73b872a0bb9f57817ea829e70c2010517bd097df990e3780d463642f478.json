@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-f7e2a73b872a0bb9f57817ea829e70c2010517bd097df990e3780d463642f478",
+  "conclusion": "regrouper",
+  "text": "Réponse aux deux questions : oui dans les deux cas. Mais la condition d’activité, réexaminée, porte sur une période de référence fixe, alors que la condition de ressources s’apprécie à la date de la demande de renouvellement. R. 5423-9 subordonne le renouvellement de l’allocation de solidarité spécifique (ASS) « aux mêmes conditions que son attribution initiale ». Ces conditions sont celles de R. 5423-1 : cinq ans d’activité salariée (1°), recherche effective d’emploi (2°) et ressources inférieures au plafond (3°). Le renvoi est global, et aucune condition n’en est dispensée. Comme l’allocation est attribuée pour six mois renouvelables, ou un an pour les bénéficiaires de la dispense de recherche d’emploi (R. 5423-8, hors dossier), chaque renouvellement donne lieu à un nouvel examen. Sur la condition d’activité (1°) : elle est appréciée de nouveau, mais sa période de référence ne bouge pas. Ce sont les dix ans précédant la fin du contrat de travail à partir de laquelle ont été ouverts les droits à l’assurance chômage. Tant que l’ASS prend le relais des mêmes droits, le réexamen porte sur les mêmes faits et conduit au même résultat. Il ne permet pas d’exiger cinq ans d’activité dans les dix ans précédant la demande de renouvellement. Il permet en revanche de corriger une attribution initiale accordée à tort. Sur la condition de ressources (3°) : R. 5423-1 exige de justifier des ressources « à la date de la demande ». Appliquée au renouvellement par R. 5423-9, la condition s’apprécie à la date de la demande de renouvellement. Les ressources retenues sont celles de R. 5423-2 (hors dossier), y compris celles du conjoint, partenaire ou concubin. Une évolution survenue depuis l’attribution initiale, par exemple la reprise d’emploi du conjoint, est donc prise en compte. Rédaction commune proposée pour R. 5423-9 : « Le renouvellement de l’allocation est subordonné aux mêmes conditions que son attribution initiale. La condition de ressources est appréciée à la date de la demande de renouvellement ; la condition d’activité salariée l’est au regard de la période de référence retenue lors de l’attribution initiale. » Issue : identique dans les trois cas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018525066",
+      "analysis": "R. 5423-9 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018525066), version en vigueur depuis le 1er mai 2008, sans note. Rang réglementaire. Le renouvellement de l’ASS est subordonné aux mêmes conditions que l’attribution initiale. Le renvoi est global et ne précise pas la date d’appréciation de chaque condition."
+    },
+    {
+      "article_id": "LEGIARTI000018525084",
+      "analysis": "R. 5423-1 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018525084), version en vigueur depuis le 1er mai 2008, sans note. Rang réglementaire. Conditions de l’ASS : cinq ans d’activité salariée dans les dix ans précédant la fin du contrat qui a ouvert les droits d’assurance, avec réduction pour enfants (1°) ; recherche effective d’emploi (2°) ; ressources, « à la date de la demande », inférieures à 70 fois l’allocation journalière pour une personne seule et 110 fois pour un couple (3°). La période du 1° est fixe, la date du 3° est celle de la demande."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000018525066",
+        "LEGIARTI000018525084"
+      ],
+      "facts": "Une demandeuse d’emploi perçoit l’ASS depuis janvier 2026. Elle demande le renouvellement en juin 2026. Elle justifiait de six ans d’activité dans les dix ans précédant la fin du contrat qui a ouvert ses droits d’assurance, et ses ressources de juin sont inférieures au plafond pour une personne seule.",
+      "source_outcome": "Toutes les conditions sont réexaminées (R. 5423-9). La condition d’activité, sur la même période de référence, reste remplie, et les ressources à la date de la demande de renouvellement sont sous le plafond. L’allocation est renouvelée.",
+      "draft_outcome": "Activité appréciée sur la période initiale, ressources à la date de la demande : renouvellement. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000018525084",
+        "LEGIARTI000018525066"
+      ],
+      "facts": "Un allocataire satisfaisait toutes les conditions en janvier. En avril, sa compagne reprend un emploi, et à la date de la demande de renouvellement, en juin, les ressources du couple dépassent 110 fois le montant journalier de l’allocation.",
+      "source_outcome": "La condition de ressources s’apprécie « à la date de la demande » (R. 5423-1, 3°), c’est-à-dire de la demande de renouvellement (R. 5423-9). Le plafond pour un couple est dépassé : le renouvellement est refusé.",
+      "draft_outcome": "Ressources appréciées à la date de la demande de renouvellement : refus. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000018525066",
+        "LEGIARTI000018525084"
+      ],
+      "facts": "Lors du renouvellement, l’organisme constate que l’allocataire ne justifiait que de quatre ans d’activité salariée dans la période de référence, sans enfant à charge. L’attribution initiale avait été accordée par erreur.",
+      "source_outcome": "La condition d’activité est réexaminée au renouvellement (R. 5423-9), sur la période de référence de R. 5423-1, 1°. Quatre ans ne suffisent pas : le renouvellement est refusé.",
+      "draft_outcome": "Réexamen sur la période de référence initiale : condition non remplie, refus. Même issue."
+    }
+  ]
+}
