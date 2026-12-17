@@ -141,6 +141,25 @@ class DispatchTests(unittest.TestCase):
         self.assertNotIn("web_ticket", self.ledger["assignments"]["1"])
         reserve.assert_not_called()
 
+    def test_next_prefers_native_initial_even_when_cross_check_is_unloaded(self):
+        initial = ("simplify", "lot-native", "initial")
+        audit = ("cross-check", "inter-a", "cross-inter-a")
+        reserve = Mock(return_value=audit)
+        dispatch.reconcile(self.ledger, [issue(1)], [], [initial, audit], START, "main",
+                           lambda *_: True, lambda *_: False, reserve)
+        self.assertEqual(self.ledger["assignments"]["1"]["unit"], initial[1])
+        reserve.assert_not_called()
+
+    def test_initial_grants_are_not_queued_behind_audit_notifications(self):
+        records = {str(n): {"mission": "cross-check", "basis": "cross-x", "status": "active"}
+                   for n in range(1, 1001)}
+        records["1001"] = {"mission": "simplify", "basis": "initial", "status": "active"}
+        records["1002"] = {"mission": "simplify", "basis": "initial", "status": "active", "notified": "active"}
+        records["1003"] = {"mission": "simplify", "basis": "initial", "status": "released"}
+        records["1004"] = {"mission": "simplify", "basis": "findings-x", "status": "active"}
+        order = [number for number, _ in dispatch.pending_notifications(records)]
+        self.assertEqual(order, ["1001"] + [str(n) for n in range(1, 1001)] + ["1003", "1004"])
+
     def test_explicit_mission_and_existing_web_ticket_keep_their_scope(self):
         task = ("cross-check", "inter-a", "cross-inter-a")
         first, second = issue(1, "red-team"), issue(2, "next")
