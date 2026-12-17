@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5f922b6a1ba9c5e652f100484a43bc97c752c4ef2ca90a6d00677ec0511fab70",
+ "conclusion": "regrouper",
+ "text": "Non. R. 4227-53 fait préciser dans le document relatif à la protection contre les explosions la coordination générale des mesures de prévention qui incombe au chef de l'entreprise utilisatrice « en application des articles R. 4511-5 à R. 4511-8 » : coordination générale des mesures de toutes les entreprises intervenant dans l'établissement (R. 4511-5), alerte en cas de danger grave et transmission des dossiers amiante (R. 4511-8). Ce renvoi rend l'obligation tributaire du champ du titre auquel appartiennent ces articles. Or R. 4511-3 exclut de ce titre les chantiers de bâtiment ou de génie civil soumis à coordination SPS (L. 4532-2) et les autres chantiers clos et indépendants, où l'entreprise utilisatrice se borne à coopérer avec le coordonnateur et, le cas échéant, à recevoir le plan général de coordination. Sur ces chantiers, la coordination générale n'incombant pas à l'entreprise utilisatrice, la précision de R. 4227-53 n'est pas due ; l'évaluation du risque d'explosion reste toutefois intégrée à la coordination SPS. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529819", "analysis": "R4511-5 : coordination générale."},
+  {"article_id": "LEGIARTI000018529825", "analysis": "R4511-3 : exclusion des chantiers."},
+  {"article_id": "LEGIARTI000018532024", "analysis": "R4227-53 : DRPCE."},
+  {"article_id": "LEGIARTI000034670067", "analysis": "R4511-8 : alerte, amiante."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529819", "LEGIARTI000018529825", "LEGIARTI000018532024", "LEGIARTI000034670067"], "facts": "Chantier clos et indépendant de génie civil dans une raffinerie.", "source_outcome": "Précision non due, coopération avec le coordonnateur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529819", "LEGIARTI000018529825", "LEGIARTI000018532024", "LEGIARTI000034670067"], "facts": "Entreprise de maintenance intervenant dans l'atelier ATEX.", "source_outcome": "Coordination précisée dans le document.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529825"], "facts": "Chantier soumis au PGC.", "source_outcome": "Copie du plan à l'entreprise utilisatrice.", "draft_outcome": "Même solution."}
+ ]
+}
