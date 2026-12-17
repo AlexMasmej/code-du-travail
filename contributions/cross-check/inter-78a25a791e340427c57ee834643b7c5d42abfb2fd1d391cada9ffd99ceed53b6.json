@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-78a25a791e340427c57ee834643b7c5d42abfb2fd1d391cada9ffd99ceed53b6",
+ "conclusion": "garder-distinct",
+ "text": "Non. Le chapitre IV bis (R. 4544-12 et suivants) régit les travaux d'ordre non électrique dans l'environnement, rayon de cinquante mètres, d'ouvrages ou installations électriques aériens ou souterrains. R. 4544-12 définit l'« ouvrage » (réseaux publics de transport et de distribution d'électricité et circuits associés) et l'« installation électrique » « à l'exclusion des ouvrages », ces définitions valant « au sens du présent chapitre ». R. 4544-13, 3°, écarte les travaux exécutés « dans le voisinage d'installations électriques tels que définis à l'article R. 4544-2 », régis par le chapitre IV. R. 4544-2 définit le voisinage comme la zone autour de pièces nues sous tension dont les dimensions sont fixées par arrêté. Le terme « installations électriques » du 3° s'entend au sens du chapitre IV bis, donc hors ouvrages : l'exclusion ne joue que pour le voisinage des installations privées. Pour les travaux près d'un ouvrage, le chapitre IV bis s'applique, sauf travaux sur les ouvrages de distribution eux-mêmes (1°, décret de 1982). Lire autrement viderait le chapitre IV bis d'une grande part de son objet, les réseaux publics. Les régimes doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000022849143", "analysis": "R4544-2 définit les opérations sur installations électriques et dans leur voisinage, zone autour de pièces nues sous tension."},
+  {"article_id": "LEGIARTI000049743357", "analysis": "R4544-12 définit ouvrage et installation électrique, cette dernière à l'exclusion des ouvrages, au sens du chapitre IV bis."},
+  {"article_id": "LEGIARTI000049743359", "analysis": "R4544-13 exclut du chapitre IV bis les travaux au voisinage d'installations électriques au sens de R. 4544-2."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049743357", "LEGIARTI000049743359"], "facts": "Une entreprise de BTP utilise une grue à 10 m d'une ligne aérienne du réseau public de distribution.", "source_outcome": "Chapitre IV bis applicable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022849143", "LEGIARTI000049743359"], "facts": "Un peintre travaille à 30 cm des barres nues sous tension d'un tableau électrique d'usine.", "source_outcome": "Voisinage d'installation privée : chapitre IV.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000022849143", "LEGIARTI000049743357", "LEGIARTI000049743359"], "facts": "Des travaux de terrassement s'effectuent dans la zone de voisinage immédiat d'un câble souterrain du réseau public.", "source_outcome": "Ouvrage : chapitre IV bis applicable, non écarté par le 3°.", "draft_outcome": "Même solution."}
+ ]
+}
