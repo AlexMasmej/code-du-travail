@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d1c9b0286e861344f411c1ae9b50b9c32157bc4ead005b3d9cab868612e1108b",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 6123-3-17 attribue à chaque département de la région un représentant désigné pour trois ans au comité régional pour l'emploi, « par dérogation aux dispositions du 2° bis de l'article R. 6123-3 et du deuxième alinéa de l'article R. 6123-3-6 ». R. 6123-3 traite des missions du CREFOP et ne comporte pas de 2° bis : son II énumère les sources d'études, sans rapport avec la représentation des départements. Le 2° bis figure à R. 6123-3-3, qui prévoit des représentants des départements, au nombre de six au plus, fixé par le préfet ; R. 6123-3-6, deuxième alinéa, réduit leur mandat dans les régions de plus de six départements pour assurer une représentation tournante. La dérogation de R. 6123-3-17 répond exactement à ces deux règles : un représentant par département, sans plafond ni rotation, pour trois ans. Le renvoi à « R. 6123-3 » est une erreur matérielle pour R. 6123-3-3, à rectifier. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049752436", "analysis": "R6123-3-17 : dérogation, renvoi erroné."},
+  {"article_id": "LEGIARTI000049754277", "analysis": "R6123-3-6 : mandat tournant."},
+  {"article_id": "LEGIARTI000049754280", "analysis": "R6123-3-3 2° bis : représentants des départements."},
+  {"article_id": "LEGIARTI000049754296", "analysis": "R6123-3 : missions, pas de 2° bis."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049752436", "LEGIARTI000049754277", "LEGIARTI000049754280", "LEGIARTI000049754296"], "facts": "Région de douze départements en comité régional pour l'emploi.", "source_outcome": "Douze représentants pour trois ans.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049752436", "LEGIARTI000049754277", "LEGIARTI000049754280", "LEGIARTI000049754296"], "facts": "Même région sans changement de dénomination.", "source_outcome": "Six au plus, mandats tournants.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049754280"], "facts": "Région de quatre départements.", "source_outcome": "Quatre au plus.", "draft_outcome": "Même solution."}
+ ]
+}
