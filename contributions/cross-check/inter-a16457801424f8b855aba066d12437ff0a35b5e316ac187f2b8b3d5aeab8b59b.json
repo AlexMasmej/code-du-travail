@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a16457801424f8b855aba066d12437ff0a35b5e316ac187f2b8b3d5aeab8b59b",
+ "conclusion": "regrouper",
+ "text": "Oui, à défaut de règle propre. R. 4641-4 prévoit que les positions du comité national de prévention et de santé au travail sont adoptées par consensus ; aucun texte du lot ne transpose cette règle au comité régional de prévention et de santé au travail, dont R. 4641-21 définit les missions (avis sur les questions stratégiques, sur les contrats pluriannuels d'objectifs et de moyens des services de santé au travail et sur la politique régionale d'agrément). R. 4641-17, applicable au comité régional d'orientation des conditions de travail, prévoit que lorsqu'un vote est demandé par le président ou par la moitié des représentants du collège des partenaires sociaux, il est acquis à la majorité des membres présents ayant voix délibérative, la voix du président étant prépondérante. Le comité régional de prévention et de santé au travail étant formé au sein du comité régional (R. 4641-22, hors lot), cette règle générale de fonctionnement s'applique à ses avis ; la recherche du consensus reste possible tant qu'aucun vote n'est demandé. Une règle expresse lèverait l'incertitude. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033696544", "analysis": "R4641-17 : vote à la majorité sur demande."},
+  {"article_id": "LEGIARTI000044804666", "analysis": "R4641-21 : avis du CRPST."},
+  {"article_id": "LEGIARTI000044804932", "analysis": "R4641-4 : consensus au niveau national."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033696544", "LEGIARTI000044804666"], "facts": "Vote demandé par la moitié des partenaires sociaux sur un CPOM.", "source_outcome": "Majorité des présents.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033696544", "LEGIARTI000044804666"], "facts": "Aucun vote demandé.", "source_outcome": "Avis par consensus.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044804932"], "facts": "Position du comité national.", "source_outcome": "Consensus requis.", "draft_outcome": "Même solution."}
+ ]
+}
