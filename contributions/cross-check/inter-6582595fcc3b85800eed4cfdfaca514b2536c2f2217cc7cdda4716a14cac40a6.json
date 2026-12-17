@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6582595fcc3b85800eed4cfdfaca514b2536c2f2217cc7cdda4716a14cac40a6",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 4532-98 fait remettre le dossier d'intervention ultérieure sur l'ouvrage au coordonnateur désigné « lors de toute nouvelle opération pour laquelle un coordonnateur en matière de sécurité et de santé est requis », pour mise à jour. L'obligation de désigner un coordonnateur résulte de L. 4532-2 et L. 4532-4 (hors lot) : elle naît dès que plusieurs entreprises, travailleurs indépendants inclus, sont appelés à intervenir sur un chantier de bâtiment ou de génie civil. L. 4532-8 impose en outre l'établissement d'un plan général de coordination par le coordonnateur, mais seulement lorsque ce chantier à plusieurs entreprises fait l'objet de la déclaration préalable (chantier important) ou comporte des travaux à risques particuliers. L'opération qui requiert un plan général de coordination est donc un sous-ensemble de celle qui requiert un coordonnateur. R. 4532-98 vise l'ensemble plus large : un chantier à deux entreprises, sans déclaration préalable ni risque particulier, requiert un coordonnateur sans plan général, et le dossier d'intervention ultérieure doit néanmoins lui être remis. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903270", "analysis": "L4532-8 : plan général pour un sous-ensemble."},
+  {"article_id": "LEGIARTI000018529362", "analysis": "R4532-98 : toute opération avec coordonnateur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903270", "LEGIARTI000018529362"], "facts": "Gros chantier déclaré avec dix entreprises.", "source_outcome": "Plan général et dossier remis.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903270", "LEGIARTI000018529362"], "facts": "Ravalement par deux entreprises, sans risque particulier.", "source_outcome": "Coordonnateur sans plan général, dossier remis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529362"], "facts": "Nouveaux travaux modifiant l'ouvrage.", "source_outcome": "Dossier complété par le coordonnateur.", "draft_outcome": "Même solution."}
+ ]
+}
