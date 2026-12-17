@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c65bb9c264b5d9b0a908923f406fd6eef4dd20b3a339e4c5dde6ebc8eaa7194e",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4311-4-5 définit la chaîne, le câble ou la sangle de levage comme celui « conçu et fabriqué pour le levage et faisant partie d'une machine de levage ou d'un accessoire de levage ». La définition porte sur la destination du composant : conçu pour le levage et destiné à s'intégrer à une machine ou un accessoire. Le démontage ne change pas cette nature ; vendue seule, la chaîne reste destinée à être réintégrée dans un ensemble de levage, ce qui fonde précisément le risque. R. 4312-3 soumet les accessoires, câbles, chaînes et sangles de levage d'occasion, quelle que soit leur date de première mise en service, aux règles techniques de l'annexe I de R. 4312-1. Lire « faisant partie » comme exigeant l'intégration actuelle priverait R. 4312-3 de tout effet, puisqu'un élément vendu d'occasion est par hypothèse séparé. La chaîne d'occasion vendue seule relève donc de R. 4312-3. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019760835", "analysis": "R4311-4-5 : définition par destination."},
+  {"article_id": "LEGIARTI000019760936", "analysis": "R4312-3 : occasion soumise à l'annexe I."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019760835", "LEGIARTI000019760936"], "facts": "Chaîne de palan démontée revendue sur un site d'occasion.", "source_outcome": "Conformité à l'annexe I exigée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019760835", "LEGIARTI000019760936"], "facts": "Chaîne d'amarrage non conçue pour le levage.", "source_outcome": "Hors champ.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019760936"], "facts": "Élingue mise en service en 1990.", "source_outcome": "Soumise quand même.", "draft_outcome": "Même solution."}
+ ]
+}
