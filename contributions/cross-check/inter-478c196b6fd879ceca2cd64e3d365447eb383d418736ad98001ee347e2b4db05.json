@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-478c196b6fd879ceca2cd64e3d365447eb383d418736ad98001ee347e2b4db05",
+ "conclusion": "regrouper",
+ "text": "Non, les deux articles s'appliquent. R. 4324-26 relève du chapitre fixant les prescriptions techniques auxquelles l'employeur doit conformer les équipements de travail en service : chaque accessoire de levage doit être marqué pour en identifier les caractéristiques essentielles à une utilisation sûre. R. 4323-47, relatif aux conditions d'utilisation, impose le choix des accessoires selon les charges et l'élingage, et le marquage clair de tout assemblage permanent d'accessoires pour que l'utilisateur en connaisse les caractéristiques. Lorsque l'assemblage est réalisé dans l'établissement, l'employeur, qui n'a pas de fabricant à qui renvoyer l'obligation, doit marquer l'assemblage comme tel (R. 4323-47) et maintenir le marquage de chaque accessoire qui le compose (R. 4324-26) ; les caractéristiques de l'ensemble (charge maximale d'utilisation, configuration) ne se déduisent pas de celles des éléments. Les obligations se cumulent ; les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531208", "analysis": "R4324-26 : marquage de chaque accessoire."},
+  {"article_id": "LEGIARTI000018531427", "analysis": "R4323-47 : marquage de l'assemblage permanent."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531208", "LEGIARTI000018531427"], "facts": "Élingue à quatre brins assemblée à demeure en atelier.", "source_outcome": "Marquage de l'ensemble et des composants.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531208", "LEGIARTI000018531427"], "facts": "Manille et élingue reliées pour un seul levage.", "source_outcome": "Pas d'assemblage permanent, marquage de chaque accessoire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531208"], "facts": "Marquage d'une manille effacé.", "source_outcome": "Remise en conformité.", "draft_outcome": "Même solution."}
+ ]
+}
