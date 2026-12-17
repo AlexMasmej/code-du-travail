@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-21ba8b531aad695fe2a40444c63c9e8957b1dc6db11a087ecf8000017fbe32a7",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le précise pas. L. 5131-5 ouvre aux jeunes en parcours d'accompagnement (PACEA) ou suivis par France Travail, hors contrat d'engagement jeune, une allocation ponctuelle dont le montant est fixé par décret. D. 5131-9 la plafonne au « montant fixé au a du 1° du I de l'article D. 5131-19 » par mois et à six fois ce montant par an. D. 5131-19 fixe ce montant à 500 euros (jeune majeur d'un foyer non imposable) pour le contrat d'engagement jeune, mais son III ramène, à Mayotte, les montants du a, du b et du 2° du I à 285, 171 et 114 euros. À la lettre, le renvoi vise le seul I, donc 500 euros partout, y compris à Mayotte, où l'allocation ponctuelle du PACEA pourrait alors dépasser l'allocation mensuelle du contrat d'engagement jeune, dispositif plus intensif. La cohérence du dispositif plaide pour appliquer à Mayotte le montant du III, mais le plafond d'une prestation ne se déduit pas d'une analogie. Arbitrage requis : préciser « ou, à Mayotte, au III ».",
+ "sources": [
+  {"article_id": "LEGIARTI000045195784", "analysis": "D5131-9 plafonne l'allocation PACEA au montant du a du 1° du I de D. 5131-19."},
+  {"article_id": "LEGIARTI000045207447", "analysis": "D5131-19 fixe l'allocation du contrat d'engagement jeune à 500 euros et, à Mayotte, à 285 euros pour le même cas."},
+  {"article_id": "LEGIARTI000048590605", "analysis": "L5131-5 institue l'allocation ponctuelle des jeunes en PACEA, montant fixé par décret."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045195784", "LEGIARTI000048590605"], "facts": "Un jeune en PACEA en métropole demande une allocation ponctuelle.", "source_outcome": "Plafond 500 euros par mois, 3 000 euros par an.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045195784", "LEGIARTI000045207447"], "facts": "Un jeune en PACEA à Mayotte demande une allocation de 400 euros.", "source_outcome": "Admis à la lettre (plafond 500) ; dépasse le montant mahorais du III.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045207447", "LEGIARTI000048590605"], "facts": "Un jeune mahorais en contrat d'engagement jeune demande aussi l'allocation PACEA.", "source_outcome": "Exclu par L. 5131-5 (jeunes de L. 5131-6).", "draft_outcome": "Même solution."}
+ ]
+}
