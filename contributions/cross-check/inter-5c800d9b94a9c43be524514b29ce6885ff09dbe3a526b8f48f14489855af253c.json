@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5c800d9b94a9c43be524514b29ce6885ff09dbe3a526b8f48f14489855af253c",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 2122-56 crée, pour le scrutin de mesure de l'audience syndicale dans les TPE, un bureau de vote chargé du contrôle de l'ensemble des opérations électorales et du dépouillement, y compris du vote par correspondance dont il contrôle les espaces de stockage des plis ; à la clôture, son secrétaire rédige « le procès-verbal des opérations de vote », en deux exemplaires signés de tous les membres. R. 2122-88 énumère les bulletins et enveloppes qui n'entrent pas en compte dans le résultat du vote par correspondance (enveloppes vides, bulletins blancs, multiples, irréguliers, signes de reconnaissance, mentions injurieuses, propagande). R. 2122-89 annexe ces matériels « au procès-verbal », chacun portant mention de la cause de l'annexion. Le dépouillement relevant du bureau de vote et R. 2122-56 ne prévoyant qu'un seul procès-verbal des opérations, l'article défini renvoie à celui-ci ; aucun autre procès-verbal n'est institué pour le dépouillement par correspondance. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000024280481", "analysis": "R2122-56 institue le procès-verbal du bureau."},
+  {"article_id": "LEGIARTI000024280561", "analysis": "R2122-89 annexe les matériels écartés."},
+  {"article_id": "LEGIARTI000032493145", "analysis": "R2122-88 liste les bulletins non comptés."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000024280481", "LEGIARTI000024280561", "LEGIARTI000032493145"], "facts": "Bulletin blanc trouvé au dépouillement.", "source_outcome": "Annexé au procès-verbal du bureau.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024280481", "LEGIARTI000024280561", "LEGIARTI000032493145"], "facts": "Tract syndical glissé comme bulletin.", "source_outcome": "Annexé avec mention de la cause.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024280481"], "facts": "Intervention technique sur le système de vote.", "source_outcome": "Consignée au même procès-verbal.", "draft_outcome": "Même solution."}
+ ]
+}
