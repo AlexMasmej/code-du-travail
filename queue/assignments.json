@@ -70878,12 +70878,14 @@
       "unit": "inter-92bedb4cb70f3ed2dbef20352a85b65963a77b1a1e83f6e0a094787570cb3c82",
       "mission": "cross-check",
       "basis": "cross-inter-92bedb4cb70f3ed2dbef20352a85b65963a77b1a1e83f6e0a094787570cb3c82",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 10528,
       "assigned_at": "2026-12-17T16:45:41Z",
       "expires_at": "2026-12-19T16:45:41Z",
       "web_ticket": "eb083f25c693450e8e9f0ef929df5fea",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "54ccd932952008743e5e9eb157d465035f9e3da0",
+      "file_matches": true
     },
     "10521": {
       "owner": "YannFroment",
@@ -70932,9 +70934,20 @@
       "expires_at": "2026-12-19T16:59:54Z",
       "web_ticket": "0399a42e3f8e415ead5301ef212590f4",
       "notified": "active"
+    },
+    "10529": {
+      "owner": "AlexMasmej",
+      "unit": "inter-1551a205ff48c2691302a1645cc4cc6ea110a4ace79308394010787a332bc33c",
+      "mission": "cross-check",
+      "basis": "cross-inter-1551a205ff48c2691302a1645cc4cc6ea110a4ace79308394010787a332bc33c",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-17T17:02:21Z",
+      "expires_at": "2026-12-19T17:02:21Z",
+      "web_ticket": "53bcaf8b119f46b3ac0052b8cd452eb8"
     }
   },
-  "updated_at": "2026-12-17T17:00:52Z",
+  "updated_at": "2026-12-17T17:03:23Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -87357,7 +87370,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-17T17:00:00Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "follow-current-pr"
     },
     "4154": {
@@ -87405,7 +87418,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-17T17:00:00Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "follow-current-pr"
     },
     "4166": {
@@ -95997,7 +96010,7 @@
       "fork_write": "verified",
       "mode": "manual",
       "until": "2026-12-17T17:00:00Z",
-      "status": "manual-handoff",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "6326": {
@@ -96005,7 +96018,7 @@
       "fork_write": "verified",
       "mode": "manual",
       "until": "2026-12-17T17:00:00Z",
-      "status": "manual-handoff",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "6328": {
@@ -96013,7 +96026,7 @@
       "fork_write": "verified",
       "mode": "manual",
       "until": "2026-12-17T17:00:00Z",
-      "status": "manual-handoff",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "6330": {
@@ -112774,7 +112787,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "10521": {
       "evidence": "self-declared",
@@ -112807,11 +112820,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "10529": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-17T16:59:54Z",
+    "observed_at": "2026-12-17T17:02:21Z",
     "complete": true,
     "entries": [
       {
@@ -143494,6 +143515,13 @@
         "owner": "gregoirebozon-lang",
         "mission": "simplify",
         "unit": "lot-000055060520"
+      },
+      {
+        "pr": 10528,
+        "head": "54ccd932952008743e5e9eb157d465035f9e3da0",
+        "owner": "AlexMasmej",
+        "mission": "cross-check",
+        "unit": "inter-92bedb4cb70f3ed2dbef20352a85b65963a77b1a1e83f6e0a094787570cb3c82"
       }
     ],
     "file_cache": {
