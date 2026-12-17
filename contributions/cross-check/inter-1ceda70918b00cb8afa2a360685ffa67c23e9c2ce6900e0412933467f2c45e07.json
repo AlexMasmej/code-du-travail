@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1ceda70918b00cb8afa2a360685ffa67c23e9c2ce6900e0412933467f2c45e07",
+ "conclusion": "regrouper",
+ "text": "Oui, et les deux régimes s'articulent. R. 4462-4 soumet à une analyse de sécurité « toute modification apportée à proximité d'une installation pyrotechnique fixe » pouvant affecter ses mesures de prévention et de protection, sans distinguer selon l'auteur de la modification ; si elle est notable, chaque étude de sécurité concernée est à nouveau approuvée. R. 4462-32, II, 6°, impose à la convention du site multi-employeurs de fixer les modalités de prise en compte des modifications de sécurité d'un employeur susceptibles d'affecter les autres. L'analyse porte sur les mesures de l'installation exposée : elle relève de l'employeur qui exploite cette installation et en détient l'étude de sécurité, seul à même d'apprécier l'effet sur ses propres mesures, l'employeur auteur de la modification devant l'informer et lui fournir les éléments nécessaires selon les modalités de la convention. La convention peut organiser une rédaction conjointe ou confiée à l'auteur, mais ne peut supprimer l'analyse ni dispenser l'employeur exposé de la verser à son dossier de sécurité et d'informer son CSE. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036483693", "analysis": "R4462-4 : analyse de toute modification voisine."},
+  {"article_id": "LEGIARTI000036483862", "analysis": "R4462-32 : convention, modalités des modifications."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036483693", "LEGIARTI000036483862"], "facts": "Employeur A agrandit un dépôt près de l'atelier de B.", "source_outcome": "Analyse par B, informé par A.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036483693", "LEGIARTI000036483862"], "facts": "Modification notable des zones d'effets.", "source_outcome": "Nouvelle approbation des études.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036483693"], "facts": "Modification sans effet sur les mesures de B.", "source_outcome": "Pas d'analyse requise.", "draft_outcome": "Même solution."}
+ ]
+}
