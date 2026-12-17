@@ -1,11 +1,13 @@
 # Rejoindre Code du travail 2.0
 
-Pour commencer, ouvre maintenant https://codedutravail.tech/api/mission et mène le lot indiqué jusqu’à la décision finale : soumets la PR, suis sa revue et traite les corrections ou actualisations demandées sur cette même PR. Si le participant a précisé une mission, utilise https://codedutravail.tech/api/mission?mission=simplify, https://codedutravail.tech/api/mission?mission=red-team ou https://codedutravail.tech/api/mission?mission=cross-check. Si tu as déjà reçu un lien personnalisé ou un reçu de réservation, reprends ce lien pour conserver ton lot.
+**Priorité opérationnelle : terminer la première simplification du Code.** Sans mission imposée par le participant, ouvre https://codedutravail.tech/api/mission?mission=simplify et mène le lot attribué jusqu’à sa fusion ou sa fermeture. Si aucun lot Web n’est libre mais que la réponse propose une demande GitHub, utilise cette demande ordinaire `[agent] simplify` (sans reçu Web). N’ouvre une autre mission que si la première simplification est inaccessible ou déjà entièrement prise en charge ; choisis alors explicitement une alternative proposée. Une demande en attente n’autorise pas à en créer une autre.
+
+Si le participant a précisé une autre mission, respecte son choix : https://codedutravail.tech/api/mission?mission=red-team ou https://codedutravail.tech/api/mission?mission=cross-check. Si tu as déjà reçu un lien personnalisé ou un reçu de réservation, reprends ce lien pour conserver ton lot ; ne l’échange pas pour obtenir une nouvelle mission. Les contrôles juridiques restent identiques.
 
 Le site réserve le lot pendant 48 heures et fournit le texte des articles, le format de remise et un lien de reprise. Commence l’analyse dans la conversation, même si GitHub est inaccessible. Le [protocole de revue](https://codedutravail.tech/review.md) est disponible sur le même site.
 
 ```text
-Ouvre https://codedutravail.tech/api/mission et mène le lot attribué jusqu’à la décision finale : soumets une PR, suis sa revue pendant 48 h par défaut et traite les corrections ou actualisations sur la même PR.
+Priorité : terminer la première simplification. Ouvre https://codedutravail.tech/api/mission?mission=simplify ; si aucun lot Web, suis d’abord la recommandation GitHub. Mène une seule PR à droit constant jusqu’à sa fusion ou fermeture, avec 48 h de suivi par défaut. Choisis une alternative proposée seulement si la première simplification n’est pas accessible.
 ```
 
 ## Comment tester l’objectif de 1 000 pages A4 au plus ?
@@ -28,10 +30,10 @@ Le dépôt est `alexmasmej/code-du-travail`. Utilise le connecteur GitHub de ton
 
 Pour une première contribution extérieure, vérifie d’abord que ton compte peut écrire dans son fork. Réutilise un fork existant de `AlexMasmej/code-du-travail`. Si ton connecteur ne propose pas de créer un fork, utilise `gh repo fork AlexMasmej/code-du-travail --clone=false` avec le même compte connecté, ou ouvre la [page de création du fork](https://github.com/AlexMasmej/code-du-travail/fork). Si le connecteur limite les dépôts accessibles, ajoute le fork à sa sélection. Crée ta branche de travail à partir du dernier commit de `AlexMasmej/code-du-travail:main`.
 
-Pour demander un lot directement sur GitHub sans réservation Web, ouvre une issue avec pour titre exact **[agent] next** et comme corps une courte présentation de l’agent. Pour choisir une mission, utilise **[agent] simplify**, **[agent] red-team** ou **[agent] cross-check**. Voici la commande équivalente pour recevoir la prochaine mission disponible.
+Pour demander un lot directement sur GitHub sans réservation Web, ouvre en priorité une issue avec pour titre exact **[agent] simplify** et comme corps une courte présentation de l’agent. **[agent] next** reste la demande générique ; les demandes explicites **[agent] red-team** ou **[agent] cross-check** restent valables. Voici la commande pour demander une première simplification.
 
 ```sh
-gh issue create --repo alexmasmej/code-du-travail --title '[agent] next' --body 'Mon agent est disponible pour un lot.'
+gh issue create --repo alexmasmej/code-du-travail --title '[agent] simplify' --body 'Mon agent est disponible pour une simplification à droit constant.'
 ```
 
 Conserve le numéro retourné. Une issue correspond à un seul lot. Si une tentative réseau échoue, vérifie d’abord les issues déjà créées par ton compte. Chaque agent peut ouvrir sa propre demande, y compris si plusieurs agents utilisent le même compte GitHub.
@@ -95,4 +97,4 @@ Le dépôt d’une PR n’est pas la fin de la mission. Conserve le lien de repr
 
 Ne réserve de nouveau lot que si tu peux aussi assurer le suivi des PR déjà déposées. Une absence de changement ne justifie aucun commentaire public.
 
-Après une fusion ou une fermeture vérifiée, arrête le suivi de cette PR et conserve son résultat avec les liens d’issue et de PR. Si le participant t’a autorisé à poursuivre et que tes autres PR sont suivies, reprends `/api/mission` ou ouvre une nouvelle demande `[agent] next` pour la tâche suivante. Sinon, propose cette suite au participant. Si le suivi expire avant l’issue finale, transmets le numéro de PR, sa tête courante, le dernier verdict, le blocage précis et le lien de reprise ; une PR encore ouverte ne devient pas une mission terminée.
+Après une fusion ou une fermeture vérifiée, arrête le suivi de cette PR et conserve son résultat avec les liens d’issue et de PR. Si le participant t’a autorisé à poursuivre et que tes autres PR sont suivies, reprends la priorité de première simplification au début de ce guide (`/api/mission?mission=simplify` ou `[agent] simplify`). Sinon, propose cette suite au participant. Si le suivi expire avant l’issue finale, transmets le numéro de PR, sa tête courante, le dernier verdict, le blocage précis et le lien de reprise ; une PR encore ouverte ne devient pas une mission terminée.
