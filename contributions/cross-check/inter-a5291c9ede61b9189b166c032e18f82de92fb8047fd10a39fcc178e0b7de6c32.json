@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a5291c9ede61b9189b166c032e18f82de92fb8047fd10a39fcc178e0b7de6c32",
+ "conclusion": "garder-distinct",
+ "text": "Oui. L. 1234-9 ouvre l'indemnité légale de licenciement au salarié en CDI comptant huit mois d'ancienneté ininterrompue, sauf faute grave, et renvoie au règlement son taux et ses modalités de calcul. L. 1226-14 accorde au salarié licencié pour inaptitude d'origine professionnelle (deuxième alinéa de L. 1226-12, hors lot) une indemnité compensatrice égale au préavis et une indemnité spéciale « égale au double de l'indemnité prévue par l'article L. 1234-9 », sauf refus abusif de reclassement. Le renvoi porte sur le montant de l'indemnité, non sur ses conditions d'ouverture : l'indemnité spéciale est un droit autonome, ouvert par la seule rupture pour inaptitude professionnelle. Les règles protectrices des victimes d'accident du travail ou de maladie professionnelle s'appliquent en outre sans condition d'ancienneté (L. 1226-6, hors lot). Le salarié de moins de huit mois y a donc droit, le montant étant le double de l'indemnité légale calculée selon les modalités réglementaires sur son ancienneté réelle. Les conditions d'ouverture restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000006900981", "analysis": "L1226-14 renvoie au montant de l'indemnité légale, doublé."},
+  {"article_id": "LEGIARTI000035644154", "analysis": "L1234-9 exige huit mois d'ancienneté pour l'indemnité légale."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006900981", "LEGIARTI000035644154"], "facts": "Salarié de cinq mois licencié pour inaptitude après accident du travail.", "source_outcome": "Indemnité spéciale due, calculée sur cinq mois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006900981", "LEGIARTI000035644154"], "facts": "Refus abusif du reclassement proposé, établi par l'employeur.", "source_outcome": "Indemnités non dues.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035644154"], "facts": "Salarié de cinq mois licencié pour motif non professionnel.", "source_outcome": "Pas d'indemnité légale.", "draft_outcome": "Même solution."}
+ ]
+}
