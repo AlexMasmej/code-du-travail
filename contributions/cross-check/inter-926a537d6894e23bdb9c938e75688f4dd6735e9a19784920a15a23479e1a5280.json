@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-926a537d6894e23bdb9c938e75688f4dd6735e9a19784920a15a23479e1a5280",
+ "conclusion": "regrouper",
+ "text": "Celui du président du conseil départemental lui-même. L. 5134-19-1 confie la décision d'attribution de l'aide à l'insertion professionnelle du contrat unique d'insertion soit, pour le compte de l'État, à France Travail, aux missions locales ou à certains organismes (1°), soit au président du conseil départemental lorsque l'aide concerne un bénéficiaire du RSA financé par le département (2°), soit à l'autorité académique (3°). R. 5134-17, dernier alinéa, permet de modifier les conditions d'attribution avant le terme avec l'accord de l'employeur, du salarié et de « l'autorité visée à l'article R. 5134-14 ayant attribué l'aide ». Le critère opérant est celui de l'autorité qui a attribué l'aide : le renvoi à R. 5134-14 (hors lot) identifie les autorités compétentes, et le président du conseil départemental, attributaire légal au titre du 2°, en fait nécessairement partie. Il serait incohérent qu'une autorité d'État n'ayant pas pris la décision consente à sa modification, ou que l'aide départementale devienne immodifiable. Pour une aide attribuée au titre du 2°, la modification requiert donc l'accord du président du conseil départemental. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000026566093", "analysis": "R5134-17 exige l'accord de l'autorité ayant attribué l'aide."},
+  {"article_id": "LEGIARTI000038902605", "analysis": "L5134-19-1, 2°, rend le président du conseil départemental attributaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000026566093", "LEGIARTI000038902605"], "facts": "CUI d'un bénéficiaire du RSA, aide attribuée par le département, modification du taux.", "source_outcome": "Accord du président du conseil départemental.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000026566093", "LEGIARTI000038902605"], "facts": "Modification sollicitée auprès de France Travail pour cette aide départementale.", "source_outcome": "Accord de France Travail insuffisant.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038902605"], "facts": "Contrat d'accompagnement d'un élève en situation de handicap.", "source_outcome": "Aide attribuée par l'autorité académique.", "draft_outcome": "Même solution."}
+ ]
+}
