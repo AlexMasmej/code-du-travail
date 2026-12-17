@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c34e34bb75b2b8dfa85c4713e8c0a02a98cb5ea53037758e8548957f0a5f420c",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le dit pas. R. 4623-32 impose au moins un infirmier dans les établissements industriels de 200 à 800 salariés, puis un infirmier supplémentaire « par tranche de 600 salariés » au-delà ; dans les autres établissements, un infirmier de 500 à 1 000 salariés, puis un par tranche de 1 000. La formule ne précise pas si une tranche entamée compte. R. 4745-6 punit de l'amende de cinquième classe la méconnaissance de ces règles : la loi pénale étant d'interprétation stricte, seule une tranche complète peut fonder une contravention (un établissement industriel de 1 000 salariés n'est pas en infraction avec un seul infirmier). Sur le plan de la prévention, la lecture par tranche entamée est plus protectrice et souvent retenue par l'administration. Cette divergence entre l'obligation et sa sanction appelle un arbitrage précisant le mode de calcul.",
+ "sources": [
+  {"article_id": "LEGIARTI000025279788", "analysis": "R4623-32 : tranches."},
+  {"article_id": "LEGIARTI000029235495", "analysis": "R4745-6 : contravention."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000025279788", "LEGIARTI000029235495"], "facts": "Usine de 1 000 salariés avec un infirmier.", "source_outcome": "Obligation incertaine, pas de contravention.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000025279788", "LEGIARTI000029235495"], "facts": "Usine de 1 400 salariés avec un infirmier.", "source_outcome": "Tranche complète manquante, contravention.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000025279788"], "facts": "Bureau de 400 salariés.", "source_outcome": "Pas d'infirmier obligatoire.", "draft_outcome": "Même solution."}
+ ]
+}
