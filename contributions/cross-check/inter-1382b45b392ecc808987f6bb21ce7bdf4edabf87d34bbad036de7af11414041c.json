@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1382b45b392ecc808987f6bb21ce7bdf4edabf87d34bbad036de7af11414041c",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 4154-1 interdit de recourir à un salarié en CDD ou à un intérimaire pour des travaux particulièrement dangereux figurant sur une liste réglementaire, mais permet à l'autorité administrative d'autoriser exceptionnellement une dérogation. L. 5132-10 dispose qu'une personne mise à disposition par une association intermédiaire ne peut « en aucun cas » être embauchée pour accomplir les travaux particulièrement dangereux d'une liste ; R. 5132-21 précise que cette liste est celle de D. 4154-1 (hors lot). Le renvoi de R. 5132-21 emprunte la liste des travaux, non le régime de L. 4154-1 : la dérogation est une règle propre aux CDD et intérimaires, que L. 5132-10 n'a pas reprise et qu'il exclut par la formule « en aucun cas ». La différence se justifie par la situation des personnes mises à disposition par une association intermédiaire, publics en insertion particulièrement éloignés de l'emploi. Une dérogation accordée au titre de L. 4154-1 ne peut donc couvrir une mise à disposition par une association intermédiaire. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903189", "analysis": "L4154-1 : interdiction avec dérogation."},
+  {"article_id": "LEGIARTI000006903505", "analysis": "L5132-10 : interdiction absolue."},
+  {"article_id": "LEGIARTI000018526800", "analysis": "R5132-21 : renvoi à la liste."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903189", "LEGIARTI000006903505", "LEGIARTI000018526800"], "facts": "Intérimaire avec dérogation préfectorale.", "source_outcome": "Travaux possibles.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903189", "LEGIARTI000006903505", "LEGIARTI000018526800"], "facts": "Personne d'association intermédiaire avec même dérogation.", "source_outcome": "Interdiction maintenue.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903505", "LEGIARTI000018526800"], "facts": "Travaux non listés.", "source_outcome": "Mise à disposition possible.", "draft_outcome": "Même solution."}
+ ]
+}
