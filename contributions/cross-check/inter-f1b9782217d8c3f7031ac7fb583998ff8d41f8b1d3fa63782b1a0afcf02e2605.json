@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f1b9782217d8c3f7031ac7fb583998ff8d41f8b1d3fa63782b1a0afcf02e2605",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 5424-53 ouvre l'allocation de fin de droits aux intermittents du spectacle qui ont épuisé leurs droits à l'allocation d'assurance ou à l'allocation de professionnalisation et de solidarité, ne réunissent plus les conditions d'attribution, justifient de 507 heures selon les règles de D. 5424-51 (hors lot) « au cours des douze mois précédant la fin de contrat de travail immédiatement antérieure à la date anniversaire » ou à la demande, et ne bénéficient pas de la clause de rattrapage « prévue par les annexes mentionnées au I de l'article D. 5424-51 ». L. 5424-22 prévoit que les accords d'assurance chômage comportent des règles spécifiques d'indemnisation des artistes et techniciens intermittents, annexées au règlement général. La date anniversaire n'est définie par aucun texte réglementaire : c'est une notion des annexes VIII et X, qui fixent la durée d'indemnisation de douze mois et son terme. Le 1° et le 4° du même article se réfèrent à ces règles conventionnelles, et le 3° renvoie à D. 5424-51, lui-même articulé avec les annexes. La « date anniversaire » du 3° est donc celle des règles spécifiques annexées en application de L. 5424-22, même sans renvoi exprès. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000034763564", "analysis": "D5424-53 : fin de droits, date anniversaire."},
+  {"article_id": "LEGIARTI000037388435", "analysis": "L5424-22 : annexes intermittents."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000034763564", "LEGIARTI000037388435"], "facts": "Technicien ayant 507 heures avant la date anniversaire.", "source_outcome": "Allocation de fin de droits.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000034763564", "LEGIARTI000037388435"], "facts": "Artiste éligible à la clause de rattrapage.", "source_outcome": "Pas d'allocation de fin de droits.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000034763564"], "facts": "Quatre cents heures seulement.", "source_outcome": "Condition non remplie.", "draft_outcome": "Même solution."}
+ ]
+}
