@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-967366baf6f3bf29470f59c2ce4498452345c4eb22f91b91be32c6eee9dcc83f",
+ "conclusion": "regrouper",
+ "text": "Sur les élections aux commissions paritaires nationales. L. 2232-6 subordonne la validité d'un accord de branche à sa signature par des syndicats ayant recueilli au moins 30 % des suffrages exprimés « aux élections prises en compte pour la mesure de l'audience prévue au 3° de l'article L. 2122-5 » ou, le cas échéant, aux élections de L. 2122-6 (hors lot), et à l'absence d'opposition majoritaire aux mêmes élections. L. 2122-6-1, applicable jusqu'au 1er janvier 2028, prévoit que pour les agents de direction des organismes de sécurité sociale (L. 123-2 du code de la sécurité sociale) et leurs homologues à Mayotte, dépourvus de modalités de représentation propres, le seuil du 3° de L. 2122-5 est apprécié au regard des suffrages exprimés à l'élection des représentants des salariés aux commissions paritaires nationales de leur convention collective spécifique. Ces élections sont donc, pour ces personnels, celles « prises en compte pour la mesure de l'audience prévue au 3° de l'article L. 2122-5 » : le renvoi de L. 2232-6 les englobe sans qu'il soit nécessaire de citer L. 2122-6-1. Le seuil de 30 % et le droit d'opposition se calculent sur ces élections. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022926962", "analysis": "L2232-6 renvoie aux élections de mesure de l'audience."},
+  {"article_id": "LEGIARTI000035902419", "analysis": "L2122-6-1 désigne ces élections pour les agents de direction."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022926962", "LEGIARTI000035902419"], "facts": "Accord des agents de direction signé par 35 % aux commissions paritaires.", "source_outcome": "Accord valide sauf opposition.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022926962", "LEGIARTI000035902419"], "facts": "Opposition de syndicats majoritaires à ces élections.", "source_outcome": "Accord privé d'effet.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035902419"], "facts": "Accord conclu après le 1er janvier 2028.", "source_outcome": "Article expiré, droit commun.", "draft_outcome": "Même solution."}
+ ]
+}
