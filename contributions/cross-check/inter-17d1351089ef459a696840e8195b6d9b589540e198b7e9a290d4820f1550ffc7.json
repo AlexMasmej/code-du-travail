@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-17d1351089ef459a696840e8195b6d9b589540e198b7e9a290d4820f1550ffc7",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6123-7 compose le conseil d'administration de France compétences de cinq collèges, dont un collège de représentants de l'État, et renvoie au décret sa composition et son fonctionnement. R. 6123-6, 1°, compose ce collège de trois représentants de quinze voix chacun : a) un représentant désigné par le ministre chargé de la formation professionnelle ; b) un par le ministre du budget ; c) un conjointement par les ministres de l'éducation nationale, de l'enseignement supérieur et de l'agriculture. R. 6123-10 fait réunir de plein droit le conseil, sur un ordre du jour déterminé, à la demande écrite « du représentant du ministre chargé de la formation professionnelle » ou de la majorité des membres, dans le mois. Dans la même sous-section, la seule personne qui représente ce ministre au conseil est le membre désigné par lui au a du 1° de R. 6123-6 (ou son suppléant nommé dans les mêmes conditions). Le pouvoir de convocation de R. 6123-10 lui appartient donc. Les articles se lisent ensemble ; un renvoi exprès au a du 1° de R. 6123-6 lèverait toute ambiguïté.",
+ "sources": [
+  {"article_id": "LEGIARTI000037386783", "analysis": "L6123-7 prévoit un collège de représentants de l'État."},
+  {"article_id": "LEGIARTI000038036089", "analysis": "R6123-10 ouvre la convocation au représentant du ministre de la formation."},
+  {"article_id": "LEGIARTI000038042969", "analysis": "R6123-6, 1°, a, fait désigner ce représentant par le ministre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037386783", "LEGIARTI000038036089", "LEGIARTI000038042969"], "facts": "Membre désigné au a demandant une réunion par écrit.", "source_outcome": "Réunion de plein droit sous un mois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037386783", "LEGIARTI000038036089", "LEGIARTI000038042969"], "facts": "Représentant du ministre du budget demandant seul une réunion.", "source_outcome": "Pas de réunion de plein droit.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038042969"], "facts": "Suppléant du représentant du ministre siégeant.", "source_outcome": "Nommé dans les mêmes conditions.", "draft_outcome": "Même solution."}
+ ]
+}
