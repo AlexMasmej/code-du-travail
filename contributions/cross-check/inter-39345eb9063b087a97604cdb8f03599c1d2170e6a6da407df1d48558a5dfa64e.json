@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-39345eb9063b087a97604cdb8f03599c1d2170e6a6da407df1d48558a5dfa64e",
+ "conclusion": "arbitrage-requis",
+ "text": "Non, à la lettre, les deux renvois ne coïncident pas. L. 7341-1 délimite le titre IV : tous les travailleurs indépendants recourant à une plateforme de mise en relation par voie électronique au sens de l'article 242 bis du CGI (hors lot). L. 7342-1 vise un sous-ensemble : les plateformes qui déterminent les caractéristiques de la prestation ou du bien et en fixent le prix, et qui ont à ce titre une responsabilité sociale. L. 7343-7 déclare électeurs les travailleurs utilisant une plateforme « mentionnée à l'article L. 7342-1 », justifiant de trois mois d'activité (au moins cinq prestations par mois). R. 7343-1 ouvre le vote aux « travailleurs mentionnés à l'article L. 7341-1 » inscrits sur la liste électorale. Le décret semble viser un cercle plus large que la loi ; l'exigence d'inscription sur la liste, établie selon les critères légaux, ramène toutefois en pratique le corps électoral à celui de L. 7343-7, et le décret ne peut étendre la loi. Arbitrage requis : aligner le renvoi de R. 7343-1 sur L. 7342-1 pour lever l'ambiguïté.",
+ "sources": [
+  {"article_id": "LEGIARTI000033013018", "analysis": "L7341-1 vise tous les indépendants recourant à une plateforme électronique."},
+  {"article_id": "LEGIARTI000039784489", "analysis": "L7342-1 vise les plateformes qui déterminent la prestation et fixent le prix."},
+  {"article_id": "LEGIARTI000043405431", "analysis": "L7343-7 réserve l'électorat aux travailleurs des plateformes de L. 7342-1 avec ancienneté."},
+  {"article_id": "LEGIARTI000044630145", "analysis": "R7343-1 ouvre le vote aux travailleurs de L. 7341-1 inscrits sur la liste."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033013018", "LEGIARTI000039784489", "LEGIARTI000043405431", "LEGIARTI000044630145"], "facts": "Un livreur VTC utilisant une plateforme fixant le prix, actif depuis six mois.", "source_outcome": "Électeur, inscrit sur la liste.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033013018", "LEGIARTI000039784489", "LEGIARTI000043405431", "LEGIARTI000044630145"], "facts": "Un artisan vendant via une place de marché qui ne fixe pas les prix.", "source_outcome": "Visé par L. 7341-1, non électeur au sens de L. 7343-7.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043405431"], "facts": "Un livreur n'ayant effectué que trois prestations par mois.", "source_outcome": "Condition d'ancienneté non remplie.", "draft_outcome": "Même solution."}
+ ]
+}
