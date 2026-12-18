@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-53faf102bab2dd4c89a48d26fd955714f98557560a61f7491429b4de10d29039",
+ "conclusion": "regrouper",
+ "text": "Oui sur les deux points. L. 8241-1 interdit le prêt de main-d'œuvre exclusif à but lucratif et précise, au dernier alinéa, que l'opération n'a pas ce but lorsque l'entreprise prêteuse ne facture que les salaires, charges sociales et frais professionnels. Le but lucratif s'apprécie classiquement du côté du prêteur (profit tiré de la refacturation) et de l'utilisateur (économie de coûts : jurisprudence, hors lot). L. 8241-3, pour les mises à disposition vers des jeunes entreprises, des PME ou des organismes d'intérêt général par des groupes d'au moins 5 000 salariés, ajoute au II que l'opération n'a pas de but lucratif « pour les entreprises utilisatrices » même si la facturation est inférieure aux coûts, voire nulle, ce qui neutralise l'économie réalisée par l'utilisateur. 1° Pour le prêteur, le texte spécial est muet : le dernier alinéa de L. 8241-1 continue de s'appliquer, et une facturation inférieure aux coûts, qui exclut tout profit, ne caractérise a fortiori pas de but lucratif. 2° La dérogation se lit avec la définition générale ; un renvoi depuis L. 8241-1 vers L. 8241-3 informerait utilement le lecteur. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000030442435", "analysis": "L8241-1 définit l'absence de but lucratif."},
+  {"article_id": "LEGIARTI000049423635", "analysis": "L8241-3 neutralise le but lucratif de l'utilisateur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000030442435", "LEGIARTI000049423635"], "facts": "Prêt refacturé au coût exact entre deux PME.", "source_outcome": "Pas de but lucratif.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000030442435", "LEGIARTI000049423635"], "facts": "Grand groupe prêtant gratuitement un ingénieur à une start-up.", "source_outcome": "Ni prêteur ni utilisateur lucratif.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049423635"], "facts": "Mise à disposition de quatre ans.", "source_outcome": "Durée maximale de trois ans dépassée.", "draft_outcome": "Même solution."}
+ ]
+}
