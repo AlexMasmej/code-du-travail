@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4f43d06e48f11c3a4ab9de22bf11e5705530da094b81b36edeb2fa26fb185329",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3262-4 permet aux salariés détenteurs de titres-restaurant non utilisés et encore valables, en cas de sauvegarde, redressement ou liquidation judiciaire de l'émetteur, de se faire rembourser par priorité à toute autre créance « sur les fonds déposés aux comptes ouverts en application de l'article L. 3262-2 » (hors lot). R. 3262-24 autorise l'émetteur spécialisé à placer temporairement, sous sa responsabilité, les sommes portées au crédit de ces comptes, à condition que leur montant demeure « à tout moment immédiatement réalisable pour sa valeur nominale initiale ». Cette condition a précisément pour objet de préserver la garantie de L. 3262-4 : le placement ne sort pas les sommes du compte affecté, il en modifie seulement la forme, et leur liquidité intégrale permet le remboursement immédiat prévu par la loi. Les sommes placées demeurent donc des fonds du compte de titres-restaurant, soumis à la priorité des salariés ; un placement ne respectant pas la condition de liquidité engagerait la responsabilité de l'émetteur. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902946", "analysis": "L3262-4 rembourse en priorité sur les fonds déposés."},
+  {"article_id": "LEGIARTI000018533476", "analysis": "R3262-24 encadre des placements toujours réalisables."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902946", "LEGIARTI000018533476"], "facts": "Fonds restés en dépôt, émetteur en liquidation.", "source_outcome": "Remboursement prioritaire des salariés.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902946", "LEGIARTI000018533476"], "facts": "Fonds placés en titres monétaires liquides au jugement.", "source_outcome": "Placement réalisé, remboursement prioritaire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902946"], "facts": "Titres périmés à la date du jugement.", "source_outcome": "Pas de remboursement prioritaire.", "draft_outcome": "Même solution."}
+ ]
+}
