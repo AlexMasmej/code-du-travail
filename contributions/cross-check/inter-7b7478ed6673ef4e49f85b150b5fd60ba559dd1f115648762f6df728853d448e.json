@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7b7478ed6673ef4e49f85b150b5fd60ba559dd1f115648762f6df728853d448e",
+ "conclusion": "garder-distinct",
+ "text": "Oui. L. 1251-58-6 écarte pour le salarié en CDI intérimaire la seule durée totale « prévue à l'article L. 1251-12-1 », règle générale des missions auprès d'utilisateurs privés. L. 1251-60, règle spéciale des missions auprès des personnes morales de droit public, fixe ses propres durées (dix-huit mois, neuf mois en cas de travaux urgents, vingt-quatre mois à l'étranger, douze ou neuf mois en cas de vacance d'emploi) et une limite de renouvellement. L. 1251-58-5 rend expressément L. 1251-60 applicable au CDI intérimaire en y lisant « lettre de mission ». L'exclusion de L. 1251-58-6, limitée à L. 1251-12-1, ne s'étend pas à L. 1251-60 : la lettre de mission d'un intérimaire en CDI mis à disposition d'un employeur public reste soumise à ces durées. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000033024607", "analysis": "L1251-60 fixe les cas et durées des missions auprès des employeurs publics."},
+  {"article_id": "LEGIARTI000035638866", "analysis": "L1251-12-1 fixe la durée totale générale du contrat de mission."},
+  {"article_id": "LEGIARTI000037379978", "analysis": "L1251-58-5 applique L. 1251-60 au CDI intérimaire en lisant lettre de mission."},
+  {"article_id": "LEGIARTI000046774658", "analysis": "L1251-58-6 écarte seulement la durée de L. 1251-12-1 pour le CDI intérimaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033024607", "LEGIARTI000035638866", "LEGIARTI000037379978", "LEGIARTI000046774658"], "facts": "CDI intérimaire mis à disposition d'une commune pour accroissement d'activité pendant vingt mois.", "source_outcome": "Dépassement des dix-huit mois de L. 1251-60.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033024607", "LEGIARTI000035638866", "LEGIARTI000037379978", "LEGIARTI000046774658"], "facts": "CDI intérimaire mis à disposition d'une entreprise privée pendant vingt mois.", "source_outcome": "Pas de durée maximale de L. 1251-12-1.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033024607"], "facts": "Mission auprès d'un hôpital dans l'attente de la prise de fonctions d'un agent.", "source_outcome": "Neuf mois au plus.", "draft_outcome": "Même solution."}
+ ]
+}
