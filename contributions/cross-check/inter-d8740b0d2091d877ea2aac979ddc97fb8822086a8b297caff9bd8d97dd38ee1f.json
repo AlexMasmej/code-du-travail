@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d8740b0d2091d877ea2aac979ddc97fb8822086a8b297caff9bd8d97dd38ee1f",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 7123-20 admet pour les agences de mannequins la caution d'une société de caution mutuelle, et R. 7123-26 ne l'admet que si cette société a « pour objet unique de garantir les créances définies à l'article R. 7123-20 » (hors lot), propres aux agences de mannequins. Pour le travail temporaire, R. 1251-17 pose la même exigence d'objet unique, rapportée aux créances de L. 1251-49 (salaires, indemnités, cotisations et remboursements dus en cas de défaillance de l'entreprise de travail temporaire). Chaque condition d'objet unique est définie par renvoi à une catégorie de créances distincte : une société garantissant à la fois les créances des deux secteurs n'a l'objet unique ni au sens de R. 7123-26 ni au sens de R. 1251-17. Elle peut garantir les deux secteurs seulement par deux structures distinctes ; les autres garants (banque, assurance, organisme de garantie collective) ne sont pas soumis à cette condition. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901305", "analysis": "L1251-49 définit les créances garanties en travail temporaire."},
+  {"article_id": "LEGIARTI000006904619", "analysis": "L7123-20 admet la caution mutuelle pour les agences de mannequins."},
+  {"article_id": "LEGIARTI000018521574", "analysis": "R7123-26 exige l'objet unique de garantir les créances de R. 7123-20."},
+  {"article_id": "LEGIARTI000018537350", "analysis": "R1251-17 exige l'objet unique de garantir les créances de L. 1251-49."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901305", "LEGIARTI000006904619", "LEGIARTI000018521574", "LEGIARTI000018537350"], "facts": "Société de caution mutuelle garantissant uniquement des agences de mannequins.", "source_outcome": "Garant admis.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901305", "LEGIARTI000006904619", "LEGIARTI000018521574", "LEGIARTI000018537350"], "facts": "Société de caution mutuelle garantissant agences de mannequins et ETT.", "source_outcome": "Objet unique non rempli pour les deux secteurs.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006904619"], "facts": "Banque garantissant une agence de mannequins.", "source_outcome": "Garant admis sans condition d'objet unique.", "draft_outcome": "Même solution."}
+ ]
+}
