@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-285ae9126dcf2ab39372a59ef4c5c4dcf45b1e4de6c495150a6d07eafe4811f3",
+ "conclusion": "regrouper",
+ "text": "Sans référence aux secteurs. D. 4622-25 organise le seul service interentreprises en secteurs géographiques, professionnels ou interprofessionnels. Le 5° du I de D. 4622-49-1 range ses critères sous un intitulé visant la couverture « des besoins des entreprises et de l'ensemble des secteurs définis à l'article D. 4622-25 », et le II rend applicables aux services autonomes le a et le d de ce 5°. Ces deux critères ont été rédigés pour pouvoir s'appliquer sans secteurs : le a) exige que l'effectif maximal de travailleurs suivis par le médecin ou l'équipe pluridisciplinaire permette une couverture adéquate « des besoins des entreprises ou des besoins des secteurs », alternative dont le service autonome retient le premier terme (besoins de l'entreprise ou du groupe) ; le d) exige l'accès à un centre fixe, et le cas échéant mobile, garantissant la proximité aux entreprises et aux travailleurs, sans condition de secteur. Les critères liés aux secteurs (c, demande d'agrément par secteur) ne sont précisément pas étendus aux services autonomes. L'intitulé du 5° ne fait pas obstacle à cette lecture. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000045676769", "analysis": "D4622-25 sectorise le seul service interentreprises."},
+  {"article_id": "LEGIARTI000046562814", "analysis": "D4622-49-1 étend aux autonomes les a et d du 5°."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045676769", "LEGIARTI000046562814"], "facts": "Service interentreprises agréé pour deux secteurs géographiques.", "source_outcome": "Couverture appréciée par secteur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045676769", "LEGIARTI000046562814"], "facts": "Service autonome d'un groupe, sans secteurs.", "source_outcome": "Couverture des besoins de l'entreprise, centre fixe accessible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000046562814"], "facts": "Service autonome sans centre fixe accessible.", "source_outcome": "Critère du d non rempli.", "draft_outcome": "Même solution."}
+ ]
+}
