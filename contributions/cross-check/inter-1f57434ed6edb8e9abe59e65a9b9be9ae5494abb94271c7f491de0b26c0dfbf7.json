@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1f57434ed6edb8e9abe59e65a9b9be9ae5494abb94271c7f491de0b26c0dfbf7",
+ "conclusion": "arbitrage-requis",
+ "text": "Les renvois sont erronés. R. 5522-91 permet de fixer à Mayotte, par arrêté, un montant spécifique des « aides financières prévues aux articles R. 5132-8, R. 5132-10-13, D. 5132-34 et R. 5132-37 », puis de revaloriser chaque année celles des articles « R. 5132-8, R. 5132-10-13, R. 5132-34 et R. 5132-37 ». D. 5132-34, dans sa rédaction de 2024, ne prévoit aucune aide : il encadre la commercialisation des biens et services produits par les ateliers et chantiers d'insertion (recettes inférieures à 30 % des charges, jusqu'à 50 % sur décision du préfet). Le premier renvoi désigne donc un article sans aide, et le second un article R. 5132-34 dont la cohérence avec le premier n'est pas assurée. L'économie du texte, qui énumère les aides au poste des différentes structures d'insertion (entreprises d'insertion, entreprises de travail temporaire d'insertion, associations intermédiaires, ateliers et chantiers), indique que le renvoi vise l'aide au poste des ateliers et chantiers d'insertion, dont le numéro a changé lors de recodifications successives. Ni l'un ni l'autre renvoi ne peut toutefois fonder, en l'état, un montant spécifique. Arbitrage requis : rectifier les deux renvois vers l'article prévoyant l'aide aux ateliers et chantiers d'insertion.",
+ "sources": [
+  {"article_id": "LEGIARTI000037561615", "analysis": "R5522-91 renvoie à D. 5132-34 puis R. 5132-34."},
+  {"article_id": "LEGIARTI000049754337", "analysis": "D5132-34 règle la commercialisation, sans aide."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037561615", "LEGIARTI000049754337"], "facts": "Arrêté fixant l'aide aux entreprises d'insertion à Mayotte.", "source_outcome": "Fondé sur R. 5132-8.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037561615", "LEGIARTI000049754337"], "facts": "Arrêté fixant l'aide aux chantiers d'insertion à Mayotte.", "source_outcome": "Renvoi vers un article sans aide.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049754337"], "facts": "Chantier tirant 40 % de ses charges de ventes.", "source_outcome": "Autorisation du préfet requise.", "draft_outcome": "Même solution."}
+ ]
+}
