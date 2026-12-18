@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4bdf58797f0e500138c0c5b069349feb0d45771e19964ed7c45ad28f42ecad47",
+ "conclusion": "regrouper",
+ "text": "Les trois textes se combinent en une chaîne unique. L. 8291-1 impose que les travailleurs détachés du BTP soient informés de la réglementation applicable (L. 1262-4) « au moyen d'un document, rédigé dans une langue qu'ils comprennent, qui leur est remis en même temps que la carte d'identification professionnelle ». R. 8294-8 fait mettre ce document, dont le modèle est fixé par arrêté, à disposition par CIBTP France sur son site, « en vue d'être délivré par l'employeur » au salarié. R. 8294-2 fait adresser la carte à l'employeur et lui transmet en outre l'adresse du site du ministère du travail relatif au détachement, à communiquer au salarié. Lecture d'ensemble : CIBTP met le document à disposition ; l'employeur le télécharge dans une langue comprise par le salarié et le lui remet avec la carte (ou l'attestation provisoire) ; il lui communique en plus le lien ministériel. Le lien est une information complémentaire et ne vaut pas remise du document : la loi exige un document remis, non un renvoi en ligne. Les conditions de langue et de simultanéité, absentes du décret, s'imposent par la loi. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033024963", "analysis": "L8291-1 exige un document en langue comprise, remis avec la carte."},
+  {"article_id": "LEGIARTI000049153221", "analysis": "R8294-8 fait mettre le document à disposition par CIBTP."},
+  {"article_id": "LEGIARTI000049153233", "analysis": "R8294-2 transmet la carte et le lien ministériel."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033024963", "LEGIARTI000049153221", "LEGIARTI000049153233"], "facts": "Employeur remettant la carte et le document en polonais.", "source_outcome": "Obligation remplie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033024963", "LEGIARTI000049153221", "LEGIARTI000049153233"], "facts": "Employeur ne donnant que le lien ministériel.", "source_outcome": "Document non remis, obligation méconnue.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049153233"], "facts": "Attestation provisoire en attente de la carte.", "source_outcome": "Valable soixante-douze heures au plus après transmission de la carte.", "draft_outcome": "Même solution."}
+ ]
+}
