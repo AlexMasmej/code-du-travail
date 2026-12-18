@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d418cace3eab6a9687182beee7441364aca2538843a283b11483a3b4d8990e8e",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5213-65 fait fixer par avenants annuels au contrat pluriannuel d'objectifs et de moyens le montant des aides affectées à l'entreprise adaptée, et permet au préfet de région de les réviser en cours d'année, « par voie d'avenant », à la hausse ou à la baisse, pour tenir compte d'un changement de situation. R. 5213-76, I, prévoit que « l'avenant annuel » fixe le montant maximal de l'aide (heures prévisionnelles des travailleurs éligibles multipliées par le montant de l'arrêté) et que le montant effectif, calculé sur les heures réelles, ne peut le dépasser. L'avenant de révision modifie l'avenant annuel pour l'année en cours : il en prend la place pour les stipulations financières. Le plafond applicable au montant effectif est donc celui résultant du dernier avenant en vigueur pour l'année, qu'il soit relevé (embauches supplémentaires) ou abaissé (baisse d'activité). Il en va de même de la valeur maximale du montant socle de l'aide du II. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000038032393", "analysis": "R5213-65 : révision par avenant."},
+  {"article_id": "LEGIARTI000049127323", "analysis": "R5213-76 : plafond de l'avenant annuel."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038032393", "LEGIARTI000049127323"], "facts": "Pas de révision en cours d'année.", "source_outcome": "Plafond de l'avenant annuel.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038032393", "LEGIARTI000049127323"], "facts": "Révision à la hausse en septembre.", "source_outcome": "Plafond relevé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049127323"], "facts": "Heures effectives supérieures aux prévisions.", "source_outcome": "Aide plafonnée.", "draft_outcome": "Même solution."}
+ ]
+}
