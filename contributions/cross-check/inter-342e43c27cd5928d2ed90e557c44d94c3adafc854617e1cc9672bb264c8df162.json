@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-342e43c27cd5928d2ed90e557c44d94c3adafc854617e1cc9672bb264c8df162",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5213-16 permet de mettre un ou plusieurs travailleurs handicapés « employés dans une entreprise adaptée » à la disposition provisoire d'un autre employeur, pour une durée déterminée et en vue d'une éventuelle embauche, dans les conditions du prêt de main-d'œuvre à but non lucratif (L. 8241-2, hors lot), avec un appui individualisé distinct rémunéré par l'utilisateur. R. 5213-86-3 organise l'accompagnement que l'entreprise adaptée de travail temporaire doit aux travailleurs handicapés qu'elle emploie, y compris entre deux missions, et range parmi ses composantes, au 4°, des expériences auprès d'autres employeurs, notamment « la mise à disposition mentionnée à l'article L. 5213-16 ». L'entreprise adaptée de travail temporaire est une forme d'entreprise adaptée ; le décret, en visant expressément ce mécanisme pour elle, confirme que ses salariés peuvent en bénéficier. La mise à disposition reste alors distincte d'une mission d'intérim : prêt non lucratif en vue d'une embauche, et non mission rémunérée par l'utilisateur. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037388848", "analysis": "L5213-16 permet la mise à disposition provisoire des travailleurs handicapés d'une entreprise adaptée en vue d'embauche."},
+  {"article_id": "LEGIARTI000049127259", "analysis": "R5213-86-3, 4°, inclut cette mise à disposition dans l'accompagnement de l'entreprise adaptée de travail temporaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037388848", "LEGIARTI000049127259"], "facts": "Entre deux missions, une EATT met un intérimaire handicapé à disposition d'une PME qui envisage de l'embaucher.", "source_outcome": "Mise à disposition de L. 5213-16 possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049127259"], "facts": "L'EATT propose au salarié une mission d'intérim classique adaptée à son projet.", "source_outcome": "Mission de travail temporaire (3°), non mise à disposition.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037388848", "LEGIARTI000049127259"], "facts": "La PME utilisatrice ne paie pas la prestation d'appui individualisé.", "source_outcome": "Prestation due, distincte de la mise à disposition.", "draft_outcome": "Même solution."}
+ ]
+}
