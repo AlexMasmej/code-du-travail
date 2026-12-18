@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a2e739bd739621373c2becb917d48c4e22198d7c479c4ddc69a6945086917ef1",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2314-29 organise un scrutin de liste à deux tours : si le quorum n'est pas atteint au premier tour, un second tour a lieu dans les quinze jours, ouvert aux candidatures libres. R. 2314-22 fait transmettre le procès-verbal des élections au prestataire du ministère « dans les quinze jours suivant la tenue de ces élections », au moyen d'un formulaire homologué. Les deux tours forment une seule élection, dont le processus ne s'achève qu'au second tour ; le formulaire homologué porte d'ailleurs les résultats des deux tours, ceux du premier servant à la mesure de l'audience syndicale. Le délai court donc du second tour pour l'ensemble des procès-verbaux, y compris celui du premier tour, qui est transmis avec celui du second. Lorsque le quorum est atteint au premier tour, l'élection s'achève à ce tour et le délai court de celui-ci. La copie aux syndicats intervient, elle, dans les meilleurs délais après chaque proclamation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000035651029", "analysis": "L2314-29 : second tour sous quinze jours."},
+  {"article_id": "LEGIARTI000040341167", "analysis": "R2314-22 : transmission sous quinze jours."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035651029", "LEGIARTI000040341167"], "facts": "Premier tour le 2, second le 16.", "source_outcome": "Envoi des deux PV avant le 1er du mois suivant.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035651029", "LEGIARTI000040341167"], "facts": "Quorum atteint au premier tour.", "source_outcome": "Délai à compter du premier tour.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000040341167"], "facts": "Carence de candidats aux deux tours.", "source_outcome": "PV de carence transmis.", "draft_outcome": "Même solution."}
+ ]
+}
