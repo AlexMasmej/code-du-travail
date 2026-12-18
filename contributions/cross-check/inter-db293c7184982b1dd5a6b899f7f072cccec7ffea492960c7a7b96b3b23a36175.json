@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-db293c7184982b1dd5a6b899f7f072cccec7ffea492960c7a7b96b3b23a36175",
+ "conclusion": "arbitrage-requis",
+ "text": "R. 5213-76, II, et R. 5213-86-5, II, composent l'aide aux entreprises adaptées (CDD tremplin) et aux entreprises adaptées de travail temporaire d'un montant socle et d'un montant modulé. Le socle a une « valeur maximale », fixée par l'avenant annuel au CPOM à partir des heures prévisionnelles, et un « montant effectif » calculé sur les heures effectives dans la limite du maximum ; le modulé « varie de 0 % à 10 % du montant socle », déterminé par le préfet de région et versé en une fois après le bilan annuel. 1) et 2) Le texte ne dit pas quelle valeur du socle sert de base. Le versement après bilan, quand le montant effectif est connu, et la logique de résultat de la modulation plaident pour le montant effectif ; la fixation budgétaire dans l'avenant plaide pour la valeur maximale, connue à l'avance. 3) R. 5213-76, I, exprime les heures prévisionnelles « en équivalent temps plein », alors que R. 5213-86-5 multiplie des heures par un montant que l'arrêté du IV fixe « par équivalent temps plein accompagné », sans règle de conversion ; il faut implicitement diviser les heures par la durée annuelle d'un temps plein, dont la valeur n'est pas fixée. Arbitrage requis : préciser la base du modulé et la règle de conversion des heures en ETP.",
+ "sources": [
+  {"article_id": "LEGIARTI000049123992", "analysis": "R5213-86-5 fixe socle et modulé pour l'EATT, montant par ETP."},
+  {"article_id": "LEGIARTI000049127323", "analysis": "R5213-76 exprime les heures en ETP et fixe le modulé du CDD tremplin."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049123992", "LEGIARTI000049127323"], "facts": "Socle maximal 100 000, effectif 90 000, modulation de 5 %.", "source_outcome": "Modulé de 4 500 ou 5 000 euros selon la base.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049123992", "LEGIARTI000049127323"], "facts": "EATT déclarant 3 214 heures accompagnées.", "source_outcome": "Conversion en ETP non précisée.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049123992"], "facts": "Heures effectives supérieures aux prévisions.", "source_outcome": "Socle plafonné à la valeur maximale.", "draft_outcome": "Même solution."}
+ ]
+}
