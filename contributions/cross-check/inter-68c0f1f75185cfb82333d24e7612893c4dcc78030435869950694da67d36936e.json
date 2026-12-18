@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-68c0f1f75185cfb82333d24e7612893c4dcc78030435869950694da67d36936e",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4323-99 fait déterminer par arrêté les EPI soumis à des vérifications générales périodiques auxquelles « l'employeur » procède ou fait procéder, avec leur périodicité et leur contenu. R. 4312-9 permet de louer ou mettre à disposition, pour des activités sportives ou de loisirs non professionnelles, des casques de cavaliers et des équipements de protection contre les chutes de hauteur d'occasion, sous réserve du respect de R. 4313-16. Celui-ci désigne un débiteur propre : « le responsable de la location ou de la mise à disposition réitérée », qui s'assure du maintien en conformité de l'équipement, notamment « en procédant, le cas échéant, aux vérifications générales périodiques prévues à l'article R. 4323-99 ». Le renvoi porte sur les vérifications elles-mêmes (EPI concernés, périodicité, contenu fixés par les arrêtés), non sur la qualité d'employeur : c'est le loueur qui en est tenu, qu'il emploie ou non les utilisateurs. « Le cas échéant » signifie seulement que l'obligation joue pour les équipements visés par les arrêtés. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531296", "analysis": "R4323-99 définit les vérifications périodiques."},
+  {"article_id": "LEGIARTI000019760905", "analysis": "R4312-9 permet la location d'EPI de loisirs."},
+  {"article_id": "LEGIARTI000019761257", "analysis": "R4313-16 met les vérifications à la charge du loueur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531296", "LEGIARTI000019760905", "LEGIARTI000019761257"], "facts": "Salle d'escalade louant des harnais au public.", "source_outcome": "Vérifications périodiques par le loueur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531296", "LEGIARTI000019760905", "LEGIARTI000019761257"], "facts": "Centre équestre prêtant des casques non visés par arrêté.", "source_outcome": "Maintien en conformité sans vérification réglementée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531296"], "facts": "Employeur fournissant des harnais à ses salariés.", "source_outcome": "Vérifications par l'employeur.", "draft_outcome": "Même solution."}
+ ]
+}
