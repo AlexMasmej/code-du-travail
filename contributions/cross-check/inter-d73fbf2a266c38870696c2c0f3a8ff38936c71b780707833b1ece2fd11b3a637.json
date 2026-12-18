@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d73fbf2a266c38870696c2c0f3a8ff38936c71b780707833b1ece2fd11b3a637",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 8222-1 impose au donneur d'ordre de vérifier que son cocontractant accomplit ses formalités sociales et renvoie au décret les modalités. D. 8222-5, 1°, pour le cocontractant établi en France, exige l'attestation de fourniture des déclarations sociales et de paiement des cotisations « prévue à l'article L. 243-15 », émanant de l'organisme de recouvrement des cotisations de sécurité sociale. D. 8222-7, 1°, b, pour le cocontractant étranger, vise subsidiairement « l'attestation [...] prévue à l'article L. 243-15 du code de la sécurité sociale ». Le code du travail ne comporte pas d'article L. 243-15, et l'objet décrit (attestation de vigilance délivrée par l'URSSAF) est identique dans les deux textes : les deux renvois visent L. 243-15 du code de la sécurité sociale. L'omission du nom du code dans D. 8222-5 est une imprécision rédactionnelle à corriger, sans incidence de fond. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000024197683", "analysis": "L8222-1 impose la vérification des formalités du cocontractant."},
+  {"article_id": "LEGIARTI000024833495", "analysis": "D8222-7 vise L. 243-15 du code de la sécurité sociale pour le cocontractant étranger."},
+  {"article_id": "LEGIARTI000046078939", "analysis": "D8222-5 vise L. 243-15 sans nommer le code pour le cocontractant français."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000024197683", "LEGIARTI000024833495", "LEGIARTI000046078939"], "facts": "Un donneur d'ordre se fait remettre l'attestation de vigilance URSSAF d'un sous-traitant français.", "source_outcome": "Vérification satisfaite (D. 8222-5).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024197683", "LEGIARTI000024833495", "LEGIARTI000046078939"], "facts": "Sous-traitant étranger affilié à l'URSSAF, faute de document de son pays.", "source_outcome": "Même attestation de L. 243-15 CSS (D. 8222-7).", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000046078939"], "facts": "Attestation datant de huit mois.", "source_outcome": "Vérification insuffisante.", "draft_outcome": "Même solution."}
+ ]
+}
