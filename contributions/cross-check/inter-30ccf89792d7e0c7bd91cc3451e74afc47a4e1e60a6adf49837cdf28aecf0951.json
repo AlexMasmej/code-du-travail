@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-30ccf89792d7e0c7bd91cc3451e74afc47a4e1e60a6adf49837cdf28aecf0951",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte est ambigu. D. 5212-8 fait déclarer et verser la contribution OETH dans la DSN d'avril de l'année suivant celle au titre de laquelle l'obligation est déclarée : la contribution « due au titre de » N est « versée » en N+1. R. 5212-13 révise chaque année le financement d'un employeur couvert par un accord agréé « sur la base du montant de la contribution qui aurait dû être versée l'année précédente ». Pour le programme de l'année N+1, « l'année précédente » peut désigner l'année N, au titre de laquelle la contribution aurait été due (montant calculé sur l'effectif de N, disponible en avril N+1), ou l'année N comme année de versement (contribution au titre de N-1). La lettre « versée l'année précédente » penche pour l'année de versement ; la logique d'une référence à jour plaide pour l'année d'assujettissement, mais son montant n'est connu qu'en cours d'année. Arbitrage requis : préciser « au titre de l'année précédente » ou « versée au cours de l'année précédente ».",
+ "sources": [
+  {"article_id": "LEGIARTI000038620081", "analysis": "R5212-13 révise le financement sur la contribution qui aurait dû être versée l'année précédente."},
+  {"article_id": "LEGIARTI000047480928", "analysis": "D5212-8 fait verser en N+1 la contribution due au titre de N."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038620081", "LEGIARTI000047480928"], "facts": "Employeur sans accord, contribution 2025 versée en avril 2026.", "source_outcome": "Versement à la DSN d'avril 2026.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038620081", "LEGIARTI000047480928"], "facts": "Accord agréé ; révision du financement 2027.", "source_outcome": "Référence : contribution au titre de 2026 ou de 2025.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038620081"], "facts": "Financement 2026 non dépensé.", "source_outcome": "Reporté sur 2027.", "draft_outcome": "Même solution."}
+ ]
+}
