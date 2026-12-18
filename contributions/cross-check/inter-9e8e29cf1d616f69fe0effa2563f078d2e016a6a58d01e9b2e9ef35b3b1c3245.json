@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9e8e29cf1d616f69fe0effa2563f078d2e016a6a58d01e9b2e9ef35b3b1c3245",
+ "conclusion": "garder-distinct",
+ "text": "Selon le droit commun de l'entrée en vigueur, faute de règle spéciale. L. 7422-7 permet à l'autorité administrative de fixer, spontanément ou à la demande d'une organisation professionnelle, les taux horaires de salaires des travailleurs à domicile de certaines professions, pour une partie ou l'ensemble du territoire. R. 7422-8 distingue : les arrêtés préfectoraux (L. 7422-6 et L. 7422-11, hors lot) sont publiés au recueil des actes administratifs dans le mois et deviennent applicables à l'expiration d'un jour franc suivant leur publication au chef-lieu ; l'arrêté ministériel pris sur L. 7422-7 est « publié au Journal officiel », sans règle de date. Le délai d'un jour franc, lié à la publication départementale, ne s'étend pas à l'arrêté ministériel. Celui-ci entre donc en vigueur, en l'absence de date qu'il fixerait lui-même, le lendemain de sa publication au Journal officiel, selon la règle générale applicable aux actes administratifs publiés au JO (article 1er du code civil, hors lot, cité de mémoire). Les deux régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904774", "analysis": "L7422-7 permet de fixer des taux horaires de salaires des travailleurs à domicile pour tout ou partie du territoire."},
+  {"article_id": "LEGIARTI000018520975", "analysis": "R7422-8 règle la publication et l'applicabilité des arrêtés préfectoraux, et la publication au JO de l'arrêté ministériel."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904774", "LEGIARTI000018520975"], "facts": "Un arrêté ministériel fixant les taux nationaux de la ganterie est publié au JO le 10 mars.", "source_outcome": "Applicable le 11 mars.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018520975"], "facts": "Un arrêté préfectoral est publié au chef-lieu le 10 mars.", "source_outcome": "Applicable le 12 mars, après un jour franc.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006904774", "LEGIARTI000018520975"], "facts": "L'arrêté ministériel fixe lui-même une date d'effet au 1er avril.", "source_outcome": "Applicable le 1er avril.", "draft_outcome": "Même solution."}
+ ]
+}
