@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e784e27f93db63f134da15aeb74bea8f558c03f2fd6147b3565ad33c7cea059b",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 1233-5 fait définir par l'employeur, à défaut d'accord, les critères d'ordre des licenciements économiques collectifs, et dispose que, sans accord sur le périmètre, celui-ci ne peut être inférieur à chaque zone d'emploi où sont situés un ou plusieurs établissements concernés par les suppressions d'emplois, un décret fixant les conditions d'application. D. 1233-2 renvoie aux zones « référencées dans l'atlas des zones d'emploi » établi par l'INSEE et les services statistiques du ministère du travail, sans viser d'édition. L'atlas est périodiquement refondu (le zonage de 2010 a été remplacé par celui de 2020), ce qui peut déplacer des établissements d'une zone à l'autre. Le renvoi non daté suggère l'édition en vigueur ; mais le texte ne fixe pas la date d'appréciation : début de la procédure (consultation du CSE sur les critères), notification des licenciements, ou date de mise en œuvre de l'ordre. Le principe selon lequel la régularité s'apprécie à la date de la décision désigne la date à laquelle l'employeur arrête les critères et le périmètre, mais rien ne l'impose. Arbitrage requis : préciser l'édition applicable et la date de référence.",
+ "sources": [
+  {"article_id": "LEGIARTI000031603869", "analysis": "D1233-2 renvoie à l'atlas sans édition."},
+  {"article_id": "LEGIARTI000036261856", "analysis": "L1233-5 fixe le périmètre minimal à la zone d'emploi."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000031603869", "LEGIARTI000036261856"], "facts": "Licenciement collectif sans accord, atlas inchangé pendant la procédure.", "source_outcome": "Zone de l'atlas en vigueur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000031603869", "LEGIARTI000036261856"], "facts": "Nouvelle édition publiée entre consultation et notification.", "source_outcome": "Édition applicable incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036261856"], "facts": "Accord collectif fixant le périmètre à l'établissement.", "source_outcome": "Périmètre conventionnel applicable.", "draft_outcome": "Même solution."}
+ ]
+}
