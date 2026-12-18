@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f56587d40fb9368ebe643381af3a87b4295002e40000db4e4211ee37331520cb",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6321-2 qualifie de temps de travail effectif, avec maintien de la rémunération, toute action de formation qui « conditionne l'exercice d'une activité ou d'une fonction » en application d'une convention internationale ou de « dispositions légales et règlementaires ». R. 4544-10, disposition réglementaire du code du travail, subordonne l'habilitation électrique à la vérification préalable par l'employeur que le travailleur a reçu la formation théorique et pratique aux risques électriques et aux mesures de sécurité ; or seuls les travailleurs habilités peuvent effectuer des opérations sur les installations électriques ou à leur voisinage (section 4 du chapitre, hors lot). La formation conditionne ainsi, par l'effet d'un texte réglementaire, l'exercice de l'activité. Le fait que les modalités de délivrance et de renouvellement renvoient à des normes (R. 4544-3, hors lot) ne retire pas à l'obligation de formation son fondement réglementaire. La formation préalable à l'habilitation, comme son recyclage exigé pour le maintien, constitue donc du temps de travail effectif rémunéré. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037385739", "analysis": "L6321-2 rend les formations obligatoires temps de travail effectif."},
+  {"article_id": "LEGIARTI000051500368", "analysis": "R4544-10 subordonne l'habilitation à une formation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037385739", "LEGIARTI000051500368"], "facts": "Électricien suivant la formation préalable à l'habilitation B1.", "source_outcome": "Temps de travail effectif rémunéré.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037385739", "LEGIARTI000051500368"], "facts": "Recyclage nécessaire au maintien de l'habilitation, suivi un samedi.", "source_outcome": "Temps de travail effectif.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051500368"], "facts": "Opérations au voisinage de pièces nues sous tension.", "source_outcome": "Attestation médicale exigée en plus.", "draft_outcome": "Même solution."}
+ ]
+}
