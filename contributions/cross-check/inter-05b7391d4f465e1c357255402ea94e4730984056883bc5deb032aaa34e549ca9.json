@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-05b7391d4f465e1c357255402ea94e4730984056883bc5deb032aaa34e549ca9",
+ "conclusion": "regrouper",
+ "text": "Oui, mais elle perd alors son utilité propre. L. 3323-7 permet à une convention ou un accord de branche étendu de mettre en application un régime de participation dans les entreprises agricoles employant certains salariés agricoles, selon des modalités dérogeant au calcul de L. 3324-1, avec le régime social et fiscal de la participation. L. 3333-5 dispense les entreprises visées par L. 3323-6 (hors lot) et L. 3323-7 de conclure un accord de participation lorsque l'accord instituant un plan d'épargne interentreprises prévoit de recueillir la participation, son règlement reprenant alors les clauses des accords de participation. Les deux mécanismes ne s'excluent pas : si la convention de branche a déjà mis la participation en application, l'entreprise n'a pas à conclure d'accord propre, et le PEI peut recueillir les sommes issues de ce régime conventionnel ; la dispense de L. 3333-5 se superpose sans contradiction. Les modalités de calcul restent celles de la branche. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022234912", "analysis": "L3323-7 permet la mise en application de la participation agricole par accord de branche étendu."},
+  {"article_id": "LEGIARTI000038613169", "analysis": "L3333-5 dispense d'accord de participation les entreprises de L. 3323-7 quand le PEI recueille la participation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022234912", "LEGIARTI000038613169"], "facts": "Une exploitation viticole couverte par un accord de branche étendu de participation adhère à un PEI recueillant la participation.", "source_outcome": "Pas d'accord propre ; calcul de branche, sommes versées au PEI.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022234912", "LEGIARTI000038613169"], "facts": "Aucun accord de branche ; l'exploitation adhère au PEI recueillant la participation.", "source_outcome": "Dispense d'accord de participation par L. 3333-5.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000022234912"], "facts": "Accord de branche non étendu.", "source_outcome": "Mise en application de L. 3323-7 impossible.", "draft_outcome": "Même solution."}
+ ]
+}
