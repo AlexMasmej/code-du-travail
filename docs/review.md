@@ -193,7 +193,7 @@ Lorsqu’une fiche acceptée est en retard, le robot peut demander à GitHub d�
 ## Configuration du dépôt
 
 - Le contexte de statut obligatoire sur `main` est **`orchestrateur/revue`**, émis par GitHub Actions. Exiger une PR et une branche à jour avant fusion, inclure les administrateurs et désactiver les contournements usuels. Un contexte facultatif dans la liste des contrôles ne protège pas la branche.
-- Le compte de décision est le propriétaire du dépôt, ou le compte dédié configuré dans la variable de dépôt `ORCHESTRATOR_REVIEWER`. Le runner n’a aucun droit de fusion et n’utilise aucune clé de modèle. L’orchestrateur Codex chargé des revues doit avoir accès aux PR et aux commentaires avec cette identité.
+- Le compte de décision est le propriétaire du dépôt, ou le compte dédié configuré dans la variable de dépôt `ORCHESTRATOR_REVIEWER`. Le réviseur délégué `nanocorp-app[bot]`, application GitHub exploitée pour le propriétaire avec son accord, publie aussi des verdicts faisant foi. Il applique sans dérogation l’intégralité de ce protocole : même format de décision, mêmes motifs, même cas indépendant, mêmes contrôles d’attribution, de preuve et de fusion. Il ne publie aucune commande `/maintenance`, réservée à Alex Masmej. Le runner n’a aucun droit de fusion et n’utilise aucune clé de modèle. L’orchestrateur Codex chargé des revues doit avoir accès aux PR et aux commentaires avec cette identité.
 - Quand un contrôle doit être repris, utiliser la relance « Orchestrateur des contributions » sur `main` avec le numéro de PR. Le contrôle relit toujours les valeurs actuelles.
 - Contrôle local, depuis une copie propre du commit de base : `python3 scripts/validate_contribution.py contributions/simplify/<lot>.json /chemin/vers/candidat.json`.
 

@@ -1438,3 +1438,24 @@ class ReviewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DelegatedReviewerTests(unittest.TestCase):
+    def test_delegated_reviewer_counts_with_same_rules(self):
+        sys.path.insert(0, "scripts")
+        from orchestrator_gate import is_reviewer, verdict
+        head, base = "a" * 40, "b" * 40
+        self.assertTrue(is_reviewer("nanocorp-app[bot]", "AlexMasmej"))
+        self.assertTrue(is_reviewer("nanocorp-app", "AlexMasmej"))
+        self.assertTrue(is_reviewer("alexmasmej", "AlexMasmej"))
+        self.assertFalse(is_reviewer("nanocorp-app[bot]-x", "AlexMasmej"))
+        self.assertFalse(is_reviewer("someone", "AlexMasmej"))
+        self.assertFalse(is_reviewer("", "AlexMasmej"))
+        reasons = "Motifs détaillés de la revue, cas indépendant rejoué et issues concordantes."
+        ok = {"user": {"login": "nanocorp-app[bot]"}, "body": f"/orchestrateur accepter {head} {base}\n{reasons}"}
+        short = {"user": {"login": "nanocorp-app[bot]"}, "body": f"/orchestrateur accepter {head} {base}\ntrop court"}
+        other = {"user": {"login": "intrus"}, "body": f"/orchestrateur accepter {head} {base}\n{reasons}"}
+        self.assertEqual(verdict([ok], "AlexMasmej", head, base), "accepter")
+        # Same minimum-reason rule as the owner: a thin verdict is downgraded.
+        self.assertEqual(verdict([short], "AlexMasmej", head, base), "corriger")
+        self.assertIsNone(verdict([other], "AlexMasmej", head, base))
