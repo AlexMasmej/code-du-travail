@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-391f34d8493fc29742b59c14f7bfc525041daf8871c8da946a538cd9c45e9a12",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas en vertu de ces textes. R. 4722-13 concerne les risques chimiques : l'employeur transmet à l'agent de contrôle de l'inspection du travail les résultats du contrôle des valeurs limites dès leur réception. R. 4722-20 ouvre, pour les rayonnements ionisants, la demande de mesurages ou de vérifications à trois catégories d'agents : agent de contrôle de l'inspection du travail, inspecteur de la radioprotection (L. 1333-29 du code de la santé publique) et agents de L. 1333-30 du même code. R. 4722-20-1, propre à cette section, fait transmettre les résultats « à l'agent ayant demandé la vérification ». La règle spéciale de la section 7 écarte la règle de la section 4, qui ne vise que les risques chimiques : lorsque la demande émane de l'inspecteur de la radioprotection, c'est lui seul qui reçoit les résultats au titre de R. 4722-20-1. L'agent de contrôle de l'inspection du travail peut les obtenir par ses prérogatives générales de communication de documents ou par la coopération entre services, mais pas par transmission automatique. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000043128394", "analysis": "R4722-13 : chimique, agent de contrôle."},
+  {"article_id": "LEGIARTI000050927637", "analysis": "R4722-20-1 : agent demandeur."},
+  {"article_id": "LEGIARTI000050927639", "analysis": "R4722-20 : trois agents demandeurs."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043128394", "LEGIARTI000050927637", "LEGIARTI000050927639"], "facts": "Inspecteur du travail demande un mesurage de radon.", "source_outcome": "Résultats à l'inspecteur du travail.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043128394", "LEGIARTI000050927637", "LEGIARTI000050927639"], "facts": "Inspecteur de la radioprotection demande une vérification.", "source_outcome": "Résultats à lui seul.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043128394"], "facts": "Contrôle de VLEP chimique.", "source_outcome": "Résultats à l'agent de contrôle.", "draft_outcome": "Même solution."}
+ ]
+}
