@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b8ea7d3a3043a5e82af59508f5e26b4a68dedab5b1be0f119040136e30d753f5",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui, ou à défaut l'article isolé devrait être signalé comme tel. L. 3132-1, dans la partie législative actuelle, interdit de faire travailler un même salarié plus de six jours par semaine. L. 221-1 appartient à la partie législative ancienne (numérotation antérieure à la recodification de 2008, maintenue dans une rédaction de 2010) : il rend applicables « les dispositions du présent chapitre » sur le repos hebdomadaire aux personnes occupées dans les établissements de l'alinéa 1er de L. 200-1 (hors lot). Il ne contient lui-même aucune règle de fond : sans les autres articles du chapitre (L. 221-2 et suivants, hors corpus), le lecteur ne peut savoir quelles règles de repos s'appliquent, ni vérifier leur articulation avec L. 3132-1 et la section actuelle, ni même le champ exact, faute de L. 200-1. Un article de champ d'application isolé de son chapitre est inexploitable et peut induire en erreur sur le droit applicable. Arbitrage requis : intégrer au corpus les articles du chapitre (et L. 200-1) avec leurs dates de validité, ou retirer L. 221-1 en précisant sa portée résiduelle.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902580", "analysis": "L3132-1 interdit plus de six jours de travail par semaine."},
+  {"article_id": "LEGIARTI000023051547", "analysis": "L221-1 rend applicable un chapitre absent du corpus."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902580", "LEGIARTI000023051547"], "facts": "Salarié d'un commerce travaillant sept jours.", "source_outcome": "Interdit par L. 3132-1.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902580", "LEGIARTI000023051547"], "facts": "Recherche des règles du chapitre ancien sur le repos dominical.", "source_outcome": "Articles absents du corpus.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000023051547"], "facts": "Détermination des établissements visés.", "source_outcome": "Renvoi à L. 200-1 non consultable.", "draft_outcome": "Solution fixée par l'arbitrage."}
+ ]
+}
