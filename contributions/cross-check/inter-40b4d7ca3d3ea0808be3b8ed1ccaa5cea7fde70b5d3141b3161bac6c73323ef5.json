@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-40b4d7ca3d3ea0808be3b8ed1ccaa5cea7fde70b5d3141b3161bac6c73323ef5",
+ "conclusion": "garder-distinct",
+ "text": "Non, sauf modification substantielle. R. 7343-4 soumet le système de vote électronique du scrutin des travailleurs des plateformes à une expertise indépendante « préalablement à sa mise en place ou à toute modification substantielle de sa conception » ; le rapport contient la méthode permettant de vérifier que les composants logiciels expertisés n'ont pas été modifiés. R. 7343-37 crée « pour chaque scrutin » deux fichiers distincts (fichier des électeurs et urne électronique). La création de fichiers nouveaux relève de l'exploitation du système, non de sa conception : réutilisé sans modification, le système ne fait pas l'objet d'une nouvelle expertise, la méthode du rapport permettant précisément de vérifier, à chaque scrutin, l'absence de modification. L'Autorité garde la faculté de demander une expertise. Les règles restent distinctes : expertise liée à la conception, fichiers liés à chaque scrutin.",
+ "sources": [
+  {"article_id": "LEGIARTI000044630157", "analysis": "R7343-4 impose une expertise à la mise en place ou à toute modification substantielle du système."},
+  {"article_id": "LEGIARTI000044630257", "analysis": "R7343-37 crée deux fichiers nouveaux pour chaque scrutin."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000044630157", "LEGIARTI000044630257"], "facts": "Premier scrutin avec un nouveau système de vote.", "source_outcome": "Expertise préalable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000044630157", "LEGIARTI000044630257"], "facts": "Scrutin suivant, système inchangé, nouveaux fichiers créés.", "source_outcome": "Pas de nouvelle expertise ; vérification d'intégrité selon le rapport.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044630157"], "facts": "Refonte du module de chiffrement entre deux scrutins.", "source_outcome": "Modification substantielle : nouvelle expertise.", "draft_outcome": "Même solution."}
+ ]
+}
