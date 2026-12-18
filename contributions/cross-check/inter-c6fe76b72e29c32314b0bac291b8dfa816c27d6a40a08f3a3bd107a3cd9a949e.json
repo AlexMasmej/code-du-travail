@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c6fe76b72e29c32314b0bac291b8dfa816c27d6a40a08f3a3bd107a3cd9a949e",
+ "conclusion": "garder-distinct",
+ "text": "Seules les règles de conception. R. 4212-1 impose au maître d'ouvrage de concevoir et réaliser les bâtiments de façon que les locaux fermés soient « conformes aux règles d'aération et d'assainissement prévues aux articles R. 4222-1 à R. 4222-17 ». Ces articles, adressés à l'employeur utilisateur des locaux, mêlent des exigences techniques et des règles de fonctionnement. R. 4222-1 fixe l'objectif de renouvellement de l'air (pureté de l'atmosphère, absence d'élévation de température, d'odeurs et de condensations) : il s'impose au concepteur, qui doit dimensionner les installations en conséquence. R. 4222-17, en revanche, impose de porter les conditions de recyclage de l'air à la connaissance du médecin du travail et du CSE et de les consulter sur toute modification : c'est une obligation d'information et de consultation propre à l'employeur, que le maître d'ouvrage ne peut exécuter. Le renvoi en bloc doit donc se lire comme visant les seules prescriptions relatives à la conception et à la performance des locaux et installations, non les obligations procédurales ou d'exploitation de l'employeur. Les règles restent distinctes ; un renvoi plus précis serait préférable.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532340", "analysis": "R4222-1 fixe l'objectif technique de renouvellement d'air."},
+  {"article_id": "LEGIARTI000018532563", "analysis": "R4212-1 renvoie en bloc aux articles R. 4222-1 à R. 4222-17."},
+  {"article_id": "LEGIARTI000036483608", "analysis": "R4222-17 impose information et consultation par l'employeur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532340", "LEGIARTI000018532563", "LEGIARTI000036483608"], "facts": "Conception de la ventilation d'un atelier neuf.", "source_outcome": "Maître d'ouvrage tenu de l'objectif de R. 4222-1.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532340", "LEGIARTI000018532563", "LEGIARTI000036483608"], "facts": "Information du CSE sur le recyclage de l'air.", "source_outcome": "Obligation de l'employeur seul.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532340"], "facts": "Bureau existant mal ventilé.", "source_outcome": "Employeur tenu d'assurer le renouvellement.", "draft_outcome": "Même solution."}
+ ]
+}
