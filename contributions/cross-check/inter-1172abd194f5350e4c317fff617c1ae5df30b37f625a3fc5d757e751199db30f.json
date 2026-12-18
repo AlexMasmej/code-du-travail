@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1172abd194f5350e4c317fff617c1ae5df30b37f625a3fc5d757e751199db30f",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5311-19 permet aux présidents du comité régional pour l'emploi d'inviter conjointement, sans voix délibérative, notamment « d'autres membres du comité régional de l'emploi, de la formation et de l'orientation professionnelles mentionnés à l'article R. 6123-3-3 » (1°). R. 6123-3-3 énumère tous les membres du CREFOP nommés par le préfet, y compris ceux des 5° (principaux opérateurs de l'emploi, de la formation et de l'orientation : France Travail, Agefiph, Cap emploi, CPIR, enseignement supérieur…) et 6°, qui y siègent sans voix délibérative. Le 1° de R. 5311-19 vise les membres « mentionnés » à cet article, sans distinguer selon qu'ils ont ou non voix délibérative au CREFOP ; ils sont d'ailleurs invités au comité régional pour l'emploi sans prendre part aux votes, de sorte que la distinction serait sans objet. Les membres des 5° et 6° peuvent donc être invités. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049752156", "analysis": "R5311-19 permet d'inviter, sans vote, les autres membres du CREFOP de R. 6123-3-3."},
+  {"article_id": "LEGIARTI000049754280", "analysis": "R6123-3-3 énumère les membres du CREFOP, dont les opérateurs des 5° et 6°."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049752156", "LEGIARTI000049754280"], "facts": "Invitation d'un représentant de la région membre du CREFOP.", "source_outcome": "Participation sans vote.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049752156", "LEGIARTI000049754280"], "facts": "Invitation du délégué régional de l'Agefiph (5°).", "source_outcome": "Possible, sans vote.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049752156"], "facts": "Invitation décidée par un seul des présidents.", "source_outcome": "Invitation conjointe requise.", "draft_outcome": "Même solution."}
+ ]
+}
