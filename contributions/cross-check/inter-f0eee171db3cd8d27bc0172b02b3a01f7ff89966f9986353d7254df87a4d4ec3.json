@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f0eee171db3cd8d27bc0172b02b3a01f7ff89966f9986353d7254df87a4d4ec3",
+ "conclusion": "arbitrage-requis",
+ "text": "Probablement, mais le texte ne le dit pas. L. 5316-4 renvoie au décret les conditions d'exécution des conventions conclues avec les organismes de repérage et d'accompagnement des personnes les plus éloignées de l'emploi. D. 5316-6 maintient à titre conservatoire les stipulations financières de l'avenant annuel après son terme, jusqu'à la signature du nouvel avenant « et, au plus tard, jusqu'à une date fixée par arrêté », date qui « ne peut pas dépasser le 31 mai ». À cette échéance, faute de signature de l'avenant proposé, les versements sont suspendus ; faute d'avenant avant le 30 septembre, les aides de l'année sont à reverser. Le 31 mai est un plafond, non une date par défaut. Sans arrêté, deux lectures : soit le maintien conservatoire n'a pas de terme fixé et dure jusqu'à la signature, la suspension ne pouvant être déclenchée ; soit le plafond du 31 mai s'applique comme limite ultime, le régime conservatoire ne pouvant aller au-delà. La seconde, plus cohérente avec le mécanisme de suspension puis de reversement au 30 septembre, n'est pas écrite. Arbitrage requis : prévoir qu'à défaut d'arrêté, l'échéance est le 31 mai.",
+ "sources": [
+  {"article_id": "LEGIARTI000048587915", "analysis": "L5316-4 renvoie au décret l'exécution des conventions."},
+  {"article_id": "LEGIARTI000049776774", "analysis": "D5316-6 fixe une échéance par arrêté, plafonnée au 31 mai."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048587915", "LEGIARTI000049776774"], "facts": "Arrêté fixant l'échéance au 30 avril, avenant non signé.", "source_outcome": "Versements suspendus au 30 avril.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048587915", "LEGIARTI000049776774"], "facts": "Aucun arrêté pour l'année, avenant non signé en juin.", "source_outcome": "Échéance incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049776774"], "facts": "Avenant non conclu au 30 septembre.", "source_outcome": "Demande de reversement des aides.", "draft_outcome": "Même solution."}
+ ]
+}
