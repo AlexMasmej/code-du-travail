@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8069597b1cbf13640fa985725d6dedf316bf4200eacd5b8214772c7a31c30167",
+ "conclusion": "regrouper",
+ "text": "Non. L. 5312-12-2 rend opposable à l'employeur, à France Travail et aux organismes de recouvrement la décision explicite de France Travail sur l'assujettissement d'un mandataire social à l'assurance chômage, tant que les faits ou la législation n'ont pas changé ; pour toute la période couverte par une décision de non-assujettissement, « il ne peut être procédé à la mise en œuvre d'une action, d'une poursuite ou d'un recouvrement prévu à l'article L. 5422-16 ». L. 5422-16 confie le recouvrement des contributions aux Urssaf et MSA selon les règles du régime général. L. 5422-15 exige que toute action ou poursuite contre un employeur pour manquement au titre soit « précédée d'une mise en demeure » : la mise en demeure est l'acte préalable et obligatoire de l'action en recouvrement, dont elle constitue le premier acte. Dès lors que l'action et le recouvrement sont interdits pour la période couverte, la mise en demeure qui ne peut avoir d'autre objet que de les préparer ne peut pas davantage être adressée au titre de cette période. Elle redevient possible pour la période postérieure à une modification de la situation de fait, de la législation ou à la révision notifiée de la décision. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903837", "analysis": "L5422-15 impose une mise en demeure avant toute action."},
+  {"article_id": "LEGIARTI000048600606", "analysis": "L5422-16 organise le recouvrement des contributions."},
+  {"article_id": "LEGIARTI000048600650", "analysis": "L5312-12-2 interdit action et recouvrement pendant la période couverte."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903837", "LEGIARTI000048600606", "LEGIARTI000048600650"], "facts": "Urssaf envisageant une mise en demeure pour la période couverte.", "source_outcome": "Mise en demeure exclue.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903837", "LEGIARTI000048600606", "LEGIARTI000048600650"], "facts": "Mandataire devenu salarié après la décision.", "source_outcome": "Mise en demeure possible pour la nouvelle période.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048600650"], "facts": "Décision visant un seul mandataire, l'Urssaf contrôlant un autre.", "source_outcome": "Décision inopposable pour l'autre.", "draft_outcome": "Même solution."}
+ ]
+}
