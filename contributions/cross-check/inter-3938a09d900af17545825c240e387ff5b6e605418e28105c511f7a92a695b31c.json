@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3938a09d900af17545825c240e387ff5b6e605418e28105c511f7a92a695b31c",
+ "conclusion": "regrouper",
+ "text": "Oui sur les deux points. D. 3324-1 retient, pour le calcul de la réserve spéciale de participation, les revenus d'activité soumis à cotisations et, lorsque l'accord inclut les salariés d'un groupement d'employeurs mis à disposition, ajoute le montant de leurs salaires correspondant à leur activité dans l'entreprise utilisatrice, communiqué par le groupement. D. 3324-10 fixe la base de répartition proportionnelle : les revenus d'activité de chaque bénéficiaire, plafonnés à une somme identique pour tous figurant dans l'accord (au plus trois plafonds annuels de sécurité sociale) ; pour les salariés des groupements, la base est « le salaire mentionné au dernier alinéa de D. 3324-1 ». 2° Ce renvoi désigne, pour chaque salarié, la part de ce montant correspondant à son activité dans l'entreprise utilisatrice : le groupement communique un total, mais la répartition est individuelle et suppose une ventilation par salarié, qui doit donc être transmise. 1° Le second alinéa ne fait que substituer l'assiette pertinente ; il n'écarte pas le plafond, qui est « identique pour tous les salariés » et garantit l'égalité entre bénéficiaires. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037456740", "analysis": "D3324-1 ajoute les salaires du groupement."},
+  {"article_id": "LEGIARTI000042053882", "analysis": "D3324-10 plafonne la base pour tous."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037456740", "LEGIARTI000042053882"], "facts": "Salarié de l'entreprise payé 40 000 euros.", "source_outcome": "Base de 40 000 euros sous plafond.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037456740", "LEGIARTI000042053882"], "facts": "Cadre de groupement mis à disposition, 200 000 euros imputés.", "source_outcome": "Base plafonnée à la somme de l'accord.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037456740"], "facts": "Accord n'incluant pas les salariés du groupement.", "source_outcome": "Salaires non ajoutés.", "draft_outcome": "Même solution."}
+ ]
+}
