@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e5bbcdabebfd95c4b973c1426cdd3ec00762987ee69e41f7c4932ebb05df1cc5",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5311-10 institue les comités territoriaux pour l'emploi (régional, départemental, local) et fixe leurs missions ; R. 5311-45 leur fait adopter un règlement intérieur (et renvoie, pour le comité régional pour l'emploi, à celui du CREFOP) et R. 5311-46 leur fait définir l'association des représentants des usagers. Ces deux articles réglementaires, en vigueur sans terme, n'ont d'objet que par l'institution légale des comités. La version de L. 5311-10 reprise par le corpus cesse d'être en vigueur le 1er janvier 2027 : il s'agit d'une modification programmée de l'article, non de sa suppression, puisque les articles d'application restent en vigueur sans date de fin. Pour lire R. 5311-45 et R. 5311-46 après cette date, le corpus doit reprendre la version de L. 5311-10 applicable à compter du 1er janvier 2027 et vérifier que les comités, leurs niveaux et la dénomination de comité régional pour l'emploi y subsistent. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048585432", "analysis": "L5311-10, version valable jusqu'au 1er janvier 2027, institue les comités territoriaux."},
+  {"article_id": "LEGIARTI000049752369", "analysis": "R5311-45 fait adopter un règlement intérieur aux comités."},
+  {"article_id": "LEGIARTI000049752373", "analysis": "R5311-46 fait associer les usagers aux travaux des comités."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048585432", "LEGIARTI000049752369", "LEGIARTI000049752373"], "facts": "Comité départemental adoptant son règlement intérieur en 2025.", "source_outcome": "Base légale dans la version en vigueur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048585432", "LEGIARTI000049752369", "LEGIARTI000049752373"], "facts": "Comité local modifiant son règlement intérieur en mars 2027.", "source_outcome": "Lecture avec la version de L. 5311-10 en vigueur depuis le 1er janvier 2027.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049752369"], "facts": "Comité régional pour l'emploi.", "source_outcome": "Règlement intérieur du CREFOP applicable.", "draft_outcome": "Même solution."}
+ ]
+}
