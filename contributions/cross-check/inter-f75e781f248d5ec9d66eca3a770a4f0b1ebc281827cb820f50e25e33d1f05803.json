@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f75e781f248d5ec9d66eca3a770a4f0b1ebc281827cb820f50e25e33d1f05803",
+ "conclusion": "garder-distinct",
+ "text": "Oui, au sein des deux sections. R. 4412-59 soustrait les activités exposant à des agents cancérogènes, mutagènes ou toxiques pour la reproduction (CMR) aux dispositions de la section 1, sauf une liste limitative : définitions, mesures contre les dangers physico-chimiques (R. 4412-17 et R. 4412-18), espaces confinés, vérifications périodiques, accidents, notice de poste (R. 4412-39), suivi de l'état de santé. R. 4412-38, qui organise l'information du personnel et du CSE sur les agents chimiques dangereux, l'accès aux fiches de données de sécurité et la formation aux précautions, n'y figure pas : il ne s'applique donc pas aux CMR. R. 4412-87, propre à la section 2, fait organiser par l'employeur, en liaison avec le CSE et le médecin du travail, l'information et la formation à la sécurité des travailleurs exposés aux CMR (risques, y compris tabac, précautions, hygiène, équipements, incidents). Il est le fondement de la formation CMR, complété par les autres articles de la sous-section 6 de la section 2 (hors lot). L'exclusion de R. 4412-38 ne laisse pas de vide sur la formation, mais l'accès aux fiches de données de sécurité n'est pas repris expressément par R. 4412-87. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000033769354", "analysis": "R4412-59 : exceptions limitatives."},
+  {"article_id": "LEGIARTI000036483731", "analysis": "R4412-87 : formation CMR."},
+  {"article_id": "LEGIARTI000036483735", "analysis": "R4412-38 : formation ACD, exclue."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033769354", "LEGIARTI000036483731", "LEGIARTI000036483735"], "facts": "Atelier exposant au benzène.", "source_outcome": "Formation selon R. 4412-87.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033769354", "LEGIARTI000036483731", "LEGIARTI000036483735"], "facts": "Atelier exposant à un solvant non CMR.", "source_outcome": "Formation selon R. 4412-38.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769354"], "facts": "Poste CMR sans notice de poste.", "source_outcome": "R. 4412-39 applicable.", "draft_outcome": "Même solution."}
+ ]
+}
