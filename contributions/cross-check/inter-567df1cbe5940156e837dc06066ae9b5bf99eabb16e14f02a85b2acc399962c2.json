@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-567df1cbe5940156e837dc06066ae9b5bf99eabb16e14f02a85b2acc399962c2",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5312-5-1 organise le rescrit par lequel France Travail se prononce sur l'assujettissement à l'assurance chômage d'un mandataire social et précise que la décision « ne fait pas obstacle à la régularisation de la situation contributive de l'employeur […] dans la limite du délai de prescription applicable ». L. 5422-16 fait recouvrer et contrôler les contributions d'assurance chômage par les organismes de recouvrement « selon les règles et sous les garanties et sanctions applicables au recouvrement des cotisations du régime général ». Le délai de prescription applicable à la régularisation est donc celui de ces règles : prescription triennale des cotisations (article L. 244-3 du code de la sécurité sociale, hors lot) et délai de prescription de l'action en recouvrement après mise en demeure (L. 244-8-1, hors lot). Par exception, pour les salariés agricoles, L. 5422-16, 1°, renvoie aux règles des assurances sociales agricoles (L. 725-7 du code rural, hors lot). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048600606", "analysis": "L5422-16 soumet le recouvrement aux règles du régime général, sauf régime agricole."},
+  {"article_id": "LEGIARTI000049816436", "analysis": "R5312-5-1 réserve la régularisation dans la limite du délai de prescription applicable."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048600606", "LEGIARTI000049816436"], "facts": "Rescrit concluant au non-assujettissement, puis redressement par l'Urssaf.", "source_outcome": "Régularisation limitée à la prescription triennale du régime général.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048600606", "LEGIARTI000049816436"], "facts": "Mandataire social d'une coopérative agricole.", "source_outcome": "Prescription des assurances sociales agricoles.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049816436"], "facts": "Employeur ne répondant pas à la demande de pièces sous deux mois.", "source_outcome": "Demande de rescrit caduque.", "draft_outcome": "Même solution."}
+ ]
+}
