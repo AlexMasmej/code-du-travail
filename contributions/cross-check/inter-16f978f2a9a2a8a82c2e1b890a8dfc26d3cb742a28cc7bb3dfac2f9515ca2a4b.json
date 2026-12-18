@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-16f978f2a9a2a8a82c2e1b890a8dfc26d3cb742a28cc7bb3dfac2f9515ca2a4b",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui. R. 4214-13 étend les articles R. 4214-9 à R. 4214-12 aux voies de circulation principales sur le terrain de l'entreprise et aux voies de surveillance et d'entretien ; R. 4214-18 les étend aux quais de chargement extérieurs. Ces deux articles, sans date de fin, renvoient dynamiquement à R. 4214-9 : ils visent la règle en vigueur au moment de leur application, non une version figée. La version de R. 4214-9 reprise au corpus (implantation et dimensions des voies tenant compte de la prévention des incendies ; usage facile et sûr par piétons et véhicules ; absence de danger pour les travailleurs voisins) cesse d'être valide le 1er janvier 2027. À compter de cette date, les renvois de R. 4214-13 et R. 4214-18 porteront sur la nouvelle rédaction, que le corpus ne contient pas : il ne permet plus de déterminer les obligations applicables aux voies extérieures et aux quais. Le corpus doit donc intégrer la version de R. 4214-9 en vigueur à compter du 1er janvier 2027, à confronter avec les deux articles de renvoi ; la teneur de cette version, hors lot, n'est pas vérifiable ici. Arbitrage requis : ajouter cette version au corpus.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532480", "analysis": "R4214-18 étend R. 4214-9 à R. 4214-12 aux quais extérieurs."},
+  {"article_id": "LEGIARTI000018532493", "analysis": "R4214-13 étend R. 4214-9 à R. 4214-12 aux voies extérieures."},
+  {"article_id": "LEGIARTI000018532501", "analysis": "R4214-9, version valide jusqu'au 1er janvier 2027."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532480", "LEGIARTI000018532493", "LEGIARTI000018532501"], "facts": "Quai extérieur contrôlé en 2026.", "source_outcome": "Version actuelle de R. 4214-9.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532480", "LEGIARTI000018532493", "LEGIARTI000018532501"], "facts": "Voie extérieure contrôlée en 2027.", "source_outcome": "Nouvelle version absente du corpus.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532493"], "facts": "Voie de service secondaire non utilisée pour l'entretien.", "source_outcome": "Hors extension.", "draft_outcome": "Même solution."}
+ ]
+}
