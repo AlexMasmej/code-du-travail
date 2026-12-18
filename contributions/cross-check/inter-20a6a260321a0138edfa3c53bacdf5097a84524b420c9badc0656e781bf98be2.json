@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-20a6a260321a0138edfa3c53bacdf5097a84524b420c9badc0656e781bf98be2",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 6523-3 permet aux employeurs ultramarins de recourir, pour la formation pratique d'un salarié en contrat de professionnalisation, à des parrains choisis parmi trois catégories limitatives : salariés en retraite anticipée (L. 5123-2), « travailleurs privés d'emploi, bénéficiaires d'un des revenus de remplacement dont la liste est déterminée par décret », et retraités. D. 6523-9 fixe cette liste : allocation d'assurance (1° de L. 5421-2), allocation des travailleurs indépendants et allocations des régimes particuliers (3°), allocation de congé solidarité outre-mer. Les allocations de solidarité du 2° de L. 5421-2, dont l'allocation de solidarité spécifique (L. 5423-1), sont délibérément omises. La qualité de travailleur privé d'emploi ne suffit pas : la loi la subordonne au bénéfice d'un revenu figurant sur la liste. Un bénéficiaire de la seule ASS ne peut donc être parrain qu'à un autre titre de L. 6523-3 (retraite anticipée ou retraite), ce qui sera rarement le cas. Les deux listes restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000037388221", "analysis": "L5421-2 inclut les allocations de solidarité au 2°."},
+  {"article_id": "LEGIARTI000037388513", "analysis": "L6523-3 renvoie à une liste décrétale."},
+  {"article_id": "LEGIARTI000038951963", "analysis": "L5423-1 définit l'ASS."},
+  {"article_id": "LEGIARTI000041611723", "analysis": "D6523-9 omet les allocations de solidarité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037388221", "LEGIARTI000037388513", "LEGIARTI000038951963", "LEGIARTI000041611723"], "facts": "Chômeur indemnisé par l'assurance chômage en Martinique.", "source_outcome": "Peut être parrain.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037388221", "LEGIARTI000037388513", "LEGIARTI000038951963", "LEGIARTI000041611723"], "facts": "Chômeur percevant la seule ASS à La Réunion.", "source_outcome": "Exclu.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037388513"], "facts": "Retraité guyanais.", "source_outcome": "Peut être parrain.", "draft_outcome": "Même solution."}
+ ]
+}
