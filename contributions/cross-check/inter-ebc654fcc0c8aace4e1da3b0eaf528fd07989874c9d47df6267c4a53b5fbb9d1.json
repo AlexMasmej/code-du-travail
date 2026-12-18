@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ebc654fcc0c8aace4e1da3b0eaf528fd07989874c9d47df6267c4a53b5fbb9d1",
+ "conclusion": "regrouper",
+ "text": "R. 4462-4 impose une analyse de sécurité pour toute modification d'une installation pyrotechnique et, lorsque la modification est notable (nouvelles substances, extension des zones d'effets, probabilité accrue, nouveau poste, plus de travailleurs exposés, non-conformité), soumet chaque étude concernée à une nouvelle approbation « conformément aux dispositions de l'article R. 4462-30 ». R. 4462-30, II, fixe un délai de décision de trois mois à compter de la réception, prorogeable par décision motivée sans excéder six mois, prévoit que la demande de compléments ou d'essais « suspend le cours du délai », qui « recommence à courir » à réception des éléments, et autorise l'employeur, faute de réponse dans le délai, à mettre en œuvre les activités envisagées. 1) Le renvoi est général : délai, prorogation, suspension et effet du silence valent pour la nouvelle approbation. 2) Le texte parle de suspension, non d'interruption : le délai reprend pour sa durée restante, le temps déjà écoulé restant acquis ; « recommence à courir » marque la reprise du décompte, et le plafond global de six mois demeure. 3) La modification notable ne peut être mise en œuvre qu'après la décision d'approbation ou l'expiration du délai sans réponse : c'est l'objet même de l'approbation préalable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036483521", "analysis": "R4462-30, II, fixe délai, suspension et effet du silence."},
+  {"article_id": "LEGIARTI000036483693", "analysis": "R4462-4 soumet la modification notable à nouvelle approbation selon R. 4462-30."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036483521", "LEGIARTI000036483693"], "facts": "Ajout d'un poste de travail, nouvelle étude déposée, silence trois mois.", "source_outcome": "Mise en œuvre possible à l'expiration du délai.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036483521", "LEGIARTI000036483693"], "facts": "Demande de compléments après un mois, réponse reçue deux mois plus tard.", "source_outcome": "Reprise pour les deux mois restants.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036483693"], "facts": "Modification jugée non notable.", "source_outcome": "Analyse versée au dossier de sécurité, sans approbation.", "draft_outcome": "Même solution."}
+ ]
+}
