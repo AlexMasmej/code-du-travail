@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b708e28145da9e0b1c0347a399c25682610b08d04cd0347d7fb6942774678179",
+ "conclusion": "regrouper",
+ "text": "Oui, elles se cumulent. R. 4451-1 rend applicable le chapitre de prévention des risques d'exposition aux rayonnements ionisants dès que des travailleurs sont susceptibles d'y être exposés, notamment, au 2°, pour la fabrication et l'exploitation d'équipements électriques émettant des rayonnements ionisants sous une tension supérieure à 5 kilovolts, et, au 1°, pour l'utilisation de substances radioactives : un appareil de radiologie industrielle (générateur X ou gammagraphe) entre dans ce champ. Ce chapitre organise l'évaluation des risques, le zonage, la dosimétrie, le conseiller en radioprotection et le suivi des travailleurs. R. 4323-110, dans les règles d'utilisation des équipements de travail (livre III), renvoie à un arrêté conjoint les règles minimales d'installation et d'utilisation propres aux appareils de radiologie industrielle, selon leurs modes d'exposition et leurs caractéristiques. Les deux textes ont des objets complémentaires (protection des travailleurs exposés d'une part, exigences techniques de l'équipement d'autre part) et aucun n'écarte l'autre. L'employeur doit respecter à la fois le chapitre de R. 4451-1 et l'arrêté de R. 4323-110. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037011422", "analysis": "R4323-110 renvoie à un arrêté pour la radiologie industrielle."},
+  {"article_id": "LEGIARTI000043948560", "analysis": "R4451-1 applique le chapitre rayonnements à toute exposition."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037011422", "LEGIARTI000043948560"], "facts": "Contrôle de soudures par gammagraphie sur chantier.", "source_outcome": "Chapitre rayonnements et arrêté appliqués ensemble.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037011422", "LEGIARTI000043948560"], "facts": "Équipage d'avion exposé au rayonnement cosmique.", "source_outcome": "Chapitre seul, pas d'appareil de radiologie.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043948560"], "facts": "Équipement sous tension de 3 kilovolts.", "source_outcome": "Hors du 2°, chapitre applicable si exposition.", "draft_outcome": "Même solution."}
+ ]
+}
