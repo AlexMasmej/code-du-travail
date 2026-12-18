@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-29923da74cd12b093ee0e750022b00e1f2a1a889c3a13ce3c159b2ef0f2db363",
+ "conclusion": "regrouper",
+ "text": "Oui, sous condition de compétence. R. 4535-11 soumet les travailleurs indépendants et les employeurs exerçant directement sur un chantier de bâtiment et de génie civil aux règles d'utilisation des installations électriques de R. 4226-1 à R. 4226-21, dont les vérifications périodiques. R. 4226-17 fait réaliser ces vérifications par un organisme accrédité ou par « une personne qualifiée appartenant à l'entreprise », dont la compétence est appréciée par l'employeur au regard des critères d'un arrêté. Appliqué au travailleur indépendant, qui constitue à lui seul l'entreprise et cumule la place de l'employeur, le texte se transpose : il peut être lui-même la personne qualifiée, à condition de satisfaire objectivement aux critères de compétence de l'arrêté ; l'appréciation qu'il porte sur sa propre compétence ne le dispense pas de pouvoir la justifier. À défaut, il doit recourir à un organisme accrédité. Les articles se lisent ensemble, R. 4535-11 opérant l'adaptation nécessaire des notions d'employeur et d'entreprise.",
+ "sources": [
+  {"article_id": "LEGIARTI000022765069", "analysis": "R4226-17 : organisme accrédité ou personne qualifiée."},
+  {"article_id": "LEGIARTI000027919319", "analysis": "R4535-11 : extension aux indépendants."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022765069", "LEGIARTI000027919319"], "facts": "Électricien indépendant vérifiant son armoire de chantier.", "source_outcome": "Possible s'il remplit les critères.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022765069", "LEGIARTI000027919319"], "facts": "Maçon indépendant sans compétence électrique.", "source_outcome": "Organisme accrédité requis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000022765069"], "facts": "Entreprise avec salarié électricien formé.", "source_outcome": "Salarié personne qualifiée.", "draft_outcome": "Même solution."}
+ ]
+}
