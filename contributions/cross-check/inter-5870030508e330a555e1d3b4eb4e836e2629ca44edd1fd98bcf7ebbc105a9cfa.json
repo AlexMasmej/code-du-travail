@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5870030508e330a555e1d3b4eb4e836e2629ca44edd1fd98bcf7ebbc105a9cfa",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3241-1 fixe les modes de paiement du salaire (espèces, chèque barré, virement sur un compte du salarié), interdit la désignation d'un tiers et impose le paiement en espèces, en dessous d'un montant mensuel fixé par décret, au salarié qui le demande ; au-delà d'un autre seuil, chèque barré ou virement s'imposent. R. 3241-1 dispose que le salaire est versé un jour ouvrable, sauf paiement par virement. La seule exception visée est le virement, dont l'exécution par les circuits bancaires peut tomber un jour non ouvrable sans intervention de l'employeur. Le paiement en espèces, qu'il soit choisi par l'employeur ou demandé par le salarié en application de L. 3241-1, est un paiement de main à main qui reste soumis à la règle du jour ouvrable ; il en va de même du chèque barré. La demande du salarié détermine le mode de paiement, non le jour. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018533814", "analysis": "R3241-1 : jour ouvrable sauf virement."},
+  {"article_id": "LEGIARTI000044605341", "analysis": "L3241-1 : espèces sur demande sous seuil."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018533814", "LEGIARTI000044605341"], "facts": "Salarié à petit salaire demandant des espèces.", "source_outcome": "Remise un jour ouvrable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018533814", "LEGIARTI000044605341"], "facts": "Virement crédité un dimanche.", "source_outcome": "Règle du jour ouvrable écartée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044605341"], "facts": "Salaire au-dessus du seuil, demande d'espèces.", "source_outcome": "Chèque barré ou virement imposé.", "draft_outcome": "Même solution."}
+ ]
+}
