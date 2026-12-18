@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-31f36ab0a6fff29d19e02f2d23a93dbbf77e8510409b7c17cb3a1028003a1d16",
+ "conclusion": "arbitrage-requis",
+ "text": "R. 4544-20, 1°, fait provenir les informations nécessaires aux travaux à proximité d'une installation électrique, pour les opérations de L. 4532-2, « du plan de coordination prévu à l'article L. 4532-8 et des données recueillies lors de l'inspection commune » de R. 4532-13 (hors lot). L. 4532-2 organise une coordination dès que plusieurs entreprises interviennent. L. 4532-8 ne rend le plan général de coordination obligatoire que si le chantier fait l'objet de la déclaration préalable de L. 4532-1 ou comporte des travaux à risques particuliers. Pour un chantier à plusieurs entreprises, non déclaré et sans risques particuliers, il n'existe pas de plan : le 1° ne peut alors s'appliquer qu'en partie, par l'inspection commune réalisée par le coordonnateur ; le 2° (inspection commune et plan de prévention de R. 4512-2 et R. 4512-6), réservé aux « autres cas », semble exclu puisque le chantier relève de L. 4532-2. Le texte laisse une lacune pour ce cas. Arbitrage requis : préciser si l'inspection commune suffit, ou renvoyer au plan de prévention à défaut de plan général de coordination.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903262", "analysis": "L4532-1 : déclaration préalable."},
+  {"article_id": "LEGIARTI000006903263", "analysis": "L4532-2 : coordination, plusieurs entreprises."},
+  {"article_id": "LEGIARTI000006903270", "analysis": "L4532-8 : PGC conditionnel."},
+  {"article_id": "LEGIARTI000049743373", "analysis": "R4544-20 : sources des informations."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903262", "LEGIARTI000006903263", "LEGIARTI000006903270", "LEGIARTI000049743373"], "facts": "Chantier déclaré près d'une ligne aérienne.", "source_outcome": "PGC et inspection commune.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903262", "LEGIARTI000006903263", "LEGIARTI000006903270", "LEGIARTI000049743373"], "facts": "Petit chantier non déclaré à deux entreprises.", "source_outcome": "Pas de PGC, source incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049743373"], "facts": "Travaux dans une usine en activité.", "source_outcome": "Plan de prévention.", "draft_outcome": "Même solution."}
+ ]
+}
