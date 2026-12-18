@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-d9ecddc5b9a75f0679881644b425a796300894c19845bc8b0ac46d6bc0662e2d",
+  "conclusion": "regrouper",
+  "text": "En cas de délégation, l’état récapitulatif donne l’identité et l’adresse du délégataire. Le 3° de R. 3341-6 vise les teneurs de registre « mentionnés à l’article R. 3332-15 » auprès desquels le bénéficiaire a un compte, c’est-à-dire les personnes qui tiennent effectivement le registre. Il n’exige pas celles de l’entreprise délégante, sauf si elle tient encore elle-même un registre où le bénéficiaire a un compte. Rédaction proposée pour le 3° de R. 3341-6, qui conserve le renvoi : « L’identité et l’adresse des teneurs de registre mentionnés à l’article R. 3332-15, délégataires en cas de délégation, auprès desquels le bénéficiaire a un compte ; ». Le renvoi est maintenu à dessein : la rédaction ne tranche pas si les teneurs de registre d’un plan d’épargne interentreprises, désignés par l’accord, relèvent du 3° ; ce point reste hors du regroupement. R. 3332-15 reste inchangé. Les deux articles sont de même rang.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018533124",
+      "analysis": "R. 3332-15 (version du 1er mai 2008) permet de déléguer la tenue du registre, que R. 3332-14 confie par principe à l’entreprise. Il impose que le règlement du plan mentionne les coordonnées de « la personne chargée de la tenue du registre ». Cette expression, reprise à R. 3332-16 pour le relevé adressé aux adhérents, désigne celui qui tient le registre : l’entreprise sans délégation, le délégataire avec délégation. De même, D. 3335-2 appelle « établissement mentionné à l’article R. 3332-15 » un interlocuteur distinct de l’employeur."
+    },
+    {
+      "article_id": "LEGIARTI000031588662",
+      "analysis": "R. 3341-6 (version du 1er janvier 2016) fixe le contenu de l’état récapitulatif remis au bénéficiaire qui quitte l’entreprise. Son 3° vise au pluriel les teneurs de registre « mentionnés à l’article R. 3332-15 » et retient pour critère le compte ouvert auprès d’eux. La finalité est la même à L. 3341-7 : donner au salarié tout élément utile pour obtenir la liquidation ou le transfert de ses avoirs. Le délégant qui ne tient plus le registre ne répond pas à ce critère."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000018533124", "LEGIARTI000031588662"],
+      "facts": "Une entreprise a délégué à l’établissement T la tenue du registre de son plan d’épargne d’entreprise. Une salariée qui quitte l’entreprise a un seul compte, inscrit au registre tenu par T.",
+      "source_outcome": "T est le teneur de registre auprès duquel la salariée a un compte. L’état récapitulatif donne l’identité et l’adresse de T (3° de R. 3341-6). Ce 3° n’impose pas celles de l’entreprise délégante.",
+      "draft_outcome": "T est le teneur de registre délégataire mentionné à R. 3332-15, auprès duquel la salariée a un compte. L’état donne l’identité et l’adresse de T. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000018533124", "LEGIARTI000031588662"],
+      "facts": "Une entreprise n’a pas délégué la tenue du registre de son plan d’épargne et le tient elle-même. Un salarié qui la quitte y a un compte.",
+      "source_outcome": "L’entreprise est la personne chargée de la tenue du registre, dont R. 3332-15 fait mentionner les coordonnées dans le règlement du plan. L’état récapitulatif donne son identité et son adresse.",
+      "draft_outcome": "Sans délégation, le teneur de registre mentionné à R. 3332-15 est l’entreprise. L’état donne son identité et son adresse. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018533124", "LEGIARTI000031588662"],
+      "facts": "Une entreprise a successivement délégué la tenue du registre à T1, puis à T2. Deux salariés la quittent le même jour. Tous les comptes du premier ont été transférés à T2. Le second a gardé un compte ancien chez T1 et en a un autre chez T2.",
+      "source_outcome": "Le critère est le compte détenu. L’état du premier mentionne T2 seulement. Celui du second mentionne T1 et T2, le 3° de R. 3341-6 visant les teneurs de registre au pluriel.",
+      "draft_outcome": "L’état mentionne chaque teneur de registre mentionné à R. 3332-15, délégataire en cas de délégation, auprès duquel le bénéficiaire a un compte : T2 pour le premier, T1 et T2 pour le second. Le résultat est le même."
+    }
+  ]
+}
