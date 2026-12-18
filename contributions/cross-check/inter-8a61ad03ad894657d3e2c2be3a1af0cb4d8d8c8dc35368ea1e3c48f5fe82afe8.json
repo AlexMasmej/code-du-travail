@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8a61ad03ad894657d3e2c2be3a1af0cb4d8d8c8dc35368ea1e3c48f5fe82afe8",
+ "conclusion": "arbitrage-requis",
+ "text": "R. 5141-27 fait communiquer par l'organisme habilité au préfet ou au ministre un rapport d'activité semestriel comprenant « notamment » la liste des projets aidés, les conditions de leur réalisation, le montant des aides accordées et des financements complémentaires, ainsi qu'un rapport annuel d'évaluation sur la consolidation des projets. R. 5141-4 prévoit le retrait de l'avance remboursable, en cas de fausses déclarations ou de perte du contrôle effectif dans les deux ans, par décision de l'organisme habilité ou du préfet, qui en informe l'URSSAF. Aucun des deux textes n'impose de faire figurer les retraits au rapport semestriel. Le « notamment » et la mention des « conditions de réalisation » des projets permettent d'y inclure les retraits décidés par l'organisme, utiles au contrôle du préfet ; mais l'énumération porte sur les aides accordées, et l'information obligatoire prévue par R. 5141-4 n'est destinée qu'à l'URSSAF. Un retrait décidé par le préfet n'a pas à lui être rapporté. Arbitrage requis : préciser si les retraits figurent au rapport d'activité.",
+ "sources": [
+  {"article_id": "LEGIARTI000018526231", "analysis": "R5141-27 : rapport semestriel non limitatif."},
+  {"article_id": "LEGIARTI000018526286", "analysis": "R5141-4 : retrait, information URSSAF."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018526231", "LEGIARTI000018526286"], "facts": "Semestre sans retrait.", "source_outcome": "Rapport ordinaire.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018526231", "LEGIARTI000018526286"], "facts": "Avance retirée pour fausse déclaration par l'organisme.", "source_outcome": "Mention au rapport non imposée.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018526286"], "facts": "Perte du contrôle après trois ans.", "source_outcome": "Pas de retrait.", "draft_outcome": "Même solution."}
+ ]
+}
