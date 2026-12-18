@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-fd767f4db57f308eadef71fcb6fa902b6f8251bb4800ac3a957fd4ef72c3d4b1",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4451-11 fixe en situation d'urgence radiologique un niveau de référence de 100 mSv (I) et, dans les situations exceptionnelles (sauver des vies, éviter des effets graves ou une catastrophe), de 500 mSv pour l'exposition externe (II). R. 4451-104 décline ces niveaux : exposition sous les valeurs limites si possible (I), sinon sous 100 mSv (II), et sous 500 mSv dans les situations exceptionnelles (III). R. 4451-107, II, conditionne la poursuite des actions confiées au travailleur dont l'exposition « dépasse le niveau de référence mentionné au I » de R. 4451-11 à trois conditions : justification de la nécessité, absence de contre-indication médicale, accord éclairé du travailleur, avec information du CSE, de l'inspection et de l'autorité de sûreté. Le déclencheur est le franchissement de 100 mSv, quelle que soit la situation : le travailleur intervenant dans une situation exceptionnelle qui dépasse 100 mSv ne peut être maintenu qu'à ces conditions, le plafond de 500 mSv bornant en outre l'exposition admissible. Le régime du III de R. 4451-104 relève le plafond sans écarter les garanties de R. 4451-107. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037024302", "analysis": "R4451-104 : plafonds par situation."},
+  {"article_id": "LEGIARTI000037024950", "analysis": "R4451-11 : 100 et 500 mSv."},
+  {"article_id": "LEGIARTI000050927376", "analysis": "R4451-107 : conditions au-delà de 100."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037024302", "LEGIARTI000037024950", "LEGIARTI000050927376"], "facts": "Intervenant urgence à 120 mSv.", "source_outcome": "Maintien sous trois conditions.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037024302", "LEGIARTI000037024950", "LEGIARTI000050927376"], "facts": "Sauvetage, 300 mSv.", "source_outcome": "Conditions applicables, sous 500.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050927376"], "facts": "Travailleur refusant de poursuivre.", "source_outcome": "Retrait du poste.", "draft_outcome": "Même solution."}
+ ]
+}
