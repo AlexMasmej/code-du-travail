@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3b05db5cf4d270225c3115246224a09b186177606532f91c7416a7e8aa7392b2",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 4532-44, 4°, fait énoncer dans le plan général de coordination (PGC), établi par le coordonnateur et remis aux entreprises, « les sujétions découlant des interférences avec des activités d'exploitation sur le site » où le chantier est implanté, quelles qu'elles soient. R. 4532-64 fait mentionner dans le plan particulier de sécurité et de protection de la santé (PPSPS) de chaque entreprise, adapté aux conditions spécifiques de son intervention, outre la prise en compte des mesures de coordination générale, les mesures spécifiques qu'elle prend contre les risques découlant des contraintes du chantier ou de son environnement, « en particulier en matière de circulations ou d'activités d'exploitation particulièrement dangereuses » (1°, b). Les deux documents n'ont pas le même objet : le PGC recense pour tous les sujétions d'ensemble ; le PPSPS décrit les mesures propres de l'entreprise pour son intervention. Le PPSPS doit intégrer les mesures de coordination du PGC, y compris celles relatives à l'exploitation, mais ne doit traiter en mesures spécifiques que les activités d'exploitation particulièrement dangereuses ayant une incidence sur son intervention. Les contenus restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529443", "analysis": "R4532-64 : PPSPS, exploitations dangereuses."},
+  {"article_id": "LEGIARTI000051679402", "analysis": "R4532-44 4° : PGC, toutes exploitations."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529443", "LEGIARTI000051679402"], "facts": "Chantier dans une usine chimique en activité.", "source_outcome": "PPSPS traitant le risque chimique.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529443", "LEGIARTI000051679402"], "facts": "Bureau voisin ouvert au public.", "source_outcome": "Sujétion au PGC, pas de mesure spécifique au PPSPS.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529443"], "facts": "Entreprise de peinture sans contact avec l'exploitation.", "source_outcome": "Reprise des mesures générales seulement.", "draft_outcome": "Même solution."}
+ ]
+}
