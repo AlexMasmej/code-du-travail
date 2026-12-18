@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f1ccc1574201fd55e7df7abf17fffae7221e00fb4f89e1cb7f9f4ba8a65f0628",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 4624-23, II, range parmi les postes à risques particuliers relevant du suivi individuel renforcé (SIR) tout poste dont l'affectation est conditionnée à « un examen d'aptitude spécifique prévu par le présent code ». R. 4323-56, dans sa rédaction en vigueur depuis le 1er octobre 2025, subordonne la validité de l'autorisation de conduite de certains équipements à la détention d'une attestation de non contre-indication médicale, valable cinq ans, délivrée par le médecin du travail après un examen médical, contestable devant le conseil de prud'hommes. Le décret a remplacé l'ancienne logique d'aptitude par une attestation d'absence de contre-indication, autonome, dont le régime (durée, conservation, modèle, contentieux propre) est fixé par l'article lui-même. Cet examen n'est pas un examen d'aptitude au poste au sens du SIR : il porte sur la seule conduite d'un équipement et ne conditionne pas l'affectation au poste mais la validité de l'autorisation. Le poste de conducteur ne relève donc pas du II de R. 4624-23 de ce seul fait ; il peut y entrer par le I, ou par la liste complémentaire de l'employeur (III). Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000051500371", "analysis": "R4323-56 : attestation de non contre-indication."},
+  {"article_id": "LEGIARTI000053786012", "analysis": "R4624-23 : SIR, examen d'aptitude spécifique."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000051500371", "LEGIARTI000053786012"], "facts": "Cariste titulaire d'une attestation de conduite.", "source_outcome": "Suivi individuel simple.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000051500371", "LEGIARTI000053786012"], "facts": "Grutier inscrit par l'employeur sur la liste du III.", "source_outcome": "SIR au titre du III.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051500371"], "facts": "Refus d'attestation par le médecin.", "source_outcome": "Recours prud'homal accéléré.", "draft_outcome": "Même solution."}
+ ]
+}
