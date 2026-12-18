@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-34fc2cae21c924c868ec0522ee9fa5aeda1449159c225c21f19d5e38ae0df9de",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4412-151 ne pose lui-même aucune règle de fond : il renvoie à un arrêté conjoint des ministres du travail et de l'agriculture la fixation des modalités de prélèvement, des méthodes et moyens de mesure des concentrations d'agents chimiques dangereux et des caractéristiques des équipements de protection. R. 4724-13, 1°, fait comporter aux conditions d'accréditation des organismes de contrôle « le respect des dispositions de l'article R. 4412-151 ». Lu isolément, ce respect serait vide ; il n'a de portée que s'il vise les règles techniques édictées en application de cet article, c'est-à-dire l'arrêté conjoint. L'organisme accrédité doit donc appliquer les modalités et méthodes fixées par cet arrêté. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530554", "analysis": "R4412-151 renvoie à un arrêté conjoint les méthodes de prélèvement et de mesure."},
+  {"article_id": "LEGIARTI000021490926", "analysis": "R4724-13 subordonne l'accréditation au respect de R. 4412-151."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530554", "LEGIARTI000021490926"], "facts": "Organisme mesurant le benzène selon la méthode de l'arrêté.", "source_outcome": "Condition d'accréditation remplie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530554", "LEGIARTI000021490926"], "facts": "Organisme utilisant une méthode de prélèvement non prévue par l'arrêté.", "source_outcome": "Condition d'accréditation non remplie.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000021490926"], "facts": "Organisme incapable d'intervenir dans des délais appropriés.", "source_outcome": "Accréditation refusée.", "draft_outcome": "Même solution."}
+ ]
+}
