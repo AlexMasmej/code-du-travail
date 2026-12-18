@@ -1,0 +1,24 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006901583",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006901588"
+      ],
+      "facts": "Un syndicat est dissous volontairement. Les statuts ne règlent pas la dévolution de ses biens. Après apurement du passif, tous les adhérents réunis en assemblée générale votent le partage du solde à parts égales entre eux.",
+      "expected": "L’assemblée peut déterminer les règles de dévolution, mais ne peut attribuer ce solde aux adhérents. L’unanimité du vote ne lève pas cette interdiction.",
+      "reasoning": "Le silence des statuts transfère la décision à l’assemblée générale. L’interdiction de partager les biens entre adhérents borne le pouvoir de l’assemblée, quelle que soit la cause de dissolution."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901594",
+        "LEGIARTI000006901604"
+      ],
+      "facts": "Une adhérente quitte un syndicat professionnel qui poursuit son activité. Elle a cotisé à l’actif de la société de secours mutuels constituée entre ses membres et souhaite en rester membre. Les statuts syndicaux subordonnent le départ à l’accord du bureau, qui le refuse.",
+      "expected": "L’adhérente peut quitter le syndicat et conserve le droit de rester membre de la société de secours mutuels à laquelle elle a cotisé. Le syndicat peut réclamer la cotisation correspondant aux six mois suivant le retrait.",
+      "reasoning": "L. 2141-3 permet le retrait à tout moment malgré la clause contraire. L. 2132-6 protège l’appartenance à la société financée par l’intéressée. Cette faculté ne lui attribue aucune part du patrimoine syndical."
+    }
+  ]
+}
