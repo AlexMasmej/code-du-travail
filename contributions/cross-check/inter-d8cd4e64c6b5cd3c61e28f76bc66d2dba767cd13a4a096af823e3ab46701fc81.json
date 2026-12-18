@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d8cd4e64c6b5cd3c61e28f76bc66d2dba767cd13a4a096af823e3ab46701fc81",
+ "conclusion": "arbitrage-requis",
+ "text": "C'est l'intention évidente, mais le décompte des phrases ne la confirme pas. L. 5311-9, I, énumère les missions du Comité national pour l'emploi ; son dernier alinéa, tel que publié, commence au 8° (« D'établir les indicateurs ... résultats observés. ») et se poursuit par deux phrases : le comité « peut faire procéder à des audits des opérateurs du réseau pour l'emploi » des 2° et 3° du II de L. 5311-7 (hors lot), puis « peut faire procéder à de tels audits des organismes délégataires des collectivités territoriales ... sous réserve de l'accord de la collectivité ou du groupement concerné ». R. 5311-6, 8°, fait délibérer le comité sur la réalisation d'audits des opérateurs et des organismes délégataires « sous réserve des dispositions de la seconde phrase du dernier alinéa du I » de L. 5311-9. Si le dernier alinéa est le 8° entier, sa seconde phrase est celle des audits d'opérateurs, sans réserve, et la condition d'accord se trouve dans la troisième phrase : le renvoi viserait la mauvaise phrase. Si les deux phrases sur les audits forment un alinéa distinct, le renvoi est exact. Le sens voulu est clair : l'accord de la collectivité conditionne l'audit de ses délégataires. Arbitrage requis : corriger le renvoi en « dernière phrase » ou viser expressément l'accord de la collectivité.",
+ "sources": [
+  {"article_id": "LEGIARTI000048585417", "analysis": "L5311-9, I, permet au CNE de faire auditer opérateurs et délégataires, ces derniers avec l'accord de la collectivité."},
+  {"article_id": "LEGIARTI000049316775", "analysis": "R5311-6, 8°, renvoie pour ces audits à la « seconde phrase du dernier alinéa du I »."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048585417", "LEGIARTI000049316775"], "facts": "Le CNE décide d'auditer une mission locale, opérateur du réseau.", "source_outcome": "Audit sans accord préalable requis.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048585417", "LEGIARTI000049316775"], "facts": "Le CNE veut auditer l'organisme délégataire d'un département qui refuse.", "source_outcome": "Audit impossible sans accord, malgré le renvoi ambigu.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048585417"], "facts": "La collectivité accepte le principe mais pas les modalités proposées.", "source_outcome": "Accord requis aussi sur les modalités.", "draft_outcome": "Même solution."}
+ ]
+}
