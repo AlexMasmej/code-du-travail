@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bd8a5ee98d2fdc909a68be042c1fcf576c53481dc4d9c8f5ccde337b387b9128",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3133-1 énumère onze fêtes légales, jours fériés de droit commun. L. 3134-13, dans le chapitre propre à la Moselle, au Bas-Rhin et au Haut-Rhin, dresse une liste de jours fériés qui sont, en outre, chômés : elle reprend les onze jours de droit commun et y ajoute le Vendredi Saint dans les communes ayant un temple protestant ou une église mixte et le second jour de Noël, un décret pouvant la compléter selon les situations locales. Les deux listes ne se contredisent pas : la liste locale comprend la liste nationale et la complète, avec une règle de chômage que le droit commun ne pose pas (hors 1er mai). Rien dans L. 3133-1 ne signale ce régime : un lecteur des trois départements pourrait croire la liste nationale exhaustive. Un renvoi à L. 3134-13 depuis L. 3133-1 assurerait la lisibilité sans modifier le fond. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902635", "analysis": "L3134-13 fixe la liste des jours fériés chômés en Alsace-Moselle."},
+  {"article_id": "LEGIARTI000033020901", "analysis": "L3133-1 fixe la liste des onze fêtes légales de droit commun."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902635", "LEGIARTI000033020901"], "facts": "Salarié à Strasbourg le 26 décembre.", "source_outcome": "Jour férié chômé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902635", "LEGIARTI000033020901"], "facts": "Salarié à Lyon le 26 décembre.", "source_outcome": "Jour ordinaire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902635"], "facts": "Commune mosellane sans temple protestant ni église mixte, Vendredi Saint.", "source_outcome": "Non chômé au titre du 2°.", "draft_outcome": "Même solution."}
+ ]
+}
