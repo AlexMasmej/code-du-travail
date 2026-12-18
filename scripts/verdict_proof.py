@@ -511,10 +511,11 @@ def legal_dependencies(root, data, external_sources=()):
 
 def history_snapshot(comments, reviewer):
     """Include ordinary reviewer comments too: an edit cannot silently retain a seal."""
+    from orchestrator_gate import is_reviewer
     from validate_contribution import require
     result = []
     for row in comments:
-        if row.get("user", {}).get("login", "").casefold() != reviewer.casefold():
+        if not is_reviewer(row.get("user", {}).get("login", ""), reviewer):
             continue
         require(type(row.get("id")) is int and row["id"] > 0 and row.get("created_at") and row.get("updated_at"),
                 "Historique de revue non vérifiable.")
@@ -523,10 +524,10 @@ def history_snapshot(comments, reviewer):
 
 
 def selected_verdict(comments, reviewer, cross_refs=()):
-    from orchestrator_gate import DECISION, verdict
+    from orchestrator_gate import DECISION, is_reviewer, verdict
     selected = None
     for row in comments:
-        if row.get("user", {}).get("login", "").casefold() != reviewer.casefold():
+        if not is_reviewer(row.get("user", {}).get("login", ""), reviewer):
             continue
         lines = (row.get("body") or "").strip().splitlines()
         if not lines:
@@ -566,7 +567,7 @@ REVIEW_HISTORY = """query($owner:String!,$name:String!,$number:Int!,$after:Strin
 
 
 def durable_history(api, pr, comments, reviewer, favorable):
-    from orchestrator_gate import github_time
+    from orchestrator_gate import github_time, is_reviewer
     from validate_contribution import require
     repository = pr["base"]["repo"]["full_name"]
     owner, name = repository.split("/")
@@ -624,7 +625,7 @@ def durable_history(api, pr, comments, reviewer, favorable):
         actor = row.get(field)
         require(isinstance(actor, dict) and isinstance(actor.get("login"), str) and actor["login"],
                 "Auteur de l’historique non vérifiable.")
-        if actor["login"].casefold() != reviewer.casefold():
+        if not is_reviewer(actor["login"], reviewer):
             continue
         if kind == "CommentDeletedEvent":
             when = github_time(row.get("createdAt"))

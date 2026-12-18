@@ -12,7 +12,7 @@ from urllib.parse import quote
 from orchestrator_gate import (CHECK, CORRECTED_REVIEW, DECISION, FIRST_REVIEW, OWNER_APPROVED, GitHub, GitHubRateLimit,
                                SHA, StaleBranch, admin_title, all_comments, authorization_current, base_tip,
                                bound_gate_run, evaluate, github_time, lease_number, live_pr, pr_number,
-                               project_admin_route, revision, verdict)
+                               is_reviewer, project_admin_route, revision, verdict)
 from review_sweep import BOT, login
 from validate_contribution import Invalid, PATH, require
 
@@ -1208,7 +1208,7 @@ def newer_same_head_acceptance(node, reviewer):
     if published is None or not re.fullmatch(SHA, head):
         return False
     for item in ((node.get("comments") or {}).get("nodes")) or []:
-        if ((item.get("author") or {}).get("login") or "").casefold() != reviewer.casefold():
+        if not is_reviewer((item.get("author") or {}).get("login") or "", reviewer):
             continue
         body = (item.get("body") or "").strip()
         line = body.splitlines()[0] if body else ""
@@ -1280,7 +1280,7 @@ def page_kind(node, reviewer, skips, now):
         return "skip"
     verdict = None
     for item in comments:
-        if ((item.get("author") or {}).get("login") or "").casefold() != reviewer.casefold():
+        if not is_reviewer((item.get("author") or {}).get("login") or "", reviewer):
             continue
         body = (item.get("body") or "").strip()
         line = body.splitlines()[0] if body else ""

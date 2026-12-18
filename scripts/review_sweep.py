@@ -16,6 +16,7 @@ from urllib.parse import urlencode
 from validate_contribution import PATH as CONTRIBUTION_PATH
 
 from orchestrator_gate import (
+    is_reviewer,
     ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, GitHubRateLimit, SHA, WEBSITE_STATUS,
     ADMIN_WORKFLOW, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, admin_runs, admin_status, admin_title, all_comments, base_tip, bound_gate_run, corrected_head, live_pr,
     owner_website_change, pr_number, project_admin_route, verified_owner_pr, get_ledger,
@@ -1280,7 +1281,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     # A newer reviewer comment or edit, including a verdict
                     # referring to an older pair, always bypasses this hint.
                     reviewed_at = max((timestamp(row["updated_at"]) for row in history
-                                       if row["user"]["login"].casefold() == reviewer.casefold()), default=None)
+                                       if is_reviewer(row["user"]["login"], reviewer)), default=None)
                     if direct_gate_pending(runs, repository, branch, pr, base, reviewed_at, now):
                         overlaps.add(str(number))
                         note += " · contrôle direct attendu pour ces versions"
@@ -2358,7 +2359,7 @@ def latency_backfill(fetch, repo, pr, reviewer, now, prior):
     if any(not isinstance(c.get("id"),int) for c in cs): raise ValueError("ambiguous comments")
     verified=[]
     for c in cs:
-        if (c.get("user") or {}).get("login","").casefold() != reviewer.casefold(): continue
+        if not is_reviewer((c.get("user") or {}).get("login",""), reviewer): continue
         first=(c.get("body") or "").strip().splitlines()[:1]
         if not first or not first[0].startswith("/orchestrateur"): continue
         match=DECISION.fullmatch(first[0])
