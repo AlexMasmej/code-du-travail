@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6c761c20434139f20d569bc5d4b7ed0807ead04482b28ecfa316342de57b65b8",
+ "conclusion": "regrouper",
+ "text": "Cinq. R. 4534-141 impose, dans les chantiers de R. 4534-137 (hors lot), des lavabos ou rampes « à raison d'un orifice pour dix travailleurs ». R. 4228-7, règle générale des lieux de travail, distribue l'eau « à raison d'un lavabo pour dix travailleurs au plus ». La règle de chantier, qui a la même finalité d'hygiène et adapte seulement la forme de l'équipement (rampes admises), se lit à la lumière de la règle générale : chaque orifice dessert au plus dix travailleurs. Avec quarante-cinq travailleurs, quatre orifices n'en desserviraient que quarante ; un cinquième est nécessaire pour les cinq restants. L'arrondi se fait à l'unité supérieure. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018528991", "analysis": "R4534-141 impose un orifice pour dix travailleurs sur certains chantiers."},
+  {"article_id": "LEGIARTI000018531990", "analysis": "R4228-7 impose un lavabo pour dix travailleurs au plus."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018528991", "LEGIARTI000018531990"], "facts": "Chantier de quarante travailleurs.", "source_outcome": "Quatre orifices.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018528991", "LEGIARTI000018531990"], "facts": "Chantier de quarante-cinq travailleurs.", "source_outcome": "Cinq orifices.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018528991"], "facts": "Chantier sans eau courante.", "source_outcome": "Réservoir d'eau potable raccordé aux lavabos.", "draft_outcome": "Même solution."}
+ ]
+}
