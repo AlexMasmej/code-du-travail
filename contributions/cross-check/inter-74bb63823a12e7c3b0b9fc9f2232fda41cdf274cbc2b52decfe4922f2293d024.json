@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-74bb63823a12e7c3b0b9fc9f2232fda41cdf274cbc2b52decfe4922f2293d024",
+ "conclusion": "regrouper",
+ "text": "Oui, de R. 3142-40. L. 3142-54 ouvre de droit, chaque année, le congé de formation de cadres et d'animateurs pour la jeunesse au salarié « âgé de moins de vingt-cinq ans », c'est-à-dire qui n'a pas atteint son vingt-cinquième anniversaire. R. 3142-40 l'ouvre, à titre exceptionnel et pour un seul stage de formation supérieure d'animateurs, au salarié « âgé de plus de vingt-cinq ans » justifiant de trois ans d'encadrement et d'une désignation. Les deux articles forment un dispositif unique dont le règlement prend le relais de la loi : l'âge se compte en années accomplies, et le salarié qui a eu vingt-cinq ans a dépassé la limite de la loi et entre dans la catégorie du décret, sans quoi il existerait une année entière sans régime que rien ne justifie. Le salarié de vingt-cinq ans ne bénéficie donc plus du congé annuel de droit, mais peut obtenir le congé exceptionnel dans les conditions de R. 3142-40, sans les limitations d'effectif de R. 3142-44 (hors lot). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033022231", "analysis": "L3142-54 : moins de vingt-cinq ans."},
+  {"article_id": "LEGIARTI000033444311", "analysis": "R3142-40 : plus de vingt-cinq ans, exception."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033022231", "LEGIARTI000033444311"], "facts": "Salarié de vingt-deux ans.", "source_outcome": "Congé annuel de droit.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033022231", "LEGIARTI000033444311"], "facts": "Salarié de vingt-cinq ans et deux mois.", "source_outcome": "Congé exceptionnel de R. 3142-40.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033444311"], "facts": "Salarié de trente ans sans attestation.", "source_outcome": "Pas de congé.", "draft_outcome": "Même solution."}
+ ]
+}
