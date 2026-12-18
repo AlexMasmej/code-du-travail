@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-43d077fa10ead505062088a79697bf0bd1e391c207009299ff0578a0e0228bb5",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3142-129 renvoie à un accord collectif, notamment, les conditions et délais de la demande de prolongation du congé d'enseignement ou de recherche (5°) et les conditions d'information de l'employeur sur l'intention de poursuivre ou de rompre le contrat à son issue (6°). À défaut d'accord, D. 3142-78 et D. 3142-79 fixent ces délais à « trois mois avant son terme » pour un congé de six mois ou plus et « au moins deux mois avant ce terme » pour un congé plus court. L'absence de « au moins » dans la première branche est une asymétrie rédactionnelle sans portée : un délai de prévenance a pour objet de laisser à l'employeur le temps d'organiser le retour ou le remplacement, et une information donnée plus tôt sert cet objet ; il serait incohérent d'exiger une date exacte pour le congé long alors que le congé court ne fixe qu'un minimum. Le salarié doit donc informer l'employeur trois mois au moins avant le terme ; une information antérieure est valable, une information postérieure tardive. Les articles se lisent ensemble ; l'ajout de « au moins » harmoniserait la rédaction.",
+ "sources": [
+  {"article_id": "LEGIARTI000042803434", "analysis": "L3142-129 renvoie à l'accord les délais des 5° et 6°."},
+  {"article_id": "LEGIARTI000044203022", "analysis": "D3142-78 fixe trois mois pour la prolongation, sans « au moins »."},
+  {"article_id": "LEGIARTI000044203024", "analysis": "D3142-79 fixe trois mois pour l'information sur la poursuite."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000042803434", "LEGIARTI000044203022", "LEGIARTI000044203024"], "facts": "Congé d'un an, intention de reprendre notifiée quatre mois avant le terme.", "source_outcome": "Délai respecté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000042803434", "LEGIARTI000044203022", "LEGIARTI000044203024"], "facts": "Congé d'un an, notification six semaines avant le terme.", "source_outcome": "Délai méconnu.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044203024"], "facts": "Congé de quatre mois, notification deux mois et demi avant.", "source_outcome": "Délai respecté.", "draft_outcome": "Même solution."}
+ ]
+}
