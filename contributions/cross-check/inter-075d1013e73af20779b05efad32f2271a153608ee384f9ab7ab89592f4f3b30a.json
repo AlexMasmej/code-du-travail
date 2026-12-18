@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-075d1013e73af20779b05efad32f2271a153608ee384f9ab7ab89592f4f3b30a",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 6316-1 soumet à certification sur la base de critères réglementaires les prestataires d'actions concourant au développement des compétences (L. 6351-1, hors lot) « financés par » un opérateur de compétences, la commission paritaire de transition professionnelle, l'État, les régions, la Caisse des dépôts, France Travail ou l'Agefiph. R. 6316-1 énumère les sept critères « mentionnés à l'article L. 6316-1 » (information du public, objectifs, adaptation, moyens, qualification des personnels, environnement professionnel, réclamations). Le décret ne fixe pas un champ propre : il définit les critères de la certification que la loi impose aux seuls prestataires financés par les financeurs énumérés. Un prestataire dont les actions sont exclusivement payées par des employeurs sur leurs fonds propres n'entre pas dans ce champ et n'est pas tenu à la certification, même s'il reste soumis aux obligations générales des organismes de formation (déclaration d'activité, règles de L. 6351-1 et suivants). Il peut se faire certifier volontairement. Dès qu'un financement d'un organisme listé intervient, les critères s'appliquent. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000038624068", "analysis": "R6316-1 fixe les critères visés par L. 6316-1."},
+  {"article_id": "LEGIARTI000048600506", "analysis": "L6316-1 limite la certification aux prestataires financés par certains organismes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038624068", "LEGIARTI000048600506"], "facts": "Organisme financé par un OPCO.", "source_outcome": "Certification obligatoire selon les sept critères.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038624068", "LEGIARTI000048600506"], "facts": "Formateur payé par l'employeur sur ses fonds propres.", "source_outcome": "Certification non obligatoire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048600506"], "facts": "Prestataire financé via le CPF par la Caisse des dépôts.", "source_outcome": "Certification obligatoire.", "draft_outcome": "Même solution."}
+ ]
+}
