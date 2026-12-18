@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-68a829e08ca8eef0f214d7790028572789a0fd9f927ce329bb9b29d03e12e456",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 5411-2, second alinéa, oblige les demandeurs d'emploi à signaler à France Travail les changements de situation susceptibles d'avoir une incidence sur leur inscription. R. 5411-6 dresse la liste de ces changements « en application du second alinéa de l'article L. 5411-2 » : activité professionnelle, indisponibilité, formation, pension d'invalidité, échéance du titre de séjour ; le domicile n'y figure pas. R. 5411-7 fait déclarer les changements « mentionnés à l'article R. 5411-6 » dans les meilleurs délais et au plus tard lors du renouvellement de l'inscription. R. 5411-8, en vigueur depuis le 28 novembre 2026, impose une obligation autonome : signaler tout changement de domicile dans les trente jours (les bénéficiaires du RSA relevant du code de l'action sociale et des familles). Le changement de domicile obéit donc à son propre délai de trente jours, qui ne peut être repoussé jusqu'au renouvellement, et n'entre pas dans le régime de R. 5411-6 et R. 5411-7 ; il peut néanmoins influer sur l'inscription (rattachement territorial). Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000048590203", "analysis": "L5411-2 impose de signaler les changements ayant une incidence sur l'inscription."},
+  {"article_id": "LEGIARTI000050929395", "analysis": "R5411-7 fixe la déclaration des changements de R. 5411-6 au plus tard au renouvellement."},
+  {"article_id": "LEGIARTI000055155240", "analysis": "R5411-8 impose de signaler le changement de domicile dans les trente jours."},
+  {"article_id": "LEGIARTI000055155246", "analysis": "R5411-6 liste les changements de situation à signaler, sans le domicile."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048590203", "LEGIARTI000050929395", "LEGIARTI000055155240", "LEGIARTI000055155246"], "facts": "Un demandeur d'emploi reprend une mission d'intérim de trois jours.", "source_outcome": "Déclaration au plus tard au renouvellement.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048590203", "LEGIARTI000050929395", "LEGIARTI000055155240", "LEGIARTI000055155246"], "facts": "Il déménage le 1er décembre et ne le signale qu'au renouvellement fin janvier.", "source_outcome": "Délai de trente jours méconnu.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000055155240"], "facts": "Un bénéficiaire du RSA déménage.", "source_outcome": "Déclaration selon le code de l'action sociale et des familles.", "draft_outcome": "Même solution."}
+ ]
+}
