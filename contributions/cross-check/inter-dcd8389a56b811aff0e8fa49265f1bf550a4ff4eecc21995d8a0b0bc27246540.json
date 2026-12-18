@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-dcd8389a56b811aff0e8fa49265f1bf550a4ff4eecc21995d8a0b0bc27246540",
+ "conclusion": "arbitrage-requis",
+ "text": "R. 4412-136 fait communiquer une fois par trimestre au médecin du travail et au CSE les plans de démolition, de retrait ou d'encapsulage d'amiante « dans leur dernière version ». R. 4412-139 fait établir en fin de travaux un rapport retraçant le déroulement des travaux (mesures d'empoussièrement, certificats d'acceptation des déchets, plans de localisation mis à jour), remis au donneur d'ordre et consultable selon R. 4412-134 (hors lot). La communication trimestrielle a pour objet d'informer les acteurs de la prévention des opérations en cours ou à venir ; une opération achevée avant le trimestre n'a plus de plan susceptible d'évolution, et son bilan figure dans le rapport de fin de travaux. Une lecture finaliste exclut donc ces plans de la communication suivante. Mais le texte ne distingue pas, et la communication du dernier plan d'une opération achevée au cours du trimestre précédent permet au médecin du travail d'en tirer les conséquences sur le suivi des travailleurs exposés ; le rapport n'est, lui, pas communiqué d'office au médecin ni au CSE. Arbitrage requis : préciser le périmètre temporel de la communication trimestrielle.",
+ "sources": [
+  {"article_id": "LEGIARTI000025818876", "analysis": "R4412-139 : rapport de fin de travaux."},
+  {"article_id": "LEGIARTI000046882713", "analysis": "R4412-136 : communication trimestrielle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000025818876", "LEGIARTI000046882713"], "facts": "Opération en cours pendant le trimestre.", "source_outcome": "Plan communiqué.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000025818876", "LEGIARTI000046882713"], "facts": "Opération achevée le trimestre précédent, rapport établi.", "source_outcome": "Communication incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000025818876"], "facts": "Donneur d'ordre constituant le dossier d'interventions ultérieures.", "source_outcome": "Intégration du rapport.", "draft_outcome": "Même solution."}
+ ]
+}
