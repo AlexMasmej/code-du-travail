@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-263251593528acec41ddbb2f4f510174f2488d2db75389ac2976d294efdb8794",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 6123-5, 3°, b, affecte à l'État, pour la formation des demandeurs d'emploi, une part des fonds répartis par France compétences « dans la limite d'un montant fixé chaque année par le conseil d'administration ». R. 6123-19 fait voter le budget avant le 30 novembre ; à défaut de vote à l'ouverture de l'exercice, les opérations s'exécutent dans la limite de 80 % du budget précédent, « à l'exception du montant de la dotation prévue au b du 3° », qui est alors fixé par arrêté conjoint des ministres chargés de la formation professionnelle et du budget. L'arrêté ne reprend pas un montant fixé par le conseil d'administration : il intervient précisément parce que celui-ci n'a pas statué, et se substitue à lui pour la période où le budget n'est pas voté, sans être limité à 80 % du montant antérieur. Une fois le budget voté, le montant fixé par le conseil d'administration s'applique. Les deux mécanismes se succèdent et ne se confondent pas ; on peut seulement relever que la substitution réglementaire à une compétence attribuée par la loi au conseil d'administration mériterait une base législative explicite. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000053549490", "analysis": "L6123-5 : montant fixé par le conseil."},
+  {"article_id": "LEGIARTI000055061679", "analysis": "R6123-19 : arrêté à défaut de budget voté."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000053549490", "LEGIARTI000055061679"], "facts": "Budget voté le 25 novembre.", "source_outcome": "Montant du conseil d'administration.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000053549490", "LEGIARTI000055061679"], "facts": "Budget non voté au 1er janvier.", "source_outcome": "Montant fixé par arrêté.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000055061679"], "facts": "Autres dépenses sans budget voté.", "source_outcome": "Limite de 80 % du budget précédent.", "draft_outcome": "Même solution."}
+ ]
+}
