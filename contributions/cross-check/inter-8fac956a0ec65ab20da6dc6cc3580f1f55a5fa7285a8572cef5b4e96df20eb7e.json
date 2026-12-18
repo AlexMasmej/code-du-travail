@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8fac956a0ec65ab20da6dc6cc3580f1f55a5fa7285a8572cef5b4e96df20eb7e",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4534-60 impose à l'employeur, avant toute démolition, de vérifier la résistance et la stabilité de « chacune des parties » de l'ouvrage, notamment des planchers, et de mettre en place des étaiements si nécessaire. R. 4534-65 impose de débarrasser les murs à abattre des pièces de bois ou de fer en saillie non scellées, ou scellées mais en saillie de plus de deux mètres. Une pièce de fer scellée en saillie de moins de deux mètres peut rester en place pendant l'abattage : elle fait alors partie de l'ouvrage à démolir et entre dans la vérification générale de R. 4534-60, qui ne connaît aucune exception. La dispense de retrait de R. 4534-65 ne vaut pas dispense de vérification : au contraire, le maintien de la pièce suppose que la solidité de son scellement ait été contrôlée, puisque sa chute pendant les travaux est précisément le risque que l'article vise à prévenir. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529182", "analysis": "R4534-65 dispense de retirer les pièces scellées de moins de deux mètres."},
+  {"article_id": "LEGIARTI000018529192", "analysis": "R4534-60 impose la vérification de chacune des parties."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529182", "LEGIARTI000018529192"], "facts": "Console de fer scellée en saillie d'un mètre sur un mur à abattre.", "source_outcome": "Maintien possible, scellement vérifié.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529182", "LEGIARTI000018529192"], "facts": "Poutre de fer scellée en saillie de trois mètres.", "source_outcome": "Retrait préalable obligatoire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529182"], "facts": "Pièce de bois non scellée de cinquante centimètres.", "source_outcome": "Retrait préalable obligatoire.", "draft_outcome": "Même solution."}
+ ]
+}
