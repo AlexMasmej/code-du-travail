@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8c33a4e69bd28ad24b642e6f84a5624a60153cead617ae9fdd20da616796afec",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5221-2-1, 1°, dispense de l'autorisation de travail l'étranger qui entre en France pour exercer une activité salariée de trois mois au plus « dans un domaine figurant sur une liste fixée par décret » ; le 2° vise les praticiens de santé affectés par le ministre. L. 5523-6 transpose cette dispense à Saint-Pierre-et-Miquelon, où l'autorisation de travail est régie par L. 8323-2 (interdiction d'employer un étranger non muni du titre l'autorisant à travailler dans l'archipel), pour les activités de trois mois au plus dans un domaine figurant sur « la liste fixée par le décret pris pour l'application de l'article L. 5221-2-1 ». Le renvoi désigne expressément le même décret : il n'existe pas de liste propre à l'archipel. Seule la liste du 1° est concernée, puisque L. 5523-6 reprend la condition de durée et de domaine propre à ce 1° et non le régime des praticiens du 2°. Les domaines (manifestations sportives, culturelles, scientifiques, missions d'audit, etc., fixés par décret hors lot) sont donc identiques. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904908", "analysis": "L8323-2 impose l'autorisation de travail à Saint-Pierre-et-Miquelon."},
+  {"article_id": "LEGIARTI000037379602", "analysis": "L5523-6 renvoie au décret de L. 5221-2-1."},
+  {"article_id": "LEGIARTI000038887829", "analysis": "L5221-2-1, 1°, fixe la dispense de trois mois par liste réglementaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904908", "LEGIARTI000037379602", "LEGIARTI000038887829"], "facts": "Musicien étranger engagé deux mois pour un festival à Saint-Pierre.", "source_outcome": "Dispense si le domaine figure sur la liste nationale.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904908", "LEGIARTI000037379602", "LEGIARTI000038887829"], "facts": "Saisonnier de quatre mois.", "source_outcome": "Autorisation de L. 8323-2 requise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038887829"], "facts": "Médecin étranger affecté par le ministre en métropole.", "source_outcome": "Dispense au titre du 2°.", "draft_outcome": "Même solution."}
+ ]
+}
