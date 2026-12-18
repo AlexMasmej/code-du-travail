@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a46fa9dfccf43683d1402a47d48e8de87f4fdeef43c6671099c45a45e59b8eec",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 3333-3 impose à l'accord instituant un plan d'épargne interentreprises comportant une participation volontaire (L. 3323-6, hors lot) de préciser la formule de calcul de la réserve spéciale de participation ; à défaut de retenir « la formule prévue aux articles L. 3324-1 et L. 3324-3 », il doit comporter la clause d'équivalence et un plafond de L. 3324-2 (hors lot). L. 3324-3 n'est pas une formule autonome : il définit, pour les seules entreprises relevant de l'impôt sur le revenu, le bénéfice à retenir dans la formule légale de L. 3324-1 (hors lot), en déduisant la rémunération normale du chef d'entreprise et les déficits antérieurs imputés sur d'autres revenus. Le renvoi conjoint de R. 3333-3 désigne la formule légale dans son ensemble, applicable à chaque entreprise signataire selon son régime fiscal : L. 3324-1 seul pour les entreprises à l'impôt sur les sociétés, complété par L. 3324-3 pour celles à l'impôt sur le revenu. L. 3324-3 ne s'étend pas aux entreprises soumises à l'IS. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903018", "analysis": "L3324-3 : bénéfice des entreprises à l'IR."},
+  {"article_id": "LEGIARTI000018533074", "analysis": "R3333-3 : formule légale du PEI."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903018", "LEGIARTI000018533074"], "facts": "Entreprise individuelle signataire d'un PEI à formule légale.", "source_outcome": "Bénéfice calculé selon L. 3324-3.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903018", "LEGIARTI000018533074"], "facts": "SAS à l'IS signataire du même PEI.", "source_outcome": "L. 3324-3 inapplicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018533074"], "facts": "Accord retenant une formule dérogatoire.", "source_outcome": "Clause d'équivalence et plafond requis.", "draft_outcome": "Même solution."}
+ ]
+}
