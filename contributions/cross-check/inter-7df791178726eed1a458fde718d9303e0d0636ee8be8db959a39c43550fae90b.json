@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7df791178726eed1a458fde718d9303e0d0636ee8be8db959a39c43550fae90b",
+ "conclusion": "arbitrage-requis",
+ "text": "Deux réponses. D'abord, oui : le 6° de R. 5312-42 vise « le référent unique au sein de l'organisme référent du demandeur d'emploi », sans limiter cet organisme à la liste du IV de L. 5411-5-1 ; or le dernier alinéa de ce IV permet l'orientation vers « d'autres organismes référents, publics ou privés », qui restent des organismes référents. Le référent unique désigné dans l'un d'eux relève donc du 6°. Ensuite, le q) du 2° vise les « difficultés particulières rencontrées pour accéder à l'emploi mentionnées au II de l'article L. 5411-5-1 ». Le II ne mentionne aucune difficulté : il désigne les auteurs de la décision d'orientation. Les difficultés sont nommées au I (santé, logement, mobilité, garde d'enfants, situation de proche aidant, justifiant un accompagnement social préalable) et au III (critères d'orientation). L'intention est manifestement de viser ces difficultés, mais le renvoi est erroné, ce qui fragilise la base d'un traitement de données sensibles (santé). Arbitrage requis : corriger le q) pour viser le I et le III de L. 5411-5-1.",
+ "sources": [
+  {"article_id": "LEGIARTI000048583229", "analysis": "L5411-5-1 organise l'orientation ; difficultés nommées au I et au III, auteurs au II, organismes au IV."},
+  {"article_id": "LEGIARTI000050943179", "analysis": "R5312-42 liste les données du SI France Travail, dont le référent unique (6°) et les difficultés (q du 2°)."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048583229", "LEGIARTI000050943179"], "facts": "Demandeur orienté vers une association d'insertion agréée comme organisme référent.", "source_outcome": "Données de son référent unique enregistrables au titre du 6°.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048583229", "LEGIARTI000050943179"], "facts": "Enregistrement d'une difficulté de garde d'enfants du demandeur.", "source_outcome": "Base textuelle incertaine : renvoi au II erroné.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048583229"], "facts": "Bénéficiaire du RSA dont l'orientation est déléguée par le département à France Travail.", "source_outcome": "Décision prise par France Travail par délégation.", "draft_outcome": "Même solution."}
+ ]
+}
