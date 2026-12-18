@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a08f804d2ad94dadb3e055b25953f6072a2cec1111444840259e046452842827",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 8271-17 habilite inspecteurs du travail, policiers et gendarmes, douaniers et agents du CNAPS à constater, par procès-verbaux transmis au procureur, l'emploi d'étrangers non autorisés, copie étant adressée au ministre chargé de l'immigration pour l'amende administrative. D. 8254-6 complète ce procès-verbal : lorsque l'agent constate l'emploi d'un étranger sans titre par le cocontractant d'un donneur d'ordre et que ce dernier ne s'est pas fait remettre la liste nominative des salariés étrangers, il le mentionne dans ce procès-verbal ou dans une notice annexée, avec l'identité des personnes intéressées et l'objet et le montant des contrats, et adresse un exemplaire au DREETS. Cette mention fonde la solidarité financière du donneur d'ordre (L. 8254-1 et suivants, hors lot). Un renvoi de L. 8271-17 vers D. 8254-6 orienterait utilement le lecteur ; les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000026041008", "analysis": "D8254-6 fait mentionner au procès-verbal le défaut de remise de la liste nominative."},
+  {"article_id": "LEGIARTI000049049547", "analysis": "L8271-17 prévoit le procès-verbal constatant l'emploi d'étrangers sans titre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000026041008", "LEGIARTI000049049547"], "facts": "Un inspecteur constate deux étrangers sans titre chez un sous-traitant ; le donneur d'ordre n'a pas la liste.", "source_outcome": "Mention au procès-verbal et envoi au DREETS.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000026041008", "LEGIARTI000049049547"], "facts": "Constat dressé par un douanier.", "source_outcome": "Même mention requise dans son procès-verbal.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000026041008"], "facts": "Le donneur d'ordre a reçu la liste à jour.", "source_outcome": "Aucune mention de défaut.", "draft_outcome": "Même solution."}
+ ]
+}
