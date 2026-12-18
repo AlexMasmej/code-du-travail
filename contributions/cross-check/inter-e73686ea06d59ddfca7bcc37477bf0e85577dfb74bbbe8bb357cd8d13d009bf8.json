@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e73686ea06d59ddfca7bcc37477bf0e85577dfb74bbbe8bb357cd8d13d009bf8",
+ "conclusion": "regrouper",
+ "text": "Oui sur les deux points. L. 2315-61 permet au CSE de transférer, par délibération, une partie de « l'excédent annuel du budget de fonctionnement » aux activités sociales et culturelles, dans les limites fixées par décret, et dispose que « cette somme et ses modalités d'utilisation » sont inscrites dans les comptes annuels (ou documents simplifiés de L. 2315-65, hors lot) et dans le rapport de L. 2315-69 (hors lot). R. 2315-31-1 fixe la limite à 10 % de « cet excédent » et reprend mot pour mot la règle d'inscription. 1° La double écriture est redondante : la règle d'inscription relève de la loi et peut n'être écrite qu'une fois, « cette somme » désignant la part d'excédent transférée aux activités sociales et culturelles. 2° L'excédent visé est l'excédent « annuel », c'est-à-dire celui de l'exercice clos, et non le cumul des excédents ou réserves des exercices antérieurs ; la limite de 10 % se calcule sur lui. L'interdiction de transfert pendant trois ans lorsque l'employeur a pris en charge une expertise (dernier alinéa de L. 2315-61) s'ajoute. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036761916", "analysis": "L2315-61 vise l'excédent annuel et l'inscription."},
+  {"article_id": "LEGIARTI000037535713", "analysis": "R2315-31-1 fixe 10 % et répète l'inscription."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036761916", "LEGIARTI000037535713"], "facts": "Excédent de l'exercice de 20 000 euros.", "source_outcome": "Transfert de 2 000 euros au plus, inscrit aux comptes.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036761916", "LEGIARTI000037535713"], "facts": "Réserves cumulées de 100 000 euros, excédent annuel de 5 000.", "source_outcome": "Transfert limité à 500 euros.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036761916"], "facts": "Expertise prise en charge par l'employeur l'an passé.", "source_outcome": "Aucun transfert pendant trois ans.", "draft_outcome": "Même solution."}
+ ]
+}
