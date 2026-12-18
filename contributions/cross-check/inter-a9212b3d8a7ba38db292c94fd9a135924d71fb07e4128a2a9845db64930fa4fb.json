@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a9212b3d8a7ba38db292c94fd9a135924d71fb07e4128a2a9845db64930fa4fb",
+ "conclusion": "regrouper",
+ "text": "Oui, sous une réserve. D. 1253-1 énumère les informations que le groupement d'employeurs relevant d'une même convention collective adresse à l'inspection du travail dans le mois de sa constitution : identité et forme du groupement, dirigeants, statuts, publication, liste des membres et convention collective applicable (6°). D. 1253-5, 1°, pour le groupement dont les membres relèvent de conventions différentes, fait figurer dans la déclaration d'activité « les informations mentionnées aux articles D. 1253-1 », et D. 1253-6 impose d'informer le directeur régional de toute modification de ces informations dans le mois. Le pluriel « aux articles » ne renvoie à aucun autre article identifiable : D. 1253-1 est le seul qui énumère des informations de cette nature, et le pluriel est une coquille. La réserve tient au 6° de D. 1253-1 : pour ce groupement, la convention collective est déterminée par les 2° et 3° de D. 1253-5 (conventions de chaque membre et convention choisie), qui se substituent à lui. Le renvoi vise donc le seul D. 1253-1, 1° à 5°. Les articles se lisent ensemble ; la correction au singulier s'impose.",
+ "sources": [
+  {"article_id": "LEGIARTI000018537290", "analysis": "D1253-5, 1°, renvoie « aux articles D. 1253-1 »."},
+  {"article_id": "LEGIARTI000018537302", "analysis": "D1253-1 énumère les informations de la déclaration."},
+  {"article_id": "LEGIARTI000022356995", "analysis": "D1253-6 reprend le même renvoi au pluriel."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018537290", "LEGIARTI000018537302", "LEGIARTI000022356995"], "facts": "Groupement agricole et artisanal déclarant son activité.", "source_outcome": "Informations du 1° au 5° de D. 1253-1.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018537290", "LEGIARTI000018537302", "LEGIARTI000022356995"], "facts": "Changement de dirigeant du groupement.", "source_outcome": "Information du directeur régional dans le mois.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000022356995"], "facts": "Groupement envisageant de changer de convention collective.", "source_outcome": "Nouvelle déclaration.", "draft_outcome": "Même solution."}
+ ]
+}
