@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ab0807ad045694d108d82c4367e219e229f5134fe078874931d21c302a27b429",
+ "conclusion": "regrouper",
+ "text": "Oui, dans la limite des finalités. R. 5151-4 énumère les données que peut enregistrer le traitement du compte personnel d'activité, « dans la mesure où leur exploitation est nécessaire » aux finalités de R. 5151-3 (hors lot), dont, au 1°, les « données issues du système d'information du compte personnel de formation ». L. 6323-8, III, institue le passeport d'orientation, de formation et de compétences, qui recense formation, parcours professionnel et activités d'engagement, et dispose qu'il « est intégré au système d'information du compte personnel de formation ». Les données du passeport font donc partie de ce système d'information et relèvent du 1° de R. 5151-4, sans qu'il soit besoin de les rattacher au 3° (données librement renseignées), même si beaucoup recoupent ses rubriques. Leur enregistrement reste subordonné à la nécessité au regard des finalités du traitement, et les garanties propres du passeport (accès du titulaire, consentement aux tiers, destinataires limités) continuent de s'appliquer. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036409990", "analysis": "R5151-4 : données du SI CPF."},
+  {"article_id": "LEGIARTI000048590252", "analysis": "L6323-8 : passeport intégré au SI."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036409990", "LEGIARTI000048590252"], "facts": "Droits CPF affichés sur le CPA.", "source_outcome": "Données du 1°.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036409990", "LEGIARTI000048590252"], "facts": "Diplômes inscrits au passeport.", "source_outcome": "Données du 1°, si nécessaires.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048590252"], "facts": "Tiers non autorisé demandant le passeport.", "source_outcome": "Accès refusé.", "draft_outcome": "Même solution."}
+ ]
+}
