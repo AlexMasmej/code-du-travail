@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-587eb1a3e10c0a593946af2d643076f7b4990feab5bde07f226ed4ca544a285b",
+ "conclusion": "regrouper",
+ "text": "Oui sur les trois points. R. 7232-4 confie l'agrément des services à la personne au préfet du département du principal établissement, et, pour les activités du 1° de L. 7232-1 (hors lot : publics fragiles), fait donner par le président du conseil départemental un avis sur la capacité du demandeur à assurer une prestation de qualité et sur l'affectation de moyens humains, matériels et financiers proportionnés. R. 7232-5 traite des demandes pluridépartementales et des extensions. 1° Dans le deuxième alinéa, « ce dernier » désigne le préfet du principal établissement, destinataire de la demande de modification et seul à statuer : l'entrepreneur individuel ne recueille aucun avis, et l'avis passe « par l'intermédiaire du préfet territorialement compétent ». 2° Les avis des présidents des départements intéressés portent sur les mêmes points que celui de R. 7232-4, faute d'objet distinct, appréciés pour l'activité dans leur département. 3° Le département du principal établissement est un département intéressé lorsque l'activité doit y être exercée : son président donne alors l'avis de R. 7232-4, et les autres présidents celui de R. 7232-5. Les articles se lisent ensemble ; une rédaction plus précise du pronom serait utile.",
+ "sources": [
+  {"article_id": "LEGIARTI000033747420", "analysis": "R7232-5 organise les avis pluridépartementaux."},
+  {"article_id": "LEGIARTI000033747423", "analysis": "R7232-4 fixe l'objet de l'avis départemental."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033747420", "LEGIARTI000033747423"], "facts": "Agrément dans un seul département.", "source_outcome": "Avis du président de ce département.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033747420", "LEGIARTI000033747423"], "facts": "Extension à un département voisin.", "source_outcome": "Le préfet recueille l'avis de ce département.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033747423"], "facts": "Entreprise établie hors de France.", "source_outcome": "Préfet du lieu d'activité principale.", "draft_outcome": "Même solution."}
+ ]
+}
