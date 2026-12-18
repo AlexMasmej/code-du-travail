@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4d66defb7460be4bab27ebbf486893a7daa0214a3b714fd55ea43d002a36d5d8",
+ "conclusion": "arbitrage-requis",
+ "text": "Pas en tant que tel. R. 4314-12 permet à l'autorité de surveillance du marché, lorsqu'un opérateur économique n'a pas pris les mesures correctives prescrites, d'interdire ou restreindre la mise sur le marché d'un équipement de travail ou d'un EPI sur le fondement de L. 4314-2 (hors lot), et, au deuxième alinéa, d'exiger d'un prestataire de services de la société de l'information qu'il restreigne l'accès à une interface en ligne mentionnant l'équipement. L. 4755-3 punit d'une amende de 50 000 euros au plus le fait, pour un « opérateur économique au sens de l'article 3 du règlement (UE) 2019/1020 », de méconnaître une mesure prise en application de L. 4314-2. Ce règlement (hors lot) distingue les opérateurs économiques (fabricant, mandataire, importateur, distributeur, prestataire de services d'exécution des commandes, etc.) des prestataires de services de la société de l'information, définis à part. Un hébergeur ou une place de marché qui n'est que prestataire de la société de l'information n'entre donc pas dans le champ de l'amende, sauf s'il cumule une qualité d'opérateur (par exemple distributeur ou prestataire d'exécution des commandes). L'injonction du deuxième alinéa serait alors privée de sanction administrative propre. Arbitrage requis : étendre L. 4755-3 aux prestataires de services de la société de l'information ou confirmer leur exclusion.",
+ "sources": [
+  {"article_id": "LEGIARTI000043890022", "analysis": "L4755-3 punit l'opérateur économique au sens du règlement 2019/1020 qui méconnaît une mesure de L. 4314-2."},
+  {"article_id": "LEGIARTI000045645626", "analysis": "R4314-12 permet d'exiger d'un prestataire de la société de l'information la restriction d'accès à une interface en ligne."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043890022", "LEGIARTI000045645626"], "facts": "Un importateur continue de vendre des harnais interdits par arrêté.", "source_outcome": "Amende jusqu'à 50 000 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043890022", "LEGIARTI000045645626"], "facts": "Un simple hébergeur de place de marché ne restreint pas l'accès aux annonces malgré l'injonction.", "source_outcome": "Hors champ de l'amende, faute de qualité d'opérateur.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043890022"], "facts": "La place de marché assure aussi le stockage et l'expédition des harnais.", "source_outcome": "Prestataire d'exécution des commandes, donc opérateur sanctionnable.", "draft_outcome": "Même solution."}
+ ]
+}
