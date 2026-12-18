@@ -9,9 +9,10 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 
-from orchestrator_gate import (CHECK, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, GitHub, GitHubRateLimit, SHA,
-                               StaleBranch, admin_title, all_comments, authorization_current, base_tip, bound_gate_run,
-                               evaluate, lease_number, live_pr, pr_number, project_admin_route, revision, verdict)
+from orchestrator_gate import (CHECK, CORRECTED_REVIEW, DECISION, FIRST_REVIEW, OWNER_APPROVED, GitHub, GitHubRateLimit,
+                               SHA, StaleBranch, admin_title, all_comments, authorization_current, base_tip,
+                               bound_gate_run, evaluate, github_time, lease_number, live_pr, pr_number,
+                               project_admin_route, revision, verdict)
 from review_sweep import BOT, login
 from validate_contribution import Invalid, PATH, require
 
@@ -1047,10 +1048,11 @@ QUEUE_QUERY = """query($owner:String!,$name:String!,$branch:String!,$after:Strin
       edges{cursor node{
         number isDraft headRefOid changedFiles
         files(first:2){nodes{path}}
-        comments(last:20){pageInfo{hasPreviousPage} nodes{author{login} body}}
-        commits(last:1){nodes{commit{oid status{context(name:"orchestrateur/revue"){state description creator{login __typename}}}}}}
+        comments(last:20){pageInfo{hasPreviousPage} nodes{author{login} body createdAt updatedAt}}
+        commits(last:1){nodes{commit{oid status{context(name:"orchestrateur/revue"){state description createdAt creator{login __typename}}}}}}
       }}
     }
+    defaultBranchRef{target{oid}}
   }
 }"""
 
@@ -1156,11 +1158,15 @@ def queue_page(api, repository, branch, after):
     owner, name = repository.split("/")
     response = api.graphql(QUEUE_QUERY, {"owner": owner, "name": name, "branch": branch, "after": after})
     require(isinstance(response, dict) and not response.get("errors"), "Lecture de la file impossible.")
-    connection = response["data"]["repository"]["pullRequests"]
+    repository = response["data"]["repository"]
+    connection = repository["pullRequests"]
     page, edges = connection["pageInfo"], connection["edges"]
     require(isinstance(edges, list) and len(edges) <= 10 and type(page.get("hasNextPage")) is bool,
             "Page de file invalide.")
-    return edges, page
+    tip = ((repository.get("defaultBranchRef") or {}).get("target") or {}).get("oid")
+    if not isinstance(tip, str) or not re.fullmatch(SHA, tip):
+        tip = None
+    return edges, page, tip
 
 
 def commit_gate(node):
@@ -1188,6 +1194,61 @@ def defer_pending_review(node):
     gate = commit_gate(node)
     return bool(gate and gate.get("state") == "PENDING"
                 and (gate.get("description") or "") in (FIRST_REVIEW, CORRECTED_REVIEW))
+
+
+def newer_same_head_acceptance(node, reviewer):
+    """True when an accepter for this head is newer than the pending status.
+
+    Dates come from the page already loaded. A missing date does not guess,
+    and does not fetch the rest of the conversation.
+    """
+    gate = commit_gate(node)
+    published = github_time((gate or {}).get("createdAt"))
+    head = node.get("headRefOid") or ""
+    if published is None or not re.fullmatch(SHA, head):
+        return False
+    for item in ((node.get("comments") or {}).get("nodes")) or []:
+        if ((item.get("author") or {}).get("login") or "").casefold() != reviewer.casefold():
+            continue
+        body = (item.get("body") or "").strip()
+        line = body.splitlines()[0] if body else ""
+        match = DECISION.fullmatch(line)
+        if not match or match[1] != "accepter" or match[2] != head:
+            continue
+        stamps = [stamp for stamp in (github_time(item.get("createdAt")), github_time(item.get("updatedAt")))
+                  if stamp is not None]
+        if stamps and max(stamps) > published:
+            return True
+    return False
+
+
+def exact_reverify(api, branch, number, head, base, attempts):
+    """Hand one stale pending status back to review.yml. Do not evaluate or merge.
+
+    At most two dispatches for the same pair. An in-progress exact run is waited
+    on. A finished run that left the pending status in place is set aside so the
+    file can read the next PR, without a second legal pass here.
+    """
+    if not re.fullmatch(SHA, head) or not re.fullmatch(SHA, base) or type(number) is not int or number <= 0:
+        return {"action": "gone"}
+    activity = gate_activity(api, branch, number, head, base)
+    pending = {"pr": number, "head": head, "base": base, "attempts": attempts, "reverify": True}
+    if activity == "active":
+        print(f"PR #{number} · recontrôle exact déjà en cours pour {head} sur {base}.", flush=True)
+        return {"action": "wait", "pending": pending}
+    if activity == "success":
+        if gate_green(api, head, base):
+            print(f"PR #{number} · contrôle exact déjà vert pour {head} sur {base}.", flush=True)
+            return {"action": "gone"}
+        print(f"PR #{number} · contrôle exact terminé sans nouveau statut pour {head}.", flush=True)
+        return {"action": "hold", "head": head, "hours": 6}
+    if attempts < 2:
+        pending["attempts"] = attempts + 1
+        print(f"PR #{number} · acceptation plus récente que le statut pending ; "
+              f"contrôle exact {head} sur {base} ({activity}, tentative {pending['attempts']}).", flush=True)
+        return {"action": "gate", "pending": pending, "gate": (number, head, base)}
+    print(f"PR #{number} · recontrôle exact épuisé ({activity}) ; poursuite de la file.", flush=True)
+    return {"action": "hold", "head": head, "hours": 6}
 
 
 def favorable_gate(node):
@@ -1347,8 +1408,13 @@ def run_queue(api, repository, branch, reviewer, root, cursor_path, sync_path, *
         api.quota_preflight()
         acted = False
         if state["pending"]:
-            outcome = settle_pair(api, repository, branch, reviewer, root, state["pending"]["pr"], capability,
-                                  sync_state, state["pending"]["attempts"])
+            pending = state["pending"]
+            if pending.get("reverify") is True:
+                outcome = exact_reverify(api, branch, pending["pr"], pending["head"], pending["base"],
+                                         pending["attempts"])
+            else:
+                outcome = settle_pair(api, repository, branch, reviewer, root, pending["pr"], capability,
+                                      sync_state, pending["attempts"])
             outcome.setdefault("number", state["pending"]["pr"])
             acted = apply_queue_result(state, outcome, now)
             if acted:
@@ -1360,10 +1426,13 @@ def run_queue(api, repository, branch, reviewer, root, cursor_path, sync_path, *
         if not acted:
             incoming = state["cursor"]
             cursor, pages, wrapped = incoming, 0, False
-            steps, candidates, settled, deferred = [], [], 0, 0
+            steps, candidates, reverifies, settled, deferred = [], [], [], 0, 0
+            branch_tip = None
             while pages < QUEUE_PAGE_LIMIT and not api._reserve_stop:
-                edges, page = queue_page(api, repository, branch, cursor)
+                edges, page, tip = queue_page(api, repository, branch, cursor)
                 pages += 1
+                if tip:
+                    branch_tip = tip
                 if not edges:
                     wrapped = not page["hasNextPage"]
                     cursor = None if wrapped else page.get("endCursor")
@@ -1380,6 +1449,12 @@ def run_queue(api, repository, branch, reviewer, root, cursor_path, sync_path, *
                         deferred += 1
                         continue
                     if kind == "candidate" and defer_pending_review(node):
+                        if newer_same_head_acceptance(node, reviewer):
+                            # The page already carries the comment and status dates.
+                            # Do not spend a legal evaluation, and do not hide the PR.
+                            steps.append(("reverify", len(reverifies), cursor))
+                            reverifies.append(node)
+                            continue
                         remember_skip(state, node["number"], node["headRefOid"], now + 6 * 3600)
                         steps.append(("done", cursor))
                         deferred += 1
@@ -1397,31 +1472,56 @@ def run_queue(api, repository, branch, reviewer, root, cursor_path, sync_path, *
                         break
                     cursor = page["endCursor"]
                     continue
-            handled = set()
+            handled, handled_reverify = set(), set()
             ordered = sorted(range(len(candidates)), key=lambda index: (0 if favorable_gate(candidates[index]) else 1, index))
-            for index in ordered:
-                if acted or settled >= QUEUE_SETTLE_LIMIT or api._reserve_stop:
-                    break
-                node = candidates[index]
-                settled += 1
-                outcome = settle_pair(api, repository, branch, reviewer, root, node["number"], capability, sync_state, 0)
+            favorable = [index for index in ordered if favorable_gate(candidates[index])]
+            ordinary = [index for index in ordered if index not in favorable]
+
+            def settle(indexes):
+                nonlocal acted, settled
+                for index in indexes:
+                    if acted or settled >= QUEUE_SETTLE_LIMIT or api._reserve_stop:
+                        break
+                    node = candidates[index]
+                    settled += 1
+                    outcome = settle_pair(api, repository, branch, reviewer, root, node["number"], capability,
+                                          sync_state, 0)
+                    outcome.setdefault("number", node["number"])
+                    handled.add(index)
+                    if apply_queue_result(state, outcome, now):
+                        acted = True
+                        result["continue"] = True
+                        result["gate"] = outcome.get("gate")
+                        result["merged"] = outcome.get("merged")
+                        print(f"PR #{node['number']} retenue pour ce passage.")
+                    else:
+                        print(f"PR #{node['number']} non actionnable ; la file poursuit sans s’y arrêter.")
+
+            settle(favorable)
+            if not acted and reverifies and not api._reserve_stop:
+                node = reverifies[0]
+                base = branch_tip or base_tip(api, branch)
+                outcome = exact_reverify(api, branch, node["number"], node.get("headRefOid") or "", base, 0)
                 outcome.setdefault("number", node["number"])
-                handled.add(index)
+                handled_reverify.add(0)
                 if apply_queue_result(state, outcome, now):
                     acted = True
                     result["continue"] = True
                     result["gate"] = outcome.get("gate")
                     result["merged"] = outcome.get("merged")
-                    print(f"PR #{node['number']} retenue pour ce passage.")
+                    print(f"PR #{node['number']} retenue pour recontrôle exact.")
                 else:
                     print(f"PR #{node['number']} non actionnable ; la file poursuit sans s’y arrêter.")
+            if not acted:
+                settle(ordinary)
             resume, unhandled = incoming, False
             for kind, *rest in steps:
                 if kind == "done":
                     resume = rest[0]
                     continue
                 index, edge_cursor = rest
-                if index in handled:
+                seen = handled_reverify if kind == "reverify" else handled
+                if index in seen:
                     resume = edge_cursor
                     continue
                 unhandled = True
