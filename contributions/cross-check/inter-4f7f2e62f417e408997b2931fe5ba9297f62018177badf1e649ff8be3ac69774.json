@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4f7f2e62f417e408997b2931fe5ba9297f62018177badf1e649ff8be3ac69774",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 3423-11, 1°, punit de l'amende de cinquième classe, appliquée autant de fois qu'il y a de salariés concernés, le fait de payer des salaires inférieurs au « salaire minimum de croissance prévu par les articles L. 3423-1 à L. 3423-4 ». L. 3423-3, compris dans cette plage, permet de porter en cours d'année par voie réglementaire le SMIC de Guadeloupe, Guyane, Martinique, Mayotte, La Réunion, Saint-Barthélemy et Saint-Martin à un niveau supérieur à celui résultant de L. 3423-1. Le niveau ainsi relevé est le salaire minimum de croissance applicable, fixé en application d'un article visé par le renvoi : payer en dessous de ce niveau, même au-dessus du niveau antérieur, constitue l'infraction à compter de l'entrée en vigueur du relèvement. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000020398200", "analysis": "R3423-11 punit les salaires inférieurs au SMIC prévu par L. 3423-1 à L. 3423-4."},
+  {"article_id": "LEGIARTI000035902485", "analysis": "L3423-3 permet de relever par voie réglementaire le SMIC outre-mer en cours d'année."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000020398200", "LEGIARTI000035902485"], "facts": "Employeur martiniquais payant sous le SMIC fixé par L. 3423-1.", "source_outcome": "Contravention de cinquième classe par salarié.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000020398200", "LEGIARTI000035902485"], "facts": "Employeur réunionnais continuant à payer l'ancien SMIC après un relèvement réglementaire en cours d'année.", "source_outcome": "Contravention à compter du relèvement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000020398200"], "facts": "Rémunération mensuelle inférieure à la rémunération minimale de L. 3423-5.", "source_outcome": "Contravention au titre du 2°.", "draft_outcome": "Même solution."}
+ ]
+}
