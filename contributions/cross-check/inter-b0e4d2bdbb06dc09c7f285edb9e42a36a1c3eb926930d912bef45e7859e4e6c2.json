@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b0e4d2bdbb06dc09c7f285edb9e42a36a1c3eb926930d912bef45e7859e4e6c2",
+ "conclusion": "regrouper",
+ "text": "Non. R. 4412-97-1 exige de l'opérateur de repérage de l'amiante avant travaux les qualifications et moyens fixés par arrêté, et lui impose d'exercer « en toute indépendance », sans lien d'intérêts de nature à nuire à son impartialité, notamment avec une personne intervenant dans la même opération de travaux. R. 4412-97-5 définit le contenu du rapport retraçant le repérage (conclusion sur la présence ou l'absence d'amiante, nature, localisation, quantité). Le rapport n'est pas défini par son seul contenu : il est le produit d'un repérage réalisé par un opérateur satisfaisant aux exigences de R. 4412-97-1. Un rapport établi par un opérateur en situation de conflit d'intérêts (par exemple lié à l'entreprise de désamiantage ou au maître d'ouvrage intéressé à une conclusion négative) ne satisfait pas à l'obligation de repérage préalable ; le donneur d'ordre ne peut s'en prévaloir pour s'exonérer, et le repérage doit être refait. Les deux articles se lisent ensemble : conditions de l'opérateur et contenu du rapport sont cumulatives.",
+ "sources": [
+  {"article_id": "LEGIARTI000038322522", "analysis": "R4412-97-1 : indépendance de l'opérateur."},
+  {"article_id": "LEGIARTI000043841186", "analysis": "R4412-97-5 : contenu du rapport."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038322522", "LEGIARTI000043841186"], "facts": "Opérateur certifié indépendant, rapport complet.", "source_outcome": "Rapport valable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038322522", "LEGIARTI000043841186"], "facts": "Opérateur filiale de l'entreprise de démolition.", "source_outcome": "Rapport non valable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043841186"], "facts": "Rapport sans quantité estimée.", "source_outcome": "Contenu incomplet.", "draft_outcome": "Même solution."}
+ ]
+}
