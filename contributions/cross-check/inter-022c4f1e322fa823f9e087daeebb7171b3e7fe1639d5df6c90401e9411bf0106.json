@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-022c4f1e322fa823f9e087daeebb7171b3e7fe1639d5df6c90401e9411bf0106",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le dit pas. D. 6323-18-3 calcule le salaire moyen de référence du projet de transition professionnelle sur les douze mois précédant la formation pour le salarié qui remplit la condition d'ancienneté du 1° de D. 6323-9 (CDI ou contrats successifs, douze mois dans l'entreprise), et sur les quatre derniers mois en CDD pour celui du 2°. Or D. 6323-9, I, et L. 6323-17-2, I, dispensent de toute condition d'ancienneté certains salariés (bénéficiaires de l'obligation d'emploi, salariés reclassés après licenciement économique ou pour inaptitude, salariés absents pour maladie professionnelle ou au moins six mois pour accident ou maladie). Ces salariés ne « remplissent » ni le 1° ni le 2° : aucun des II et III ne les vise. Par analogie, on appliquera le II (douze mois) au salarié en CDI et le III au salarié en CDD ; pour un salarié absent longuement, des salaires réduits ou nuls sur la période peuvent cependant fausser la moyenne. Arbitrage requis : fixer la période de référence des salariés dispensés, en neutralisant les périodes d'absence.",
+ "sources": [
+  {"article_id": "LEGIARTI000039738029", "analysis": "D6323-18-3 fixe la période de référence selon le 1° ou le 2° de D. 6323-9."},
+  {"article_id": "LEGIARTI000045369571", "analysis": "D6323-9 dispense certains salariés de la condition d'ancienneté."},
+  {"article_id": "LEGIARTI000047452262", "analysis": "L6323-17-2 dispense d'ancienneté les travailleurs handicapés et salariés reclassés."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000039738029", "LEGIARTI000045369571", "LEGIARTI000047452262"], "facts": "Salarié en CDI depuis cinq ans.", "source_outcome": "Moyenne des douze derniers mois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000039738029", "LEGIARTI000045369571", "LEGIARTI000047452262"], "facts": "Travailleur handicapé embauché depuis six mois.", "source_outcome": "Période de référence non prévue.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045369571"], "facts": "Contrat de professionnalisation dans les douze derniers mois.", "source_outcome": "Exclu du décompte des quatre mois en CDD.", "draft_outcome": "Même solution."}
+ ]
+}
