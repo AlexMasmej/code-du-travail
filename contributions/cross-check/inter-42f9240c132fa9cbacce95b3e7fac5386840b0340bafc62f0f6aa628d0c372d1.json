@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-42f9240c132fa9cbacce95b3e7fac5386840b0340bafc62f0f6aa628d0c372d1",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 4532-3 organise la coordination de sécurité et de santé tant pendant la conception que pendant la réalisation de l'ouvrage. R. 4532-84 fait présider le collège interentreprises de sécurité, de santé et des conditions de travail par le coordonnateur désigné pour la phase de réalisation en application de L. 4532-3. R. 4532-89, dans la même sous-section consacrée au fonctionnement du collège, fait conserver le registre des procès-verbaux de ses réunions par « le coordonnateur » pendant cinq ans à compter de la réception de l'ouvrage, les membres pouvant le consulter à tout moment. L'article défini renvoie au coordonnateur déjà identifié dans la sous-section, celui qui préside le collège et tient ses réunions : le coordonnateur de la phase de réalisation, seul présent sur le chantier pendant l'existence du collège. Le coordonnateur de conception n'intervient pas dans le fonctionnement du collège. En cas de changement de coordonnateur de réalisation, le registre suit la fonction et se transmet au successeur. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903264", "analysis": "L4532-3 : deux phases de coordination."},
+  {"article_id": "LEGIARTI000018529383", "analysis": "R4532-89 : registre conservé par le coordonnateur."},
+  {"article_id": "LEGIARTI000018529393", "analysis": "R4532-84 : présidence par le coordonnateur de réalisation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903264", "LEGIARTI000018529383", "LEGIARTI000018529393"], "facts": "Coordonnateur de réalisation présidant le collège.", "source_outcome": "Conserve le registre cinq ans.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903264", "LEGIARTI000018529383", "LEGIARTI000018529393"], "facts": "Remplacement du coordonnateur en cours de chantier.", "source_outcome": "Registre transmis au successeur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529383"], "facts": "Membre du collège demandant le registre.", "source_outcome": "Consultation à tout moment.", "draft_outcome": "Même solution."}
+ ]
+}
