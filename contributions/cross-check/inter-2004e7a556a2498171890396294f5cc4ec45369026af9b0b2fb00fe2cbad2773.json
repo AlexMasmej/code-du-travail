@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2004e7a556a2498171890396294f5cc4ec45369026af9b0b2fb00fe2cbad2773",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2312-77, deuxième alinéa, permet au CSE de requérir l'inscription de projets de résolutions à l'ordre du jour des assemblées. R. 2312-32 en fixe les modalités : pour une société dont toutes les actions sont nominatives, les demandes sont adressées au siège « dans un délai de vingt-cinq jours avant la date de l'assemblée réunie sur première convocation ». La formule, maladroite, ne peut désigner une fenêtre ouverte vingt-cinq jours avant l'assemblée et close à une date non dite ; elle fixe une date limite : la demande doit parvenir au plus tard vingt-cinq jours avant l'assemblée, comme pour les actionnaires, dont R. 2312-32 reprend les formes. Pour les sociétés non entièrement nominatives, le délai est de dix jours après l'avis de réunion. Une rédaction « au plus tard vingt-cinq jours avant » serait plus claire. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000035611305", "analysis": "L2312-77 permet au CSE de requérir l'inscription de projets de résolutions."},
+  {"article_id": "LEGIARTI000036412670", "analysis": "R2312-32 fixe un délai de vingt-cinq jours avant l'assemblée pour les sociétés nominatives."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035611305", "LEGIARTI000036412670"], "facts": "Assemblée le 30 juin ; demande du CSE reçue le 1er juin.", "source_outcome": "Délai respecté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035611305", "LEGIARTI000036412670"], "facts": "Assemblée le 30 juin ; demande reçue le 20 juin.", "source_outcome": "Demande tardive.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036412670"], "facts": "Société cotée aux actions au porteur.", "source_outcome": "Délai de dix jours après l'avis.", "draft_outcome": "Même solution."}
+ ]
+}
