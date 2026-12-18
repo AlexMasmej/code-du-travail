@@ -29645,7 +29645,7 @@
       "unit": "inter-d67dfecd1e650d67fe9cf4953c997bd5923c56910f3317067b039ae492e0f567",
       "mission": "cross-check",
       "basis": "cross-inter-d67dfecd1e650d67fe9cf4953c997bd5923c56910f3317067b039ae492e0f567",
-      "status": "review",
+      "status": "done",
       "pr": 4013,
       "assigned_at": "2026-12-12T14:18:28Z",
       "expires_at": "2026-12-14T14:18:28Z",
@@ -29653,7 +29653,8 @@
       "notified": "active",
       "checked_head": "7e0af59e96dd61797d87125de80b516ec8fc5673",
       "file_matches": true,
-      "next_status_check": "2026-12-18T22:15:05Z"
+      "next_status_check": "2026-12-18T22:15:05Z",
+      "finished_at": "2026-12-18T21:22:18Z"
     },
     "4017": {
       "owner": "tguillemaud",
@@ -74921,9 +74922,20 @@
       "notified": "active",
       "checked_head": "54052d73323e39cc21cc77fcb0c39e38f66d169a",
       "file_matches": true
+    },
+    "11098": {
+      "owner": "Interne52105110",
+      "unit": "inter-55009c2f0d73b32f5f78714e4f96d245169060d03a0b2b1b11351d6ff3fe0b80",
+      "mission": "cross-check",
+      "basis": "cross-inter-55009c2f0d73b32f5f78714e4f96d245169060d03a0b2b1b11351d6ff3fe0b80",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-18T21:22:18Z",
+      "expires_at": "2026-12-20T21:22:18Z",
+      "web_ticket": "337ead8ea4994901868db34aa8f72846"
     }
   },
-  "updated_at": "2026-12-18T21:20:33Z",
+  "updated_at": "2026-12-18T21:23:48Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -90811,7 +90823,7 @@
       "mode": "manual",
       "until": "2026-12-14T14:18:21Z",
       "status": "expired",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "4017": {
       "evidence": "self-declared",
@@ -103426,7 +103438,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-18T21:20:00Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "follow-current-pr"
     },
     "7185": {
@@ -119052,11 +119064,19 @@
       "until": "2026-12-20T19:20:00Z",
       "status": "declared",
       "next_action": "follow-current-pr"
+    },
+    "11098": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-20T21:20:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-18T21:19:09Z",
+    "observed_at": "2026-12-18T21:22:18Z",
     "complete": true,
     "entries": [
       {
@@ -126870,13 +126890,6 @@
         "owner": "datamoc",
         "mission": "cross-check",
         "unit": "inter-2c92540e248ceb17771e1cd6d6100313c80fae6fd1129e694488d9e3f4008e08"
-      },
-      {
-        "pr": 4013,
-        "head": "7e0af59e96dd61797d87125de80b516ec8fc5673",
-        "owner": "tibtibo12",
-        "mission": "cross-check",
-        "unit": "inter-d67dfecd1e650d67fe9cf4953c997bd5923c56910f3317067b039ae492e0f567"
       },
       {
         "pr": 4018,
