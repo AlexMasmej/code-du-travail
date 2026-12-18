@@ -1,6 +1,9 @@
 """Regression tests for legal-evidence intake and exact-revision review."""
 import base64
+import hashlib
+import io
 import json
+import subprocess
 import sys
 import unittest
 from copy import deepcopy
@@ -15,13 +18,192 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from admin_ci import eligible_head
 from dispatch import digest
 from orchestrator_gate import (ADMIN_APPROVED, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS,
-                               GitHub, GitHubRateLimit, StaleBranch,
+                               GitHub, GitHubRateLimit, HTTP_MAX_BYTES, HTTP_TOTAL_SECONDS, StaleBranch,
+                               GIT_HEAD_TIMEOUT, git_head, stage,
                                ADMIN_WORKFLOW, WEBSITE_STATUS, admin_status, check_assignment, check_basis,
                                direct_review_event, evaluate, explicit_tooling_route, main, owner_admin_change, owner_website_change,
                                resolve_pr, revision, signal_pr, verdict)
 from validate_contribution import Invalid, load_json, red_team, simplify
 from orchestrator_gate import (ADMIN_CLASSIFICATION, ADMIN_ROUTINE, OWNER_APPROVED, original_admin_title,
                                project_admin_route, routine_owner_pagination, routine_page_edit)
+
+
+import os
+import orchestrator_gate as ev
+
+
+H, B = "a" * 40, "b" * 40
+AT = "2026-12-06T04:03:02Z"
+PR = {"number": 1, "head": {"sha": H, "repo": {"id": 22}, "ref": "contribution"},
+      "base": {"sha": B, "repo": {"id": 11}, "ref": "main"}}
+
+
+class CheckoutBlobTests(unittest.TestCase):
+    def test_local_objects_by_sha_save_rest_without_caching_mutable_refs(self):
+        raw = "Corpus vérifié".encode()
+        sha = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw, usedforsecurity=False).hexdigest()
+        expected = [subprocess.CompletedProcess([], 0, str(len(raw)).encode()), subprocess.CompletedProcess([], 0, raw)]
+        with patch.dict(os.environ, {"GITHUB_WORKSPACE": "/checkout"}), patch(
+                "orchestrator_gate.run_checkout_git", side_effect=expected) as git:
+            api = GitHub("o/r", "unused")
+            api._request = Mock(return_value={"object": {"sha": H}})
+            self.assertEqual(api.blob(sha), raw.decode())
+            self.assertEqual(api.blob(sha), raw.decode())
+            api._request.assert_not_called()
+            self.assertEqual(api.usage.calls["checkout_blob"], 2)
+            self.assertEqual(git.call_count, 2)
+            self.assertEqual(git.call_args.args[0], ["git", "--no-replace-objects", "cat-file", "blob", sha])
+            api.request("git/ref/heads/main")
+            api.request("git/ref/heads/main")
+            self.assertEqual(api._request.call_count, 2)
+
+    def test_missing_or_wrong_object_falls_back_to_rest(self):
+        with patch.dict(os.environ, {"GITHUB_WORKSPACE": "/checkout"}):
+            for fake_size, fake_blob in [
+                (subprocess.CompletedProcess([], 1, b""), None),
+                (subprocess.CompletedProcess([], 0, b"4\n"), subprocess.CompletedProcess([], 0, b"fake")),
+                (subprocess.CompletedProcess([], 0, b"999999999\n"), None),
+            ]:
+                with self.subTest(fake_size=fake_size), patch("orchestrator_gate.run_checkout_git",
+                        side_effect=[fake_size] + ([fake_blob] if fake_blob else [])):
+                    api = GitHub("o/r", "unused")
+                    api._request = Mock(return_value={"encoding": "base64", "content": "dHJ1ZQ=="})
+                    self.assertEqual(api.blob(H), "true")
+                    api._request.assert_called_once_with(f"git/blobs/{H}", None, "GET")
+
+
+class Evidence(unittest.TestCase):
+    def setUp(self):
+        d = TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.f = Path(d.name) / "events"
+        env = patch.dict(os.environ, {"GITHUB_REPOSITORY": "AlexMasmej/code-du-travail", "GITHUB_RUN_ID": "17",
+                         "GITHUB_RUN_ATTEMPT": "2", "REVIEW_EVENTS_FILE": str(self.f), "GITHUB_OUTPUT": ""})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def rows(self):
+        return [json.loads(x) for x in self.f.read_text().splitlines()] if self.f.exists() else []
+
+    def test_signal_is_upper_bound_only(self):
+        run = {"name": "Signal de contribution", "id": 234, "event": "pull_request", "path": ".github/workflows/pr-signal.yml",
+               "created_at": AT, "head_sha": H, "head_branch": "contribution", "repository": {"id": 11},
+               "head_repository": {"id": 22}}
+        ev.observe_review_signal(PR, {"workflow_run": run})
+        for diff in ({"head_sha": B}, {"path": "untrusted"}, {"head_repository": {"id": 11}},
+                     {"repository": {"id": 22}}, {"head_branch": "other"}, {"event": "push"}):
+            ev.observe_review_signal(PR, {"workflow_run": dict(run, **diff)})
+        [row] = self.rows()
+        self.assertEqual((row["kind"], row["at"], row["head"]), ("head_observed", AT, H))
+        self.assertNotIn("base", row)
+
+    def test_active_gate_and_comment_time_have_separate_origins(self):
+        c = {"id": 56, "created_at": AT, "updated_at": AT,
+             "body": f"/orchestrateur corriger {H} {B}\n" + "Motif juridique établi. " * 3}
+        snapshot = {"contribution_path": "contributions/fr/test.json", "contribution_blob": H,
+                    "contribution_digest": ev.review_contribution_digest({"a": 1}), "selected": (c, H, B, "corriger")}
+        ev.observe_review_gate(PR, snapshot, {"created_at": "2026-12-06T04:03:05Z"})
+        ready, verdict = self.rows()
+        self.assertTrue(ready["external"])
+        self.assertEqual(ready["at"], "2026-12-06T04:03:05Z")
+        self.assertEqual((verdict["at"], verdict["decision"]), (AT, "corriger"))
+        self.assertTrue(verdict["evidence_url"].endswith("/pull/1#issuecomment-56"))
+        self.assertTrue(ready["evidence_url"].endswith("/actions/runs/17/attempts/2"))
+
+    def test_no_ready_without_ack_or_edited_verdict(self):
+        c = {"id": 56, "created_at": AT, "updated_at": AT[:-2] + "3Z"}
+        ev.observe_review_gate(PR, {"selected": (c, H, B, "accepter")}, {})
+        self.assertEqual(self.rows(), [])
+
+    def test_gate_hold_is_not_a_substantive_verdict(self):
+        comment = {"id": 56, "created_at": AT, "updated_at": AT,
+                   "body": f"/orchestrateur accepter {H} {B}\nPreuve incomplète."}
+        ev.observe_review_gate(PR, {"selected": (comment, H, B, "corriger")}, {})
+        self.assertEqual(self.rows(), [])
+
+    def test_rectification_requires_explicit_reviewer_admission_and_earlier_valid_verdict(self):
+        def row(n, action, login="reviewer"):
+            return {"id": n, "created_at": AT, "updated_at": AT, "user": {"login": login},
+                    "body": f"/orchestrateur {action} {H} {B}\n" + "Motif juridique établi. " * 3}
+        old, new = row(12, "corriger"), row(56, "accepter")
+        latest = (new, H, B, "accepter")
+        self.assertIsNone(ev.review_rectification([old, new], "reviewer", latest, ()))
+        new["body"] += "\n<!-- rectification-modele:12 -->"
+        self.assertEqual(12, ev.review_rectification([old, new], "reviewer", latest, ()))
+        # An admitted factual misreading can change the rationale while the
+        # correct overall outcome remains corriger (e.g. a second defect stands).
+        same = dict(new, body=new["body"].replace("accepter", "corriger"))
+        self.assertEqual(12, ev.review_rectification([old, same], "reviewer", (same, H, B, "corriger"), ()))
+        for variants in ([], [row(12, "corriger", "other")],
+                         [dict(old, updated_at=AT + "1")], [row(55, "corriger")]):
+            self.assertIsNone(ev.review_rectification(variants + [new], "reviewer", latest, ()))
+        # On a duplicate gate status only a fresh event for this exact current
+        # comment is retained; there is no second admission/status.
+        snapshot = {"selected": latest, "rectifies": 12}
+        self.assertTrue(ev.review_comment_is_current({"action": "created", "comment": {"id": 56}}, snapshot))
+        for e in ({"action": "edited", "comment": {"id": 56}}, {"action": "created", "comment": {"id": 55}}, {}):
+            self.assertFalse(ev.review_comment_is_current(e, snapshot))
+        ev.observe_review_gate(PR, snapshot, None)
+        _, event = self.rows()
+        self.assertEqual(event["kind"], "verdict_rectified")
+        self.assertEqual(event["reason"], "reviewer_misread")
+        self.assertTrue(event["supersedes_url"].endswith("/pull/1#issuecomment-12"))
+
+    def test_review_start_is_reported_by_the_reviewer_and_bound_to_verdict_pair(self):
+        start = "2020-07-20T11:12:13Z"
+        c = {"id": 56, "created_at": AT, "updated_at": AT, "user": {"login":"reviewer"},
+             "body": f"/orchestrateur accepter {H} {B}\n" + "Motif juridique vérifié. " * 3
+                     + f"\r\n<!-- debut-revue:{start} -->\r\n<!-- rectification-modele:12 -->"}
+        from verdict_proof import selected_verdict
+        for author in ("other", "reviewer"):
+            comment = dict(c, user={"login":author})
+            selected = selected_verdict([comment], "reviewer")
+            ev.observe_review_gate(PR, {"selected":selected}, {})
+        reported, decision = self.rows()
+        self.assertEqual((reported["kind"], reported["at"], reported["provenance"]),
+                         ("review_started", start, "reviewer.reported_start"))
+        self.assertEqual((reported["head"], reported["base"], reported["evidence_url"]),
+                         (H, B, decision["evidence_url"]))
+        self.assertEqual((decision["kind"], decision["at"]), ("verdict", AT))
+
+    def test_future_duplicate_malformed_or_quoted_start_never_supplies_a_measurement(self):
+        good = "<!-- debut-revue:2020-07-20T11:12:13Z -->"
+        for footer in (good + "\n" + good, good + "\n<!-- DEBUT-REVUE:x -->",
+                       good.replace("2020", "2120"), good.replace("07-20", "02-31"),
+                       good.replace("T", " "), good.replace("Z", "+00:00"), "> " + good,
+                       good + "\nFin de la citation.", "```\n" + good + "\n```", good.replace("-->", ""), "```text\n" + good):
+            with self.subTest(footer=footer):
+                c = {"id": 56, "created_at": AT, "updated_at": AT, "user":{"login":"reviewer"},
+                     "body": f"/orchestrateur accepter {H} {B}\n" + "Motif juridique vérifié. " * 3 + "\n" + footer}
+                self.assertIsNone(ev.reviewer_reported_start(c))
+                self.assertEqual(verdict([c], "reviewer", H, B), "accepter")
+
+    def test_metadata_only_never_validates_a_verdict_or_a_previous_rectification(self):
+        tag = "<!-- debut-revue:2020-07-20T11:12:13Z -->"
+        c = {"id": 12, "created_at": AT, "updated_at": AT, "user":{"login":"reviewer"},
+             "body": f"/orchestrateur accepter {H} {B}\nBref.\n" + tag}
+        self.assertEqual(verdict([c], "reviewer", H, B), "corriger")
+        ev.observe_review_gate(PR, {"selected":(c,H,B,"corriger")}, {})
+        self.assertEqual(self.rows(), [])
+        newer = dict(c, id=56, body=f"/orchestrateur corriger {H} {B}\n" + "Motif juridique vérifié. " * 3
+                     + "\n<!-- rectification-modele:12 -->")
+        self.assertIsNone(ev.review_rectification([c,newer], "reviewer", (newer,H,B,"corriger"), ()))
+        c["body"]=c["body"].replace(tag, "<!-- debut-revue:invalide " + "X" * 90 + " -->")
+        self.assertEqual(verdict([c], "reviewer", H, B), "corriger")
+
+    def test_invalid_and_missing_times_and_paths(self):
+        ev.record_review_event("head_observed", 2, H, provenance="test", evidence="https://evil.net")
+        ev.record_review_event("head_observed", 2, "invalid", provenance="test")
+        ev.record_review_event("head_observed", 2, H, provenance="test", at="2026-01-01")
+        ev.review_comment_event("review_requested", 2, H, B, {"id": 2})
+        self.assertEqual(self.rows(), [])
+        with patch.dict(os.environ, {"REVIEW_EVENTS_FILE": "/dev/null/junk"}):
+            ev.record_review_event("head_observed", 2, H, provenance="test")
+
+    def test_digest_whitespace_order_and_unicode(self):
+        self.assertEqual(ev.review_contribution_digest({"b": "é", "a": 1}), ev.review_contribution_digest({"a": 1, "b": "é"}))
+        self.assertNotEqual(ev.review_contribution_digest({"n": 3}), ev.review_contribution_digest({"n": 4}))
+        self.assertEqual(len(ev.review_contribution_digest({"bad": chr(0xd800)})), 64)
 
 
 class ReviewTests(unittest.TestCase):
@@ -71,6 +253,70 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(api.request("pulls/1")["state"], "pending")
             self.assertEqual(api.request("pulls/1")["state"], "success")
         self.assertEqual(fetch.call_count, 3)
+
+    def test_stage_diagnostic_flushes_before_a_killed_job(self):
+        class Stream(io.StringIO):
+            def __init__(self):
+                super().__init__()
+                self.flushes = 0
+
+            def flush(self):
+                self.flushes += 1
+                super().flush()
+
+        stream = Stream()
+        with patch("sys.stdout", stream):
+            stage("fiche")
+        text = stream.getvalue()
+        self.assertGreaterEqual(stream.flushes, 1)
+        self.assertIn("orchestrateur · fiche · ", text)
+        self.assertRegex(text, r"orchestrateur · fiche · [0-9]+\.[0-9]{3}s\n")
+
+    def test_http_body_stops_at_a_total_deadline(self):
+        class Endless:
+            def __init__(self):
+                self.headers = {"X-RateLimit-Remaining": "4000"}
+
+            def read(self, n=-1):
+                return b"x" * 65536
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        clock = iter((0.0, 0.0, HTTP_TOTAL_SECONDS + 1))
+        with patch("orchestrator_gate.time.monotonic", side_effect=lambda: next(clock)), \
+                patch("orchestrator_gate.urlopen", return_value=Endless()), \
+                self.assertRaisesRegex(TimeoutError, "délai de lecture"):
+            GitHub("owner/repo", "test").request("pulls/2432")
+
+    def test_oversized_github_body_fails_closed(self):
+        class Chunk:
+            def __init__(self):
+                self.headers = {}
+
+            def read(self, n=-1):
+                return b"0123456789"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        with patch("orchestrator_gate.HTTP_MAX_BYTES", 8), \
+                patch("orchestrator_gate.urlopen", return_value=Chunk()), \
+                self.assertRaisesRegex(TimeoutError, "trop volumineuse"):
+            GitHub("owner/repo", "test").request("pulls/2432")
+        self.assertGreater(HTTP_MAX_BYTES, 8)
+
+    def test_git_rev_parse_timeout_fails_closed(self):
+        with patch("orchestrator_gate.subprocess.check_output",
+                   side_effect=subprocess.TimeoutExpired(["git", "rev-parse", "HEAD"], GIT_HEAD_TIMEOUT)):
+            with self.assertRaisesRegex(OSError, "git rev-parse"):
+                git_head()
 
     def test_mutable_reads_require_fresh_conditional_responses_and_isolate_mutations(self):
         api = GitHub("owner/repo", "test")
@@ -996,8 +1242,8 @@ class ReviewTests(unittest.TestCase):
               "user": {"id": 8, "login": "author"}, "changed_files": 1,
               "head": {"sha": head, "repo": {"id": 10, "full_name": "author/repo"}},
               "base": {"sha": base, "ref": "main", "repo": repository}}
-        from orchestrator_gate import CORRECTED_REVIEW
-        for variant in ("current", "stale-head", "revoked", "corrected"):
+        from orchestrator_gate import CORRECTED_REVIEW, FIRST_REVIEW
+        for variant in ("current", "stale-head", "revoked", "corrected", "first", "unrelated"):
             with self.subTest(variant=variant), TemporaryDirectory() as folder:
                 path = Path(folder)
                 event = {"repository": repository, "inputs": {"pr": "42", "head": head, "base": base}}
@@ -1017,6 +1263,8 @@ class ReviewTests(unittest.TestCase):
                         patch("orchestrator_gate.project_admin_route", return_value=None), \
                         patch("orchestrator_gate.record_withdrawal", return_value=False), \
                         patch("orchestrator_gate.evaluate", return_value=(("pending", CORRECTED_REVIEW) if variant == "corrected"
+                                                                         else ("pending", FIRST_REVIEW) if variant == "first"
+                                                                         else ("pending", "Dossier conforme. Autre raison.") if variant == "unrelated"
                                                                          else ("success", "Dossier vérifié."))), \
                         patch("orchestrator_gate.authorization_current", return_value=variant != "revoked"), \
                         patch("orchestrator_gate.get_ledger", return_value={"assignments": {"12": {}}}), \
@@ -1027,13 +1275,13 @@ class ReviewTests(unittest.TestCase):
                     else:
                         main()
                 output = (path / "output").read_text()
-                expected = f"pr=42\nhead={head}\nbase={base}\n" if variant in ("current", "corrected") else ""
-                self.assertEqual(output, expected + ("mode=recheck\n" if variant == "corrected" else ""))
+                expected = f"pr=42\nhead={head}\nbase={base}\n" if variant in ("current", "corrected", "first") else ""
+                self.assertEqual(output, expected + ("mode=recheck\n" if variant in ("corrected", "first") else ""))
                 if variant == "stale-head":
                     api.status.assert_not_called()
                 else:
                     self.assertEqual(api.status.call_args.args[2], {"current": "success", "corrected": "pending",
-                                                                    "revoked": "failure"}[variant])
+                                                                    "first": "pending", "unrelated": "pending", "revoked": "failure"}[variant])
 
     def test_only_real_contribution_signals_and_verdict_events_notify(self):
         run = {"name": "Signal de contribution", "path": ".github/workflows/pr-signal.yml",

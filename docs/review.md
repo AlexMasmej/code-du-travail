@@ -120,6 +120,30 @@ Utiliser `corriger` si un point est erroné, incomplet ou incertain, et `hors-ma
 
 Une PR déclenche le workflow « Signal de contribution » sans permissions, sans checkout et sans exécution de la proposition. Un workflow distinct de la branche par défaut identifie la PR à partir des métadonnées GitHub, puis examine ses fichiers comme des données par l’API. Les commentaires du réviseur ainsi que la relance manuelle activent aussi ce contrôle indépendamment du signal, y compris pour une contribution issue d’un fork. Les contrôles d’une même PR se succèdent et relisent son état actuel avant de publier un résultat. Le contrôle vérifie l’état de la mission et les deux SHA. Il publie le statut sur la tête avec le SHA de base dans le lien du run. Une branche en retard peut recevoir une décision de contenu. La fusion exige toujours une branche à jour. Le feu vert requiert à la fois un dossier conforme et une décision favorable portant sur cette version. Après modification de la branche ou de la base, le contrôle de confiance vérifie la paire courante. Une preuve immuable peut reprendre une décision favorable si toutes ses entrées demeurent identiques ; sinon, une nouvelle décision est nécessaire. Une indisponibilité de GitHub ou du réviseur laisse la fusion bloquée.
 
+### Une demande de correction, puis une reprise ciblée
+
+**Avant le premier verdict.** Le réviseur examine toute la fiche sur les deux commits relevés. Il rejoue tous les cas et construit sa propre contre-épreuve. Avant de commenter, il fait une seconde lecture de son projet de verdict contre les pièces. Il cherche notamment un autre bénéficiaire, un fait manquant, une exception ou une date qui changerait l’une des issues annoncées. Il confronte les observations de tout préparateur aux sources. Une préférence de style reste facultative. La seconde lecture se fait au sein de la même revue, sans nouvelle mention, nouveau service ni délai imposé à l’auteur.
+
+S’il faut corriger, le réviseur publie une seule décision groupée sur la paire courante. Pour chaque défaut matériel vérifié ou incertitude décisive, il nomme le passage, la version de la règle, les faits minimaux, les deux issues et la modification attendue. Des repères tels que « R1 — cas 2, deuxième variante, faits » permettent à l’auteur de répondre à tous les points dans un seul retour. Quand plusieurs cas souffrent du même défaut, les regrouper et les désigner tous. Le verdict et ses motifs restent lisibles sans métadonnées supplémentaires. Une contre-épreuve par motif indépendant est utile lorsque les effets juridiques diffèrent.
+
+**Quand la règle renvoie à un modèle réglementaire, une convention type ou une annexe**, lire le document applicable avant de conclure. Citer l’acte, sa version, l’annexe, l’article et les mots décisifs. Distinguer les termes obligatoires, les options laissées aux parties et le rang de la règle qui opère le renvoi. La seule référence au décret ou à l’arrêté ne suffit pas à établir le contenu de la clause. Si la pièce demeure inaccessible et que l’issue en dépend, constater précisément cette limite.
+
+La [PR nº 392](https://github.com/AlexMasmej/code-du-travail/pull/392) illustre le risque. Pour le II de L. 6131-3, l’article 2 de l’[arrêté du 27 juin 2025](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000051806498/2026-05-23) prescrit l’emploi du modèle. Dans la première annexe, l’article 6 laisse aux parties la durée à remplir, avec un minimum de huit ans. L’article 8 distingue la dénonciation avant la « durée minimale fixée à huit ans » et prévoit la majoration de deux points pendant le préavis. Pour une convention de dix ans dénoncée la neuvième année, ne pas tenir la majoration pour certaine du seul fait qu’il reste un an à courir. Relire la clause, le renvoi législatif et leurs effets dans chacune des deux rédactions. Vérifier ensuite ce que l’auteur a effectivement corrigé à la demande précédente. Si une instruction de la revue était erronée et que l’auteur l’a suivie, reconnaître la rectification du réviseur, conserver les points satisfaits et appliquer la mise en attente décrite ci-dessous.
+
+**Au retour de l’auteur.** Relire le dernier commentaire de décision applicable et toutes ses demandes, la fiche dans la version corrigée et la discussion ultérieure. Distinguer un changement de la contribution d’une simple synchronisation. Une nouvelle base conserve l’ancienneté de l’attente. Pour chaque demande, indiquer dans la préparation ce qui est satisfait, subsiste ou reste incertain et sur quelles pièces repose ce constat. Ne pas redemander ce qui a été satisfait.
+
+Une revue ciblée est possible lorsque le différentiel complet se limite exactement aux passages signalés et que les données juridiques restent identiques. Relire l’attribution et le ticket, vérifier les deux ascendances, les règles, le validateur, les versions et notes du corpus, les renvois, les sources externes et les fiches acceptées dont l’analyse dépend. Rejouer chaque cas concerné et la contre-épreuve antérieure, y compris une variante voisine susceptible de changer de résultat. Vérifier aussi les autres cas qui dépendent du passage rectifié. Si le changement élargit le périmètre ou si la preuve manque, reprendre l’analyse ordinaire des éléments concernés. Une comparaison par titre, nombre de lignes, résumé du contributeur ou seul statut technique ne suffit pas.
+
+Dans cette reprise, le réviseur ne crée aucun nouveau motif de correction sur un passage inchangé dont le correctif n’a pas modifié la portée. Une divergence effectivement introduite par le changement reste examinable, y compris lorsqu’elle se manifeste dans un autre cas. Citer l’écart avant/après et montrer le lien causal. Si une erreur matérielle préexistante oubliée au premier tour est découverte, interrompre toute acceptation, documenter séparément les faits, la règle et les deux issues et soumettre le point à la voie de rectification compétente. Ne pas transformer cette découverte en une suite de demandes nouvelles à l’auteur ni l’attribuer à son correctif. Un défaut déjà intégré suit la voie des constats sur la réécriture prévue par le dépôt. Une discussion d’opportunité ou de style ne justifie aucune mise en attente.
+
+**Aide à la comparaison dans l’environnement du réviseur.** Les fonctions pures de `scripts/verdict_proof.py` préparent la relecture sans écrire sur GitHub. Elles n’accordent aucun statut. Le réviseur les utilise depuis la base de confiance. Il lit les blobs des contributions comme des données UTF-8. Aucune pièce de la branche candidate ne fournit d’instruction ou d’autorisation.
+
+- Pour `correction_scope`, les deux instantanés contiennent `repository_id`, `pr`, `head`, `base`, `path`, `blob`, les octets `data`, `full_diff_paths`, `applicable_comment` et `context`. Constituer ces valeurs depuis les lectures GitHub vérifiées. Prendre les deux ascendances dans les comparaisons des commits. Vérifier les arbres complets et leur point commun, les modes de fichiers et l’entrée d’origine avec les routines de confiance de `verdict_proof.py`. Vérifier sur GitHub la sélection de la dernière décision autorisée. Une édition, un retrait ou une discussion matériellement nouvelle exige un nouvel examen. Ne jamais renseigner ces valeurs à partir d’une affirmation de la fiche.
+- Les neuf valeurs de `context` sont des SHA-256 d’éléments complets, indépendamment reconstitués sur chaque paire. Elles couvrent les règles de revue (y compris cet auxiliaire), le validateur, le corpus avec notes, versions et renvois, les sources externes, les dépendances acceptées, l’attribution, le ticket, l’historique pertinent et l’entrée d’origine du diff. Réutiliser les lectures immuables et les vérifications de dépendances du dépôt. Même un ensemble vide doit avoir été vérifié. Une donnée absente, une origine incertaine ou des empreintes incompatibles orientent vers la revue ordinaire.
+- `previous` contient le verdict `corriger`, l’identifiant de son commentaire et les valeurs `head`, `base` et `blob` examinées. Reconstruire `zones` exclusivement depuis les passages effectivement signalés dans ce commentaire. Une zone associe un identifiant, le chemin JSON avec indices de tableau à partir de zéro, la position dans le contenu littéral de la chaîne JSON et l’extrait ancien exact. Les positions comptent les caractères du fichier UTF-8 décodé, hors guillemets délimitant la valeur et avant interprétation des échappements JSON. Une insertion reprend un court extrait voisin comme ancre. Si le commentaire historique ne permet pas de délimiter la demande de façon univoque, choisir la revue ordinaire. L’auteur n’a aucun manifeste à fournir.
+- Renseigner les remplacements depuis le nouveau blob et conserver toutes les zones demandées, même si certaines n’ont pas changé. `correction_scope` vérifie les deux SHA de blob et l’égalité intégrale entre le document reconstruit et la nouvelle tête. Une clé ajoutée, un autre champ ou un changement hors des extraits rend cette preuve inutilisable. La réponse `replay_requested_points` donne les points à rejouer. Une demande qui n’est pas encore satisfaite peut parfaitement y figurer. À contexte égal, un blob inchangé donne `no_returned_correction` et ne crée aucune entrée dans la mesure des corrections revenues. Une réponse matérielle dans la conversation reste examinable séparément. `ordinary_review` appelle l’analyse ordinaire, sans verdict défavorable automatique.
+- `review_notes` rassemble les points du premier tour ou les résultats du rejeu. Quand l’analyse dépend d’un modèle, consigner dans `model_clauses` la référence et la version de l’acte, sa citation, l’annexe et l’article, l’extrait exact, son rang et son effet vérifiés. Une référence vide ou sans clause laisse la préparation incomplète. Chaque observation matérielle comporte son passage, les faits, la règle datée, les deux issues et la modification attendue. Au retour, le réviseur justifie toute nouveauté par un changement précis et son effet. La fonction sépare les points résolus, les motifs à grouper, les conseils facultatifs et les défauts préexistants à instruire séparément. Un blocage matériel ou une incertitude empêche l’acceptation. Même un dossier de notes sans blocage exige le jugement juridique du réviseur. Aucun de ces résultats ne dispense du bail, de la dernière lecture des SHA, du ticket, de l’attribution et de la discussion, du commentaire au format habituel ni du contrôle et de la fusion protégés.
+
 ### Sources externes et preuve de revue
 
 Les champs structurés `article_id`, `article_ids`, `note_ids` et `incorporated_note_ids` désignent toujours des articles du corpus figé. Une référence interne absente bloque la preuve ; une attestation externe ne peut pas l’exempter.
@@ -146,7 +170,7 @@ Pour une loi autonome, utiliser son identifiant `JORFTEXT…` ou `LEGITEXT…` e
 
 Le contrôle ne consulte pas Légifrance et ne déduit pas le document d’origine d’une simple URL. Il vérifie le contrat de l’attestation du réviseur autorisé et lie les références, versions, motifs et empreintes de ces motifs à la fiche, aux deux révisions et à l’historique durable de revue. Une auto-attestation de l’auteur ne vaut aucune autorisation. Une attestation manquante ou mal formée bloque la preuve.
 
-En présence d’une référence externe attestée, la preuve épingle toutes les fiches déjà acceptées, en plus du corpus complet. Si le texte d’une fiche déjà présente sur la base protégée contient un identifiant hors corpus, celui-ci reste explicitement enregistré comme dépendance opaque ; toutes les fiches acceptées sont alors épinglées aussi. Les références internes structurées de ces fiches restent contrôlées. Aucune indépendance juridique n’est déduite de ces identifiants opaques : une modification du contexte, des motifs ou d’une fiche épinglée empêche la reprise du verdict antérieur.
+Un identifiant hors corpus désigne un autre code ou une loi autonome, qui ne peut pas changer dans ce dépôt. Une référence externe attestée du candidat épingle, en plus du corpus complet, chaque fiche acceptée qui cite le même identifiant. Si le texte d’une fiche déjà présente sur la base protégée contient un identifiant hors corpus, la fiche est rattachée à ses propres articles du corpus et aux articles qu’elle cite. Elle est épinglée selon la règle des dépendances juridiques ci-dessous, ou dès qu’elle partage un identifiant externe avec le candidat. Ses identifiants hors corpus restent alors enregistrés comme dépendances opaques dans la preuve. Une fiche sans aucun article du corpus resterait épinglée pour tous les candidats. Les références internes structurées de ces fiches restent contrôlées. Une modification du contexte, des motifs ou d’une fiche épinglée empêche la reprise du verdict antérieur.
 
 ## File des revues
 
@@ -202,8 +226,67 @@ Le robot utilise la fusion ordinaire de GitHub avec le SHA de tête attendu. Il 
 
 ## Preuve de reprise d’un verdict favorable
 
-Une décision favorable sur la paire exacte peut produire une empreinte de la fiche (diff complet, modes et blobs), du corpus, des notes, des dépendances explicites et structurelles et des contributions intégrées pertinentes, des règles de revue et du validateur, de l’attribution, du ticket, des identités et de l’historique des avis. Les références implicites non résolues élargissent conservativement le périmètre des contributions à vérifier. L’empreinte est conservée dans un artefact immuable du workflow de confiance ; un texte de statut et une URL de run ne suffisent pas à la reproduire. La reprise sur une base ultérieure ou une synchronisation identique exige cet artefact, les mêmes entrées et l’ascendance Git. Les anciens verdicts sans preuve ne sont pas transférables ; le réviseur peut établir une première preuve en statuant sur la paire courante.
+Une décision favorable sur la paire exacte peut produire une empreinte de la fiche (diff complet, modes et blobs), du corpus, des notes, des dépendances explicites et structurelles et des contributions intégrées pertinentes, des règles de revue et du validateur, de l’attribution, du ticket, des identités et de l’historique des avis. L’empreinte est conservée dans un artefact immuable du workflow de confiance ; un texte de statut et une URL de run ne suffisent pas à la reproduire. La reprise sur une base ultérieure ou une synchronisation identique exige cet artefact, les mêmes entrées et l’ascendance Git. Les anciens verdicts sans preuve ne sont pas transférables ; le réviseur peut établir une première preuve en statuant sur la paire courante.
 
 Le contrôleur lit directement les événements durables `CommentDeletedEvent` et les métadonnées des modifications de commentaires de l’API GraphQL. Il ne dépend pas de l’ordre de livraison des notifications. Une suppression de commentaire du réviseur depuis le verdict, une modification même restaurée, un auteur inconnu, une pagination incomplète ou un désaccord entre l’historique et les commentaires courants bloque la reprise. Une suppression dans la même seconde que le verdict est ambiguë et bloque aussi. Un nouveau verdict postérieur aux événements établit une nouvelle référence. Les [événements de suppression](https://docs.github.com/en/graphql/reference/issues#commentdeletedevent) et l’[historique de la PR](https://docs.github.com/en/graphql/reference/pulls#pullrequesttimelineitems) sont relus avant les écritures de confiance.
 
 Le statut `orchestrateur/revue` reste lié à la tête et à la base courantes. La file ne fait que router ; l’unique worker relit la preuve, l’attribution, le ticket, les révisions et les contrôles après la découverte des protections, avant la fusion ordinaire protégée. Une base concurrente est aussi bloquée par la protection stricte GitHub. Les marqueurs de retrait observés sont paginés et durables ; ils ne valent jamais autorisation. Aucun commentaire de décision n’est produit par la reprise automatique.
+
+### Dépendances juridiques d’une preuve
+
+Le corpus complet, ses notes et toutes les entrées de `REVIEW_INPUTS` (protocole, règles de revue, validateur, contrôleur et code de preuve) sont scellés dans chaque preuve. Toute modification de l’un d’eux impose un nouveau verdict, quel que soit le lot.
+
+Pour les contributions déjà intégrées, chaque fiche, candidate ou acceptée, a deux ensembles d’articles du corpus figé :
+
+- **ses articles propres** : son lot (`simplify`, `red-team`) et chaque article désigné par un champ structuré (`article_id`, `article_ids`, `note_ids`, `incorporated_note_ids`), y compris les pistes `cross_lot` et les sources d’une vérification inter-lots ;
+- **ses articles cités** : ses articles propres, plus ceux que son texte ou le texte source de ses articles propres désignent par identifiant, numéro, plage (les plages R./D. suivent leur numérotation commune) ou portée relative (« présent chapitre », « présente section »…).
+
+Une fiche acceptée est épinglée dans la preuve du candidat si elle couvre ou cite l’un de ses articles propres, ou si le candidat cite l’un de ses articles propres. C’est le cas d’un audit `red-team` du même lot, d’une vérification inter-lots ou d’une piste qui porte sur ses articles, d’une fiche qui y renvoie, ou de la réécriture d’un article auquel renvoie le lot. Deux fiches qui citent seulement un même troisième article ne sont pas liées. En revanche, le contrôleur suit les renvois dans le corpus figé : si A dépend de B et que le texte ou une note de B renvoie à C, une fiche portant sur C reste une dépendance. Le contrôleur ne propage pas une simple co-citation dans les fiches acceptées.
+
+« Présente partie » désigne la partie numérotée (« Troisième partie »), non la partie législative ou réglementaire entière. Si le corpus ne donne pas à l’article le niveau visé, la portée est la division supérieure la plus proche qui le contient. Une hiérarchie ambiguë ou absente, une plage mêlant L. et R. ou des bornes inversées épinglent toujours toutes les fiches acceptées. La mention du code entier (« présent code »), d’un autre code, d’un intitulé absolu (« titre II ») ou d’une anaphore (« ci-dessus », « précité ») ne désigne aucun article précis : elle reste couverte par le corpus complet scellé et par les lots propres du candidat, sans épingler à elle seule toutes les fiches acceptées. Si une réserve, une dérogation ou une exception désigne expressément un titre absolu non résolu ou le Code entier, le contrôleur garde le périmètre conservateur : toutes les fiches restent liées.
+
+Conséquence : la fusion d’un lot sans lien juridique avec le candidat laisse sa preuve intacte ; la paire suivante est reprise sans nouveau verdict. La fusion d’une fiche liée, toute modification du corpus ou du protocole invalide la preuve.
+
+### Sources externes dans les fiches déjà intégrées
+
+Pour préparer la reprise de B après A, le réviseur de B relève dans la base
+chaque fiche intégrée qui cite dans sa prose un identifiant d’article extérieur
+au corpus. Une pièce ancienne peut étayer la vérification de la source. Le
+réviseur vérifie le fichier exact, le document officiel, la version applicable
+à la date du corpus, les effets du renvoi et la portée des dépendances entre
+lots pour cette paire. Les anciens verdicts mentionnant les sources externes
+ne précisent pas nécessairement cette portée. La fusion ancienne ne la
+démontre pas. En cas de doute, conserver le traitement ordinaire. La voie
+ADMIN ne produit aucune attestation juridique.
+
+Si la portée est établie pour toutes ces fiches, le réviseur peut joindre
+à son verdict motivé de B un bloc `sources-historiques:v1` en plus de la
+déclaration `integration-prevue:v1`. La première ligne est
+`<!-- sources-historiques:v1`, suivie d’un tableau JSON strict sur une
+seule ligne et de `-->` sur sa propre ligne. Ne pas entourer ce bloc
+de balises de code. Le tableau contient un objet par fiche historique
+concernée, sans doublon ni ajout. Chaque objet contient exactement cinq
+champs.
+
+| Champ | Ce que le réviseur atteste |
+| --- | --- |
+| `path` | Chemin complet de la fiche intégrée dans la base de B. |
+| `blob` | SHA Git du contenu exact de cette fiche. |
+| `sources` | Tableau des seules références extérieures de la fiche, au format de `sources-externes:v1` avec `article_id`, `document_id`, `url`, `version_start` et `evidence`. |
+| `scope` | Ensemble des identifiants de lots du corpus nécessaires pour délimiter les effets juridiques du renvoi. Inclure les dépendances indirectes pertinentes. La liste minimale calculée automatiquement sert à vérifier la couverture des références détectables. |
+| `reason` | Motif précis, de 40 à 4 096 caractères, justifiant cette portée et l’absence d’interaction matérielle entre A et B par cette fiche. |
+
+Le bloc tient dans 32 768 caractères de JSON, pour au plus 16 fiches
+et 256 lots par fiche. Le contrôleur vérifie les octets contre le blob,
+les références structurées du corpus, les identifiants externes, leur URL
+officielle effectivement citée et la cohérence des versions. Il se fonde
+sur la vérification juridique explicite du réviseur identifié par le
+verdict autorisé de B. Il ne consulte pas Légifrance lui-même. La
+déclaration est liée à cette paire et au verdict contrôlé. La question,
+les cas et le motif restent dans le texte visible du commentaire.
+
+Aucune pièce historique facultative ne dispense d’attester les sources
+propres du candidat lorsqu’elles l’exigent. Une pièce manquante ou
+contradictoire empêche la reprise anticipée. Une première revue ordinaire
+valable peut toujours réussir sur la paire courante. Une autre fusion
+indépendante exigera sa propre vérification.
