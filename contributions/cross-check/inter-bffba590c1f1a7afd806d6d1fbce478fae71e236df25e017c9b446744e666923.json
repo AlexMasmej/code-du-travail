@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bffba590c1f1a7afd806d6d1fbce478fae71e236df25e017c9b446744e666923",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5312-35 désigne comme destinataires des données personnelles transmises à France Travail (R. 5312-33, hors lot), pour les seules finalités de R. 5312-32 (hors lot), les agents « désignés et habilités par l'autorité responsable de cet organisme ». R. 5312-19 confie au directeur général toutes les décisions autres que celles relevant du conseil d'administration, l'autorité sur l'ensemble du personnel et la faculté de déléguer sa signature et, dans le cadre fixé par le conseil, ses pouvoirs. La désignation et l'habilitation d'agents relèvent de l'organisation du service et de la gestion du personnel, non des compétences délibératives du conseil d'administration (R. 5312-6, hors lot). L'« autorité responsable » est donc le directeur général, qui peut déléguer cette habilitation, notamment aux directeurs régionaux. La formule générique de R. 5312-35, usuelle dans les textes relatifs aux traitements de données, n'introduit pas une autorité distincte. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049816426", "analysis": "R5312-19 : compétence résiduelle du directeur général."},
+  {"article_id": "LEGIARTI000050943139", "analysis": "R5312-35 : habilitation par l'autorité responsable."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049816426", "LEGIARTI000050943139"], "facts": "Décision du directeur général habilitant des conseillers.", "source_outcome": "Habilitation régulière.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049816426", "LEGIARTI000050943139"], "facts": "Habilitation par un directeur régional délégataire.", "source_outcome": "Régulière si délégation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050943139"], "facts": "Agent non habilité consultant les données.", "source_outcome": "Accès irrégulier.", "draft_outcome": "Même solution."}
+ ]
+}
