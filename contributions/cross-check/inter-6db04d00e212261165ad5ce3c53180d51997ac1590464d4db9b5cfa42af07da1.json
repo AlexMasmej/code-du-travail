@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6db04d00e212261165ad5ce3c53180d51997ac1590464d4db9b5cfa42af07da1",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 1227-1 punit de l'amende des contraventions de cinquième classe le fait de ne pas procéder à la déclaration préalable à l'embauche « dans les conditions déterminées aux articles R. 1221-1 à R. 1221-6 ». R. 1221-4 interdit d'adresser la déclaration plus de huit jours avant l'embauche prévisible ; R. 1221-5 impose la voie électronique ou, à défaut, l'envoi du formulaire par lettre recommandée au plus tard le dernier jour ouvrable précédant l'embauche, l'indisponibilité d'un moyen n'exonérant pas de l'autre. Par l'expression « dans les conditions », l'incrimination couvre non seulement l'absence totale de déclaration mais aussi la déclaration faite hors délai ou hors des formes prescrites : un envoi postal tardif, comme une déclaration électronique après l'embauche, est une déclaration non faite dans les conditions de R. 1221-5. Le lecteur de ces articles, qui fixent des délais sans en indiquer la sanction, gagnerait à un renvoi à R. 1227-1, d'autant que l'absence totale de déclaration peut en outre caractériser le travail dissimulé. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018537748", "analysis": "R1227-1 punit la déclaration non faite dans les conditions prévues."},
+  {"article_id": "LEGIARTI000024214323", "analysis": "R1221-4 fixe la limite des huit jours avant l'embauche."},
+  {"article_id": "LEGIARTI000053220410", "analysis": "R1221-5 fixe forme et délai d'envoi."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018537748", "LEGIARTI000024214323", "LEGIARTI000053220410"], "facts": "Déclaration électronique la veille de l'embauche.", "source_outcome": "Régulière.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018537748", "LEGIARTI000024214323", "LEGIARTI000053220410"], "facts": "Formulaire posté le jour de l'embauche.", "source_outcome": "Contravention de cinquième classe.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024214323"], "facts": "Déclaration envoyée quinze jours avant l'embauche.", "source_outcome": "Prématurée, non conforme.", "draft_outcome": "Même solution."}
+ ]
+}
