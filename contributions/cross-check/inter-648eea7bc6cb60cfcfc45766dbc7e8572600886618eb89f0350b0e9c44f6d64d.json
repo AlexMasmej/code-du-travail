@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-648eea7bc6cb60cfcfc45766dbc7e8572600886618eb89f0350b0e9c44f6d64d",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4534-11 impose, lorsqu'un camion manœuvre (notamment en recul) avec une visibilité insuffisante, ou lors du déchargement d'une benne, qu'« un ou plusieurs travailleurs » dirigent le conducteur et avertissent par la voix ou des signaux les personnes survenant dans la zone. R. 4535-1 soumet les travailleurs indépendants et les employeurs exerçant directement une activité sur un chantier de bâtiment et de génie civil au chapitre IV, sauf les sections 16 (hygiène) et 17 (logement), sous réserve des adaptations de la section. R. 4534-11 n'en est pas exclu. L'obligation porte sur la présence d'une personne qui guide, non sur un statut : le travailleur indépendant soumis au chapitre IV peut remplir ce rôle et, réciproquement, doit l'assurer lorsqu'il conduit ou fait manœuvrer un camion dans ces conditions. Le terme « travailleurs » s'entend donc, sur un chantier, de toute personne y exerçant une activité, salariée ou indépendante. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018528947", "analysis": "R4535-1 soumet les indépendants au chapitre IV."},
+  {"article_id": "LEGIARTI000018529308", "analysis": "R4534-11 impose un guidage des manœuvres."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018528947", "LEGIARTI000018529308"], "facts": "Salarié guidant le recul d'un camion.", "source_outcome": "Obligation remplie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018528947", "LEGIARTI000018529308"], "facts": "Artisan indépendant guidant le camion qui le livre.", "source_outcome": "Obligation remplie.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018528947"], "facts": "Indépendant sans vestiaire sur le chantier.", "source_outcome": "Section 16 non applicable.", "draft_outcome": "Même solution."}
+ ]
+}
