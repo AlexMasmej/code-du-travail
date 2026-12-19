@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8ec03cbc66fa72bfc78d468a91fad72f9b9c1988ad0f311d51f1dcdf6bc67d20",
+ "conclusion": "garder-distinct",
+ "text": "Non. D. 5221-2-1 dispense d'autorisation de travail, pour moins de trois mois, l'étranger venant effectuer en France certaines activités ; le 6° vise les missions d'audit et d'expertise en informatique, gestion, finance, assurance, architecture et ingénierie « lorsqu'il est détaché en application des dispositions de l'article L. 1262-1 ». Cet article régit le détachement par un employeur établi hors de France, pour son compte, intragroupe ou sans destinataire. L. 1262-2 régit un cas distinct : le détachement par une entreprise de travail temporaire étrangère auprès d'une entreprise utilisatrice. Les dispenses d'autorisation de travail, dérogatoires, s'interprètent strictement, et le renvoi exprès au seul L. 1262-1 exclut le salarié intérimaire détaché, qui reste soumis à l'autorisation de travail. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018764665", "analysis": "L1262-1 : détachement par l'employeur."},
+  {"article_id": "LEGIARTI000033329579", "analysis": "D5221-2-1, 6° : renvoi à L. 1262-1."},
+  {"article_id": "LEGIARTI000038156567", "analysis": "L1262-2 : détachement intérimaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018764665", "LEGIARTI000033329579", "LEGIARTI000038156567"], "facts": "Auditeur intérimaire détaché deux mois.", "source_outcome": "Autorisation de travail requise.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018764665", "LEGIARTI000033329579", "LEGIARTI000038156567"], "facts": "Ingénieur détaché par son employeur pour un audit de deux mois.", "source_outcome": "Dispense.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033329579"], "facts": "Mission d'audit de quatre mois.", "source_outcome": "Pas de dispense.", "draft_outcome": "Même solution."}
+ ]
+}
