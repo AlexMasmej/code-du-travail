@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-badcba41d323d24ebb790775e9d533b580db24be4344b45b190206fa6d144a64",
+ "conclusion": "regrouper",
+ "text": "Non, mais il peut obtenir le paiement. L. 3153-2 permet, à défaut d'accord sur le transfert du compte épargne-temps, de consigner auprès d'un organisme tiers les droits convertis en monnaie, et renvoie au décret les conditions de leur déblocage. D. 3154-6 en fixe deux modalités : 1° le transfert, à la demande du salarié, vers le CET ou un plan d'épargne salariale (PEE, PEI, PERCO, PER collectif) « mis en place par son nouvel employeur » ; 2° le paiement, à tout moment, à la demande du salarié ou de ses ayants droit. Le transfert suppose donc un nouvel employeur doté d'un dispositif d'accueil ; le salarié sans nouvel employeur (chômeur, retraité, indépendant) ne peut l'obtenir, mais dispose du paiement immédiat et à tout moment. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033022647", "analysis": "L3153-2 : consignation, renvoi au décret."},
+  {"article_id": "LEGIARTI000038895180", "analysis": "D3154-6 : transfert ou paiement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033022647", "LEGIARTI000038895180"], "facts": "Salarié au chômage demandant le déblocage.", "source_outcome": "Paiement, pas de transfert.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033022647", "LEGIARTI000038895180"], "facts": "Salarié embauché dans une entreprise avec PERCO.", "source_outcome": "Transfert possible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038895180"], "facts": "Ayants droit après décès.", "source_outcome": "Paiement.", "draft_outcome": "Même solution."}
+ ]
+}
