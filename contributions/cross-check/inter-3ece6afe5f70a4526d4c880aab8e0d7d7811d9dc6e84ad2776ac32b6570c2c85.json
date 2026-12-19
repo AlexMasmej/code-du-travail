@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3ece6afe5f70a4526d4c880aab8e0d7d7811d9dc6e84ad2776ac32b6570c2c85",
+ "conclusion": "regrouper",
+ "text": "Oui, pour des jours distincts. L. 3142-123, disposition supplétive relative au report de congés payés en vue d'un congé pour création d'entreprise ou d'un congé sabbatique (L. 3142-120 et suivants, hors lot), accorde en cas de rupture du contrat une indemnité compensatrice pour les droits à congés payés reportés, sauf adhésion obligatoire de l'employeur à une caisse de congés payés. L. 3141-28, d'ordre public, accorde une indemnité compensatrice pour la fraction du congé annuel dont le salarié n'a pas bénéficié. Les deux indemnités portent sur des assiettes différentes : les jours reportés des années antérieures, d'une part, les droits de l'année en cours non pris, d'autre part. Elles se cumulent, sans qu'un même jour soit indemnisé deux fois ; les jours reportés sont valorisés selon les règles de calcul de L. 3141-24 à L. 3141-27. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033006285", "analysis": "L3142-123 : indemnité des congés reportés."},
+  {"article_id": "LEGIARTI000033020681", "analysis": "L3141-28 : indemnité du congé non pris."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033006285", "LEGIARTI000033020681"], "facts": "Démission avec 12 jours reportés et 10 jours de l'année.", "source_outcome": "Indemnisation des 22 jours.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033006285", "LEGIARTI000033020681"], "facts": "Employeur du BTP affilié à une caisse.", "source_outcome": "Pas d'indemnité de L. 3142-123.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033006285", "LEGIARTI000033020681"], "facts": "Même jour revendiqué deux fois.", "source_outcome": "Indemnisé une seule fois.", "draft_outcome": "Même solution."}
+ ]
+}
