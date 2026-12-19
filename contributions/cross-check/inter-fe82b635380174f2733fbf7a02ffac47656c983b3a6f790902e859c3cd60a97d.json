@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-fe82b635380174f2733fbf7a02ffac47656c983b3a6f790902e859c3cd60a97d",
+  "conclusion": "regrouper",
+  "text": "Oui, pour le lecteur : la règle de calcul doit être lue avec la variation qu’elle neutralise. Rédaction proposée, à la fin du second alinéa de l’article L. 5134-26 : « Cette variation est sans incidence sur le calcul de la rémunération due au salarié : pour ce calcul, le nombre d’heures hebdomadaires accomplies est réputé égal à la durée contractuelle (R. 5134-36) ». La mention entre parenthèses conserve à la précision son rang réglementaire. Les règles propres au programme prévisionnel et au délai de prévenance de quinze jours restent à l’article R. 5134-36.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000021338060",
+      "analysis": "R. 5134-36 (version du 1er janvier 2010) s’ouvre par « En application de l’article L. 5134-26 » : la présomption d’heures égales à la durée contractuelle met en œuvre la loi, sans champ propre. Il règle aussi le programme prévisionnel, sujet distinct."
+    },
+    {
+      "article_id": "LEGIARTI000026549784",
+      "analysis": "L. 5134-26 (version du 1er novembre 2012) permet la variation de la durée hebdomadaire pour les contrats à durée déterminée conclus avec une personne publique, sans dépasser la durée légale, et la dit sans incidence sur la rémunération. Il pose le résultat ; le règlement donne la méthode de calcul."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000021338060", "LEGIARTI000026549784"],
+      "facts": "Une commune emploie un titulaire à 24 heures contractuelles, réparties entre 18 et 30 heures selon les semaines.",
+      "source_outcome": "Chaque semaine est payée sur 24 heures.",
+      "draft_outcome": "Les heures sont réputées égales à 24. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000021338060", "LEGIARTI000026549784"],
+      "facts": "La commune prévoit une semaine de 38 heures compensée par des semaines plus courtes.",
+      "source_outcome": "La variation ne peut dépasser la durée légale hebdomadaire : cette semaine n’est pas permise.",
+      "draft_outcome": "Le plafond légal est conservé : elle n’est pas permise. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000021338060", "LEGIARTI000026549784"],
+      "facts": "Une association de droit privé veut appliquer ce lissage à un salarié en contrat d’accompagnement dans l’emploi.",
+      "source_outcome": "La variation est réservée aux personnes publiques ; la présomption qui l’applique ne joue pas.",
+      "draft_outcome": "La présomption suit « cette variation » : elle ne joue pas. Le résultat est le même."
+    }
+  ]
+}
