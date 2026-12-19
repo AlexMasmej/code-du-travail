@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b54503df40d73aec65930da80c206dae34eb76d677a4c20ff2903543f0a3d332",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 1242-2, 3°, ajoute à la définition des emplois saisonniers et d'usage une phrase propre au CDD : « Lorsque la durée du contrat de travail est inférieure à un mois, un seul bulletin de paie est émis par l'employeur. » L. 1251-6, 3°, pour le travail temporaire, renvoie aux emplois saisonniers « définis au 3° de l'article L. 1242-2 » : ce renvoi porte sur la définition du cas de recours, non sur la règle de paie qui suit, laquelle n'est pas un élément de la définition. Le contrat de mission relève d'une relation triangulaire où l'entreprise de travail temporaire, employeur, établit la paie selon ses propres règles et périodicités ; la phrase n'a pas été reprise. Elle ne s'applique donc pas, en tant que telle, aux contrats de mission de moins d'un mois. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000035652955", "analysis": "L1251-6, 3° : renvoi à la définition."},
+  {"article_id": "LEGIARTI000037312980", "analysis": "L1242-2, 3° : bulletin unique pour CDD."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035652955", "LEGIARTI000037312980"], "facts": "Mission saisonnière de trois semaines chevauchant deux mois.", "source_outcome": "Règle du bulletin unique non applicable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035652955", "LEGIARTI000037312980"], "facts": "CDD saisonnier de trois semaines chevauchant deux mois.", "source_outcome": "Un seul bulletin.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035652955"], "facts": "Mission pour accroissement temporaire.", "source_outcome": "Cas de recours, 2°.", "draft_outcome": "Même solution."}
+ ]
+}
