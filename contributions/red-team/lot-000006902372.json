@@ -1,0 +1,44 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006902372",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006902373",
+        "LEGIARTI000006902378"
+      ],
+      "facts": "En 2026, une grève est prévue par des agents employés directement par une commune qui compte exactement 10 000 habitants. Il est admis qu’ils ne relèvent pas d’une entreprise, d’un organisme ou d’un établissement distinct chargé de gérer un service public. Variante : la commune compte 10 001 habitants. Il n’est demandé d’examiner que l’obligation de préavis résultant de ce chapitre.",
+      "expected": "Dans le corpus et la rédaction intégrée, à 10 000 habitants, le 1° de L. 2512-1 ne fait pas entrer ces agents municipaux dans le champ du préavis de L. 2512-2. À 10 001 habitants, ils relèvent de ce chapitre et le préavis est exigé.",
+      "reasoning": "Le seuil communal du 1° est strictement supérieur à 10 000. L. 2512-2 renvoie aux personnels énumérés par L. 2512-1. La rédaction raccourcit la phrase introductive du chapitre sans déplacer le seuil, sans supprimer la catégorie distincte du 2° et sans modifier le renvoi qui commande le préavis."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902378"
+      ],
+      "facts": "Dans un établissement chargé de gérer un service public, un syndicat représentatif remet un préavis complet à la direction pour une grève prévue le 18 mars 2026 à 8 heures. Le préavis parvient effectivement le 12 mars. Variante : il est expédié le 12 et n’arrive que le 13 mars.",
+      "expected": "Le corpus et la rédaction intégrée conduisent à un préavis conforme quant au délai pour l’arrivée du 12 mars et à un préavis tardif pour celle du 13 mars.",
+      "reasoning": "L. 2512-2 exige que le préavis parvienne à la direction cinq jours francs avant le début de la grève. Entre le 12 et le 18 mars, les journées entières du 13 au 17 sont disponibles. Entre le 13 et le 18, il n’en reste que quatre. La date d’expédition ne remplace pas celle de réception, que le passage a conservée."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902391",
+        "LEGIARTI000006902419"
+      ],
+      "facts": "Le 7 mai 2026, au terme d’une conciliation régionale de droit commun, les parties s’accordent sur une prime mais restent en désaccord sur les horaires. Le procès-verbal acte ces deux points et leur est aussitôt notifié. L’accord de conciliation est régulièrement déposé le 11 mai. Variante : l’accord prévoit expressément que la prime s’applique à compter du 1er juin.",
+      "expected": "Dans les deux rédactions, la prime est applicable le 12 mai dans la première situation et le 1er juin dans la variante. La notification immédiate du procès-verbal ne fait pas avancer ce point de départ. Le désaccord sur les horaires ne devient pas un accord.",
+      "reasoning": "L. 2522-5 distingue le constat et la notification du procès-verbal de l’application de l’accord partiel. Son renvoi à L. 2524-5 reste intact. L. 2524-5 donne à l’accord les effets d’un accord collectif et fixe l’application au lendemain du dépôt, sauf stipulation contraire."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902392",
+        "LEGIARTI000018764689",
+        "LEGIARTI000006902404",
+        "LEGIARTI000006902416"
+      ],
+      "facts": "Après l’échec d’une conciliation en 2026, la convention applicable ne prévoit aucun arbitrage contractuel. Un syndicat demande par écrit et de façon motivée l’ouverture d’une médiation. L’employeur refuse l’arbitrage et les deux parties ne s’entendent pas sur le nom du médiateur. Variante : le syndicat demande uniquement que l’autorité nomme un arbitre, l’employeur maintenant son refus.",
+      "expected": "Dans le corpus et la rédaction intégrée, l’autorité administrative peut engager la médiation sur la demande du syndicat et, à défaut d’entente sur le nom, choisir le médiateur sur la liste prévue. Dans les deux situations, le désaccord des parties empêche l’arbitrage sur ces faits.",
+      "reasoning": "L. 2523-1 admet la demande écrite et motivée d’une seule partie pour la médiation administrative, puis L. 2523-2 organise le choix du médiateur faute d’entente. L. 2522-6 et L. 2524-2 exigent un accord commun pour la voie arbitrale dans cette situation. L’autorité de désignation du médiateur ne s’étend pas au choix imposé d’un arbitre."
+    }
+  ]
+}
