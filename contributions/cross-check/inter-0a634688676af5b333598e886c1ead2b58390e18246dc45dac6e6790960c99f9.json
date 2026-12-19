@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0a634688676af5b333598e886c1ead2b58390e18246dc45dac6e6790960c99f9",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 4314-1 et R. 4314-5 organisent la surveillance du marché au titre du règlement (UE) 2019/1020 : les autorités contrôlent les « opérateurs économiques » au sens de l'article 3 de ce règlement (fabricant, mandataire, importateur, distributeur, prestataire de services d'exécution des commandes), et peuvent accéder, entre 8 et 20 heures, aux locaux qu'ils utilisent à des fins professionnelles. R. 4313-86 relève d'un autre régime, celui de l'habilitation des organismes notifiés chargés de la certification de conformité : l'organisme s'engage, comme condition de son habilitation, à laisser les personnes désignées par le ministre accéder à ses locaux et procéder à toutes investigations pour vérifier qu'il remplit toujours les conditions. Un organisme habilité évalue la conformité des produits pour le compte des fabricants ; il ne met pas de produits sur le marché et n'est pas un opérateur économique au sens du règlement. L'accès à ses locaux repose sur son engagement et non sur R. 4314-5, sans les limites horaires de L. 4314-1. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000019760973", "analysis": "R4313-86 : accès aux organismes habilités."},
+  {"article_id": "LEGIARTI000043894043", "analysis": "L4314-1 : surveillance des opérateurs économiques."},
+  {"article_id": "LEGIARTI000045651928", "analysis": "R4314-5 : pouvoirs d'enquête."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019760973", "LEGIARTI000043894043", "LEGIARTI000045651928"], "facts": "Audit d'un organisme notifié par le ministère.", "source_outcome": "Accès sur engagement de R. 4313-86.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019760973", "LEGIARTI000043894043", "LEGIARTI000045651928"], "facts": "Inspection chez un importateur d'EPI.", "source_outcome": "Accès selon R. 4314-5.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043894043"], "facts": "Local professionnel aussi à usage d'habitation.", "source_outcome": "Autorisation de l'occupant.", "draft_outcome": "Même solution."}
+ ]
+}
