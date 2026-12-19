@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6b59702db2facdea8d18de73ea0c0342751650c4a12f95870335058c9f1e75f8",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7221-2, 3°, rend applicables aux salariés employés par des particuliers à leur domicile les articles L. 3141-1 à L. 3141-33 sur les congés payés, « sous réserve d'adaptation par décret en Conseil d'État ». R. 7221-2, de nature réglementaire en Conseil d'État et placé dans le même chapitre, fixe l'indemnité journalière de congé des femmes et hommes de ménage au sixième du salaire hebdomadaire habituel, sauf si la règle du dixième est plus favorable. Il adapte ainsi la règle de calcul de l'indemnité de congé (L. 3141-24, hors lot) à des salariés souvent rémunérés à l'heure ou à la semaine, tout en préservant l'avantage de la règle générale par une comparaison favorable au salarié : c'est une adaptation au sens du 3°. Deux points mériteraient une mise à jour : le texte vise les « femmes et hommes de ménage » et non le salarié de L. 7221-1, et il renvoie, pour la règle du dixième, à R. 7213-9 (hors lot) plutôt qu'à L. 3141-24. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037584106", "analysis": "R7221-2 : indemnité au sixième."},
+  {"article_id": "LEGIARTI000047293314", "analysis": "L7221-2, 3° : adaptation par décret."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037584106", "LEGIARTI000047293314"], "facts": "Femme de ménage payée 300 euros par semaine, un jour de congé.", "source_outcome": "50 euros, sauf dixième plus favorable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037584106", "LEGIARTI000047293314"], "facts": "Dixième de la rémunération annuelle supérieur.", "source_outcome": "Dixième appliqué.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047293314"], "facts": "Licenciement d'une employée à domicile.", "source_outcome": "Code non applicable au-delà des matières listées.", "draft_outcome": "Même solution."}
+ ]
+}
