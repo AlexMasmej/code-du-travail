@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-59586cedaf939a1d6c4e14c956c7fc3f3ac6678d2b97842ff0be5cbf1f211db3",
+ "conclusion": "regrouper",
+ "text": "Deux documents distincts, qui peuvent être transmis ensemble ; le second doit mentionner les postes ajoutés. D. 4622-22 fait adresser par l'adhérent au service interentreprises un document précisant le nombre et la catégorie des travailleurs à suivre et les risques auxquels ils sont exposés, « notamment les risques mentionnés à l'article R. 4624-23 » qui ouvrent droit au suivi individuel renforcé, établi après avis du médecin du travail et du CSE et mis à jour chaque année. R. 4624-23, III, permet à l'employeur de compléter la liste des postes à risques particuliers, par une liste motivée, établie après les mêmes avis, transmise au service et mise à jour tous les ans. 1) La liste du III porte sur des postes et leur motivation ; le document de D. 4622-22 porte sur l'ensemble des effectifs et des risques. Leur objet diffère, mais rien n'interdit un envoi unique comportant la liste en annexe du document : l'envoi du document vaut transmission de la liste s'il la contient, non l'inverse. 2) Les postes ajoutés au titre du III sont des postes « présentant des risques particuliers » au sens de L. 4624-2 et ouvrent droit au suivi renforcé : le document de D. 4622-22, qui vise les risques de R. 4624-23 dans leur ensemble, doit les mentionner. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000045676988", "analysis": "D4622-22 : document annuel des effectifs et risques."},
+  {"article_id": "LEGIARTI000053786012", "analysis": "R4624-23 : liste complémentaire des postes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045676988", "LEGIARTI000053786012"], "facts": "Envoi annuel du document avec la liste en annexe.", "source_outcome": "Double obligation remplie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045676988", "LEGIARTI000053786012"], "facts": "Document omettant un poste ajouté au III.", "source_outcome": "Document incomplet.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053786012"], "facts": "Ajout d'un poste sans motivation écrite.", "source_outcome": "Inscription irrégulière.", "draft_outcome": "Même solution."}
+ ]
+}
