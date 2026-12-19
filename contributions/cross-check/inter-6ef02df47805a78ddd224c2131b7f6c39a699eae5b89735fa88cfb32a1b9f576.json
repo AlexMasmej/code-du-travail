@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6ef02df47805a78ddd224c2131b7f6c39a699eae5b89735fa88cfb32a1b9f576",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4623-39 prévoit que le service de prévention et de santé au travail interentreprises qui ne dispose pas des compétences techniques nécessaires fait appel à un intervenant en prévention des risques professionnels (IPRP) enregistré au titre de L. 4644-1. R. 4644-2 subordonne toute intervention d'un IPRP enregistré à une convention conclue avec « l'employeur ou le président du service de santé au travail interentreprises », précisant les activités confiées, leurs modalités, les moyens et les règles d'accès garantissant son indépendance. Lorsque l'appel émane du service, c'est son président qui conclut la convention de R. 4644-2 ; lorsque l'entreprise recourt directement à un IPRP, c'est l'employeur. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000025275515", "analysis": "R4644-2 : convention par le président du SPSTI."},
+  {"article_id": "LEGIARTI000045676918", "analysis": "R4623-39 : appel par le service."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000025275515", "LEGIARTI000045676918"], "facts": "SPSTI faisant appel à un ergonome enregistré.", "source_outcome": "Convention signée par le président.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000025275515", "LEGIARTI000045676918"], "facts": "Entreprise mandatant directement un IPRP.", "source_outcome": "Convention avec l'employeur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000025275515"], "facts": "Convention muette sur l'accès aux lieux.", "source_outcome": "Contenu obligatoire manquant.", "draft_outcome": "Même solution."}
+ ]
+}
