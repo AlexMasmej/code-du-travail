@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000021490905",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049367545",
+        "LEGIARTI000049367557",
+        "LEGIARTI000006901274"
+      ],
+      "facts": "Le 3 décembre 2026 en France, une intérimaire est en mission sur un poste autorisé du secteur non agricole. Le document unique de l’entreprise utilisatrice identifie pour elle une exposition possible à une substance cancérogène déterminée. Les services de prévention et de santé au travail des deux entreprises sont distincts, sans convention de suivi entre elles. La nature et la durée d’exposition sont connues, le degré reste inconnu. L’entreprise utilisatrice diffère toute information de l’agence jusqu’à la quantification complète.",
+      "expected": "L’entreprise utilisatrice doit transmettre à l’agence les informations relatives à cette salariée, avec la substance, la nature et la durée connues, sans inventer de degré ni attendre de le connaître.",
+      "reasoning": "Dans les deux rédactions de R. 4412-93-1, une exposition possible suffit. La réserve de connaissance porte sur les données d’exposition et ne dispense pas de désigner la substance. R. 4412-93-4 précise la transmission due par l’utilisatrice, responsable de la santé et de la sécurité pendant la mission selon L. 1251-21. Le délai initial de trois mois ouvert en avril 2024 est passé."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049367545",
+        "LEGIARTI000049367549",
+        "LEGIARTI000049367557"
+      ],
+      "facts": "Le 3 décembre 2026 en France, une intérimaire est en mission sur un poste autorisé du secteur non agricole. Le document unique de l’entreprise utilisatrice identifie pour elle une exposition possible à une substance cancérogène déterminée. Les services de prévention et de santé au travail des deux entreprises sont distincts, sans convention de suivi entre elles. L’entreprise utilisatrice donne aux représentants du personnel au CSE un tableau anonyme de la liste. Elle envoie ce même tableau à l’agence, qui ne peut y rattacher aucune ligne à l’intérimaire.",
+      "expected": "La forme anonyme convient pour la consultation collective. L’envoi à l’agence reste insuffisant car il ne permet pas de compléter le dossier de la salariée.",
+      "reasoning": "Les deux textes maintiennent deux destinataires et deux finalités. R. 4412-93-2 prévoit une présentation anonyme pour la délégation du personnel. R. 4412-93-4 impose de transmettre à l’agence les informations concernant cette intérimaire, puis à son service de santé pour le dossier individuel. Il n’exige pas l’envoi des données nominatives des collègues."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049367545",
+        "LEGIARTI000049367557",
+        "LEGIARTI000006901274",
+        "LEGIARTI000043893839"
+      ],
+      "facts": "Le 3 décembre 2026 en France, une intérimaire est en mission sur un poste autorisé du secteur non agricole. Le document unique de l’entreprise utilisatrice identifie pour elle une exposition possible à une substance cancérogène déterminée. Les services de prévention et de santé au travail des deux entreprises sont distincts, sans convention de suivi entre elles. Pendant la mission, le degré d’exposition, désormais connu, est ajouté à la liste. L’entreprise utilisatrice adresse la mise à jour à l’agence. Celle-ci classe le document sans le transmettre, au motif que la surveillance médicale renforcée incombe ici à l’utilisatrice.",
+      "expected": "L’agence doit transmettre l’actualisation à son propre service de prévention et de santé au travail même dans cette hypothèse.",
+      "reasoning": "L. 1251-21 et L. 1251-22 répartissent les responsabilités pendant la mission, dont celles liées à la surveillance renforcée. Le circuit documentaire spécial de R. 4412-93-4 reste explicite dans les deux versions. Il inclut les actualisations et conserve le second envoi par l’agence pour compléter le dossier."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer l’accès anonyme des représentants du personnel et les transmissions individuelles successives pendant une mission d’intérim, y compris lorsque la surveillance renforcée incombe à l’entreprise utilisatrice ?",
+      "article_ids": [
+        "LEGIARTI000049367545",
+        "LEGIARTI000049367549",
+        "LEGIARTI000049367557",
+        "LEGIARTI000006901274",
+        "LEGIARTI000043893839"
+      ]
+    }
+  ]
+}
