@@ -1,0 +1,60 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000038026063",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000038026063",
+        "LEGIARTI000038026047",
+        "LEGIARTI000051289090"
+      ],
+      "facts": "Dans une procédure de pénalité pour résultat insuffisant, le délai initial d’observations de l’employeur expire le 10 juin 2026. Sur demande motivée par la complexité du dossier, une prorogation d’un mois est accordée jusqu’au 10 juillet. L’autorité adresse la notification motivée du taux, reçue à date certaine le 25 août 2026. Comparer avec la même demande de prorogation refusée.",
+      "expected": "La notification du 25 août intervient à temps si la prorogation est accordée, la limite étant alors le 10 septembre. Sans prorogation elle dépasse le 10 août. Les deux rédactions conduisent aux mêmes dates.",
+      "reasoning": "D. 1142-14 renvoie à l’expiration effective du délai du deuxième alinéa de D. 1142-10. Ce délai peut être prolongé, la simple demande ne suffit pas. Les deux mois de notification du taux se distinguent des deux mois qui suivent la transmission du rapport pour informer l’employeur de la sanction envisagée."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038026063",
+        "LEGIARTI000038026059",
+        "LEGIARTI000051289090"
+      ],
+      "facts": "Le délai de mise en conformité expire le 20 février 2026. Le taux notifié est de 0,5 %. L’entreprise a gardé les mêmes 100 salariés pendant toute l’année 2025. Les revenus entrant dans l’assiette, dus et versés en 2025, sont de 4 000 000 €. Comparer leur communication dans le délai de deux mois avec l’absence totale de réponse.",
+      "expected": "Avec réponse dans les délais, la pénalité est de 20 000 €. À défaut, la base de substitution de D. 1142-14 représente 2 400 plafonds mensuels de sécurité sociale. Ce multiplicateur concerne l’assiette avant application du taux et contrôle du plafond légal.",
+      "reasoning": "D. 1142-13 désigne 2025, année civile précédant l’expiration, et non les douze derniers mois glissants. Le raccourcissement du renvoi dans D. 1142-14 conserve ce choix. Le calcul ordinaire donne 4 000 000 × 0,005. Le calcul subsidiaire de la base donne 2 × 100 salariés × 12 mois. Ni l’un ni l’autre ne supprime la limite de 1 % prévue par L. 1142-10."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045669609",
+        "LEGIARTI000045951643",
+        "LEGIARTI000006902439"
+      ],
+      "facts": "Une société de 1 200 salariés depuis cinq exercices clôture le 31 décembre 2024. Deux femmes et trois hommes ont été cadres dirigeants toute l’année. Son unique instance dirigeante, distincte de ces cadres, comprend une femme et deux hommes toute l’année. Un quatrième siège est occupé par une femme non salariée les 183 premiers jours, puis par un homme non salarié les 183 derniers. Les qualifications des deux groupes sont acquises.",
+      "expected": "Les deux textes donnent 40 % de femmes et 60 % d’hommes parmi les cadres dirigeants. Dans l’instance, les proportions avant arrondi sont de 37,5 % et 62,5 %. La seule composition à la clôture donnerait à tort 25 % et 75 %.",
+      "reasoning": "L. 1142-11 distingue les deux populations. D. 1142-15 inclut les membres non salariés et pondère selon le temps passé dans chaque fonction pendant les douze mois de l’exercice. En 2024, 183 jours représentent la moitié de 366 jours. Pour les quatre sièges, les femmes totalisent 1,5 année sur 4 et les hommes 2,5 sur 4. Le calcul des cadres reste indépendant, à 2 sur 5 et 3 sur 5."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045669609",
+        "LEGIARTI000045669624",
+        "LEGIARTI000045669628",
+        "LEGIARTI000045688527",
+        "LEGIARTI000045951643",
+        "LEGIARTI000052437125"
+      ],
+      "facts": "Une société de 1 200 salariés depuis cinq exercices dispose d’un site internet et d’un CSE. Pour l’exercice civil 2025, elle peut calculer les proportions parmi ses cadres dirigeants mais n’a eu aucune instance dirigeante. Elle envisage de ne rien transmettre et d’attendre la publication ministérielle en décembre 2026.",
+      "expected": "Dans les deux versions, les écarts calculables doivent être publiés par l’entreprise au plus tard le 1er mars 2026. L’absence d’instance doit être expliquée aux services ministériels et au CSE. Le calendrier ministériel du 31 décembre ne diffère pas l’obligation de l’entreprise.",
+      "reasoning": "D. 1142-15 distingue les dénominateurs. L’absence de membres ne donne pas deux pourcentages nuls. D. 1142-19 vise expressément l’impossibilité partielle et maintient la télédéclaration ainsi que la mise à disposition dans la base prévue par L. 2312-18, avec les précisions utiles. D. 1142-16 et D. 1142-17 distinguent les responsables de publication. La dérogation de 2022 est épuisée et la publication ministérielle est en vigueur depuis mars 2023."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour calculer la date limite de notification du taux de pénalité, comment distinguer une prorogation accordée du délai d’observations d’une simple demande de l’employeur ?",
+      "article_ids": [
+        "LEGIARTI000038026063",
+        "LEGIARTI000038026047",
+        "LEGIARTI000051289090"
+      ]
+    }
+  ]
+}
