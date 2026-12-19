@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018532223",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000051679293",
+        "LEGIARTI000018532165",
+        "LEGIARTI000051676933",
+        "LEGIARTI000018532346"
+      ],
+      "facts": "Dans la cour d’une entreprise de logistique, huit salariés occupent des postes extérieurs permanents de contrôle des marchandises de 8 h à 16 h. La cour fait partie de l’établissement et ne constitue pas un chantier. Hors épisode de chaleur intense, l’employeur supprime toute eau accessible dans la cour. L’unique distributeur d’eau potable fraîche se trouve dans un autre bâtiment à vingt minutes de marche des postes.",
+      "expected": "Dans les deux rédactions, l’absence d’épisode ne dispense pas d’eau potable fraîche. Le seul distributeur éloigné ne répond pas à l’exigence de proximité.",
+      "reasoning": "Les postes extérieurs entrent dans la définition de R. 4221-1. R. 4225-2 impose de quoi se désaltérer et se rafraîchir sans condition d’alerte. R. 4225-4 exige un poste de distribution proche. Le trajet imposé est ici de quarante minutes aller-retour, sans en déduire un seuil général."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051679293",
+        "LEGIARTI000018532165",
+        "LEGIARTI000051676933",
+        "LEGIARTI000018532346"
+      ],
+      "facts": "Dans la cour d’une entreprise de logistique, huit salariés occupent des postes extérieurs permanents de contrôle des marchandises de 8 h à 16 h. La cour fait partie de l’établissement et ne constitue pas un chantier. Un épisode de chaleur intense au sens réglementaire est établi pour toute la journée. L’eau potable est livrée en quantité suffisante à 8 h au poste de distribution voisin des salariés. Aucun moyen de conservation au frais n’est prévu. Dès midi, toute l’eau disponible est chaude et aucun réapprovisionnement n’intervient.",
+      "expected": "La livraison matinale ne suffit dans aucune des deux versions. Il manque un moyen de maintien au frais sur la journée et, l’après-midi, l’accès même à de l’eau fraîche.",
+      "reasoning": "R. 4463-4 exige pendant l’épisode une quantité suffisante et un moyen de conserver au frais l’eau de boisson à proximité tout au long du travail. Le seul volume livré ne garantit ni cette conservation ni la fraîcheur imposée par R. 4225-2. R. 4225-4 maintient l’exigence de bonne conservation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051679293",
+        "LEGIARTI000018532165",
+        "LEGIARTI000051676933",
+        "LEGIARTI000018532346"
+      ],
+      "facts": "Dans la cour d’une entreprise de logistique, huit salariés occupent des postes extérieurs permanents de contrôle des marchandises de 8 h à 16 h. La cour fait partie de l’établissement et ne constitue pas un chantier. Pendant un épisode de chaleur intense établi pour toute la journée, l’employeur installe une fontaine réfrigérée à côté des postes. Son réservoir se vide à 13 h. Aucun autre approvisionnement en eau n’est disponible jusqu’à 16 h.",
+      "expected": "Les deux textes laissent subsister un défaut de quantité suffisante, même si le dispositif maintient parfaitement au frais toute l’eau qu’il contient.",
+      "reasoning": "R. 4463-4 distingue la fourniture suffisante du moyen de maintien au frais. Trois heures de travail sans eau établissent l’insuffisance sans avoir à fixer un volume forfaitaire par personne. La proximité de la fontaine ne satisfait pas à elle seule la mise à disposition exigée par R. 4225-2."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer l’accès à l’eau et la proximité des points de distribution sur un poste extérieur des exigences de quantité et de maintien au frais pendant un épisode de chaleur intense ?",
+      "article_ids": [
+        "LEGIARTI000051679293",
+        "LEGIARTI000018532165",
+        "LEGIARTI000051676933",
+        "LEGIARTI000018532346"
+      ]
+    }
+  ]
+}
