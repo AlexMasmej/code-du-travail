@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018534233",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000042411489",
+        "LEGIARTI000045205234",
+        "LEGIARTI000041976515"
+      ],
+      "facts": "À Lyon, une salariée justifie du décès de son enfant de 24 ans le 2 février 2026. Elle a déjà pris le congé pour événement familial. Sans dispositif plus favorable, elle sollicite le congé de deuil distinct, pour des absences en avril et juin 2026. Elle prévoit une journée entière puis un bloc de sept jours. Pour chaque période, elle informe son employeur exactement 24 heures avant son début.",
+      "expected": "Les deux périodes sont possibles. La prise antérieure du congé pour événement familial ne retranche aucun jour des huit jours de deuil.",
+      "reasoning": "L. 3142-1-1 préserve le droit du 4° de L. 3142-1. Le décès est postérieur au 1er juillet 2020, l’enfant avait moins de 25 ans et les deux absences interviennent dans l’année. Le préavis minimal est atteint à chaque fois. Source et réécriture de D. 3142-1-1 permettent deux périodes inégales dès lors que chacune atteint un jour."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000042411489",
+        "LEGIARTI000042389627",
+        "LEGIARTI000041976515"
+      ],
+      "facts": "À Lyon, une salariée justifie du décès de son enfant de 24 ans le 2 février 2026. Elle a déjà pris le congé pour événement familial. Sans dispositif plus favorable, elle sollicite le congé de deuil distinct, pour des absences en avril et juin 2026. Elle informe l’employeur une semaine à l’avance de chaque absence. Elle veut prendre une demi-journée puis sept jours et demi en invoquant le minimum du congé de proche aidant.",
+      "expected": "La première fraction est trop courte. Le total de huit jours et la notification anticipée ne suffisent pas à rendre cette répartition conforme.",
+      "reasoning": "Dans les deux rédactions, D. 3142-9 vise le proche aidant. D. 3142-1-1, qui renvoie précisément à L. 3142-1-1, fixe un minimum par période de deuil. Passer de la demi-journée à une journée et réduire la seconde période à sept jours satisfait ce minimum."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000042411489",
+        "LEGIARTI000041976515"
+      ],
+      "facts": "À Lyon, une salariée justifie du décès de son enfant de 24 ans le 2 février 2026. Elle a déjà pris le congé pour événement familial. Sans dispositif plus favorable, elle sollicite le congé de deuil distinct, pour des absences en avril et juin 2026. Elle prend une première journée annoncée trois jours à l’avance. Elle informe ensuite l’employeur le 8 juin à 10 h d’une seconde période de sept jours commençant le 9 juin à 9 h, sans avis antérieur pour celle-ci.",
+      "expected": "La durée des fractions convient, mais la salariée a prévenu trop tard pour la seconde. Un avis le 8 juin à 9 h aurait respecté le délai.",
+      "reasoning": "D. 3142-1-1 ne dispense dans aucune version du délai de L. 3142-1-1 pour chaque absence. Le second intervalle est de 23 heures. L’avance prise pour la première période ne se reporte pas. Aucune déchéance du solde n’est déduite de ce seul calcul."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer le congé pour décès et les huit jours de deuil, vérifier le préavis de chaque fraction et éviter d’y transposer la demi-journée du proche aidant ?",
+      "article_ids": [
+        "LEGIARTI000042411489",
+        "LEGIARTI000042389627",
+        "LEGIARTI000045205234",
+        "LEGIARTI000041976515"
+      ]
+    }
+  ]
+}
