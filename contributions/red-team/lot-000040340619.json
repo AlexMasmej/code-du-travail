@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000040340619",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000041393503",
+        "LEGIARTI000041393499",
+        "LEGIARTI000047452269"
+      ],
+      "facts": "En 2026, la demande de congé de transition professionnelle est écrite, complète et présentée dans les délais. Le projet remplit les conditions de L. 6323-17-1 et les conditions d’ancienneté sont remplies. L’employeur répond par écrit motivé dix jours après réception. Une société à établissement unique hors travail temporaire veut différer le congé au seul motif qu’un salarié est déjà en congé de transition pendant toute la période demandée. Aucun refus de mobilité antérieur. L’effectif de référence, stable depuis dix ans, est de 99 salariés en A et de 100 en B. Le demandeur serait le deuxième absent à ce titre.",
+      "expected": "Le report pour simultanéité est possible en A. Il ne l’est pas sur ce seul fondement en B, où deux absents représentent exactement 2 %. Dans les deux cas, le nombre d’absents ne justifie pas un refus définitif.",
+      "reasoning": "Les deux rédactions de R. 6323-10-1 placent 100 salariés dans le a) du 2° du I. Le seuil y est dépassé seulement au-delà de 2 %. À 99 salariés, le b) limite le congé à un bénéficiaire à la fois. Les motifs de refus de R. 6323-10 sont distincts."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000041393499",
+        "LEGIARTI000038951495",
+        "LEGIARTI000047452269"
+      ],
+      "facts": "En 2026, la demande de congé de transition professionnelle est écrite, complète et présentée dans les délais. Le projet remplit les conditions de L. 6323-17-1 et les conditions d’ancienneté sont remplies. L’employeur répond par écrit motivé dix jours après réception. L’entreprise, hors travail temporaire, emploie depuis dix ans exactement 300 salariés répartis entre quatre établissements. Dans celui de 75 salariés où travaille Ana depuis cinq ans, un autre salarié est déjà en congé de transition pour toute la période visée. L’employeur n’invoque que cette simultanéité. Il a refusé à Ana une demande régulière de mobilité volontaire sécurisée pour exercer dans une autre entreprise. Variante, il a opposé deux refus successifs à deux demandes de ce type avant la demande de congé.",
+      "expected": "Avec un seul refus, le report au titre de l’absence simultanée est possible. Après deux refus successifs, le plafond d’un bénéficiaire par établissement de moins de 100 salariés n’est plus opposable à Ana.",
+      "reasoning": "L. 1222-12 retient l’effectif de l’entreprise pour l’accès à la mobilité, ici exactement 300, alors que le quota de R. 6323-10-1 se lit à l’échelle de l’établissement. Dans la source comme dans le projet, le renvoi au 2° entier écarte aussi son b) après deux refus. Le cas ne tranche aucun autre motif de report."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000041393503",
+        "LEGIARTI000041393499",
+        "LEGIARTI000047452269"
+      ],
+      "facts": "En 2026, la demande de congé de transition professionnelle est écrite, complète et présentée dans les délais. Le projet remplit les conditions de L. 6323-17-1 et les conditions d’ancienneté sont remplies. L’employeur répond par écrit motivé dix jours après réception. Un intérimaire présente sa demande à son entreprise de travail temporaire pendant la mission au cours de laquelle commence la formation. Le projet vise un changement de métier dans le même secteur et dure exactement 1 200 heures. Variante A, le projet dure 1 201 heures. Variante B, il dure 1 200 heures mais vise une qualification dans un autre secteur d’activité. Aucune autre exception ne joue.",
+      "expected": "Le report lié à la mission est possible à 1 200 heures dans le même secteur. Il est exclu en A comme en B. Le régime général de report du I ne prend pas le relais.",
+      "reasoning": "Le III de R. 6323-10-1 conserve dans les deux textes une inégalité stricte et deux exceptions autonomes. Une heure supplémentaire suffit en A. En B, le changement de secteur suffit à lui seul. R. 6323-10 désigne l’entreprise de travail temporaire comme destinataire de la demande."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Après deux refus de mobilité volontaire sécurisée, comment distinguer l’effectif de l’entreprise ouvrant accès à la mobilité et celui de l’établissement servant au calcul des absences simultanées pour congé de transition ?",
+      "article_ids": [
+        "LEGIARTI000041393499",
+        "LEGIARTI000038951495",
+        "LEGIARTI000047452269"
+      ]
+    }
+  ]
+}
