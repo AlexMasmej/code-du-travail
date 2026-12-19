@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000028699416",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000028699416",
+        "LEGIARTI000046346263",
+        "LEGIARTI000018533516"
+      ],
+      "facts": "Le dimanche 4 octobre 2026, deux collègues d’un même hôtel travaillent régulièrement à Lyon. L’employeur a expressément autorisé l’utilisation dominicale pour les salariés travaillant ce jour. Les repas sont éligibles et pris à Lyon auprès de restaurants acceptant les titres. Avant émission des titres électroniques, la salariée a été informée de la décision. Son solde personnel de titres valides est de 60 euros. Après un premier débit de 16,40 euros pour le déjeuner, elle veut régler 8,61 euros au dîner dans un autre restaurant le même jour. Elle n’a rien payé d’autre en titres.",
+      "expected": "L’usage dominical est permis. Au dîner, elle ne peut mobiliser que 8,60 euros au maximum en titres et doit couvrir au moins un centime autrement. Si le dîner coûte 8,59 euros, seul ce montant est débité en cas de paiement intégral par titres.",
+      "reasoning": "La titulaire utilise ses propres titres conformément à R. 3262-7. L’exception de R. 3262-8 ne fait pas disparaître le plafond quotidien de R. 3262-10. Les deux versions conduisent à 25,00 − 16,40 = 8,60 euros. Le solde disponible et le changement de restaurant ne réinitialisent pas la limite."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000028699416",
+        "LEGIARTI000046346263",
+        "LEGIARTI000018533518",
+        "LEGIARTI000018533516"
+      ],
+      "facts": "Le dimanche 4 octobre 2026, deux collègues d’un même hôtel travaillent régulièrement à Lyon. L’employeur a expressément autorisé l’utilisation dominicale pour les salariés travaillant ce jour. Les repas sont éligibles et pris à Lyon auprès de restaurants acceptant les titres. Les titres papier valides portent une mention très apparente autorisant cet usage. Le premier salarié confie au second un titre de 10 euros qui lui a été personnellement remis. Le second veut l’utiliser pour son propre repas de 10 euros sans autre dépense en titres ce jour-là.",
+      "expected": "Le second salarié ne peut utiliser le titre confié. Avec un titre identique que l’employeur lui aurait remis personnellement pour un repas compris dans son horaire, ces obstacles seraient levés.",
+      "reasoning": "L’appartenance à la même entreprise de R. 3262-6 ne suffit pas. R. 3262-7 réserve l’usage au bénéficiaire individuel. Dans le texte initial comme dans le projet, ni la décision de R. 3262-8 ni le respect du plafond de R. 3262-10 ne permettent le transfert."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018533508",
+        "LEGIARTI000046346263",
+        "LEGIARTI000018533518",
+        "LEGIARTI000018533516"
+      ],
+      "facts": "Une salariée quitte définitivement son employeur lyonnais le 30 octobre 2026. Elle détient sept titres papier valides de 10 euros remis par cet employeur pour sept repas distincts compris dans ses horaires. Elle a payé 4 euros par titre, le reste étant financé par l’entreprise. Aucun échange ni commission ne sont en cause. Elle propose de les laisser à un collègue.",
+      "expected": "À son départ, elle remet les sept titres à son employeur et obtient 28 euros. Le montant n’est limité ni à 25 euros ni à une seule journée de repas.",
+      "reasoning": "Le collègue ne peut employer ces titres personnels malgré R. 3262-6, compte tenu de R. 3262-7. R. 3262-11 retient la contribution versée, soit 7 × 4 euros, et non les 70 euros de valeur faciale. R. 3262-10 limite l’utilisation en paiement, pas la restitution au départ. Les deux versions concordent."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L’autorisation dominicale modifie-t-elle le plafond journalier ou le caractère personnel des titres-restaurant, et ce plafond joue-t-il lors de leur restitution au départ ?",
+      "article_ids": [
+        "LEGIARTI000028699416",
+        "LEGIARTI000046346263",
+        "LEGIARTI000018533508",
+        "LEGIARTI000018533518",
+        "LEGIARTI000018533516"
+      ]
+    }
+  ]
+}
