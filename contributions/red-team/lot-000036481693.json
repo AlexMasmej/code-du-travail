@@ -1,0 +1,52 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000036481693",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000045680873",
+        "LEGIARTI000036411558",
+        "LEGIARTI000035609780",
+        "LEGIARTI000043975179"
+      ],
+      "facts": "Une entreprise de 900 salariés répartis dans trois établissements décide une réorganisation dépassant les pouvoirs des chefs d’établissement, sans aucune adaptation spécifique locale. Le CSE central reçoit directement de l’employeur toutes les informations requises le 12 mars 2026. Un expert intervient régulièrement le 20 mars. Aucun délai légal spécial, aucun accord sur les délais, aucune prolongation judiciaire. Le comité reste silencieux au 18 mai.",
+      "expected": "Le CSE central est réputé consulté avec avis négatif à l’expiration du 12 mai, dans les deux versions. Ni le 20 mai ni le 12 juin ne sont les échéances applicables.",
+      "reasoning": "L. 2316-1, 1°, réserve ici la consultation au niveau central. La transmission prévue aux comités locaux ne vaut pas consultation à deux niveaux. Suivant L. 2312-16 et R. 2312-5, le point de départ est le 12 mars. Dans R. 2312-6 I, « ce délai » conserve le point de départ du premier alinéa. L’expert porte la durée totale à deux mois sans faire repartir le délai."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045680873",
+        "LEGIARTI000036411558",
+        "LEGIARTI000035609780",
+        "LEGIARTI000036761997"
+      ],
+      "facts": "Dans une entreprise de 900 salariés, la consultation du CSE central et de deux CSE d’établissement A et B est requise, donnée du cas. Aucun accord sur l’ordre ou les délais, aucun délai légal spécial ni prolongation judiciaire. L’employeur communique directement à chacun les informations complètes le 12 mars 2026. Une seule expertise intervient régulièrement au niveau central. A et B rendent chacun un avis favorable le 4 juin. A le transmet au central le 5 juin et B le 8 juin. Le central ne rend aucun avis.",
+      "expected": "A respecte la date limite. L’avis de B est réputé négatif malgré le vote du 4 juin. Le central est réputé consulté avec avis négatif à l’expiration du 12 juin dans les deux textes.",
+      "reasoning": "En l’absence d’accord, L. 2316-22 renvoie au décret. R. 2312-6 I porte le délai total à trois mois dès une expertise lorsque la consultation se déroule aux deux niveaux. Du 12 mars au 12 juin, les deux mois et les trois mois ne se cumulent pas. Le II impose à chaque établissement de rendre et transmettre son avis au plus tard sept jours avant le 12 juin, soit le 5 juin inclus. Une transmission le 8 ne satisfait pas cette double exigence."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045680873",
+        "LEGIARTI000036411558",
+        "LEGIARTI000038791194",
+        "LEGIARTI000035609780"
+      ],
+      "facts": "Dans une entreprise de 250 salariés à établissement unique, le CSE reçoit directement le 12 mars 2026 des informations précises et écrites faisant valablement courir le délai, point acquis. Un expert intervient régulièrement. Aucun accord de délai ni délai légal spécial. Le 23 mars, le comité saisit le président du tribunal judiciaire pour obtenir des éléments complémentaires. Le 21 avril, celui-ci rejette la demande sans prolonger le délai. Variante où il constate des difficultés particulières d’accès aux informations nécessaires et prolonge expressément le délai jusqu’au 29 mai inclus. Le comité n’a donné aucun avis le 18 mai.",
+      "expected": "Au 18 mai, le comité est réputé avoir rendu un avis négatif dans le premier cas. Dans la variante, il a encore le temps de répondre. Les deux rédactions aboutissent à cette distinction.",
+      "reasoning": "Le délai avec expert de R. 2312-6 I vient normalement à échéance le 12 mai, deux mois après la communication prévue par R. 2312-5. L. 2312-15 distingue la saisine sans prolongation automatique de la décision judiciaire qui peut prolonger le délai. L. 2312-16 attache l’avis négatif à l’expiration du délai applicable, y compris celui prolongé par le juge."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quand un expert intervient, comment distinguer la simple transmission aux établissements de leur consultation obligatoire pour déterminer le terme du délai central et, le cas échéant, la date limite de transmission des avis locaux ?",
+      "article_ids": [
+        "LEGIARTI000045680873",
+        "LEGIARTI000036411558",
+        "LEGIARTI000035609780",
+        "LEGIARTI000036761997",
+        "LEGIARTI000043975179"
+      ]
+    }
+  ]
+}
