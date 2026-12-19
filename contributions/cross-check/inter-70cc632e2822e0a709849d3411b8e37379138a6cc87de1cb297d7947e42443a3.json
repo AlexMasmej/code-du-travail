@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-70cc632e2822e0a709849d3411b8e37379138a6cc87de1cb297d7947e42443a3",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2333-1 compose le comité de groupe du chef de l'entreprise dominante, assisté de deux personnes à voix consultative, et de représentants du personnel, et renvoie au décret en Conseil d'État le seul « nombre maximum des représentants du personnel ». D. 2332-2, pris sur ce renvoi, fixe au premier alinéa à trente membres au plus « la représentation du personnel au comité de groupe », puis plafonne au second alinéa « le nombre de membres du comité de groupe » au double du nombre d'entreprises dotées d'un CSE lorsqu'elles sont moins de quinze. Le second alinéa poursuit le premier et ne peut excéder l'habilitation légale, limitée aux représentants du personnel : les « membres » visés sont ceux de la représentation du personnel. Le chef d'entreprise et ses deux assistants ne sont pas décomptés. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902139", "analysis": "L2333-1 : composition, décret pour les représentants."},
+  {"article_id": "LEGIARTI000037538208", "analysis": "D2332-2 : plafonds de représentants."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902139", "LEGIARTI000037538208"], "facts": "Groupe de cinq entreprises dotées d'un CSE.", "source_outcome": "Dix représentants au plus.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902139", "LEGIARTI000037538208"], "facts": "Décompte incluant le président et ses assistants.", "source_outcome": "Décompte erroné.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037538208"], "facts": "Groupe de vingt entreprises dotées d'un CSE.", "source_outcome": "Trente représentants au plus.", "draft_outcome": "Même solution."}
+ ]
+}
