@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-90450ee9a4f066fd255859c5da4bb61309a117d11589ca48eb3284b4bf60632e",
+ "conclusion": "arbitrage-requis",
+ "text": "Probablement oui, mais le texte est ambigu. L. 4521-1 étend le titre, dont L. 4522-2, aux établissements comprenant une installation nucléaire de base, une installation classée Seveso seuil haut (liste de L. 515-36 du code de l'environnement) ou une installation minière. L. 4522-2 impose à l'employeur une formation pratique des entreprises extérieures et travailleurs indépendants aux risques liés à la nature de l'intervention « ou de la proximité de l'installation classée ». L. 4142-3 ne vise, pour le financement par l'entreprise utilisatrice, que les établissements Seveso et miniers, et non les INB. Une INB n'est pas une « installation classée » au sens du code de l'environnement ; la lettre de L. 4522-2, rédigée avant l'extension du titre aux INB, ne la vise pas. Mais l'application du titre aux INB par L. 4521-1 serait privée d'effet sur ce point si la formation n'y était pas due, et le risque de proximité y est au moins aussi grand. La formation paraît due, sans la règle de financement dérogatoire de L. 4142-3. Une mise en cohérence de la rédaction est souhaitable.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903233", "analysis": "L4522-2 : « installation classée »."},
+  {"article_id": "LEGIARTI000027722957", "analysis": "L4521-1 : champ incluant les INB."},
+  {"article_id": "LEGIARTI000027722968", "analysis": "L4142-3 : financement, sans INB."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903233", "LEGIARTI000027722957", "LEGIARTI000027722968"], "facts": "Sous-traitant intervenant dans une centrale nucléaire sans installation Seveso.", "source_outcome": "Formation probablement due, financement de droit commun.", "draft_outcome": "À arbitrer."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903233", "LEGIARTI000027722957", "LEGIARTI000027722968"], "facts": "Site Seveso seuil haut.", "source_outcome": "Formation due, financée par l'entreprise utilisatrice.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000027722957"], "facts": "Établissement sans INB, Seveso ni mine.", "source_outcome": "Titre inapplicable.", "draft_outcome": "Même solution."}
+ ]
+}
