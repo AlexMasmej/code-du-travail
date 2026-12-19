@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7e5383e872a4387f0fa6b28d12ac17baac26e1b4018b44d8a0ccdcf5664a046f",
+ "conclusion": "regrouper",
+ "text": "Oui, la liste est limitative. R. 5132-27 énumère les structures avec lesquelles le préfet « peut conclure » une convention d'atelier et chantier d'insertion : organisme de droit privé à but non lucratif ayant pour objet l'insertion, CCAS, communes, EPCI, syndicats mixtes, départements, chambres d'agriculture, établissements d'enseignement professionnel et agricole de l'État, ONF. Il s'agit d'une liste fermée d'organismes porteurs, conditionnant l'accès à l'aide publique. L. 5132-15-1 vise les ateliers et chantiers « quel que soit leur statut juridique » pour leur ouvrir la conclusion de CDD d'insertion : la formule couvre la diversité des statuts admis par le décret (associations, collectivités, établissements publics), non une ouverture aux sociétés commerciales. Une société à but lucratif ne peut donc obtenir de convention ACI ; elle peut relever d'autres structures d'insertion, comme l'entreprise d'insertion. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000042674137", "analysis": "L5132-15-1 : quel que soit leur statut."},
+  {"article_id": "LEGIARTI000049754344", "analysis": "R5132-27 : liste limitative."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000042674137", "LEGIARTI000049754344"], "facts": "SARL demandant une convention ACI.", "source_outcome": "Refus.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000042674137", "LEGIARTI000049754344"], "facts": "Association d'insertion.", "source_outcome": "Convention possible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000042674137"], "facts": "CDD d'insertion de trois mois.", "source_outcome": "Durée minimale de quatre mois.", "draft_outcome": "Même solution."}
+ ]
+}
