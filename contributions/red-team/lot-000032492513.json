@@ -1,0 +1,63 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000032492513",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000024280460",
+        "LEGIARTI000024280477",
+        "LEGIARTI000032493169",
+        "LEGIARTI000032493163",
+        "LEGIARTI000022926927",
+        "LEGIARTI000032493154",
+        "LEGIARTI000024280536",
+        "LEGIARTI000024280554",
+        "LEGIARTI000032493148"
+      ],
+      "facts": "Scrutin TPE. Une électrice inscrite a reçu le document d’identification. Elle expédie son bulletin pour A sous pli officiel régulier puis, pendant le même scrutin et avant le traitement de ce pli, s’identifie, atteste sa capacité civique, exprime et valide un vote électronique pour B. Réception et émargement électroniques sont confirmés. Le pli parvient dans les délais par le prestataire habilité. Variante avec les deux actes inversés, vote électronique validé avant l’envoi postal.",
+      "expected": "Dans les deux ordres et les deux rédactions, seul B est retenu. Si elle a déjà voté en ligne, l’électrice n’est plus admise à voter par courrier. Si elle a envoyé son bulletin en premier, cet envoi ne donne pas la priorité à A.",
+      "reasoning": "L. 2122-10-7 ouvre deux canaux. Le raccourci de R. 2122-72 conserve le renvoi à R. 2122-74 sans neutraliser R. 2122-55. Ce dernier vise directement le vote électronique antérieur à l’envoi. Pour l’ordre inverse, R. 2122-79 tranche sans condition de chronologie. R. 2122-87, 2° prévoit le non-dépouillement et l’annexion du pli. R. 2122-86, 1° vise la destruction immédiate du vote postal avec mention au procès-verbal si le double vote est constaté à la mise à jour de l’émargement. Ces textes concordent sur le décompte. Le cas ne détermine pas comment conserver matériellement le pli tout en détruisant le vote."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000024280472",
+        "LEGIARTI000032493163",
+        "LEGIARTI000032493160",
+        "LEGIARTI000032493154",
+        "LEGIARTI000024280524",
+        "LEGIARTI000024280526",
+        "LEGIARTI000032493148"
+      ],
+      "facts": "Une électrice munie de son document d’identification, sans vote électronique, utilise le bulletin et l’enveloppe de retour officiels. Le pli cacheté porte la mention « Vote par correspondance ». Il est remis à temps au centre de traitement par un voisin qui ne travaille pas pour le prestataire postal mandaté. Variante identique avec remise par ce prestataire dans le cadre de sa mission.",
+      "expected": "Dans les deux textes, le pli apporté par le voisin est conservé fermé et annexé au procès-verbal sans dépouillement. Dans la variante, le pli satisfait aux exigences de provenance et de présentation, sans que cela garantisse la validité de son contenu.",
+      "reasoning": "R. 2122-72 et R. 2122-73 maintiennent le renvoi aux modalités d’envoi et le matériel requis. La destination prévue par R. 2122-53 et R. 2122-74 ne suffit pas. R. 2122-75 et R. 2122-76 exigent aussi une remise par le prestataire postal mandaté. R. 2122-87, 1° confirme le sort du pli remis par un tiers extérieur à ce prestataire."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000032493163",
+        "LEGIARTI000032493160",
+        "LEGIARTI000032493154",
+        "LEGIARTI000024280554",
+        "LEGIARTI000032493145",
+        "LEGIARTI000024280561"
+      ],
+      "facts": "Un électeur a reçu son document d’identification et n’a pas voté en ligne. Le prestataire postal mandaté remet dans les délais son pli officiel cacheté et correctement marqué. Lors du contrôle de recevabilité, après émargement régulier, on trouve dans la même enveloppe deux bulletins en faveur de deux candidatures différentes, A et B, toutes deux régulièrement publiées et recevables.",
+      "expected": "Ni A ni B ne reçoit de voix au titre de cet envoi. Les matériels écartés sont annexés au procès-verbal avec indication sur chacun du motif de son annexion. Même résultat dans la source et la réécriture.",
+      "reasoning": "Le bulletin sert à la fois à l’émargement et à l’expression du choix selon R. 2122-73. Le respect de l’envoi prévu par R. 2122-72 et R. 2122-74 ne dispense pas du contrôle distinct de R. 2122-86, 2°. R. 2122-88, 3° exclut précisément les bulletins multiples pour des candidatures différentes. R. 2122-89 règle leur annexion. Le cas ne transpose pas cette exclusion à deux bulletins identiques."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter ensemble la priorité du vote électronique quel que soit l’ordre des deux votes, l’annexion du pli non dépouillé et la destruction du vote postal constaté en double lors de l’émargement, sans confondre le pli avec le vote ?",
+      "article_ids": [
+        "LEGIARTI000024280477",
+        "LEGIARTI000032493169",
+        "LEGIARTI000032493163",
+        "LEGIARTI000024280536",
+        "LEGIARTI000024280554",
+        "LEGIARTI000032493148"
+      ]
+    }
+  ]
+}
