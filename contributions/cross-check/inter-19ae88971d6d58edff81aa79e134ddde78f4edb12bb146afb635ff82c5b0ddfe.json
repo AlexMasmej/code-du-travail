@@ -1,0 +1,43 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-19ae88971d6d58edff81aa79e134ddde78f4edb12bb146afb635ff82c5b0ddfe",
+  "conclusion": "garder-distinct",
+  "text": "Oui : une mention de lecture est utile sous L. 6323-27, par exemple « Montant annuel et plafond : article R. 6323-22 ». La loi pose la méthode et deux conditions, que les chiffres seuls ne rappellent pas. Rédaction commune testée, qui remplacerait L. 6323-27 et le premier alinéa de R. 6323-22 : « Le compte du travailleur mentionné à l’article L. 6323-25 est alimenté de 500 euros par an, dans la limite de 5 000 euros. » Elle est rejetée : elle perd l’exigence du paiement effectif de la contribution et place dans la loi des montants que celle-ci confie au décret. Le calcul au prorata, qui forme le deuxième alinéa de R. 6323-22 avec l’arrondi, n’est pas remplacé et subsiste ; mais il renvoie au « montant mentionné au I », déplacé dans la loi, ce qui rend son application incertaine.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000037385125",
+      "analysis": "L. 6323-27 (version du 1er janvier 2019) renvoie au décret le montant annuel et un plafond d’au plus dix fois ce montant. Il subordonne l’alimentation à l’acquittement effectif de la contribution et réduit le montant en cas d’activité sur une partie de l’année."
+    },
+    {
+      "article_id": "LEGIARTI000037385133",
+      "analysis": "L. 6323-25 (version du 1er janvier 2019) désigne les bénéficiaires, indépendants, libéraux, non-salariés, conjoints collaborateurs et artistes auteurs, et rattache leurs droits à la contribution à la formation. Il ne fixe aucun montant."
+    },
+    {
+      "article_id": "LEGIARTI000039216085",
+      "analysis": "R. 6323-22 (version du 14 octobre 2019) fixe 500 euros par année de travail et 5 000 euros au plus, exactement dix fois plus, comme la loi le permet. Il reprend le prorata et précise l’arrondi, mais ne rappelle pas la condition de paiement de la contribution."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000037385125", "LEGIARTI000037385133", "LEGIARTI000039216085"],
+      "facts": "Une travailleuse indépendante exerce toute l’année et a payé sa contribution à la formation. Son compte présente 1 000 euros.",
+      "source_outcome": "Elle relève de L. 6323-25 et remplit les conditions de L. 6323-27. Son compte reçoit 500 euros (R. 6323-22) et passe à 1 500 euros.",
+      "draft_outcome": "Le compte reçoit 500 euros et passe à 1 500 euros. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000037385125", "LEGIARTI000037385133", "LEGIARTI000039216085"],
+      "facts": "Un autre indépendant exerce toute l’année mais n’a pas payé la contribution à la formation dont il est redevable.",
+      "source_outcome": "Il relève de L. 6323-25, mais l’alimentation est subordonnée au paiement effectif (L. 6323-27). Les 500 euros de R. 6323-22 ne sont pas inscrits.",
+      "draft_outcome": "Aucune condition de paiement n’est posée. Le compte reçoit 500 euros. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000037385125", "LEGIARTI000037385133", "LEGIARTI000039216085"],
+      "facts": "Une personne s’installe en profession libérale et exerce la moitié de l’année. Sa contribution est payée et son compte est vide.",
+      "source_outcome": "Elle relève de L. 6323-25. Le montant est réduit au prorata (L. 6323-27 et R. 6323-22) : le compte reçoit 250 euros.",
+      "draft_outcome": "Le deuxième alinéa de R. 6323-22, non remplacé, maintient le prorata en renvoyant au montant « mentionné au I ». Si ce renvoi est lu comme visant les 500 euros de la nouvelle phrase, le compte reçoit 250 euros, comme selon les sources ; s’il est tenu pour privé d’objet, le montant est incertain. Le résultat est le même ou incertain ; il ne diffère pas certainement des sources."
+    }
+  ]
+}
