@@ -1,0 +1,48 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033288692",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000033337191",
+        "LEGIARTI000033023392"
+      ],
+      "facts": "Pour la mesure nationale et interprofessionnelle, une fédération adhère à trois organisations ayant statutairement vocation à ce niveau. Son assiette vérifiée est de 200 entreprises et 4 000 salariés. Elle déclare et communique une répartition de 140, 40 et 20 entreprises. Autre hypothèse avec 141, 40 et 19 entreprises. Les adhésions sont acquises et toutes les cotisations sont à jour.",
+      "expected": "Dans les deux textes, la première clé respecte le minimum et donne respectivement 2 800, 800 et 400 salariés. La seconde échoue pour la troisième organisation même si les 200 entreprises restent réparties.",
+      "reasoning": "D. 2152-9-1 fixe à 10 % le minimum par destinataire du dernier alinéa de L. 2152-4. La première clé donne 70 %, 20 % et 10 %, à appliquer aussi aux 4 000 salariés. Dans la variante, 19 sur 200 donnent 9,5 %. Le seuil de 8 % du 3° de L. 2152-4 concerne l’audience globale et ne valide pas une clé inférieure au minimum."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030730098",
+        "LEGIARTI000033288654",
+        "LEGIARTI000051374362"
+      ],
+      "facts": "Une organisation candidate au niveau national et multiprofessionnel dans le spectacle vivant et enregistré compte quatorze organisations d’employeurs admises pour le 3° de L. 2152-2. Une quinzième, du même champ éligible, adhère en cours d’année. Le tarif normal est de 2 000 euros. Une délibération de l’organe compétent de la candidate prévoit pour ce motif une cotisation de 1 000 euros, ou de 990 euros dans une variante. Le montant réduit est intégralement payé dans les délais. La bénéficiaire du paiement est identifiée pour l’adhérente, la réalité de l’adhésion est établie et aucune autre règle tarifaire ne joue.",
+      "expected": "À 1 000 euros, le minimum de quinze est atteint. À 990 euros, la réduction ne permet plus de retenir la quinzième organisation au titre du régime réduit. Les deux rédactions donnent le même résultat sur ce critère.",
+      "reasoning": "R. 2152-10 borne la réduction à la moitié du tarif. Le premier rabais est de 1 000 euros, soit 50 %. Le second atteint 1 010 euros, soit 50,5 %. La délibération seule ne suffit pas à franchir cette limite. Le contrôle ministériel de la réalité de l’adhésion prévu par R. 2152-11 ne dispense pas de cette condition. Le 3° de L. 2152-2 exige au moins quinze organisations, sans préjuger des autres critères."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000030730098",
+        "LEGIARTI000033288654",
+        "LEGIARTI000030730582",
+        "LEGIARTI000051374362"
+      ],
+      "facts": "Une candidate nationale et multiprofessionnelle de l’économie sociale et solidaire joint à sa déclaration les statuts, le récépissé, toutes les justifications du 2° de R. 2152-15 et la liste de ses quinze organisations adhérentes. Elle n’a aucune structure territoriale statutaire. Elle joint des relevés de virements qui n’indiquent pas les règles de cotisation. Variante où elle joint aussi le barème et toutes les règles de cotisation fixées par son organe compétent.",
+      "expected": "Dans les deux versions, la première déclaration manque des règles exigées au 4°. La seconde satisfait à cette exigence documentaire. Aucune règle territoriale supplémentaire n’est due dans ce cas. Le cas ne tranche ni la régularisation ni la représentativité finale.",
+      "reasoning": "R. 2152-15 distingue la liste du 3° et les règles du 4°. Les virements prouvent des versements sans indiquer la règle qui permet de les apprécier au regard de R. 2152-10. La réserve « le cas échéant » concerne la partie territoriale. Fournir les règles ne remplace pas le contrôle du ministre prévu à R. 2152-11."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer, au niveau national et multiprofessionnel, les quinze adhésions requises, la preuve des règles de cotisation et la vérification de chaque réduction lorsque la quinzième organisation a adhéré en cours d’année ?",
+      "article_ids": [
+        "LEGIARTI000030730098",
+        "LEGIARTI000033288654",
+        "LEGIARTI000030730582",
+        "LEGIARTI000051374362"
+      ]
+    }
+  ]
+}
