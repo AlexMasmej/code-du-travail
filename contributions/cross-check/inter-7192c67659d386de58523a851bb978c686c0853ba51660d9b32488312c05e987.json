@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7192c67659d386de58523a851bb978c686c0853ba51660d9b32488312c05e987",
+ "conclusion": "regrouper",
+ "text": "Oui, sous réserve qu'elles soient mises en œuvre pendant les heures chômées. L. 5122-2 permet aux salariés en activité partielle de suivre, pendant les périodes d'inactivité, l'ensemble des actions et formations de L. 6313-1 et L. 6314-1, « notamment » dans le cadre du plan de formation, et renvoie au décret la majoration du pourcentage. R. 5122-18, quatrième alinéa, porte l'indemnité horaire à 100 % de la rémunération nette antérieure « pendant les actions de formation mentionnées à l'article L. 5122-2 mises en œuvre pendant les heures chômées ». Le renvoi est global : toute action visée par L. 5122-2, quel qu'en soit le cadre (plan de développement des compétences ou autre), ouvre la majoration, la seule condition étant leur réalisation pendant les heures chômées. Les autres règles de R. 5122-18 restent applicables, l'indemnité nette ne pouvant excéder la rémunération nette horaire habituelle. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000027565879", "analysis": "L5122-2 : actions de formation en activité partielle."},
+  {"article_id": "LEGIARTI000046824694", "analysis": "R5122-18 : 100 % du net pendant la formation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000027565879", "LEGIARTI000046824694"], "facts": "Formation bureautique suivie pendant les heures chômées.", "source_outcome": "100 % du net.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000027565879", "LEGIARTI000046824694"], "facts": "Formation suivie sur heures travaillées.", "source_outcome": "Rémunération normale, pas d'indemnité.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000046824694"], "facts": "Apprenti en activité partielle.", "source_outcome": "Allocation plafonnée à l'indemnité.", "draft_outcome": "Même solution."}
+ ]
+}
