@@ -1,0 +1,46 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-5af47e300182d30487536d83184314144b53e4ca88c96cbb2e639dd5d12e893a",
+  "conclusion": "garder-distinct",
+  "text": "Non pour la première question, oui pour la seconde. Aucun des deux articles n’impose que l’arrêté fixant la période de vote précède l’information : l’article R. 7343-2-1 fait préciser « la date envisagée » du scrutin, ce qui admet une information donnée avant que l’arrêté de l’article R. 7343-46 ne la fixe ; l’information doit seulement correspondre à la période finalement retenue. Le délai de deux mois « avant la tenue » du scrutin se compte jusqu’au premier jour de la période de vote : l’information est « préalable » à l’organisation du scrutin, et la compter jusqu’au dernier jour permettrait d’informer moins de deux mois avant l’ouverture du vote. Rédaction commune testée dans R. 7343-2-1 : « au moins deux mois avant la fin de la période de vote fixée par l’arrêté prévu à l’article R. 7343-46 ». Elle est rejetée : elle raccourcirait le délai d’information réel et lierait l’information à l’arrêté. Les deux articles restent distincts.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000044630283",
+      "analysis": "R. 7343-46 (version du 27 décembre 2021) confie à un arrêté du ministre chargé du travail la détermination de la période de vote. Il ne fixe ni la date de cet arrêté ni son articulation avec l’information des travailleurs."
+    },
+    {
+      "article_id": "LEGIARTI000048723532",
+      "analysis": "R. 7343-2-1 (version du 30 décembre 2023) fait informer par l’Autorité des relations sociales des plateformes d’emploi les travailleurs concernés de la date du scrutin « au moins deux mois avant la tenue de celui-ci », par publication sur le site dédié, les plateformes relayant l’information dans le même délai sur demande. L’information précise « la date envisagée » pour le tour unique : elle peut précéder la fixation définitive par arrêté."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000044630283", "LEGIARTI000048723532"],
+      "facts": "L’arrêté fixe la période de vote du 1er au 14 décembre 2026. L’Autorité publie l’information sur le site dédié le 15 septembre 2026.",
+      "source_outcome": "L’information précède de plus de deux mois l’ouverture du vote : le délai de R. 7343-2-1 est respecté.",
+      "draft_outcome": "Elle précède aussi de plus de deux mois la fin de la période : délai respecté. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000044630283", "LEGIARTI000048723532"],
+      "facts": "Pour la même période de vote, l’Autorité ne publie l’information que le 10 octobre 2026.",
+      "source_outcome": "Moins de deux mois séparent l’information du 1er décembre, premier jour du vote : le délai n’est pas respecté.",
+      "draft_outcome": "Plus de deux mois séparent l’information du 14 décembre : la rédaction testée tiendrait le délai pour respecté. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000044630283", "LEGIARTI000048723532"],
+      "facts": "L’Autorité publie le 1er septembre 2026 l’information indiquant une période envisagée du 1er au 14 décembre ; l’arrêté fixant cette même période n’est pris que le 20 septembre 2026.",
+      "source_outcome": "R. 7343-2-1 vise la date envisagée : l’information antérieure à l’arrêté est régulière, et le délai de deux mois est respecté.",
+      "draft_outcome": "La rédaction testée lierait l’information à la période fixée par l’arrêté, encore inexistant le 1er septembre : la régularité de l’information devient douteuse. Le résultat diffère des sources."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000044630283", "LEGIARTI000048723532"],
+      "facts": "Pour la période du 1er au 14 décembre 2026, une plateforme relaie l’information dans son application le 25 septembre 2026, à la demande de l’Autorité.",
+      "source_outcome": "Le relais intervient « dans le même délai », plus de deux mois avant l’ouverture du vote : il est régulier.",
+      "draft_outcome": "Plus de deux mois avant la fin de la période : régulier. Le résultat est le même."
+    }
+  ]
+}
