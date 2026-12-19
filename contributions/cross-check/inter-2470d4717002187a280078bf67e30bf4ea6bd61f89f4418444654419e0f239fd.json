@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2470d4717002187a280078bf67e30bf4ea6bd61f89f4418444654419e0f239fd",
+ "conclusion": "regrouper",
+ "text": "Non. R. 4541-9 permet, lorsque la manutention manuelle est inévitable et que les aides mécaniques ne peuvent être mises en œuvre, d'admettre un travailleur à porter habituellement des charges supérieures à 55 kg (dans la limite de 105 kg) à condition qu'il y ait été reconnu apte par le médecin du travail. R. 4541-6 impose à l'employeur, pour l'évaluation des risques et l'organisation des postes, de tenir compte des caractéristiques de la charge et de l'activité ainsi que des facteurs individuels de risque définis par arrêté. L'avis d'aptitude est une condition supplémentaire pour dépasser 55 kg ; il ne remplace pas l'évaluation des risques, obligation propre de l'employeur et continue. L'employeur doit donc toujours intégrer les facteurs individuels de risque du travailleur reconnu apte, notamment en adaptant le poste si ces facteurs évoluent. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018528889", "analysis": "R4541-9 : aptitude au-delà de 55 kg."},
+  {"article_id": "LEGIARTI000018528897", "analysis": "R4541-6 : facteurs individuels."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018528889", "LEGIARTI000018528897"], "facts": "Docker apte à 80 kg, antécédent lombaire.", "source_outcome": "Facteurs individuels toujours pris en compte.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018528889", "LEGIARTI000018528897"], "facts": "Charges inférieures à 55 kg.", "source_outcome": "Pas d'aptitude spéciale ; évaluation des risques.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018528889"], "facts": "Travailleuse, charge de 30 kg.", "source_outcome": "Interdit (limite 25 kg).", "draft_outcome": "Même solution."}
+ ]
+}
