@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9d8b675e0a09ecf04c437bb0349cf85153dca66af55ece16b300e37fd12f0268",
+ "conclusion": "regrouper",
+ "text": "Oui, sans être nommée comme telle. R. 6323-32 autorise le traitement SI-CPF, géré par la Caisse des dépôts, pour la gestion des droits, du parcours de formation, « la mise à disposition des informations relatives à l'offre de formation » et la prise en charge des actions jusqu'au paiement des prestataires. R. 6323-33 énumère les finalités : gestion des droits (1°), vérification de l'éligibilité des prestataires au référencement (1° bis), information du titulaire (2°), prise en charge (3°), mise en relation du titulaire avec les prestataires selon les conditions générales d'utilisation du service dématérialisé (4°), contrôle de ces conditions (4° bis) et évaluation (5°). La mise à disposition de l'offre de formation n'est pas une finalité autonome mais le moyen des finalités du 2° et du 4° : le titulaire est informé et mis en relation avec les prestataires par la présentation de leur offre référencée sur la plateforme. Le traitement des données de l'offre est donc couvert par ces finalités, dans les limites qu'elles fixent ; une harmonisation rédactionnelle des deux articles serait utile au regard du principe de détermination des finalités. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000044539699", "analysis": "R6323-32 : objets du traitement."},
+  {"article_id": "LEGIARTI000050924202", "analysis": "R6323-33 : finalités énumérées."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000044539699", "LEGIARTI000050924202"], "facts": "Affichage du catalogue de formations sur la plateforme.", "source_outcome": "Couvert par les 2° et 4°.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000044539699", "LEGIARTI000050924202"], "facts": "Réutilisation des données à des fins commerciales.", "source_outcome": "Hors finalités.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050924202"], "facts": "Prestataire déréférencé.", "source_outcome": "Communication aux prestataires (4° ter).", "draft_outcome": "Même solution."}
+ ]
+}
