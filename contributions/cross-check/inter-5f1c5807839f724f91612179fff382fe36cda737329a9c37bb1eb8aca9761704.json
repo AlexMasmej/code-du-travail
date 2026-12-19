@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5f1c5807839f724f91612179fff382fe36cda737329a9c37bb1eb8aca9761704",
+ "conclusion": "arbitrage-requis",
+ "text": "Lecture partiellement conciliable, avec deux points à arbitrer. L. 4163-16, II, prévoit une pénalité pour déclaration inexacte des facteurs de risques (C2P), bornée entre 1,25 % et 50 % du plafond mensuel « au titre de chaque salarié ou assimilé », doublée en cas de récidive dans un délai réglementaire. R. 4163-33 fixe la pénalité « à hauteur du même montant » que le deuxième alinéa du I de R. 243-13 CSS (hors lot). 1) Par salarié : la loi impose ce calcul ; le montant renvoyé doit donc s'appliquer par salarié concerné, et respecter le plancher de 1,25 % du plafond, ce que le renvoi ne garantit pas à lui seul et qu'il faut vérifier. 2) Récidive : R. 4163-33 ne renvoie qu'au « montant » ; il ne fixe pas le délai de récidive, que la loi renvoie au règlement : la majoration pour récidive est inapplicable faute de délai. 3) Défaut de déclaration : la loi ne vise que la déclaration inexacte ; l'extension réglementaire au défaut total excède la base légale, sauf à lire le défaut comme une inexactitude par omission. Arbitrage requis sur le plancher, le délai et le défaut.",
+ "sources": [
+  {"article_id": "LEGIARTI000039223162", "analysis": "R4163-33 : renvoi au montant CSS, défaut inclus."},
+  {"article_id": "LEGIARTI000054335771", "analysis": "L4163-16, II : bornes par salarié, récidive."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000039223162", "LEGIARTI000054335771"], "facts": "Exposition au travail de nuit mal déclarée pour dix salariés.", "source_outcome": "Pénalité par salarié, dans les bornes légales.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000039223162", "LEGIARTI000054335771"], "facts": "Aucune déclaration d'exposition pour un salarié exposé.", "source_outcome": "Base légale discutée.", "draft_outcome": "Arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000054335771"], "facts": "Nouvelle inexactitude l'année suivante.", "source_outcome": "Doublement subordonné au délai réglementaire.", "draft_outcome": "Arbitrage."}
+ ]
+}
