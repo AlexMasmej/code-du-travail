@@ -468,7 +468,13 @@ class DispatchTests(unittest.TestCase):
             draft.write_text(json.dumps({"sections": [{"text": "texte"}], "addresses": [1, 3]}))
             self.assertFalse(any(t[2].startswith("findings-") for t in dispatch.unit_tasks(units, root)))
 
-    def test_political_decisions_do_not_open_simplification_tasks(self):
+    def test_v2_prefers_longest_free_draft_to_audit(self):
+        tasks = [("red-team", "a", "source"), ("simplify", "a", "shorten-x"), ("simplify", "b", "shorten-y")]
+        rows = apply(self.ledger, [issue(1), issue(2)], tasks=tasks)
+        self.assertEqual([r["basis"] for r in rows.values()], ["shorten-x", "shorten-y"])
+        self.assertTrue(dispatch.web_task(("simplify", "lot-004", "shorten-x")))
+
+    def test_political_decisions_do_not_open_repair_tasks(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             units = [{"id": "lot"}, {"id": "autre"}]
@@ -480,7 +486,8 @@ class DispatchTests(unittest.TestCase):
             audit.write_text(json.dumps({"findings": [{"target": "draft", "disposition": "arbitrage-requis"}]}))
             draft.write_text(json.dumps({"sections": [{"text": "a"}]}))
             tasks = [t for t in dispatch.unit_tasks(units, root) if t[1] == "lot"]
-            self.assertEqual([t[0] for t in tasks], ["red-team"])
+            self.assertEqual([t[0] for t in tasks], ["red-team", "simplify"])
+            self.assertTrue(tasks[1][2].startswith("shorten-"))
             audit.write_text(json.dumps({"findings": [{"target": "draft", "disposition": "constat"}]}))
             self.assertEqual([t[0] for t in dispatch.unit_tasks(units, root) if t[1] == "lot"], ["simplify", "red-team"])
             draft.write_text(json.dumps({"sections": [{"text": "b"}]}))

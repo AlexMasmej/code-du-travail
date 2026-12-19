@@ -140,6 +140,20 @@ const claim = (ticket, mission = 'next') => '/api/mission?format=json&ticket=' +
 
 switch (process.argv[2]) {
   case 'scope': {
+    const v2 = { ...simple('lot-004'), basis: 'shorten-' + 'b'.repeat(64) };
+    const pool = { integrated: [v2.unit], candidates: [cross('inter-one'), v2],
+      assignments: { 1: grant(v2.unit, 'done') } };
+    const next = fixture(pool);
+    assert.equal((await next.request(inspect('next'))).body.counts.integrated, 1);
+    assert.equal((await next.request(claim(ticketA))).body.basis, v2.basis);
+    assert.equal((await next.request(claim(ticketA))).body.basis, v2.basis);
+    assert.equal((await next.request(claim(ticketB, 'simplify'))).statusCode, 409);
+    for (const status of ['done', 'active', 'review']) {
+      const blocked = fixture({ ...pool, assignments: { ...pool.assignments, 2: { ...v2, status } } });
+      assert.equal((await blocked.request(claim(ticketB, 'simplify'))).statusCode, 409);
+    }
+    const stale = fixture({ ...pool, integrated: [] });
+    assert.equal((await stale.request(claim(ticketB, 'simplify'))).statusCode, 409);
     const f = fixture({ units: ['lot-004', 'lot-008', 'lot-012', 'lot-016', 'lot-999'],
       integrated: ['lot-004'], candidates: [simple('lot-004'), simple('lot-008'), simple('lot-012'), simple('lot-016'), cross('inter-one')],
       assignments: { 1: grant('lot-004', 'released'), 2: grant('lot-008', 'review'), 3: grant('lot-012', 'active') },
