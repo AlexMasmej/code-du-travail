@@ -525,7 +525,19 @@ def simplify_admission_candidate(api, state, now, skip=()):
         state["simplify_lane"] = lane
     excluded = set(skip)
     rows = (row for row in lane["rows"].values() if row["pr"] not in excluded)
-    chosen = min(rows, key=lambda row: (lane["checked"].get(str(row["pr"]), 0), -row["pr"]), default=None)
+
+    def rank(row):
+        key = str(row["pr"])
+        seen = state.get("substantive_reviews", {}).get(key, {})
+        # A first review already dispatched for this head cannot be dispatched
+        # again just because main moved. Prefer another lot while it is reserved.
+        # Keep every row eligible for live reads, including when all are reserved.
+        reserved = bool(seen.get("head") and not seen.get("last_verdict")
+                        and same_repair_in_flight(state, row["pr"], seen["head"],
+                                                  [None, None, None], now))
+        return reserved, lane["checked"].get(key, 0), -row["pr"]
+
+    chosen = min(rows, key=rank, default=None)
     if chosen:
         lane["checked"][str(chosen["pr"])] = now
     return chosen
