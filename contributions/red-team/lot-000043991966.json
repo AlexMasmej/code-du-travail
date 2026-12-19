@@ -1,0 +1,64 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000043991966",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049754341",
+        "LEGIARTI000020142956",
+        "LEGIARTI000049754337",
+        "LEGIARTI000006903510",
+        "LEGIARTI000049752202",
+        "LEGIARTI000019869574",
+        "LEGIARTI000033021132"
+      ],
+      "facts": "En 2026 dans le Rhône, une association régulièrement conventionnée à la fois pour un chantier d’insertion et comme association intermédiaire vend des biens du chantier pour soutenir la formation et la mise au travail des personnes en insertion. Les charges exclusivement liées à ces activités du chantier sont de 100 000 euros. Les 60 000 euros de charges supplémentaires concernent uniquement les mises à disposition de l’association intermédiaire. Les ventes du chantier rapportent 30 000 euros, sans décision de relèvement.",
+      "expected": "Les recettes atteignent exactement 30 % des charges pertinentes. La limite ordinaire n’est pas respectée. Le rapport de 18,75 % obtenu en ajoutant les charges étrangères au chantier ne convient pas.",
+      "reasoning": "L. 5132-15 et L. 5132-7 distinguent les activités des deux conventions. D. 5132-30, qui renvoie à la commission de R. 5311-26, impose de les comptabiliser séparément et de les distinguer en annexe, même si D. 5132-31 régit les comptes de l’association. D. 5132-34 exige dans les deux textes une part strictement inférieure à 30 % des charges liées aux activités d’insertion concernées pour le public de L. 5132-1."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049754341",
+        "LEGIARTI000049754337",
+        "LEGIARTI000049752202",
+        "LEGIARTI000019869574"
+      ],
+      "facts": "Dans le Rhône en 2026, les ventes d’un atelier d’insertion contribuent à l’insertion du public visé et couvrent 32 % des charges correspondantes. Aucune entreprise locale n’assure l’activité. La commission spécialisée a donné un avis favorable uniquement sur le second conventionnement de l’organisme. Le préfet n’a pris aucune décision sur les recettes.",
+      "expected": "Le second conventionnement ne permet pas de dépasser le seuil ordinaire. Les 32 % restent excessifs dans les deux versions.",
+      "reasoning": "La même commission de R. 5311-26 intervient à deux titres. L’avis de D. 5132-30 sur le conventionnement ne porte pas sur le relèvement prévu à D. 5132-34. Même avec une offre locale absente et une contribution à l’insertion des personnes de L. 5132-1, il faut un avis favorable sur ce relèvement puis une décision préfectorale."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049754337",
+        "LEGIARTI000049752202",
+        "LEGIARTI000019869574"
+      ],
+      "facts": "Dans le Rhône en 2026, un chantier vend des services contribuant à l’insertion du public concerné. Les entreprises locales n’assurent pas ces prestations. Après avis favorable de la commission spécialisée, le préfet porte la limite à 50 %. Les charges liées aux activités en cause sont de 80 000 euros. Les ventes atteignent 40 000 euros ou, en variante, 40 001 euros.",
+      "expected": "Le premier montant respecte exactement la limite relevée. Le second l’excède d’un euro.",
+      "reasoning": "Pour le public de L. 5132-1, D. 5132-34 distingue le seuil ordinaire strict du maximum de 50 % permis sur décision préfectorale après avis de la commission de R. 5311-26. La moitié de 80 000 euros est admise ici. Les retouches du renvoi ne changent pas ce calcul."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049754337",
+        "LEGIARTI000006903510",
+        "LEGIARTI000019869574"
+      ],
+      "facts": "Un atelier d’insertion conventionné en 2026 souhaite commercialiser des biens produits dans son cadre. Les recettes prévues couvrent 15 % des charges pertinentes. Il est établi que la commercialisation elle-même ne contribue ni à la réalisation ni au développement des activités d’insertion sociale et professionnelle des bénéficiaires.",
+      "expected": "Même en dessous de 30 %, la condition de finalité manque. Les deux versions excluent cette commercialisation dans les circonstances décrites.",
+      "reasoning": "La mission de l’atelier définie à L. 5132-15 ne dispense pas de vérifier le lien propre à la commercialisation avec les activités d’insertion du public de L. 5132-1. Le plafond du deuxième alinéa de D. 5132-34 s’ajoute à cette condition du premier alinéa."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour une association relevant de deux conventions, comment isoler dans les comptes les charges du chantier qui servent au calcul de la part des recettes commerciales, en excluant les charges propres à l’association intermédiaire ?",
+      "article_ids": [
+        "LEGIARTI000049754341",
+        "LEGIARTI000020142956",
+        "LEGIARTI000049754337",
+        "LEGIARTI000006903510",
+        "LEGIARTI000033021132"
+      ]
+    }
+  ]
+}
