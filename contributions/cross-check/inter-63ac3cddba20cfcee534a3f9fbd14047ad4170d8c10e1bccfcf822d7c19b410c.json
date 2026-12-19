@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-63ac3cddba20cfcee534a3f9fbd14047ad4170d8c10e1bccfcf822d7c19b410c",
+ "conclusion": "regrouper",
+ "text": "Oui, si elle s'inscrit dans le parcours vers la certification. L. 6323-6 rend éligibles au CPF les actions de formation sanctionnées par les certifications du répertoire spécifique, « notamment la certification relative au socle de connaissances et de compétences professionnelles » (CléA), sans plafond de droits pour les actions « menant à » cette certification. D. 6113-33 permet de proposer les formations aux différents domaines du socle « indépendamment les unes des autres », après évaluation préalable, afin d'adapter le parcours aux acquis de la personne. Une formation limitée au seul domaine manquant, prescrite à l'issue de l'évaluation, mène à la certification au sens de L. 6323-6 : elle est éligible. Une formation isolée sans inscription dans le parcours certifiant ni présentation à l'évaluation finale ne l'est pas, et le titulaire qui ne se présente pas aux épreuves sans motif légitime doit rembourser. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000038024728", "analysis": "D6113-33 : modularisation."},
+  {"article_id": "LEGIARTI000054337187", "analysis": "L6323-6 : éligibilité du socle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038024728", "LEGIARTI000054337187"], "facts": "Évaluation CléA puis module numérique seul.", "source_outcome": "Éligible au CPF.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038024728", "LEGIARTI000054337187"], "facts": "Module bureautique sans parcours CléA.", "source_outcome": "Non éligible à ce titre.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000054337187"], "facts": "Absence injustifiée à l'évaluation finale.", "source_outcome": "Remboursement.", "draft_outcome": "Même solution."}
+ ]
+}
