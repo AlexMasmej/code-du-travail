@@ -59958,7 +59958,8 @@
       "web_ticket": "e42e415570ae4c32ae25853ea2cfafcc",
       "notified": "active",
       "checked_head": "07d0ffe10a81070519b8f48913d3a58d7a19b844",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-19T14:49:18Z"
     },
     "8712": {
       "owner": "YannFroment",
@@ -75757,22 +75758,26 @@
       "unit": "lot-000006900801",
       "mission": "simplify",
       "basis": "shorten-2df429d2488bc4f770ddbdff8dc3a495e9356d8b3d40cdbe362b8d6d79a3deb5",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11253,
       "assigned_at": "2026-12-19T08:39:37Z",
       "expires_at": "2026-12-21T08:39:37Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "7a7375038b5b956fd67e08159fe200808cadc161",
+      "file_matches": true
     },
     "11246": {
       "owner": "NicolasVidl",
       "unit": "lot-000051395709",
       "mission": "simplify",
       "basis": "shorten-536e9f2d25dc384c3529abad21fe03070b39d33d3a967de01a32d8cee6ad7927",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11254,
       "assigned_at": "2026-12-19T08:39:37Z",
       "expires_at": "2026-12-21T08:39:37Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "2a1034df67c6a1e24d38202ca154d71193954860",
+      "file_matches": true
     },
     "11248": {
       "owner": "paulanatolievienne",
@@ -75792,14 +75797,26 @@
       "unit": "lot-000036481865",
       "mission": "simplify",
       "basis": "shorten-423ccaf93da00e77f44f87a343f67e0c6ce3162f25989d21d0d729f9d82444f9",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11251,
       "assigned_at": "2026-12-19T08:44:40Z",
       "expires_at": "2026-12-21T08:44:40Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "0062722bac86cc90ec938e9773b338e8b8472a6b",
+      "file_matches": true
+    },
+    "11252": {
+      "owner": "paulanatolievienne",
+      "unit": "lot-000028140617",
+      "mission": "simplify",
+      "basis": "shorten-453aa35e579ba2eb29db08dd8f1a874d9d435d496f44b017e3a17496addb9325",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-19T08:49:18Z",
+      "expires_at": "2026-12-21T08:49:18Z"
     }
   },
-  "updated_at": "2026-12-19T08:45:41Z",
+  "updated_at": "2026-12-19T08:50:27Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -111046,7 +111063,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T08:44:42Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8868": {
@@ -111054,7 +111071,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T08:45:01Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8870": {
@@ -111070,7 +111087,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T08:45:20Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8873": {
@@ -111078,7 +111095,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T08:47:24Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8875": {
@@ -111086,7 +111103,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T08:47:46Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8877": {
@@ -111102,7 +111119,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T08:48:07Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8880": {
@@ -111110,7 +111127,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T08:48:27Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8882": {
@@ -120415,7 +120432,7 @@
       "mode": "manual",
       "until": "2026-12-21T10:37:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "11246": {
       "evidence": "self-declared",
@@ -120423,7 +120440,7 @@
       "mode": "manual",
       "until": "2026-12-21T10:40:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "11248": {
       "evidence": "self-declared",
@@ -120439,12 +120456,20 @@
       "mode": "manual",
       "until": "2026-12-21T08:00:00Z",
       "status": "manual-handoff",
+      "next_action": "follow-current-pr"
+    },
+    "11252": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-21T08:00:00Z",
+      "status": "manual-handoff",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-19T08:44:40Z",
+    "observed_at": "2026-12-19T08:49:18Z",
     "complete": true,
     "entries": [
       {
@@ -153283,6 +153308,27 @@
         "owner": "paulanatolievienne",
         "mission": "simplify",
         "unit": "lot-000048724849"
+      },
+      {
+        "pr": 11251,
+        "head": "0062722bac86cc90ec938e9773b338e8b8472a6b",
+        "owner": "paulanatolievienne",
+        "mission": "simplify",
+        "unit": "lot-000036481865"
+      },
+      {
+        "pr": 11253,
+        "head": "7a7375038b5b956fd67e08159fe200808cadc161",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000006900801"
+      },
+      {
+        "pr": 11254,
+        "head": "2a1034df67c6a1e24d38202ca154d71193954860",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000051395709"
       }
     ],
     "file_cache": {
