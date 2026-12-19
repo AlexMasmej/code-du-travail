@@ -18,7 +18,7 @@ from validate_contribution import PATH as CONTRIBUTION_PATH
 from orchestrator_gate import (
     ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, GitHubRateLimit, SHA, WEBSITE_STATUS,
     ADMIN_WORKFLOW, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, admin_runs, admin_status, admin_title, all_comments, base_tip, bound_gate_run, corrected_head, live_pr,
-    owner_website_change, pr_number, project_admin_route, verified_owner_pr,
+    owner_website_change, pr_number, project_admin_route, verified_owner_pr, get_ledger,
 )
 
 
@@ -59,6 +59,7 @@ QUOTA_RESERVE = 150
 BACKGROUND_REST_FLOOR = QUOTA_RESERVE + 250
 BACKGROUND_REPAIR_INTERVAL = 30
 FAIR_SLICE_INTERVAL = 60
+SIMPLIFY_SNAPSHOT_INTERVAL = 300
 PENDING_RECHECK_LIMIT = 256
 # Background reconciliation leaves this smaller band for admitting one already
 # accepted exact pair. The existing worker still verifies proof and protection.
@@ -82,7 +83,11 @@ REVIEWER_LEASE_MAX_TTL = 20 * 60
 REVIEWER_LEASE_MIN_TTL = 3 * 60
 REVIEWER_LEASE_CLOCK_SKEW = 30
 REVIEWER_LEASE_PUBLISH_MARGIN = 2 * 60
-REVIEWER_LEASE_CHECK_AGE = 30
+# Confirmed-renew freshness at check time. A slow Contents confirmation,
+# preflight and post still fit; recheck_by also caps the publish margin.
+REVIEWER_LEASE_CHECK_AGE = 90
+# Renew-and-check cycles the protocol allows per verdict after renew-required.
+REVIEWER_LEASE_RETRY_LIMIT = 2
 REVIEWER_LEASE_MAX_GENERATION = 2**53 - 1
 
 
@@ -127,6 +132,9 @@ def reviewer_lease_transition(request):
 
     The adapter must use a fresh Contents read and confirm every write. A successful
     plan is not an acquired lease. GitHub comments have no server-side fencing.
+    A check that fails only the renew age or the publish margin returns action
+    retry (renew by CAS, then check again). Generation, holder, expiry and clock
+    failures still return action stop.
     """
     if not isinstance(request, dict):
         raise ValueError("Requête de coordination invalide.")
@@ -185,9 +193,14 @@ def reviewer_lease_transition(request):
         if type(expected) is not int or expected != generation:
             return decline("generation-changed")
         margin = REVIEWER_LEASE_PUBLISH_MARGIN + REVIEWER_LEASE_CLOCK_SKEW
+        # Age and publish margin are recoverable. recheck_by on success is the
+        # earlier of the freshness window and expires-margin, so posting before
+        # it still leaves the lease valid with that margin.
         if ((now - updated).total_seconds() >= REVIEWER_LEASE_CHECK_AGE
                 or (expires - now).total_seconds() <= margin):
-            return decline("renew-required")
+            return {**binding, "action": "retry", "reason": "renew-required",
+                    "generation": generation, "can_publish": False,
+                    "retry_limit": REVIEWER_LEASE_RETRY_LIMIT}
         return {**binding, "action": "checked", "can_publish": True, "generation": generation,
                 "checked_at": stamp(now), "recheck_by": stamp(min(
                     updated + timedelta(seconds=REVIEWER_LEASE_CHECK_AGE),
@@ -478,6 +491,65 @@ def background_repair_ready(api, state, now):
     return last is None or now - last >= interval
 
 
+def simplify_admission_candidate(api, state, now, skip=()):
+    """One bounded round-robin hint for outstanding initial simplifications.
+
+    The ledger is read-only here. Its cached assignment list grants no authority:
+    the selected PR is read live and the gate checks the complete current grant.
+    """
+    if not background_repair_ready(api, state, now):
+        return None
+    lane = state.get("simplify_lane", {})
+    if not lane or not 0 <= now - lane.get("refreshed_at", 0) < SIMPLIFY_SNAPSHOT_INTERVAL:
+        ledger = get_ledger(api)
+        if ledger.get("version") != 1 or not isinstance(ledger.get("assignments"), dict):
+            raise ValueError("Registre d’attributions incomplet.")
+        rows, ambiguous = {}, set()
+        for record in ledger["assignments"].values():
+            if (not isinstance(record, dict) or record.get("mission") != "simplify"
+                    or record.get("basis") != "initial" or record.get("status") != "review"):
+                continue
+            number, unit, owner = record.get("pr"), record.get("unit"), record.get("owner")
+            if (type(number) is not int or number <= 0 or not isinstance(unit, str)
+                    or not re.fullmatch(r"[A-Za-z0-9_-]+", unit) or not isinstance(owner, str) or not owner):
+                continue
+            key = str(number)
+            if key in rows:
+                ambiguous.add(key)
+            rows[key] = {"pr": number, "unit": unit, "owner": owner}
+        for key in ambiguous:
+            rows.pop(key, None)
+        checked = lane.get("checked", {})
+        lane = {"rows": rows, "refreshed_at": now,
+                "checked": {key: value for key, value in checked.items() if key in rows}}
+        state["simplify_lane"] = lane
+    excluded = set(skip)
+    rows = (row for row in lane["rows"].values() if row["pr"] not in excluded)
+
+    def rank(row):
+        key = str(row["pr"])
+        seen = state.get("substantive_reviews", {}).get(key, {})
+        # A first review already dispatched for this head cannot be dispatched
+        # again just because main moved. Prefer another lot while it is reserved.
+        # Keep every row eligible for live reads, including when all are reserved.
+        reserved = bool(seen.get("head") and not seen.get("last_verdict")
+                        and same_repair_in_flight(state, row["pr"], seen["head"],
+                                                  [None, None, None], now))
+        return reserved, lane["checked"].get(key, 0), -row["pr"]
+
+    chosen = min(rows, key=rank, default=None)
+    if chosen:
+        lane["checked"][str(chosen["pr"])] = now
+    return chosen
+
+
+def simplify_lane_matches(pr, row, branch):
+    return (pr and pr.get("number") == row["pr"] and pr.get("state") == "OPEN"
+            and pr.get("isDraft") is False and pr.get("baseRefName") == branch
+            and single_filing(pr) and login(pr.get("author")).casefold() == row["owner"].casefold()
+            and pr["files"]["nodes"][0]["path"] == f"contributions/simplify/{row['unit']}.json")
+
+
 def same_repair_in_flight(state, number, head, cause, now):
     lease = state.get("dispatches", {}).get(f"review.yml:{number}", {})
     pair = lease.get("pair", [])
@@ -763,10 +835,16 @@ def observe_review(state, repository, pr, base, history, prior, decision, now, r
             and previous.get("last_verdict") == rows[number]["last_verdict"]
             and "priority_checked_at" in previous):
         rows[number]["priority_checked_at"] = previous["priority_checked_at"]
+    gate = filing_pending_gate(pr, repository)
+    exact = bool(not repair and gate and gate["targetUrl"].endswith("#base-" + base))
     if not prior:
-        gate = filing_pending_gate(pr, repository)
-        rows[number]["first_review_ready"] = bool(not repair and gate and gate["description"] == FIRST_REVIEW
-                                                  and gate["targetUrl"].endswith("#base-" + base))
+        rows[number]["first_review_ready"] = exact and gate["description"] == FIRST_REVIEW
+    elif (exact and not decision and corrected_head(prior, head)
+          and gate["description"] == CORRECTED_REVIEW):
+        try:
+            rows[number]["returned_review_ready"] = timestamp(prior[0]["updated_at"]) < timestamp(gate["updatedAt"])
+        except (AttributeError, KeyError, TypeError, ValueError):
+            pass
 
 
 def accepted_priority(state):
@@ -823,6 +901,34 @@ def review_worklist(state, now):
     return selected, max(0, len(ordered) - WORKLIST_LIMIT)
 
 
+def review_admission(items, base, now):
+    """Shadow admission: exact fresh candidates, never a verdict or a wake."""
+    limit = 3
+    selected = []
+    seen = set()
+    if not isinstance(base, str) or not re.fullmatch(SHA, base):
+        return {"mode": "shadow", "complete": False, "candidates": selected}
+    for row in items:
+        if (row["base"] != base or row["gate_repair_required"]
+                or not timedelta(0) <= now - timestamp(row["observed_at"]) <= timedelta(minutes=15)
+                or row["state"] not in ("review_needed", "review_requested", "review_overdue")):
+            continue
+        if row.get("first_review_ready") and row["last_verdict"] is None:
+            reason = "first_review"
+        elif row.get("returned_review_ready") and row["last_verdict"]:
+            reason = "returned_correction"
+        else:
+            continue
+        key = (row["pr"], row["head"], base)
+        if key in seen:
+            continue
+        seen.add(key)
+        selected.append(dict(pr=key[0], head=key[1], base=key[2], reason=reason))
+        if len(selected) == limit:
+            break
+    return {"mode": "shadow", "complete": False, "candidates": selected}
+
+
 def save_review_worklist(state, checkpoint, entries):
     now = datetime.now(timezone.utc)
     items, omitted = review_worklist(state, now)
@@ -838,7 +944,8 @@ def save_review_worklist(state, checkpoint, entries):
                 "last_inspection_at": state.get("last_inspection_at"), "retry_at": state.get("retry_at"),
                 "overdue_after_seconds": int(REVIEW_OVERDUE.total_seconds()),
                 "observation_retention_seconds": int(WORKLIST_RETENTION.total_seconds()),
-                "limit": WORKLIST_LIMIT, "omitted": omitted, "items": items}
+                "limit": WORKLIST_LIMIT, "omitted": omitted, "items": items,
+                "review_admission": review_admission(items, state.get("worklist_main_sha"), now)}
     path = checkpoint.with_name("review-worklist.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
@@ -941,7 +1048,7 @@ def start_missing_admin_tests(api, repository, branch, number, head, base, *, ex
 
 def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=None, merge_only=False,
           merge_only_numbers=(), critical_only=False, recheck_numbers=(), retarget_merge=False,
-          refresh_base_drift=True):
+          refresh_base_drift=True, simplify_recheck_numbers=()):
     scheduled = state is not None
     reminders = 0
     scanned = 0
@@ -1031,9 +1138,21 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     observe_review(state, repository, pr, base, history, prior, decision, now, repair)
                 else:
                     state.get("substantive_reviews", {}).pop(str(number), None)
+            priority_simplify = (scheduled and filing and not targeted and not critical_only
+                                 and number in simplify_recheck_numbers
+                                 and pr["files"]["nodes"][0]["path"].startswith("contributions/simplify/"))
+            if priority_simplify and prior and prior[3] != "accepter" and not corrected_head(prior, head):
+                # The reserved slot never replays a rejected/ambiguous unchanged
+                # head. A new material head will be observed on a later pass.
+                summary.append(f"- #{number} · simplification : correction de cette tête attendue")
+                continue
+            if priority_simplify and repair:
+                # The exact trusted gate, not a premature request, admits this head.
+                due = False
             first_repair = False
             if (scheduled and filing and repair and not targeted and not critical_only
-                    and number not in recheck_numbers and awaiting_substantive_review(pr, repository, history, prior)):
+                    and not priority_simplify and number not in recheck_numbers
+                    and awaiting_substantive_review(pr, repository, history, prior)):
                 if prior:
                     reason = "corrected_verdict_pending"
                 else:
@@ -1118,7 +1237,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             # keeps its own repair. A wrong commit, foreign run or failed
             # status is not this drift and still repairs.
             drift_states = ("SUCCESS",) if refresh_base_drift else ("SUCCESS", "PENDING")
-            if (repair and not website and not targeted and number not in recheck_numbers
+            if (repair and not website and not targeted and not priority_simplify
+                    and number not in recheck_numbers
                     and same_repository_base_drift(pr, base, repository, states=drift_states)):
                 if (refresh_base_drift and decision == "accepter" and not base_drift_refresh
                         and same_repository_base_drift(pr, base, repository, states=("SUCCESS",))):
@@ -1465,6 +1585,21 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                     entries.append(f"- #{number} · lecture GitHub indisponible, priorité conservée")
             return fetched[number]
 
+        def initial_rows():
+            simplify_rows = []
+            if repo == REVIEWER_LEASE_REPOSITORY:
+                try:
+                    candidate = simplify_admission_candidate(api, state, now, skip=fetched)
+                    if candidate:
+                        row = read_pr(candidate["pr"])
+                        if row is not unavailable and simplify_lane_matches(row, candidate, branch):
+                            simplify_rows.append(row)
+                except (HTTPError, URLError, ValueError):
+                    # An unavailable assignment snapshot must not stall the
+                    # existing acceptance lane or the ordinary fair cursor.
+                    entries.append("Priorité simplification : inventaire indisponible, file ordinaire conservée.")
+            return simplify_rows
+
         priority_rows = []
         unknown_scope = set()
         if priority is not None and not deferred:
@@ -1543,18 +1678,24 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             last_fair = state.get("last_target_fair_at")
             allow_fair = ((rest is None or rest > BACKGROUND_REST_FLOOR)
                           and (last_fair is None or now - last_fair >= FAIR_SLICE_INTERVAL))
+            # Keep the exact target and pending acceptances first. Reuse the
+            # same rotating slot and throttle as a broad inspection, once per
+            # fair slice, never during the critical-only recovery above.
+            simplify_rows = initial_rows() if allow_fair else []
             if allow_fair:
                 fair = candidates(api, repo, branch, state, base, recent_limit=0,
                                   skip=target_numbers | set(fetched))
                 state["last_target_fair_at"] = now
             else:
                 fair = ()
-            errors = sweep(api, repo, branch, account, chain(selected, fair), entries, state=state, base=base,
+            errors = sweep(api, repo, branch, account, chain(selected, simplify_rows, fair), entries, state=state, base=base,
                            merge_only_numbers=() if recheck else target_numbers,
                            recheck_numbers=target_numbers if recheck else (),
                            retarget_merge=(moved or bool(priority_numbers & target_numbers)) and not recheck,
-                           refresh_base_drift=False)
+                           refresh_base_drift=False,
+                           simplify_recheck_numbers=tuple(row["number"] for row in simplify_rows))
         else:
+            simplify_rows = initial_rows()
             pending_rows = []
             pending = state.get("pending_rechecks", {})
             rest = background_rest(api)
@@ -1577,8 +1718,9 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             rows = (candidates(api, repo, branch, state, base,
                                recent_limit=max(0, RECENT_LIMIT - len(fetched)), skip=set(fetched))
                     if rest is None or rest > BACKGROUND_REST_FLOOR else ())
-            errors = sweep(api, repo, branch, account, chain(priority_rows, pending_rows, rows), entries,
-                           state=state, base=base)
+            errors = sweep(api, repo, branch, account, chain(priority_rows, simplify_rows, pending_rows, rows),
+                           entries, state=state, base=base,
+                           simplify_recheck_numbers=tuple(row["number"] for row in simplify_rows))
         errors = read_failed + errors
         if not errors:
             state["last_inspection_at"] = time.time()
