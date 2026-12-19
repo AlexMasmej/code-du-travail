@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b714fb996d6340c90f356522b5e0c44e6a2e7295edf7023f4c54eacea52e3007",
+ "conclusion": "regrouper",
+ "text": "R. 4216-30 impose au maître d'ouvrage de concevoir les bâtiments de manière à respecter les règles d'exploitation de R. 4227-28 à R. 4227-41, dont R. 4227-29 sur les extincteurs. Ce dernier fixe deux minima cumulatifs : au moins un extincteur à eau pulvérisée de 6 litres pour 200 mètres carrés de plancher, et au moins un appareil par niveau. La règle des 200 m² se lit niveau par niveau, puisque l'extincteur doit être accessible là où le feu éclate et que le second minimum serait sinon inutile ; chaque niveau reçoit le plus élevé des deux résultats. Le texte ne précise pas l'arrondi, mais son objet de sécurité et la formule « au moins un … pour 200 m² » conduisent à arrondir toute fraction à l'unité supérieure : 450 m² exigent trois extincteurs. Les locaux à risques particuliers reçoivent en sus des appareils adaptés. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532079", "analysis": "R4227-29 : 200 m², un par niveau."},
+  {"article_id": "LEGIARTI000018532370", "analysis": "R4216-30 : conception conforme."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532079", "LEGIARTI000018532370"], "facts": "Niveau de 450 m².", "source_outcome": "Trois extincteurs sur ce niveau.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532079", "LEGIARTI000018532370"], "facts": "Niveau de 80 m².", "source_outcome": "Un extincteur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532079"], "facts": "Local électrique.", "source_outcome": "Extincteurs adaptés en sus.", "draft_outcome": "Même solution."}
+ ]
+}
