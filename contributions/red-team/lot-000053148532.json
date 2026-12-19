@@ -1,0 +1,45 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000053148532",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000053148532",
+        "LEGIARTI000044946237"
+      ],
+      "facts": "En novembre 2026, une entreprise ayant son siège à Angers cède son établissement de Laval à une autre société sans cesser elle-même son activité. Les organismes de recouvrement disposent de la date du transfert, de l’identification des deux parties, du code APEN de l’entreprise et du code APET de l’établissement, différent du premier. Pour établir les correspondances, France compétences propose de transmettre à l’opérateur compétent le seul code APEN et la date du transfert, en omettant l’APET et les deux identifications.",
+      "expected": "La transmission proposée est incomplète. Le code de l’entreprise ne remplace pas celui de l’établissement. La date et l’identification du cédant et du repreneur doivent toutes être conservées dans ce flux.",
+      "reasoning": "Dans la source, le b du 2° du II reprend ces rubriques. Dans la rédaction proposée, elles figurent au b du 1° sans relever des exceptions du b du 2°. R. 6123-34 confirme que l’activité à contrôler est celle de l’établissement. La cession d’un site ne permet pas de substituer une date de cessation de l’entreprise à la date de transfert."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000053148532",
+        "LEGIARTI000044946237",
+        "LEGIARTI000044946239"
+      ],
+      "facts": "En octobre 2026, une association extérieure qui n’est pas opérateur de compétences demande sous licence gratuite régulière un extrait réutilisable des tables de correspondance. Elle réclame aussi, au seul motif que ces données ont servi à les construire, l’intégralité des déclarations sources avec les coordonnées des référents et les masses salariales de chaque établissement. Aucun autre droit d’accès n’est invoqué.",
+      "expected": "La demande de tables relève de R. 6123-35. Les textes examinés ne donnent pas à l’association, par cette licence, un droit à l’intégralité des déclarations ni aux données complémentaires demandées en tant que fichiers sources.",
+      "reasoning": "Les deux versions du I distinguent le circuit de communication et la finalité de confection des tables de R. 6123-34. Le renvoi du II entre listes de destinataires ne fait pas du réutilisateur un opérateur de compétences. La transmission sur demande de R. 6123-35 porte sur les tables. Ce test ne préjuge pas d’une demande fondée sur un autre régime d’accès."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000053148532",
+        "LEGIARTI000043709709"
+      ],
+      "facts": "En novembre 2026, un employeur privé est assujetti pour son établissement à une contribution supplémentaire de formation continue prévue par accord professionnel national au titre du 5° du I de L. 6131-1. Le dossier contient une masse salariale assujettie de 800 000 euros, un montant déclaré de 1 600 euros et une régularisation identifiée de 100 euros. France compétences envisage de supprimer les trois champs de la transmission à l’opérateur en raison de leur rattachement à la même contribution.",
+      "expected": "Sur ces trois champs, la masse de 800 000 euros reste à transmettre à l’opérateur. Ni les 1 600 euros déclarés ni la régularisation de 100 euros ne sont inclus dans ce second flux au titre du II. Les trois informations figurent dans le premier flux vers France compétences.",
+      "reasoning": "L. 6131-1 identifie la contribution, sans confondre assiette et montant. La liste autonome du b du 2° de la source mentionne la masse salariale correspondante. Dans le projet, le renvoi au b du 1° la conserve car l’exception vise les montants déclarés et les régularisations, sans exclure les assiettes."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer les données d’établissement transmises pour construire les correspondances de R. 6123-34 et les tables que les tiers peuvent demander sous licence au titre de R. 6123-35 ?",
+      "article_ids": [
+        "LEGIARTI000053148532",
+        "LEGIARTI000044946237",
+        "LEGIARTI000044946239"
+      ]
+    }
+  ]
+}
