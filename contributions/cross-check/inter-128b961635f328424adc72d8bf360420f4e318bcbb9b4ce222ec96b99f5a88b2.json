@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-128b961635f328424adc72d8bf360420f4e318bcbb9b4ce222ec96b99f5a88b2",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5134-67-1 fixe la durée de l'aide à l'insertion professionnelle du contrat initiative-emploi : elle ne peut excéder le terme du contrat et, prolongations comprises, une durée totale de vingt-quatre mois, sauf dérogations (seniors en difficulté, travailleurs handicapés, achèvement d'une formation). Il s'agit d'une durée calendaire d'attribution, courant de la décision d'attribution. R. 5134-67 règle seulement le montant versé pendant une suspension du contrat : nul si la rémunération n'est pas maintenue, proratisé si elle l'est partiellement. Aucun texte ne prévoit de prorogation de l'aide du fait de la suspension : la période de suspension non indemnisée s'impute donc sur la durée maximale, l'aide étant simplement non versée. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000021338321", "analysis": "R5134-67 : aide non versée pendant suspension."},
+  {"article_id": "LEGIARTI000031087290", "analysis": "L5134-67-1 : durée maximale."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000021338321", "LEGIARTI000031087290"], "facts": "CIE de 24 mois avec trois mois d'arrêt non rémunéré.", "source_outcome": "Aide versée 21 mois, terme inchangé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000021338321", "LEGIARTI000031087290"], "facts": "Arrêt avec maintien de 50 % du salaire.", "source_outcome": "Aide proratisée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000031087290"], "facts": "Travailleur handicapé.", "source_outcome": "Dérogation à la durée maximale.", "draft_outcome": "Même solution."}
+ ]
+}
