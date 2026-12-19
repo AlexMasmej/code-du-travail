@@ -1,0 +1,48 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000050947057",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000051679561",
+        "LEGIARTI000049816358",
+        "LEGIARTI000049816621",
+        "LEGIARTI000048600740"
+      ],
+      "facts": "Le 6 mai 2026, un directeur régional de France Travail notifie à une demandeuse d’emploi une décision individuelle motivée de changement de catégorie relevant du juge administratif. Ni la notification ni aucun accusé de réception ne mentionnent la médiation obligatoire ou les coordonnées du médiateur. Le 20 mai, elle envisage de saisir directement le tribunal.",
+      "expected": "La tentative de médiation demeure obligatoire auprès du médiateur régional territorialement compétent. Le défaut des mentions empêche le délai de recours contentieux de courir dans les conditions de R. 213-10 du code de justice administrative.",
+      "reasoning": "Le changement de catégorie de R. 5411-18 relève du 2° de R. 5312-47. R. 5312-48 désigne le médiateur. Dans les deux rédactions, la fonction générale de traitement des réclamations de L. 5312-12-1 ne substitue pas le médiateur national au médiateur régional. Le défaut d’information affecte le délai et ne dispense pas de la tentative prévue par L. 213-11 du code de justice administrative."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051679561",
+        "LEGIARTI000049816358",
+        "LEGIARTI000049816621"
+      ],
+      "facts": "Un demandeur d’emploi reçoit le 4 juin 2026 notification régulière d’une décision motivée du directeur régional de France Travail constatant sa cessation d’inscription. Le tribunal administratif compétent enregistre le 10 juin, dans le délai de recours, une requête en annulation sans tentative préalable de médiation.",
+      "expected": "Le président du tribunal ou son délégué rejette la requête par ordonnance et transmet le dossier au médiateur régional territorialement compétent. Celui-ci est réputé saisi le 10 juin.",
+      "reasoning": "La cessation d’inscription prévue à R. 5411-18 est visée par R. 5312-47, 2°, indépendamment de la radiation du 3°. La réécriture conserve ce champ et le médiateur de R. 5312-48. La règle de transmission de R. 213-12 du code de justice administrative s’applique car le tribunal a été saisi dans le délai."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051679561",
+        "LEGIARTI000049816358",
+        "LEGIARTI000049816621"
+      ],
+      "facts": "En septembre 2026, une personne conteste une décision individuelle de changement de catégorie prise par France Travail et relevant du juge administratif. Elle saisit régulièrement le médiateur régional compétent dans le délai de recours. Après la fin de cette médiation sans accord, elle exerce un recours gracieux contre la même décision et compte sur une seconde interruption du délai contentieux.",
+      "expected": "La saisine du médiateur compétent interrompt le délai de recours contentieux. Le recours gracieux formé après cette médiation ne l’interrompt pas une deuxième fois.",
+      "reasoning": "Le renvoi de R. 5411-18 aux articles R. 213-10 à R. 213-13 du code de justice administrative complète R. 5312-47 et R. 5312-48 dans les deux versions. R. 213-11 prévoit la première interruption et R. 213-13 écarte son renouvellement dans cette succession de démarches."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment regrouper le changement de catégorie et la cessation d’inscription avec les règles de médiation sans confondre l’absence de mentions dans la notification et la saisine directe du tribunal dans le délai ?",
+      "article_ids": [
+        "LEGIARTI000051679561",
+        "LEGIARTI000049816358",
+        "LEGIARTI000049816621"
+      ]
+    }
+  ]
+}
