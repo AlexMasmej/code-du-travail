@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1708842b732b1ae57efc0a4c526f760ef42db835397512be4caf01d6d670167c",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4227-3 définit, « pour l'application du présent chapitre », l'effectif théorique des personnes susceptibles d'être présentes : travailleurs majorés, le cas échéant, du public admis, calculé selon les règles des établissements recevant du public. R. 4227-34, qui impose un système d'alarme sonore aux établissements où peuvent se trouver « occupées ou réunies habituellement plus de cinquante personnes », et R. 4227-37, qui impose une consigne affichée dans chaque local dont l'effectif dépasse cinq personnes, figurent dans ce chapitre VII et visent des personnes et non des seuls travailleurs. Leurs seuils se calculent donc sur l'effectif théorique, public compris. Un commerce de vingt salariés recevant quarante clients relève ainsi de l'alarme sonore. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532067", "analysis": "R4227-34 : plus de 50 personnes."},
+  {"article_id": "LEGIARTI000018532141", "analysis": "R4227-3 : effectif théorique."},
+  {"article_id": "LEGIARTI000024769379", "analysis": "R4227-37 : local de plus de 5 personnes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532067", "LEGIARTI000018532141", "LEGIARTI000024769379"], "facts": "Magasin de 20 salariés et 40 clients.", "source_outcome": "Alarme sonore et consignes.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532067", "LEGIARTI000018532141", "LEGIARTI000024769379"], "facts": "Atelier de 30 salariés sans public.", "source_outcome": "Pas d'alarme sauf matières inflammables.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532067"], "facts": "Petit local manipulant des solvants.", "source_outcome": "Alarme quel que soit l'effectif.", "draft_outcome": "Même solution."}
+ ]
+}
