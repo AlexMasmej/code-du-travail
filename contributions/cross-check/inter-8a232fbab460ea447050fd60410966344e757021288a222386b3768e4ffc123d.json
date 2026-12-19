@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-8a232fbab460ea447050fd60410966344e757021288a222386b3768e4ffc123d",
+  "conclusion": "garder-distinct",
+  "text": "L’annexion obéit aux règles que pose le b de l’article L. 2135-2 lui-même : fournir les comptes des personnes contrôlées, informer sur la nature du lien de contrôle et, au-delà du seuil, faire contrôler légalement ces comptes. L’article D. 2135-5 ne règle que les comptes propres de l’organisation, auxquels ces pièces sont jointes, et la consolidation. Il ne fixe aucune règle d’établissement pour les comptes annexés, qui restent ceux de chaque personne morale. Rédaction commune testée : « Les comptes consolidés ou annexés sont établis selon les prescriptions de l’Autorité des normes comptables relatives aux comptes consolidés ». Elle est rejetée : elle imposerait la consolidation à ceux qui ont choisi de l’éviter.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000030190828",
+      "analysis": "D. 2135-5 (version du 1er février 2015) compose les comptes de l’organisation (bilan, compte de résultat, annexe) et renvoie au règlement de l’Autorité des normes comptables, puis réserve des prescriptions aux seuls comptes consolidés. Le b de la loi n’y est pas repris."
+    },
+    {
+      "article_id": "LEGIARTI000048539749",
+      "analysis": "L. 2135-2 (version du 1er janvier 2024) ouvre une alternative par deux « soit ». Le b impose trois choses : joindre les comptes, décrire le lien de contrôle, justifier d’un contrôle légal sauf sous le seuil de l’article L. 2135-6. Il annonce un décret mais suffit à s’appliquer. La note d’entrée en vigueur est acquise."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000030190828", "LEGIARTI000048539749"],
+      "facts": "Une union syndicale choisit d’établir des comptes consolidés avec la société qu’elle contrôle.",
+      "source_outcome": "Elle suit les prescriptions relatives aux comptes consolidés.",
+      "draft_outcome": "Elle suit les mêmes prescriptions. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000030190828", "LEGIARTI000048539749"],
+      "facts": "Elle choisit l’annexion et dépasse le seuil de ressources.",
+      "source_outcome": "Elle joint les comptes de la société, contrôlés légalement, et décrit le lien de contrôle ; aucun retraitement de consolidation.",
+      "draft_outcome": "Les comptes joints devraient suivre les règles de consolidation. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000030190828", "LEGIARTI000048539749"],
+      "facts": "Elle choisit l’annexion et l’ensemble reste sous le seuil de ressources.",
+      "source_outcome": "Elle joint les comptes et l’information sur le contrôle ; le contrôle légal n’est pas exigé.",
+      "draft_outcome": "Elle devrait en plus appliquer les prescriptions de consolidation. Le résultat diffère des sources."
+    }
+  ]
+}
