@@ -1,0 +1,56 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018526342",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018526328",
+        "LEGIARTI000018526320",
+        "LEGIARTI000028650874",
+        "LEGIARTI000044043083"
+      ],
+      "facts": "Une association conventionnée depuis le 1er mars 2026 recrute une adulte-relais sans emploi résidant dans un quartier prioritaire de la politique de la ville, née le 10 avril 2000. Elle propose une signature du contrat le 9 avril 2026 pour une prise de fonctions le 13 avril. Variante, signature le 10 avril pour la même prise de fonctions.",
+      "expected": "Le 9 avril, la condition d’âge manque. Le 10 avril, la candidate a exactement 26 ans et satisfait à cette condition. La date de début du travail ne change pas ces réponses.",
+      "reasoning": "L. 5134-100 distingue la convention et le contrat. La convention est déjà signée au sens de D. 5134-152. Dans les deux textes, D. 5134-155 renvoie aux conditions de L. 5134-102 à la signature du contrat de travail, même lorsque son exécution débute plus tard."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018526332",
+        "LEGIARTI000018526328",
+        "LEGIARTI000028650874",
+        "LEGIARTI000006903646",
+        "LEGIARTI000006903649"
+      ],
+      "facts": "Une commune signe une convention adulte-relais de trois ans. Le lendemain, elle envisage de recruter en CDI une personne remplissant les conditions pour une mission de médiation de quartier. Elle pense pouvoir maintenir le poste en laissant la convention se renouveler tacitement.",
+      "expected": "La commune doit recourir au CDD dans ce cadre. Même si l’embauche est postérieure à la signature, la convention ne peut se renouveler par simple silence.",
+      "reasoning": "L. 5134-101 permet le conventionnement de la commune, mais L. 5134-103 exclut le CDI pour cette collectivité. D. 5134-152 règle l’ordre des actes. D. 5134-150 limite la convention à trois ans et exige un accord exprès pour la renouveler. Les deux rédactions distinguent ces actes conformément à L. 5134-100."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018526324",
+        "LEGIARTI000018526318",
+        "LEGIARTI000018526312",
+        "LEGIARTI000018526310",
+        "LEGIARTI000006903646",
+        "LEGIARTI000006903654"
+      ],
+      "facts": "Une association sans but lucratif crée un poste d’adulte-relais à 80 % d’un temps plein conformément à sa convention. Le poste est occupé tout avril, vacant tout mai, puis occupé tout juin 2026. La convention reste en vigueur, les justificatifs sont produits et aucune autre aide de l’État à l’emploi n’est perçue.",
+      "expected": "Pour chaque mois entièrement occupé, la quotité est de 80 % du montant correspondant à un temps plein. Aucune aide n’est versée pour mai.",
+      "reasoning": "L. 5134-101 et L. 5134-108 ouvrent l’accès à l’aide. Le temps convenu respecte D. 5134-156. D. 5134-159 fixe le cadre temporel sous réserve notamment de D. 5134-154. D. 5134-158 conserve deux conditions distinctes dans la réécriture, l’occupation effective et le prorata contractuel. La seule continuité de la convention ne suffit pas."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter les dates à contrôler séparément pour le conventionnement, l’âge à la signature du contrat d’adulte-relais et le début du versement en cas de prise de fonctions différée ?",
+      "article_ids": [
+        "LEGIARTI000018526328",
+        "LEGIARTI000018526320",
+        "LEGIARTI000018526312",
+        "LEGIARTI000028650874",
+        "LEGIARTI000044043083",
+        "LEGIARTI000006903654"
+      ]
+    }
+  ]
+}
