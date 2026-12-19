@@ -60288,7 +60288,8 @@
       "web_ticket": "35fe7f04dc89414a98974f7a155447e4",
       "notified": "active",
       "checked_head": "ac3fec4279d9c05e6554438d99488537f800b459",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-19T14:27:42Z"
     },
     "8766": {
       "owner": "AlexMasmej",
@@ -75432,7 +75433,7 @@
       "assigned_at": "2026-12-19T05:19:16Z",
       "expires_at": "2026-12-21T05:19:16Z",
       "notified": "active",
-      "checked_head": "1962921f34c234615a3f3994ac6c2dda0f323482",
+      "checked_head": "7c491bf0e7edb7685b7c389c9c86644d01052f51",
       "file_matches": true
     },
     "11197": {
@@ -75525,7 +75526,7 @@
       "assigned_at": "2026-12-19T07:44:07Z",
       "expires_at": "2026-12-21T07:44:07Z",
       "notified": "active",
-      "checked_head": "a7b9604b1f7ab45eb912db0be267f181e4a5f412",
+      "checked_head": "37ce0365716509c8371039e638a9d067f7f847e5",
       "file_matches": true
     },
     "11210": {
@@ -75702,11 +75703,13 @@
       "unit": "lot-000018535135",
       "mission": "simplify",
       "basis": "shorten-951b0be95301e4a9d5252976bfb98863f5af8df287a48d02842903aa5aead178",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11240,
       "assigned_at": "2026-12-19T08:25:11Z",
       "expires_at": "2026-12-21T08:25:11Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "12aecb779c4024ab724e91f3e9c12ac202aeefb3",
+      "file_matches": true
     },
     "11239": {
       "owner": "NicolasVidl",
@@ -75720,7 +75723,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-19T08:26:13Z",
+  "updated_at": "2026-12-19T08:28:31Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -110751,7 +110754,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T08:26:22Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8814": {
@@ -110759,7 +110762,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T08:26:48Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8816": {
@@ -110767,7 +110770,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T08:27:07Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8818": {
@@ -110775,7 +110778,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T08:27:25Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8820": {
@@ -120304,7 +120307,7 @@
       "mode": "manual",
       "until": "2026-12-21T08:00:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "11239": {
       "evidence": "self-declared",
@@ -120317,7 +120320,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-19T08:25:11Z",
+    "observed_at": "2026-12-19T08:27:42Z",
     "complete": true,
     "entries": [
       {
@@ -152984,7 +152987,7 @@
       },
       {
         "pr": 11200,
-        "head": "1962921f34c234615a3f3994ac6c2dda0f323482",
+        "head": "7c491bf0e7edb7685b7c389c9c86644d01052f51",
         "owner": "paulanatolievienne",
         "mission": "simplify",
         "unit": "lot-000019012383"
@@ -153019,7 +153022,7 @@
       },
       {
         "pr": 11213,
-        "head": "a7b9604b1f7ab45eb912db0be267f181e4a5f412",
+        "head": "37ce0365716509c8371039e638a9d067f7f847e5",
         "owner": "paulanatolievienne",
         "mission": "simplify",
         "unit": "lot-000035492419"
@@ -153121,6 +153124,13 @@
         "owner": "paulanatolievienne",
         "mission": "simplify",
         "unit": "lot-000041865029"
+      },
+      {
+        "pr": 11240,
+        "head": "12aecb779c4024ab724e91f3e9c12ac202aeefb3",
+        "owner": "paulanatolievienne",
+        "mission": "simplify",
+        "unit": "lot-000018535135"
       }
     ],
     "file_cache": {
