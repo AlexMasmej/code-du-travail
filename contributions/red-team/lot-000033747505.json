@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033747505",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000036483004",
+        "LEGIARTI000036483001",
+        "LEGIARTI000035652802"
+      ],
+      "facts": "Après consultation et avec une procédure d’évaluation associant le CSE, l’entreprise et le comité gèrent conjointement une aide aux services à la personne. L’entreprise seule attribue et verse sur ses fonds en 2026 une aide éligible de 300 € à une salariée. Le CSE étudie les dossiers mais ne verse rien.",
+      "expected": "L’entreprise doit établir l’état individuel pour 2026. La participation du CSE à la gestion ne l’oblige pas à transmettre en janvier un montant qu’il n’a pas versé.",
+      "reasoning": "L. 7233-8 permet une gestion conjointe. Dans la source et la réécriture, D. 7233-9 désigne le payeur et D. 7233-10 vise le comité qui verse l’aide. La gestion partagée ne suffit donc pas à attribuer les deux obligations au comité."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036483004",
+        "LEGIARTI000036483001",
+        "LEGIARTI000035652802"
+      ],
+      "facts": "La gestion est conjointe et les formalités de gestion sont satisfaites. Le CSE attribue et verse seul à une salariée deux aides éligibles de 120 € en avril et 180 € en octobre 2025. L’entreprise reçoit le 8 janvier 2026 une liste nominative du CSE qui ne porte que les 180 € d’octobre. Aucun autre montant ne lui est signalé.",
+      "expected": "Le CSE doit récapituler pour la salariée les 300 € de 2025 et transmettre à l’entreprise son identité et la totalité versée dans les dix premiers jours de janvier 2026. Une transmission limitée à la dernière tranche est incomplète.",
+      "reasoning": "La gestion prévue à L. 7233-8 ne change pas l’identité du payeur. Les deux rédactions de D. 7233-9 et D. 7233-10 conservent l’année civile comme période de référence. La date de transmission est dans le délai mais le montant omet le premier versement."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036483004",
+        "LEGIARTI000006904707",
+        "LEGIARTI000048589975"
+      ],
+      "facts": "Une société verse en 2026 à sa directrice générale, sans contrat de travail, une aide de 250 € pour des services à la personne éligibles. Tous les salariés peuvent en bénéficier pour les mêmes fins et selon les mêmes règles. Aucun salarié n’en fait la demande cette année. L’entreprise propose un état vide au motif qu’elle n’a rien payé à un salarié.",
+      "expected": "L’entreprise doit inclure la directrice générale et les 250 € versés dans l’état individuel de 2026. L’absence de demande des salariés ne justifie pas de l’omettre.",
+      "reasoning": "L. 7233-5 étend le régime de L. 7233-4 à cette dirigeante lorsque tous les salariés peuvent bénéficier du dispositif dans les conditions indiquées. Le texte n’exige pas qu’ils l’utilisent effectivement. D. 7233-9 conserve dans les deux versions le renvoi aux autres personnes de L. 7233-5 en plus des salariés."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "En cas de gestion conjointe au sens de L. 7233-8, la seule participation du CSE à l’instruction des demandes lui impose-t-elle de transmettre à l’entreprise les aides que cette dernière a seule versées ?",
+      "article_ids": [
+        "LEGIARTI000036483004",
+        "LEGIARTI000036483001",
+        "LEGIARTI000035652802"
+      ]
+    }
+  ]
+}
