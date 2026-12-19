@@ -1,0 +1,19 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f8bb25b28d5aac8682d0172c82dbe2b3b36b85627e036e2d519683c5ff010e8e",
+ "conclusion": "regrouper",
+ "text": "Les textes dissocient le financement de l'État des engagements de l'entreprise. Pour la cessation anticipée d'activité de certains travailleurs salariés (CATS), R. 5123-30 oblige l'entreprise à verser l'allocation pendant la suspension du contrat. La convention peut être suspendue en cas de manquement de l'entreprise (R. 5123-35) : la participation de l'État est suspendue à compter du premier jour du mois suivant le constat du manquement, sans prolongation de la convention, sauf avenant maintenant une partie de l'aide (R. 5123-37). Elle peut être dénoncée en cas de dénonciation des accords (R. 5123-36) : la participation cesse définitivement au premier jour du mois suivant la fin d'effet de l'accord (R. 5123-38). Dans les deux cas, R. 5123-39 interdit aux accords de délier l'entreprise de ses engagements, notamment du versement de l'allocation : à compter de ces dates, l'entreprise supporte seule la charge de l'allocation jusqu'au terme prévu pour chaque salarié. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018526946", "analysis": "R5123-39 : engagements maintenus."},
+  {"article_id": "LEGIARTI000018526948", "analysis": "R5123-38 : cessation définitive."},
+  {"article_id": "LEGIARTI000018526950", "analysis": "R5123-37 : suspension du financement."},
+  {"article_id": "LEGIARTI000018526952", "analysis": "R5123-36 : dénonciation."},
+  {"article_id": "LEGIARTI000018526954", "analysis": "R5123-35 : suspension pour manquement."},
+  {"article_id": "LEGIARTI000018526966", "analysis": "R5123-30 : allocation versée par l'entreprise."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018526946", "LEGIARTI000018526948", "LEGIARTI000018526950", "LEGIARTI000018526952", "LEGIARTI000018526954", "LEGIARTI000018526966"], "facts": "Manquement constaté le 10 mars.", "source_outcome": "Aide suspendue au 1er avril, allocation maintenue par l'entreprise.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018526946", "LEGIARTI000018526948", "LEGIARTI000018526950", "LEGIARTI000018526952", "LEGIARTI000018526954", "LEGIARTI000018526966"], "facts": "Accord d'entreprise dénoncé, fin d'effet en juin.", "source_outcome": "Aide cesse au 1er juillet, allocation due.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018526950"], "facts": "Avenant après nouveaux engagements.", "source_outcome": "Aide partielle maintenue.", "draft_outcome": "Même solution."}
+ ]
+}
