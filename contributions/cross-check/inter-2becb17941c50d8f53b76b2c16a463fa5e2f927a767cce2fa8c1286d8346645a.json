@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2becb17941c50d8f53b76b2c16a463fa5e2f927a767cce2fa8c1286d8346645a",
+ "conclusion": "regrouper",
+ "text": "Oui, s'il est utile à ses missions. R. 6316-5-1 fixe les destinataires obligatoires du bilan annuel d'activité de certification qualité : le ministre chargé de la formation professionnelle et, pour les organismes certificateurs, l'instance nationale d'accréditation ; seules les instances de labellisation l'adressent à France compétences. Ce texte organise une transmission obligatoire, sans interdire d'autres communications. L. 6333-7-1 permet aux organismes certificateurs et à France compétences d'échanger, spontanément ou sur demande, tous documents et informations détenus ou recueillis dans le cadre de leurs missions respectives et utiles à leur exercice. Le bilan, détenu par l'organisme certificateur au titre de sa mission, peut donc être communiqué à France compétences sur ce fondement, à condition qu'il soit utile à l'exercice des missions de celle-ci (régulation, contrôle de la qualité, lutte contre la fraude). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048853802", "analysis": "R6316-5-1 : destinataires du bilan."},
+  {"article_id": "LEGIARTI000054336607", "analysis": "L6333-7-1 : échanges d'informations."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048853802", "LEGIARTI000054336607"], "facts": "France compétences demande le bilan d'un certificateur pour une enquête qualité.", "source_outcome": "Communication possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048853802", "LEGIARTI000054336607"], "facts": "Communication sans lien avec les missions de France compétences.", "source_outcome": "Hors fondement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048853802"], "facts": "Bilan transmis après le 1er mars.", "source_outcome": "Hors délai.", "draft_outcome": "Même solution."}
+ ]
+}
