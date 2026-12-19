@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8cbed41a8f15229ea8f1bad87d5fc309ee1cfe67091b4d7e112972f295f0b4e3",
+ "conclusion": "regrouper",
+ "text": "Non. R. 4221-1 définit, pour l'ensemble du titre relatif à l'utilisation des lieux de travail, les lieux de travail comme les lieux destinés à recevoir des postes de travail et tout endroit de l'aire de l'établissement accessible au travailleur, mais en exclut les champs, bois et autres terrains d'un établissement agricole ou forestier situés hors de sa zone bâtie. R. 4223-1, qui appartient à ce titre, fixe le champ des règles d'éclairage, dont le 3° vise les zones et voies de circulation extérieures empruntées habituellement pendant les heures de travail. Ce champ ne peut excéder la définition des lieux de travail posée par R. 4221-1 « pour l'application du présent titre ». Une voie de circulation située dans les champs ou bois, hors de la zone bâtie, n'est pas un lieu de travail et échappe aux règles d'éclairage de la section ; celle qui relie des bâtiments au sein de la zone bâtie y reste soumise. Les obligations générales d'évaluation et de prévention des risques demeurent applicables (hors lot). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532271", "analysis": "R4223-1 : voies extérieures éclairées."},
+  {"article_id": "LEGIARTI000018532346", "analysis": "R4221-1 : exclusion des champs et bois."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532271", "LEGIARTI000018532346"], "facts": "Chemin forestier traversant une parcelle exploitée.", "source_outcome": "Règles d'éclairage inapplicables.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532271", "LEGIARTI000018532346"], "facts": "Allée entre hangar et étable dans la zone bâtie.", "source_outcome": "Éclairage requis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532271"], "facts": "Escalier d'un local de stockage.", "source_outcome": "Dépendance éclairée (1°).", "draft_outcome": "Même solution."}
+ ]
+}
