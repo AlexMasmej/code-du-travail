@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-d8c13d5954575119bbd47ef8e0e985383f86a1fab43dec54cbbcf288cdce4c83",
+  "conclusion": "regrouper",
+  "text": "Oui : les redressements peuvent porter sur une aide déjà versée. La vérification de R. 3232-7 porte sur « l’année civile écoulée », alors que R. 3232-4 fait verser l’aide dans les trois mois de l’envoi des états : une grande partie des versements précède nécessairement le contrôle. Le visa ouvre le paiement ; il ne garantit pas que la rémunération a été bien répartie sur l’année, ce qui ne se constate qu’à son terme. Rédaction proposée à la fin de R. 3232-7 : « Ces redressements sont effectués même si l’aide a déjà été versée en application de l’article R. 3232-4. » Le reste est inchangé. Limite : ces articles ne règlent ni le mode de reversement ni son délai, qui relèvent des règles générales applicables aux aides publiques.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000043128611",
+      "analysis": "R. 3232-7 (version du 13 février 2021) fait vérifier la répartition de la rémunération sur douze mois et corriger « le calcul de la participation de l’État » en cas de report abusif ou d’inégalités injustifiées. Il ne distingue pas selon que l’aide est payée ou non."
+    },
+    {
+      "article_id": "LEGIARTI000043128618",
+      "analysis": "R. 3232-4 (version du 13 février 2021) subordonne le versement à des états nominatifs visés par l’agent de contrôle, dans les trois mois de leur envoi. Les états décrivent le calcul de l’allocation à une date donnée. Rien n’attribue au visa un caractère définitif."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000043128611", "LEGIARTI000043128618"],
+      "facts": "En janvier, l’agent de contrôle constate qu’un employeur a reporté abusivement des primes en fin d’année précédente, ce qui a gonflé les allocations complémentaires de novembre. L’aide correspondante, dont les états viennent d’être envoyés, n’est pas encore versée.",
+      "source_outcome": "Le calcul de la participation de l’État est redressé (R. 3232-7). Le versement prévu par R. 3232-4 se fait sur le montant corrigé.",
+      "draft_outcome": "Le redressement est effectué avant le versement. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000043128611", "LEGIARTI000043128618"],
+      "facts": "Même report abusif, mais il a gonflé des allocations du printemps. L’aide a été versée en été, au vu d’états visés. La vérification a lieu en janvier suivant.",
+      "source_outcome": "Le contrôle porte sur toute l’année écoulée et le visa de R. 3232-4 n’y fait pas obstacle. Le calcul de l’aide versée est redressé (R. 3232-7).",
+      "draft_outcome": "Le redressement est effectué bien que l’aide ait été versée. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000043128611", "LEGIARTI000043128618"],
+      "facts": "Les rémunérations d’un autre employeur ont varié d’un mois à l’autre pour des raisons justifiées par l’emploi des intéressés. L’aide a déjà été versée.",
+      "source_outcome": "Il n’y a ni report abusif ni inégalité injustifiée. R. 3232-7 ne permet pas de redressement et l’aide versée selon R. 3232-4 reste acquise.",
+      "draft_outcome": "Les conditions du redressement ne sont pas réunies. Aucune correction n’est faite. Le résultat est le même."
+    }
+  ]
+}
