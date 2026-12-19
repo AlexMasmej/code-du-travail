@@ -1,0 +1,57 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000049049509",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006904862",
+        "LEGIARTI000006904864",
+        "LEGIARTI000024197709",
+        "LEGIARTI000030422276",
+        "LEGIARTI000018520574",
+        "LEGIARTI000018520570"
+      ],
+      "facts": "Un particulier confie l’entretien de son domicile à une entreprise française du 1er mars au 30 novembre 2026. L’opération unique coûte 5 000 € HT en dix règlements de 500 € HT. Le prestataire emploie un salarié étranger soumis à autorisation de travail. Comparer avec un contrat de même valeur souscrit par une société pour ses bureaux et avec une opération isolée de 4 999 € HT.",
+      "expected": "À 5 000 € HT, les deux clients doivent obtenir la liste à la conclusion. Au 1er septembre, seule la société doit recevoir la nouvelle liste semestrielle. À 4 999 € HT, aucune de ces vérifications ne s’impose au titre de ces articles, même si la facture TTC dépasse 5 000 €.",
+      "reasoning": "D. 8254-1 retient le montant hors taxes de l’opération, seuil inclus, indépendamment des échéances de paiement. L. 8254-1 maintient le renvoi au premier alinéa de L. 8251-1. D. 8254-2 précise le document à obtenir. Dans les deux rédactions, L. 8254-3 vise la conclusion pour l’usage personnel et D. 8254-4 écarte les particuliers de l’envoi semestriel."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006904862",
+        "LEGIARTI000030422276",
+        "LEGIARTI000018520574",
+        "LEGIARTI000018520568"
+      ],
+      "facts": "Pour une mise à disposition de deux mois facturée 8 000 € HT, une entreprise de travail temporaire française met à disposition un seul salarié étranger soumis à autorisation. Le contrat remis à la signature l’identifie et reproduit les données du registre unique du personnel, dont la date d’embauche, la nationalité, le type et le numéro du titre. Aucune liste séparée n’est remise. Que change l’absence du numéro dans la seule pièce fournie ?",
+      "expected": "Dans les deux versions, la communication est réputée accomplie avec le contrat complet. Sans numéro du titre, le contrat seul ne permet plus de tenir la communication complète pour acquise.",
+      "reasoning": "L. 8254-1 et D. 8254-1 imposent la vérification dès la conclusion. D. 8254-5 permet que le contrat de mise à disposition tienne lieu de liste. Cette équivalence de support ne supprime aucune des informations exigées au 3° de D. 8254-2. L’absence de numéro ne démontre pas en elle-même une absence d’autorisation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006904862",
+        "LEGIARTI000049049590",
+        "LEGIARTI000049049581",
+        "LEGIARTI000030422276",
+        "LEGIARTI000049049547",
+        "LEGIARTI000049999079",
+        "LEGIARTI000049999081"
+      ],
+      "facts": "Pour une prestation de 20 000 € HT, une société a effectué les vérifications initiales. En septembre 2026, un syndicat de salariés lui signale par écrit qu’un sous-traitant indirect de son cocontractant emploie un étranger sans autorisation. Elle ne donne aucune injonction. Les faits sont constatés en octobre 2026. Sur procès-verbal transmis selon L. 8271-17, le ministre l’informe à date certaine le 2 novembre de la solidarité envisagée et de ses droits. Elle demande le procès-verbal le 4 et le reçoit le 16. Le ministre peut-il statuer le 23 novembre ?",
+      "expected": "Non. La société devait aussitôt enjoindre à son cocontractant de faire cesser la situation. Son abstention l’expose à la solidarité avec celui-ci et le sous-traitant employeur. Mais le 23 novembre, seuls sept jours se sont écoulés depuis la réception du procès-verbal. Sans demande de communication, les quinze jours initiaux auraient déjà expiré.",
+      "reasoning": "La vérification de L. 8254-1 ne remplace pas l’injonction de L. 8254-2-1. Les deux rédactions distinguent cette obligation de la faculté de résilier si l’injonction reste sans effet et renvoient aux sommes de L. 8254-2. Les faits constatés en 2026 relèvent de R. 8254-8 et R. 8254-9. La demande de communication laisse quinze jours à compter de la réception du procès-verbal, même si 21 jours ont passé depuis l’information initiale. La décision motivée sur la solidarité et les sommes dues doit attendre l’expiration de ce délai."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Après une alerte écrite restée sans injonction, quand le ministre peut-il décider de la solidarité du donneur d’ordre qui a demandé et reçu le procès-verbal ?",
+      "article_ids": [
+        "LEGIARTI000049049590",
+        "LEGIARTI000049049581",
+        "LEGIARTI000049049547",
+        "LEGIARTI000049999079",
+        "LEGIARTI000049999081"
+      ]
+    }
+  ]
+}
