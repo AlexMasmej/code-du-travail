@@ -1,0 +1,40 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000045524559",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000045524634",
+        "LEGIARTI000045524638",
+        "LEGIARTI000045524644",
+        "LEGIARTI000043405431",
+        "LEGIARTI000043405443",
+        "LEGIARTI000046322685",
+        "LEGIARTI000046322687"
+      ],
+      "facts": "Un livreur indépendant conteste auprès de sa plateforme le calcul du minimum prévu par un accord de secteur. Après une réclamation écrite infructueuse un mois auparavant, il mandate gratuitement un autre livreur, électeur du secteur mais jamais désigné par une organisation représentative, pour saisir l’ARPE et le représenter. Variante où le mandataire est bien désigné selon L. 7343-12 et joint la preuve des deux pouvoirs au dossier électronique par ailleurs complet.",
+      "expected": "Dans les deux versions, l’électeur simplement mandaté ne peut saisir l’ARPE en qualité de représentant. Dans la variante, les conditions de désignation et de mandat sont réunies. Cela ne préjuge pas de la participation de la plateforme.",
+      "reasoning": "L. 7345-9 et L. 7345-12 renvoient à L. 7343-7, qui définit les électeurs sans désigner de représentant. Ce renvoi conservé ne confère aucun pouvoir de saisine. L. 7345-7 identifie expressément le représentant de L. 7343-12. R. 7345-20 exige le mandat et R. 7345-21, I, 5° en exige la preuve pour ce représentant. Le renvoi de R. 7345-20 à L. 7543-7 ne fonde pas ce résultat, qui repose pour la saisine sur L. 7345-7 et le renvoi explicite à son deuxième alinéa dans R. 7345-21."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045524634",
+        "LEGIARTI000046322685",
+        "LEGIARTI000046322691"
+      ],
+      "facts": "Dans une médiation sur l’application d’un accord VTC, la plateforme et le représentant régulièrement désigné et mandaté conviennent d’une solution intégrale. Ils signent seuls le document écrit sous l’égide de l’ARPE. Le chauffeur indépendant concerné ne l’a pas signé.",
+      "expected": "Dans la source comme dans la réécriture, la signature du représentant ne remplace pas celle du chauffeur. Pour conclure l’accord de médiation, il faut la signature de la plateforme et du chauffeur lui-même.",
+      "reasoning": "Le processus prévu par L. 7345-7 distingue la recherche de la solution et sa conclusion. Selon R. 7345-20, le mandat ne couvre pas la signature de l’accord de médiation. R. 7345-23 distingue ceux qui établissent l’écrit de ceux qui doivent le signer."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045524559",
+        "LEGIARTI000045524567"
+      ],
+      "facts": "Un accord de secteur homologué à durée déterminée produit ses effets jusqu’au 30 novembre 2026 inclus. Il cesse effectivement de produire effet le 1er décembre, sans prolongation ni reconduction. Une plateforme de son champ, liée uniquement par homologation, conteste l’application de cette décision à deux prestations des 30 novembre et 1er décembre.",
+      "expected": "Dans chaque version, l’homologation est encore applicable le 30 novembre et devient caduque dès le 1er décembre. Elle ne peut à elle seule imposer l’accord à la seconde prestation.",
+      "reasoning": "L. 7343-49 limite l’homologation à la durée et aux conditions de l’accord. L. 7343-53 place la caducité au jour même de la cessation des effets. L’accent ajouté à « où » ne décale pas cette date au lendemain."
+    }
+  ]
+}
