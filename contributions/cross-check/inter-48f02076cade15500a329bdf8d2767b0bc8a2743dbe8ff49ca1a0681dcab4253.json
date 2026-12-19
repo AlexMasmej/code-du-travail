@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-48f02076cade15500a329bdf8d2767b0bc8a2743dbe8ff49ca1a0681dcab4253",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 6341-33 fait liquider la rémunération des stagiaires sur leur demande et charge le directeur de l'établissement ou du centre de formation de certifier, au 1°, « les mentions portées sur la demande et relatives au stage ». R. 6341-14, propre aux stages comportant un enseignement à distance, fait transmettre le plan de formation « avec la demande de rémunération … dans les conditions prévues au 1° de l'article R. 6341-33 ». Le renvoi n'a d'objet que s'il étend au plan la certification du directeur : le plan décrit le déroulement du stage à distance et constitue, pour ce type de stage, l'élément relatif au stage que le directeur atteste. Le plan transmis est donc certifié avec la demande. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018522456", "analysis": "R6341-33, 1° : certification."},
+  {"article_id": "LEGIARTI000018522509", "analysis": "R6341-14 : renvoi pour le plan."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018522456", "LEGIARTI000018522509"], "facts": "Stage à distance rémunéré par l'État.", "source_outcome": "Plan certifié avec la demande.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018522456", "LEGIARTI000018522509"], "facts": "Stage en présentiel.", "source_outcome": "Pas de plan, mentions certifiées.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018522456"], "facts": "Demande dépassant l'effectif agréé.", "source_outcome": "Certification refusée (2°).", "draft_outcome": "Même solution."}
+ ]
+}
