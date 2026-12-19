@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-21b70970d970362a76852e1d59f620dec7beeab85c8f6bce41dd9c762fbe2d46",
+ "conclusion": "regrouper",
+ "text": "Oui, pour les services des 2° et 3° du II. L. 5151-6, I, confie expressément à la Caisse des dépôts le service en ligne de consultation et d'utilisation des droits du CPA ; le II institue une plateforme de services (information et simulation des droits sociaux, consultation des bulletins de paie électroniques, services de sécurisation des parcours) dont il ne nomme pas le gestionnaire, mais impose à celui-ci d'ouvrir des interfaces de programmation aux tiers. R. 5151-2 fait mettre en œuvre et gérer le traitement SI-CPA par la Caisse des dépôts. R. 5151-5 donne accès aux données aux personnels de la Caisse « assurant la gestion du traitement » pour la gestion des services du I et des 2° et 3° du II. Le décret désigne ainsi implicitement la Caisse comme gestionnaire de ces services ; l'exclusion du 1° (information et simulation des droits sociaux) suggère que ce service relève d'un autre opérateur. La loi gagnerait à nommer le gestionnaire. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033792458", "analysis": "R5151-2 : CDC gère le SI-CPA."},
+  {"article_id": "LEGIARTI000033792464", "analysis": "R5151-5 : accès pour les 2° et 3° du II."},
+  {"article_id": "LEGIARTI000037064956", "analysis": "L5151-6 : plateforme, gestionnaire non nommé."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033792458", "LEGIARTI000033792464", "LEGIARTI000037064956"], "facts": "Agent de la CDC traitant un incident sur la consultation des bulletins de paie.", "source_outcome": "Accès autorisé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033792458", "LEGIARTI000033792464", "LEGIARTI000037064956"], "facts": "Simulateur de droits sociaux.", "source_outcome": "Hors accès CDC.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033792464"], "facts": "Conseiller CEP sans consentement du titulaire.", "source_outcome": "Accès refusé.", "draft_outcome": "Même solution."}
+ ]
+}
