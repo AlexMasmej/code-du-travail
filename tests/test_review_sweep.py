@@ -2745,6 +2745,26 @@ class SweepAdmissionTests(unittest.TestCase):
             "createdAt": stamp(-7200), "updatedAt": stamp(-7200)})
         return pr, gate
 
+    def test_targeted_fair_slice_admits_one_initial_and_throttles_the_next(self):
+        import review_sweep as worker
+        pr, gate = self.pending_first_review()
+        pr.update(state="OPEN", baseRefName="main")
+        row = dict(pr=9, unit="lot", owner="contributor")
+        self.assertTrue(simplify_lane_matches(pr, row, "main"))
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(worker, "simplify_admission_candidate", return_value=row) as choose, \
+                patch.object(worker, "candidates", return_value=()), \
+                patch.object(worker, "base_tip", return_value=BASE), \
+                patch.object(worker.time, "time", return_value=NOW.timestamp()):
+            path = Path(folder) / "state.json"
+            self.api.graphql.side_effect = lambda q, v: {"data": {"repository": {
+                "pullRequest": pr if v["number"] == 9 else None}}}
+            for _ in range(2):
+                self.assertEqual(reconcile(self.api, worker.REVIEWER_LEASE_REPOSITORY, "main", "owner",
+                                           path, [], target=(99, HEAD, BASE)), [])
+            self.assertEqual(choose.call_count, 1)
+            self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9"])
+
     def test_reserved_simplification_recovers_corrected_old_gate_and_coalesces_head(self):
         pr, gate = self.pending_corrected_review()
         self.assertEqual(self.inspect(), [])
