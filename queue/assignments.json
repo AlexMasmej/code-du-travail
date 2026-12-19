@@ -76102,14 +76102,16 @@
       "unit": "lot-000036483762",
       "mission": "simplify",
       "basis": "shorten-64c1fe4c17e94955f7ff9181da283a3c0bba79c896b6463c7c00dac7daab3003",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11298,
       "assigned_at": "2026-12-19T09:50:02Z",
       "expires_at": "2026-12-21T09:50:02Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "9acf2d192d506143263b85863c7422428ec1e1ee",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-19T09:51:03Z",
+  "updated_at": "2026-12-19T09:53:16Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -112188,7 +112190,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T09:51:24Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "9074": {
@@ -112196,7 +112198,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T09:51:47Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "9076": {
@@ -112204,7 +112206,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T09:52:05Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "9078": {
@@ -112212,7 +112214,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T09:52:25Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "9080": {
@@ -120925,12 +120927,12 @@
       "mode": "manual",
       "until": "2026-12-21T09:00:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-19T09:50:02Z",
+    "observed_at": "2026-12-19T09:52:31Z",
     "complete": true,
     "entries": [
       {
@@ -153916,6 +153918,13 @@
         "owner": "paulanatolievienne",
         "mission": "simplify",
         "unit": "lot-000042674165"
+      },
+      {
+        "pr": 11298,
+        "head": "9acf2d192d506143263b85863c7422428ec1e1ee",
+        "owner": "paulanatolievienne",
+        "mission": "simplify",
+        "unit": "lot-000036483762"
       }
     ],
     "file_cache": {
