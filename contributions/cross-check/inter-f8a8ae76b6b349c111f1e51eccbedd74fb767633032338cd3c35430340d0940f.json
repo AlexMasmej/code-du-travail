@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f8a8ae76b6b349c111f1e51eccbedd74fb767633032338cd3c35430340d0940f",
+ "conclusion": "regrouper",
+ "text": "Non, pour le choix de la procédure ; R. 4313-43 ne fait que la définir. R. 4313-43 décrit la procédure d'assurance qualité complète : un organisme notifié évalue et approuve le système de qualité d'un « fabricant de machines » et en contrôle l'application (conception, fabrication, inspection finale, stockage). Il n'indique pas à quelles machines elle s'applique. R. 4313-76 et R. 4313-77 l'ouvrent, au choix du fabricant, pour les machines mentionnées à R. 4313-78 (scies circulaires, dégauchisseuses, toupies, presses, etc.), qu'elles soient ou non fabriquées selon les normes harmonisées. Pour une machine hors de cette liste, l'évaluation de la conformité relève du contrôle interne de la fabrication (R. 4313-75, hors lot), conformément à la directive 2006/42/CE qui réserve l'assurance qualité complète aux machines de son annexe IV. Le fabricant qui ne produit aucune machine listée ne peut donc pas s'en prévaloir pour l'évaluation de la conformité ; l'expression « fabricant de machines » est une définition, que les articles d'application circonscrivent. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019761008", "analysis": "R4313-78 : liste des machines."},
+  {"article_id": "LEGIARTI000019761013", "analysis": "R4313-77 : hors normes harmonisées."},
+  {"article_id": "LEGIARTI000019761018", "analysis": "R4313-76 : selon normes harmonisées."},
+  {"article_id": "LEGIARTI000019761154", "analysis": "R4313-43 : définition de la procédure."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019761008", "LEGIARTI000019761013", "LEGIARTI000019761018", "LEGIARTI000019761154"], "facts": "Fabricant de convoyeurs seulement, sollicitant l'assurance qualité complète.", "source_outcome": "Procédure non ouverte ; contrôle interne.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019761008", "LEGIARTI000019761013", "LEGIARTI000019761018", "LEGIARTI000019761154"], "facts": "Fabricant de toupies hors normes harmonisées.", "source_outcome": "Examen CE de type ou assurance qualité complète.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019761018"], "facts": "Scie à ruban conforme aux normes couvrant toutes les règles.", "source_outcome": "Contrôle interne possible.", "draft_outcome": "Même solution."}
+ ]
+}
