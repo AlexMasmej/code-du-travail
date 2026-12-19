@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000045091207",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018534397",
+        "LEGIARTI000036262927",
+        "LEGIARTI000006902594",
+        "LEGIARTI000036483260"
+      ],
+      "facts": "En 2026, une usine privée de Nantes demande à l’inspecteur du travail une dérogation au repos dominical pour produire en continu pour raisons économiques avec repos hebdomadaire par roulement. Aucun accord ni convention applicable ne le prévoit. Les avis des délégués syndicaux consultés et du CSE sont joints aux justifications nécessaires. Les salariés majeurs sont affectés en permanence au cycle continu par équipes successives, sans double poste. Les 46 semaines effectivement travaillées sur l’année sont une donnée du cas. Le projet accroît l’utilisation des machines et maintient les 120 emplois sans en créer. Chaque salarié concerné travaillerait 1 610 heures sur ces 46 semaines.",
+      "expected": "L’autorisation est possible au regard des critères examinés. La création d’emplois supplémentaires n’est pas exigée et la limite moyenne est exactement atteinte.",
+      "reasoning": "L. 3132-14 ouvre la voie administrative et le dossier comporte les avis et justifications de R. 3132-13. Dans les deux rédactions de R. 3132-9, la meilleure utilisation des équipements doit se combiner avec le maintien ou l’accroissement de l’emploi. Le maintien suffit ici. L. 3132-15 donne 1 610 / 46 = 35 heures par semaine travaillée. L’inspecteur conserve son pouvoir d’appréciation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018534397",
+        "LEGIARTI000036262927",
+        "LEGIARTI000006902594",
+        "LEGIARTI000036483260"
+      ],
+      "facts": "En 2026, une usine privée de Nantes demande à l’inspecteur du travail une dérogation au repos dominical pour produire en continu pour raisons économiques avec repos hebdomadaire par roulement. Aucun accord ni convention applicable ne le prévoit. Les avis des délégués syndicaux consultés et du CSE sont joints aux justifications nécessaires. Les salariés majeurs sont affectés en permanence au cycle continu par équipes successives, sans double poste. Les 46 semaines effectivement travaillées sur l’année sont une donnée du cas. L’utilisation des machines s’améliore et le nombre d’emplois passe de 120 à 125. Pour une salariée du cycle, l’employeur prévoit 1 611 heures. Il divise par les 52 semaines de son calendrier pour annoncer moins de 31 heures par semaine.",
+      "expected": "Le projet satisfait au double objectif économique mais l’horaire de cette salariée dépasse d’une heure sur l’année le maximum compatible avec les 46 semaines travaillées.",
+      "reasoning": "La demande fondée sur L. 3132-14 et documentée selon R. 3132-13 ne dispense pas de L. 3132-15. Le plafond correspond à 46 × 35 = 1 610 heures pour cette salariée. Les six semaines non travaillées ne peuvent diluer la moyenne. Aucune des deux rédactions de R. 3132-9 ne modifie ce calcul."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018534397",
+        "LEGIARTI000036262927",
+        "LEGIARTI000006902594",
+        "LEGIARTI000036483260"
+      ],
+      "facts": "En 2026, une usine privée de Nantes demande à l’inspecteur du travail une dérogation au repos dominical pour produire en continu pour raisons économiques avec repos hebdomadaire par roulement. Aucun accord ni convention applicable ne le prévoit. Les avis des délégués syndicaux consultés et du CSE sont joints aux justifications nécessaires. Les salariés majeurs sont affectés en permanence au cycle continu par équipes successives, sans double poste. Les 46 semaines effectivement travaillées sur l’année sont une donnée du cas. Les équipements seraient mieux utilisés et chaque salarié du cycle travaillerait 1 564 heures. Le projet vise expressément à réduire de 120 à 115 le nombre total d’emplois de l’entreprise sans création compensatrice. Les 120 emplois seraient conservés en l’absence de changement.",
+      "expected": "Le projet ne satisfait pas au critère d’emploi de la dérogation sollicitée, même avec une moyenne de 34 heures.",
+      "reasoning": "Les avis et justificatifs requis par L. 3132-14 et R. 3132-13 sont présents et 1 564 / 46 = 34 respecte L. 3132-15. Dans la source et la réécriture, R. 3132-9 exige aussi un objectif de maintien ou d’accroissement des emplois existants, absent des faits. Le seul gain d’utilisation des machines ne suffit pas."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour le travail industriel en continu, comment distinguer les conditions économiques et procédurales de la dérogation au repos dominical du calcul de la durée moyenne par semaine travaillée pour chaque salarié permanent du cycle ?",
+      "article_ids": [
+        "LEGIARTI000018534397",
+        "LEGIARTI000036262927",
+        "LEGIARTI000006902594",
+        "LEGIARTI000036483260"
+      ]
+    }
+  ]
+}
