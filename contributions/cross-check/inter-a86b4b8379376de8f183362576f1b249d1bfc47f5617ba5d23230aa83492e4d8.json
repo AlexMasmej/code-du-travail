@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a86b4b8379376de8f183362576f1b249d1bfc47f5617ba5d23230aa83492e4d8",
+ "conclusion": "garder-distinct",
+ "text": "Non, les deux obligations se cumulent sans se confondre. R. 4412-34 impose, en présence d'agents chimiques dangereux, la mise à disposition d'« installations de premier secours appropriées » (douches de sécurité, rince-œil, trousses et matériel adaptés au risque chimique) et l'organisation d'exercices réguliers : il s'agit de moyens matériels et d'organisation. R. 4224-15 impose, au titre de la sécurité des lieux de travail, qu'un membre du personnel reçoive la formation de secouriste dans chaque atelier où sont accomplis des travaux dangereux : c'est une obligation relative aux personnes. Un atelier utilisant des agents chimiques dangereux relève généralement des deux textes : il faut à la fois les installations adaptées et un secouriste formé. L'un ne satisfait pas l'autre. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530873", "analysis": "R4412-34 : installations et exercices."},
+  {"article_id": "LEGIARTI000018532203", "analysis": "R4224-15 : secouriste formé."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530873", "LEGIARTI000018532203"], "facts": "Atelier de traitement de surface aux acides.", "source_outcome": "Rince-œil, douche et secouriste formé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530873", "LEGIARTI000018532203"], "facts": "Atelier équipé d'une douche mais sans secouriste.", "source_outcome": "R. 4224-15 méconnu.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532203"], "facts": "Chantier de dix travailleurs.", "source_outcome": "2° inapplicable.", "draft_outcome": "Même solution."}
+ ]
+}
