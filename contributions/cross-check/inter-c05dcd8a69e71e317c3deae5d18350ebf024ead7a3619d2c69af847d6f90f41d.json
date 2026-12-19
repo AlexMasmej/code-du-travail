@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c05dcd8a69e71e317c3deae5d18350ebf024ead7a3619d2c69af847d6f90f41d",
+ "conclusion": "regrouper",
+ "text": "La durée de droit commun de R. 5312-44. R. 5312-34, premier alinéa, soumet les données reçues au titre de R. 5312-32 (hors lot) aux durées de R. 5312-44, applicables au Système d'information France Travail de R. 5312-38. Le second alinéa ne déroge, avec une durée d'un mois au plus, que pour les bénéficiaires de l'AAH ou de la prime d'activité et leurs conjoints « qui ne sont pas demandeurs d'emploi » : il vise les données reçues seulement pour identifier des personnes à contacter. Le bénéficiaire de l'AAH inscrit comme demandeur d'emploi en est exclu : ses données relèvent du premier alinéa, donc de R. 5312-44, I : conservation en base active au plus dix ans après la cessation d'inscription, dans la limite totale de vingt ans, sans préjudice des durées inférieures propres à certains traitements. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000050943127", "analysis": "R5312-34 : renvoi et dérogation pour non-DE."},
+  {"article_id": "LEGIARTI000050943213", "analysis": "R5312-38 : SI France Travail."},
+  {"article_id": "LEGIARTI000050947057", "analysis": "R5312-44 : dix ans, vingt ans maximum."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000050943127", "LEGIARTI000050943213", "LEGIARTI000050947057"], "facts": "Demandeur d'emploi bénéficiaire de l'AAH.", "source_outcome": "Durées de R. 5312-44.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000050943127", "LEGIARTI000050943213", "LEGIARTI000050947057"], "facts": "Bénéficiaire de l'AAH non inscrit.", "source_outcome": "Un mois au plus.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050947057"], "facts": "Personne incarcérée suivie.", "source_outcome": "Trois mois après la fin d'incarcération.", "draft_outcome": "Même solution."}
+ ]
+}
