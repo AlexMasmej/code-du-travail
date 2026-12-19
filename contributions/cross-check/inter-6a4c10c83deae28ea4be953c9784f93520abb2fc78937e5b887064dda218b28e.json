@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6a4c10c83deae28ea4be953c9784f93520abb2fc78937e5b887064dda218b28e",
+ "conclusion": "regrouper",
+ "text": "Non. D. 5213-57 affecte la subvention d'installation à l'équipement nécessaire à la profession indépendante vers laquelle la CDAPH a dirigé le travailleur handicapé. D. 5213-58 ajoute une condition cumulative : la profession exercée « est choisie dans une des branches » fixées par arrêté du ministre de l'emploi (après avis des ministres de l'industrie, de l'économie, du commerce, de l'artisanat, et de l'agriculture pour le secteur agricole). L'orientation par la CDAPH ne suffit pas : elle doit porter sur une profession relevant d'une branche de l'arrêté. Si la profession n'y figure pas, la subvention ne peut être attribuée, faute de base réglementaire ; il appartient à la CDAPH d'en tenir compte dans son orientation, ou au ministre de compléter l'arrêté. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018525948", "analysis": "D5213-58 : branches de l'arrêté."},
+  {"article_id": "LEGIARTI000018525950", "analysis": "D5213-57 : affectation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018525948", "LEGIARTI000018525950"], "facts": "Orientation vers l'artisanat, branche listée.", "source_outcome": "Subvention possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018525948", "LEGIARTI000018525950"], "facts": "Profession hors arrêté.", "source_outcome": "Pas de subvention.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018525948"], "facts": "Exploitation agricole.", "source_outcome": "Avis du ministre de l'agriculture.", "draft_outcome": "Même solution."}
+ ]
+}
