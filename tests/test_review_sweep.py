@@ -2745,6 +2745,26 @@ class SweepAdmissionTests(unittest.TestCase):
             "createdAt": stamp(-7200), "updatedAt": stamp(-7200)})
         return pr, gate
 
+    def test_targeted_fair_slice_admits_one_initial_and_throttles_the_next(self):
+        import review_sweep as worker
+        pr, gate = self.pending_first_review()
+        pr.update(state="OPEN", baseRefName="main")
+        row = dict(pr=9, unit="lot", owner="contributor")
+        self.assertTrue(simplify_lane_matches(pr, row, "main"))
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(worker, "simplify_admission_candidate", return_value=row) as choose, \
+                patch.object(worker, "candidates", return_value=()), \
+                patch.object(worker, "base_tip", return_value=BASE), \
+                patch.object(worker.time, "time", return_value=NOW.timestamp()):
+            path = Path(folder) / "state.json"
+            self.api.graphql.side_effect = lambda q, v: {"data": {"repository": {
+                "pullRequest": pr if v["number"] == 9 else None}}}
+            for _ in range(2):
+                self.assertEqual(reconcile(self.api, worker.REVIEWER_LEASE_REPOSITORY, "main", "owner",
+                                           path, [], target=(99, HEAD, BASE)), [])
+            self.assertEqual(choose.call_count, 1)
+            self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9"])
+
     def test_reserved_simplification_recovers_corrected_old_gate_and_coalesces_head(self):
         pr, gate = self.pending_corrected_review()
         self.assertEqual(self.inspect(), [])
@@ -2797,6 +2817,46 @@ class SweepAdmissionTests(unittest.TestCase):
         self.api.usage.remaining = {"core": "400"}
         self.assertIsNone(simplify_admission_candidate(self.api, self.state, tick + 360))
         ledger.assert_called_once_with(self.api)
+
+    def test_initial_rotation_prefers_unreserved_head_without_dropping_reserved_work(self):
+        tick = NOW.timestamp()
+        lane = {"rows": {str(n): {"pr": n} for n in (9, 10)}, "refreshed_at": tick,
+                "checked": {"9": tick - 5, "10": tick - 50}}
+        self.state["simplify_lane"] = lane
+        self.state["substantive_reviews"] = {"10": {"head": HEAD, "last_verdict": None}}
+        dispatch = {"pair": [HEAD, BASE, [None, None, None]], "expires": tick + 90}
+        self.state["dispatches"] = {"review.yml:10": deepcopy(dispatch)}
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick)["pr"], 9)
+        self.assertEqual(lane["checked"]["10"], tick - 50)
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 90)["pr"], 10)
+        self.assertEqual(self.state["dispatches"]["review.yml:10"], dispatch)
+        self.assertFalse(self.writes)
+
+    def test_initial_rotation_uses_the_reservation_written_by_sweep(self):
+        pr = self.add(9)
+        pr["updatedAt"] = stamp(-1200)
+        pr["comments"]["nodes"] = []
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual(len(self.writes), 1)
+        tick = NOW.timestamp()
+        self.state["simplify_lane"] = {"rows": {"9": {"pr": 9}, "8": {"pr": 8}},
+                                       "checked": {}, "refreshed_at": tick}
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 65)["pr"], 8)
+        self.assertEqual(len(self.writes), 1)
+
+    def test_initial_rotation_keeps_live_fallback_and_new_heads(self):
+        tick = NOW.timestamp()
+        self.state["simplify_lane"] = {"rows": {"10": {"pr": 10}, "9": {"pr": 9}},
+                                       "checked": {}, "refreshed_at": tick}
+        self.state["substantive_reviews"] = {"10": {"head": HEAD}, "9": {"head": HEAD}}
+        self.state["dispatches"] = {f"review.yml:{n}": {
+            "pair": [HEAD, BASE, [None, None, None]], "expires": tick + 200} for n in (9, 10)}
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick)["pr"], 10)
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 31)["pr"], 9)
+        self.state["substantive_reviews"]["9"]["head"] = "e" * 40
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 62)["pr"], 9)
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 93, skip={9})["pr"], 10)
+        self.assertFalse(self.writes)
 
     def test_ten_main_advances_do_not_repeat_gate_for_admitted_correction_but_new_verdict_does(self):
         pr, gate = self.pending_corrected_review()

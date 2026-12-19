@@ -525,7 +525,19 @@ def simplify_admission_candidate(api, state, now, skip=()):
         state["simplify_lane"] = lane
     excluded = set(skip)
     rows = (row for row in lane["rows"].values() if row["pr"] not in excluded)
-    chosen = min(rows, key=lambda row: (lane["checked"].get(str(row["pr"]), 0), -row["pr"]), default=None)
+
+    def rank(row):
+        key = str(row["pr"])
+        seen = state.get("substantive_reviews", {}).get(key, {})
+        # A first review already dispatched for this head cannot be dispatched
+        # again just because main moved. Prefer another lot while it is reserved.
+        # Keep every row eligible for live reads, including when all are reserved.
+        reserved = bool(seen.get("head") and not seen.get("last_verdict")
+                        and same_repair_in_flight(state, row["pr"], seen["head"],
+                                                  [None, None, None], now))
+        return reserved, lane["checked"].get(key, 0), -row["pr"]
+
+    chosen = min(rows, key=rank, default=None)
     if chosen:
         lane["checked"][str(chosen["pr"])] = now
     return chosen
@@ -1573,6 +1585,21 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                     entries.append(f"- #{number} · lecture GitHub indisponible, priorité conservée")
             return fetched[number]
 
+        def initial_rows():
+            simplify_rows = []
+            if repo == REVIEWER_LEASE_REPOSITORY:
+                try:
+                    candidate = simplify_admission_candidate(api, state, now, skip=fetched)
+                    if candidate:
+                        row = read_pr(candidate["pr"])
+                        if row is not unavailable and simplify_lane_matches(row, candidate, branch):
+                            simplify_rows.append(row)
+                except (HTTPError, URLError, ValueError):
+                    # An unavailable assignment snapshot must not stall the
+                    # existing acceptance lane or the ordinary fair cursor.
+                    entries.append("Priorité simplification : inventaire indisponible, file ordinaire conservée.")
+            return simplify_rows
+
         priority_rows = []
         unknown_scope = set()
         if priority is not None and not deferred:
@@ -1651,30 +1678,24 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             last_fair = state.get("last_target_fair_at")
             allow_fair = ((rest is None or rest > BACKGROUND_REST_FLOOR)
                           and (last_fair is None or now - last_fair >= FAIR_SLICE_INTERVAL))
+            # Keep the exact target and pending acceptances first. Reuse the
+            # same rotating slot and throttle as a broad inspection, once per
+            # fair slice, never during the critical-only recovery above.
+            simplify_rows = initial_rows() if allow_fair else []
             if allow_fair:
                 fair = candidates(api, repo, branch, state, base, recent_limit=0,
                                   skip=target_numbers | set(fetched))
                 state["last_target_fair_at"] = now
             else:
                 fair = ()
-            errors = sweep(api, repo, branch, account, chain(selected, fair), entries, state=state, base=base,
+            errors = sweep(api, repo, branch, account, chain(selected, simplify_rows, fair), entries, state=state, base=base,
                            merge_only_numbers=() if recheck else target_numbers,
                            recheck_numbers=target_numbers if recheck else (),
                            retarget_merge=(moved or bool(priority_numbers & target_numbers)) and not recheck,
-                           refresh_base_drift=False)
+                           refresh_base_drift=False,
+                           simplify_recheck_numbers=tuple(row["number"] for row in simplify_rows))
         else:
-            simplify_rows = []
-            if repo == REVIEWER_LEASE_REPOSITORY:
-                try:
-                    candidate = simplify_admission_candidate(api, state, now, skip=fetched)
-                    if candidate:
-                        row = read_pr(candidate["pr"])
-                        if row is not unavailable and simplify_lane_matches(row, candidate, branch):
-                            simplify_rows.append(row)
-                except (HTTPError, URLError, ValueError):
-                    # An unavailable assignment snapshot must not stall the
-                    # existing acceptance lane or the ordinary fair cursor.
-                    entries.append("Priorité simplification : inventaire indisponible, file ordinaire conservée.")
+            simplify_rows = initial_rows()
             pending_rows = []
             pending = state.get("pending_rechecks", {})
             rest = background_rest(api)
