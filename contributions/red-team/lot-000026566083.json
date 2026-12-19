@@ -1,0 +1,62 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000026566083",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000026566068",
+        "LEGIARTI000021338060",
+        "LEGIARTI000026549784",
+        "LEGIARTI000026549790",
+        "LEGIARTI000052437237",
+        "LEGIARTI000029321367"
+      ],
+      "facts": "Une commune veut conclure en 2026 un contrat d’accompagnement dans l’emploi à durée déterminée pour un besoin collectif non satisfait. Sa demande d’aide est déposée. Le projet comporte un programme prévisionnel complet. La commune prévoit de signer lundi, de recevoir une première décision d’attribution prise mercredi et de commencer le travail vendredi.",
+      "expected": "La signature du lundi est prématurée. Pour satisfaire à la règle de chronologie, la commune doit conclure le contrat après l’attribution, même si le travail ne commence que vendredi.",
+      "reasoning": "L. 5134-21 vise les collectivités et L. 5134-24 identifie ce CDD de droit privé relevant de L. 1242-3. R. 5134-26 conserve la conclusion comme événement de référence. Le programme prévu par R. 5134-36 pour la variation de L. 5134-26 ne tient pas lieu d’attribution."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000021338060",
+        "LEGIARTI000026549784",
+        "LEGIARTI000026549790",
+        "LEGIARTI000033020376",
+        "LEGIARTI000026549781"
+      ],
+      "facts": "Une commune emploie une salariée en contrat d’accompagnement dans l’emploi à durée déterminée à 28 heures hebdomadaires. Son programme contractuel prévoit deux semaines successives de 21 puis 35 heures, puis un retour à 28 heures. Elle l’exécute sans absence. L’employeur veut réduire la base de rémunération de la première semaine à 21 heures.",
+      "expected": "Pour le calcul de la rémunération, chacune des deux semaines compte pour 28 heures. La première ne peut être payée sur une base de 21 heures du seul fait de cette répartition.",
+      "reasoning": "Malgré la qualité publique de l’employeur, ce CDD reste un contrat de droit privé selon L. 5134-24. La répartition de 56 heures sur deux semaines respecte le plafond de 35 heures de L. 3121-27. L. 5134-26 neutralise la variation. Pour appliquer le minimum de L. 5134-27, R. 5134-36 maintient dans les deux versions la durée contractuelle réputée accomplie."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000021338060",
+        "LEGIARTI000026549784",
+        "LEGIARTI000033020376"
+      ],
+      "facts": "Pour un contrat d’accompagnement dans l’emploi à durée déterminée de 28 heures par semaine, une commune a prévu une clause autorisant la modification du programme. Elle veut remplacer deux semaines à 28 heures par une semaine à 24 heures et une à 32. Elle laisse quatorze jours entiers de prévenance puis, en variante, quinze jours entiers.",
+      "expected": "Quatorze jours ne suffisent pas. Quinze jours satisfont exactement au minimum réglementaire dans les deux rédactions. La commune peut aussi conserver le programme initial.",
+      "reasoning": "La répartition reste sous la durée légale de L. 3121-27 conformément à L. 5134-26. La suppression du mot « éventuelle » à R. 5134-36 laisse subsister la faculté de modifier et la condition contractuelle. Le délai minimal ne joue que si le programme change."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000021338060",
+        "LEGIARTI000026549784",
+        "LEGIARTI000033020376"
+      ],
+      "facts": "Une commune a inscrit dans un contrat d’accompagnement dans l’emploi à durée déterminée un programme alternant 24 et 32 heures pour une durée contractuelle de 28 heures. Aucune clause ne prévoit de modifier le programme. La commune annonce unilatéralement un mois à l’avance qu’elle inversera les deux semaines, sans avenant.",
+      "expected": "Le délai supérieur à quinze jours ne suffit pas à autoriser cette inversion unilatérale dans les deux versions.",
+      "reasoning": "Le respect de la limite hebdomadaire de L. 3121-27 et la possibilité légale de variation de L. 5134-26 ne valent pas clause de révision. R. 5134-36 exige que la possibilité de modifier soit prévue au contrat. Le retrait de l’adjectif dans la dernière phrase n’efface pas cette condition."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour un contrat d’accompagnement dans l’emploi à durée déterminée conclu par une commune, comment articuler les heures réputées accomplies pour le salaire minimum avec la variation autorisée du programme et les conditions de sa modification ?",
+      "article_ids": [
+        "LEGIARTI000021338060",
+        "LEGIARTI000026549784",
+        "LEGIARTI000026549781"
+      ]
+    }
+  ]
+}
