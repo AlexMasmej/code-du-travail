@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000023018851",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000023018851",
+        "LEGIARTI000022442868",
+        "LEGIARTI000022442851",
+        "LEGIARTI000022442845"
+      ],
+      "facts": "France métropolitaine, 3 décembre 2026. Le dossier d’évaluation d’un poste décrit une exposition oculaire unique d’une seconde à 311 nm. Le rapport retient successivement 1 599, 1 600 ou 1 601 J/m² au diaphragme réglementaire. L’expert ne trouve que « 3111 » entre 310 et 312 dans le texte numérique et propose de ne rien comparer.",
+      "expected": "Retenir la ligne 311 du fac-similé. Seule la troisième valeur dépasse la limite examinée. La transcription numérique ne justifie ni une absence de limite ni une lecture à 3 111 nm.",
+      "reasoning": "Le tableau 2.1 oriente vers le tableau 2.2 pour l’œil en UV sur moins de dix secondes. Le JORF du 4 juillet 2010, texte 11, décret n° 2010-750 du 2 juillet, annexe II, tableau 2.2, donne à 311 nm une exposition énergétique limite de 1,6 × 10³ J/m². Une seconde excède 6,7 × 10⁻³ s, la formule des temps plus courts ne s’applique donc pas. L’écart à 1 600 vaut −1, 0 ou +1 J/m². Le 1° de R. 4452-1 exclut 3 111 nm de l’ultraviolet. La pièce publiée lève ici la difficulté de transcription."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000023018851",
+        "LEGIARTI000022442851",
+        "LEGIARTI000022442845",
+        "LEGIARTI000022442785"
+      ],
+      "facts": "France métropolitaine, 3 décembre 2026. Exposition cutanée continue de vingt secondes à 500 nm, sans exposition oculaire. Le mesurage sur diaphragme de 3,5 mm établit un éclairement énergétique constant de 1 999, 2 000 ou 2 001 W/m² malgré les mesures de prévention. Dans le dernier cas, l’employeur propose de ramener immédiatement la valeur à 2 000 W/m² exactement.",
+      "expected": "Les deux premières mesures ne dépassent pas la limite cutanée. La troisième la dépasse. Après ce constat, ramener la valeur à la limite ne suffit pas au titre de R. 4452-18. L’employeur doit immédiatement passer en dessous, rechercher les causes et adapter la prévention.",
+      "reasoning": "Annexe II du décret n° 2010-750, tableaux 2.1, 2.4 et 2.5. À 500 nm, C A vaut 1. À 20 s, la limite est exprimée en éclairement énergétique, 2 × 10³ × 1 = 2 000 W/m². R. 4452-6 interdit le dépassement. R. 4452-18 impose un niveau inférieur pour la réduction après dépassement constaté. Les formulations répondent à deux phases différentes et ne se contredisent pas."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000023018851",
+        "LEGIARTI000022442868",
+        "LEGIARTI000022442851",
+        "LEGIARTI000022442845"
+      ],
+      "facts": "France métropolitaine, 3 décembre 2026. Risque thermique cutané à 500 nm, sans exposition oculaire, cette fois pour seize impulsions de 10 microsecondes chacune espacées d’une seconde, mesurées sur 3,5 mm. L’exposition énergétique par impulsion est uniforme et vaut selon le relevé 99, 100 ou 101 J/m². L’évaluateur se borne à comparer chacune à 200 J/m².",
+      "expected": "Les trois relevés passent le contrôle unitaire non corrigé et celui des groupes. Seuls 99 et 100 passent aussi le contrôle thermique du train complet. À 101, la conclusion de conformité tirée du seul premier contrôle est erronée.",
+      "reasoning": "Tableaux 2.4 à 2.6 de l’annexe II du décret n° 2010-750. C A = 1 et la limite unitaire vaut 200 J/m². Les intervalles dépassent 18 microsecondes, donc seize impulsions distinctes. Les groupes de deux impulsions ou plus durent au moins une seconde. Jusqu’à dix secondes les bornes énergétiques applicables sont au moins 11 000 J/m², au-delà de dix secondes la limite de 2 000 W/m² donne plus de 20 000 J/m². Même le total maximal de 16 × 101 = 1 616 J/m² reste inférieur. La troisième règle s’ajoute aux deux autres pour le risque thermique. Le facteur 16 puissance −0,25 vaut 0,5, soit 100 J/m² par impulsion. Un sous-groupe plus petit ne durcit pas cette correction."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Après un dépassement constaté de la limite laser malgré les mesures de prévention, ramener l’exposition à cette valeur exacte respecte-t-il l’exigence de réduction immédiate de R. 4452-18 ?",
+      "article_ids": [
+        "LEGIARTI000023018851",
+        "LEGIARTI000022442851",
+        "LEGIARTI000022442785"
+      ]
+    }
+  ]
+}
