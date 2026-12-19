@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018531415",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018531385",
+        "LEGIARTI000018531375",
+        "LEGIARTI000018531328",
+        "LEGIARTI000018531338"
+      ],
+      "facts": "Le 3 décembre 2026, dans un atelier en intérieur, une échelle stable à échelons horizontaux dessert une plateforme de travail en hauteur. Le salarié monte les mains libres et travaille exclusivement sur la plateforme. Sans mesure de prise de substitution, l’échelle dépasse le niveau d’accès de 99 cm. Variante, elle le dépasse de 100 cm.",
+      "expected": "Les deux textes distinguent l’accès du travail sur l’échelle. La première configuration manque d’un centimètre, la seconde satisfait au seul critère de longueur.",
+      "reasoning": "R. 4323-63 vise l’échelle utilisée comme poste. Ici R. 4323-87 exige au moins un mètre en l’absence d’autre mesure garantissant une prise sûre. La stabilité de R. 4323-82 ne remplace pas ce critère. À 100 cm, il reste à vérifier le choix du moyen d’accès, les secours et le passage sans risque de chute selon R. 4323-67."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018531375",
+        "LEGIARTI000018531328",
+        "LEGIARTI000018531326"
+      ],
+      "facts": "Le 3 décembre 2026, dans un atelier en intérieur, une échelle stable à échelons horizontaux dessert une plateforme de travail en hauteur. L’échelle dépasse de 90 cm. Un dispositif distinct garantit effectivement une prise sûre au franchissement dans les deux sens. Chaque montée impose cependant de porter à la main un carton encombrant qui empêche de maintenir une prise sûre pendant l’ascension.",
+      "expected": "Les deux versions admettent la mesure de substitution pour le franchissement mais excluent ce mode de transport pendant la montée.",
+      "reasoning": "R. 4323-87 admet une autre mesure assurant la prise au niveau d’accès. R. 4323-88 exige prise et appui sûrs à tout moment et n’admet le port de charges qu’exceptionnellement, pour des charges légères et peu encombrantes. R. 4323-67 ne limite pas la sécurité au passage final."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018531385",
+        "LEGIARTI000018531328",
+        "LEGIARTI000018531338"
+      ],
+      "facts": "Le 3 décembre 2026, dans un atelier en intérieur, une échelle stable à échelons horizontaux dessert une plateforme de travail en hauteur. L’échelle dépasse de 110 cm. Au lieu de rejoindre la plateforme, le salarié doit rester sur les échelons pour lire un indicateur deux minutes toutes les heures, chaque jour. L’évaluation conclut à un risque faible et une plateforme de travail protégée est techniquement possible.",
+      "expected": "Dans les deux textes, la tâche répétitive interdit cet emploi comme poste de travail malgré sa brièveté.",
+      "reasoning": "L’activité s’effectue sur l’échelle elle-même. L’impossibilité technique est exclue et la seconde dérogation de R. 4323-63 exige ensemble risque faible, courte durée et absence de répétition. Satisfaire aux règles d’accès de R. 4323-82 et au seuil de R. 4323-87 ne dispense pas de ce dernier critère."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer le dépassement requis pour une échelle d’accès, la prise sûre pendant la montée et les conditions propres au travail effectué depuis les échelons ?",
+      "article_ids": [
+        "LEGIARTI000018531385",
+        "LEGIARTI000018531375",
+        "LEGIARTI000018531328",
+        "LEGIARTI000018531326",
+        "LEGIARTI000018531338"
+      ]
+    }
+  ]
+}
