@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000034763556",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018524820",
+        "LEGIARTI000018524814",
+        "LEGIARTI000018524812",
+        "LEGIARTI000048600585"
+      ],
+      "facts": "Deux techniciennes du spectacle satisfont aux conditions d’une première ouverture de l’allocation de fin de droits en 2026. Au terme du dernier contrat retenu, chacune justifie de cinq années continues de prise en charge dans le régime visé, de date à date. Pour A cette période comprend un mois de congé de maladie. B n’a pris aucun congé. Aucun autre élément ne modifie l’ancienneté.",
+      "expected": "A conserve la continuité mais ne totalise que quatre ans et onze mois, soit 61 jours. B atteint exactement cinq ans, soit 92 jours. Le montant journalier reste de 30 euros dans les deux cas.",
+      "reasoning": "Dans le cadre de L. 5424-21, D. 5424-55 neutralise le congé sans rompre la continuité. La suppression de la redondance « ou plus » au 2° de D. 5424-59 conserve le seuil inclusif de cinq ans. D. 5424-58 ne module pas le montant journalier selon l’ancienneté."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018524814",
+        "LEGIARTI000018524812",
+        "LEGIARTI000018524810",
+        "LEGIARTI000048600585"
+      ],
+      "facts": "En février 2026, une artiste relevant de L. 5424-21, admise à l’allocation de fin de droits avec six ans d’ancienneté retenue, dispose encore de 60 jours. Sa rémunération brute pour l’activité du mois est de 500 euros. Le droit couvre tout le mois et aucune autre cause de réduction ou de cessation ne joue.",
+      "expected": "Sur les 28 jours de février, 18 sont indemnisables, soit 540 euros d’allocation pour ce mois.",
+      "reasoning": "Le droit initial de 92 jours prévu par D. 5424-59 ne fixe pas le nombre de jours payables chaque mois. D. 5424-60 retire 500 / 50 = 10 jours aux 28 jours calendaires. Dans les deux versions, les 18 jours restants sont valorisés à 30 euros selon D. 5424-58."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018524814",
+        "LEGIARTI000018524810",
+        "LEGIARTI000018524808",
+        "LEGIARTI000048600585"
+      ],
+      "facts": "Un technicien du spectacle relevant de L. 5424-21 dispose de 40 jours d’allocation de fin de droits au 1er juin 2026. À cette date, il remplit et justifie toutes les conditions d’attribution de l’allocation d’assurance chômage. Le premier virement d’assurance interviendra en juillet. Il ne perçoit aucune rémunération professionnelle en juin.",
+      "expected": "Aucune allocation de fin de droits n’est due en juin au titre de cette ouverture. Le solde de 40 jours ne pourra pas être repris au titre de la même ouverture.",
+      "reasoning": "Le calcul mensuel de D. 5424-60 donnerait 30 jours sans rémunération si le droit subsistait. Dans les deux textes, D. 5424-61 fait cesser définitivement le versement pour cette ouverture dès justification des conditions de l’assurance, sans attendre le premier virement. D. 5424-58 ne crée pas de droit autonome au paiement."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer l’épuisement préalable des droits d’assurance, la réduction mensuelle liée au travail et la cessation définitive pour la même ouverture lorsque les conditions de l’assurance sont à nouveau réunies ?",
+      "article_ids": [
+        "LEGIARTI000018524812",
+        "LEGIARTI000018524810",
+        "LEGIARTI000018524808",
+        "LEGIARTI000048600585"
+      ]
+    }
+  ]
+}
