@@ -1,0 +1,53 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000024777415",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000024777415",
+        "LEGIARTI000019760919",
+        "LEGIARTI000019760811",
+        "LEGIARTI000018531314"
+      ],
+      "facts": "Au 3 décembre 2026, en France, les dispositifs portés sont des EPI industriels neufs au sens de R. 4311-8, également dans le champ du règlement (UE) 2016/425. Les résultats d’essais sont donnés comme faits. Un fabricant allège des lunettes de protection destinées aux ateliers humides. À sec elles restent efficaces, mais dans l’humidité prévue par la notice leur monture se déforme et la protection devient insuffisante. L’employeur envisage ce modèle dans ces mêmes conditions.",
+      "expected": "Les deux versions écartent le modèle dans ces conditions. Le gain de poids ne justifie pas la perte d’efficacité.",
+      "reasoning": "R. 4312-6 renvoie à l’annexe II. Au point 1.3.2, « Ils » reprend les EPI de la phrase précédente. La légèreté reste subordonnée à la solidité et à l’efficacité, avec résistance aux facteurs d’ambiance prévisibles. Même exigence au point 1.3.2 de l’annexe II du règlement. Au poste, R. 4323-91 impose l’adéquation aux conditions réelles."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000024777415",
+        "LEGIARTI000019760919",
+        "LEGIARTI000019760811",
+        "LEGIARTI000018531310"
+      ],
+      "facts": "Au 3 décembre 2026, en France, les dispositifs portés sont des EPI industriels neufs au sens de R. 4311-8, également dans le champ du règlement (UE) 2016/425. Les résultats d’essais sont donnés comme faits. Un même fabricant commercialise des lunettes et un protecteur auditif à coquilles. Les notices prévoient leur port conjoint. Au poste, bruit et projections l’exigent simultanément. Les branches des lunettes empêchent, même après ajustement, l’atténuation requise des coquilles. Chaque modèle est efficace isolément.",
+      "expected": "Les deux rédactions conduisent à écarter cette combinaison. Les performances séparées ne répondent ni à l’exigence de compatibilité à la conception ni à celle du maintien de l’efficacité au poste.",
+      "reasoning": "Les deux types protègent des parties voisines, yeux et oreilles. Les notices et la destination donnée par le même fabricant réunissent ici les hypothèses respectives des points 1.3.3 des deux annexes II, nationale et européenne. R. 4323-93 exige en outre une efficacité maintenue contre les deux risques."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000024777415",
+        "LEGIARTI000019760919",
+        "LEGIARTI000019760811",
+        "LEGIARTI000018531314",
+        "LEGIARTI000018531310"
+      ],
+      "facts": "Au 3 décembre 2026, en France, les dispositifs portés sont des EPI industriels neufs au sens de R. 4311-8, également dans le champ du règlement (UE) 2016/425. Les résultats d’essais sont donnés comme faits. L’employeur choisit cette fois des lunettes et des coquilles de fabricants distincts. Les notices ne prévoient pas cette association. Les risques simultanés de projections et de bruit imposent les deux protections. Des essais conjoints établissent une perte d’efficacité auditive malgré l’ajustement.",
+      "expected": "Dans les deux versions, l’employeur ne peut retenir la combinaison. On ne déduit pas des seuls faits une faute de conception de chacun des fabricants.",
+      "reasoning": "Le point 1.3.3 national se réfère à la destination simultanée dans les notices et le point européen au même fabricant. Il n’est pas nécessaire de les étendre à ce cas. R. 4323-93 s’applique au port simultané imposé par plusieurs risques sans exiger une origine commune. R. 4323-91 confirme l’appréciation dans les conditions de travail."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer la compatibilité prévue à la conception et l’efficacité que l’employeur doit vérifier au poste lorsqu’il associe des EPI de fabricants différents ?",
+      "article_ids": [
+        "LEGIARTI000024777415",
+        "LEGIARTI000019760919",
+        "LEGIARTI000019760811",
+        "LEGIARTI000018531314",
+        "LEGIARTI000018531310"
+      ]
+    }
+  ]
+}
