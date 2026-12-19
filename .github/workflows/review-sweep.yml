@@ -1,5 +1,8 @@
 name: File des revues
-run-name: ${{ inputs.mode == 'heartbeat' && 'Inspection de secours' || 'File des revues' }}
+run-name: >-
+  ${{ inputs.pr && inputs.head && inputs.base &&
+      format('Inspection {0} #{1} {2} {3}', inputs.mode || 'merge', inputs.pr, inputs.head, inputs.base) ||
+      (inputs.mode == 'heartbeat' && 'Inspection de secours' || 'File des revues') }}
 on:
   # Wait for the direct gate to finish before looking for missing statuses.
   # The relay job filters out gates dispatched by inspections.
@@ -26,6 +29,20 @@ on:
       base:
         description: Pointe exacte attendue de la branche par défaut
         type: string
+# Coalesce interchangeable background wakes before they enter the writer queue.
+# Preserve every targeted signal, including malformed inputs for validation.
+# A fresh heartbeat can skip inspection, so it must not replace an ordinary wake.
+concurrency:
+  group: >-
+    ${{ (github.ref_name != github.event.repository.default_branch ||
+         github.event_name == 'workflow_run' ||
+         inputs.mode == 'recheck' || inputs.mode == 'filing' ||
+         inputs.pr != '' || inputs.head != '' || inputs.base != '') &&
+        format('file-des-revues-signal-{0}-{1}', github.run_id, github.run_attempt) ||
+        format('file-des-revues-admission-{0}',
+          inputs.mode == 'heartbeat' && 'heartbeat' || 'ordinary') }}
+  queue: single
+  cancel-in-progress: false
 permissions: {}
 jobs:
   relay:
@@ -58,7 +75,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('review_sweep',run_name='__main__')"
   inspect:
-    # Retain exact-pair and broad wakes, but run only one checkpoint writer at a time.
+    # Keep all exact targets and admitted broad wakes with one checkpoint writer.
     concurrency:
       group: file-des-revues
       queue: max
