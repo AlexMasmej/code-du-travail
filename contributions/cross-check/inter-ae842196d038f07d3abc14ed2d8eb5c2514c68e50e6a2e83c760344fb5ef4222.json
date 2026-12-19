@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ae842196d038f07d3abc14ed2d8eb5c2514c68e50e6a2e83c760344fb5ef4222",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6323-17-6 fait agréer dans chaque région une commission paritaire interprofessionnelle (Transitions Pro) « au regard des critères mentionnés aux 1°, 3° et 5° du II de l'article L. 6332-1-1 » (capacité financière et performances de gestion, gestion paritaire, transparence de la gouvernance et publicité des comptes) et de son aptitude à assurer ses missions compte tenu de ses moyens. Ces critères, incorporés par renvoi, font partie des « dispositions » de L. 6323-17-6. D. 6323-19-2, I, permet le retrait de l'agrément lorsqu'une commission « ne satisfait plus » à L. 6323-17-6 et aux articles réglementaires cités. La perte de l'un des critères d'agrément est donc un cas de retrait possible, après mise en demeure motivée et délai de deux mois d'observations (II), le préfet de région restant libre de retirer ou non (III : « peut »). Elle se distingue du dysfonctionnement répété, qui appelle la nomination d'un administrateur par le ministre. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037387398", "analysis": "L6332-1-1, II : critères d'agrément."},
+  {"article_id": "LEGIARTI000041541581", "analysis": "D6323-19-2 : retrait de l'agrément."},
+  {"article_id": "LEGIARTI000052437413", "analysis": "L6323-17-6 : agrément au regard des 1°, 3° et 5°."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037387398", "LEGIARTI000041541581", "LEGIARTI000052437413"], "facts": "Commission ne publiant plus ses comptes.", "source_outcome": "Retrait possible après mise en demeure.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037387398", "LEGIARTI000041541581", "LEGIARTI000052437413"], "facts": "Commission dont le champ d'intervention manque de cohérence (2°).", "source_outcome": "Critère non applicable aux commissions.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000052437413"], "facts": "Défaillances répétées de gestion.", "source_outcome": "Administrateur nommé.", "draft_outcome": "Même solution."}
+ ]
+}
