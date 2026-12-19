@@ -1,0 +1,49 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018524482",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018524478",
+        "LEGIARTI000018524474",
+        "LEGIARTI000018524484"
+      ],
+      "facts": "Une entreprise de Guadeloupe compte huit salariés à temps plein pour une référence de huit. Elle obtient son agrément le 8 janvier 2026 et crée un neuvième emploi à temps plein dans le département le 8 janvier, après notification. Elle satisfait aux obligations fiscales, sociales et déclaratives. Variante indépendante, elle crée ce même poste le 9 janvier.",
+      "expected": "Aucune prime pour cette création le 8 janvier. Le 9 janvier, une unité est prise en compte, toutes les autres conditions étant réunies.",
+      "reasoning": "La hausse requise par R. 5522-50 est identique, et l’emploi est entier au sens de R. 5522-54. Dans la source et la proposition, R. 5522-52 compare les dates. Une création plus tardive dans la journée de l’agrément reste à la même date."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018524478",
+        "LEGIARTI000018524476",
+        "LEGIARTI000018524470"
+      ],
+      "facts": "À La Réunion, deux créations nettes à temps plein postérieures à l’agrément ouvrent droit à la prime, l’une en 2024 et l’autre en 2025. Les emplois sont maintenus. Les effectifs moyens sont vérifiés le 15 mars 2026. Les deux soldes dus au titre de 2025 sont payés le 31 mars 2026, après deux premiers versements réguliers de 2 750 euros chacun.",
+      "expected": "Les deux soldes sont de 2 750 euros chacun. Seul celui du poste créé en 2025 est payé à temps. Pour le poste créé en 2024, le 31 mars est déjà trop tard.",
+      "reasoning": "Les deux emplois relèvent de la première tranche annuelle de 5 500 euros. Les deux versions de R. 5522-56 incluent le 31 mars pour le premier solde après vérification et l’excluent pour le solde d’une année ultérieure. Un virement commun ne change pas les échéances propres à chaque poste."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018524478",
+        "LEGIARTI000018524476",
+        "LEGIARTI000018524474",
+        "LEGIARTI000018524472",
+        "LEGIARTI000018524470"
+      ],
+      "facts": "Une entreprise de Guadeloupe a deux emplois supplémentaires à temps plein primés depuis 2020 et 2023 respectivement, créés après agrément. En 2026, les deux sont maintenus au-delà de la référence. Variante, une baisse d’une unité intervenue avant 2026 persiste toute l’année et la prime la plus récente reste suspendue. Les autres conditions sont remplies.",
+      "expected": "En 2026, le versement de 50 % à effectuer avant le 30 juin totalise 2 725 euros sans baisse et 900 euros dans la variante. Payer le 30 juin même serait tardif dans les deux cas.",
+      "reasoning": "Dans les deux rédactions, le poste de 2020 entre dans sa septième année à 1 800 euros et celui de 2023 dans sa quatrième à 3 650 euros. Les moitiés valent 900 et 1 825 euros. La baisse d’une unité suspend le versement lié au poste de 2023, même si son montant est plus élevé. L’échéance des emplois antérieurs reste strictement antérieure au 30 juin."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Une hausse de l’effectif permettant de dépasser la référence suffit-elle lorsque l’emploi est créé le jour même de l’agrément, après sa notification ?",
+      "article_ids": [
+        "LEGIARTI000018524478",
+        "LEGIARTI000018524474",
+        "LEGIARTI000018524484"
+      ]
+    }
+  ]
+}
