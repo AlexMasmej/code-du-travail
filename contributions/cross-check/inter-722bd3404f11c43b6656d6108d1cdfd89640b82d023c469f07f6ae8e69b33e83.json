@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-722bd3404f11c43b6656d6108d1cdfd89640b82d023c469f07f6ae8e69b33e83",
+ "conclusion": "regrouper",
+ "text": "Non. L. 2315-73 impose la nomination d'un commissaire aux comptes au comité qui dépasse, pour au moins deux des trois critères de L. 2315-64, II, des seuils fixés par décret. L. 2315-76 impose la présentation des comptes par un expert-comptable au comité dont les ressources excèdent le seuil de L. 2315-65 et qui « n'excèdent pas », pour au moins deux des trois critères, ces mêmes seuils. Les deux régimes sont exclusifs l'un de l'autre : un comité dépasse les seuils (certification) ou ne les dépasse pas (présentation). R. 2312-57 énumère donc deux charges alternatives que le comité interentreprises supporte sur ses sommes de fonctionnement selon sa taille, et non deux charges cumulatives. Rien n'interdit au comité certifié de recourir volontairement à un expert-comptable, mais ce coût ne relève pas alors de l'obligation de L. 2315-76. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000035627376", "analysis": "L2315-76 : présentation sous les seuils."},
+  {"article_id": "LEGIARTI000036413353", "analysis": "R2312-57 : prise en charge des deux coûts."},
+  {"article_id": "LEGIARTI000048539746", "analysis": "L2315-73 : certification au-dessus des seuils."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035627376", "LEGIARTI000036413353", "LEGIARTI000048539746"], "facts": "Comité interentreprises dépassant deux critères.", "source_outcome": "Coût de certification seul.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035627376", "LEGIARTI000036413353", "LEGIARTI000048539746"], "facts": "Comité sous les seuils mais au-dessus du seuil de ressources.", "source_outcome": "Coût de présentation seul.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035627376", "LEGIARTI000036413353"], "facts": "Comité sous le seuil de ressources de L. 2315-65.", "source_outcome": "Aucune des deux obligations.", "draft_outcome": "Même solution."}
+ ]
+}
