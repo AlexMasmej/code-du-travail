@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-2dcc15db13ed637f8924c17a8de6d4b0351dac6489660bde5ba2e31342b44bff",
+  "conclusion": "garder-distinct",
+  "text": "Non. L’article R. 2272-8 réserve la convocation de la Commission nationale aux ministres chargés du travail, de l’emploi ou de la formation professionnelle, sans distinguer selon sa formation. Le III de l’article R. 2272-1 donne au ministre chargé de la sécurité sociale la présidence de la Commission, et l’article R. 2272-15-1 celle de la sous-commission ; présider n’est pas convoquer. Rédaction commune testée : « La Commission nationale et ses sous-commissions sont convoquées par le ministre qui les préside ». Elle est rejetée : elle donnerait ce pouvoir au ministre chargé de la sécurité sociale et en priverait les ministres chargés de l’emploi et de la formation professionnelle, qui ne président pas la Commission nationale.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000043670114",
+      "analysis": "R. 2272-15-1 (version du 18 juin 2021) compose la sous-commission de la protection sociale complémentaire et la fait présider par le ministre chargé de la sécurité sociale. Il concerne la sous-commission et non la Commission nationale, et ne traite pas de la convocation."
+    },
+    {
+      "article_id": "LEGIARTI000043672756",
+      "analysis": "R. 2272-8 (version du 18 juin 2021) énumère les ministres qui convoquent la Commission nationale, d’office ou à la demande de la majorité des titulaires. Il tient compte des formations pour le quorum (celle du II) mais pas pour la convocation : le silence sur la formation du III est une règle uniforme."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000043670114", "LEGIARTI000043672756"],
+      "facts": "Le ministre chargé du travail convoque la Commission, dans sa composition ordinaire qu’il préside.",
+      "source_outcome": "La convocation est régulière.",
+      "draft_outcome": "Le ministre qui préside convoque : elle est régulière. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000043670114", "LEGIARTI000043672756"],
+      "facts": "Le ministre chargé de la sécurité sociale convoque seul la Commission dans sa formation du III sur l’extension d’un accord de prévoyance.",
+      "source_outcome": "Il n’est pas au nombre des ministres de l’article R. 2272-8 : la convocation est irrégulière.",
+      "draft_outcome": "Il préside cette formation et pourrait la convoquer. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000043670114", "LEGIARTI000043672756"],
+      "facts": "Le ministre chargé de l’emploi convoque la Commission sur un projet de décret relatif à l’emploi.",
+      "source_outcome": "L’article R. 2272-8 lui donne ce pouvoir sans qu’il préside.",
+      "draft_outcome": "Il ne préside pas la Commission et perdrait ce pouvoir. Le résultat diffère des sources."
+    }
+  ]
+}
