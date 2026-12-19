@@ -1,0 +1,62 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018526946",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049816244",
+        "LEGIARTI000033023861",
+        "LEGIARTI000048590605",
+        "LEGIARTI000048590598"
+      ],
+      "facts": "En octobre 2026, une jeune de 21 ans en difficulté et exposée à un risque d’exclusion professionnelle est suivie par France Travail hors contrat d’engagement jeune. Elle respecte ses engagements, sollicite pour la première fois une aide ponctuelle pour son insertion et justifie de ses besoins. Ses seules ressources du mois sont 180 € de salaire et 120 € d’une autre allocation. Dans une variante, cette autre allocation atteint 121 €.",
+      "expected": "À 300 € cumulés, le seuil permet l’examen de l’aide sans garantir son attribution. À 301 €, l’aide ne peut être accordée pour cette période dans les deux versions.",
+      "reasoning": "L. 5131-5 couvre le suivi par France Travail des jeunes visés à L. 5131-3 hors dispositif de L. 5131-6. R. 5131-8 additionne les catégories citées et vise les sommes excédant 300 €. Le pouvoir d’appréciation selon la situation et les besoins demeure."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050929351",
+        "LEGIARTI000050929418",
+        "LEGIARTI000033023861",
+        "LEGIARTI000048590613"
+      ],
+      "facts": "Le 8 septembre 2026, un jeune de 20 ans en difficulté et exposé à un risque d’exclusion professionnelle signe avec une mission locale son premier contrat d’engagement après diagnostic. La première phase de son parcours contractualisé commence le 8 octobre et dure une semaine. Le conseiller propose de ne l’évaluer qu’à la fin du parcours, trois mois plus tard.",
+      "expected": "Le début le 8 octobre respecte la limite d’un mois. Un début le 9 octobre serait tardif. La brièveté de la phase ne permet pas de reporter son évaluation à la fin du parcours dans les deux rédactions.",
+      "reasoning": "L. 5131-4 exige la signature avant l’entrée. R. 5131-12 fixe le départ du délai à la signature. R. 5131-11 laisse varier durée et intensité mais requiert une évaluation au terme de chaque phase. Le plan peut ensuite être adapté. Le cas concerne un premier contrat signé après la réforme de 2025."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050929407",
+        "LEGIARTI000049816241",
+        "LEGIARTI000033023861",
+        "LEGIARTI000048590598"
+      ],
+      "facts": "Une jeune reconnue travailleuse handicapée, en difficulté et exposée à un risque d’exclusion professionnelle, entre à 25 ans dans son premier parcours contractualisé auprès d’une mission locale en mars 2026. Le 12 octobre 2026, elle atteint 26 ans avant le terme prévu. Elle n’est ni étudiante ni en formation et rencontre toujours des difficultés d’accès à l’emploi durable.",
+      "expected": "Le contrat du parcours prend fin le 12 octobre. L’âge ne l’empêche pas d’accéder à un contrat d’engagement jeune distinct si les autres conditions sont remplies. Les deux rédactions excluent une conversion automatique.",
+      "reasoning": "R. 5131-13 arrête le premier contrat au vingt-sixième anniversaire et envisage une suite éventuelle. La dérogation de L. 5131-6 jusqu’à 29 ans révolus pour les travailleurs handicapés concerne le contrat d’engagement jeune. Elle ne reporte pas le terme du premier parcours. R. 5131-15 conserve les critères d’ouverture."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049816241",
+        "LEGIARTI000050929404",
+        "LEGIARTI000048590598",
+        "LEGIARTI000050925899"
+      ],
+      "facts": "En octobre 2026, après diagnostic, un jeune de 22 ans sans emploi, ni étudiant ni en formation, ayant des difficultés d’accès à l’emploi durable, remplit les conditions d’engagement, d’assiduité et de motivation. Pour son premier contrat d’engagement jeune, le conseiller utilise le modèle de France Travail et inscrit d’emblée dix-huit mois en raison de besoins importants. Aucun autre parcours ou contrat d’insertion ou de formation n’est en cause.",
+      "expected": "Dans les deux rédactions, la durée initiale ne peut dépasser douze mois. Au terme du contrat, une prolongation exceptionnelle dûment motivée selon les besoins peut porter sa durée totale à dix-huit mois.",
+      "reasoning": "Le renvoi raccourci de R. 5131-16 à R. 5411-15-3 conserve le modèle de France Travail. Cette conformité formelle ne dispense pas du plafond initial. L’ouverture du droit selon L. 5131-6 et R. 5131-15 se distingue de l’appréciation ultérieure de la prolongation."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment rapprocher le terme du parcours au vingt-sixième anniversaire et l’accès au contrat d’engagement jeune jusqu’à 29 ans révolus pour les travailleurs handicapés sans prolonger le premier contrat ni imposer le second ?",
+      "article_ids": [
+        "LEGIARTI000050929407",
+        "LEGIARTI000049816241",
+        "LEGIARTI000033023861",
+        "LEGIARTI000048590598"
+      ]
+    }
+  ]
+}
