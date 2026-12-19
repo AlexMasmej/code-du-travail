@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-901db5d514e8efe5ebe889e93b0e1b8608fb9061a61e8d14f914e0d5ac311946",
+ "conclusion": "regrouper",
+ "text": "Non. L'agrément est attaché aux activités et non au statut de l'organisme : L. 7232-1 (hors lot) le requiert pour certaines activités de services à la personne (garde d'enfants de moins de trois ans, assistance aux personnes âgées, handicapées ou dépendantes). L. 7232-1-2 dispense certains organismes (associations intermédiaires, régies de quartier, CCAS, organismes conventionnés, petites entreprises, établissements de santé…) de la condition d'activité exclusive ; il ne crée pas d'obligation d'agrément autonome. L. 7232-7 renvoie au décret les conditions d'agrément des personnes « mentionnées aux articles L. 7232-1 et L. 7232-1-2 », c'est-à-dire des organismes dispensés lorsqu'ils exercent des activités soumises à agrément. R. 7232-4 fixe la compétence du préfet pour l'agrément des personnes mentionnées à L. 7232-1 ; un organisme dispensé qui exerce ces activités relève de ce texte, mais celui qui n'en exerce aucune n'a pas d'agrément à demander. Seules les régies de quartier font l'objet d'un renvoi spécifique à un décret pour leur agrément. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022517785", "analysis": "L7232-7 : décret d'agrément, double renvoi."},
+  {"article_id": "LEGIARTI000033747423", "analysis": "R7232-4 : agrément préfectoral pour L. 7232-1."},
+  {"article_id": "LEGIARTI000048843974", "analysis": "L7232-1-2 : dispense d'activité exclusive."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022517785", "LEGIARTI000033747423", "LEGIARTI000048843974"], "facts": "CCAS faisant seulement du ménage à domicile.", "source_outcome": "Pas d'agrément requis.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022517785", "LEGIARTI000033747423", "LEGIARTI000048843974"], "facts": "Même CCAS assistant des personnes âgées dépendantes.", "source_outcome": "Agrément du préfet.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033747423"], "facts": "Silence du préfet trois mois sur dossier complet.", "source_outcome": "Agrément implicite.", "draft_outcome": "Même solution."}
+ ]
+}
