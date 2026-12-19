@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000045987410",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000045987392",
+        "LEGIARTI000045987445",
+        "LEGIARTI000039476632"
+      ],
+      "facts": "Au 31 décembre 2025, un fonds d’assurance formation de non-salariés habilité a comptabilisé 360 000 euros de charges, dont 30 000 euros de dotations aux amortissements, 30 000 euros de provisions ordinaires et 15 000 euros de provision pour un contentieux déjà engagé avec un organisme de formation. Aucun autre retraitement. Les comptes, dont la qualification est admise, indiquent 80 000 euros en banque, 2 000 euros en caisse et des placements de valeur comptable 25 000 euros et liquidative 18 000 euros. Aucune contribution pour l’exercice suivant. Le fonds estime que le renvoi au 5° de R. 6332-63 lui permet d’ignorer les règles comptables de R. 6332-35.",
+      "expected": "Le 5° ne désigne pas le plan comptable, mais le 7° rend R. 6332-35 applicable au fonds. Avec les comptes indiqués, le plafond et les disponibilités valent chacun 100 000 euros. Aucun excédent n’est dû.",
+      "reasoning": "Les deux versions conservent le renvoi imprécis au 5°, qui traite de la prise en charge et du paiement. Le 7° vise les articles R. 6332-34 à R. 6332-36, dont le renvoi au règlement de l’Autorité des normes comptables. Le classement des comptes étant acquis, la provision litigieuse reste comprise dans les charges. Après déduction de 60 000 euros, il reste 300 000 euros de charges. Leur tiers égale les disponibilités de 100 000 euros obtenues en ajoutant aux 82 000 euros de banque et de caisse les 18 000 euros de valeur liquidative des placements."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045987392",
+        "LEGIARTI000045987445",
+        "LEGIARTI000039476632"
+      ],
+      "facts": "Au 31 décembre 2025, un fonds d’assurance formation de non-salariés habilité a 300 000 euros de charges sans provision ni dotation aux amortissements, et 110 001 euros en banque, sans caisse ni placement. Dans ce solde, 10 000 euros de contributions reçues en 2025 financent exclusivement des formations effectivement réalisées en février 2026. Les comptes sont identifiés sans contestation. France compétences reçoit un euro, le bilan, le rapport du commissaire aux comptes et les pièces de trésorerie le 30 avril 2026. Le ministre reçoit ces documents le même jour.",
+      "expected": "Le montant est exact, mais le versement est tardif. À pièces identiques, un versement effectué et reçu le 29 avril 2026 aurait respecté la date limite.",
+      "reasoning": "Dans les deux versions, les 10 000 euros se retranchent des disponibilités et non des charges. Il reste 100 001 euros pour un plafond de 100 000 euros. La suppression de « du présent article » conserve le renvoi au premier alinéa de R. 6332-77-1. Le texte exige le versement avant le 30 avril, même pour un seul euro."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000045987392",
+        "LEGIARTI000037387615",
+        "LEGIARTI000054334497",
+        "LEGIARTI000037387613",
+        "LEGIARTI000048600358",
+        "LEGIARTI000006904464"
+      ],
+      "facts": "Un fonds d’assurance formation de non-salariés habilité n’a versé aucun des 5 000 euros d’excédent incontesté de l’exercice clos le 31 décembre 2025 et n’a transmis aucune pièce. Après un contrôle sur pièces, l’autorité administrative notifie ses résultats au fonds le 2 septembre 2026 et prend aussitôt une décision de versement relevant de L. 6362-10, sans que le fonds ait jamais pu présenter ses observations. Le contrôle ne porte sur aucune action financée particulière.",
+      "expected": "Le contrôle sur pièces est permis. La seule notification des résultats ne suffit pas à autoriser cette décision de versement sans procédure contradictoire. Cette irrégularité ne change pas le montant de l’excédent initial.",
+      "reasoning": "Les deux rédactions renvoient à la même procédure en cas de défaut. L. 6362-8 admet le contrôle sur pièces et L. 6362-9 prévoit la notification. L. 6362-10 impose en plus le contradictoire. Ni l’information de financeurs visée à L. 6362-11 ni les modalités de recouvrement de L. 6362-12 ne permettent de l’omettre."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment un fonds d’assurance formation de non-salariés détermine-t-il les comptes à retenir et la valeur des placements pour calculer son excédent alors que le 5° de R. 6332-63 vise les frais de formation et son 7° les règles comptables ?",
+      "article_ids": [
+        "LEGIARTI000045987392",
+        "LEGIARTI000045987445",
+        "LEGIARTI000039476632"
+      ]
+    }
+  ]
+}
