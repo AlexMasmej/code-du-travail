@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a4ae8a4a8cde1419a15dd3bde9d5edb27f8684a918b5ee39bb7c6fa3979a8168",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5312-38-1 crée les outils et services numériques communs du réseau pour l'emploi, ouverts à France Travail, aux autres membres du réseau, aux délégataires départementaux, à la CNAF et à la CCMSA, pour des finalités limitativement énumérées. R. 5312-42, 2°, a, autorise l'enregistrement du NIR des demandeurs d'emploi, mais précise que, « lorsque ce numéro est traité dans le cadre des outils et services numériques communs », il ne peut l'être que pour l'appariement et la fiabilisation des données partagées. Cette limite est attachée au contexte du traitement (les outils communs) et non à la rubrique d'enregistrement. Le NIR enregistré au titre du 7°, a, « sans préjudice du 2° », est le même identifiant : sa présence à une autre rubrique ne lève pas la restriction lorsqu'il circule dans les outils communs, le « sans préjudice » signifiant que le 2° reste pleinement applicable. Hors outils communs, le NIR du 7° se traite selon les finalités de R. 5312-38. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000050940242", "analysis": "R5312-38-1 : outils communs, finalités."},
+  {"article_id": "LEGIARTI000050943179", "analysis": "R5312-42, 2° a : NIR limité à l'appariement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000050940242", "LEGIARTI000050943179"], "facts": "Conseiller départemental recherchant un bénéficiaire par NIR dans l'outil commun.", "source_outcome": "Usage limité à l'appariement.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000050940242", "LEGIARTI000050943179"], "facts": "France Travail traitant le NIR dans son propre système pour l'indemnisation.", "source_outcome": "Finalités de R. 5312-38.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050940242"], "facts": "Étude statistique de l'État.", "source_outcome": "Finalité dérogatoire du III.", "draft_outcome": "Même solution."}
+ ]
+}
