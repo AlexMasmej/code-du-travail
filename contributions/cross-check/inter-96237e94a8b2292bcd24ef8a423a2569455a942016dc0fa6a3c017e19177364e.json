@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-96237e94a8b2292bcd24ef8a423a2569455a942016dc0fa6a3c017e19177364e",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5424-11 subordonne l'indemnisation pour intempéries à un minimum d'heures accomplies avant l'arrêt de travail « dans l'une des entreprises définies à l'article L. 5424-6 » (hors lot ; entreprises du BTP relevant du régime). D. 5424-11 fixe ce minimum à 200 heures durant les deux mois précédant l'arrêt. L'expression « l'une des entreprises » désigne la catégorie d'entreprises dont relèvent les heures prises en compte, non une entreprise unique : elle exclut les heures effectuées hors du secteur, mais pas le cumul d'heures accomplies successivement chez plusieurs employeurs du BTP, fréquent dans ce secteur. D. 5424-47 confirme cette logique en faisant entrer dans le calcul les heures accomplies en régie pour le compte de l'État, ce qui suppose un décompte agrégé de toutes les heures de BTP sur la période. Les heures accomplies dans plusieurs entreprises du secteur s'additionnent. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903890", "analysis": "L5424-11 : heures dans les entreprises du secteur."},
+  {"article_id": "LEGIARTI000018524840", "analysis": "D5424-47 : heures en régie comptées."},
+  {"article_id": "LEGIARTI000018524924", "analysis": "D5424-11 : 200 heures sur deux mois."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903890", "LEGIARTI000018524924"], "facts": "120 heures chez un maçon et 90 chez un couvreur.", "source_outcome": "210 heures, droit ouvert.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903890", "LEGIARTI000018524924"], "facts": "100 heures en BTP et 120 dans le commerce.", "source_outcome": "Seules 100 heures comptent.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018524840", "LEGIARTI000018524924"], "facts": "Heures en régie pour l'État.", "source_outcome": "Comptées.", "draft_outcome": "Même solution."}
+ ]
+}
