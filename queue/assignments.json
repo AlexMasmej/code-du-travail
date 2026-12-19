@@ -75318,14 +75318,26 @@
       "unit": "lot-000042069092",
       "mission": "simplify",
       "basis": "shorten-4b6c68f0093b53805b44eedf404afc5cdd68ec5b1be6b43b94dd62959bfe444f",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11185,
       "assigned_at": "2026-12-19T04:45:30Z",
       "expires_at": "2026-12-21T04:45:30Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "92b9b8c2d447f71c4798ba7764e798ed9b2f1a98",
+      "file_matches": true
+    },
+    "11186": {
+      "owner": "paulanatolievienne",
+      "unit": "lot-000054334961",
+      "mission": "simplify",
+      "basis": "shorten-49355dce266a2f5067977cd379de6ff9001180e29601acbfb0590967fc1c3af7",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-19T04:51:40Z",
+      "expires_at": "2026-12-21T04:51:40Z"
     }
   },
-  "updated_at": "2026-12-19T04:46:31Z",
+  "updated_at": "2026-12-19T04:52:46Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -107772,7 +107784,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T04:47:23Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8171": {
@@ -107780,7 +107792,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T04:47:42Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8173": {
@@ -107788,7 +107800,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T04:48:01Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8175": {
@@ -107796,7 +107808,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T04:48:20Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8177": {
@@ -107804,7 +107816,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T04:50:24Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8179": {
@@ -107812,7 +107824,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T04:50:43Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8181": {
@@ -107820,7 +107832,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T04:51:02Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8183": {
@@ -107828,7 +107840,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-19T04:51:20Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "submit-and-follow"
     },
     "8185": {
@@ -119693,12 +119705,20 @@
       "mode": "manual",
       "until": "2026-12-21T04:00:00Z",
       "status": "manual-handoff",
+      "next_action": "follow-current-pr"
+    },
+    "11186": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-21T04:00:00Z",
+      "status": "manual-handoff",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-19T04:45:30Z",
+    "observed_at": "2026-12-19T04:51:40Z",
     "complete": true,
     "entries": [
       {
@@ -152355,6 +152375,13 @@
         "owner": "paulanatolievienne",
         "mission": "simplify",
         "unit": "lot-000042661073"
+      },
+      {
+        "pr": 11185,
+        "head": "92b9b8c2d447f71c4798ba7764e798ed9b2f1a98",
+        "owner": "paulanatolievienne",
+        "mission": "simplify",
+        "unit": "lot-000042069092"
       }
     ],
     "file_cache": {
