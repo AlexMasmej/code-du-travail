@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000025818936",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000025818931",
+        "LEGIARTI000046882715",
+        "LEGIARTI000046882713",
+        "LEGIARTI000025819070"
+      ],
+      "facts": "En France, au 3 décembre 2026, une entreprise dotée d’un CSE réalise des travaux de retrait d’amiante depuis juin 2026. Le plan a été transmis pour la première fois en avril 2026, après le 1er février 2023 visé à l’article 2 du décret n° 2022-1748. La dernière version a été communiquée chaque trimestre au médecin du travail et au CSE. Sur le chantier, un auditeur de l’organisme certificateur demande à consulter le plan. Aucun support ne permet d’y accéder sur place, le seul exemplaire accessible est au siège.",
+      "expected": "La communication trimestrielle ne suffit pas. L’auditeur doit pouvoir consulter le plan sur le site de l’opération, sur un support adapté, sans obligation spécifique de papier.",
+      "reasoning": "R. 4412-125 conserve le renvoi aux travaux du 1° de R. 4412-94. Dans les deux versions, R. 4412-134 distingue le lieu imposé et le libre choix du support adapté. Son 6° inclut les auditeurs. R. 4412-136 a d’autres destinataires et ne dispense pas de cet accès."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000046882715",
+        "LEGIARTI000046882713",
+        "LEGIARTI000046882708"
+      ],
+      "facts": "En France, au 3 décembre 2026, une entreprise dotée d’un CSE réalise des travaux de retrait d’amiante depuis juin 2026. Le plan a été transmis pour la première fois en avril 2026, après le 1er février 2023 visé à l’article 2 du décret n° 2022-1748. Le plan est consultable sur site. Le 10 août 2026, l’employeur a transmis une information actualisant le plan sur DEMAT @ MIANTE, sans avenant. Lors de l’unique communication du troisième trimestre, le 15 septembre, il a envoyé au médecin du travail et au CSE la version de juillet. Aucun autre changement n’est intervenu.",
+      "expected": "La communication du troisième trimestre portait sur une version périmée. Il fallait communiquer celle horodatée le 10 août, même sans avenant.",
+      "reasoning": "Dans la source comme dans la réécriture, R. 4412-138 II donne valeur de nouvelle version aussi à la transmission d’une information. Le 15 septembre, la dernière version exigée par R. 4412-136 était donc celle d’août. Sa consultation sur site au titre de R. 4412-134 ne remplace pas la communication."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000025818931",
+        "LEGIARTI000046882713",
+        "LEGIARTI000025819070"
+      ],
+      "facts": "En France, au 3 décembre 2026, une entreprise dotée d’un CSE réalise des travaux de retrait d’amiante depuis juin 2026. Le plan a été transmis pour la première fois en avril 2026, après le 1er février 2023 visé à l’article 2 du décret n° 2022-1748. Sur ce même chantier, une autre entreprise assure uniquement une intervention distincte relevant par hypothèse du 2° de R. 4412-94, sans retrait ni encapsulage. Peut-on lui imposer la communication trimestrielle d’un plan propre à cette seule intervention sur le fondement de R. 4412-136 ?",
+      "expected": "Non sur ce fondement. L’obligation examinée reste applicable à l’entreprise de retrait. Les obligations propres à la seconde intervention sont réservées.",
+      "reasoning": "Le passage de « les dispositions de la présente sous-section » à « la présente sous-section » ne modifie pas le renvoi limitatif au 1° de R. 4412-94 dans R. 4412-125. La présence sur le même site ne suffit pas à étendre R. 4412-136 aux interventions du seul 2°."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour quels travaux faut-il distinguer la consultation du plan sur place et la communication trimestrielle de sa dernière version lorsque la plateforme a horodaté une information sans avenant ?",
+      "article_ids": [
+        "LEGIARTI000025818931",
+        "LEGIARTI000046882715",
+        "LEGIARTI000046882713",
+        "LEGIARTI000046882708",
+        "LEGIARTI000025819070"
+      ]
+    }
+  ]
+}
