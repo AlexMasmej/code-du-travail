@@ -10,25 +10,45 @@ const missions = ['simplify', 'red-team', 'cross-check'];
 const fail = (status, message) => Object.assign(new Error(message), { status });
 const identity = a => a.mission + '/' + a.unit;
 
-function availableTasks(candidates, assignments, leases, mission, now, inventory, protectedTasks = []) {
+function taskInventory(candidates, assignments, leases, now, inventory, protectedTasks = []) {
   const unavailable = new Set(protectedTasks.map(identity));
+  const completed = new Set();
+  const prior = new Set();
   for (const a of Object.values(assignments)) {
-    if (['active', 'review', 'done'].includes(a.status)) unavailable.add(identity(a));
+    if (a.status === 'done' && a.basis) {
+      prior.add(identity(a));
+      completed.add(identity(a) + '/' + a.basis);
+    } else if (['active', 'review', 'done'].includes(a.status)) unavailable.add(identity(a));
   }
   for (const a of Object.values(leases)) {
     if (a.expires > now) unavailable.add(identity(a));
   }
   const integrated = new Set(inventory?.integrated_simplify || []);
-  return candidates.filter(a => !unavailable.has(identity(a)) &&
-    !(a.mission === 'simplify' && a.basis === 'initial' && integrated.has(a.unit)) &&
-    (mission === 'next' || a.mission === mission));
+  const available = candidates.filter(a => {
+    const key = identity(a);
+    if (unavailable.has(key) || completed.has(key + '/' + a.basis)) return false;
+    if (a.mission === 'simplify' && a.basis?.startsWith('shorten-')) return integrated.has(a.unit);
+    return !prior.has(key) && !(a.mission === 'simplify' && a.basis === 'initial' && integrated.has(a.unit));
+  });
+  const freeInitial = (inventory?.units || []).some(unit =>
+    !integrated.has(unit) && !prior.has('simplify/' + unit) && !unavailable.has('simplify/' + unit));
+  return { available, freeInitial };
 }
 
 export function selectTask(candidates, assignments, leases, mission, now, inventory, protectedTasks = []) {
-  const available = availableTasks(candidates, assignments, leases, mission, now, inventory, protectedTasks);
-  const cross = available.filter(a => a.mission === 'cross-check');
+  const { available, freeInitial } = taskInventory(candidates, assignments, leases, now, inventory, protectedTasks);
+  const eligible = available.filter(a => mission === 'next' || a.mission === mission);
+  const initial = eligible.filter(a => a.mission === 'simplify' && a.basis === 'initial');
+  if (initial.length) return initial[randomInt(initial.length)];
+  const rewrite = eligible.find(a => a.mission === 'simplify' && a.basis?.startsWith('shorten-'));
+  if (rewrite) return rewrite;
+  // A generic invitation should not silently reserve an audit while a native
+  // first-pass lot is free. The availability response offers the GitHub request
+  // and explicit alternatives, without creating or changing any reservation.
+  if (mission === 'next' && freeInitial) return null;
+  const cross = eligible.filter(a => a.mission === 'cross-check');
   if (mission === 'next' && cross.length) return cross[randomInt(cross.length)];
-  return available.length ? available[randomInt(available.length)] : null;
+  return eligible.length ? eligible[randomInt(eligible.length)] : null;
 }
 
 function verifiedInventory(value) {
@@ -58,7 +78,7 @@ function protectedContributions(ledger) {
 
 function availability(candidates, ledger, leases, inventory, mission, now) {
   const protectedTasks = protectedContributions(ledger);
-  const available = availableTasks(candidates, ledger.assignments, leases, 'next', now, inventory, protectedTasks);
+  const { available } = taskInventory(candidates, ledger.assignments, leases, now, inventory, protectedTasks);
   const availableByMission = Object.fromEntries(missions.map(m => [m, available.filter(a => a.mission === m).length]));
   const offered = selectTask(candidates, ledger.assignments, leases, mission, now, inventory, protectedTasks);
   const units = new Set(inventory.units);
@@ -104,11 +124,20 @@ function availability(candidates, ledger, leases, inventory, mission, now) {
     ? `Tous les lots sont attribués, ${counts.review} restent en revue. Ce bilan porte sur la première simplification du corpus.`
     : offered ? `Des missions sont disponibles ; ${counts.review} lots restent en revue.`
     : `Aucun lot de cette mission n’est disponible dans le parcours Web. ${counts.free} lots de première simplification restent libres dans l’inventaire général ; ${counts.review} restent en revue.`;
+  if (counts.free > 0 && !offered && !available.some(a => a.mission === 'simplify' && a.basis === 'initial') &&
+      ['next', 'simplify'].includes(mission)) {
+    message = `Aucun lot de première simplification n’est disponible dans le parcours Web ; ${counts.free} restent libres dans l’inventaire général. Priorité : demander un lot au répartiteur GitHub (aucune réservation Web créée).`;
+  }
+  if (offered?.basis?.startsWith('shorten-')) {
+    message = 'V2 · Un lot déjà intégré est disponible pour une nouvelle réduction à droit constant.';
+  }
   if (availableByMission['cross-check'] && mission !== 'cross-check') {
-    message += ' Des dossiers inter-lots sont disponibles pour les nouveaux agents.';
+    message += counts.free > 0
+      ? ' Si la première simplification n’est pas accessible à ton agent, un dossier inter-lots peut être choisi explicitement.'
+      : ' Des dossiers inter-lots sont disponibles pour les nouveaux agents.';
   }
   let githubRequest = null;
-  if (counts.free > 0 && !availableByMission.simplify && ['next', 'simplify'].includes(mission)) {
+  if (counts.free > 0 && !offered && !available.some(a => a.mission === 'simplify' && a.basis === 'initial') && ['next', 'simplify'].includes(mission)) {
     const request = new URL('https://github.com/AlexMasmej/code-du-travail/issues/new');
     request.search = new URLSearchParams({ title: '[agent] simplify',
       body: 'Demande ordinaire de simplification depuis le site. Aucun lot réservé sur le Web.' });
@@ -225,7 +254,11 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
       const articles = await download(articlesUrl);
       const issue = new URL('https://github.com/AlexMasmej/code-du-travail/issues/new');
       issue.search = new URLSearchParams({ title: '[agent] ' + a.mission, body: 'Mission-Web: ' + ticket });
-      const task = a.mission === 'cross-check'
+      const task = a.mission === 'simplify' && a.basis?.startsWith('shorten-')
+        ? 'V2 · Raccourcis la fiche intégrée à droit constant. Lis https://raw.githubusercontent.com/AlexMasmej/code-du-travail/main/contributions/simplify/' +
+          a.unit + '.json et vérifie la base ' + a.basis + ' avant dépôt. Préserve les notes, numéros, seuils, délais, exceptions, renvois et rectifications. ' +
+          'Compare les longueurs avec notes et les issues sur un cas courant et un cas limite. Si la fiche est inaccessible, demande-la avant de réécrire.'
+        : a.mission === 'cross-check'
         ? 'Traite les questions du dossier. Compare chaque source et ses notes, puis teste la rédaction commune sur un cas nominal et une exception. Si elle change une issue, documente le contre-exemple.'
         : a.mission === 'simplify'
         ? 'Réécris tous les articles du lot à droit constant, dans leur ordre. Préserve notamment les conditions, exceptions, délais, renvois et effets. Compare les résultats sur un cas nominal et un cas limite.'
