@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2485abc0d51c8e85151e497aa09fe6c4515e409306f53d6c7b97eeee79cbfc90",
+ "conclusion": "regrouper",
+ "text": "Non aux deux questions. D. 6323-14-3-2, I, subordonne la prise en charge par la commission paritaire interprofessionnelle régionale des dépenses de VAE à la transmission d'un document attestant l'inscription dans un parcours : 1° le justificatif d'engagement réciproque avec l'organisme d'accompagnement, « lorsque le candidat bénéficie d'un accompagnement personnalisé » ; 2° le justificatif de transmission du dossier de recevabilité de R. 6412-3, « en l'absence d'accompagnement personnalisé ». (1) R. 6412-3 interdit de soumettre, dans la même année civile, plus d'un dossier pour une même certification ou plus de trois pour des certifications différentes (sauf blocs de compétences) : un dossier excédentaire n'est pas régulièrement soumis et son justificatif ne peut attester l'inscription dans un parcours. (2) Les deux justificatifs sont attachés à des situations exclusives : le candidat accompagné, même si son dossier est déposé par lui-même ou par l'accompagnateur, doit produire le justificatif d'engagement du 1°. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048700019", "analysis": "R6412-3 : dépôt et plafond de dossiers."},
+  {"article_id": "LEGIARTI000054552583", "analysis": "D6323-14-3-2 : justificatifs alternatifs."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048700019", "LEGIARTI000054552583"], "facts": "Second dossier pour la même certification la même année.", "source_outcome": "Justificatif inopérant, refus.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048700019", "LEGIARTI000054552583"], "facts": "Candidat accompagné produisant le justificatif de dépôt.", "source_outcome": "Justificatif d'engagement requis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048700019"], "facts": "Quatrième dossier portant sur des blocs de compétences.", "source_outcome": "Plafond inapplicable.", "draft_outcome": "Même solution."}
+ ]
+}
