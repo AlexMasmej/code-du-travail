@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-364c990882e23dc30b1ceb63125c6516c7bd3abbd0d0092060ee500455bdbbc8",
+ "conclusion": "regrouper",
+ "text": "Oui, au titre du III de L. 6122-1. R. 6352-35, en tête de la sous-section « Subventions » des centres de formation professionnelle, admet qu'ils bénéficient des financements de la région (L. 6121-1) ou de l'État (L. 6122-1). D. 6352-36 et D. 6352-37 énumèrent les dépenses subventionnables (salaires des moniteurs pour les centres d'entreprise ; personnel, locaux, matériel, matières, assurances, énergie pour les centres collectifs) et fixent une base trimestrielle nette des recettes. L. 6122-1, III, vise précisément la contribution de l'État aux dépenses de financement des stages et d'investissement des centres, par conventions avec les organismes, dont les modalités sont fixées par décret, et la consultation des CSE pour les centres d'entreprise. Les subventions des D. 6352-36 et suivants sont ces financements de l'État ; elles s'inscrivent dans les conventions du III, les règles de la sous-section en constituant les modalités réglementaires. Les financements régionaux suivent leurs propres règles. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018522270", "analysis": "D6352-37 : base trimestrielle."},
+  {"article_id": "LEGIARTI000018522272", "analysis": "D6352-36 : dépenses subventionnables."},
+  {"article_id": "LEGIARTI000018522274", "analysis": "R6352-35 : renvoi à L. 6122-1."},
+  {"article_id": "LEGIARTI000048600448", "analysis": "L6122-1, III : conventions de l'État."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018522270", "LEGIARTI000018522272", "LEGIARTI000018522274", "LEGIARTI000048600448"], "facts": "Centre collectif subventionné pour ses frais de chauffage.", "source_outcome": "Subvention de l'État sous convention.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018522270", "LEGIARTI000018522272", "LEGIARTI000018522274", "LEGIARTI000048600448"], "facts": "Centre d'entreprise financé pour ses moniteurs.", "source_outcome": "Convention après consultation du CSE.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018522274"], "facts": "Financement régional.", "source_outcome": "Régime de L. 6121-1.", "draft_outcome": "Même solution."}
+ ]
+}
