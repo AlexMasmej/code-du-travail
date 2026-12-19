@@ -1,0 +1,49 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000050927536",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000043948518",
+        "LEGIARTI000018529785",
+        "LEGIARTI000018529783"
+      ],
+      "facts": "En France, le 3 décembre 2026, une entreprise extérieure doit intervenir dans un établissement industriel non agricole pour des travaux exposant ses salariés aux rayonnements ionisants. Le régime général des entreprises extérieures s’applique, hors chantier de bâtiment, chargement ou déchargement. L’analyse commune après inspection préalable révèle un risque d’interférence. L’opération ne représente que huit heures prévisibles au total. Avant les travaux, les dirigeants se mettent d’accord oralement sur les mesures et refusent de rédiger un plan faute d’atteindre 400 heures.",
+      "expected": "Un plan commun écrit est requis avant le début des travaux, même pour ces huit heures.",
+      "reasoning": "R. 4451-35 conserve la coordination et le renvoi au plan de R. 4512-6. Le 1° de R. 4512-7 ne joue pas ici, mais le 2° est autonome. L’article 1er, point 1, de l’arrêté du 19 mars 1993, dans sa version applicable au 3 décembre 2026, vise les travaux exposant aux rayonnements ionisants quelle que soit la durée. La réécriture ne subordonne pas cet écrit au seuil horaire."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043948518",
+        "LEGIARTI000018529785"
+      ],
+      "facts": "En France, le 3 décembre 2026, une entreprise extérieure doit intervenir dans un établissement industriel non agricole pour des travaux exposant ses salariés aux rayonnements ionisants. Le régime général des entreprises extérieures s’applique, hors chantier de bâtiment, chargement ou déchargement. L’analyse commune après inspection préalable révèle un risque d’interférence. Un plan écrit est arrêté. Chaque entreprise fournit son matériel et aucun accord de mise à disposition n’est conclu. En variante, les dirigeants concluent un accord sur la mise à disposition et l’entretien des dosimètres opérationnels, conservé uniquement au service des achats.",
+      "expected": "Aucun accord de mise à disposition n’est imposé par le I de R. 4451-35 dans le premier cas. Dans la variante, l’accord conclu doit être annexé au plan.",
+      "reasoning": "Le plan commun prévu à R. 4512-6 ne se confond pas avec les accords facultatifs de R. 4451-35. « Ils sont alors annexés » conserve pour antécédent les accords effectivement conclus. Leur simple classement séparé ne satisfait pas à cette exigence dans les deux versions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043948518",
+        "LEGIARTI000018529819",
+        "LEGIARTI000018529817",
+        "LEGIARTI000018529785"
+      ],
+      "facts": "En France, le 3 décembre 2026, une entreprise extérieure doit intervenir dans un établissement industriel non agricole pour des travaux exposant ses salariés aux rayonnements ionisants. Le régime général des entreprises extérieures s’applique, hors chantier de bâtiment, chargement ou déchargement. L’analyse commune après inspection préalable révèle un risque d’interférence. Le plan écrit et l’accord de mise à disposition sont réunis. L’entreprise extérieure estime que la coordination et la fourniture des équipements par l’utilisatrice la déchargent de toute application des mesures de prévention à son personnel.",
+      "expected": "La coordination générale reste à la charge du chef de l’entreprise utilisatrice. Le chef de l’entreprise extérieure reste responsable de l’application des mesures nécessaires à ses propres salariés.",
+      "reasoning": "Le renvoi raccourci aux articles R. 4511-5 et suivants conserve R. 4511-6. La répartition des mesures par le plan de R. 4512-6 et l’accord matériel permis par R. 4451-35 n’effacent pas la responsabilité de chaque employeur envers ses travailleurs."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer le plan écrit de prévention pour une intervention courte exposant aux rayonnements ionisants, les accords facultatifs à y annexer et les responsabilités des deux employeurs ?",
+      "article_ids": [
+        "LEGIARTI000043948518",
+        "LEGIARTI000018529819",
+        "LEGIARTI000018529817",
+        "LEGIARTI000018529785",
+        "LEGIARTI000018529783"
+      ]
+    }
+  ]
+}
