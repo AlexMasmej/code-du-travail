@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2bfc253ddecd5465f1cf8f951002dc238dc4f6e06780011e577b1c60844c4f8f",
+ "conclusion": "regrouper",
+ "text": "Non. R. 4532-67 impose au plan particulier de sécurité (PPSPS) de chaque entreprise de détailler les dispositions de secours et d'évacuation : consignes de premiers secours, nombre de travailleurs du chantier formés aux premiers secours, matériel médical, mesures d'évacuation des blessés graves. R. 4532-68 permet de renvoyer au plan général de coordination « lorsque les dispositions en matière de secours et d'évacuation sont prévues » par celui-ci. Or R. 4532-44, 6°, ne fait figurer au plan général que les renseignements pratiques propres au lieu de l'opération et les mesures communes d'organisation. Le renvoi ne vaut donc que dans la mesure où le plan général couvre effectivement l'élément considéré : il dispense le PPSPS de reprendre les mesures communes (numéros d'urgence, accès des secours, organisation commune d'évacuation), mais non les éléments propres à l'entreprise, tel le nombre de ses travailleurs formés aux premiers secours, que le plan général n'a pas vocation à contenir. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529435", "analysis": "R4532-68 : renvoi possible si prévu au PGC."},
+  {"article_id": "LEGIARTI000018529437", "analysis": "R4532-67 : contenu détaillé du PPSPS."},
+  {"article_id": "LEGIARTI000051679402", "analysis": "R4532-44 : mesures communes au PGC."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529435", "LEGIARTI000018529437", "LEGIARTI000051679402"], "facts": "PPSPS renvoyant au PGC sans indiquer de secouristes.", "source_outcome": "PPSPS incomplet.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529435", "LEGIARTI000051679402"], "facts": "Itinéraire d'évacuation commun prévu au PGC.", "source_outcome": "Renvoi suffisant.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529435", "LEGIARTI000051679402"], "facts": "PGC fixant aussi le matériel médical commun du chantier.", "source_outcome": "Renvoi suffisant pour ce matériel.", "draft_outcome": "Même solution."}
+ ]
+}
