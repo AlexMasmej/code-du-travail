@@ -1,0 +1,54 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000038033013",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049816564",
+        "LEGIARTI000049816544",
+        "LEGIARTI000048600563",
+        "LEGIARTI000048600556",
+        "LEGIARTI000038951963"
+      ],
+      "facts": "En octobre 2026, France Travail constate un unique versement de 76,99 euros d’aide pour son propre compte, intégralement indu et non contesté. La prochaine échéance d’allocation de solidarité spécifique du bénéficiaire est de 500 euros. Il n’existe aucune autre dette.",
+      "expected": "Aucune retenue n’est permise pour récupérer ces 76,99 euros, même si le plafond calculé sur cette échéance serait de 100 euros.",
+      "reasoning": "Le seuil strict de R. 5426-24 exclut la récupération dans les deux versions. Il ne s’agit pas ici de décider de l’opportunité d’un abandon au titre de L. 5426-8-3. L’absence de contestation au sens de L. 5426-8-1 et la limite de R. 5426-18 sur l’allocation de L. 5423-1 ne lèvent pas cette exclusion."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049816564",
+        "LEGIARTI000049816544",
+        "LEGIARTI000048600563",
+        "LEGIARTI000048600556",
+        "LEGIARTI000038951963"
+      ],
+      "facts": "En octobre 2026, un unique versement de 77 euros d’aide de France Travail pour son propre compte est intégralement indu et non contesté. Une échéance d’allocation de solidarité spécifique de 300 euros est due. L’intéressé n’a pas opté pour un remboursement intégral en une fois. Aucune autre retenue ne s’applique.",
+      "expected": "Le seuil de non-récupération ne couvre pas 77 euros exactement. Si France Travail procède par retenue, il peut retenir au plus 60 euros sur cette échéance. La récupération n’est pas automatique.",
+      "reasoning": "Dans les deux textes, R. 5426-24 exige un montant inférieur à 77 euros. Le premier alinéa de L. 5426-8-1 permet d’utiliser cette échéance. R. 5426-18 limite la retenue sur l’allocation de L. 5423-1 à 20 % de 300 euros. L. 5426-8-3 laisse la faculté de différer ou d’abandonner ce recouvrement."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049816564",
+        "LEGIARTI000049816544",
+        "LEGIARTI000048600563",
+        "LEGIARTI000038951963"
+      ],
+      "facts": "En octobre 2026, France Travail réclame un versement unique de 300 euros d’allocation d’assurance chômage effectué pour le compte de l’organisme gestionnaire du régime. La dette est intégralement reconnue. Seule une échéance de 500 euros d’allocation de solidarité spécifique pour le compte de l’État reste à verser. L’opérateur envisage d’y retenir 100 euros.",
+      "expected": "Cette retenue sur l’allocation de solidarité spécifique n’est pas autorisée par L. 5426-8-1. Le montant proposé respecte arithmétiquement les 20 %, mais le support de la retenue est exclu.",
+      "reasoning": "Pour cet indu d’assurance, le deuxième alinéa de L. 5426-8-1 vise les échéances dues au même titre. L’allocation de L. 5423-1 est distincte. Ni le dépassement du seuil de R. 5426-24 ni le plafond de R. 5426-18 ne permettent de changer de prestation dans la source ou la réécriture."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter dans l’ordre le seuil de non-récupération, la vérification du compte pour lequel la prestation indue a été versée et la limite applicable à l’échéance choisie ?",
+      "article_ids": [
+        "LEGIARTI000049816564",
+        "LEGIARTI000049816544",
+        "LEGIARTI000048600563",
+        "LEGIARTI000048600556",
+        "LEGIARTI000038951963"
+      ]
+    }
+  ]
+}
