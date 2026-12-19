@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1d597db744161c40e060af5811b6362ba9d15a40f86dc523723c1abfbd17d306",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 8323-2 interdit, à Saint-Pierre-et-Miquelon, d'engager, de conserver ou d'employer un étranger « non muni du titre l'autorisant à exercer une activité salariée ». L. 5523-6 dispense de « la condition de détention de l'autorisation de travail mentionnée à l'article L. 8323-2 » l'étranger entrant dans l'archipel pour une activité salariée de trois mois au plus dans un domaine figurant sur la liste du décret pris pour L. 5221-2-1 (hors lot). L'interdiction faite à l'employeur n'est que le corrélat de l'exigence d'autorisation : dès lors que l'étranger n'est pas soumis à cette condition, son emploi ne méconnaît pas L. 8323-2. La dispense est strictement bornée : au-delà de trois mois, ou hors des domaines de la liste, l'interdiction reprend son plein effet, et l'étranger doit en tout état de cause séjourner régulièrement. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904908", "analysis": "L8323-2 : interdiction d'emploi sans titre."},
+  {"article_id": "LEGIARTI000037379602", "analysis": "L5523-6 : dispense pour trois mois."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904908", "LEGIARTI000037379602"], "facts": "Conférencier étranger engagé six semaines dans un domaine listé.", "source_outcome": "Emploi licite sans autorisation.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904908", "LEGIARTI000037379602"], "facts": "Même activité prolongée à quatre mois.", "source_outcome": "Autorisation requise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006904908", "LEGIARTI000037379602"], "facts": "Saisonnier deux mois hors domaine listé.", "source_outcome": "Interdiction applicable.", "draft_outcome": "Même solution."}
+ ]
+}
