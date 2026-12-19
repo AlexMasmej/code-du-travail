@@ -1,0 +1,59 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000041865029",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000041863015",
+        "LEGIARTI000044510762",
+        "LEGIARTI000042913106",
+        "LEGIARTI000039785077",
+        "LEGIARTI000033020376",
+        "LEGIARTI000033020098"
+      ],
+      "facts": "À Lyon, le temps complet conventionnel est de 32 heures par semaine. Pour 2026, un accord d’entreprise fixe le forfait mobilités durables à 320 euros pour un temps complet utilisant son vélo personnel entre résidence habituelle et travail, sans autre condition ni avantage supplémentaire. Le contrat à temps partiel est régulier, l’horaire hebdomadaire est fixe et respecté, sans heures complémentaires. La salariée est présente toute l’année, utilise effectivement ce vélo, engage plus de 320 euros de frais éligibles et remet une attestation sur l’honneur pour 2026. Elle effectue 16 heures par semaine. L’employeur veut appliquer le rapport de 16 à 17,5.",
+      "expected": "Elle bénéficie de 320 euros. Le seuil est atteint exactement et une attestation annuelle suffit ici sans facture supplémentaire.",
+      "reasoning": "L. 3261-3-1 et L. 3261-4 fondent le dispositif choisi. R. 3261-13-2 admet l’attestation. La salariée est à temps partiel au sens de L. 3123-1. Les 32 heures conventionnelles sont inférieures aux 35 heures de L. 3121-27. Dans les deux rédactions de R. 3261-14, la moitié de 32 vaut 16 et l’égalité ouvre le plein montant."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000041863015",
+        "LEGIARTI000044510762",
+        "LEGIARTI000042913106",
+        "LEGIARTI000039785077",
+        "LEGIARTI000033020376",
+        "LEGIARTI000033020098"
+      ],
+      "facts": "À Lyon, le temps complet conventionnel est de 32 heures par semaine. Pour 2026, un accord d’entreprise fixe le forfait mobilités durables à 320 euros pour un temps complet utilisant son vélo personnel entre résidence habituelle et travail, sans autre condition ni avantage supplémentaire. Le contrat à temps partiel est régulier, l’horaire hebdomadaire est fixe et respecté, sans heures complémentaires. La salariée est présente toute l’année, utilise effectivement ce vélo, engage plus de 320 euros de frais éligibles et remet une attestation sur l’honneur pour 2026. Elle effectue 15 h 30 par semaine. L’employeur lui propose 155 euros, soit 320 multiplié par 15,5 puis divisé par 32.",
+      "expected": "Le forfait applicable est de 310 euros. Il manque 155 euros dans la proposition.",
+      "reasoning": "L’accord de L. 3261-4 met en œuvre L. 3261-3-1. Les modalités communes de R. 3261-13-2 ne suppriment pas le prorata spécial de R. 3261-14. Pour ce temps partiel de L. 3123-1, on retient 32 heures plutôt que les 35 de L. 3121-27. Les deux versions donnent 320 × 15,5 / 16 = 310, la base de calcul étant le demi-temps."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000041863015",
+        "LEGIARTI000044510762",
+        "LEGIARTI000042913106",
+        "LEGIARTI000039785077",
+        "LEGIARTI000033020376",
+        "LEGIARTI000033020098"
+      ],
+      "facts": "Dans une autre entreprise à Lyon, sans accord sur la mobilité, décision unilatérale, usage ni engagement de verser ce forfait, le temps complet conventionnel est de 32 heures. Le contrat à temps partiel est régulier, l’horaire hebdomadaire est fixe et respecté, sans heures complémentaires. La salariée est présente toute l’année, utilise effectivement son vélo personnel entre sa résidence habituelle et son lieu de travail, engage plus de 320 euros de frais éligibles et remet une attestation sur l’honneur pour 2026. Elle travaille 16 heures par semaine et revendique 320 euros au seul motif que son horaire atteint le demi-temps. Aucun salarié ne reçoit ce forfait dans cette entreprise.",
+      "expected": "Le seuil de 16 heures et l’attestation ne suffisent pas à ouvrir un droit à ces 320 euros.",
+      "reasoning": "Même si le seuil de R. 3261-14 est atteint au regard de L. 3121-27 et L. 3123-1, la faculté de L. 3261-3-1 n’a pas été mise en œuvre selon L. 3261-4. R. 3261-13-2 suppose une prise en charge. Dans chaque version, le traitement d’un temps complet ne crée ici aucun montant."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Avec un temps complet conventionnel de 32 heures, comment articuler la mise en place du forfait mobilités durables, la preuve annuelle d’utilisation du vélo et le calcul de part et d’autre du demi-temps ?",
+      "article_ids": [
+        "LEGIARTI000041863015",
+        "LEGIARTI000044510762",
+        "LEGIARTI000042913106",
+        "LEGIARTI000039785077",
+        "LEGIARTI000033020376",
+        "LEGIARTI000033020098"
+      ]
+    }
+  ]
+}
