@@ -1,0 +1,53 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000045455999",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000038876694",
+        "LEGIARTI000039122261",
+        "LEGIARTI000039122263",
+        "LEGIARTI000045178306",
+        "LEGIARTI000045180455"
+      ],
+      "facts": "Une indépendante inscrite sans interruption comme demandeuse d’emploi depuis janvier 2025 cesse définitivement son activité le 10 février 2025 à la suite d’une liquidation judiciaire relevant du 1° de L. 5424-25. Elle demande l’allocation des travailleurs indépendants le 20 février 2026. Toutes les autres conditions sont satisfaites. Aucun événement n’interrompt la période.",
+      "expected": "La cessation se situe dans les douze mois précédant le 1er février 2026, bien que plus de douze mois la séparent du dépôt. Les 182 jours calendaires courent du 1er février au 1er août 2026 inclus.",
+      "reasoning": "Pour une personne déjà inscrite, les deux versions de R. 5424-73 retiennent le premier jour du mois du dépôt pour apprécier la cessation. D. 5424-76 retient ce même premier jour pour la période d’attribution prévue par D. 5424-75 en application de L. 5424-27. Février à juillet totalisent 181 jours en 2026."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038876694",
+        "LEGIARTI000039122263",
+        "LEGIARTI000045180455"
+      ],
+      "facts": "Un indépendant cesse son activité le 10 février 2025 dans les conditions du 1° de L. 5424-25. Il ne s’inscrit pour la première fois comme demandeur d’emploi que le 20 février 2026 et présente sa demande d’allocation le même jour. Toutes les conditions étrangères à la date de cessation sont supposées remplies.",
+      "expected": "La cessation du 10 février 2025 est antérieure à la fenêtre de douze mois appréciée par rapport au 19 février 2026. La demande ne satisfait pas à ce critère.",
+      "reasoning": "La première inscription impose de retenir sa veille selon R. 5424-73. Le dépôt simultané ne permet pas d’employer le 1er février comme pour une personne déjà inscrite. D. 5424-76 fixe le départ d’une période d’attribution et ne remédie pas au dépassement dans les deux rédactions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038876694",
+        "LEGIARTI000039122261",
+        "LEGIARTI000039122263",
+        "LEGIARTI000045178306",
+        "LEGIARTI000045180455"
+      ],
+      "facts": "Une indépendante cesse son activité le 28 février 2025 dans les conditions du 1° de L. 5424-25. Son inscription initiale et sa demande d’allocation ont lieu le 20 février 2026. Les autres conditions sont satisfaites et aucun événement ne suspend ni n’interrompt le versement.",
+      "expected": "La fin d’activité est dans les douze mois précédant le 19 février 2026. La période de 182 jours court du 20 février au 20 août 2026 inclus.",
+      "reasoning": "R. 5424-73 rattache l’ouverture à la cessation mais la période prévue par D. 5424-75 et L. 5424-27 débute ici à l’inscription selon D. 5424-76. Dans les deux versions, le décompte comprend neuf jours en février, 153 de mars à juillet et vingt en août."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter ensemble la date de fin d’activité, la fenêtre de douze mois et le début des 182 jours selon que l’indépendant est déjà inscrit ou s’inscrit lors du dépôt ?",
+      "article_ids": [
+        "LEGIARTI000038876694",
+        "LEGIARTI000039122261",
+        "LEGIARTI000039122263",
+        "LEGIARTI000045178306",
+        "LEGIARTI000045180455"
+      ]
+    }
+  ]
+}
