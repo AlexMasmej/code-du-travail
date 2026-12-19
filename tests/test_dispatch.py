@@ -106,6 +106,60 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual(self.ledger["assignments"]["1"]["mission"], "red-team")
         self.assertEqual(reserve.call_count, 1)
 
+    def test_other_web_claim_from_initial_reservation_assigns_the_agent(self):
+        initial = ("simplify", "lot-000000000004", "initial")
+        cross = ("cross-check", "inter-a", "cross-inter-a")
+        reserve = Mock(return_value=cross)
+        dispatch.reconcile(self.ledger, [issue(1)], [], [initial, cross], START, "main",
+                           lambda *_: True, lambda *_: False, reserve)
+        row = self.ledger["assignments"]["1"]
+        self.assertEqual((row["mission"], row["unit"], row["status"]), ("cross-check", "inter-a", "active"))
+        reserve.assert_called_once_with(row["web_ticket"], "simplify", False)
+
+    def test_empty_initial_web_join_still_assigns_another_web_mission_once(self):
+        initial = ("simplify", "lot-000000000004", "initial")
+        cross = ("cross-check", "inter-b", "cross-inter-b")
+        reserve = Mock(side_effect=[None, cross])
+        dispatch.reconcile(self.ledger, [issue(1)], [], [initial, cross], START, "main",
+                           lambda *_: True, lambda *_: False, reserve)
+        row = self.ledger["assignments"]["1"]
+        self.assertEqual((row["mission"], row["unit"]), ("cross-check", "inter-b"))
+        self.assertEqual([call.args for call in reserve.call_args_list],
+                         [(row["web_ticket"], "simplify", False), (row["web_ticket"], "cross-check", False)])
+
+    def test_next_keeps_initial_simplify_when_cross_check_is_already_loaded(self):
+        held = ("cross-check", "inter-z", "cross-inter-z")
+        tasks = [("simplify", "lot-native", "initial"), ("cross-check", "inter-a", "cross-inter-a"), held]
+        self.ledger["assignments"]["9"] = dict(
+            owner="busy", unit=held[1], mission="cross-check", basis=held[2], status="active", pr=None,
+            assigned_at=dispatch.utc_string(START), expires_at=dispatch.utc_string(START + timedelta(hours=48)))
+        reserve = Mock(return_value=tasks[1])
+        dispatch.reconcile(self.ledger, [issue(9, owner="busy"), issue(1)], [], tasks, START, "main",
+                           lambda *_: True, lambda *_: False, reserve)
+        self.assertEqual(self.ledger["assignments"]["9"]["status"], "active")
+        self.assertEqual(self.ledger["assignments"]["1"]["unit"], "lot-native")
+        self.assertNotIn("web_ticket", self.ledger["assignments"]["1"])
+        reserve.assert_not_called()
+
+    def test_next_prefers_native_initial_even_when_cross_check_is_unloaded(self):
+        initial = ("simplify", "lot-native", "initial")
+        audit = ("cross-check", "inter-a", "cross-inter-a")
+        reserve = Mock(return_value=audit)
+        dispatch.reconcile(self.ledger, [issue(1)], [], [initial, audit], START, "main",
+                           lambda *_: True, lambda *_: False, reserve)
+        self.assertEqual(self.ledger["assignments"]["1"]["unit"], initial[1])
+        reserve.assert_not_called()
+
+    def test_initial_grants_are_not_queued_behind_audit_notifications(self):
+        records = {str(n): {"mission": "cross-check", "basis": "cross-x", "status": "active"}
+                   for n in range(1, 1001)}
+        records["1001"] = {"mission": "simplify", "basis": "initial", "status": "active"}
+        records["1002"] = {"mission": "simplify", "basis": "initial", "status": "active", "notified": "active"}
+        records["1003"] = {"mission": "simplify", "basis": "initial", "status": "released"}
+        records["1004"] = {"mission": "simplify", "basis": "findings-x", "status": "active"}
+        order = [number for number, _ in dispatch.pending_notifications(records)]
+        self.assertEqual(order, ["1001"] + [str(n) for n in range(1, 1001)] + ["1003", "1004"])
+
     def test_explicit_mission_and_existing_web_ticket_keep_their_scope(self):
         task = ("cross-check", "inter-a", "cross-inter-a")
         first, second = issue(1, "red-team"), issue(2, "next")
@@ -154,11 +208,14 @@ class DispatchTests(unittest.TestCase):
         api = dispatch.GitHub("test/test", "unused")
         old = pull(4, state="closed")
         record = {"status": "review", "pr": 4, "assigned_at": dispatch.utc_string(START)}
-        with patch.object(api, "pull_pages", side_effect=[[], [old]]) as listing, patch.object(api, "pinned_pulls", return_value=[old]) as get:
+        with patch.object(api, "pull_pages", return_value=[old, pull(5, state="closed")]) as listing, patch.object(api, "pinned_pulls", return_value=[]) as get:
             result = list(api.relevant_pulls({"1": record}, START + timedelta(days=30)))
         self.assertEqual(result, [old])
-        self.assertEqual(listing.call_count, 2)
-        get.assert_called_once_with({4})
+        listing.assert_called_once_with()
+        get.assert_called_once_with(set())
+        with patch.object(api, "pull_pages", return_value=[]), patch.object(api, "pinned_pulls", return_value=[old]) as get:
+            self.assertEqual(list(api.relevant_pulls({"1": record}, START + timedelta(days=30))), [old])
+            get.assert_called_once_with({4})
 
     def test_graph_inventory_batches_file_evidence_and_pins_without_rest(self):
         api = dispatch.GitHub("o/r", "unused")
@@ -170,9 +227,9 @@ class DispatchTests(unittest.TestCase):
                     "files": {"pageInfo": {"hasNextPage": False},
                               "nodes": [{"path": "contributions/simplify/u.json", "changeType": "MODIFIED"}]}}
         with patch.object(api, "call", side_effect=AssertionError("REST")), patch.object(api, "graph") as graph:
-            graph.side_effect = [{"pullRequests": {"nodes": [row(1)], "pageInfo": {"hasNextPage": True, "endCursor": "c"}}},
-                                 {"pullRequests": {"nodes": [row(2)], "pageInfo": {"hasNextPage": False}}}]
-            results = list(api.pull_pages(["CLOSED", "MERGED"]))
+            graph.side_effect = [{"pullRequests": {"nodes": [row(1)], "totalCount": 2, "pageInfo": {"hasNextPage": True, "endCursor": "c"}}},
+                                 {"pullRequests": {"nodes": [row(2)], "totalCount": 2, "pageInfo": {"hasNextPage": False}}}]
+            results = list(api.pull_pages())
             self.assertEqual([r["number"] for r in results], [1, 2])
             self.assertEqual(graph.call_args.kwargs["after"], "c")
             self.assertEqual(results[0]["user"]["login"], "agent[bot]")
@@ -217,7 +274,7 @@ class DispatchTests(unittest.TestCase):
         api = dispatch.GitHub("o/r", "unused")
         with patch.object(api, "send", return_value={"errors": [{"type": "RATE_LIMITED"}], "data": {"repository": {}}}):
             with self.assertRaises(RuntimeError):
-                list(api.pull_pages(["OPEN"]))
+                list(api.pull_pages())
 
     def test_unrelated_pr_cannot_hold_slot_in_review(self):
         apply(self.ledger, [issue(1)])
@@ -354,7 +411,7 @@ class DispatchTests(unittest.TestCase):
                 self.writes += 1
                 return str(self.writes)
 
-            def pull_pages(self, states):
+            def pull_pages(self):
                 return []
 
             def pages(self, path):
@@ -411,7 +468,13 @@ class DispatchTests(unittest.TestCase):
             draft.write_text(json.dumps({"sections": [{"text": "texte"}], "addresses": [1, 3]}))
             self.assertFalse(any(t[2].startswith("findings-") for t in dispatch.unit_tasks(units, root)))
 
-    def test_political_decisions_do_not_open_simplification_tasks(self):
+    def test_v2_prefers_longest_free_draft_to_audit(self):
+        tasks = [("red-team", "a", "source"), ("simplify", "a", "shorten-x"), ("simplify", "b", "shorten-y")]
+        rows = apply(self.ledger, [issue(1), issue(2)], tasks=tasks)
+        self.assertEqual([r["basis"] for r in rows.values()], ["shorten-x", "shorten-y"])
+        self.assertTrue(dispatch.web_task(("simplify", "lot-004", "shorten-x")))
+
+    def test_political_decisions_do_not_open_repair_tasks(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             units = [{"id": "lot"}, {"id": "autre"}]
@@ -423,7 +486,8 @@ class DispatchTests(unittest.TestCase):
             audit.write_text(json.dumps({"findings": [{"target": "draft", "disposition": "arbitrage-requis"}]}))
             draft.write_text(json.dumps({"sections": [{"text": "a"}]}))
             tasks = [t for t in dispatch.unit_tasks(units, root) if t[1] == "lot"]
-            self.assertEqual([t[0] for t in tasks], ["red-team"])
+            self.assertEqual([t[0] for t in tasks], ["red-team", "simplify"])
+            self.assertTrue(tasks[1][2].startswith("shorten-"))
             audit.write_text(json.dumps({"findings": [{"target": "draft", "disposition": "constat"}]}))
             self.assertEqual([t[0] for t in dispatch.unit_tasks(units, root) if t[1] == "lot"], ["simplify", "red-team"])
             draft.write_text(json.dumps({"sections": [{"text": "b"}]}))
@@ -604,24 +668,72 @@ class OpenContributionTests(unittest.TestCase):
                 self.api.open_contributions([pr], "main", old, START)
             self.assertEqual(old, before)
 
-    def test_empty_ledger_still_scans_all_open_prs_without_closed_history(self):
-        with patch.object(self.api, "pull_pages", return_value=[self.contribution()]) as listing:
-            self.assertEqual(len(list(self.api.relevant_pulls({}, START))), 1)
-            listing.assert_called_once_with(["OPEN"])
+    def test_empty_ledger_still_scans_all_open_prs_without_replaying_closed_history(self):
+        pr = self.contribution()
+        with patch.object(self.api, "pull_pages", return_value=[pr, pull(5, state="closed")]) as listing:
+            self.assertEqual(list(self.api.relevant_pulls({}, START)), [pr])
+            listing.assert_called_once_with()
 
-    def test_open_inventory_uses_stable_order_and_rejects_count_change_or_omission(self):
-        def page(numbers, total, more):
-            return {"pullRequests": {"nodes": [{"number": n} for n in numbers], "totalCount": total,
-                                     "pageInfo": {"hasNextPage": more, "endCursor": "cursor"}}}
+    def test_relevant_inventory_keeps_unpinned_closures_since_oldest_unsubmitted_assignment(self):
+        records = {"1": {"status": "active", "pr": None, "assigned_at": dispatch.utc_string(START)}}
+        recent = pull(8, state="closed")
+        old = pull(7, state="merged", updated_at=dispatch.utc_string(START - timedelta(seconds=1)))
+        with patch.object(self.api, "pull_pages", return_value=[old, recent]):
+            self.assertEqual(list(self.api.relevant_pulls(records, START + timedelta(days=3))), [recent])
+
+    def test_all_state_inventory_accepts_new_prs_and_state_transitions_but_not_partial_reads(self):
+        def page(rows, total, more, cursor="cursor"):
+            return {"pullRequests": {"nodes": [{"number": n, "state": state} for n, state in rows],
+                                     "totalCount": total, "pageInfo": {"hasNextPage": more, "endCursor": cursor}}}
+        first = [(1, "OPEN")]
+        second = [(2, "MERGED"), (3, "CLOSED"), (4, "OPEN")]
         with patch("scripts.dispatch.pull_record", side_effect=lambda row: row), patch.object(self.api, "graph") as graph:
-            graph.side_effect = [page([1], 2, True), page([2], 2, False)]
-            self.assertEqual(list(self.api.pull_pages(["OPEN"])), [{"number": 1}, {"number": 2}])
+            # From the same connection: closing and reopening do not remove or add rows.
+            # Two newly created PRs append between the first and final pages.
+            graph.side_effect = [page(first, 2, True), page(second, 4, False)]
+            rows = list(self.api.pull_pages())
+            self.assertEqual([r["number"] for r in rows], [1, 2, 3, 4])
+            self.assertEqual(graph.call_args.kwargs["states"], ["OPEN", "CLOSED", "MERGED"])
             self.assertEqual(graph.call_args.kwargs["order"], {"field": "CREATED_AT", "direction": "ASC"})
-            for pages in ([page([1], 2, False)], [page([1], 2, True), page([2], 3, False)],
-                          [page([1], 2, True), page([1], 2, False)]):
-                graph.side_effect = pages
-                with self.assertRaises(ValueError):
-                    list(self.api.pull_pages(["OPEN"]))
+            for pages in (
+                [page(first, 2, False)],
+                [page(first, 2, True), page([(2, "OPEN")], 3, False)],
+                [page(first, 2, True), page(first, 2, False)],
+                [page(first, 2, True), page([], 1, False)],
+                [page(first, 1, True), page(second, 3, False)],
+                [page(first, 2, True), page([], 2, True, "next")],
+                [page(first, 3, True), page([(2, "OPEN")], 3, True)],
+                [page([(0, "OPEN")], 1, False)],
+                [page([(1, "UNKNOWN")], 1, False)],
+                [page(first, None, False)],
+            ):
+                with self.subTest(pages=pages):
+                    graph.side_effect = pages
+                    with self.assertRaises(ValueError):
+                        list(self.api.pull_pages())
+
+    def test_full_inventory_at_swarm_scale_survives_open_close_and_append_churn(self):
+        # Emulate actual cursor traversal: the repository starts with 5,211 PRs,
+        # and contributors reopen, close and create PRs during the scan.
+        rows = [{"number": n, "state": "OPEN" if n % 6 else "CLOSED"}
+                for n in range(1, 5212)]
+        def graph(query, **variables):
+            self.assertIn("pullRequests(first:100", query)
+            self.assertEqual(variables["states"], ["OPEN", "CLOSED", "MERGED"])
+            offset = int(variables["after"] or 0)
+            if offset == 100:
+                rows[499]["state"] = "MERGED"
+                rows[599]["state"] = "OPEN"
+                rows.extend({"number": n, "state": "OPEN"} for n in range(5212, 5227))
+            end = min(offset + 100, len(rows))
+            return {"pullRequests": {"nodes": rows[offset:end], "totalCount": len(rows),
+                                     "pageInfo": {"hasNextPage": end < len(rows), "endCursor": str(end)}}}
+        with patch("scripts.dispatch.pull_record", side_effect=lambda row: row), patch.object(self.api, "graph", side_effect=graph) as calls:
+            results = list(self.api.pull_pages())
+        self.assertEqual([r["number"] for r in results], list(range(1, 5227)))
+        self.assertEqual(results[499]["state"], "MERGED")
+        self.assertEqual(results[599]["state"], "OPEN")
+        self.assertEqual(calls.call_count, 53)
 
     def test_partial_inventory_stops_before_reconciliation_or_any_ledger_save(self):
         apply(self.ledger, [issue(1)])
@@ -704,7 +816,7 @@ class AssignmentBackoffTests(unittest.TestCase):
                                       {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1900"})
                 with patch("urllib.request.urlopen", return_value=reply):
                     with self.assertRaises(dispatch.AssignmentRateLimit) as caught:
-                        list(api.pull_pages(["OPEN"]))
+                        list(api.pull_pages())
                 self.assertEqual(caught.exception.retry_at, 1900)
 
     def test_secondary_pause_survives_runs_without_sleep_or_a_second_quota_probe(self):

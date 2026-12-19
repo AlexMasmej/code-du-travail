@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from review_sweep import filing_signal, direct_gate_pending, BOT, MARKER, NATIVE_REQUEST, candidates, dispatch_once, reconcile, pull_requests, review_state, stale_gate, start_missing_admin_tests, sweep, wake_target, run_event, verify_checkpoint, quota_kind, single_filing, observe_review, review_worklist, save_review_worklist
-from review_sweep import reviewer_lease_transition, reviewer_lease_json, reviewer_lease_confirm, reviewer_verdict_preflight, REVIEWER_LEASE_MAX_GENERATION
+from review_sweep import reviewer_lease_transition, reviewer_lease_json, reviewer_lease_confirm, reviewer_verdict_preflight, REVIEWER_LEASE_CHECK_AGE, REVIEWER_LEASE_MAX_GENERATION, REVIEWER_LEASE_RETRY_LIMIT
 from review_sweep import simplify_admission_candidate, simplify_lane_matches
 from orchestrator_gate import (GitHub, GitHubRateLimit, ADMIN_APPROVED, ADMIN_CLASSIFICATION, ADMIN_FAILED, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE,
                                ADMIN_WAITING_TESTS, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, WEBSITE_STATUS)
@@ -71,6 +71,7 @@ class ReviewerLeaseTests(unittest.TestCase):
                 with self.subTest(actor=actor, operation=operation):
                     extra = {"expected_generation": 1} if operation == "check" else {}
                     outcome = self.plan(operation, actor=actor, nonce=nonce, **extra)
+                    self.assertEqual(outcome["action"], "stop")
                     self.assertEqual(outcome["reason"], "not-holder")
                     self.assertFalse(outcome["can_publish"])
 
@@ -106,20 +107,78 @@ class ReviewerLeaseTests(unittest.TestCase):
 
     def test_check_requires_confirmed_generation_and_recent_renewal(self):
         self.cas(self.plan("acquire"))
+        self.assertEqual(self.plan("check")["action"], "stop")
         self.assertFalse(self.plan("check")["can_publish"])
-        self.assertEqual(self.plan("check", expected_generation=0)["reason"], "generation-changed")
-        self.assertTrue(self.plan("check", 29, expected_generation=1)["can_publish"])
-        self.assertEqual(self.plan("check", 30, expected_generation=1)["reason"], "renew-required")
-        self.cas(self.plan("renew", 31))
-        self.assertFalse(self.plan("check", 31, expected_generation=1)["can_publish"])
-        self.assertTrue(self.plan("check", 31, expected_generation=2)["can_publish"])
+        changed = self.plan("check", expected_generation=0)
+        self.assertEqual(changed["action"], "stop")
+        self.assertEqual(changed["reason"], "generation-changed")
+        self.assertFalse(changed["can_publish"])
+        inside = self.plan("check", REVIEWER_LEASE_CHECK_AGE - 1, expected_generation=1)
+        self.assertEqual(inside["action"], "checked")
+        self.assertTrue(inside["can_publish"])
+        missed = self.plan("check", REVIEWER_LEASE_CHECK_AGE, expected_generation=1)
+        self.assertEqual(missed["action"], "retry")
+        self.assertEqual(missed["reason"], "renew-required")
+        self.assertFalse(missed["can_publish"])
+        self.cas(self.plan("renew", REVIEWER_LEASE_CHECK_AGE + 1))
+        stale = self.plan("check", REVIEWER_LEASE_CHECK_AGE + 1, expected_generation=1)
+        self.assertEqual(stale["action"], "stop")
+        self.assertEqual(stale["reason"], "generation-changed")
+        self.assertFalse(stale["can_publish"])
+        self.assertTrue(self.plan("check", REVIEWER_LEASE_CHECK_AGE + 1, expected_generation=2)["can_publish"])
+
+    def test_recoverable_timing_miss_asks_for_a_bounded_renew_not_a_stop(self):
+        self.assertEqual(REVIEWER_LEASE_CHECK_AGE, 90)
+        self.assertEqual(REVIEWER_LEASE_RETRY_LIMIT, 2)
+        self.cas(self.plan("acquire"))
+        inside = self.plan("check", REVIEWER_LEASE_CHECK_AGE - 1, expected_generation=1)
+        self.assertEqual(inside["action"], "checked")
+        self.assertTrue(inside["can_publish"])
+        self.assertEqual(inside["recheck_by"], self.stamp(REVIEWER_LEASE_CHECK_AGE))
+        for seconds in (REVIEWER_LEASE_CHECK_AGE, REVIEWER_LEASE_CHECK_AGE + 1):
+            missed = self.plan("check", seconds, expected_generation=1)
+            self.assertEqual(missed["action"], "retry")
+            self.assertNotEqual(missed["action"], "stop")
+            self.assertEqual(missed["reason"], "renew-required")
+            self.assertFalse(missed["can_publish"])
+            self.assertEqual(missed["retry_limit"], 2)
+            self.assertNotIn("content", missed)
+            self.assertNotIn("expected_sha", missed)
+        renewed = self.plan("renew", REVIEWER_LEASE_CHECK_AGE + 1)
+        self.assertEqual(renewed["action"], "write")
+        self.assertFalse(renewed["can_publish"])
+        self.cas(renewed)
+        recovered = self.plan("check", REVIEWER_LEASE_CHECK_AGE + 1, expected_generation=2)
+        self.assertEqual(recovered["action"], "checked")
+        self.assertTrue(recovered["can_publish"])
+        lost = self.plan("check", REVIEWER_LEASE_CHECK_AGE + 1, "other", "2" * 32,
+                         expected_generation=2)
+        self.assertEqual(lost["action"], "stop")
+        self.assertEqual(lost["reason"], "not-holder")
+        self.assertFalse(lost["can_publish"])
+        # A generation change stays a stop even when the renew is also too old.
+        both = self.plan("check", 2 * REVIEWER_LEASE_CHECK_AGE + 1, expected_generation=1)
+        self.assertEqual(both["action"], "stop")
+        self.assertEqual(both["reason"], "generation-changed")
+        self.assertFalse(both["can_publish"])
 
     def test_publication_margin_includes_two_minutes_plus_clock_skew(self):
         self.cas(self.plan("acquire", ttl_seconds=180))
         check = self.plan("check", 29, expected_generation=1)
+        self.assertEqual(check["action"], "checked")
         self.assertTrue(check["can_publish"])
+        # The short lease binds recheck_by to the margin, not the wider age window.
         self.assertEqual(check["recheck_by"], self.stamp(30))
-        self.assertFalse(self.plan("check", 30, expected_generation=1)["can_publish"])
+        self.assertLess(30, REVIEWER_LEASE_CHECK_AGE)
+        missed = self.plan("check", 30, expected_generation=1)
+        self.assertEqual(missed["action"], "retry")
+        self.assertEqual(missed["reason"], "renew-required")
+        self.assertFalse(missed["can_publish"])
+        self.assertEqual(missed["retry_limit"], REVIEWER_LEASE_RETRY_LIMIT)
+        expired = self.plan("check", 150, expected_generation=1)
+        self.assertEqual(expired["action"], "stop")
+        self.assertEqual(expired["reason"], "expired-or-uncertain")
+        self.assertFalse(expired["can_publish"])
 
     def test_bad_ttl_is_rejected_without_changing_state(self):
         for ttl in (179, 1201, True, 1200.0, "1200", None, -1):
@@ -130,7 +189,10 @@ class ReviewerLeaseTests(unittest.TestCase):
     def test_future_and_regressed_clocks_fail_closed(self):
         self.cas(self.plan("acquire", 20))
         self.assertEqual(self.plan("renew", 0)["reason"], "clock-regressed")
-        self.assertEqual(self.plan("check", 0, expected_generation=1)["reason"], "clock-regressed")
+        regressed = self.plan("check", 0, expected_generation=1)
+        self.assertEqual(regressed["action"], "stop")
+        self.assertEqual(regressed["reason"], "clock-regressed")
+        self.assertFalse(regressed["can_publish"])
         with self.assertRaises(ValueError):
             self.plan("acquire", -11, "event", "2" * 32)
 
@@ -182,6 +244,19 @@ class ReviewerLeaseTests(unittest.TestCase):
             result = json.loads(reviewer_lease_json(json.dumps({"operation": "seed", "now": self.stamp()})))
         self.assertEqual(result["branch"], "review-control")
         self.assertEqual(result["path"], "queue/reviewer-lease.json")
+        self.assertFalse(result["can_publish"])
+
+    def test_stdin_adapter_returns_a_retryable_timing_miss_without_network(self):
+        self.cas(self.plan("acquire"))
+        request = {"operation": "check", "state": self.state, "sha": self.sha,
+                   "run_id": "hourly", "nonce": "1" * 32,
+                   "now": self.stamp(REVIEWER_LEASE_CHECK_AGE), "expected_generation": 1}
+        with patch("review_sweep.GitHub", side_effect=AssertionError("network access")), \
+             patch("review_sweep.subprocess.check_output", side_effect=AssertionError("CLI access")):
+            result = json.loads(reviewer_lease_json(json.dumps(request)))
+        self.assertEqual(result["action"], "retry")
+        self.assertEqual(result["reason"], "renew-required")
+        self.assertEqual(result["retry_limit"], 2)
         self.assertFalse(result["can_publish"])
 
     def confirmation(self):
@@ -1184,6 +1259,54 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertEqual(report["retry_at"], state["retry_at"])
         accepted = next(row for row in report["items"] if row["pr"] == 4)
         self.assertEqual(accepted["last_verdict"]["head"], HEAD)
+
+    @patch("review_sweep.datetime", wraps=datetime)
+    def test_shadow_admission_is_bounded_and_only_routes_fresh_exact_pending_work(self, clock):
+        from orchestrator_gate import CORRECTED_REVIEW
+        clock.now.return_value = NOW
+        state = {"worklist_main_sha": BASE}
+        def add(number, *, base=BASE, age=0, repair=False, verdict=None, desc=None, newer=True, trusted=True):
+            row = item(number)
+            gate = row["commits"]["nodes"][0]["commit"]["status"]["context"]
+            gate["targetUrl"] = "https://github.com/o/r/actions/runs/1#base-" + base
+            if desc:
+                gate["description"] = desc
+            if not trusted:
+                gate["creator"] = {"login": "contributor", "__typename": "User"}
+            prior_head = HEAD if verdict == "accepter" else "c" * 40
+            prior = None if not verdict else (comment("owner",
+                f"/orchestrateur {verdict} {prior_head} {base}\nMotif.", 60),
+                prior_head, base, verdict)
+            gate["updatedAt"] = NOW.isoformat() if newer else (NOW - timedelta(minutes=90)).isoformat()
+            observe_review(state, "o/r", row, base, [], prior,
+                           "accepter" if verdict == "accepter" else None,
+                           NOW - timedelta(minutes=age), repair)
+        add(1)
+        add(2, verdict="corriger", desc=CORRECTED_REVIEW)
+        add(3, base="3" * 40)
+        add(4, age=16)
+        add(5, repair=True)
+        add(6, verdict="accepter")
+        add(7, verdict="corriger", desc=CORRECTED_REVIEW, newer=False)
+        add(8, trusted=False)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            save_review_worklist(state, path, [])
+            report = json.loads(path.with_name("review-worklist.json").read_text())
+        shadow = report["review_admission"]
+        self.assertEqual(shadow["mode"], "shadow")
+        self.assertFalse(shadow["complete"])
+        self.assertEqual({row["pr"]: row["reason"] for row in shadow["candidates"]},
+                         {1: "first_review", 2: "returned_correction"})
+        self.assertTrue(all(row["head"] == HEAD and row["base"] == BASE for row in shadow["candidates"]))
+        from review_sweep import review_admission
+        for number in range(9, 15):
+            add(number)
+        rows, _ = review_worklist(state, NOW)
+        eligible = next(row for row in rows if row["pr"] == 1)
+        self.assertEqual(len(review_admission([eligible, eligible, *rows], BASE, NOW)["candidates"]), 3)
+        self.assertEqual(review_admission(rows, None, NOW)["candidates"], [])
+        self.assertEqual(review_admission(rows, BASE, NOW + timedelta(hours=1))["candidates"], [])
 
     def test_external_acceptance_first_review_and_returned_correction_survive_large_internal_backlog(self):
         state = {}
@@ -2622,6 +2745,26 @@ class SweepAdmissionTests(unittest.TestCase):
             "createdAt": stamp(-7200), "updatedAt": stamp(-7200)})
         return pr, gate
 
+    def test_targeted_fair_slice_admits_one_initial_and_throttles_the_next(self):
+        import review_sweep as worker
+        pr, gate = self.pending_first_review()
+        pr.update(state="OPEN", baseRefName="main")
+        row = dict(pr=9, unit="lot", owner="contributor")
+        self.assertTrue(simplify_lane_matches(pr, row, "main"))
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(worker, "simplify_admission_candidate", return_value=row) as choose, \
+                patch.object(worker, "candidates", return_value=()), \
+                patch.object(worker, "base_tip", return_value=BASE), \
+                patch.object(worker.time, "time", return_value=NOW.timestamp()):
+            path = Path(folder) / "state.json"
+            self.api.graphql.side_effect = lambda q, v: {"data": {"repository": {
+                "pullRequest": pr if v["number"] == 9 else None}}}
+            for _ in range(2):
+                self.assertEqual(reconcile(self.api, worker.REVIEWER_LEASE_REPOSITORY, "main", "owner",
+                                           path, [], target=(99, HEAD, BASE)), [])
+            self.assertEqual(choose.call_count, 1)
+            self.assertEqual([payload["inputs"]["pr"] for _, payload in self.writes], ["9"])
+
     def test_reserved_simplification_recovers_corrected_old_gate_and_coalesces_head(self):
         pr, gate = self.pending_corrected_review()
         self.assertEqual(self.inspect(), [])
@@ -2674,6 +2817,46 @@ class SweepAdmissionTests(unittest.TestCase):
         self.api.usage.remaining = {"core": "400"}
         self.assertIsNone(simplify_admission_candidate(self.api, self.state, tick + 360))
         ledger.assert_called_once_with(self.api)
+
+    def test_initial_rotation_prefers_unreserved_head_without_dropping_reserved_work(self):
+        tick = NOW.timestamp()
+        lane = {"rows": {str(n): {"pr": n} for n in (9, 10)}, "refreshed_at": tick,
+                "checked": {"9": tick - 5, "10": tick - 50}}
+        self.state["simplify_lane"] = lane
+        self.state["substantive_reviews"] = {"10": {"head": HEAD, "last_verdict": None}}
+        dispatch = {"pair": [HEAD, BASE, [None, None, None]], "expires": tick + 90}
+        self.state["dispatches"] = {"review.yml:10": deepcopy(dispatch)}
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick)["pr"], 9)
+        self.assertEqual(lane["checked"]["10"], tick - 50)
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 90)["pr"], 10)
+        self.assertEqual(self.state["dispatches"]["review.yml:10"], dispatch)
+        self.assertFalse(self.writes)
+
+    def test_initial_rotation_uses_the_reservation_written_by_sweep(self):
+        pr = self.add(9)
+        pr["updatedAt"] = stamp(-1200)
+        pr["comments"]["nodes"] = []
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual(len(self.writes), 1)
+        tick = NOW.timestamp()
+        self.state["simplify_lane"] = {"rows": {"9": {"pr": 9}, "8": {"pr": 8}},
+                                       "checked": {}, "refreshed_at": tick}
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 65)["pr"], 8)
+        self.assertEqual(len(self.writes), 1)
+
+    def test_initial_rotation_keeps_live_fallback_and_new_heads(self):
+        tick = NOW.timestamp()
+        self.state["simplify_lane"] = {"rows": {"10": {"pr": 10}, "9": {"pr": 9}},
+                                       "checked": {}, "refreshed_at": tick}
+        self.state["substantive_reviews"] = {"10": {"head": HEAD}, "9": {"head": HEAD}}
+        self.state["dispatches"] = {f"review.yml:{n}": {
+            "pair": [HEAD, BASE, [None, None, None]], "expires": tick + 200} for n in (9, 10)}
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick)["pr"], 10)
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 31)["pr"], 9)
+        self.state["substantive_reviews"]["9"]["head"] = "e" * 40
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 62)["pr"], 9)
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 93, skip={9})["pr"], 10)
+        self.assertFalse(self.writes)
 
     def test_ten_main_advances_do_not_repeat_gate_for_admitted_correction_but_new_verdict_does(self):
         pr, gate = self.pending_corrected_review()
