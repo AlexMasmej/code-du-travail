@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000034665665",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000036483716",
+        "LEGIARTI000025818982"
+      ],
+      "facts": "Le 3 décembre 2026, en France, un salarié majeur relève des règles sur les vacations amiante. Les durées de vacation sont établies et non contestées. Après consultation du médecin du travail et du CSE, compte tenu des conditions de travail, l’employeur fixe ici une pause de quinze minutes après chaque vacation. Le planning comporte trois vacations de 150, 150 et 60 minutes. On déplace une minute de la dernière vers la première. Dans une autre variante, on ajoute simplement une minute à la dernière. Les pauses sont assurées séparément.",
+      "expected": "Le planning initial atteint les deux maxima sans les franchir. La première variante dépasse le plafond individuel, la seconde le plafond quotidien.",
+      "reasoning": "Dans les deux rédactions, R. 4412-119 fixe deux limites cumulatives. 150 + 150 + 60 = 360 minutes. Avec 151 + 150 + 59, le total reste de six heures mais la première vacation excède deux heures trente. Avec 150 + 150 + 61, chaque vacation respecte la limite individuelle mais le total atteint 361 minutes. Les pauses ne compensent aucun dépassement."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036483716",
+        "LEGIARTI000025818982",
+        "LEGIARTI000033020444"
+      ],
+      "facts": "Le 3 décembre 2026, en France, un salarié majeur relève des règles sur les vacations amiante. Les durées de vacation sont établies et non contestées. Après consultation du médecin du travail et du CSE, compte tenu des conditions de travail, l’employeur fixe ici une pause de quinze minutes après chaque vacation. Deux vacations de deux heures sont complétées par d’autres tâches. Le temps de travail effectif quotidien, toutes tâches comprises, passe de 5 h 59 à 6 h. Seules les deux pauses de quinze minutes sont prévues. Aucun accord n’allonge la pause légale.",
+      "expected": "À 5 h 59, les deux pauses spéciales restent dues. À 6 h, il faut en plus au moins vingt minutes consécutives, soit ici cinquante minutes de pause au minimum.",
+      "reasoning": "R. 4412-118, 4°, conserve dans la réécriture l’addition des pauses. L. 3121-16 retient le temps de travail quotidien et non le cumul de quatre heures de vacations. Les deux fois quinze minutes ne peuvent tenir lieu du bloc supplémentaire de vingt minutes."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036483716",
+        "LEGIARTI000033020444",
+        "LEGIARTI000033020440"
+      ],
+      "facts": "Le 3 décembre 2026, en France, un salarié majeur relève des règles sur les vacations amiante. Les durées de vacation sont établies et non contestées. Après consultation du médecin du travail et du CSE, compte tenu des conditions de travail, l’employeur fixe ici une pause de quinze minutes après chaque vacation. La journée compte sept heures de travail effectif dont deux vacations de deux heures. Un accord d’entreprise applicable fixe à trente minutes consécutives la pause de droit commun. L’employeur accorde les deux pauses spéciales et une seule autre pause de vingt minutes.",
+      "expected": "Il manque dix minutes au bloc de droit commun. Il faut trente minutes consécutives en plus des deux pauses de quinze minutes, soit soixante minutes de pause au total.",
+      "reasoning": "L. 3121-17 permet ici la durée supérieure à celle de L. 3121-16. Dans les deux versions, R. 4412-118 renvoie aussi à L. 3121-17. On ajoute donc les pauses spéciales à la durée conventionnelle de trente minutes sans compter une seconde fois le minimum légal."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment appliquer séparément les deux plafonds de vacation amiante et calculer le cumul des pauses lorsque le temps de travail quotidien atteint six heures ou qu’un accord allonge la pause de droit commun ?",
+      "article_ids": [
+        "LEGIARTI000036483716",
+        "LEGIARTI000025818982",
+        "LEGIARTI000033020444",
+        "LEGIARTI000033020440"
+      ]
+    }
+  ]
+}
