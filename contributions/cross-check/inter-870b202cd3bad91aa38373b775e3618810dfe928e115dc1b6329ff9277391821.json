@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-870b202cd3bad91aa38373b775e3618810dfe928e115dc1b6329ff9277391821",
+ "conclusion": "regrouper",
+ "text": "Oui, il précise le support des clauses. L. 1253-9 impose au contrat de travail conclu par le groupement d'employeurs un écrit comportant conditions d'emploi et de rémunération, qualification, liste des utilisateurs potentiels, lieux de travail et égalité de traitement avec les salariés des utilisateurs. R. 1253-39 applique ces règles au contrat des salariés d'une société coopérative ou d'une SISA affectés, même partiellement, à l'activité de groupement. R. 1253-42 vise le cas où un salarié déjà employé par la société est mis à disposition dans ce cadre (1° de R. 1253-40, hors lot) : la mise à disposition se fait par avenant au contrat existant, et c'est cet avenant qui doit comporter les clauses de L. 1253-9. Sans lui, on pourrait soutenir que le contrat initial, conclu hors groupement, suffit ; le texte impose leur formalisation au moment de l'affectation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018537190", "analysis": "R1253-42 : clauses dans l'avenant."},
+  {"article_id": "LEGIARTI000024422217", "analysis": "L1253-9 : clauses du contrat."},
+  {"article_id": "LEGIARTI000043645907", "analysis": "R1253-39 : application aux coopératives."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018537190", "LEGIARTI000024422217", "LEGIARTI000043645907"], "facts": "Salarié d'une coopérative mis à disposition d'adhérents.", "source_outcome": "Avenant avec clauses de L. 1253-9.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018537190", "LEGIARTI000024422217", "LEGIARTI000043645907"], "facts": "Salarié recruté directement pour le groupement.", "source_outcome": "Clauses dans le contrat initial.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024422217"], "facts": "Rémunération inférieure à celle des salariés de l'utilisateur.", "source_outcome": "Égalité de traitement violée.", "draft_outcome": "Même solution."}
+ ]
+}
