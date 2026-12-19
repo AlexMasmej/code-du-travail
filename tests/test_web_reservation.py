@@ -140,6 +140,20 @@ const claim = (ticket, mission = 'next') => '/api/mission?format=json&ticket=' +
 
 switch (process.argv[2]) {
   case 'scope': {
+    const v2 = { ...simple('lot-004'), basis: 'shorten-' + 'b'.repeat(64) };
+    const pool = { integrated: [v2.unit], candidates: [cross('inter-one'), v2],
+      assignments: { 1: grant(v2.unit, 'done') } };
+    const next = fixture(pool);
+    assert.equal((await next.request(inspect('next'))).body.counts.integrated, 1);
+    assert.equal((await next.request(claim(ticketA))).body.basis, v2.basis);
+    assert.equal((await next.request(claim(ticketA))).body.basis, v2.basis);
+    assert.equal((await next.request(claim(ticketB, 'simplify'))).statusCode, 409);
+    for (const status of ['done', 'active', 'review']) {
+      const blocked = fixture({ ...pool, assignments: { ...pool.assignments, 2: { ...v2, status } } });
+      assert.equal((await blocked.request(claim(ticketB, 'simplify'))).statusCode, 409);
+    }
+    const stale = fixture({ ...pool, integrated: [] });
+    assert.equal((await stale.request(claim(ticketB, 'simplify'))).statusCode, 409);
     const f = fixture({ units: ['lot-004', 'lot-008', 'lot-012', 'lot-016', 'lot-999'],
       integrated: ['lot-004'], candidates: [simple('lot-004'), simple('lot-008'), simple('lot-012'), simple('lot-016'), cross('inter-one')],
       assignments: { 1: grant('lot-004', 'released'), 2: grant('lot-008', 'review'), 3: grant('lot-012', 'active') },
@@ -151,7 +165,11 @@ switch (process.argv[2]) {
     assert.equal(r.body.offered_mission, null);
     assert(!r.body.message.startsWith('Tous les lots sont attribués'));
     assert(r.body.message.includes('parcours Web'));
-    assert.equal((await f.request(inspect('next'))).body.offered_mission, 'cross-check');
+    assert.equal((await f.request(inspect('next'))).body.offered_mission, null);
+    const defaultClaim = await f.request(claim(ticketA));
+    assert.equal(defaultClaim.statusCode, 409);
+    assert.equal(defaultClaim.body.github_request_url, r.body.github_request_url);
+    assert(defaultClaim.body.alternatives.some(a => a.mission === 'cross-check'));
     assert.equal(f.state.writes, 0);
     // A native free lot must remain reachable even if every Web pool is empty.
     const native = fixture({ units: ['lot-004', 'lot-001'], candidates: [simple('lot-004')],
@@ -174,6 +192,29 @@ switch (process.argv[2]) {
     assert.equal(merged.available_by_mission.simplify, 0);
     assert.equal(merged.github_request_url, null);
     assert.equal(pendingPublication.state.writes, 0);
+    break;
+  }
+  case 'initial-priority': {
+    const f = fixture({ units: ['lot-004', 'lot-001'],
+      candidates: [simple('lot-004'), ...Array.from({ length: 2000 }, (_, i) => cross('inter-' + i))] });
+    const inspection = await f.request(inspect('next'));
+    assert.equal(inspection.body.offered_mission, 'simplify');
+    assert.equal(f.state.writes, 0);
+    // Explicit mission requests and an already allocated receipt are respected.
+    const audit = await f.request(claim(ticketB, 'cross-check'));
+    assert.equal(audit.statusCode, 200);
+    assert.equal(audit.body.mission, 'cross-check');
+    const chosen = await f.request(claim(ticketA));
+    assert.equal(chosen.statusCode, 200);
+    assert.equal(chosen.body.unit, 'lot-004');
+    assert.equal(chosen.body.mission, 'simplify');
+    const third = await f.request(claim('c'.repeat(32)));
+    assert.equal(third.statusCode, 409);
+    assert.equal(third.body.counts.free, 1);
+    assert.equal(new URL(third.body.github_request_url).searchParams.get('title'), '[agent] simplify');
+    assert.equal(f.state.commits, 2);
+    assert.deepEqual((await f.request(claim(ticketB))).body, audit.body);
+    assert.equal(f.state.commits, 2);
     break;
   }
   case 'expired': {
@@ -223,10 +264,11 @@ switch (process.argv[2]) {
     break;
   }
   case 'same-ticket': {
-    const f = fixture({ candidates: [cross('inter-one'), cross('inter-two')], parallel: true, missing: true });
+    const f = fixture({ candidates: [simple('lot-004'), cross('inter-one'), cross('inter-two')], parallel: true, missing: true });
     const results = await Promise.all([f.request(claim(ticketA)), f.request(claim(ticketA))]);
     assert(results.every(r => r.statusCode === 200));
     assert.deepEqual(results[0].body, results[1].body);
+    assert.equal(results[0].body.mission, 'simplify');
     assert.equal(Object.keys(f.state.leases).length, 1);
     assert.equal(f.state.commits, 1);
     assert.equal(f.state.conflicts, 1);
@@ -271,7 +313,7 @@ switch (process.argv[2]) {
       protectedTasks: [{ mission: 'cross-check', unit: 'inter-held', pr: 462, head: 'c'.repeat(40), owner: 'external' }],
       leases: { old: { ...cross('inter-held'), expires: now - 1 } } });
     assert.equal((await f.request(inspect('next'))).body.available_by_mission['cross-check'], 1);
-    assert.equal((await f.request(claim(ticketA))).body.unit, 'inter-free');
+    assert.equal((await f.request(claim(ticketA, 'cross-check'))).body.unit, 'inter-free');
     const missing = fixture({ index: false });
     assert.equal((await missing.request(claim(ticketA))).statusCode, 503);
     assert.equal(missing.state.writes, 0);
@@ -289,7 +331,7 @@ console.log(JSON.stringify({ scenario: process.argv[2], passed: true }));
 """
 
 
-@unittest.skipUnless(shutil.which('node'), 'Les scénarios du handler nécessitent Node ; exécutés dans tests-projet et Pages.')
+@unittest.skipUnless(shutil.which('node'), 'Les scénarios du handler nécessitent Node ; exécutés dans tests-techniques et Pages.')
 class TestMissionHandler(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -313,6 +355,9 @@ class TestMissionHandler(unittest.TestCase):
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue(json.loads(result.stdout)['passed'])
+
+    def test_generic_invitation_prioritizes_first_pass_even_under_large_audit_backlog(self):
+        self.scenario('initial-priority')
 
     def test_free_global_lot_is_not_misreported_as_global_exhaustion(self):
         self.scenario('scope')
