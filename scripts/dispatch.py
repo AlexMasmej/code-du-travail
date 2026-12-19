@@ -70,6 +70,7 @@ def unit_tasks(units, root, dossiers=None):
                 tasks.append(("red-team", unit_id, "source"))
             continue
         document = json.loads(draft.read_text())
+        remaining = []
         if report.exists():
             addressed = set(document.get("addresses", []))
             remaining = [finding for i, finding in enumerate(json.loads(report.read_text())["findings"], 1)
@@ -80,11 +81,11 @@ def unit_tasks(units, root, dossiers=None):
         draft_basis = digest(sections)
         tasks.append(("red-team", unit_id, "draft-" + draft_basis))
         size = sum(len(section["text"].split()) for section in sections)
-        later_compression.append((size, unit_id, "shorten-" + draft_basis))
-    # Once every unit has a draft, revisit the longest units for further reductions.
-    if units and len(later_compression) == len(units):
-        for _, unit_id, basis in sorted(later_compression, reverse=True):
-            tasks.append(("simplify", unit_id, basis))
+        if not remaining:
+            later_compression.append((size, unit_id, "shorten-" + draft_basis))
+    # V2 can start on integrated lots while other V1 drafts are in review.
+    for _, unit_id, basis in sorted(later_compression, reverse=True):
+        tasks.append(("simplify", unit_id, basis))
     if dossiers is None:
         dossiers = packets(units, root)
     for key in dossiers:
@@ -102,10 +103,11 @@ def match_prs(pulls, default_branch):
     return links
 
 
-# Keep a share of first-pass lots available to agents with web access only.
+# Keep a share of lots available to agents with web access only.
 def web_task(task):
     mission, unit, basis = task
-    return mission == "cross-check" or unit.startswith("lot-") and unit.endswith(("0", "4", "8")) and basis in ("initial", "source")
+    return mission == "cross-check" or unit.startswith("lot-") and unit.endswith(("0", "4", "8")) and (
+        basis in ("initial", "source") or mission == "simplify" and basis.startswith("shorten-"))
 
 
 WEB_TICKET = re.compile(r"^Mission-Web: ([a-f0-9]{32})[ \t]*\r?$", re.M)
@@ -160,6 +162,10 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
     open_issues = {str(issue["number"]): issue for issue in issues if "pull_request" not in issue}
     linked = match_prs(pulls, default_branch)
     task_versions = set(tasks)
+    # A new finding redirects future work without cancelling a current grant
+    # on an unchanged draft. Never offer these extra versions to new agents.
+    task_versions.update(("simplify", u, "shorten-" + b[6:]) for m, u, b in tasks
+                         if m == "red-team" and b.startswith("draft-"))
     # This is occupancy evidence, never a grant or a legal-review decision.
     holds = (open_contributions or {}).get("entries", [])
     occupied_prs = {(r["mission"], r["unit"]) for r in holds}
@@ -261,7 +267,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             continue
         native = {m: [t for t in choices[m] if not web_task(t)] for m in options}
         eligible = [m for m in options if native[m]]
-        preferred_cross = (requested == "next" and "cross-check" in options and reserve and
+        preferred_cross = (requested == "next" and "simplify" not in eligible and "cross-check" in options and reserve and
                            all(load["cross-check"] <= load[m] for m in eligible))
         # A first-pass simplify lot outranks audits, findings and shortening,
         # regardless of the relative audit load. Existing web receipts are never
@@ -277,7 +283,8 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             return (isinstance(choice, tuple) and len(choice) == 3 and choice[0] in options
                     and choice in choices[choice[0]] and web_task(choice))
 
-        if not initial_native and initial and reserve and not ticket:
+        web_simplify = "simplify" in options and "simplify" not in eligible
+        if not initial_native and (initial or web_simplify) and reserve and not ticket:
             # The web-only share still requires the same reservation service.
             # Keep whatever free web task it binds: dropping it leaves the agent
             # idle and the receipt unused. Do not join again on that receipt.
@@ -316,9 +323,8 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
                 continue
             mission, unit, basis = choice
         else:
-            mission = min(eligible, key=lambda m: load[m])
+            mission = "simplify" if "simplify" in eligible else min(eligible, key=lambda m: load[m])
             _, unit, basis = native[mission][0]
-        # Repair and shortening may both be eligible for an already covered unit.
         available[mission] = [task for task in available[mission] if task[1] != unit]
         assigned_units.add((mission, unit))
         load[mission] += 1
@@ -711,6 +717,10 @@ class GitHub:
         if record["status"] == "active":
             source = (f"Exécuter `python3 scripts/cross_check.py {unit}` depuis main pour lire les questions et les sources de chaque lot"
                       if mission == "cross-check" else f"Lire `corpus/articles/{unit}.json`")
+            if mission == "simplify" and record.get("basis", "").startswith("shorten-"):
+                source += (f" et `contributions/simplify/{unit}.json` sur main. **V2** · Raccourcir la fiche intégrée "
+                           "à droit constant. Conserver les notes, les renvois et les rectifications acquises. "
+                           "Dans la PR, comparer les longueurs avec notes et les issues sur un cas courant et un cas limite")
             message = (f"**Lot attribué** à @{record['owner']} · `{mission}` · `{unit}`.\n\n"
                        f"{source}. Suivre `docs/review.md`. Remettre "
                        f"`contributions/{mission}/{unit}.json` dans une PR vers la branche principale. "
