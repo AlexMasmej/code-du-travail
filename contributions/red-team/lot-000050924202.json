@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000050924202",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000050924182",
+        "LEGIARTI000048590252",
+        "LEGIARTI000006903775",
+        "LEGIARTI000048585377"
+      ],
+      "facts": "En novembre 2026, Lina, vingt ans, recherche un emploi et possède un passeport d’orientation, de formation et de compétences intégré au système d’information du CPF. Elle n’a autorisé aucun tiers à le consulter. Seule la qualité de destinataire au titre du III de R. 6323-35 est examinée. Une mission locale de L. 5314-1 constituée en association désigne et habilite régulièrement une conseillère à recevoir les données du passeport. Pour orienter Lina, celle-ci a besoin du seul intitulé de son diplôme. Elle sollicite en outre tout l’historique professionnel, dont l’absence de nécessité est établie. Variante, la mission locale est un groupement d’intérêt public.",
+      "expected": "Dans les deux formes de mission locale, la conseillère peut être destinataire de l’intitulé nécessaire sans autorisation individuelle de Lina. L’extension à l’historique professionnel sans utilité pour cette orientation n’est pas couverte.",
+      "reasoning": "Le 4° du III vise les missions locales de L. 5314-1, qui admet les deux formes. Dans la source et la réécriture, l’habilitation ne supprime pas la limite de nécessité. L. 6323-8 distingue l’accès du titulaire à l’ensemble de ses données de la dérogation ciblée pour l’orientation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050924182",
+        "LEGIARTI000048590252",
+        "LEGIARTI000006903775",
+        "LEGIARTI000048585377"
+      ],
+      "facts": "En novembre 2026, Lina, vingt ans, recherche un emploi et possède un passeport d’orientation, de formation et de compétences intégré au système d’information du CPF. Elle n’a autorisé aucun tiers à le consulter. Seule la qualité de destinataire au titre du III de R. 6323-35 est examinée. Une commune membre du réseau pour l’emploi et cofondatrice d’une mission locale souhaite recevoir le seul diplôme nécessaire à l’orientation de Lina. Son agent municipal est habilité uniquement par la commune. Ni celle-ci ni son service n’assure le conseil en évolution professionnelle et aucun organisme du III n’a désigné ou habilité cet agent. Variante, la même donnée est demandée pour cette orientation par un agent propre de la mission locale régulièrement désigné et habilité par elle à cette fin.",
+      "expected": "L’agent municipal n’est pas destinataire sur ce seul fondement. L’agent de la mission locale remplit les conditions dans la variante.",
+      "reasoning": "La participation au réseau de L. 5311-7 ou à la constitution d’une mission locale ne vaut pas désignation par cette dernière. Les deux textes de R. 6323-35 maintiennent une liste spécifique pour la dérogation de L. 6323-8. La nécessité de la donnée ne suffit pas à elle seule."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050924182",
+        "LEGIARTI000048590252",
+        "LEGIARTI000048585377"
+      ],
+      "facts": "En novembre 2026, Lina, vingt ans, recherche un emploi et possède un passeport d’orientation, de formation et de compétences intégré au système d’information du CPF. Elle n’a autorisé aucun tiers à le consulter. Seule la qualité de destinataire au titre du III de R. 6323-35 est examinée. Un agent de France Travail régulièrement désigné et habilité pour le passeport demande une information indispensable à l’accompagnement individuel de Lina. Variante, il la demande exclusivement pour instruire le versement d’une allocation, sans objectif d’orientation, d’accompagnement, de formation ou d’insertion.",
+      "expected": "La première demande entre dans le champ de la dérogation. La seconde n’y entre pas, même si le versement de l’allocation figure parmi les missions du réseau pour l’emploi. Le cas ne tranche aucun autre fondement de transmission.",
+      "reasoning": "Le renvoi conservé au quatrième alinéa du III de L. 6323-8 limite les finalités à quatre missions parmi celles du I de L. 5311-7. Dans les deux versions, l’appartenance à France Travail et l’habilitation ne rendent pas la dérogation applicable à toutes les activités du réseau."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour le passeport d’orientation, quelles missions du réseau pour l’emploi ouvrent la dérogation de L. 6323-8 et pourquoi une commune fondatrice ne se confond-elle pas avec la mission locale habilitant ses agents ?",
+      "article_ids": [
+        "LEGIARTI000050924182",
+        "LEGIARTI000048590252",
+        "LEGIARTI000006903775",
+        "LEGIARTI000048585377"
+      ]
+    }
+  ]
+}
