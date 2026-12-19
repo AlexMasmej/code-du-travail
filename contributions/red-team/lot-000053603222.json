@@ -1,0 +1,48 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000053603222",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000037934375",
+        "LEGIARTI000048853847",
+        "LEGIARTI000044946237"
+      ],
+      "facts": "Le 8 septembre 2026, une entreprise à établissement unique à Lyon demande le financement d’une formation. Absente des tables de France compétences, elle exerce à titre principal une activité qui relève sans ambiguïté du champ professionnel de l’agrément de l’opérateur saisi. Celui-ci vérifie ces deux éléments et établit le rattachement. Aucun contrôle défavorable ne ressort du dossier.",
+      "expected": "L’opérateur informe France compétences et instruit la demande en tenant compte des priorités, critères et conditions de prise en charge. L’absence dans les tables ne suffit pas à écarter la demande. Le rattachement établi ne garantit pas le financement.",
+      "reasoning": "Dans la source comme dans la réécriture, la vérification des tables précède celle des critères de R. 6123-34 si le rattachement n’y apparaît pas. L’agrément et l’activité principale permettent ici de l’établir. L’information de France compétences ne dispense pas d’examiner les critères de financement du 1° de R. 6332-23."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048853847",
+        "LEGIARTI000048867675",
+        "LEGIARTI000053603252"
+      ],
+      "facts": "Le 3 septembre 2026, un employeur déjà rattaché dépose une demande complète, reçue le jour même, pour deux actions de formation distinctes A et B, toutes deux prioritaires. Le contrôle de service fait établit que A a été intégralement exécutée et B jamais dispensée. L’opérateur accepte A, refuse B et notifie le 1er octobre une décision qui précise la non-exécution de B.",
+      "expected": "L’opérateur doit exclure les dépenses de B. Ce motif ne s’étend pas à A. Le rejet partiel motivé et notifié le 1er octobre respecte le délai de deux mois.",
+      "reasoning": "Les deux rédactions ajoutent les résultats des contrôles aux priorités de financement. R. 6332-26 vise les dépenses des seules actions en cause. Le caractère prioritaire de B ne neutralise donc pas son inexécution. R. 6332-24 couvre aussi le rejet partiel, ici notifié en 28 jours."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048853847",
+        "LEGIARTI000048867675",
+        "LEGIARTI000053603252"
+      ],
+      "facts": "Le 3 septembre 2026, un prestataire dépose une demande complète reçue le même jour pour une action de formation exécutée. Toutes les pièces justificatives sont produites, mais le prestataire refuse expressément tout contrôle de qualité sur place et sur pièces. L’opérateur constate ce refus et lui notifie le 1er octobre un rejet total portant pour seule indication « dossier refusé », sans autre motivation.",
+      "expected": "Le refus du contrôle de qualité justifie la non-prise en charge de cette action malgré les pièces produites. La notification intervient dans les deux mois, mais la décision ne satisfait pas à l’exigence de motivation.",
+      "reasoning": "R. 6332-26 distingue l’opposition au contrôle de qualité du défaut de pièces. Les deux versions de R. 6332-23-1 imposent de tenir compte de ce contrôle. Dans les deux rédactions, R. 6332-24 exige aussi pour un prestataire que le rejet soit motivé et notifié. La rapidité de la notification ne remplace pas le motif absent."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quand un contrôle révèle une action non exécutée parmi plusieurs formations prioritaires, quelles dépenses l’opérateur doit-il exclure et comment doit-il notifier le rejet partiel à l’employeur ?",
+      "article_ids": [
+        "LEGIARTI000037934375",
+        "LEGIARTI000048853847",
+        "LEGIARTI000048867675",
+        "LEGIARTI000053603252"
+      ]
+    }
+  ]
+}
