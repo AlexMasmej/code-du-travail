@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9aff868fe001372f4c6cd52a0dcf1105df3f03cbf29ebc316056ab921762790e",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4534-71 impose, pour les démolitions à plus de six mètres, un plancher de travail dont le bord est clôturé par des garde-corps et plinthes établis conformément à R. 4534-78 (hors lot), règle du BTP héritée du décret de 1965 qui place les lisses à un mètre et à 45 centimètres. R. 4323-59, règle générale des travaux temporaires en hauteur issue de la transposition de la directive 2001/45/CE, exige à partir de tout plan de travail des garde-corps rigides entre un mètre et 1,10 m, avec plinthe de 10 à 15 cm, main courante et lisse intermédiaire à mi-hauteur, ou un moyen équivalent. Le plancher de démolition est un plan de travail pour des travaux temporaires en hauteur : les deux règles se cumulent, la plus protectrice l'emportant. Un garde-corps avec lisse supérieure à un mètre (main courante) et lisse intermédiaire à 45 cm satisfait l'une et l'autre ; R. 4534-78 ne dispense pas du respect de R. 4323-59. Une harmonisation des textes du BTP avec la règle générale serait utile. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529169", "analysis": "R4534-71 : plancher de démolition, renvoi à R. 4534-78."},
+  {"article_id": "LEGIARTI000018531395", "analysis": "R4323-59 : garde-corps 1 à 1,10 m, lisse à mi-hauteur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529169", "LEGIARTI000018531395"], "facts": "Garde-corps à 1 m avec lisse à 45 cm et plinthe de 15 cm.", "source_outcome": "Conforme aux deux règles.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531395"], "facts": "Filet assurant une sécurité équivalente.", "source_outcome": "Admis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529169"], "facts": "Démolition à cinq mètres.", "source_outcome": "Pas de plancher imposé par R. 4534-71.", "draft_outcome": "Même solution."}
+ ]
+}
