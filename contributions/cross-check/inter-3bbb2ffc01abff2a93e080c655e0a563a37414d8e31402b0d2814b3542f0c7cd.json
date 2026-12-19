@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3bbb2ffc01abff2a93e080c655e0a563a37414d8e31402b0d2814b3542f0c7cd",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2122-10-3 lève le secret professionnel des caisses de sécurité sociale pour la communication au ministère du travail des données relatives aux entreprises et à leurs salariés, portées sur les déclarations sociales et « nécessaires à la constitution de la liste électorale » de la mesure d'audience dans les entreprises de moins de onze salariés. R. 2122-12 crée le traitement correspondant et y inclut le NIR du salarié (et de l'employeur particulier). Le NIR figure sur les déclarations sociales et constitue l'identifiant unique permettant de dédoublonner les salariés employés par plusieurs employeurs, de rapprocher les déclarations successives et de garantir qu'un électeur n'est inscrit qu'une fois : il est nécessaire à la constitution d'une liste électorale fiable. Sa collecte reste limitée à cette finalité, dans le cadre fixé par le traitement (et par le décret NIR, hors lot). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022926937", "analysis": "L2122-10-3 : données nécessaires à la liste."},
+  {"article_id": "LEGIARTI000049762119", "analysis": "R2122-12 : NIR collecté."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022926937", "LEGIARTI000049762119"], "facts": "Salariée employée par trois particuliers.", "source_outcome": "NIR permet une inscription unique.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022926937", "LEGIARTI000049762119"], "facts": "Usage du NIR à d'autres fins.", "source_outcome": "Hors finalité.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049762119"], "facts": "Employeur personne morale.", "source_outcome": "SIRET, pas de NIR.", "draft_outcome": "Même solution."}
+ ]
+}
