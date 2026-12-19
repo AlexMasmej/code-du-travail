@@ -1,0 +1,39 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006904786",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006904786",
+        "LEGIARTI000035902382"
+      ],
+      "facts": "Test de portée du renvoi, sans supposer de droit nouveau dans le corpus. Pour vérifier un outil de lecture, on place fictivement au titre Ier du livre V de la septième partie une règle ordinaire visant le « territoire français ». On teste deux adresses, l’une à Mamoudzou et l’autre à Papeete, en l’absence de disposition spéciale.",
+      "expected": "Dans le texte source comme dans la réécriture, la définition ainsi appelée couvre Mamoudzou à Mayotte. Elle ne suffit pas à inclure Papeete en Polynésie française. Ce test ne tranche pas le droit applicable localement par d’autres textes.",
+      "reasoning": "L. 7511-1 conserve le livre V comme périmètre. L. 1511-1 inclut expressément Mayotte dans son énumération et ne cite pas la Polynésie française. La règle distincte sur l’interdiction pénale du territoire français ne s’applique pas au cas ordinaire. Le titre Ier est hors du titre II, donc le second renvoi du lot n’est pas nécessaire ici."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018201590",
+        "LEGIARTI000035902378",
+        "LEGIARTI000035902375",
+        "LEGIARTI000036261425",
+        "LEGIARTI000039119804",
+        "LEGIARTI000018201608"
+      ],
+      "facts": "Test de lecture sur une mention fictive de la caisse régionale d’assurance maladie placée dans le titre II du livre V de la septième partie, sans mention particulière aux collectivités. Un gestionnaire voudrait remplacer cette référence par la même caisse en Guadeloupe, à Mayotte, à Saint-Pierre-et-Miquelon et à Saint-Martin. Le titre figé ne crée lui-même aucune démarche auprès d’une caisse.",
+      "expected": "Les deux formulations conduisent à la caisse générale de sécurité sociale en Guadeloupe et à Saint-Martin, à la caisse de sécurité sociale de Mayotte à Mayotte et à la caisse de prévoyance sociale à Saint-Pierre-et-Miquelon. Une substitution uniforme échoue.",
+      "reasoning": "Le renvoi de L. 7521-1 maintient toute la plage de L. 1521-1 à L. 1521-4. L. 1521-2 couvre la Guadeloupe. Le texte intercalé L. 1521-2-2, 7° traite Mayotte. L. 1521-3, 7° s’applique à Saint-Pierre-et-Miquelon et la borne finale L. 1521-4, 4° à Saint-Martin. Les limites territoriales de chaque adaptation subsistent."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006904786",
+        "LEGIARTI000018201590",
+        "LEGIARTI000033025252"
+      ],
+      "facts": "À Saint-Martin, un donneur d’ouvrage demande si les deux renvois du livre V suffisent à eux seuls pour établir que le délai de conservation du bulletin de travail à domicile prévu à L. 7421-2 lui est applicable. Il envisage de détruire son exemplaire après quatre ans.",
+      "expected": "Dans les deux versions, ces seuls renvois ne démontrent pas l’applicabilité territoriale de L. 7421-2. Ils ne permettent pas non plus de conclure à une dispense. Si L. 7421-2 est applicable, quatre ans restent inférieurs aux cinq ans au moins qu’il prescrit.",
+      "reasoning": "L. 7421-2 appartient au livre IV de la septième partie. Ni le livre V visé par L. 7511-1 ni son titre II visé par L. 7521-1 ne l’englobent. Le changement de tournure ne transforme aucun des deux renvois en règle d’extension à toute la septième partie."
+    }
+  ]
+}
