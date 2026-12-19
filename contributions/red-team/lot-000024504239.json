@@ -1,0 +1,44 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000024504239",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018521582",
+        "LEGIARTI000044929705"
+      ],
+      "facts": "Le 3 décembre 2026, au siège d’une agence de mannequins, un inspecteur peut consulter le contrat écrit de caution conclu cette année, conforme à R. 7123-28. La garantie court pour une durée déterminée. La seule attestation délivrée par le garant indique son nom, son adresse, le montant et la prise d’effet. La date d’expiration ne figure que dans le contrat.",
+      "expected": "L’agence doit se procurer une attestation portant aussi la date d’expiration. L’accès au contrat ne comble pas cette omission sur l’attestation.",
+      "reasoning": "La source et la réécriture de R. 7123-23 maintiennent les deux dates parmi les indications de l’attestation elle-même. Le mot « notamment » laisse place à d’autres indications. R. 7123-28 organise séparément l’accès au contrat de caution."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018521582",
+        "LEGIARTI000044929705"
+      ],
+      "facts": "Une agence de mannequins possède au siège une attestation complète et la présente à l’inspection du travail le 3 décembre 2026. Son contrat de caution, signé en 2026, est conservé exclusivement par le garant. Aucun exemplaire papier ou numérique du contrat n’est accessible au siège.",
+      "expected": "L’attestation satisfait sur ce point à R. 7123-23. L’agence manque à l’obligation de tenir le contrat de caution à disposition au siège.",
+      "reasoning": "Dans les deux rédactions de R. 7123-23, le document visé est l’attestation. R. 7123-28 vise le contrat lui-même et précise le lieu de consultation. La présence des mêmes agents de contrôle dans les deux articles ne rend pas les pièces interchangeables."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018521582",
+        "LEGIARTI000018521578",
+        "LEGIARTI000006904618"
+      ],
+      "facts": "Une agence de mannequins change de garant avant deux nouvelles signatures. Elle détient la nouvelle attestation complète. Le contrat de travail du mannequin mentionne le nouveau garant, son adresse et L. 7123-19. Le contrat de mise à disposition conclu avec l’utilisateur cite ce même article mais conserve le nom et l’adresse de l’ancien garant, qui ne garantit plus l’agence.",
+      "expected": "Les dirigeants doivent rectifier les deux coordonnées du garant dans le contrat de mise à disposition. Les mentions du contrat de travail sont à jour sur ce point.",
+      "reasoning": "L. 7123-19 impose la garantie. Dans la source comme dans la réécriture de R. 7123-25, les deux contrats sont expressément visés et doivent identifier le garant de l’agence. La possession de l’attestation prévue par R. 7123-23 ne dispense de cette mention sur aucun des deux contrats."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Lors du contrôle au siège d’une agence de mannequins, la présentation du seul contrat de caution mentionnant les dates de couverture peut-elle suppléer l’absence de date d’expiration sur l’attestation délivrée séparément par le garant ?",
+      "article_ids": [
+        "LEGIARTI000018521582",
+        "LEGIARTI000044929705"
+      ]
+    }
+  ]
+}
