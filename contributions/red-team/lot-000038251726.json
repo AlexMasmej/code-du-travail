@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000038251726",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000038251726",
+        "LEGIARTI000031728133",
+        "LEGIARTI000048590028"
+      ],
+      "facts": "Une société déclarée de ménage à domicile, relevant du B, 2° de L. 1271-1, sollicite le remboursement de 1 000 € de CESU. Son contrat d’affiliation avec l’émetteur fixe la commission à 1 % du montant remboursé et admet le courriel. Pour le 1er octobre 2026 à midi, le tarif passe à 15 € par dossier. La société en prend connaissance par courriel le 1er septembre à midi ou, en variante, le 2 à midi.",
+      "expected": "Le passage de 10 € à 15 € satisfait à la condition de prévenance dans le premier cas seulement. Même une information le 1er septembre par un canal non accepté contractuellement ne suffirait pas à elle seule.",
+      "reasoning": "L. 1271-15-1 permet la rémunération pour cette prestation. Le montant et le calcul sont initialement stipulés et changent ensemble. Les deux rédactions de D. 1271-29 exigent cumulativement un moyen accepté par le cocontractant et au moins trente jours. Les intervalles sont de trente et vingt-neuf jours. Le test ne tranche pas le sort du tarif antérieur."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038251726",
+        "LEGIARTI000031728133",
+        "LEGIARTI000048590028",
+        "LEGIARTI000038251759"
+      ],
+      "facts": "Une association organise exclusivement l’accueil des enfants d’une école élémentaire dans l’heure suivant la classe. Pour 800 € de CESU remboursés, le contrat d’affiliation conclu avec la structure commune prévoit dès l’origine 2 % de commission de remboursement pour l’émetteur. Celui-ci souhaite en reverser la moitié à cette structure.",
+      "expected": "L’émetteur ne peut percevoir les 16 € ni en redistribuer 8 € sur ce fondement.",
+      "reasoning": "L’accueil relève du B, 6° de L. 1271-1. L’exclusion légale de L. 1271-15-1, alinéa 2, prime même si le tarif a été clairement stipulé. D. 1271-28 autorise la délégation du traitement. Le partage facultatif maintenu dans D. 1271-29 suppose une rémunération que l’émetteur peut percevoir."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038251717",
+        "LEGIARTI000048590028",
+        "LEGIARTI000038251759",
+        "LEGIARTI000006901399",
+        "LEGIARTI000038681530"
+      ],
+      "facts": "Un organisme finance intégralement 100 CESU papier de 20 €. L’émetteur relève de L. 1271-11 et dispose déjà d’un compte spécifique suffisamment doté. Le financeur verse le prix à la livraison. Son mandataire expressément désigné signe la remise puis perd les chèques. Variante où les chèques disparaissent en transit avant toute remise.",
+      "expected": "Le versement de 2 000 € à la livraison respecte le terme. L’émetteur gère les fonds sans en être propriétaire et conserve les intérêts. Après remise constatée, le financeur et les bénéficiaires ne peuvent rechercher sa responsabilité pour la perte. Avant remise, cette protection ne joue pas, sans que la responsabilité soit pour autant acquise.",
+      "reasoning": "Dans D. 1271-31, « cette remise » reprend la remise au financeur ou à la personne désignée. La réécriture conserve le fait déclencheur distinct du paiement. Le renvoi au compte de D. 1271-28 est imprécis dans les deux versions car cet article traite du remboursement délégué. Pour l’émetteur retenu, L. 1271-11 et R. 1271-13 identifient directement le compte affecté aux fonds de cession."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Peut-on distinguer dans D. 1271-31 le compte de garantie régi par L. 1271-11 et R. 1271-13 de la structure de remboursement de D. 1271-28 sans étendre l’obligation de compte à d’autres émetteurs ?",
+      "article_ids": [
+        "LEGIARTI000038251717",
+        "LEGIARTI000038251759",
+        "LEGIARTI000006901399",
+        "LEGIARTI000038681530"
+      ]
+    }
+  ]
+}
