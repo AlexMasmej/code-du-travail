@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-319fd6773cdbe67f3384496bf909268aebd0b3535dc205c152cb132a59c4b43c",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 1233-1 organise la demande du salarié licencié pour motif économique qui veut connaître les critères d'ordre, sur le fondement de L. 1233-17 et L. 1233-43 (hors lot), qui ouvrent ce droit quelle que soit l'origine des critères : le salarié agit dans les dix jours de son départ effectif, l'employeur répond dans les dix jours. La mention « en application de l'article L. 1233-5 » qualifie les critères à communiquer (ceux qui fixent l'ordre des licenciements, matière régie par L. 1233-5) et non la seule hypothèse où l'employeur les définit faute d'accord. L. 1233-5 traite d'ailleurs aussi des critères fixés par accord (« en l'absence de convention ou accord » ; périmètre fixé par accord). Le délai de réponse s'applique donc également lorsque les critères résultent d'une convention ou d'un accord collectif : l'employeur communique alors les critères conventionnels qu'il a appliqués. Une rédaction visant « les critères retenus pour fixer l'ordre des licenciements, définis en application de l'article L. 1233-5 ou de la convention ou de l'accord applicable » lèverait l'ambiguïté. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018537694", "analysis": "R1233-1 : délais de demande et réponse."},
+  {"article_id": "LEGIARTI000036261856", "analysis": "L1233-5 : critères d'ordre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018537694", "LEGIARTI000036261856"], "facts": "Critères fixés par l'employeur après consultation du CSE.", "source_outcome": "Réponse sous dix jours.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018537694", "LEGIARTI000036261856"], "facts": "Critères fixés par accord de branche.", "source_outcome": "Réponse sous dix jours.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018537694"], "facts": "Demande au onzième jour après le départ.", "source_outcome": "Tardive.", "draft_outcome": "Même solution."}
+ ]
+}
