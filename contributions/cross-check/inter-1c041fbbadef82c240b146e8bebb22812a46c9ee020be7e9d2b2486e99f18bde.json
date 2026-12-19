@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1c041fbbadef82c240b146e8bebb22812a46c9ee020be7e9d2b2486e99f18bde",
+ "conclusion": "regrouper",
+ "text": "Oui. Dans L. 2315-76, le sujet du verbe « excéder » est, dans les deux propositions relatives, « le comité social et économique » : c'est le comité dont les ressources excèdent le seuil de L. 2315-65 et qui « n'excède pas », pour au moins deux des trois critères, les seuils fixés par décret. Le pluriel « n'excèdent pas » est un défaut d'accord, attiré par « ressources annuelles » ; lire le singulier ne modifie pas la règle et correspond à une correction à droit constant. D. 2315-40 fixe ces seuils, communs à la consolidation, la certification et l'intervention de l'expert-comptable, sur trois critères appréciés au niveau du comité : effectif de salariés (50), ressources annuelles et total du bilan (montants de R. 612-1 du code de commerce, hors lot). Le comité dépassant le seuil de ressources de L. 2315-65 mais pas deux de ces trois seuils confie la présentation de ses comptes à un expert-comptable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000035627376", "analysis": "L2315-76 : sujet le comité, accord fautif."},
+  {"article_id": "LEGIARTI000036433861", "analysis": "D2315-40 : trois critères."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035627376", "LEGIARTI000036433861"], "facts": "CSE de 3 salariés, ressources moyennes, bilan modeste.", "source_outcome": "Expert-comptable pour la présentation.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035627376", "LEGIARTI000036433861"], "facts": "CSE dépassant deux des trois seuils.", "source_outcome": "Certification par commissaire aux comptes.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036433861"], "facts": "Effectif apprécié en cours d'exercice.", "source_outcome": "Appréciation à la clôture.", "draft_outcome": "Même solution."}
+ ]
+}
