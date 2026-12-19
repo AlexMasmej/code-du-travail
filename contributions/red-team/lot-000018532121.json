@@ -1,0 +1,58 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018532121",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018532067",
+        "LEGIARTI000024769379",
+        "LEGIARTI000024769367",
+        "LEGIARTI000019960813",
+        "LEGIARTI000021723595",
+        "LEGIARTI000018532141"
+      ],
+      "facts": "Au 3 décembre 2026, un établissement de bureaux occupe un bâtiment neuf mis en service en 2020, permis demandé en 2018. Hors immeuble de grande hauteur, sans habitation, public, matières ni locaux visés par R. 4227-22 ou R. 4227-24, il ne bénéficie d’aucune dispense pour les mesures examinées. L’effectif total et habituel, embauche comprise, est de 50 travailleurs. Le responsable estime pouvoir omettre toute instruction d’évacuation et n’en communique aucune au nouvel embauché.",
+      "expected": "Dans les deux versions, le seuil de la consigne affichée n’est pas franchi. Des instructions restent nécessaires et doivent être expliquées de manière compréhensible dès l’embauche.",
+      "reasoning": "Sans public, R. 4227-3 donne 50. R. 4227-34 exige plus de 50 en l’absence du risque spécial. Le dernier alinéa de R. 4227-37 vise alors les autres établissements. Le renvoi au 1° de R. 4216-2 couvre l’évacuation rapide de tous ou, si nécessaire, différée en sécurité maximale. R. 4141-3-1, 5°, cite aussi les instructions et R. 4141-2 fixe le moment de l’information."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018532067",
+        "LEGIARTI000024769379",
+        "LEGIARTI000018532053",
+        "LEGIARTI000018532141"
+      ],
+      "facts": "Au 3 décembre 2026, un établissement de bureaux occupe un bâtiment neuf mis en service en 2020, permis demandé en 2018. Hors immeuble de grande hauteur, sans habitation, public, matières ni locaux visés par R. 4227-22 ou R. 4227-24, il ne bénéficie d’aucune dispense pour les mesures examinées. L’effectif total et habituel passe à 51 travailleurs. Deux bureaux de cinq et six personnes sont desservis par un même dégagement. Une consigne complète est affichée très visiblement dans ce seul dégagement, sans communication à l’inspection du travail.",
+      "expected": "Les deux textes permettent cet affichage pour le bureau de cinq personnes. Il manque un affichage dans celui de six et la communication à l’inspection est due.",
+      "reasoning": "R. 4227-3 et R. 4227-34 s’apprécient ici à 51 pour l’établissement. R. 4227-37 distingue ensuite les locaux. Six dépasse cinq, d’où le 1° dans ce bureau. À cinq exactement, le 2° admet le dégagement commun. R. 4227-40 impose séparément la communication de la consigne."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018532067",
+        "LEGIARTI000024769379",
+        "LEGIARTI000024769384",
+        "LEGIARTI000019960813",
+        "LEGIARTI000021723595",
+        "LEGIARTI000018532141"
+      ],
+      "facts": "Au 3 décembre 2026, un établissement de bureaux occupe un bâtiment neuf mis en service en 2020, permis demandé en 2018. Hors immeuble de grande hauteur, sans habitation, public, matières ni locaux visés par R. 4227-22 ou R. 4227-24, il ne bénéficie d’aucune dispense pour les mesures examinées. À 51 travailleurs habituellement présents, l’employeur affiche correctement la consigne et la communique à l’inspection. Les responsables d’évacuation changent le jour d’une embauche. La consigne est actualisée mais la recrue, incapable de lire la langue de l’affiche, ne reçoit aucune information compréhensible sur leur identité.",
+      "expected": "Source et réécriture conduisent à compléter l’information de la recrue dès son embauche. Le seul affichage décrit ne suffit pas.",
+      "reasoning": "Le renvoi de R. 4227-37 à R. 4227-34 impose ici la consigne. R. 4227-38, 3°, y fait figurer les responsables d’évacuation par local. R. 4141-3-1, 5°, inclut leur identité dans l’information des travailleurs. R. 4141-2 exige que chacun puisse comprendre celle-ci à l’embauche et chaque fois que nécessaire, sans imposer ici un support déterminé."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "À 50 puis 51 travailleurs dans des bureaux ordinaires, comment articuler instructions d’évacuation, affichage de la consigne par local et information compréhensible du nouvel embauché ?",
+      "article_ids": [
+        "LEGIARTI000018532067",
+        "LEGIARTI000024769379",
+        "LEGIARTI000024769384",
+        "LEGIARTI000024769367",
+        "LEGIARTI000019960813",
+        "LEGIARTI000021723595",
+        "LEGIARTI000018532141"
+      ]
+    }
+  ]
+}
