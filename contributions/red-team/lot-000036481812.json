@@ -1,0 +1,53 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000036481812",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000036481896",
+        "LEGIARTI000035651243",
+        "LEGIARTI000035651240",
+        "LEGIARTI000036417721"
+      ],
+      "facts": "En octobre 2026, deux entreprises à établissement unique comptent respectivement 74 et 75 salariés, effectifs stables retenus pour les élections. Sans accord dérogatoire ni circonstances exceptionnelles, un titulaire à temps plein décompté en heures dans chacune dispose de dix heures inutilisées de septembre. Il a informé son employeur le 1er octobre d’un cumul pour une utilisation à partir du 20 octobre. Il veut disposer de 28 heures au total en octobre, sans partage.",
+      "expected": "À 74 salariés, les 28 heures dépassent la limite de cumul. À 75, elles sont possibles. Le passage d’une ligne à l’autre produit les mêmes effets dans la source et le tableau réécrit.",
+      "reasoning": "R. 2314-1 attribue 18 heures par titulaire de 50 à 74 salariés et 19 de 75 à 99. R. 2315-5, en application de L. 2315-8, borne le cumul à douze mois et à une fois et demie le crédit individuel de L. 2315-7 dans le mois. Les plafonds sont 27 h et 28 h 30. Le stock suffit dans les deux cas et l’information précède l’usage de plus de huit jours. Les totaux collectifs de 72 et 95 heures ne servent pas de base au multiplicateur."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036481896",
+        "LEGIARTI000035651243",
+        "LEGIARTI000035651237",
+        "LEGIARTI000036417723"
+      ],
+      "facts": "En juin 2026, un établissement unique de 60 salariés compte quatre titulaires du CSE à temps plein décomptés en heures. Aucun aménagement conventionnel, cumul ou circonstance exceptionnelle. Trois titulaires cèdent chacun neuf heures au même suppléant, également à temps plein et décompté en heures, sans remplacement ni autre crédit. Les titulaires avisent l’employeur par écrit le 2 juin pour une utilisation à partir du 22 juin, avec les identités et les volumes individuels. Variante déclarée dans les mêmes conditions où le premier cède dix heures au lieu de neuf.",
+      "expected": "Le suppléant peut recevoir 27 heures. La variante à 28 dépasse le plafond mensuel de répartition, même si les quatre titulaires et le suppléant restent ensemble dans les 72 heures.",
+      "reasoning": "L. 2315-7 vise les titulaires pour le crédit initial. L. 2315-9 autorise le partage avec les suppléants dans les conditions réglementaires. R. 2315-6 retient le crédit d’un titulaire de R. 2314-1, soit 18 heures dans les deux tableaux. Le plafond est donc de 27 heures, et non de zéro ni de 72. Les transferts de 9 + 9 + 9 puis 10 + 9 + 9 laissent respectivement 45 et 44 heures aux titulaires."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036481896",
+        "LEGIARTI000035651243",
+        "LEGIARTI000035651237",
+        "LEGIARTI000036417723"
+      ],
+      "facts": "En septembre 2026, dans une entreprise à établissement unique de 100 salariés sans stipulation dérogatoire ni circonstance exceptionnelle, deux titulaires à temps plein décomptés en heures conviennent de transférer cinq heures du premier au second, sans autre partage ni report. L’employeur reçoit le 1er septembre, pour une utilisation le 21, un écrit indiquant seulement un total inchangé de 126 heures pour la délégation. Variante où le document précise également les noms des deux élus, les cinq heures cédées et reçues et les soldes de chacun.",
+      "expected": "La répartition est compatible avec le plafond dans les deux versions du tableau. L’écrit global est insuffisant. La variante satisfait aux exigences d’information examinées.",
+      "reasoning": "R. 2314-1 donne six titulaires à 21 heures chacun. Le transfert laisse 16 heures au premier et 26 au second, sous le plafond de 31 h 30. La conservation du total de 126 heures ne dispense pas de l’information individualisée prévue par R. 2315-6 pour le partage de L. 2315-9. Dans la variante, les identités et les quantités sont précisées par écrit plus de huit jours avant l’usage."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment appliquer le plafond mensuel d’une fois et demie au cumul par un titulaire et au partage avec un suppléant quand le tableau donne à la fois le crédit individuel et le total collectif ?",
+      "article_ids": [
+        "LEGIARTI000036481896",
+        "LEGIARTI000035651243",
+        "LEGIARTI000035651240",
+        "LEGIARTI000035651237",
+        "LEGIARTI000036417721",
+        "LEGIARTI000036417723"
+      ]
+    }
+  ]
+}
