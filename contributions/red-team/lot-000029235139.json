@@ -1,0 +1,56 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000029235139",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000046823014",
+        "LEGIARTI000043891765",
+        "LEGIARTI000048600506"
+      ],
+      "facts": "Une infirmière diplômée d’État est recrutée pour la première fois en santé au travail dans un service interentreprises du 1er février au 31 juillet 2026. Elle n’a suivi aucune formation en santé au travail. Le service propose de l’inscrire le 3 août auprès d’un organisme certifié conformément à L. 6316-1 et de lui faire payer la formation.",
+      "expected": "L’employeur doit l’inscrire avant le terme du contrat de six mois et prendre en charge le coût. Une inscription le 3 août serait tardive. L’inscription ne vaut pas à elle seule validation.",
+      "reasoning": "L. 4623-10 avance l’échéance d’inscription pour le contrat inférieur à douze mois. R. 4623-31-1 régit la justification de la formation et l’organisme habilité à en attester la validation. Supprimer « du code du travail » après L. 6316-1 ne change ni le code visé ni la charge financière."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000046823014",
+        "LEGIARTI000043891765"
+      ],
+      "facts": "Deux infirmiers sans expérience antérieure ni dispense commencent en 2026 le parcours spécifique. Chez le même organisme certifié, l’un justifie de 239 heures de théorie et de 106 heures de stage, l’autre de 240 heures de théorie et de 105 heures de stage. Tous deux invoquent 345 heures au total.",
+      "expected": "Le premier manque d’une heure de théorie que le surplus de stage ne remplace pas. Le second satisfait aux exigences de durée, sans que ce calcul permette à lui seul de conclure à la validation.",
+      "reasoning": "Dans les deux textes, R. 4623-31-1 distingue le minimum théorique du stage pratique pour la formation de L. 4623-10. Une addition globale effacerait les deux exigences. Aucune dispense n’est en jeu."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000025279788",
+        "LEGIARTI000036483045"
+      ],
+      "facts": "Deux établissements industriels ont respectivement 199 et 200 salariés. Deux établissements non industriels en ont 499 et 500. Les effectifs applicables sont acquis. Dans les quatre cas le médecin du travail demande la présence d’un infirmier et le CSE ne la demande pas. Dans une variante à 199 salariés le CSE se joint au médecin et l’employeur conteste.",
+      "expected": "À 200 en industrie et 500 hors industrie, un infirmier au moins est exigé. À 199 et 499, la demande isolée ne remplit pas la condition de R. 4623-33. Dans la variante, l’inspecteur du travail tranche après avis du médecin inspecteur du travail.",
+      "reasoning": "Les deux versions conservent les bornes incluses de R. 4623-32 et réservent aux effectifs strictement inférieurs la demande conjointe de R. 4623-33. La contestation ne confère pas le dernier mot à l’employeur."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000046824806",
+        "LEGIARTI000045676597",
+        "LEGIARTI000045676616",
+        "LEGIARTI000043891733",
+        "LEGIARTI000033769100"
+      ],
+      "facts": "Dans une entreprise suivie par un service interentreprises, l’infirmière de l’entreprise est formée en santé au travail. Le médecin du travail intervenant dans l’entreprise signe un protocole lui confiant le renouvellement de l’examen médical d’aptitude de R. 4624-25. L’équipe pluridisciplinaire se coordonne avec elle.",
+      "expected": "Le protocole ne permet pas de confier cet examen à l’infirmière. La coordination avec l’équipe doit être maintenue pour ses missions autorisées.",
+      "reasoning": "R. 4623-14, II, exclut expressément le renouvellement de cet examen des visites et examens délégables à un infirmier. Dans les deux rédactions, R. 4623-30 et R. 4623-34 renvoient à ces conditions. Ni l’autorité du médecin ni la coordination ne lèvent cette exclusion, compatible avec la limite de compétence de L. 4623-9."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment rapprocher le délai d’inscription à la charge de l’employeur pour un contrat de moins de douze mois et les justificatifs de formation exigés de l’infirmier, sans transformer la date limite d’inscription en date de validation ?",
+      "article_ids": [
+        "LEGIARTI000046823014",
+        "LEGIARTI000043891765"
+      ]
+    }
+  ]
+}
