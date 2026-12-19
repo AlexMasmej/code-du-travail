@@ -1,0 +1,43 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000037024573",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000053220652",
+        "LEGIARTI000046563102"
+      ],
+      "facts": "Cas fictif en France selon les textes figés au 3 décembre 2026, à droit constant. Dossier médical en santé au travail créé en 2025 dans le secteur non agricole. Fin définitive de l’activité exposant aux rayonnements ionisants le 1er juin 2026, dernière visite dans le service le 1er septembre 2026. Aucun recours ni autre régime spécial. La personne est née le 1er juin 2003. On suppose qu’elle reste en vie et qu’aucune autre visite n’intervient. Le service envisage une suppression au bout de cinquante ans après la fin de l’activité exposante.",
+      "expected": "Il faut conserver le dossier au moins jusqu’au 1er juin 2078. Le 1er juin 2076 serait trop tôt.",
+      "reasoning": "La règle générale de R. 4624-45-9 aboutit au 1er septembre 2066. Son dernier alinéa proroge la conservation. Les deux versions de R. 4451-83 II imposent de respecter à la fois les cinquante ans depuis la fin de l’activité (2076) et les 75 ans de la personne (2078). La seconde date est ici la plus tardive."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000053220652",
+        "LEGIARTI000046563102"
+      ],
+      "facts": "Cas fictif en France selon les textes figés au 3 décembre 2026, à droit constant. Dossier médical en santé au travail créé en 2025 dans le secteur non agricole. Fin définitive de l’activité exposant aux rayonnements ionisants le 1er juin 2026, dernière visite dans le service le 1er septembre 2026. Aucun recours ni autre régime spécial. La personne est née le 1er juin 1976 et reste en vie, sans nouvelle visite. Le service propose au contraire d’ajouter cinquante ans à la dernière visite.",
+      "expected": "L’échéance minimale est le 1er juin 2076. Le décalage de trois mois de la visite ne reporte pas ce minimum au 1er septembre 2076.",
+      "reasoning": "Les 75 ans sont atteints le 1er juin 2051. La dernière visite détermine le terme général du 1er septembre 2066. R. 4624-45-9 renvoie alors à R. 4451-83 II, qui conserve dans les deux rédactions la fin de l’activité exposante comme point de départ des cinquante ans."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000053220652",
+        "LEGIARTI000046563102"
+      ],
+      "facts": "Cas fictif en France selon les textes figés au 3 décembre 2026, à droit constant. Dossier médical en santé au travail créé en 2025 dans le secteur non agricole. Fin définitive de l’activité exposant aux rayonnements ionisants le 1er juin 2026, dernière visite dans le service le 1er septembre 2026. Aucun recours ni autre régime spécial. La personne née le 1er juin 2003 décède le 1er novembre 2026. Le service envisage d’appliquer le plafond général de dix ans après décès.",
+      "expected": "Le 1er novembre 2036 ne met pas fin à la conservation. Le dossier doit rester conservé au moins jusqu’au 1er juin 2078.",
+      "reasoning": "La dérogation du dernier alinéa de R. 4624-45-9 vise l’alinéa qui prévoit aussi le plafond après décès. Dans les deux rédactions de R. 4451-83 II, « aurait atteint » maintient la date du 75e anniversaire théorique, postérieure au 1er juin 2076. Les délais ne s’additionnent pas."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quand la dernière visite et la fin de l’activité exposante sont distinctes, quelle échéance de conservation du dossier retenir après comparaison des durées générales, du 75e anniversaire même théorique et du minimum de cinquante ans ?",
+      "article_ids": [
+        "LEGIARTI000053220652",
+        "LEGIARTI000046563102"
+      ]
+    }
+  ]
+}
