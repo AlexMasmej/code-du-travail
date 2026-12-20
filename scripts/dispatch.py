@@ -113,6 +113,10 @@ def web_task(task):
 WEB_TICKET = re.compile(r"^Mission-Web: ([a-f0-9]{32})[ \t]*\r?$", re.M)
 
 
+class WebReservationUnavailable(RuntimeError):
+    """A provider failure, distinct from an absent or exhausted reservation."""
+
+
 def web_reservation(ticket, mission, lookup):
     params = urllib.parse.urlencode({"ticket": ticket, "mission": mission, "format": "json",
                                      "action": "lookup" if lookup else "join"})
@@ -122,12 +126,34 @@ def web_reservation(ticket, mission, lookup):
     except urllib.error.HTTPError as exc:
         if exc.code in (404, 409, 410):
             return None
-        print(f"Réservation web indisponible (HTTP {exc.code}) ; nouvel essai au prochain passage.")
-        return None
-    except (urllib.error.URLError, TimeoutError):
-        print("Réservation web indisponible ; nouvel essai au prochain passage.")
-        return None
+        raise WebReservationUnavailable(f"HTTP {exc.code}") from exc
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        raise WebReservationUnavailable("réponse indisponible") from None
+    if (not isinstance(claim, dict) or claim.get("mission") not in MISSIONS
+            or not isinstance(claim.get("unit"), str) or not isinstance(claim.get("basis"), str)):
+        raise WebReservationUnavailable("réponse invalide")
     return (claim["mission"], claim["unit"], claim["basis"])
+
+
+def reservation_for_pass():
+    """Do not spend a full dispatcher cycle retrying a failed Web provider.
+    
+    Distinguish new claims from receipt lookups: a stale occupancy snapshot
+    blocks new claims, but a valid existing receipt may still be attached.
+    """
+    deferred = set()
+
+    def reserve(ticket, mission, lookup):
+        if lookup in deferred:
+            return None
+        try:
+            return web_reservation(ticket, mission, lookup)
+        except WebReservationUnavailable as exc:
+            deferred.add(lookup)
+            print(f"Réservations Web ({'lecture' if lookup else 'nouveau lot'}) différées pour ce passage : {exc}.")
+            return None
+
+    return reserve
 
 
 def follow_up_declaration(issue, now):
@@ -816,7 +842,7 @@ def run_once(api, default_branch, root):
     pulls = list(api.relevant_pulls(ledger["assignments"], now))
     open_contributions = api.open_contributions(pulls, default_branch, ledger.get("open_contributions"), now)
     reconcile(ledger, issues, pulls, tasks, now, default_branch,
-              api.file_matches, api.failed_review_expired, web_reservation, open_contributions=open_contributions)
+              api.file_matches, api.failed_review_expired, reservation_for_pass(), open_contributions=open_contributions)
     # Commit assignments before notifying anyone. If the action fails, the next run resumes here.
     if ledger != before or sha is None:
         sha = api.save(ledger, sha, "Synchroniser les lots de travail")
