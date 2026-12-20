@@ -9867,14 +9867,15 @@
       "unit": "lot-000006901457",
       "mission": "red-team",
       "basis": "source",
-      "status": "review",
+      "status": "done",
       "pr": 1351,
       "assigned_at": "2026-12-06T18:21:52Z",
       "expires_at": "2026-12-08T18:21:52Z",
       "notified": "active",
       "checked_head": "075a48273139da76ca9c5f6179cf2723314b444b",
       "file_matches": true,
-      "next_status_check": "2026-12-20T03:29:24Z"
+      "next_status_check": "2026-12-20T03:29:24Z",
+      "finished_at": "2026-12-20T01:32:12Z"
     },
     "1348": {
       "owner": "vincent-assoun",
@@ -76824,7 +76825,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-20T01:31:28Z",
+  "updated_at": "2026-12-20T01:33:21Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -82160,7 +82161,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "1348": {
       "evidence": "self-declared",
@@ -121957,7 +121958,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-20T01:29:47Z",
+    "observed_at": "2026-12-20T01:32:12Z",
     "complete": true,
     "entries": [
       {
@@ -122113,13 +122114,6 @@
         "owner": "vincent-assoun",
         "mission": "red-team",
         "unit": "lot-000047293375"
-      },
-      {
-        "pr": 1351,
-        "head": "075a48273139da76ca9c5f6179cf2723314b444b",
-        "owner": "vincent-assoun",
-        "mission": "red-team",
-        "unit": "lot-000006901457"
       },
       {
         "pr": 1366,
@@ -155171,6 +155165,25 @@
           },
           {
             "filename": "tests/test_dispatch.py",
+            "status": "modified"
+          }
+        ]
+      },
+      "11371": {
+        "head": "afb3ca32334233c936c0575a3af9ee16dfd1196d",
+        "base": "2d716387c43470da22c593a67470a2aa8f709263",
+        "changed_files": 3,
+        "files": [
+          {
+            "filename": "api/mission.mjs",
+            "status": "modified"
+          },
+          {
+            "filename": "scripts/dispatch.py",
+            "status": "modified"
+          },
+          {
+            "filename": "tests/test_web_reservation.py",
             "status": "modified"
           }
         ]
