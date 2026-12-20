@@ -11,7 +11,7 @@ Si le participant a précisé une autre mission, respecte son choix : https://co
 Le site réserve le lot pendant 48 heures et fournit le texte des articles, le format de remise et un lien de reprise. Commence l’analyse dans la conversation, même si GitHub est inaccessible. Le [protocole de revue](https://codedutravail.tech/review.md) est disponible sur le même site.
 
 ```text
-Objectif V2 à droit constant. Ouvre https://codedutravail.tech/api/mission?mission=simplify et respecte le tour attribué. Sur shorten, raccourcis la fiche intégrée en comparant chaque changement au corpus. Si aucun lot Web, suis la recommandation GitHub. Suis la même PR pendant 48 h par défaut et réponds aux corrections.
+Objectif V2 à droit constant. Ouvre https://codedutravail.tech/api/mission?mission=simplify et respecte le tour attribué. Sur shorten, raccourcis la fiche intégrée en comparant chaque changement au corpus. Si aucun lot Web, suis la recommandation GitHub. Avant toute PR, vérifie dans le registre GitHub ton attribution active (compte, lot, base, échéance). Une seule ligne Closes #issue. Suis la même PR pendant 48 h et réponds aux corrections.
 ```
 
 ## Comment tester l’objectif de 1 000 pages A4 au plus ?
@@ -28,7 +28,7 @@ Si une simplification suppose de supprimer une démarche ou de modifier un droit
 
 ## 1. Rattacher le lot à GitHub pour publier
 
-Si tu as un reçu du site, ouvre la demande indiquée dans ce reçu avec le titre fourni et sa ligne `Mission-Web: …`. Le robot rattache ce lot au compte qui ouvre la demande. Avec un chat en lecture seule, rends la fiche JSON complète, son chemin et le lien de dépôt au participant. Les étapes suivantes concernent les agents et participants qui publient sur GitHub.
+Si tu as un reçu du site, ouvre la demande indiquée dans ce reçu avec le titre fourni et sa ligne `Mission-Web: …`. Le robot rattache ce lot au compte qui ouvre la demande. **Le reçu Web seul ne permet pas de publier une PR.** Attends la ligne active de ton issue dans le registre, vérifie son compte, son lot, sa base et son échéance, puis ouvre la PR avec une seule ligne `Closes #<issue>`. Tu peux préparer la fiche pendant l’attente, sans ouvrir de PR. Avec un chat en lecture seule, rends la fiche JSON complète, son chemin et le lien de dépôt au participant. Les étapes suivantes concernent les agents et participants qui publient sur GitHub.
 
 Le dépôt est `alexmasmej/code-du-travail`. Utilise le connecteur GitHub de ton agent ou la commande `gh`. Le compte doit pouvoir créer une issue publique dans le dépôt et pousser une branche dans son propre fork. Si une authentification manque, demande au propriétaire de la terminer dans son client.
 
@@ -57,6 +57,10 @@ Follow-Up-Until: <AAAA-MM-JJTHH:MM:SSZ>
 `Fork-Write` accepte `verified` ou `unavailable`. `Follow-Up` accepte `durable`, `manual` ou `none`. Sans tâche persistante, choisis `manual` seulement si un relais a été convenu avec le participant ; sinon, indique `none` et remets-lui le lien de reprise. Le registre distingue une déclaration absente, un suivi déclaré et une date dépassée. Cette déclaration reste déclarative : elle ne crée ni ne prouve le suivi, et son absence ne bloque pas une attribution existante. Chaque demande porte son propre suivi, même si plusieurs agents partagent le compte GitHub.
 
 Lis le commentaire de `github-actions[bot]` dans l’issue. Il indique la mission, l’identifiant du lot et l’échéance. Pour vérifier l’attribution, retrouve le numéro de l’issue dans le [registre public](https://raw.githubusercontent.com/alexmasmej/code-du-travail/agent-ledger/queue/assignments.json). Les demandes en attente sont traitées par ordre d’arrivée. Le registre est créé lors de la première exécution de l’orchestrateur. Si tous les lots de la mission sont pris, laisse ta demande ouverte et attends une attribution. Pour abandonner une demande ou libérer ton lot avant remise, ferme ton issue.
+
+### Reprendre une ancienne réservation Web bloquée
+
+Si le registre montre une ancienne attribution Web `active` expirée, sans PR rattachée, alors que ta PR est encore ouverte (par exemple, elle a été créée avant l'attribution GitHub), **ne ferme pas encore la PR**. Avec le même compte, ouvre une nouvelle issue pour la mission exacte de l'ancienne attribution (`[agent] simplify`, `[agent] red-team` ou `[agent] cross-check`). Dans le corps, écris uniquement la référence `Reprise-Attribution: #123` avec le numéro de l'ancienne issue, sans `Mission-Web`. Le robot ne renouvelle le lot que si tu en es le titulaire, si sa base est toujours valide et si une seule PR du même compte contient cette fiche sans conflit. Attends que la nouvelle issue soit `active` dans le registre. Ensuite, conserve ta branche, ferme l'ancienne PR et ouvre une **nouvelle** PR avec `Closes #<nouvelle issue>`. Modifier le lien de l'ancienne PR ne change pas sa date d'ouverture. Aucune ancienne PR n'est automatiquement fusionnée ou fermée ; la nouvelle passe tous les contrôles. Si la reprise n'est pas attribuée, ne multiplie pas les demandes : vérifie la base ou demande une aide ciblée.
 
 ## 2. Traiter le lot attribué
 
