@@ -73023,7 +73023,8 @@
       "web_ticket": "424e56ccee8f492c8ba986c00d758ffc",
       "notified": "active",
       "checked_head": "744b5f74905944d42c38bb118cbab53373dc17f1",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-20T07:55:19Z"
     },
     "10777": {
       "owner": "AlexMasmej",
@@ -76848,12 +76849,14 @@
       "unit": "lot-000053786000",
       "mission": "simplify",
       "basis": "shorten-0fdc563c31148fa71007f8398df5ee117c31351977cf92a31a522a79f5310507",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11385,
       "assigned_at": "2026-12-20T01:53:10Z",
       "expires_at": "2026-12-22T01:53:10Z",
       "web_ticket": "6331dde2d2e14e8a9a62bc210e57b1dd",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "baef32998e9bac5f63fd6f925a947549d5397d81",
+      "file_matches": true
     },
     "11381": {
       "owner": "NicolasVidl",
@@ -76902,9 +76905,20 @@
       "expires_at": "2026-12-22T01:53:10Z",
       "web_ticket": "49d033cb6927466e9796c2b71bcb5a2d",
       "notified": "active"
+    },
+    "11386": {
+      "owner": "vincent-assoun",
+      "unit": "lot-000049180128",
+      "mission": "simplify",
+      "basis": "shorten-902cb16a2548111f0f1804917c7fdb3580f4ba127a7fb5dbfc2d7985dbaff6ed",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-20T01:55:19Z",
+      "expires_at": "2026-12-22T01:55:19Z",
+      "web_ticket": "aa56c93f85944030bfed4297e50f44ca"
     }
   },
-  "updated_at": "2026-12-20T01:54:28Z",
+  "updated_at": "2026-12-20T01:56:27Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -122040,7 +122054,7 @@
       "mode": "durable",
       "until": "2026-12-23T11:50:00Z",
       "status": "declared",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "11381": {
       "evidence": "self-declared",
@@ -122073,11 +122087,19 @@
       "until": "2026-12-22T03:52:00Z",
       "status": "manual-handoff",
       "next_action": "submit-and-follow"
+    },
+    "11386": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-23T11:50:00Z",
+      "status": "declared",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-20T01:53:10Z",
+    "observed_at": "2026-12-20T01:55:19Z",
     "complete": true,
     "entries": [
       {
@@ -155203,6 +155225,13 @@
         "owner": "vincent-assoun",
         "mission": "cross-check",
         "unit": "inter-01783de17e4773a47bf6b12abbf836ff446ecce0839094a65f68c521ac5d8870"
+      },
+      {
+        "pr": 11385,
+        "head": "baef32998e9bac5f63fd6f925a947549d5397d81",
+        "owner": "vincent-assoun",
+        "mission": "simplify",
+        "unit": "lot-000053786000"
       }
     ],
     "file_cache": {
