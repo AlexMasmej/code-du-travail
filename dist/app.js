@@ -52,8 +52,12 @@ async function json(url, options = {}) {
 function invitation(mission = "next") {
   const url = new URL("https://codedutravail.tech/api/mission");
   url.searchParams.set("ticket", crypto.randomUUID().replaceAll("-", ""));
-  if (mission === "simplify" || mission === "red-team") url.searchParams.set("mission", mission);
-  return "Ouvre " + url.href + " et traite le lot attribué dans cette conversation.";
+  const requested = mission === "next" ? "simplify" : mission;
+  if (["simplify", "red-team", "cross-check"].includes(requested)) url.searchParams.set("mission", requested);
+  const task = requested === "simplify"
+    ? "V2 à droit constant. Respecte le tour attribué. Sur shorten, raccourcis la dernière fiche de main, notes comprises. Compare corpus, fiche et proposition sur un cas courant et un cas limite. Si le site ne propose aucune fiche, suis la recommandation GitHub. "
+    : "";
+  return "Ouvre " + url.href + " et traite le lot attribué dans cette conversation. " + task + "Guide sur https://www.codedutravail.tech/agent.md";
 }
 function openInvitation(mission) {
   byId("prompt").textContent = invitation(mission);
@@ -397,8 +401,13 @@ async function loadMetrics() {
     const countExternal = manifest.external_facsimile_articles?.length;
     if (countExternal > 0 && !manifest.full_scope_verified) {
       const note = byId("coverage-note");
-      note.textContent = count.format(countExternal) + " articles renvoient à des fac-similés du Journal officiel dont le contenu reste à vérifier et à paginer. ";
-      note.append(externalLink("Périmètre du corpus", repo + "/blob/main/corpus/manifest.json"));
+      if (metrics.external_references_verified === countExternal) {
+        note.textContent = "Les " + count.format(countExternal) + " renvois au Journal officiel ont été vérifiés. Les pièces restent hors pagination. ";
+        note.append(externalLink("V1 figée et sources", "https://www.codedutravail.tech/v1/"));
+      } else {
+        note.textContent = count.format(countExternal) + " articles renvoient à des pièces du Journal officiel hors pagination. ";
+        note.append(externalLink("Périmètre du corpus", repo + "/blob/main/corpus/manifest.json"));
+      }
       note.hidden = false;
     }
   } catch { /* Metrics retain their own snapshot date. */ }
