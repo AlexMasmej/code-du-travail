@@ -1,4 +1,6 @@
 import unittest
+from unittest.mock import patch
+import urllib.error
 import json
 import shutil
 import subprocess
@@ -25,6 +27,35 @@ class TestWebReservation(unittest.TestCase):
         self.assertEqual(ledger['assignments']['1']['unit'], native[1])
         self.assertEqual(ledger['assignments']['2']['unit'], web[1])
         self.assertNotIn('3', ledger['assignments'])
+
+    def test_web_provider_failure_breaks_only_that_mode_for_current_pass(self):
+        task = ("simplify", "lot-004", "initial")
+        with patch("scripts.dispatch.web_reservation", side_effect=[dispatch.WebReservationUnavailable("HTTP 503"), task,
+                                                                    dispatch.WebReservationUnavailable("HTTP 503"), task]) as call:
+            reserve = dispatch.reservation_for_pass()
+            self.assertIsNone(reserve("a" * 32, "simplify", False))
+            for _ in range(1000):
+                self.assertIsNone(reserve("b" * 32, "simplify", False))
+            self.assertEqual(call.call_count, 1)
+            self.assertEqual(reserve("c" * 32, "simplify", True), task)
+            self.assertIsNone(reserve("d" * 32, "simplify", True))
+            self.assertIsNone(reserve("e" * 32, "simplify", True))
+            self.assertEqual(call.call_count, 3)
+            self.assertEqual(dispatch.reservation_for_pass()("f" * 32, "simplify", False), task)
+
+    def test_absence_does_not_trip_the_provider_circuit(self):
+        absent = urllib.error.HTTPError("https://codedutravail.tech/api/mission", 404, "absent", None, None)
+        with patch("scripts.dispatch.urllib.request.urlopen", side_effect=absent) as call:
+            reserve = dispatch.reservation_for_pass()
+            self.assertIsNone(reserve("a" * 32, "simplify", True))
+            self.assertIsNone(reserve("b" * 32, "simplify", True))
+            self.assertEqual(call.call_count, 2)
+        unavailable = urllib.error.HTTPError("https://codedutravail.tech/api/mission", 503, "stale", None, None)
+        with patch("scripts.dispatch.urllib.request.urlopen", side_effect=unavailable) as call:
+            reserve = dispatch.reservation_for_pass()
+            self.assertIsNone(reserve("a" * 32, "simplify", False))
+            self.assertIsNone(reserve("b" * 32, "simplify", False))
+            self.assertEqual(call.call_count, 1)
 
     def test_unknown_ticket_does_not_assign_another_lot(self):
         issue = dict(number=1, title='[agent] next', body='Mission-Web: ' + 'b' * 32, user={'login':'external'})
@@ -74,13 +105,13 @@ const grant = (unit, status, extra = {}) => ({ ...simple(unit), status, owner: '
 
 function fixture({ units = ['lot-004'], integrated = [], candidates = [simple('lot-004')],
   assignments = {}, leases = {}, protectedTasks = [], parallel = false, missing = false,
-  index = true, inventory = true } = {}) {
+  index = true, inventory = true, ledgerStamp = stamp, observationStamp = stamp } = {}) {
   const state = { leases: structuredClone(leases), revision: 1, exists: !missing,
     reads: 0, writes: 0, commits: 0, conflicts: 0 };
   let release;
   const barrier = new Promise(resolve => { release = resolve; });
-  const ledger = { updated_at: stamp, assignments, ...(index ? { open_contributions: {
-    schema: 1, observed_at: stamp, complete: true, entries: protectedTasks
+  const ledger = { updated_at: ledgerStamp, assignments, ...(index ? { open_contributions: {
+    schema: 1, observed_at: observationStamp, complete: true, entries: protectedTasks
   } } : {}) };
   const getBlob = async (path, options) => {
     assert.equal(path, 'missions/leases-v1.json');
@@ -140,6 +171,20 @@ const claim = (ticket, mission = 'next') => '/api/mission?format=json&ticket=' +
 
 switch (process.argv[2]) {
   case 'scope': {
+    const v2 = { ...simple('lot-004'), basis: 'shorten-' + 'b'.repeat(64) };
+    const pool = { integrated: [v2.unit], candidates: [cross('inter-one'), v2],
+      assignments: { 1: grant(v2.unit, 'done') } };
+    const next = fixture(pool);
+    assert.equal((await next.request(inspect('next'))).body.counts.integrated, 1);
+    assert.equal((await next.request(claim(ticketA))).body.basis, v2.basis);
+    assert.equal((await next.request(claim(ticketA))).body.basis, v2.basis);
+    assert.equal((await next.request(claim(ticketB, 'simplify'))).statusCode, 409);
+    for (const status of ['done', 'active', 'review']) {
+      const blocked = fixture({ ...pool, assignments: { ...pool.assignments, 2: { ...v2, status } } });
+      assert.equal((await blocked.request(claim(ticketB, 'simplify'))).statusCode, 409);
+    }
+    const stale = fixture({ ...pool, integrated: [] });
+    assert.equal((await stale.request(claim(ticketB, 'simplify'))).statusCode, 409);
     const f = fixture({ units: ['lot-004', 'lot-008', 'lot-012', 'lot-016', 'lot-999'],
       integrated: ['lot-004'], candidates: [simple('lot-004'), simple('lot-008'), simple('lot-012'), simple('lot-016'), cross('inter-one')],
       assignments: { 1: grant('lot-004', 'released'), 2: grant('lot-008', 'review'), 3: grant('lot-012', 'active') },
@@ -294,6 +339,27 @@ switch (process.argv[2]) {
     assert.equal(f.state.writes, 0);
     break;
   }
+  case 'stale-ledger': {
+    const old = new Date(now - 31 * 60 * 1000).toISOString();
+    const future = new Date(now + 2 * 60 * 1000).toISOString();
+    for (const options of [{ ledgerStamp: old }, { observationStamp: old },
+      { ledgerStamp: future }, { observationStamp: future }, { ledgerStamp: null }, { observationStamp: 'invalid' }]) {
+      const f = fixture({ ...options, leases: { [hash(ticketA)]: { ...simple('lot-004'), expires: now + 100000 } } });
+      for (const address of [inspect('next'), claim(ticketB)]) {
+        const r = await f.request(address);
+        assert.equal(r.statusCode, 503);
+        assert.equal(r.headers['Retry-After'], '30');
+      }
+      assert.equal((await f.request(claim(ticketA))).statusCode, 200);
+      assert.equal((await f.request('/api/mission?action=lookup&format=json&ticket=' + ticketA)).statusCode, 200);
+      assert.equal((await f.request('/api/mission?action=lookup&format=json&ticket=' + ticketB)).statusCode, 404);
+      assert.equal(f.state.writes, 0);
+    }
+    const fresh = fixture({ observationStamp: new Date(now - 29 * 60 * 1000).toISOString() });
+    assert.equal((await fresh.request(claim(ticketB))).statusCode, 200);
+    assert.equal(fresh.state.commits, 1);
+    break;
+  }
   case 'protected': {
     const f = fixture({ candidates: [cross('inter-held'), cross('inter-free')],
       protectedTasks: [{ mission: 'cross-check', unit: 'inter-held', pr: 462, head: 'c'.repeat(40), owner: 'external' }],
@@ -368,3 +434,6 @@ class TestMissionHandler(unittest.TestCase):
 
     def test_orphan_open_pr_remains_protected_after_web_expiry_and_missing_index_fails_closed(self):
         self.scenario('protected')
+
+    def test_stale_or_future_ledger_fails_closed_for_new_claims_but_preserves_existing_receipts(self):
+        self.scenario('stale-ledger')
