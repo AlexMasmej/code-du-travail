@@ -414,9 +414,10 @@ class DispatchTests(unittest.TestCase):
             def pull_pages(self):
                 return []
 
+            def open_issues(self):
+                return [issue(1)]
+
             def pages(self, path):
-                if path.startswith("issues?"):
-                    return [issue(1)]
                 if path == "issues/1/comments":
                     return self.comments
                 if path.startswith("pulls?"):
@@ -735,6 +736,68 @@ class OpenContributionTests(unittest.TestCase):
         self.assertEqual(results[599]["state"], "OPEN")
         self.assertEqual(calls.call_count, 53)
 
+    def test_ticket_cursor_beyond_rest_limit_preserves_owners_and_filters_closed(self):
+        rows = [dict(number=n, state="OPEN" if n % 2 else "CLOSED", title="[agent] next",
+                     body=f"ticket {n}", author={"login": "agent", "__typename": "Bot"})
+                for n in range(1, 10001)]
+
+        def graph(query, **variables):
+            self.assertIn("issues(first:100", query)
+            self.assertEqual(variables["states"], ["OPEN", "CLOSED"])
+            self.assertEqual(variables["order"], {"field": "CREATED_AT", "direction": "ASC"})
+            start = int(variables["after"] or 0)
+            if start == 100:
+                rows[200]["state"] = "CLOSED"
+                rows[201]["state"] = "OPEN"
+                rows.append(dict(rows[0], number=10001, author={"login": "Alex", "__typename": "User"}))
+            end = start + 100
+            return {"issues": {"nodes": rows[start:end], "totalCount": len(rows),
+                               "pageInfo": {"hasNextPage": end < len(rows), "endCursor": str(end)}}}
+
+        with patch.object(self.api, "graph", side_effect=graph) as calls, patch.object(self.api, "call") as rest:
+            result = list(self.api.open_issues())
+        self.assertEqual(calls.call_count, 101)
+        rest.assert_not_called()
+        self.assertEqual([x["number"] for x in result], [x["number"] for x in rows if x["state"] == "OPEN"])
+        self.assertEqual(result[0], dict(issue(1, owner="agent[bot]"), state="open", body="ticket 1"))
+        self.assertEqual(result[-1]["user"]["login"], "Alex")
+
+    def test_missing_ticket_author_requires_direct_read(self):
+        page = {"issues": {"nodes": [dict(number=9, state="OPEN", author=None)], "totalCount": 1,
+                           "pageInfo": {"hasNextPage": False}}}
+        record = dict(issue(9), state="open")
+        with patch.object(self.api, "graph", return_value=page), patch.object(self.api, "call") as direct:
+            direct.return_value = record
+            self.assertEqual(list(self.api.open_issues()), [record])
+            direct.assert_called_once_with("issues/9")
+            direct.return_value = dict(record, state="closed")
+            self.assertEqual(list(self.api.open_issues()), [])
+            direct.return_value = dict(record, number=10)
+            with self.assertRaises(ValueError):
+                list(self.api.open_issues())
+
+    def test_bad_ticket_inventory_aborts_before_reconciliation(self):
+        row = dict(number=9, state="CLOSED")
+        def page(rows, count, more=False):
+            return {"issues": {"nodes": rows, "totalCount": count,
+                               "pageInfo": {"hasNextPage": more, "endCursor": "repeat"}}}
+        with tempfile.TemporaryDirectory() as folder, patch.object(self.api, "ensure_branch"), \
+                patch.object(self.api, "load", return_value=(self.ledger, "sha")), \
+                patch.object(self.api, "graph") as read, patch.object(self.api, "save") as save, \
+                patch.object(self.api, "notify") as notify, patch.object(self.api, "relevant_pulls") as pulls:
+            root = Path(folder)
+            (root / "corpus").mkdir()
+            (root / "corpus/units.json").write_text('[{"id":"unit"}]')
+            for pages in ([page([row], 2)], [page([row, row], 2)], [page([dict(row, state="MERGED")], 1)],
+                          [page([row], 3, True), page([dict(row, number=10)], 3, True)],
+                          [page([row], 2, True), page([], 1)], [page([], 1, True)]):
+                read.side_effect = pages
+                with self.assertRaises(ValueError):
+                    dispatch.run_once(self.api, "main", root)
+            save.assert_not_called()
+            notify.assert_not_called()
+            pulls.assert_not_called()
+
     def test_partial_inventory_stops_before_reconciliation_or_any_ledger_save(self):
         apply(self.ledger, [issue(1)])
         before = copy.deepcopy(self.ledger)
@@ -746,7 +809,7 @@ class OpenContributionTests(unittest.TestCase):
             (root / "corpus").mkdir()
             (root / "corpus/units.json").write_text('[{"id":"unit"}]')
             with patch.object(self.api, "ensure_branch"), patch.object(self.api, "load", return_value=(self.ledger, "sha")), \
-                    patch.object(self.api, "pages", return_value=[issue(1), issue(2)]), \
+                    patch.object(self.api, "open_issues", return_value=[issue(1), issue(2)]), \
                     patch.object(self.api, "relevant_pulls", return_value=incomplete()), \
                     patch.object(self.api, "save") as save, patch.object(self.api, "notify") as notify:
                 with self.assertRaises(RuntimeError):
