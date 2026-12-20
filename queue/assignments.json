@@ -73457,7 +73457,8 @@
       "web_ticket": "db5856d642144e22874e6c150c98ccfe",
       "notified": "active",
       "checked_head": "e0898e519799febf923a74aad90e4c65b54797c4",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-20T10:08:55Z"
     },
     "10835": {
       "owner": "AlexMasmej",
@@ -73486,7 +73487,8 @@
       "web_ticket": "55101a6dd46a4f808a44525b17ca0f17",
       "notified": "active",
       "checked_head": "1353c5f70d5ad94b47165f5950dd4fa0d60b5614",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-20T10:08:55Z"
     },
     "10839": {
       "owner": "AlexMasmej",
@@ -73500,7 +73502,8 @@
       "web_ticket": "b589164846b8402f8019d0d66ccea721",
       "notified": "active",
       "checked_head": "089f27579a96b9261da5c2522e0dc5eb4b7a5d27",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-20T10:08:55Z"
     },
     "10841": {
       "owner": "AlexMasmej",
@@ -77381,12 +77384,14 @@
       "unit": "lot-000030801180",
       "mission": "simplify",
       "basis": "shorten-a104142ca9d28ce4070b1f344fb6e2fbe941e5856b4224af3bc003c460a64417",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11457,
       "assigned_at": "2026-12-20T03:53:43Z",
       "expires_at": "2026-12-22T03:53:43Z",
       "web_ticket": "2fd6d41b2ea747edb44990b88beee295",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "37abb2ca74b213fbcd665e37b085fcec32dea117",
+      "file_matches": true
     },
     "11452": {
       "owner": "NicolasVidl",
@@ -77407,15 +77412,61 @@
       "unit": "lot-000006904674",
       "mission": "simplify",
       "basis": "shorten-60da979de9e2b1198fd417d4b33bcc56e041417bdc31445fea4c4227365832fe",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11456,
       "assigned_at": "2026-12-20T03:53:43Z",
       "expires_at": "2026-12-22T03:53:43Z",
       "web_ticket": "963e2567757342259e249cdab4792a8b",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "6f6b8b788b6348e6969916a18f65ea2864b119e4",
+      "file_matches": true
+    },
+    "11458": {
+      "owner": "NicolasVidl",
+      "unit": "lot-000045987410",
+      "mission": "simplify",
+      "basis": "shorten-3cfca7c6bf7c4309dd892c0f4e2f9481f1a1f85c68cf48fb71b85c731b50313d",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-20T04:08:55Z",
+      "expires_at": "2026-12-22T04:08:55Z",
+      "web_ticket": "e45f04b650df460289941f3ae91797ea"
+    },
+    "11459": {
+      "owner": "NicolasVidl",
+      "unit": "lot-000045677184",
+      "mission": "simplify",
+      "basis": "shorten-4cb3da891730330521974b43ce673418cf40d3ca0fa6632ac7c91b6ba9c12767",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-20T04:08:55Z",
+      "expires_at": "2026-12-22T04:08:55Z",
+      "web_ticket": "cff93648b31f4a62a2fb59beeb1248ac"
+    },
+    "11460": {
+      "owner": "NicolasVidl",
+      "unit": "lot-000018533084",
+      "mission": "simplify",
+      "basis": "shorten-015ddee6d1d55a5684bbe83c126da257e521e4774257af10f4c4e8d59a90e43f",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-20T04:08:55Z",
+      "expires_at": "2026-12-22T04:08:55Z",
+      "web_ticket": "9adbea32dade4676b011db76459280da"
+    },
+    "11461": {
+      "owner": "NicolasVidl",
+      "unit": "lot-000046322288",
+      "mission": "simplify",
+      "basis": "shorten-b3b0669b82d6c878d3ffcdc2fcfa79f04265f20df247b2d2e3e5d6a52575fad6",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-20T04:08:55Z",
+      "expires_at": "2026-12-22T04:08:55Z",
+      "web_ticket": "4553b8afbdc8431bb46c43030abe14e9"
     }
   },
-  "updated_at": "2026-12-20T03:56:58Z",
+  "updated_at": "2026-12-20T04:10:03Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -122839,7 +122890,7 @@
       "mode": "manual",
       "until": "2026-12-22T05:52:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "11452": {
       "evidence": "self-declared",
@@ -122855,12 +122906,44 @@
       "mode": "manual",
       "until": "2026-12-22T05:52:00Z",
       "status": "manual-handoff",
+      "next_action": "follow-current-pr"
+    },
+    "11458": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-22T06:07:00Z",
+      "status": "manual-handoff",
+      "next_action": "submit-and-follow"
+    },
+    "11459": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-22T06:07:00Z",
+      "status": "manual-handoff",
+      "next_action": "submit-and-follow"
+    },
+    "11460": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-22T06:07:00Z",
+      "status": "manual-handoff",
+      "next_action": "submit-and-follow"
+    },
+    "11461": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-22T06:08:00Z",
+      "status": "manual-handoff",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-20T03:55:46Z",
+    "observed_at": "2026-12-20T04:08:55Z",
     "complete": true,
     "entries": [
       {
@@ -156238,6 +156321,20 @@
         "owner": "NicolasVidl",
         "mission": "simplify",
         "unit": "lot-000018767028"
+      },
+      {
+        "pr": 11456,
+        "head": "6f6b8b788b6348e6969916a18f65ea2864b119e4",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000006904674"
+      },
+      {
+        "pr": 11457,
+        "head": "37abb2ca74b213fbcd665e37b085fcec32dea117",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000030801180"
       }
     ],
     "file_cache": {
