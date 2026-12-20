@@ -26,7 +26,7 @@ from orchestrator_gate import (
 # scheduling hints: the gate and the merge worker independently verify the live GitHub state.
 FIELDS = """number title state baseRefName createdAt updatedAt isDraft headRefOid baseRefOid mergeStateStatus changedFiles
     files(first:1) { nodes { path changeType } pageInfo { hasNextPage } }
-    author { login } headRepository { nameWithOwner }
+    author { login __typename } headRepository { nameWithOwner }
     commits(last:1) { nodes { commit { oid status { context(name:"orchestrateur/revue") {
       state updatedAt description targetUrl creator { login __typename }
     } } } } }
