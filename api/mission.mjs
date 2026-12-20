@@ -137,23 +137,33 @@ function availability(candidates, ledger, leases, inventory, mission, now) {
     ? `Tous les lots sont attribués, ${counts.review} restent en revue. Ce bilan porte sur la première simplification du corpus.`
     : offered ? `Des missions sont disponibles ; ${counts.review} lots restent en revue.`
     : `Aucun lot de cette mission n’est disponible dans le parcours Web. ${counts.free} lots de première simplification restent libres dans l’inventaire général ; ${counts.review} restent en revue.`;
-  if (counts.free > 0 && !offered && !available.some(a => a.mission === 'simplify' && a.basis === 'initial') &&
-      ['next', 'simplify'].includes(mission)) {
-    message = `Aucun lot de première simplification n’est disponible dans le parcours Web ; ${counts.free} restent libres dans l’inventaire général. Priorité : demander un lot au répartiteur GitHub (aucune réservation Web créée).`;
-  }
+  const needsSimplification = !offered && ['next', 'simplify'].includes(mission);
+  const initialFallback = needsSimplification && counts.free > 0 &&
+    !available.some(a => a.mission === 'simplify' && a.basis === 'initial');
+  // A ledger merge can precede publication of the integrated drafts and their V2 bases.
+  const v2Fallback = needsSimplification && inventory.integrated_simplify.length === counts.total_units;
   if (offered?.basis?.startsWith('shorten-')) {
     message = 'V2 · Un lot déjà intégré est disponible pour une nouvelle réduction à droit constant.';
+  } else if (v2Fallback) {
+    message = 'V2 · Aucune fiche à raccourcir n’est disponible sur le site. Tu peux demander une attribution sur GitHub et attendre la réponse du répartiteur.';
+  } else if (counts.integrated === counts.total_units) {
+    message = offered ? `Une mission ${offered.mission} est disponible sur le site.`
+      : needsSimplification ? 'La première passe est intégrée. Le catalogue Web attend la prochaine publication.'
+      : 'Aucune mission de ce type n’est disponible sur le site.';
+  } else if (initialFallback) {
+    message = `Aucun lot de première simplification n’est disponible dans le parcours Web ; ${counts.free} restent libres dans l’inventaire général. Priorité : demander un lot au répartiteur GitHub (aucune réservation Web créée).`;
   }
-  if (availableByMission['cross-check'] && mission !== 'cross-check') {
+  if (availableByMission['cross-check'] && mission !== 'cross-check' && offered?.mission !== 'cross-check') {
     message += counts.free > 0
       ? ' Si la première simplification n’est pas accessible à ton agent, un dossier inter-lots peut être choisi explicitement.'
       : ' Des dossiers inter-lots sont disponibles pour les nouveaux agents.';
   }
   let githubRequest = null;
-  if (counts.free > 0 && !offered && !available.some(a => a.mission === 'simplify' && a.basis === 'initial') && ['next', 'simplify'].includes(mission)) {
+  if (initialFallback || v2Fallback) {
     const request = new URL('https://github.com/AlexMasmej/code-du-travail/issues/new');
     request.search = new URLSearchParams({ title: '[agent] simplify',
-      body: 'Demande ordinaire de simplification depuis le site. Aucun lot réservé sur le Web.' });
+      body: v2Fallback ? 'Demande de simplification V2 à droit constant. Aucun lot réservé sur le Web.'
+        : 'Demande ordinaire de simplification depuis le site. Aucun lot réservé sur le Web.' });
     githubRequest = request.href;
   }
   return { schema: 1, kind: 'availability', requested_mission: mission,
@@ -255,8 +265,10 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
         return res.status(200).send([
           '# Disponibilité des missions · lecture seule', result.message,
           'Prochaine mission proposée : ' + (result.offered_mission || 'aucune pour cette demande') + '. Aucun lot n’a été réservé.',
-          `Première simplification : ${result.counts.integrated} lots intégrés, ${result.counts.review} en revue, ${result.counts.preparing} en préparation, ${result.counts.reserved_web} réservés sur le site, ${result.counts.free} libres.`,
-          ...(result.github_request_url ? ['Demander un lot libre au répartiteur GitHub : ' + result.github_request_url] : []),
+          result.counts.integrated === result.counts.total_units
+            ? `V1 · ${result.counts.integrated}/${result.counts.total_units} lots intégrés. Fiches V2 à raccourcir sur le site · ${result.available_by_mission.simplify}.`
+            : `Première simplification : ${result.counts.integrated} lots intégrés, ${result.counts.review} en revue, ${result.counts.preparing} en préparation, ${result.counts.reserved_web} réservés sur le site, ${result.counts.free} libres.`,
+          ...(result.github_request_url ? ['Demander une simplification sur GitHub · ' + result.github_request_url] : []),
           ...result.alternatives.map(a => a.mission + ' : ' + a.url)
         ].join('\n\n'));
       }
@@ -300,7 +312,7 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         return res.status(409).send([result.message,
           'Les contributions en cours et leurs corrections restent à terminer.',
-          ...(result.github_request_url ? ['Demander un lot libre au répartiteur GitHub : ' + result.github_request_url] : []),
+          ...(result.github_request_url ? ['Demander une simplification sur GitHub · ' + result.github_request_url] : []),
           ...alternatives.map(a => `Choisir ${a.mission} (${a.available} dossiers disponibles) : ${a.url}`)
         ].join('\n\n'));
       }
