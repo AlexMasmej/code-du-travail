@@ -71335,7 +71335,8 @@
       "web_ticket": "d6880163b3d0459e9d75f43d0ff71da8",
       "notified": "active",
       "checked_head": "cb2d1711725eef139e44153faf666568df73d34d",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-21T01:52:30Z"
     },
     "10551": {
       "owner": "AlexMasmej",
@@ -74628,7 +74629,8 @@
       "expires_at": "2026-12-20T08:42:36Z",
       "notified": "active",
       "checked_head": "56592bdc7842463780cc299390117fbb922bf23b",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-21T01:52:30Z"
     },
     "10990": {
       "owner": "YannFroment",
@@ -75049,7 +75051,7 @@
       "assigned_at": "2026-12-18T10:06:02Z",
       "expires_at": "2026-12-20T10:06:02Z",
       "notified": "active",
-      "checked_head": "5f1d03c864a238e7ee330517d29a87d36fca9747",
+      "checked_head": "74d98ab795134eb4ac4536b23c2bb7e0a48971b6",
       "file_matches": true
     },
     "11047": {
@@ -75340,7 +75342,7 @@
       "assigned_at": "2026-12-18T18:35:52Z",
       "expires_at": "2026-12-20T18:35:52Z",
       "notified": "active",
-      "checked_head": "bfa32248eb8b251c6c4efc011ba4ff84c425a116",
+      "checked_head": "21dd5e642bfc0f8bf0f6a52131cd13d6629b2d2e",
       "file_matches": true
     },
     "11089": {
@@ -76801,7 +76803,7 @@
       "expires_at": "2026-12-21T21:29:24Z",
       "web_ticket": "3d5aa305f05157049adc8045a8f0216c",
       "notified": "active",
-      "checked_head": "eb1eadab1827531da591e2f4f49b371331022b8f",
+      "checked_head": "d4b6d6fcd78c60990526b62284400915c3e5dc0f",
       "file_matches": true
     },
     "11343": {
@@ -77865,14 +77867,16 @@
       "unit": "lot-000033023282",
       "mission": "simplify",
       "basis": "initial",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11505,
       "assigned_at": "2026-12-20T19:49:42Z",
       "expires_at": "2026-12-22T19:49:42Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "731003f77f2ed1fadc2f45b768160a7358702d3b",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-20T19:51:48Z",
+  "updated_at": "2026-12-20T19:54:03Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -123504,12 +123508,12 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-20T19:49:42Z",
+    "observed_at": "2026-12-20T19:52:30Z",
     "complete": true,
     "entries": [
       {
@@ -155490,7 +155494,7 @@
       },
       {
         "pr": 11060,
-        "head": "5f1d03c864a238e7ee330517d29a87d36fca9747",
+        "head": "74d98ab795134eb4ac4536b23c2bb7e0a48971b6",
         "owner": "YannFroment",
         "mission": "simplify",
         "unit": "lot-000035651093"
@@ -155581,7 +155585,7 @@
       },
       {
         "pr": 11092,
-        "head": "bfa32248eb8b251c6c4efc011ba4ff84c425a116",
+        "head": "21dd5e642bfc0f8bf0f6a52131cd13d6629b2d2e",
         "owner": "nanocorp-app[bot]",
         "mission": "simplify",
         "unit": "lot-000052437031"
@@ -156547,7 +156551,7 @@
       },
       {
         "pr": 11356,
-        "head": "eb1eadab1827531da591e2f4f49b371331022b8f",
+        "head": "d4b6d6fcd78c60990526b62284400915c3e5dc0f",
         "owner": "NicolasVidl",
         "mission": "simplify",
         "unit": "lot-000055060520"
@@ -157055,6 +157059,13 @@
         "owner": "xterLeVrai",
         "mission": "simplify",
         "unit": "lot-000050927648"
+      },
+      {
+        "pr": 11505,
+        "head": "731003f77f2ed1fadc2f45b768160a7358702d3b",
+        "owner": "AlexMasmej",
+        "mission": "simplify",
+        "unit": "lot-000033023282"
       }
     ],
     "file_cache": {
