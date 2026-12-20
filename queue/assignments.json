@@ -65177,7 +65177,8 @@
       "web_ticket": "a7e92e7d912f4cd5a31d64e313ee8732",
       "notified": "active",
       "checked_head": "5aca6d84ea7efdd44f57414ec142b6c399f345a1",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-20T19:33:05Z"
     },
     "9545": {
       "owner": "MatthieuGariel",
@@ -77819,14 +77820,27 @@
       "unit": "lot-000035611003",
       "mission": "simplify",
       "basis": "shorten-2cfcc3861a7c8b1c3dec1c20e57e32bc5a1b7e391187d197631a725ce7007440",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11499,
       "assigned_at": "2026-12-20T13:12:39Z",
       "expires_at": "2026-12-22T13:12:39Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "1c0164fd173f2a86db269c5428ca07e7ff74c3a1",
+      "file_matches": true
+    },
+    "11500": {
+      "owner": "xterLeVrai",
+      "unit": "lot-000050927648",
+      "mission": "simplify",
+      "basis": "shorten-10b3280124652e6ea427dd84cf9668ad04e8b4729df8f60e967d724e31418d52",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-20T13:33:05Z",
+      "expires_at": "2026-12-22T13:33:05Z",
+      "web_ticket": "86fd8813cd95461fbd63a3d59ad2d13f"
     }
   },
-  "updated_at": "2026-12-20T13:15:23Z",
+  "updated_at": "2026-12-20T13:34:52Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -121897,7 +121911,7 @@
       "fork_write": "verified",
       "mode": "durable",
       "until": "2026-12-20T13:19:00Z",
-      "status": "declared",
+      "status": "expired",
       "next_action": "follow-current-pr"
     },
     "11080": {
@@ -123434,12 +123448,20 @@
       "mode": "durable",
       "until": "2026-12-22T14:00:00Z",
       "status": "declared",
+      "next_action": "follow-current-pr"
+    },
+    "11500": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "durable",
+      "until": "2026-12-22T14:00:00Z",
+      "status": "declared",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-20T13:12:39Z",
+    "observed_at": "2026-12-20T13:33:05Z",
     "complete": true,
     "entries": [
       {
@@ -156971,6 +156993,13 @@
         "owner": "NicolasVidl",
         "mission": "simplify",
         "unit": "lot-000038620084"
+      },
+      {
+        "pr": 11499,
+        "head": "1c0164fd173f2a86db269c5428ca07e7ff74c3a1",
+        "owner": "xterLeVrai",
+        "mission": "simplify",
+        "unit": "lot-000035611003"
       }
     ],
     "file_cache": {
