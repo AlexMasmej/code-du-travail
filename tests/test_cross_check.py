@@ -47,14 +47,20 @@ class CrossCheckTests(unittest.TestCase):
         task = ("cross-check", key, "cross-" + key)
         tasks = unit_tasks(self.units, self.root)
         ledger = {"assignments": {}}
-        issues = [dict(number=i, title="[agent] next", user={"login": str(i)}) for i in (1, 2)]
+        # First-pass simplify lots outrank the cross-check (#10511): the first two
+        # agents take lots one and two, then exactly one agent takes the packet.
+        issues = [dict(number=i, title="[agent] next", user={"login": str(i)}) for i in (1, 2, 3, 4)]
         reconcile(ledger, issues, [], tasks, datetime.now(timezone.utc), "main", None, None, lambda *args: task)
-        self.assertEqual([row["mission"] for row in ledger["assignments"].values()].count("cross-check"), 1)
+        rows = ledger["assignments"]
+        self.assertEqual([(rows[n]["mission"], rows[n]["basis"]) for n in ("1", "2")],
+                         [("simplify", "initial")] * 2)
+        holders = [n for n, row in rows.items() if row["mission"] == "cross-check"]
+        self.assertEqual(len(holders), 1)
         self.write("corpus/articles/two.json", [dict(id=self.refs[1], text="nouvelle source")])
         self.assertNotIn(key, packets(self.units, self.root))
         reconcile(ledger, issues, [], unit_tasks(self.units, self.root), datetime.now(timezone.utc),
                   "main", None, None)
-        self.assertEqual(ledger["assignments"]["1"]["status"], "released")
+        self.assertEqual(rows[holders[0]]["status"], "released")
 
     def test_packet_completeness_accepts_refutation_and_current_reviewer_only(self):
         self.write("corpus/cross-check.json", [self.lead])
