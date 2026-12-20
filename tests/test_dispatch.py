@@ -545,6 +545,75 @@ class OpenContributionTests(unittest.TestCase):
                 self.assertEqual(rows, {"1": original})
                 self.assertIsNone(rows["1"]["pr"])
 
+    def stranded_web_grant(self):
+        apply(self.ledger, [issue(1)])
+        old = self.ledger["assignments"]["1"]
+        old["web_ticket"] = "a" * 32
+        pr = self.contribution(created_at=dispatch.utc_string(START - timedelta(minutes=2)))
+        request = dict(issue(5, "simplify", owner="agent1"), body="Reprise-Attribution: #1")
+        return old, pr, request
+
+    def test_owner_recovery_replaces_expired_web_grant_without_backdating_or_reusing_pr(self):
+        old, pr, request = self.stranded_web_grant()
+        now = START + timedelta(days=3)
+        rows = self.reconcile([issue(1), request], [pr], now=now)
+        self.assertEqual((old["status"], old["replaced_by"]), ("released", "5"))
+        self.assertEqual(old["assigned_at"], dispatch.utc_string(START))
+        row = rows["5"]
+        self.assertEqual((row["owner"], row["mission"], row["unit"], row["basis"]), ("agent1", "simplify", "unit", "initial"))
+        self.assertEqual((row["status"], row["pr"], row["recovery_of"], row["recovery_pr"]), ("active", None, "1", 4))
+        self.assertEqual(row["assigned_at"], dispatch.utc_string(now))
+        self.assertEqual(row["expires_at"], dispatch.utc_string(now + dispatch.LEASE))
+        self.assertNotIn("web_ticket", row)
+        # Repointing the old PR can never make its historical creation timely.
+        self.reconcile([request], [dict(pr, body="Closes #5")], now=now + timedelta(minutes=1))
+        self.assertEqual(row["status"], "active")
+        replay = dict(issue(6, "simplify", owner="agent1"), body="Reprise-Attribution: #1")
+        replacement = self.contribution(number=7, body="Closes #5", created_at=dispatch.utc_string(now + timedelta(minutes=1)))
+        self.reconcile([request, replay], [dict(pr, state="closed"), replacement], now=now + timedelta(minutes=2))
+        self.assertEqual((row["status"], row["pr"]), ("review", 7))
+        self.assertNotIn("6", rows)
+
+    def test_recovery_rejects_wrong_author_duplicate_marker_missing_file_wrong_basis_or_competitor(self):
+        now = START + timedelta(days=3)
+        for scenario in ("owner", "duplicate", "file", "basis", "competing-pr", "competing-holder", "unexpired", "no-ticket", "wrong-mission", "ticket"):
+            with self.subTest(scenario=scenario):
+                self.ledger = {"version": 1, "assignments": {}}
+                old, pr, request = self.stranded_web_grant()
+                tasks = [("simplify", "unit", "initial")]
+                prs = [pr]
+                when = now
+                if scenario == "owner":
+                    request["user"]["login"] = "other"
+                elif scenario == "duplicate":
+                    request["body"] += "\nReprise-Attribution: invalid"
+                elif scenario == "file":
+                    pr["files"]["nodes"][0]["changeType"] = "REMOVED"
+                elif scenario == "basis":
+                    tasks = [("simplify", "unit", "shorten-new")]
+                elif scenario == "competing-pr":
+                    prs.append(self.contribution(number=8, user={"login": "other"}))
+                elif scenario == "competing-holder":
+                    self.ledger["assignments"]["2"] = dict(old, owner="other", expires_at=dispatch.utc_string(now + dispatch.LEASE))
+                elif scenario == "unexpired":
+                    when = START + timedelta(hours=1)
+                elif scenario == "no-ticket":
+                    del old["web_ticket"]
+                elif scenario == "wrong-mission":
+                    request["title"] = "[agent] next"
+                elif scenario == "ticket":
+                    request["body"] += "\nMission-Web: " + "b" * 32
+                rows = self.reconcile([issue(1), issue(2, owner="other"), request], prs, now=when, tasks=tasks)
+                self.assertNotIn("5", rows)
+                self.assertEqual(old["status"], "active")
+
+    def test_timely_submission_is_not_replaced_by_recovery_request(self):
+        old, pr, request = self.stranded_web_grant()
+        pr["created_at"] = dispatch.utc_string(START + timedelta(minutes=1))
+        rows = self.reconcile([issue(1), request], [pr], now=START + timedelta(days=3))
+        self.assertEqual((old["status"], old["pr"]), ("review", 4))
+        self.assertNotIn("5", rows)
+
     def test_other_authors_open_pr_blocks_reassignment_but_does_not_extend_holder_grant(self):
         apply(self.ledger, [issue(1)])
         rows = self.reconcile([issue(1), issue(2)], [self.contribution(user={"login": "other"})],

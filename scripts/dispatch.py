@@ -111,6 +111,7 @@ def web_task(task):
 
 
 WEB_TICKET = re.compile(r"^Mission-Web: ([a-f0-9]{32})[ \t]*\r?$", re.M)
+RECOVERY = re.compile(r"^Reprise-Attribution: #([1-9][0-9]*)[ \t]*\r?$", re.M)
 
 
 def web_reservation(ticket, mission, lookup):
@@ -170,9 +171,12 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
     holds = (open_contributions or {}).get("entries", [])
     occupied_prs = {(r["mission"], r["unit"]) for r in holds}
     owned_prs = {(r["mission"], r["unit"], r["owner"].casefold()) for r in holds}
-    pr_owners = {}
+    pr_owners, holds_by_task = {}, {}
     for r in holds:
-        pr_owners.setdefault((r["mission"], r["unit"]), set()).add(r["owner"].casefold())
+        key = (r["mission"], r["unit"])
+        pr_owners.setdefault(key, set()).add(r["owner"].casefold())
+        holds_by_task.setdefault(key, []).append(r)
+    pulls_by_number = {pr["number"]: pr for pr in pulls}
     for issue, record in records.items():
         if record["status"] not in ("active", "review"):
             continue
@@ -229,6 +233,8 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             record.update(status="released", reason="délai de remise écoulé", finished_at=current)
 
     assigned_units = {(r["mission"], r["unit"]) for r in records.values() if r["status"] in ("active", "review")}
+    active_counts = Counter((r["mission"], r["unit"]) for r in records.values()
+                            if r["status"] in ("active", "review"))
     occupied = assigned_units | occupied_prs
     completed = {(r["mission"], r["unit"], r["basis"]) for r in records.values() if r["status"] == "done"}
     available = {mission: [] for mission in MISSIONS}
@@ -238,6 +244,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
     load = {m: sum(r["status"] != "released" and r["mission"] == m for r in records.values()) for m in MISSIONS}
     used_tickets = {r["web_ticket"] for r in records.values() if "web_ticket" in r}
     requested_tickets = set()
+    offered_tasks = set(tasks)
     for number, issue in sorted(open_issues.items(), key=lambda pair: int(pair[0])):
         if number in records:
             continue
@@ -245,8 +252,46 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         if not request:
             continue
         requested = request.group(1).lower()
-        ticket_match = WEB_TICKET.search(issue.get("body") or "")
+        body = issue.get("body") or ""
+        ticket_match = WEB_TICKET.search(body)
         ticket = ticket_match.group(1) if ticket_match else None
+        # A stranded Web grant can only be replaced on a NEW request authored
+        # by its original GitHub holder. Never backdate a grant, revive a ticket,
+        # approve an old PR, or infer authority from an open file alone.
+        recovery = RECOVERY.findall(body)
+        if re.search(r"^Reprise-Attribution:", body, re.M):
+            if (len(recovery) != 1 or len(re.findall(r"^Reprise-Attribution:", body, re.M)) != 1
+                    or re.search(r"^Mission-Web:", body, re.M) or int(recovery[0]) >= int(number)):
+                continue
+            old_number = recovery[0]
+            old = records.get(old_number)
+            if (not old or old["status"] != "active" or old.get("pr") is not None
+                    or not old.get("web_ticket") or old["expires_at"] > current
+                    or old["owner"].casefold() != issue["user"]["login"].casefold()
+                    or requested != old["mission"]):
+                continue
+            task = (old["mission"], old["unit"], old["basis"])
+            key = task[:2]
+            # Require the old grant's exact current basis, a single matching
+            # open contribution, no competing holder, and no competing author.
+            holders = holds_by_task.get(key, [])
+            if (task not in offered_tasks or task in completed or active_counts[key] != 1
+                    or len(holders) != 1 or holders[0]["owner"].casefold() != old["owner"].casefold()):
+                continue
+            stranded = pulls_by_number.get(holders[0]["pr"])
+            if (not stranded or stranded["state"] != "open" or stranded["base"]["ref"] != default_branch
+                    or stranded["user"]["login"].casefold() != old["owner"].casefold()
+                    or stranded["head"]["sha"] != holders[0]["head"] or not file_matches(stranded, old)):
+                continue
+            # The ordinary reconciliation above would already admit a timely,
+            # correctly linked PR. This route replaces only a stranded grant.
+            old.update(status="released", reason="reprise demandée par le titulaire",
+                       finished_at=current, replaced_by=number)
+            records[number] = dict(owner=issue["user"]["login"], mission=task[0], unit=task[1], basis=task[2],
+                                   status="active", pr=None, assigned_at=current, expires_at=utc_string(now + LEASE),
+                                   recovery_of=old_number, recovery_pr=stranded["number"])
+            # Identity remains occupied throughout this CAS. No new Web claim.
+            continue
         if ticket and (ticket in used_tickets or ticket in requested_tickets):
             continue
         if ticket:
@@ -762,6 +807,12 @@ class GitHub:
                        f"`contributions/{mission}/{unit}.json` dans une PR vers la branche principale. "
                        f"Ajouter une ligne `Closes #{number}` dans sa description.\n\n"
                        f"Échéance de dépôt, en UTC · {record['expires_at']}.")
+            if record.get("recovery_of"):
+                message += (f"\n\n**Reprise de #{record['recovery_of']}.** Le lot et sa base sont conservés. "
+                            f"Après avoir vérifié cette nouvelle attribution dans le registre, ferme l’ancienne PR "
+                            f"#{record['recovery_pr']} sans perdre sa branche, puis ouvre une nouvelle PR avec "
+                            f"`Closes #{number}`. Ne rouvre pas l’ancienne PR ; sa date ne change pas. "
+                            "La nouvelle PR suit tous les contrôles habituels.")
             if not follow_up or follow_up["status"] in ("needs-setup", "expired"):
                 message += ("\n\n**Suivi à préparer.** Vérifier l’écriture dans le fork et déclarer le mode de suivi "
                             "dans cette demande selon AGENT.md. Sans suivi durable, remettre au participant "
@@ -770,8 +821,10 @@ class GitHub:
                 message += (f"\n\nSuivi déclaré · `{follow_up['mode']}` jusqu’au {follow_up['until']}. "
                             "Cette déclaration ne vérifie pas l’installation ni l’exécution d’une tâche de suivi.")
         elif record["status"] == "released":
-            message = (f"**Lot libéré** · {record['reason']}. "
-                       "Pour obtenir un autre lot, ouvrir une nouvelle demande.")
+            message = (f"**Attribution remplacée** · la reprise du titulaire est enregistrée dans #{record['replaced_by']}. "
+                       "Conserver la branche. Aucune PR n'est automatiquement fermée ni approuvée."
+                       if record.get("replaced_by") else
+                       f"**Lot libéré** · {record['reason']}. Pour obtenir un autre lot, ouvrir une nouvelle demande.")
         else:
             return
         if not delivered:
