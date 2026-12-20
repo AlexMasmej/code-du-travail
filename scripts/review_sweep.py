@@ -26,7 +26,7 @@ from orchestrator_gate import (
 # scheduling hints: the gate and the merge worker independently verify the live GitHub state.
 FIELDS = """number title state baseRefName createdAt updatedAt isDraft headRefOid baseRefOid mergeStateStatus changedFiles
     files(first:1) { nodes { path changeType } pageInfo { hasNextPage } }
-    author { login } headRepository { nameWithOwner }
+    author { login __typename } headRepository { nameWithOwner }
     commits(last:1) { nodes { commit { oid status { context(name:"orchestrateur/revue") {
       state updatedAt description targetUrl creator { login __typename }
     } } } } }
@@ -60,6 +60,7 @@ BACKGROUND_REST_FLOOR = QUOTA_RESERVE + 250
 BACKGROUND_REPAIR_INTERVAL = 30
 FAIR_SLICE_INTERVAL = 60
 SIMPLIFY_SNAPSHOT_INTERVAL = 300
+SIMPLIFY_V2_SLOT = 3  # Three priority inspections, then one V2 when both are available.
 PENDING_RECHECK_LIMIT = 256
 # Background reconciliation leaves this smaller band for admitting one already
 # accepted exact pair. The existing worker still verifies proof and protection.
@@ -492,7 +493,7 @@ def background_repair_ready(api, state, now):
 
 
 def simplify_admission_candidate(api, state, now, skip=()):
-    """One bounded round-robin hint for outstanding initial simplifications.
+    """One bounded round-robin hint for initial, corrective and V2 simplifications.
 
     The ledger is read-only here. Its cached assignment list grants no authority:
     the selected PR is read live and the gate checks the complete current grant.
@@ -507,7 +508,16 @@ def simplify_admission_candidate(api, state, now, skip=()):
         rows, ambiguous = {}, set()
         for record in ledger["assignments"].values():
             if (not isinstance(record, dict) or record.get("mission") != "simplify"
-                    or record.get("basis") != "initial" or record.get("status") != "review"):
+                    or record.get("status") != "review"):
+                continue
+            basis = record.get("basis")
+            if basis == "initial":
+                stage = "initial"
+            elif isinstance(basis, str) and basis.startswith("findings-"):
+                stage = "findings"
+            elif isinstance(basis, str) and basis.startswith("shorten-"):
+                stage = "v2"
+            else:
                 continue
             number, unit, owner = record.get("pr"), record.get("unit"), record.get("owner")
             if (type(number) is not int or number <= 0 or not isinstance(unit, str)
@@ -516,15 +526,15 @@ def simplify_admission_candidate(api, state, now, skip=()):
             key = str(number)
             if key in rows:
                 ambiguous.add(key)
-            rows[key] = {"pr": number, "unit": unit, "owner": owner}
+            rows[key] = {"pr": number, "unit": unit, "owner": owner, "stage": stage}
         for key in ambiguous:
             rows.pop(key, None)
         checked = lane.get("checked", {})
-        lane = {"rows": rows, "refreshed_at": now,
+        lane = {"rows": rows, "refreshed_at": now, "next_slot": lane.get("next_slot", 0),
                 "checked": {key: value for key, value in checked.items() if key in rows}}
         state["simplify_lane"] = lane
     excluded = set(skip)
-    rows = (row for row in lane["rows"].values() if row["pr"] not in excluded)
+    rows = [row for row in lane["rows"].values() if row["pr"] not in excluded]
 
     def rank(row):
         key = str(row["pr"])
@@ -537,9 +547,24 @@ def simplify_admission_candidate(api, state, now, skip=()):
                                                   [None, None, None], now))
         return reserved, lane["checked"].get(key, 0), -row["pr"]
 
-    chosen = min(rows, key=rank, default=None)
+    # Legacy cached rows had no stage and represented V1 only. Retain them
+    # until the ordinary five-minute snapshot refresh.
+    initial = [row for row in rows if row.get("stage", "initial") == "initial"]
+    findings = [row for row in rows if row.get("stage") == "findings"]
+    later = [row for row in rows if row.get("stage") == "v2"]
+    priority = min(initial or findings, key=rank, default=None)
+    v2 = min(later, key=rank, default=None)
+    slot = lane.get("next_slot", 0)
+    if type(slot) is not int or not 0 <= slot <= SIMPLIFY_V2_SLOT:
+        slot = 0
+    chosen = (v2 if slot == SIMPLIFY_V2_SLOT else priority) or priority or v2
+    # Never waste a slot on a known in-flight head when the other lane can
+    # supply an unreserved one. Exact admission and all quota limits remain.
+    if priority and v2 and rank(priority)[0] != rank(v2)[0]:
+        chosen = v2 if rank(priority)[0] else priority
     if chosen:
         lane["checked"][str(chosen["pr"])] = now
+        lane["next_slot"] = (slot + 1) % (SIMPLIFY_V2_SLOT + 1)
     return chosen
 
 
