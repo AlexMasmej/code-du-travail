@@ -431,14 +431,30 @@ PULL_PAGE = """query($owner:String!, $name:String!, $states:[PullRequestState!]!
 }"""
 
 
-def pull_record(row):
+ISSUE_PAGE = """query($owner:String!, $name:String!, $states:[IssueState!]!, $after:String,
+    $order:IssueOrder!) {
+  repository(owner:$owner,name:$name) {
+    issues(first:100,after:$after,states:$states,orderBy:$order) {
+      totalCount
+      nodes { number state title body author { login __typename } }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}"""
+
+
+def actor_login(row):
     actor = row["author"] or {}
     login = actor.get("login", "")
     if actor.get("__typename") == "Bot" and login and not login.endswith("[bot]"):
         login += "[bot]"
+    return login
+
+
+def pull_record(row):
     return {"number": row["number"], "body": row["body"], "state": row["state"].lower(),
             "created_at": row["createdAt"], "updated_at": row["updatedAt"], "merged_at": row["mergedAt"],
-            "user": {"login": login}, "base": {"ref": row["baseRefName"]}, "head": {"sha": row["headRefOid"]},
+            "user": {"login": actor_login(row)}, "base": {"ref": row["baseRefName"]}, "head": {"sha": row["headRefOid"]},
             "changed_files": row["changedFiles"], "files": row["files"]}
 
 
@@ -505,38 +521,58 @@ class GitHub:
             raise RuntimeError("Inventaire GraphQL incomplet. Registre conservé.")
         return result["data"]["repository"]
 
-    def pull_pages(self):
-        # Membership must not change when a PR closes, merges or reopens during a
-        # multi-page scan. New PRs append to the creation-ordered all-state list.
-        states = ["OPEN", "CLOSED", "MERGED"]
+    def inventory(self, query, field, states):
+        # Scan all states in creation order so closing or reopening an item
+        # cannot shift later pages. Never persist an incomplete inventory.
         order = {"field": "CREATED_AT", "direction": "ASC"}
         after, seen, numbers, total = None, set(), set(), None
         while True:
-            page = self.graph(PULL_PAGE, states=states, after=after, order=order)["pullRequests"]
+            page = self.graph(query, states=states, after=after, order=order)[field]
             count = page.get("totalCount")
             if type(count) is not int or count < 0 or (total is not None and count < total):
-                raise ValueError("Inventaire des PR modifié de façon incohérente. Registre conservé.")
+                raise ValueError(f"Total incohérent ({field}). Registre conservé.")
             total = count
             nodes = page["nodes"]
             info = page["pageInfo"]
             if not isinstance(nodes, list) or type(info["hasNextPage"]) is not bool:
-                raise ValueError("Pagination des PR incomplète. Registre conservé.")
+                raise ValueError(f"Pagination incomplète ({field}). Registre conservé.")
             for row in nodes:
                 number = row["number"]
                 if type(number) is not int or number <= 0 or number in numbers:
-                    raise ValueError("PR invalide ou répétée dans l'inventaire. Registre conservé.")
+                    raise ValueError(f"Numéro invalide ou répété ({field}). Registre conservé.")
                 numbers.add(number)
                 if len(numbers) > total or row["state"] not in states:
-                    raise ValueError("Inventaire des PR incohérent. Registre conservé.")
-                yield pull_record(row)
+                    raise ValueError(f"Inventaire incohérent ({field}). Registre conservé.")
+                yield row
             if info["hasNextPage"] is False:
                 if len(numbers) != total:
-                    raise ValueError("Inventaire des PR incomplet. Registre conservé.")
+                    raise ValueError(f"Inventaire incomplet ({field}). Registre conservé.")
                 return
             after = info["endCursor"]
             if not nodes or not isinstance(after, str) or not after or after in seen:
-                raise ValueError("Pagination des PR incomplète. Registre conservé.")
+                raise ValueError(f"Pagination incomplète ({field}). Registre conservé.")
             seen.add(after)
+
+    def pull_pages(self):
+        for row in self.inventory(PULL_PAGE, "pullRequests", ["OPEN", "CLOSED", "MERGED"]):
+            yield pull_record(row)
+
+    def open_issues(self):
+        # REST /issues also lists PRs and rejects deep page offsets with 422.
+        for row in self.inventory(ISSUE_PAGE, "issues", ["OPEN", "CLOSED"]):
+            if row["state"] != "OPEN":
+                continue
+            login = actor_login(row)
+            if not login:
+                # GraphQL can omit the author of a deleted account.
+                issue = self.call(f"issues/{row['number']}")
+                if issue["number"] != row["number"] or "pull_request" in issue or not issue["user"]["login"]:
+                    raise ValueError("Identité du ticket non vérifiée. Registre conservé.")
+                if issue["state"] == "open":
+                    yield issue
+                continue
+            yield {"number": row["number"], "state": "open", "title": row["title"],
+                   "body": row["body"], "user": {"login": login}}
 
     def pinned_pulls(self, numbers):
         numbers = sorted(numbers)
@@ -763,8 +799,8 @@ def run_once(api, default_branch, root):
     api.ensure_branch(default_branch)
     ledger, sha = api.load()
     before = copy.deepcopy(ledger)
-    issues = list(api.pages("issues?state=open&sort=created&direction=asc"))
-    # Issues can move between pages when other contributors close their leases mid-scan.
+    issues = list(api.open_issues())
+    # Recheck missing active tickets directly in case they reopened during the scan.
     observed = {str(item["number"]) for item in issues}
     for number, record in ledger["assignments"].items():
         if record["status"] in ("active", "review") and number not in observed:
