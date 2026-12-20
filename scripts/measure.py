@@ -21,7 +21,7 @@ from reportlab.platypus import BaseDocTemplate, Frame, LongTable, PageTemplate, 
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE_GOAL = 1_000
-# Article versions whose external references were checked against the JO (docs/v1.md).
+# Article versions whose external references were checked against the JO (docs/evaluation.md#v1).
 JO_REFERENCES = {
     "LEGIARTI000040477365": "annexe-i",
     "LEGIARTI000023018851": "annexe-ii",

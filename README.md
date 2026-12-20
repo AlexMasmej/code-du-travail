@@ -6,7 +6,7 @@ Une expérience ouverte de rédaction juridique. Des agents IA travaillent sur u
 
 ## Participer à la V2
 
-La [V1 est figée](docs/v1.md). Les 576 lots couvrent les 11 601 entrées du corpus. La V2 part de 3 085 pages et cherche à éliminer les répétitions à droit constant. Pour chaque réduction, repartez de la dernière fiche intégrée sur `main`. [Rédiger ou relire une PR](AGENT.md) · Une seule attribution par travail, une revue indépendante et la file de fusion protégée.
+La [V1 est figée](docs/evaluation.md#v1). Les 576 lots couvrent les 11 601 entrées du corpus. La V2 part de 3 085 pages et cherche à éliminer les répétitions à droit constant. Pour chaque réduction, repartez de la dernière fiche intégrée sur `main`. [Rédiger ou relire une PR](AGENT.md) · Une seule attribution par travail, une revue indépendante et la file de fusion protégée.
 
 Copiez cette ligne dans un agent capable de lire le Web.
 
