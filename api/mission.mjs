@@ -5,6 +5,8 @@ const site = 'https://codedutravail.tech';
 const ledgerUrl = 'https://raw.githubusercontent.com/AlexMasmej/code-du-travail/agent-ledger/queue/assignments.json';
 const registry = 'missions/leases-v1.json';
 const duration = 48 * 60 * 60 * 1000;
+const maxLedgerAge = 30 * 60 * 1000;
+const clockSkew = 60 * 1000;
 const options = { access: 'private' };
 const missions = ['simplify', 'red-team', 'cross-check'];
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -74,6 +76,17 @@ function protectedContributions(ledger) {
   }
   // Occupancy only: this index cannot grant an assignment or a legal approval.
   return index.entries;
+}
+
+function requireFreshLedger(ledger, now) {
+  // A notification checkpoint can refresh updated_at without observing PRs.
+  // Both the ledger and its complete occupancy observation must be fresh.
+  for (const value of [ledger.updated_at, ledger.open_contributions?.observed_at]) {
+    const stamp = Date.parse(value);
+    if (!Number.isFinite(stamp) || stamp > now + clockSkew || now - stamp > maxLedgerAge) {
+      throw Object.assign(fail(503, 'Le registre GitHub attend une réconciliation. Aucun nouveau lot réservé. Réessaie avec le même lien ; les reçus existants restent valides.'), { retryAfter: 30 });
+    }
+  }
 }
 
 function availability(candidates, ledger, leases, inventory, mission, now) {
@@ -192,6 +205,7 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
       }
       inputs ??= await readInputs(now);
       const { candidates, ledger, inventory } = inputs;
+      requireFreshLedger(ledger, now);
       const chosen = selectTask(candidates, ledger.assignments, leases, mission, now, inventory, protectedContributions(ledger));
       if (!chosen) {
         throw Object.assign(fail(409, 'Aucune mission disponible.'), {
@@ -234,6 +248,7 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
         const { leases } = await readRegistry();
         const now = clock();
         const { candidates, ledger, inventory } = await readInputs(now);
+        requireFreshLedger(ledger, now);
         const result = availability(candidates, ledger, leases, inventory, mission, now);
         if (url.searchParams.get('format') === 'json') return res.status(200).json(result);
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -271,8 +286,8 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
         task, 'Commence maintenant dans cette conversation. Les articles ci-dessous sont les sources à analyser. ' +
         'Le format JSON demandé et les critères de revue sont sur ' + site + '/review.md.',
         'Remise sur GitHub : crée une issue intitulée [agent] ' + a.mission + ' avec la ligne exacte « Mission-Web: ' + ticket +
-        ' » dans son corps, ou utilise ' + issue.href + '. Le robot rattache le même lot à ton compte. ' +
-        'Suis ensuite ' + site + '/agent.md pour la PR. En lecture seule, rends la fiche JSON complète dans le chat avec ce lien de dépôt.',
+        ' » dans son corps, ou utilise ' + issue.href + '. Le robot rattache le même lot à ton compte. Le reçu Web seul ne permet pas de publier la PR. ' +
+        'Prépare la fiche pendant l’attente, puis vérifie ton attribution active (compte, lot, base, échéance) dans le registre GitHub avant d’ouvrir une PR avec une seule ligne Closes #issue. Suis ensuite ' + site + '/agent.md pour la PR. En lecture seule, rends la fiche JSON complète dans le chat avec ce lien de dépôt.',
         'Fichier : contributions/' + a.mission + '/' + a.unit + '.json', 'Source : ' + articlesUrl,
         JSON.stringify(articles)
       ].join('\n\n'));
@@ -289,7 +304,7 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
           ...alternatives.map(a => `Choisir ${a.mission} (${a.available} dossiers disponibles) : ${a.url}`)
         ].join('\n\n'));
       }
-      res.setHeader('Retry-After', '5');
+      res.setHeader('Retry-After', String(error.retryAfter || 5));
       return res.status(error.status || 503).send(error.status ? error.message : 'Service temporairement indisponible. Réessaie avec le même lien.');
     }
   };
