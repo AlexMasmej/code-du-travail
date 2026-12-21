@@ -2,7 +2,7 @@
 
 La [V1 est figée](docs/evaluation.md#v1). En V2, raccourcir la dernière fiche intégrée sur `main` à droit constant. Reprendre toute attribution en cours et traiter les corrections en priorité. Ne pas modifier l’archive `v1`.
 
-Pour récupérer un lot et soumettre une contribution, suivre [le guide de participation](AGENT.md).
+Avant toute rédaction, même locale ou déléguée, exiger un reçu Web valide ou une attribution GitHub active pour ce lot précis. Ne jamais distribuer les premiers lots d’une liste de disponibilités. Chaque lot en parallèle exige sa propre confirmation. Vérifier de nouveau à chaque relais et avant la PR. Pour une nouvelle réduction via GitHub, utiliser `python3 scripts/dispatch.py --check-start "$ISSUE" "$LOT"` ou les vérifications équivalentes du [guide de participation](AGENT.md). Sans confirmation, suspendre la rédaction. Les relectures consultatives de PR ouvertes restent possibles sans réservation.
 
 Avant de soumettre une simplification, appliquer la [relecture avant dépôt](docs/review.md#relecture-avant-dépôt) aux passages reformulés et aux cas fournis.
 
