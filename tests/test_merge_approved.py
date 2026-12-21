@@ -384,12 +384,12 @@ class GateCompletionRoutingTests(unittest.TestCase):
             with self.subTest(state=state, conclusion=conclusion):
                 api = self.active_api()
                 def finish(seconds):
-                    self.assertEqual(seconds, 8)
+                    self.assertEqual(seconds, 25)
                     api.run.update(status=state, conclusion=conclusion)
                 with patch("merge_approved.time.sleep", side_effect=finish) as sleep, \
                      patch("merge_approved.merge_candidate", wraps=merge_candidate) as candidate:
                     self.assertIsNone(self.worker(api))
-                sleep.assert_called_once_with(8)
+                sleep.assert_called_once_with(25)
                 self.assertEqual(candidate.call_count, 2)
                 self.assertTrue(all(call.args[0] is api for call in candidate.call_args_list))
                 self.assertEqual(api.writes, [])
@@ -2271,14 +2271,16 @@ class CarriedProtectedMergeTests(unittest.TestCase):
                     self.api._read_retry_used = True
                     usage = self.api.usage
                     def finish(seconds):
-                        self.assertEqual(seconds, 8)
                         self.assertEqual(self.writes, [])
-                        self.runs[100].update(status="completed", conclusion="success")
+                        # Replay #1365. The replacement run is still in progress
+                        # at eight seconds and completes before the next check.
+                        if seconds >= 10:
+                            self.runs[100].update(status="completed", conclusion="success")
                     with patch("merge_approved.time.sleep", side_effect=finish) as sleep, \
                          patch("merge_approved.merge_candidate", wraps=merge_candidate) as candidate:
                         self.assertEqual(run_target(self.api, REPO, "main", "Owner", self.base_tree,
                                                     113, HEAD, BASE), 113)
-                    sleep.assert_called_once_with(8)
+                    sleep.assert_called_once_with(25)
                     self.assertEqual(candidate.call_count, 2)
                     self.assertTrue(all(call.args[0] is self.api and call.kwargs["expected"] == (HEAD, BASE)
                                         for call in candidate.call_args_list))
@@ -2298,7 +2300,7 @@ class CarriedProtectedMergeTests(unittest.TestCase):
                     self.writes.clear()
                     self.finishing_duplicate_gate()
                     def interrupt(seconds):
-                        self.assertEqual(seconds, 8)
+                        self.assertEqual(seconds, 25)
                         self.runs[100].update(status="completed", conclusion="success")
                         if change == "head":
                             self.pr["head"]["sha"] = "9" * 40
@@ -2323,7 +2325,7 @@ class CarriedProtectedMergeTests(unittest.TestCase):
                         else:
                             self.assertIsNone(run_target(self.api, REPO, "main", "Owner", self.base_tree,
                                                          113, HEAD, BASE))
-                    sleep.assert_called_once_with(8)
+                    sleep.assert_called_once_with(25)
                 self.assertEqual(self.writes, [])
 
     def test_gate_completion_retry_never_repeats_an_ambiguous_merge_write(self):
@@ -2340,7 +2342,7 @@ class CarriedProtectedMergeTests(unittest.TestCase):
                     raise error
                 return original_transport(client, endpoint, payload, method=method)
             def finish(seconds):
-                self.assertEqual(seconds, 8)
+                self.assertEqual(seconds, 25)
                 self.runs[100].update(status="completed", conclusion="success")
             with patch("merge_approved.GitHub.request", new=transport), \
                  patch("merge_approved.time.sleep", side_effect=finish) as sleep, \
@@ -2348,7 +2350,7 @@ class CarriedProtectedMergeTests(unittest.TestCase):
                 with self.assertRaises(HTTPError) as caught:
                     run_target(self.api, REPO, "main", "Owner", self.base_tree, 113, HEAD, BASE)
                 self.assertIs(caught.exception, error)
-            sleep.assert_called_once_with(8)
+            sleep.assert_called_once_with(25)
             self.assertEqual(candidate.call_count, 2)
         self.assertEqual(attempted, [("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"})])
         self.assertEqual(self.writes, [])
