@@ -75433,33 +75433,39 @@
       "unit": "lot-000053720846",
       "mission": "simplify",
       "basis": "shorten-674914053a4b98bd0336c0b9e44d508969fb72f9b120429ad32642809fb35aa1",
-      "status": "active",
+      "status": "released",
       "pr": null,
       "assigned_at": "2026-12-19T01:26:42Z",
       "expires_at": "2026-12-21T01:26:42Z",
-      "notified": "active"
+      "notified": "active",
+      "reason": "délai de remise écoulé",
+      "finished_at": "2026-12-21T01:29:40Z"
     },
     "11103": {
       "owner": "nanocorp-app[bot]",
       "unit": "lot-000045091207",
       "mission": "simplify",
       "basis": "shorten-dbdb3763167f8f1540827bad2428d49f356883a2b16854849f5e7db7d7e802d2",
-      "status": "active",
+      "status": "released",
       "pr": null,
       "assigned_at": "2026-12-19T01:26:42Z",
       "expires_at": "2026-12-21T01:26:42Z",
-      "notified": "active"
+      "notified": "active",
+      "reason": "délai de remise écoulé",
+      "finished_at": "2026-12-21T01:29:40Z"
     },
     "11104": {
       "owner": "nanocorp-app[bot]",
       "unit": "lot-000036481812",
       "mission": "simplify",
       "basis": "shorten-4f42648bd62b901f90c5a0b980283fcc31b9383af40be426b72020b956fad557",
-      "status": "active",
+      "status": "released",
       "pr": null,
       "assigned_at": "2026-12-19T01:26:42Z",
       "expires_at": "2026-12-21T01:26:42Z",
-      "notified": "active"
+      "notified": "active",
+      "reason": "délai de remise écoulé",
+      "finished_at": "2026-12-21T01:29:40Z"
     },
     "11135": {
       "owner": "Interne52105110",
@@ -77940,14 +77946,15 @@
       "unit": "lot-000050741564",
       "mission": "simplify",
       "basis": "shorten-be91fed4fef2bfde792b2bcbc51fdf9e4a1cfe4a342606b614265b1750ea7b30",
-      "status": "review",
+      "status": "done",
       "pr": 11516,
       "assigned_at": "2026-12-21T00:16:57Z",
       "expires_at": "2026-12-23T00:16:57Z",
       "web_ticket": "4c1aac1366c44165ba1a3cd9cfbdd5e7",
       "notified": "active",
       "checked_head": "143f6655e911472bb43e78510556025074ce3151",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-21T01:29:40Z"
     },
     "11519": {
       "owner": "tguillemaud",
@@ -77976,7 +77983,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-21T01:27:30Z",
+  "updated_at": "2026-12-21T01:30:33Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -122136,7 +122143,7 @@
       "mode": "manual",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "11103": {
       "evidence": "self-declared",
@@ -122144,7 +122151,7 @@
       "mode": "manual",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "11104": {
       "evidence": "self-declared",
@@ -122152,7 +122159,7 @@
       "mode": "manual",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "11135": {
       "evidence": "self-declared",
@@ -123640,7 +123647,7 @@
       "mode": "durable",
       "until": "2026-12-23T02:00:00Z",
       "status": "declared",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "11519": {
       "evidence": "self-declared",
@@ -123661,7 +123668,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-21T01:26:36Z",
+    "observed_at": "2026-12-21T01:29:40Z",
     "complete": true,
     "entries": [
       {
@@ -157118,13 +157125,6 @@
         "unit": "lot-000036413304"
       },
       {
-        "pr": 11516,
-        "head": "143f6655e911472bb43e78510556025074ce3151",
-        "owner": "tguillemaud",
-        "mission": "simplify",
-        "unit": "lot-000050741564"
-      },
-      {
         "pr": 11520,
         "head": "5e3296ab4f4a0c1b89c6ee29afa21b5e51c5a2da",
         "owner": "tguillemaud",
@@ -157135,7 +157135,7 @@
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "3d9f3b7d736647e8f2fa2c738d208a236ecc9846",
+        "base": "a7fa94bcf0ad4fbde57136ebbd71960a0323f4c7",
         "changed_files": 6,
         "files": [
           {
@@ -157166,7 +157166,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "3d9f3b7d736647e8f2fa2c738d208a236ecc9846",
+        "base": "a7fa94bcf0ad4fbde57136ebbd71960a0323f4c7",
         "changed_files": 4,
         "files": [
           {
@@ -157189,7 +157189,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "3d9f3b7d736647e8f2fa2c738d208a236ecc9846",
+        "base": "a7fa94bcf0ad4fbde57136ebbd71960a0323f4c7",
         "changed_files": 3,
         "files": [
           {
@@ -157208,7 +157208,7 @@
       },
       "11096": {
         "head": "f0d188efc31dd2269037228f6840c00e5954b513",
-        "base": "3d9f3b7d736647e8f2fa2c738d208a236ecc9846",
+        "base": "a7fa94bcf0ad4fbde57136ebbd71960a0323f4c7",
         "changed_files": 7,
         "files": [
           {
