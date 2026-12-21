@@ -1,0 +1,46 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-45686eb6d4e2767ac3290c25901a8918993045b95bda1d70081854b61000700a",
+  "conclusion": "regrouper",
+  "text": "Non : le virement, entre deux comptes de titres-restaurant d’un même émetteur spécialisé, de fonds régulièrement versés en application du premier alinéa de L. 3262-2 n’est pas un nouveau versement. Ces fonds, déjà perçus en contrepartie des titres, changent de compte sans changer d’origine ni d’affectation. Les compter à chaque virement romprait l’égalité entre les versements et la valeur libératoire des titres en circulation, et rendrait R. 3262-23 inapplicable. L’exclusion ne vaut que pour ces fonds : L. 3262-2, troisième alinéa, continue d’interdire que des fonds d’une autre source, dont les commissions, arrivent sur un compte de titres-restaurant, y compris par virement depuis un autre de ces comptes ; un décret ne pourrait d’ailleurs pas l’écarter. Rédaction proposée pour la seconde phrase de R. 3262-23 : « Il peut opérer des virements d’un de ces comptes à l’autre ; ces virements ne constituent pas de nouveaux versements lorsqu’ils portent sur des fonds régulièrement versés à ces comptes. » L. 3262-2 et sa note sont inchangés.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018533478",
+      "analysis": "R. 3262-23 (version du 1er mai 2008) permet à l’émetteur spécialisé d’ouvrir plusieurs comptes de titres-restaurant et de virer des fonds « d’un compte à l’autre ». Les comptes en cause sont les seuls comptes de titres-restaurant : le virement depuis un autre compte de l’émetteur n’est pas autorisé."
+    },
+    {
+      "article_id": "LEGIARTI000038610160",
+      "analysis": "L. 3262-2 (version du 1er janvier 2020) réserve le compte aux fonds reçus en contrepartie de la cession des titres et exclut ceux d’autres sources, dont les commissions. L’exigence porte sur l’origine des fonds. L’employeur qui émet lui-même ses titres n’y est pas soumis. La note ne règle que l’entrée en vigueur."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000018533478", "LEGIARTI000038610160"],
+      "facts": "Un émetteur spécialisé a deux comptes de titres-restaurant alimentés seulement par la valeur libératoire des titres cédés, sans commission. Il vire 10 000 euros du premier au second pour payer des restaurateurs.",
+      "source_outcome": "Le virement est permis (R. 3262-23). Les fonds proviennent toujours de la cession des titres et leur total est inchangé : L. 3262-2 est respecté.",
+      "draft_outcome": "Le virement est permis et, portant sur des fonds régulièrement versés, n’est pas un nouveau versement. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018533478", "LEGIARTI000038610160"],
+      "facts": "Le même émetteur vire 10 000 euros de commissions de son compte d’exploitation vers un compte de titres-restaurant.",
+      "source_outcome": "Le compte d’exploitation n’est pas un compte de titres-restaurant : R. 3262-23 ne s’applique pas. L. 3262-2 interdit d’y verser des commissions.",
+      "draft_outcome": "Le virement ne relie pas deux de ces comptes. Il reste un versement interdit. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000018533478", "LEGIARTI000038610160"],
+      "facts": "Une entreprise émet elle-même les titres-restaurant de ses salariés, sans émetteur spécialisé. Elle vire des fonds entre deux de ses comptes bancaires.",
+      "source_outcome": "L. 3262-2 écarte la règle du compte réservé pour l’employeur qui émet ses titres, et R. 3262-23 ne concerne que l’émetteur spécialisé. Aucun des deux ne limite ce virement.",
+      "draft_outcome": "La rédaction ne vise que l’émetteur spécialisé. Le virement n’est pas limité. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000018533478", "LEGIARTI000038610160"],
+      "facts": "Un émetteur spécialisé détient deux comptes de titres-restaurant, A et B, dans deux banques. Il dépose par erreur 3 000 euros de commissions sur le compte A, qui ne contenait aucun autre fonds. Deux jours plus tard, il vire ces 3 000 euros de A vers B.",
+      "source_outcome": "R. 3262-23 permet le virement entre comptes de titres-restaurant, mais L. 3262-2, au troisième alinéa, interdit que des commissions soient versées à ces comptes, et un décret ne peut l’écarter. Le dépôt sur A est illicite ; l’arrivée des mêmes commissions sur B l’est aussi.",
+      "draft_outcome": "Les fonds virés ne sont pas des fonds régulièrement versés : l’exclusion ne joue pas, et le virement reste un versement interdit par L. 3262-2. Le dépôt sur A et l’arrivée sur B sont illicites. Le résultat est le même."
+    }
+  ]
+}

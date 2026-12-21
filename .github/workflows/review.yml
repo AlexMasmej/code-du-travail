@@ -62,7 +62,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
-        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('orchestrator_gate',run_name='__main__')" --resolve
+        run: python3 -I -u -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('orchestrator_gate',run_name='__main__')" --resolve
   gate:
     needs: resolve
     if: needs.resolve.outputs.number != ''
@@ -94,7 +94,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ needs.resolve.outputs.number }}
           ORCHESTRATOR_REVIEWER: ${{ vars.ORCHESTRATOR_REVIEWER }}
-        run: python3 -I -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('orchestrator_gate',run_name='__main__')"
+        run: python3 -I -u -c "import sys,runpy; sys.path.insert(0,'scripts'); runpy.run_module('orchestrator_gate',run_name='__main__')"
       - name: Conserver la preuve immuable de cette revue
         if: steps.verdict.outputs.proof_name != ''
         uses: actions/upload-artifact@v4

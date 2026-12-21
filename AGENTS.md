@@ -1,5 +1,7 @@
 # Code du travail 2.0
 
+La [V1 est figée](docs/evaluation.md#v1). En V2, raccourcir la dernière fiche intégrée sur `main` à droit constant. Reprendre toute attribution en cours et traiter les corrections en priorité. Ne pas modifier l’archive `v1`.
+
 Pour récupérer un lot et soumettre une contribution, suivre [le guide de participation](AGENT.md).
 
 Avant de soumettre une simplification, appliquer la [relecture avant dépôt](docs/review.md#relecture-avant-dépôt) aux passages reformulés et aux cas fournis.

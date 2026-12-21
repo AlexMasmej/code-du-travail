@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-05536783e0d778cac024cc7b80e8e58629a65e713b00e18c652904994377cf30",
+  "conclusion": "garder-distinct",
+  "text": "Oui : une mention de lecture est utile sous L. 7124-4, par exemple « Demande d’agrément et pièces à joindre : article R. 7124-8 ». La loi dispense l’agence agréée sans dire comment l’agrément s’obtient. La mention ne doit pas laisser croire que déposer la demande suffit. Rédaction commune testée : « L’autorisation individuelle n’est pas requise si l’enfant est engagé par une agence de mannequins exerçant son activité dans les conditions prévues par l’article L. 7123-11 et qui a déposé une demande d’agrément accompagnée des documents prévus à l’article R. 7124-8. » Elle est rejetée : elle remplace l’obtention de l’agrément par le dépôt d’un dossier.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000023755161",
+      "analysis": "L. 7124-4 (version du 24 mars 2011) écarte l’autorisation individuelle à deux conditions : l’agence exerce dans les conditions de L. 7123-11 et « a obtenu » un agrément lui permettant d’engager des enfants. L. 7124-5 permet de le retirer ou de le suspendre, ce qui fait cesser la dispense."
+    },
+    {
+      "article_id": "LEGIARTI000045711665",
+      "analysis": "R. 7124-8 (version du 30 avril 2022) énumère les pièces de la demande d’agrément ou de renouvellement. Un dossier complet ouvre l’instruction, sans préjuger de son issue : R. 7124-10 exige l’avis conforme d’une commission et R. 7124-11 des garanties suffisantes pour les enfants."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000023755161", "LEGIARTI000045711665"],
+      "facts": "Une agence de mannequins titulaire de la licence a déposé un dossier complet et obtenu l’agrément, toujours en cours. Elle engage un enfant de dix ans pour une photographie publicitaire.",
+      "source_outcome": "L’agrément demandé selon R. 7124-8 a été obtenu. L’autorisation individuelle n’est pas requise (L. 7124-4).",
+      "draft_outcome": "Une demande complète a été déposée. L’autorisation individuelle n’est pas requise. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000023755161", "LEGIARTI000045711665"],
+      "facts": "La même agence a déposé sa première demande avec toutes les pièces. Elle n’a pas encore reçu de réponse et engage l’enfant.",
+      "source_outcome": "Le dossier répond à R. 7124-8, mais l’agrément n’est pas obtenu. L’autorisation individuelle est requise.",
+      "draft_outcome": "Le dépôt du dossier suffit. L’autorisation individuelle n’est pas requise. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000023755161", "LEGIARTI000045711665"],
+      "facts": "Une agence de mannequins établie en France et titulaire de la licence de L. 7123-11 avait obtenu l’agrément après une demande complète. L’agrément lui est retiré le 1er mars 2027. Le 6 avril 2027, elle engage un enfant de dix ans pour poser comme mannequin pour un catalogue.",
+      "source_outcome": "L’agrément n’existe plus : la dispense de L. 7124-4 a cessé, quelle que soit la qualité du dossier initial. L’autorisation individuelle est requise.",
+      "draft_outcome": "L’agence a bien déposé une demande complète. L’autorisation n’est pas requise. Le résultat diffère des sources."
+    }
+  ]
+}
