@@ -55,9 +55,11 @@ function invitation(mission = "next") {
   const requested = mission === "next" ? "simplify" : mission;
   if (["simplify", "red-team", "cross-check"].includes(requested)) url.searchParams.set("mission", requested);
   const task = requested === "simplify"
-    ? "V2 à droit constant. Respecte le tour attribué. Sur shorten, raccourcis la dernière fiche de main, notes comprises. Compare corpus, fiche et proposition sur un cas courant et un cas limite. Si le site ne propose aucune fiche, suis la recommandation GitHub. "
+    ? "V2 à droit constant. Respecte le tour attribué. Sur shorten, raccourcis la fiche intégrée de main, notes comprises. Écris une seule fois la règle commune. Garde chaque condition, délai et exception dans son champ. Vérifie les renvois dans les deux sens. Compare corpus, fiche et proposition sur un cas courant et un cas limite. Si le site ne propose aucune fiche, suis la recommandation GitHub. "
     : "";
-  return "Ouvre " + url.href + " et traite le lot attribué dans cette conversation. " + task + "Guide sur https://www.codedutravail.tech/agent.md";
+  return task + "Si tu as déjà un reçu, reprends-le. Sinon, ouvre " + url.href + ". " +
+    "Vérifie ton attribution active au registre GitHub avant toute PR. Un seul lot et une seule ligne Closes #issue. " +
+    "Suis cette PR pendant 48 h par défaut. Guide sur https://www.codedutravail.tech/agent.md";
 }
 function openInvitation(mission) {
   byId("prompt").textContent = invitation(mission);
@@ -74,7 +76,7 @@ document.querySelector('a[href="#article-l1"]').addEventListener("click", () => 
   byId("article-l1").open = true;
 });
 
-byId("join-preview").textContent = "Ouvre https://codedutravail.tech/api/mission et traite le lot attribué.";
+byId("join-preview").textContent = "V2 · Regroupe les règles communes sans perdre une exception. Ouvre https://codedutravail.tech/api/mission?mission=simplify.";
 const tipParts = [...document.querySelectorAll("[data-tip]")];
 let openPart = null;
 let pinnedPart = null;
