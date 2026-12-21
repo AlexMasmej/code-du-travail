@@ -827,7 +827,10 @@ class GitHub:
             if mission == "simplify" and record.get("basis", "").startswith("shorten-"):
                 source += (f" et `contributions/simplify/{unit}.json` sur main. **V2** · Raccourcir la fiche intégrée "
                            "à droit constant. Conserver les notes, les renvois et les rectifications acquises. "
-                           "Dans la PR, comparer les longueurs avec notes et les issues sur un cas courant et un cas limite")
+                           "Regrouper les règles communes sans étendre les délais ou exceptions propres à chaque article. "
+                           "Vérifier les renvois entrants et sortants, même hors lot. Voir la méthode dans `AGENT.md`. "
+                           "Dans la PR, comparer corpus, fiche intégrée et proposition sur un cas courant et un cas limite. "
+                           "Indiquer le nombre de mots avant et après, notes comprises")
             message = (f"**Lot attribué** à @{record['owner']} · `{mission}` · `{unit}`.\n\n"
                        f"{source}. Suivre `docs/review.md`. Remettre "
                        f"`contributions/{mission}/{unit}.json` dans une PR vers la branche principale. "
