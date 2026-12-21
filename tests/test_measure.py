@@ -107,6 +107,18 @@ class MeasuringTest(unittest.TestCase):
         self.assertIn("C1, L1–2 · Montant", rows[0])
         self.assertIn("C2 · 20", rows[1])
 
+    def test_jo_links_are_scoped_to_the_checked_article_versions(self):
+        manifest = measure.read_json(measure.ROOT / "corpus/manifest.json")
+        self.assertEqual(set(manifest["external_facsimile_articles"]), set(measure.JO_REFERENCES))
+        self.assertEqual(len(measure.JO_REFERENCES), 4)
+        for key, anchor in measure.JO_REFERENCES.items():
+            article = {"id": key, "requires_facsimile": True}
+            link, = measure.notes_flow(article, False)
+            self.assertIn("https://www.codedutravail.tech/v1/#" + anchor, link.text)
+            self.assertEqual(list(measure.notes_flow({"id": key}, False)), [])
+        note, = measure.notes_flow({"id": "unknown", "requires_facsimile": True}, False)
+        self.assertIn("Vérifier le fac-similé", note.getPlainText())
+
     def test_empty_note_markup_and_reviewed_incorporation(self):
         self.assertEqual(list(measure.notes_flow(
             {"number": "L1", "note": "", "note_html": "<p><br/></p>"}, False)), [])

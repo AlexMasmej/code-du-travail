@@ -1,0 +1,50 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-f3961443a3568899ae583c3b79b7b1669c8af0ddd61ae15b55082ddef3318c0e",
+  "conclusion": "regrouper",
+  "text": "Oui. L’article R. 2234-1 ne nomme que des membres, représentants des salariés ou des employeurs, et le représentant de l’administration ; les organisations qui les désignent sont celles du 1° de l’article L. 2234-5, seul texte à leur donner ce pouvoir, que l’article R. 2234-3 met en œuvre. Rédaction proposée de l’article R. 2234-4 : remplacer « les organisations mentionnées à l’article R. 2234-1 » par « les organisations mentionnées au 1° de l’article L. 2234-5 ». La publication, son auteur et ses supports ne changent pas. Le représentant de l’administration, qui n’est pas désigné par une organisation, reste hors de cette liste.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000036261999",
+      "analysis": "L. 2234-5 (version du 22 décembre 2017) fait désigner les membres, au 1°, par les organisations syndicales de salariés représentatives au niveau interprofessionnel et du département et par les organisations professionnelles d’employeurs représentatives au niveau national interprofessionnel et multiprofessionnel, parmi des salariés et des employeurs ayant leur activité dans la région. Chacune dispose d’un siège."
+    },
+    {
+      "article_id": "LEGIARTI000053034837",
+      "analysis": "R. 2234-1 (version du 1er avril 2021) fixe l’effectif maximal, les sièges par collège et le représentant de l’administration. Il ne mentionne aucune organisation : le renvoi qui le vise est sans objet à la lettre."
+    },
+    {
+      "article_id": "LEGIARTI000053034873",
+      "analysis": "R. 2234-4 (version du 1er avril 2021) fait publier la liste des personnes désignées « par les organisations » comme membres de l’observatoire. Le verbe « désignées » renvoie au pouvoir de désignation de l’article L. 2234-5."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000036261999", "LEGIARTI000053034837", "LEGIARTI000053034873"],
+      "facts": "Un syndicat de salariés représentatif au niveau interprofessionnel et du département, qui figure sur la dernière liste publiée en application de R. 2234-2, désigne un salarié ayant son activité dans la région.",
+      "source_outcome": "Le nom figure sur la liste publiée.",
+      "draft_outcome": "Le syndicat relève du 1° : le nom est publié. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000036261999", "LEGIARTI000053034837", "LEGIARTI000053034873"],
+      "facts": "Une organisation non représentative propose un membre.",
+      "source_outcome": "Elle n’a pas de siège : le nom n’est pas publié.",
+      "draft_outcome": "Elle n’est pas au 1° : le nom n’est pas publié. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000036261999", "LEGIARTI000053034837", "LEGIARTI000053034873"],
+      "facts": "Le responsable de l’unité départementale siège pour l’administration.",
+      "source_outcome": "Il est désigné par le directeur régional et non par une organisation : il n’entre pas dans la liste.",
+      "draft_outcome": "Le 1° ne le vise pas : il n’y entre pas. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000036261999", "LEGIARTI000053034837", "LEGIARTI000053034873"],
+      "facts": "Une organisation professionnelle d’employeurs, représentative dans une seule branche nationale mais ni au niveau national et interprofessionnel ni au niveau national et multiprofessionnel, désigne un employeur ayant son activité dans la région.",
+      "source_outcome": "Le 1° de L. 2234-5 réserve la désignation aux organisations d’employeurs représentatives au niveau national interprofessionnel et multiprofessionnel ; R. 2234-3, qui l’applique, ne peut l’étendre. L’organisation n’a pas de siège et le nom ne figure pas sur la liste de R. 2234-4.",
+      "draft_outcome": "L’organisation n’est pas mentionnée au 1° de L. 2234-5 : le nom n’est pas publié. Le résultat est le même."
+    }
+  ]
+}

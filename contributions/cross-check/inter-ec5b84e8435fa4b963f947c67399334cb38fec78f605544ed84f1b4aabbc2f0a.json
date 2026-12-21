@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-ec5b84e8435fa4b963f947c67399334cb38fec78f605544ed84f1b4aabbc2f0a",
+  "conclusion": "regrouper",
+  "text": "Oui : les intérêts réinvestis au même compte courant bloqué et capitalisés sont indisponibles jusqu’au terme du blocage des sommes qui les ont produits, sauf déblocage anticipé. Chaque capitalisation annuelle ne fait pas courir un nouveau délai. Rédaction proposée pour D. 3324-32, au rang réglementaire : « Lorsque les intérêts correspondant aux sommes versées à des comptes courants bloqués sont réinvestis, ils sont capitalisés annuellement. Ceux qui reçoivent la même affectation que ces sommes sont frappés de la même indisponibilité, conformément à l’article L. 3325-2. » L. 3325-2 et sa note restent inchangés, au rang législatif. La seconde phrase rappelle la loi sans l’étendre aux intérêts versés aux bénéficiaires. Les cas de déblocage anticipé sont appréciés selon R. 3324-22 dans sa version applicable jusqu’au 1er janvier 2029 ; le corpus ne contient pas la version suivante.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000038613180",
+      "analysis": "L. 3325-2 (version du 24 mai 2019) exonère d’impôt sur le revenu les revenus des sommes de participation « recevant la même affectation qu’elles » et les frappe alors « de la même indisponibilité que ces sommes ». L’exonération devient définitive à l’expiration de la période d’indisponibilité « correspondante ». Le point de départ et le terme sont donc ceux des sommes d’origine. La note sur l’application dans le temps d’une loi de finances est conservée ; elle ne modifie pas cette règle."
+    },
+    {
+      "article_id": "LEGIARTI000042053899",
+      "analysis": "D. 3324-32 (version du 29 juin 2020) fixe seulement le rythme annuel de capitalisation des intérêts réinvestis des comptes courants bloqués. Il ne règle pas leur disponibilité. Son champ est réduit depuis l’abrogation du 2° de L. 3323-2, que la note de cet article maintient pour les entreprises qui en bénéficiaient à la publication de la loi n° 2019-486 du 22 mai 2019. Si l’accord ne prévoit rien, les revenus sont versés annuellement aux bénéficiaires (D. 3324-31) et il n’y a pas de réinvestissement."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000038613180", "LEGIARTI000042053899"],
+      "facts": "Une entreprise dont l’exercice coïncide avec l’année civile affecte la participation de 2025 à des comptes courants bloqués, régime dont elle bénéficiait déjà à la publication de la loi du 22 mai 2019. Son accord prévoit le réinvestissement des intérêts au même compte. Un salarié n’a pas demandé le versement immédiat. Les intérêts de l’année 2028 sont capitalisés. Aucun cas de déblocage anticipé ne survient.",
+      "source_outcome": "Le capital est exigible cinq ans après le premier jour du sixième mois suivant l’exercice (L. 3324-10), soit le 1er juin 2031. Les intérêts capitalisés reçoivent la même affectation : ils sont indisponibles jusqu’à la même date (L. 3325-2), et non cinq ans après leur capitalisation.",
+      "draft_outcome": "Les intérêts sont capitalisés annuellement et, recevant la même affectation, sont frappés de la même indisponibilité. Ils deviennent disponibles le 1er juin 2031, comme selon les sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000038613180", "LEGIARTI000042053899"],
+      "facts": "Mêmes entreprise et participation de 2025, mais l’accord ne dit rien des intérêts, et ceux de 2028 sont versés au salarié.",
+      "source_outcome": "À défaut de stipulation, les intérêts sont versés annuellement (D. 3324-31). Ils ne reçoivent pas la même affectation que le capital : D. 3324-32 ne s’applique pas, et L. 3325-2 ne les rend ni indisponibles ni exonérés. Le capital reste bloqué.",
+      "draft_outcome": "La capitalisation suppose un réinvestissement et l’indisponibilité une même affectation. Les intérêts versés sont disponibles, sans l’exonération de L. 3325-2, et le capital reste bloqué. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000038613180", "LEGIARTI000042053899"],
+      "facts": "Même entreprise et même compte courant bloqué ; les intérêts de 2026 et de 2027 ont été réinvestis au même compte et capitalisés. Le salarié se marie le 10 mars 2028 et demande le 2 avril 2028 la liquidation anticipée de tous ses droits issus de la participation de 2025, intérêts capitalisés compris.",
+      "source_outcome": "Le mariage permet de liquider les droits avant terme et la demande est faite dans les six mois (R. 3324-22, dans sa version applicable jusqu’au 1er janvier 2029, et R. 3324-23). Les intérêts capitalisés de 2026 et 2027, soumis à la même indisponibilité que le capital, sont débloqués avec lui.",
+      "draft_outcome": "« La même indisponibilité » emporte les mêmes cas de levée. Le capital et les intérêts capitalisés de 2026 et 2027 sont débloqués ensemble, comme selon les sources."
+    }
+  ]
+}

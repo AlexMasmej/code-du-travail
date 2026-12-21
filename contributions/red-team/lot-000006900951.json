@@ -1,0 +1,46 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006900951",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "ambiguite",
+      "article_ids": [
+        "LEGIARTI000035643521",
+        "LEGIARTI000006900951"
+      ],
+      "facts": "En 2024 (postérieurement à l'ordonnance n° 2017-1387 du 22 septembre 2017), à l'issue d'un congé de présence parentale, l'employeur refuse à la fois de restituer au salarié son emploi précédent et de lui proposer un emploi similaire assorti d'une rémunération au moins équivalente (manquement établi à l'article L. 1225-64). Le salarié est maintenu pendant une semaine dans un poste déclassé à rémunération inférieure, sans licenciement, puis retrouve son emploi ; il invoque une perte de salaire limitée à cette semaine et demande l'indemnité prévue à l'article L. 1225-71.",
+      "reading_a": "L'article L. 1225-71 dispose que l'inobservation de l'article L. 1225-64 « peut donner lieu » à une indemnité « déterminée conformément aux dispositions de l'article L. 1235-3-1 » : l'allocation d'une indemnité est une faculté du juge, mais, si elle est allouée, son mode de calcul renvoie littéralement à l'article L. 1235-3-1, dont l'indemnité ne peut être inférieure aux salaires des six derniers mois, même sans licenciement.",
+      "reading_b": "L'article L. 1235-3-1 fixe son plancher dans des hypothèses qui supposent un licenciement nul, et la note d'application de l'article L. 1225-71 (article 40-I de l'ordonnance n° 2017-1387) ne vise que les « licenciements prononcés postérieurement à la publication de ladite ordonnance ». En l'absence de licenciement, cette note ne précise pas l'application du plancher et le renvoi à l'article L. 1235-3-1 n'impose pas le minimum de six mois de salaire, laissant le montant de l'indemnité éventuellement allouée ouvert à l'appréciation du juge (sans plafond légal d'une semaine de salaire).",
+      "consequence": "Pour ce déclassement d'une semaine sans licenciement, le juge dispose de la faculté d'allouer ou non une indemnité (article L. 1225-71) ; s'il en alloue une, soit le renvoi littéral à l'article L. 1235-3-1 impose un plancher égal aux six derniers mois de salaire, soit l'absence de licenciement écarte ce plancher et laisse le montant ouvert à l'appréciation du juge, ni la note transitoire ni l'article L. 1225-64 ne posant de plafond d'une semaine de salaire.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000054331868"
+      ],
+      "facts": "Un salarié justifiant de deux ans d'ancienneté en CDI est absent pour maladie prise en charge par la sécurité sociale en France et justifie de son incapacité dans les 48 heures, mais la caisse informe l'employeur en application du VI de l'article L. 114-9 du code de la sécurité sociale d'une fraude avérée pour obtenir les indemnités journalières de l'article L. 321-1.",
+      "expected": "L'employeur n'est pas tenu au versement de l'indemnité complémentaire prévue à l'article L. 1226-1.",
+      "reasoning": "Le sixième alinéa de l'article L. 1226-1 écarte expressément son application en cas de fraude avérée du salarié pour obtenir les indemnités journalières mentionnées à l'article L. 321-1 ou au 2° de l'article L. 431-1 du code de la sécurité sociale dont l'employeur a été informé en application du VI de l'article L. 114-9 du même code."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000041979697"
+      ],
+      "facts": "Un salarié disposant de 25 jours ouvrables de congé annuel souhaite céder 3 jours de congé annuel à un collègue dont l'enfant de 24 ans est décédé six mois plus tôt.",
+      "expected": "Le plafond cessible au titre du congé annuel est d'un seul jour ouvrable (la fraction excédant 24 jours ouvrables), mais la cession effective reste subordonnée à l'accord de l'employeur (zéro jour transféré en cas de refus).",
+      "reasoning": "Selon l'article L. 1225-65-1, le don est ouvert dans l'année suivant le décès d'un enfant de moins de 25 ans, dans la limite de la durée du congé annuel excédant 24 jours ouvrables (1 jour sur 25), et uniquement sur demande du salarié et en accord avec l'employeur."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035643521",
+        "LEGIARTI000006900951"
+      ],
+      "facts": "À l'issue d'un congé de présence parentale, un salarié subit un déclassement d'une semaine sans licenciement (manquement à l'article L. 1225-64) et demande l'indemnité de l'article L. 1225-71 en soutenant que le juge doit nécessairement allouer une indemnité, tandis que l'employeur soutient que l'indemnité est légalement plafonnée à une semaine de salaire.",
+      "expected": "Les deux thèses sont écartées : l'article L. 1225-71 confère au juge une simple faculté (« peut donner lieu ») et ni l'article L. 1225-64 ni l'article L. 1225-71 ne fixent de plafond égal à une semaine de salaire.",
+      "reasoning": "L'article L. 1225-71 emploie la formule facultative « peut donner lieu » et renvoie à l'article L. 1235-3-1 sans instituer de plafond légal d'une semaine de salaire en cas de manquement sans rupture."
+    }
+  ]
+}

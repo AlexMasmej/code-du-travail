@@ -1,0 +1,69 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000052437125",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000052437125"
+      ],
+      "facts": "Un employeur dépose dans la base de données les versions actualisées de deux rapports récurrents et les rend accessibles à tous les membres du CSE, en respectant les conditions réglementaires de communication. Le Code du travail prévoit la transmission du premier rapport à l’autorité administrative, à laquelle l’employeur rend aussi accessibles les éléments actualisés à partir de la base. Aucune obligation de transmission à cette autorité ne vise le second rapport.",
+      "expected": "Dans la source et dans la réécriture, les deux rapports sont communiqués au CSE par cette mise à disposition. Pour le premier, la mise à disposition actualisée à partir de la base vaut transmission à l’autorité administrative. Aucune transmission à celle-ci n’est imposée par cet article pour le second.",
+      "reasoning": "Le troisième alinéa règle la communication au CSE et conserve les conditions réglementaires. Le quatrième alinéa maintient une condition distincte pour l’autorité administrative : le Code doit prévoir la transmission du rapport. Remplacer « les dispositions du présent code prévoient » par « le présent code prévoit » garde le même déclencheur. La correction de « leurs » en « ses » désigne toujours les membres du comité destinataire."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036262394",
+        "LEGIARTI000043975191"
+      ],
+      "facts": "Sans délégué syndical, un employeur et le CSE concluent un accord adopté par quatre des sept titulaires. L’accord prévoit six réunions annuelles, un cycle de trois ans pour les consultations récurrentes et la faculté d’un avis unique sur les deux premiers thèmes. Dans une variante où aucun autre accord ne s’applique, l’employeur adopte seul le même calendrier et exige lui-même un avis unique.",
+      "expected": "Le premier calendrier et la faculté d’avis unique restent permis sur les points vérifiés. Dans la variante, la décision de l’employeur ne remplace pas l’accord et le régime de consultation annuelle de L. 2312-22 s’applique.",
+      "reasoning": "Les quatre titulaires sur sept forment une majorité. La source comme la réécriture fixent six réunions comme plancher et trois ans comme plafond. Le sujet « L’accord » remplace le pronom « Il » sans attribuer le choix à l’employeur seul. L’avis unique reste une possibilité prévue par accord pour tout ou partie des thèmes."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035609794",
+        "LEGIARTI000043975191"
+      ],
+      "facts": "Un accord de groupe confie au comité de groupe la consultation sur les orientations stratégiques. Pour l’une des sociétés du groupe, aucun accord ne modifie les autres consultations récurrentes. Son dirigeant transmet l’avis du comité de groupe au conseil d’administration de l’entreprise dominante, puis écarte toute consultation du CSE de sa société sur les conséquences des orientations. La consultation sur la politique sociale comporte en outre des adaptations propres à l’un des établissements de cette société.",
+      "expected": "L’avis doit aussi être transmis aux CSE du groupe, lesquels restent consultés sur les conséquences. La consultation sociale se tient au niveau central et au niveau de l’établissement qui fait l’objet des adaptations. Les deux résultats sont identiques dans la source et dans la réécriture.",
+      "reasoning": "Le régime de groupe de L. 2312-20 déplace la consultation sur les orientations sans retirer aux CSE locaux celle sur leurs conséquences. « Cet accord prévoit » conserve l’obligation qui pesait sur l’accord de groupe. L’article L. 2312-22 maintient le traitement distinct des adaptations spécifiques dans la consultation sur la politique sociale."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043975329",
+        "LEGIARTI000043975325"
+      ],
+      "facts": "Une entreprise de 285 salariés n’a d’abord ni accord d’entreprise ni accord avec son CSE couvrant l’organisation et le fonctionnement de sa base de données. Un accord de branche applicable règle ces points et prévoit un accès qui permet au CSE d’exercer ses compétences. L’entreprise conclut ensuite un accord valable au sens du premier alinéa de L. 2312-21, fixant un autre support et d’autres droits d’accès qui laissent ce comité exercer utilement ses compétences. Dans une variante, ni l’entreprise ni la branche n’ont conclu d’accord applicable.",
+      "expected": "La branche peut définir le fonctionnement de la base lors de la première période. Après la conclusion de l’accord d’entreprise du premier alinéa, la branche ne peut plus jouer ce rôle supplétif. En l’absence des deux accords, les règles du sous-paragraphe 4 s’appliquent.",
+      "reasoning": "L. 2312-21 subordonne la compétence de la branche à l’absence d’accord du premier alinéa et à un effectif inférieur à trois cents. La réécriture garde cette double condition et rattache toujours les modalités d’accès à la même base. L. 2312-23 conserve le renvoi supplétif lorsqu’aucun accord prévu à L. 2312-21 ne s’applique."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037385809"
+      ],
+      "facts": "Le conseil de surveillance d’une entreprise reçoit l’avis du CSE sur les orientations stratégiques. Le CSE n’a proposé aucune orientation alternative. Le conseil adresse une réponse argumentée à la seule direction, qui estime qu’elle n’a pas à en donner communication au CSE en l’absence d’alternative.",
+      "expected": "Dans la source et la réécriture, la réponse argumentée doit être communiquée au CSE, qui peut y répondre même s’il n’a proposé aucune orientation alternative.",
+      "reasoning": "Le droit de proposer des orientations alternatives est distinct de la suite due à l’avis. Dans la source, « en reçoit communication » renvoie à la réponse argumentée. La réécriture nomme expressément cette réponse sans ajouter de condition liée au contenu de l’avis."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043975329",
+        "LEGIARTI000043975325",
+        "LEGIARTI000048533627"
+      ],
+      "facts": "En septembre 2026, une société commerciale prépare la consultation annuelle sur sa situation économique et financière. Elle dépose uniquement les documents de l’assemblée annuelle. Elle a un accord valable sur la base de données et invoque cet accord pour ne communiquer ni les perspectives pour l’année à venir ni les données sur sa politique de recherche, alors qu’elle utilise le crédit d’impôt recherche.",
+      "expected": "Les perspectives et les données sur la politique de recherche restent dues dans les deux rédactions. L’utilisation du crédit d’impôt recherche entre dans la consultation. L’accord détermine les conditions de mise à disposition.",
+      "reasoning": "La version de L. 2312-25 s’applique depuis le 1er janvier 2025 selon sa note, conservée à partir du corpus. Les virgules autour de « à défaut d’accord » portent sur le choix entre les conditions définies par accord et celles du sous-paragraphe 4, et ne restreignent pas la liste des informations. Le dépôt des documents d’assemblée ne suffit pas à couvrir les 1° et 5° du II."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000052437222",
+        "LEGIARTI000043893933"
+      ],
+      "facts": "En novembre 2026, une entreprise est couverte par un accord sur l’égalité professionnelle et la qualité de vie et des conditions de travail qui ne contient aucune disposition sur l’expression des salariés. Sans accord sur les modalités des consultations récurrentes, son employeur exclut ce thème de la consultation annuelle sur la politique sociale. Il fournit aussi au CSE les motifs du recours aux agences d’intérim l’année passée, mais refuse de communiquer ceux qui pourraient conduire l’entreprise à y recourir l’année suivante.",
+      "expected": "Dans la source et dans la réécriture, les modalités d’exercice du droit d’expression font partie de la consultation sociale. Les motifs du recours éventuel à l’intérim pour l’année à venir doivent être communiqués en plus de ceux de l’année écoulée.",
+      "reasoning": "Le I de L. 2312-26 exige que l’accord d’égalité professionnelle et de qualité de vie contienne des dispositions sur ce droit pour dispenser d’aborder le thème à ce titre. Il fixe le contenu de la consultation sociale et se lit séparément de la consultation sur les modalités d’expression visée à L. 2281-11. La rédaction applicable depuis le 1er janvier 2026 maintient au II la distinction des deux périodes. Au 9°, « entreprises de travail temporaire » et l’explicitation du sujet « l’employeur » n’écartent aucun des recours à documenter."
+    }
+  ]
+}
