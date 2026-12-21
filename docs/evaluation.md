@@ -1,6 +1,6 @@
 # Mesurer une réécriture à droit constant
 
-Le projet cherche à savoir combien de pages peuvent être gagnées à effets juridiques constants, et quels défauts un examen contradictoire peut établir. Le seuil de réussite éditoriale est de **1 000 pages A4 au maximum pour le périmètre complet**. Une coupe qui change l'issue d'un litige échoue, même si elle économise dix pages.
+Le projet cherche à savoir combien de pages peuvent être gagnées à effets juridiques constants, et quels défauts un examen contradictoire peut établir. L’objectif éditorial est de **1 000 pages A4 pour le périmètre complet**, sans quota par lot. Une coupe qui change l'issue d'un litige échoue, même si elle économise dix pages.
 
 ## Manuscrit de référence
 

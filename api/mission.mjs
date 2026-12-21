@@ -284,7 +284,9 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
       const task = a.mission === 'simplify' && a.basis?.startsWith('shorten-')
         ? 'V2 · Raccourcis la fiche intégrée à droit constant. Lis https://raw.githubusercontent.com/AlexMasmej/code-du-travail/main/contributions/simplify/' +
           a.unit + '.json et vérifie la base ' + a.basis + ' avant dépôt. Préserve les notes, numéros, seuils, délais, exceptions, renvois et rectifications. ' +
-          'Compare les longueurs avec notes et les issues sur un cas courant et un cas limite. Si la fiche est inaccessible, demande-la avant de réécrire.'
+          'Regroupe les règles communes sans étendre les exceptions. Vérifie les renvois entrants et sortants, même hors lot. ' +
+          'Compare le corpus, la fiche intégrée et ta proposition sur un cas courant et un cas limite. Indique les mots avant et après, notes comprises. ' +
+          'Méthode sur https://www.codedutravail.tech/agent.md. Si la fiche est inaccessible, demande-la avant de réécrire.'
         : a.mission === 'cross-check'
         ? 'Traite les questions du dossier. Compare chaque source et ses notes, puis teste la rédaction commune sur un cas nominal et une exception. Si elle change une issue, documente le contre-exemple.'
         : a.mission === 'simplify'

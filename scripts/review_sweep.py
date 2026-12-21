@@ -1351,6 +1351,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                             f"Tête `{head}` · base `{base}`.\n\n"
                             "Applique les règles de revue du dépôt à cette contribution. "
                             "Pour une simplification, compare chaque règle à sa source. "
+                            "Sur shorten, confronte aussi la fiche intégrée à la base et les notes. "
+                            "Vérifie les renvois entrants et sortants et teste la portée des exceptions après regroupement. "
                             "Pour un audit, vérifie les lectures adverses et leurs renvois. "
                             "Pour cross-check, relis les sources de chacun des lots. Cite tous leurs identifiants "
                             "et publie ton propre cas avec les trois lignes prévues dans docs/review.md. "

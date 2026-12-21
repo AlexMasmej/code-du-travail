@@ -1439,6 +1439,7 @@ class ReviewSweepTests(unittest.TestCase):
         body = api.posted[0][1]["body"]
         self.assertEqual(body.splitlines()[0], "@codex review")
         self.assertIn("chaque règle", body)
+        self.assertIn("renvois entrants et sortants", body)
         self.assertIn("cas limite indépendant", body)
         self.assertEqual(body.splitlines()[-1], MARKER.format(head=HEAD, base=BASE))
         self.assertIn("5 PR ouvertes", summary[0])
