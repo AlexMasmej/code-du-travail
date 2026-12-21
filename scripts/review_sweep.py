@@ -26,7 +26,7 @@ from orchestrator_gate import (
 # scheduling hints: the gate and the merge worker independently verify the live GitHub state.
 FIELDS = """number title state baseRefName createdAt updatedAt isDraft headRefOid baseRefOid mergeStateStatus changedFiles
     files(first:1) { nodes { path changeType } pageInfo { hasNextPage } }
-    author { login } headRepository { nameWithOwner }
+    author { login __typename } headRepository { nameWithOwner }
     commits(last:1) { nodes { commit { oid status { context(name:"orchestrateur/revue") {
       state updatedAt description targetUrl creator { login __typename }
     } } } } }
@@ -1351,6 +1351,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                             f"Tête `{head}` · base `{base}`.\n\n"
                             "Applique les règles de revue du dépôt à cette contribution. "
                             "Pour une simplification, compare chaque règle à sa source. "
+                            "Sur shorten, confronte aussi la fiche intégrée à la base et les notes. "
+                            "Vérifie les renvois entrants et sortants et teste la portée des exceptions après regroupement. "
                             "Pour un audit, vérifie les lectures adverses et leurs renvois. "
                             "Pour cross-check, relis les sources de chacun des lots. Cite tous leurs identifiants "
                             "et publie ton propre cas avec les trois lignes prévues dans docs/review.md. "
