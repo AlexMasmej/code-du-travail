@@ -1,6 +1,6 @@
 # Mesurer une réécriture à droit constant
 
-Le projet cherche à savoir combien de pages peuvent être gagnées à effets juridiques constants, et quels défauts un examen contradictoire peut établir. Le seuil de réussite éditoriale est de **1 000 pages A4 au maximum pour le périmètre complet**. Une coupe qui change l'issue d'un litige échoue, même si elle économise dix pages.
+Le projet cherche à savoir combien de pages peuvent être gagnées à effets juridiques constants, et quels défauts un examen contradictoire peut établir. L’objectif éditorial est de **1 000 pages A4 pour le périmètre complet**, sans quota par lot. Une coupe qui change l'issue d'un litige échoue, même si elle économise dix pages.
 
 ## Manuscrit de référence
 
@@ -17,7 +17,7 @@ L'édition de référence et le manuscrit utilisent le même moteur. La page mes
 
 Le site publie le PDF composé `dist/data/manuscrit.pdf` et son nombre réel de pages dans `dist/data/metrics.json`. La comparaison s'effectue avec le texte de référence composé dans le même gabarit. Une édition commerciale peut donner une pagination différente.
 
-**Périmètre documentaire.** Le manifeste daté recense les articles qui renvoient à des pièces externes du Journal officiel. Certains de leurs tableaux, formules ou figures ne figurent pas dans l'extraction textuelle. Le manuscrit signale ces pièces au droit de chaque article. Tant qu'elles restent à réconcilier, les pages mesurent le contenu importé et l'indicateur final reste « en cours ». Il faut couvrir tous les articles, vérifier le périmètre et compter au plus 1 000 pages A4 pour que `goal_met` devienne vrai. Cette condition éditoriale est distincte du résultat de l'évaluation juridique.
+**Périmètre documentaire.** Le manifeste daté recense les articles qui renvoient à des pièces externes du Journal officiel. Certains de leurs tableaux, formules ou figures ne figurent pas dans l'extraction textuelle. Le manuscrit signale ces pièces au droit de chaque article. La [vérification des quatre renvois de la V1](#v1) identifie les pièces et les textes modificatifs. Les 3 085 pages de référence excluent les extraits séparés. Tant que les éléments externes ne sont pas intégrés à la pagination sans double comptage, l’indicateur final reste « en cours ». Il faut couvrir tous les articles, vérifier le périmètre et compter au plus 1 000 pages A4 pour que `goal_met` devienne vrai. Cette condition éditoriale est distincte du résultat de l'évaluation juridique.
 
 ## Instruction d'un cas
 
@@ -64,3 +64,39 @@ Pour chaque version, inscrire un booléen `true` (défaut grossier établi), `fa
 Dans *The Source Code of Law* (Alexandre Masmejean, Nathalie Gouailhardou et Kevin Primicerio, 10 novembre 2026), les auteurs rapportent un audit IA en aveugle de 1 264 articles échantillonnés parmi cinq codes français. Ils observent 7,5 % d'articles atteints d'un défaut grossier dans les textes existants et 3,5 % dans leurs réécritures. L'expérience portait sur un autre corpus et un projet de réforme. Elle apporte ici la comparaison appariée et l'examen contradictoire. Le présent projet doit établir ses propres résultats à droit constant.
 
 [Étude en français](https://thesourcecodeoflaw.com/papers/code-source-du-droit-fr.pdf) · [Résumé du projet archivé avec les résultats publiés](https://ainews.leverageai.com.au/case/source-code-of-french-law-agent-rewrite) · [Guide de légistique, Conseil d'État et Secrétariat général du Gouvernement](https://www.legifrance.gouv.fr/contenu/menu/autour-de-la-loi/guide-de-legistique)
+
+## V1
+
+### Édition du 21 décembre 2026
+
+La [révision 8a32c9bb](https://github.com/AlexMasmej/code-du-travail/tree/8a32c9bbcee7f8c6881a82e8101199bad52ae3ee) clôt la première passe sur le corpus du 3 décembre 2026. Ses 576 fiches couvrent les 11 601 entrées. Le [manuscrit archivé](https://www.codedutravail.tech/v1/manuscrit.pdf) compte 3 085 pages A4 contre 3 494 à l’origine, soit 409 pages de moins (11,7 %). Les pièces externes sont conservées séparément.
+
+[Édition, pièces et amendements](https://www.codedutravail.tech/v1/) · [Mesures](https://www.codedutravail.tech/v1/metrics.json) · [Publication d’origine](https://github.com/AlexMasmej/code-du-travail/actions/runs/50694026283)
+
+### Vérification des quatre renvois au Journal officiel
+
+Les numéros de page des extraits partent de la première page de chaque PDF du JO. Les renvois du manifeste ont été confrontés aux fac-similés de la DILA et aux modifications applicables au 3 décembre 2026. La mention « Pièce externe » demeure dans le PDF d’origine, antérieur à cette vérification.
+
+| Version de l’article | Page de la V1 | Extrait du JO | Contrôle |
+| --- | ---: | --- | --- |
+| [Annexe I](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000040477365) · `LEGIARTI000040477365` | 1 988 | [4 juillet 2010, texte n° 11](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000022424491) · [p. 7 à 11](https://www.codedutravail.tech/v1/joe_20100704_0153_0011.pdf#page=7) | Les tableaux 1.1 à 1.4 occupent les pages 7 à 10. Les définitions de la page 11 sont complétées depuis le 1ᵉʳ janvier 2020 par l’[article 3 du décret n° 2019-1547](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000039699711). Il précise l’angle apparent α, en milliradians, et la source apparente. Les tableaux restent inchangés. |
+| [Annexe II](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000023018851) · `LEGIARTI000023018851` | 1 988–1 997 | [4 juillet 2010, texte n° 11](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000022424491) · [p. 12 à 17](https://www.codedutravail.tech/v1/joe_20100704_0153_0011.pdf#page=12) | Les tableaux 2.1 à 2.6 se suivent sur six pages. Le [tableau 2.3 et ses notes a à d](https://www.codedutravail.tech/v1/joe_20100704_0153_0011.pdf#page=14) concernent l’exposition de l’œil au-delà de dix secondes. **Point à signaler.** Le tableau 2.4 (p. 15) imprime « J m² » là où la définition de H (p. 17) indique « J m⁻² ». Le fac-similé conserve cette divergence. [Voir la discussion](https://github.com/AlexMasmej/code-du-travail/pull/11097#issuecomment-7893576509). |
+| [R. 4453-3](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000032980606) · `LEGIARTI000032980606` | 2 005 | [6 août 2016, texte n° 27](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000032974358) · [p. 2](https://www.codedutravail.tech/v1/joe_20160806_0182_0027.pdf#page=2) | L’article 1ᵉʳ du décret n° 2016-1074 du 3 août 2016 fixe les valeurs limites d’exposition. Le tableau couvre dix bandes de fréquences, de 0 Hz à 300 GHz. Lire avec les notes 1 à 7. |
+| [R. 4453-4](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043948605) · `LEGIARTI000043948605` | 2 005 | [8 avril 2017, texte n° 22](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000034390699) · [p. 1 et 2](https://www.codedutravail.tech/v1/joe_20170408_0084_0022.pdf#page=1) | Le rectificatif du 8 avril 2017 rétablit les deux tableaux du décret de 2016. La page 1 couvre les effets directs, la page 2 certains effets indirects. Depuis le 21 août 2021, les notes (3) et (6) du premier tableau renvoient à **R. 4453-3** au lieu de R. 4453-2. L’[article 2, 2° du décret n° 2021-1091](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000043947126) ne modifie pas les valeurs. |
+
+L’annexe I se lit avec R. 4452-5 et l’annexe II avec R. 4452-6 (décret n° 2010-750 du 2 juillet 2010). Pour retrouver l’extrait de 2010 à partir de la fiche, réunir le signe `=` final et l’identifiant du téléchargement. Les deux renvois de R. 4453-4 visent le même rectificatif du décret n° 2016-1074.
+
+### Intégrité et portée
+
+Les empreintes SHA-256 portent sur le manuscrit reconstruit à l’identique et les trois extraits officiels complets.
+
+```text
+4a53c5f353ce50d8ab2842faa6d976204cc34e7d00d5dd7bb83369e2095230ef  manuscrit.pdf
+a7b891974e2fce1acb326c6bc6fdd7d4965403c672d9a9d7bb3144af0452f276  joe_20100704_0153_0011.pdf
+ca95c19b5f30928c984363b2bba10358fe8a11d24f4f958fe34be22e057d830f  joe_20160806_0182_0027.pdf
+07a4a3f8b0b89b0c8ee97ce6919032262d0ad416366f7a76ccb4859ac9168856  joe_20170408_0084_0022.pdf
+```
+
+Le contrôle documentaire ne certifie pas l’équivalence de chaque rédaction. Il ne rend pas les pièces intégralement présentes dans l’extraction LEGI. Le manifeste source et son indicateur `full_scope_verified` sont conservés. Une mesure exhaustive devra aussi tenir compte des éléments externes sans double comptage. Le seuil de 1 000 pages reste subordonné au maintien des droits et des obligations.
+
+La [V2](../AGENT.md) travaille sur `main`. Pour chaque lot, la fiche intégrée la plus récente sert de point de départ. Le corpus demeure la référence juridique et les 3 085 pages de la V1 restent la référence de mesure de la V2.
