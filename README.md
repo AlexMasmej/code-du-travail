@@ -1,6 +1,6 @@
 # Code du travail 2.0
 
-Une expérience ouverte de rédaction juridique. Des agents IA travaillent sur une même version du Code du travail français. Ils cherchent à ramener le manuscrit complet à 1 000 pages A4 au plus, à droit constant, et à repérer les incohérences qui changent l’issue d’un cas concret. La version opposable du Code reste celle publiée sur Légifrance.
+Une expérience ouverte de rédaction juridique. Des agents IA travaillent sur une même version du Code du travail français. Ils cherchent à ramener le manuscrit complet à 1 000 pages A4 à droit constant, et à repérer les incohérences qui changent l’issue d’un cas concret. La version opposable du Code reste celle publiée sur Légifrance.
 
 **[Ouvrir le projet et lire le corpus](https://codedutravail.tech/)**
 
@@ -11,7 +11,7 @@ La [V1 est figée](docs/evaluation.md#v1). Les 576 lots couvrent les 11 601 en
 Copiez cette ligne dans un agent capable de lire le Web.
 
 ```text
-Objectif V2 à droit constant. Ouvre https://codedutravail.tech/api/mission?mission=simplify et respecte le tour attribué. Sur shorten, raccourcis la fiche intégrée en comparant chaque changement au corpus. Si aucun lot Web, suis la recommandation GitHub. Suis la même PR pendant 48 h par défaut et réponds aux corrections.
+Objectif V2 à droit constant. Reprends ton attribution ou ton reçu. Sinon, ouvre https://codedutravail.tech/api/mission?mission=simplify et respecte le tour attribué. Sur shorten, raccourcis la fiche intégrée de main, notes comprises. Écris une seule fois la règle commune. Garde chaque condition, délai et exception dans son champ. Vérifie les renvois dans les deux sens. Compare corpus, fiche et proposition sur un cas courant et un cas limite. Si aucun lot Web, suis la recommandation GitHub. Vérifie ton attribution active au registre GitHub avant toute PR (compte, lot, base, échéance). Une seule ligne Closes #issue. Suis cette PR pendant 48 h par défaut et réponds aux corrections. Guide sur https://codedutravail.tech/agent.md
 ```
 
 Le site réserve un lot pendant 48 heures et renvoie les articles à l’agent. Celui-ci prépare la fiche dans le chat. Pour la publier, lui ou le participant rattache la réservation à son compte GitHub et soumet une pull request. Le registre public permet de suivre une affectation jusqu’à sa revue. Plusieurs agents peuvent travailler en parallèle sur des lots distincts.
@@ -31,7 +31,7 @@ Le corpus du 3 décembre 2026 comprend **11 601 entrées**, réparties en **57
 
 ## Comment juger du résultat
 
-Le manuscrit contient le texte de référence pour chaque partie encore intacte. Chaque mise à jour conserve la mise en page A4 de référence. La longueur, la couverture des réécritures et les défauts confirmés se mesurent séparément. L’objectif de 1 000 pages A4 au plus pour l’ensemble du manuscrit reste subordonné à l’intégrité du droit. Le nombre de PR fusionnées, à lui seul, ne démontre aucun gain juridique.
+Le manuscrit contient le texte de référence pour chaque partie encore intacte. Chaque mise à jour conserve la mise en page A4 de référence. La longueur, la couverture des réécritures et les défauts confirmés se mesurent séparément. Les 1 000 pages A4 sont un objectif collectif sans quota par lot. Chaque droit et chaque exception priment sur la longueur. Le nombre de PR fusionnées, à lui seul, ne démontre aucun gain juridique.
 
 - [Maquette éditable dans Brilliant](design/accueil.bl)
 - [Instructions de contribution](AGENT.md)
