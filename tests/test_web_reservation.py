@@ -225,6 +225,64 @@ switch (process.argv[2]) {
     assert.equal(pendingPublication.state.writes, 0);
     break;
   }
+  case 'v2-availability': {
+    const v2 = { ...simple('lot-004'), basis: 'shorten-' + 'b'.repeat(64) };
+    const pool = { integrated: [v2.unit], candidates: [simple(v2.unit), v2] };
+    const plain = url => url.replace('&format=json', '').replace('?format=json&', '?');
+    const f = fixture(pool);
+    for (const mission of ['simplify', 'next']) {
+      const info = (await f.request(inspect(mission))).body;
+      assert.equal(info.offered_mission, 'simplify');
+      assert.equal(info.available_by_mission.simplify, 1);
+      assert.equal(info.github_request_url, null);
+      assert.match(info.message, /^V2/);
+      const text = (await f.request(plain(inspect(mission)))).body;
+      assert.match(text, /Fiches V2 à raccourcir sur le site · 1/);
+      assert(!text.includes('Tous les lots sont attribués'));
+    }
+    assert.equal(f.state.writes, 0);
+    assert.equal((await f.request(claim(ticketA))).body.basis, v2.basis);
+    const receipt = (await f.request(plain(claim(ticketA)))).body;
+    assert(receipt.includes(v2.basis));
+    assert.match(receipt, /renvois entrants et sortants/);
+    assert.match(receipt, /notes comprises/);
+    assert.match(receipt, /cas courant et un cas limite/);
+    assert.equal(f.state.writes, 1);
+    // Exhaustion must never reserve a second ticket or include it in the GitHub request.
+    for (const mission of ['simplify', 'next']) {
+      for (const [url, status] of [[inspect(mission), 200], [claim(ticketB, mission), 409]]) {
+        const response = await f.request(url);
+        assert.equal(response.statusCode, status);
+        assert.equal(response.body.offered_mission, null);
+        assert.equal(response.body.available_by_mission.simplify, 0);
+        const link = new URL(response.body.github_request_url);
+        assert.equal(link.hostname, 'github.com');
+        assert.equal(link.searchParams.get('title'), '[agent] simplify');
+        assert.match(link.searchParams.get('body'), /V2/);
+        assert(!link.searchParams.get('body').includes('Mission-Web:'));
+        assert(!link.href.includes(ticketB));
+        const text = await f.request(plain(url));
+        assert.equal(text.statusCode, status);
+        assert.match(response.body.message, /^V2/);
+        assert(text.body.includes(response.body.message));
+        assert(text.body.includes(link.href));
+        assert(!text.body.includes('Tous les lots sont attribués'));
+      }
+    }
+    for (const mission of ['red-team', 'cross-check']) {
+      const r = await f.request(claim(ticketB, mission));
+      assert.equal(r.statusCode, 409);
+      assert.equal(r.body.github_request_url, null);
+    }
+    assert.equal(f.state.writes, 1);
+    const audit = fixture({ integrated: [v2.unit], candidates: [cross('inter-one')] });
+    const waiting = (await audit.request(claim(ticketB, 'simplify'))).body;
+    assert(waiting.github_request_url);
+    assert.equal(waiting.alternatives[0].mission, 'cross-check');
+    assert.equal(audit.state.writes, 0);
+    assert.equal((await audit.request(claim(ticketB))).body.mission, 'cross-check');
+    break;
+  }
   case 'initial-priority': {
     const f = fixture({ units: ['lot-004', 'lot-001'],
       candidates: [simple('lot-004'), ...Array.from({ length: 2000 }, (_, i) => cross('inter-' + i))] });
@@ -407,6 +465,9 @@ class TestMissionHandler(unittest.TestCase):
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue(json.loads(result.stdout)['passed'])
+
+    def test_v2_availability_and_github_fallback_in_json_and_text(self):
+        self.scenario('v2-availability')
 
     def test_generic_invitation_prioritizes_first_pass_even_under_large_audit_backlog(self):
         self.scenario('initial-priority')

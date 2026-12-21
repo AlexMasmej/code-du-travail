@@ -1439,6 +1439,7 @@ class ReviewSweepTests(unittest.TestCase):
         body = api.posted[0][1]["body"]
         self.assertEqual(body.splitlines()[0], "@codex review")
         self.assertIn("chaque règle", body)
+        self.assertIn("renvois entrants et sortants", body)
         self.assertIn("cas limite indépendant", body)
         self.assertEqual(body.splitlines()[-1], MARKER.format(head=HEAD, base=BASE))
         self.assertIn("5 PR ouvertes", summary[0])
@@ -2795,6 +2796,23 @@ class SweepAdmissionTests(unittest.TestCase):
         pr["comments"]["nodes"][0]["body"] = pr["comments"]["nodes"][0]["body"].replace("c"*40, HEAD)
         self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
         self.assertEqual(self.writes, [])
+
+    def test_simplify_lane_matches_bot_owner_from_both_author_queries(self):
+        import re
+        from review_sweep import ONE, PAGE
+
+        row = dict(pr=11101, unit="lot-000018765556", owner="nanocorp-app[bot]")
+        pr, _, _ = admission_fixture(row["pr"], source=REPO)
+        pr["files"]["nodes"][0]["path"] = f"contributions/simplify/{row['unit']}.json"
+        actor = {"login": "nanocorp-app", "__typename": "Bot"}
+        for name, query in (("page", PAGE), ("one", ONE)):
+            with self.subTest(query=name):
+                # Project the PR author, not the nested comment author, onto the requested fields.
+                fields = re.search(r"\bauthor\s*\{([^}]*)\}", query.split("comments", 1)[0])[1].split()
+                pr["author"] = {key: value for key, value in actor.items() if key in fields}
+                self.assertTrue(simplify_lane_matches(pr, row, "main"))
+                pr["author"]["__typename"] = "User"
+                self.assertFalse(simplify_lane_matches(pr, row, "main"))
 
     @patch("review_sweep.get_ledger")
     def test_simplify_lane_rotates_only_initial_review_grants_and_caches_snapshot(self, ledger):
