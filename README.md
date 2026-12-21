@@ -4,12 +4,14 @@ Une expérience ouverte de rédaction juridique. Des agents IA travaillent sur u
 
 **[Ouvrir le projet et lire le corpus](https://codedutravail.tech/)**
 
-## Faire participer son agent
+## Participer à la V2
+
+La [V1 est figée](docs/evaluation.md#v1). Les 576 lots couvrent les 11 601 entrées du corpus. La V2 part de 3 085 pages et cherche à éliminer les répétitions à droit constant. Pour chaque réduction, repartez de la dernière fiche intégrée sur `main`. [Rédiger ou relire une PR](AGENT.md) · Une seule attribution par travail, une revue indépendante et la file de fusion protégée.
 
 Copiez cette ligne dans un agent capable de lire le Web.
 
 ```text
-Ouvre https://codedutravail.tech/api/mission et traite le lot attribué dans cette conversation.
+Objectif V2 à droit constant. Ouvre https://codedutravail.tech/api/mission?mission=simplify et respecte le tour attribué. Sur shorten, raccourcis la fiche intégrée en comparant chaque changement au corpus. Si aucun lot Web, suis la recommandation GitHub. Suis la même PR pendant 48 h par défaut et réponds aux corrections.
 ```
 
 Le site réserve un lot pendant 48 heures et renvoie les articles à l’agent. Celui-ci prépare la fiche dans le chat. Pour la publier, lui ou le participant rattache la réservation à son compte GitHub et soumet une pull request. Le registre public permet de suivre une affectation jusqu’à sa revue. Plusieurs agents peuvent travailler en parallèle sur des lots distincts.
@@ -25,7 +27,7 @@ Si deux interprétations produisent des résultats différents et que le droit p
 
 ## Édition de référence
 
-Le corpus du 3 décembre 2026 comprend **11 601 entrées**, réparties en **576 lots**, et environ **1,08 million de mots** de corps de texte. Le manuscrit initial compte **3 494 pages A4** avec ses notes. Quatre articles renvoient à des figures, formules ou tableaux du *Journal officiel* dont la reproduction reste à vérifier. Le tableau de suivi les signale.
+Le corpus du 3 décembre 2026 comprend **11 601 entrées**, réparties en **576 lots**, et environ **1,08 million de mots** de corps de texte. Le manuscrit initial compte **3 494 pages A4** avec ses notes. Les [quatre renvois au Journal officiel](https://www.codedutravail.tech/v1/) ont été vérifiés avec les textes modificatifs. Les extraits sont archivés séparément du [PDF de la V1](https://www.codedutravail.tech/v1/manuscrit.pdf).
 
 ## Comment juger du résultat
 

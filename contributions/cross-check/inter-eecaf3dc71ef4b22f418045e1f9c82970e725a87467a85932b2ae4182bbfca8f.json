@@ -1,0 +1,43 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-eecaf3dc71ef4b22f418045e1f9c82970e725a87467a85932b2ae4182bbfca8f",
+  "conclusion": "garder-distinct",
+  "text": "Non. L’article R. 4314-15 règle lui-même la décision de recouvrement : montant communiqué, observations dans le mois, décision seulement « à l’expiration de ce délai ». Cette règle spéciale l’emporte sur la règle générale de la section. L’urgence de l’article R. 4314-17 tient à la santé, à la sécurité ou à un intérêt public protégé par la réglementation des équipements ; le remboursement de frais déjà exposés n’y répond pas. Rédaction commune testée : « Avant toute mesure, recouvrement ou amende, l’opérateur présente ses observations, sauf urgence ». Elle est rejetée : elle supprimerait le mois garanti pour les frais et pour l’amende, ainsi que le minimum de dix jours ouvrables de R. 4314-17 pour les mesures ; elle ne qualifierait plus l’urgence et ne prévoirait ni l’audition de l’opérateur dans les meilleurs délais ni le réexamen rapide de la mesure. Les cas supposent une autorité relevant du ministre chargé du travail ou de l’agriculture (R. 4314-2).",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000045645648",
+      "analysis": "R. 4314-15 (version du 25 avril 2022) organise le recouvrement des coûts : montant envisagé, délai d’un mois, décision et titre de perception après ce délai. Il ne réserve pas l’urgence. Les frais sont déjà exposés quand l’autorité les réclame."
+    },
+    {
+      "article_id": "LEGIARTI000045645781",
+      "analysis": "R. 4314-17 (version du 25 avril 2022) vaut pour les mesures, décisions ou injonctions « prévue par la présente section », dont l’article R. 4314-15 fait partie. Son premier alinéa fixe un minimum de dix jours ouvrables ; le second n’écarte la consultation qu’en cas d’urgence de sécurité ou d’intérêt public protégé, avec réexamen rapide."
+    },
+    {
+      "article_id": "LEGIARTI000045646034",
+      "analysis": "R. 4755-2 (version du 25 avril 2022) donne un mois d’observations avant l’amende, sans réserve d’urgence. Il est hors de la section de l’article R. 4314-17, qui ne l’atteint donc pas. Sa construction, identique à celle de l’article R. 4314-15, confirme que les décisions pécuniaires suivent un délai ferme."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000045645648", "LEGIARTI000045645781", "LEGIARTI000045646034"],
+      "facts": "L’autorité relevant du ministre chargé du travail a établi par ses propres contrôles la non-conformité de machines mises sur le marché par un importateur, au moyen d’essais qui lui ont coûté 8 000 euros. Elle lui réclame ces frais.",
+      "source_outcome": "Elle communique le montant, attend un mois, puis notifie sa décision.",
+      "draft_outcome": "Hors urgence, l’opérateur est entendu, mais sans délai d’un mois garanti. Le résultat diffère des sources."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000045645648", "LEGIARTI000045645781", "LEGIARTI000045646034"],
+      "facts": "L’autorité relevant du ministre chargé du travail a établi par ses propres essais la non-conformité d’une machine dangereuse. Elle en ordonne d’urgence le retrait du marché et veut le même jour recouvrer les frais de ces essais.",
+      "source_outcome": "Le retrait peut se faire sans consultation ; le recouvrement attend le mois d’observations.",
+      "draft_outcome": "Les deux décisions pourraient être prises sans consultation. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000045645648", "LEGIARTI000045645781", "LEGIARTI000045646034"],
+      "facts": "L’autorité ordonne en urgence l’arrêt de la vente, sans réclamer de frais ni d’amende.",
+      "source_outcome": "L’article R. 4314-17 permet d’agir sans consultation, avec audition et réexamen rapides.",
+      "draft_outcome": "L’urgence, non qualifiée, permet d’agir aussitôt, mais l’opérateur n’a plus la garantie d’être entendu dans les meilleurs délais ni celle d’un réexamen rapide. Le résultat diffère des sources."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018767236",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006904602"
+      ],
+      "facts": "Le contrat d’une mannequin distingue le salaire de tournage de 1 000 euros et une rémunération d’exploitation ultérieure dont la présence physique de la mannequin n’est pas requise. Cette dernière est calculée par une formule unique, stipulée indivisible : le plus élevé de 40 % du salaire de tournage et de 5 % du produit d’exploitation. Le produit s’élève à 12 000 euros. Dans la variante, la formule est 5 % du produit sans minimum lié au salaire.",
+      "expected": "La formule principale et la variante donnent 600 euros. Dans les deux rédactions, la formule principale ne satisfait pas à l’exclusion du salaire prévue par L. 7123-6, tandis que la variante y satisfait.",
+      "reasoning": "La formule principale conserve une dépendance contractuelle au salaire par son plancher. Le fait que ce plancher soit inopérant sur le produit réalisé ne supprime pas cette dépendance. La variante ne dépend que du produit et la condition d’absence de présence physique est remplie."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006904606"
+      ],
+      "facts": "Une mannequin salariée d’une agence accomplit deux prestations distinctes dans le même mois, rémunérées chacune 900 euros hors indemnité de congé payé. La première a lieu un lundi, la seconde le vendredi. Les indemnités calculées selon la durée n’excèdent pas le plancher légal. L’agence verse 70 euros le lundi et 110 euros le vendredi en soutenant que le total de 180 euros suffit.",
+      "expected": "Dans les deux rédactions, il manque 20 euros à la fin de la première prestation. Le versement de 110 euros dépasse le minimum pour la seconde et ne rend pas le premier versement conforme à son échéance.",
+      "reasoning": "Le plancher de 90 euros s’apprécie pour chaque prestation. L’indemnité est exigible à la fin de la prestation correspondante. L’agrégation mensuelle masque le déficit du lundi et ne modifie pas son échéance."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006904620"
+      ],
+      "facts": "Après défaillance d’une agence et épuisement de sa garantie financière, il reste dû pour la prestation effectuée pour l’utilisateur A 500 euros de salaire et 140 euros de cotisations obligatoires à l’organisme de sécurité sociale dont relève la salariée. Il reste également dû 210 euros de cotisations pour une prestation distincte effectuée uniquement pour l’utilisateur B. Les sommes sont ventilées par prestation et les conditions procédurales de la substitution sont réputées satisfaites.",
+      "expected": "Dans les deux rédactions, A paie les 500 euros à la salariée et les 140 euros à l’organisme. Les 210 euros concernant la prestation pour B restent hors du périmètre de la substitution de A.",
+      "reasoning": "L’insuffisance de la garantie déclenche la substitution pour les sommes restant dues aux salariés et à leurs organismes de sécurité sociale. Le texte la limite à la prestation effectuée pour le compte de l’utilisateur concerné."
+    }
+  ]
+}
