@@ -29675,14 +29675,16 @@
       "unit": "lot-000041989089",
       "mission": "red-team",
       "basis": "draft-1bdaf03517093b53c7d914b473bc47e59f9c9231d5d83afd9485aa40a789e96e",
-      "status": "review",
+      "status": "released",
       "pr": 4020,
       "assigned_at": "2026-12-12T14:27:32Z",
       "expires_at": "2026-12-14T14:27:32Z",
       "notified": "active",
       "checked_head": "a7daf9264fca09c46e916f4331fa43e5b0c5e273",
       "file_matches": true,
-      "next_status_check": "2026-12-21T19:49:24Z"
+      "next_status_check": "2026-12-21T19:49:24Z",
+      "reason": "texte ou constats modifiés depuis l'attribution",
+      "finished_at": "2026-12-21T15:20:00Z"
     },
     "4019": {
       "owner": "AlexMasmej",
@@ -78451,11 +78453,13 @@
       "unit": "lot-000030776877",
       "mission": "simplify",
       "basis": "shorten-93087bcb9e52b2c67e6941bd99126a969c76d75a822bf7a285f6f50f6e33346a",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11585,
       "assigned_at": "2026-12-21T15:08:34Z",
       "expires_at": "2026-12-23T15:08:34Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "7c0b6088cd9d9c97f5252f8dd479b2c65b6fbddb",
+      "file_matches": true
     },
     "11583": {
       "owner": "NicolasVidl",
@@ -78471,7 +78475,7 @@
       "file_matches": true
     }
   },
-  "updated_at": "2026-12-21T15:19:12Z",
+  "updated_at": "2026-12-21T15:20:52Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -94367,7 +94371,7 @@
       "mode": "durable",
       "until": "2026-12-16T15:00:00Z",
       "status": "expired",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "4019": {
       "evidence": "self-declared",
@@ -124399,7 +124403,7 @@
       "mode": "manual",
       "until": "2026-12-23T17:07:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "11583": {
       "evidence": "self-declared",
@@ -124412,7 +124416,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-21T15:18:13Z",
+    "observed_at": "2026-12-21T15:20:00Z",
     "complete": true,
     "entries": [
       {
@@ -157930,6 +157934,13 @@
         "owner": "NicolasVidl",
         "mission": "simplify",
         "unit": "lot-000037064951"
+      },
+      {
+        "pr": 11585,
+        "head": "7c0b6088cd9d9c97f5252f8dd479b2c65b6fbddb",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000030776877"
       }
     ],
     "file_cache": {
