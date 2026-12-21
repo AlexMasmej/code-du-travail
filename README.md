@@ -42,6 +42,26 @@ Le manuscrit contient le texte de référence pour chaque partie encore intacte.
 
 Le projet reprend la méthode de rédaction et de contre-expertise étudiée dans *The Source Code of Law*. Cette expérience porte exclusivement sur le Code du travail et fixe sa propre référence à droit constant. [Étude antérieure](https://thesourcecodeoflaw.com/)
 
+## Repérer les répétitions et vérifier les renvois en V2
+
+L’outil facultatif lit les [deux relevés de DakotaTexas](https://github.com/DakotaTexas/code-du-travail-renvois/tree/e05e1c8ee3666ea9b48c4e132fd576e503de5455/resultats). Il contrôle les empreintes des fichiers locaux et rattache chaque signalement à la version exacte de l’article citant. Les dix cas de la campagne du 16 décembre demandent une vérification à la date du corpus, le 3 décembre 2026.
+
+Dans l’environnement Python du manuscrit (`scripts/requirements-print.txt`), depuis la base de confiance du dépôt, exécuter les commandes suivantes.
+
+```sh
+dossier=$(mktemp -d)
+base=https://raw.githubusercontent.com/DakotaTexas/code-du-travail-renvois/e05e1c8ee3666ea9b48c4e132fd576e503de5455/resultats
+for fichier in renvois.json renvois-v2.json; do
+  curl -fsSL "$base/$fichier" -o "$dossier/$fichier" || break
+done
+python3 scripts/audit.py renvois "$dossier" --lot lot-000037890246
+```
+
+Omettre `--lot` pour parcourir le manuscrit. Avec un lot, ajouter `--proposition chemin/fiche.json` pour comparer une fiche à la rédaction intégrée.
+
+- `pistes_integrees` classe les passages répétés dans des sections distinctes du lot, avec au moins un renvoi interne commun confirmé par les liens du corpus. Les articles signalés sont exclus comme sources et comme cibles communes. Le volume répété ne préjuge pas du gain possible. Relire notamment le sens de « au I » dans chaque article et conserver les délais propres à chaque situation.
+- `signalements` distingue le corps du texte, la note et les sections regroupées. Le comptage porte sur les numéros explicites préfixés par L, R ou D. La valeur `null` impose une lecture manuelle. Vérifier toujours le code, la subdivision, les bornes et les exceptions. Un numéro identique peut changer de portée et une reprise par « cette date » peut faire baisser le compte. Aucun signalement ne justifie à lui seul une suppression ou une correction.
+
 ## Réutilisation
 
 Le logiciel et sa documentation sont distribués sous [licence MIT](LICENSE). Les rédactions et analyses originales soumises pour publication sont proposées sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). La provenance et les conditions de réutilisation du corpus juridique sont précisées dans son manifeste. Les contributeurs sont crédités dans l’historique public des PR.
