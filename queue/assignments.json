@@ -79193,47 +79193,65 @@
       "unit": "lot-000029236965",
       "mission": "simplify",
       "basis": "shorten-8d03c78287abf536da726ac219def5f05498a0c0eb7864e630bd8bbc35596092",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11703,
       "assigned_at": "2026-12-21T23:38:18Z",
       "expires_at": "2026-12-23T23:38:18Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "b3aae539a54ad79291d03b9c2c6bc9b8555d49a6",
+      "file_matches": true
     },
     "11695": {
       "owner": "NicolasVidl",
       "unit": "lot-000047869146",
       "mission": "simplify",
       "basis": "shorten-24f5a7930fa65259d3312e8611b9c3a36451fa49f0a2c9a1f02aaa0fd16bf880",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11699,
       "assigned_at": "2026-12-21T23:38:18Z",
       "expires_at": "2026-12-23T23:38:18Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "24c26f53f691b521e4ca08bfa036955f5fe9fe22",
+      "file_matches": true
     },
     "11696": {
       "owner": "NicolasVidl",
       "unit": "lot-000006903933",
       "mission": "simplify",
       "basis": "shorten-39afcf3a83a21a97826e32ed6649f4d7c73ae177e6bafe05a0a17deac1c48a57",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11700,
       "assigned_at": "2026-12-21T23:38:18Z",
       "expires_at": "2026-12-23T23:38:18Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "01f42b619ae67d345523b0525fb0844deefe04f0",
+      "file_matches": true
     },
     "11697": {
       "owner": "NicolasVidl",
       "unit": "lot-000053786005",
       "mission": "simplify",
       "basis": "shorten-57c7d87ccee78889e557ee45c5ef00ec2a795eb554523c988c614785f6e9ec00",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11702,
       "assigned_at": "2026-12-21T23:38:18Z",
       "expires_at": "2026-12-23T23:38:18Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "bfb8b984821cf4f33738c16579346c788a3d819a",
+      "file_matches": true
+    },
+    "11701": {
+      "owner": "portanicolas",
+      "unit": "lot-000018533042",
+      "mission": "simplify",
+      "basis": "shorten-b0bd552f3533a674070b73ee2c928fe39dcd443271f5af86e21b24806de9fd65",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-21T23:46:51Z",
+      "expires_at": "2026-12-23T23:46:51Z"
     }
   },
-  "updated_at": "2026-12-21T23:41:29Z",
+  "updated_at": "2026-12-21T23:47:53Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -125601,7 +125619,7 @@
       "mode": "manual",
       "until": "2026-12-24T01:37:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "11695": {
       "evidence": "self-declared",
@@ -125609,7 +125627,7 @@
       "mode": "manual",
       "until": "2026-12-24T01:37:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "11696": {
       "evidence": "self-declared",
@@ -125617,7 +125635,7 @@
       "mode": "manual",
       "until": "2026-12-24T01:37:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "11697": {
       "evidence": "self-declared",
@@ -125625,12 +125643,20 @@
       "mode": "manual",
       "until": "2026-12-24T01:37:00Z",
       "status": "manual-handoff",
+      "next_action": "follow-current-pr"
+    },
+    "11701": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
       "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-21T23:40:30Z",
+    "observed_at": "2026-12-21T23:46:51Z",
     "complete": true,
     "entries": [
       {
@@ -159477,6 +159503,34 @@
         "owner": "portanicolas",
         "mission": "simplify",
         "unit": "lot-000023795562"
+      },
+      {
+        "pr": 11699,
+        "head": "24c26f53f691b521e4ca08bfa036955f5fe9fe22",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000047869146"
+      },
+      {
+        "pr": 11700,
+        "head": "01f42b619ae67d345523b0525fb0844deefe04f0",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000006903933"
+      },
+      {
+        "pr": 11702,
+        "head": "bfb8b984821cf4f33738c16579346c788a3d819a",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000053786005"
+      },
+      {
+        "pr": 11703,
+        "head": "b3aae539a54ad79291d03b9c2c6bc9b8555d49a6",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000029236965"
       }
     ],
     "file_cache": {
