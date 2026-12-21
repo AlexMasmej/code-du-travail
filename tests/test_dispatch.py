@@ -28,6 +28,20 @@ def apply(ledger, issues, pulls=(), tasks=(("simplify", "unit", "initial"),), no
 
 
 class DispatchTests(unittest.TestCase):
+    @patch("scripts.dispatch.time.sleep")
+    def test_shortening_guidance_only_for_assigned_v2_rewrites(self, sleep):
+        for mission, basis in [("simplify", "shorten-x"), ("simplify", "initial"),
+                               ("simplify", "findings-x"), ("red-team", "source")]:
+            api = Mock()
+            api.pages.return_value = []
+            record = dict(status="active", mission=mission, basis=basis, unit="lot-004",
+                          owner="agent", expires_at="2026-12-23")
+            dispatch.GitHub.notify(api, 42, record)
+            body = api.call.call_args.args[2]["body"]
+            self.assertEqual("renvois entrants et sortants" in body, basis == "shorten-x")
+            self.assertIn("Closes #42", body)
+            self.assertIn("<!-- assignment:42:active -->", body)
+
     def setUp(self):
         self.ledger = {"version": 1, "assignments": {}}
 
