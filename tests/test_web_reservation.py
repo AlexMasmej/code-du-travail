@@ -242,6 +242,12 @@ switch (process.argv[2]) {
     }
     assert.equal(f.state.writes, 0);
     assert.equal((await f.request(claim(ticketA))).body.basis, v2.basis);
+    const receipt = (await f.request(plain(claim(ticketA)))).body;
+    assert(receipt.includes(v2.basis));
+    assert.match(receipt, /renvois entrants et sortants/);
+    assert.match(receipt, /notes comprises/);
+    assert.match(receipt, /cas courant et un cas limite/);
+    assert.equal(f.state.writes, 1);
     // Exhaustion must never reserve a second ticket or include it in the GitHub request.
     for (const mission of ['simplify', 'next']) {
       for (const [url, status] of [[inspect(mission), 200], [claim(ticketB, mission), 409]]) {
