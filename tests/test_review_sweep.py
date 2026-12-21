@@ -1439,6 +1439,7 @@ class ReviewSweepTests(unittest.TestCase):
         body = api.posted[0][1]["body"]
         self.assertEqual(body.splitlines()[0], "@codex review")
         self.assertIn("chaque règle", body)
+        self.assertIn("renvois entrants et sortants", body)
         self.assertIn("cas limite indépendant", body)
         self.assertEqual(body.splitlines()[-1], MARKER.format(head=HEAD, base=BASE))
         self.assertIn("5 PR ouvertes", summary[0])
@@ -2796,6 +2797,23 @@ class SweepAdmissionTests(unittest.TestCase):
         self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
         self.assertEqual(self.writes, [])
 
+    def test_simplify_lane_matches_bot_owner_from_both_author_queries(self):
+        import re
+        from review_sweep import ONE, PAGE
+
+        row = dict(pr=11101, unit="lot-000018765556", owner="nanocorp-app[bot]")
+        pr, _, _ = admission_fixture(row["pr"], source=REPO)
+        pr["files"]["nodes"][0]["path"] = f"contributions/simplify/{row['unit']}.json"
+        actor = {"login": "nanocorp-app", "__typename": "Bot"}
+        for name, query in (("page", PAGE), ("one", ONE)):
+            with self.subTest(query=name):
+                # Project the PR author, not the nested comment author, onto the requested fields.
+                fields = re.search(r"\bauthor\s*\{([^}]*)\}", query.split("comments", 1)[0])[1].split()
+                pr["author"] = {key: value for key, value in actor.items() if key in fields}
+                self.assertTrue(simplify_lane_matches(pr, row, "main"))
+                pr["author"]["__typename"] = "User"
+                self.assertFalse(simplify_lane_matches(pr, row, "main"))
+
     @patch("review_sweep.get_ledger")
     def test_simplify_lane_rotates_only_initial_review_grants_and_caches_snapshot(self, ledger):
         def grant(n, **overrides):
@@ -2817,6 +2835,46 @@ class SweepAdmissionTests(unittest.TestCase):
         self.api.usage.remaining = {"core": "400"}
         self.assertIsNone(simplify_admission_candidate(self.api, self.state, tick + 360))
         ledger.assert_called_once_with(self.api)
+
+    def test_initial_rotation_prefers_unreserved_head_without_dropping_reserved_work(self):
+        tick = NOW.timestamp()
+        lane = {"rows": {str(n): {"pr": n} for n in (9, 10)}, "refreshed_at": tick,
+                "checked": {"9": tick - 5, "10": tick - 50}}
+        self.state["simplify_lane"] = lane
+        self.state["substantive_reviews"] = {"10": {"head": HEAD, "last_verdict": None}}
+        dispatch = {"pair": [HEAD, BASE, [None, None, None]], "expires": tick + 90}
+        self.state["dispatches"] = {"review.yml:10": deepcopy(dispatch)}
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick)["pr"], 9)
+        self.assertEqual(lane["checked"]["10"], tick - 50)
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 90)["pr"], 10)
+        self.assertEqual(self.state["dispatches"]["review.yml:10"], dispatch)
+        self.assertFalse(self.writes)
+
+    def test_initial_rotation_uses_the_reservation_written_by_sweep(self):
+        pr = self.add(9)
+        pr["updatedAt"] = stamp(-1200)
+        pr["comments"]["nodes"] = []
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual(len(self.writes), 1)
+        tick = NOW.timestamp()
+        self.state["simplify_lane"] = {"rows": {"9": {"pr": 9}, "8": {"pr": 8}},
+                                       "checked": {}, "refreshed_at": tick}
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 65)["pr"], 8)
+        self.assertEqual(len(self.writes), 1)
+
+    def test_initial_rotation_keeps_live_fallback_and_new_heads(self):
+        tick = NOW.timestamp()
+        self.state["simplify_lane"] = {"rows": {"10": {"pr": 10}, "9": {"pr": 9}},
+                                       "checked": {}, "refreshed_at": tick}
+        self.state["substantive_reviews"] = {"10": {"head": HEAD}, "9": {"head": HEAD}}
+        self.state["dispatches"] = {f"review.yml:{n}": {
+            "pair": [HEAD, BASE, [None, None, None]], "expires": tick + 200} for n in (9, 10)}
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick)["pr"], 10)
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 31)["pr"], 9)
+        self.state["substantive_reviews"]["9"]["head"] = "e" * 40
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 62)["pr"], 9)
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 93, skip={9})["pr"], 10)
+        self.assertFalse(self.writes)
 
     def test_ten_main_advances_do_not_repeat_gate_for_admitted_correction_but_new_verdict_does(self):
         pr, gate = self.pending_corrected_review()
@@ -3659,3 +3717,71 @@ class LegacyLatencyReceiptTests(unittest.TestCase):
         run["head_branch"]="main"
         lines[1],lines[2]=lines[2],lines[1]
         self.assertFalse(check(82))
+
+
+import review_sweep as v2_worker
+
+
+def v2_grant(number, basis="initial", **overrides):
+    return dict({"mission": "simplify", "basis": basis, "status": "review",
+                 "unit": "lot-" + str(number), "owner": "contributor", "pr": number}, **overrides)
+
+
+class SimplifyV2AdmissionTests(unittest.TestCase):
+    def setUp(self):
+        self.api = Mock()
+        self.state = {}
+        self.now = 1800000000
+        self.ledger = {"version": 1, "assignments": {
+            str(n): v2_grant(n, basis) for n, basis in
+            [(1, "initial"), (2, "initial"), (3, "findings-a"), (4, "shorten-b"), (5, "shorten-c")]}}
+        self.ready = patch.object(v2_worker, "background_repair_ready", return_value=True).start()
+        self.read = patch.object(v2_worker, "get_ledger", return_value=self.ledger).start()
+        self.addCleanup(patch.stopall)
+
+    def choose(self, skip=()):
+        result = v2_worker.simplify_admission_candidate(self.api, self.state, self.now, skip=skip)
+        self.now += 30
+        return result
+
+    def test_three_initial_slots_then_one_v2_and_round_robin(self):
+        rows = [self.choose() for _ in range(8)]
+        self.assertEqual([r["stage"] for r in rows], ["initial"] * 3 + ["v2"] + ["initial"] * 3 + ["v2"])
+        self.assertEqual([r["pr"] for r in rows if r["stage"] == "v2"], [5, 4])
+        self.read.assert_called_once_with(self.api)
+
+    def test_v2_uses_all_slots_if_no_initial_or_correction(self):
+        for key in ["1", "2", "3"]:
+            self.ledger["assignments"][key]["status"] = "done"
+        self.assertEqual([self.choose()["pr"] for _ in range(4)], [5, 4, 5, 4])
+
+    def test_corrections_have_priority_over_v2_without_first_pass(self):
+        self.ledger["assignments"]["1"]["status"] = "done"
+        self.ledger["assignments"]["2"]["status"] = "released"
+        self.assertEqual([self.choose()["stage"] for _ in range(4)], ["findings"] * 3 + ["v2"])
+
+    def test_inflight_priority_cannot_starve_unreserved_v2_and_no_extra_read(self):
+        head = "a" * 40
+        self.state["substantive_reviews"] = {str(n): {"head": head} for n in (1, 2)}
+        self.state["dispatches"] = {f"review.yml:{n}": {
+            "pair": [head, "b" * 40, [None, None, None]], "expires": self.now + 180} for n in (1, 2)}
+        self.assertEqual(self.choose()["stage"], "v2")
+        self.read.assert_called_once_with(self.api)
+
+    def test_exclude_conflicting_duplicate_or_untrusted_rows(self):
+        self.ledger["assignments"].update({"6": v2_grant(6, "shorten-d", status="active"),
+            "7": v2_grant(7, "shorten-e", mission="red-team"), "8": v2_grant(8, "unknown"),
+            "duplicate": v2_grant(4, "shorten-other")})
+        self.assertEqual(self.choose(skip={1, 2, 3, 5}), None)
+        self.assertNotIn("4", self.state["simplify_lane"]["rows"])
+        self.assertEqual(set(self.state["simplify_lane"]["rows"]), {"1", "2", "3", "5"})
+        self.ready.return_value = False
+        self.assertIsNone(self.choose())
+        self.read.assert_called_once_with(self.api)
+
+    def test_slot_survives_snapshot_refresh(self):
+        for _ in range(3):
+            self.choose()
+        self.now += v2_worker.SIMPLIFY_SNAPSHOT_INTERVAL
+        self.assertEqual(self.choose()["stage"], "v2")
+        self.assertEqual(self.read.call_count, 2)
