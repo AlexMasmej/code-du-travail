@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-4f32c4799ca2cbf6029ee7dcbe07f73da2fda174e421b7c26ba2caeb1ff51fdc",
+  "conclusion": "regrouper",
+  "text": "Première question. Non : dans une entreprise d’au moins cinquante salariés dotée d’un comité, le projet de licencier un représentant de proximité est soumis à ce comité, même si son site n’en a pas en propre. Ce représentant est membre du comité ou désigné par lui (L. 2313-7), et le Conseil d’État juge la consultation requise « dans tous les cas » à partir de cinquante salariés (avis n° 453069 du 29 décembre 2021). Seconde question. Oui : « L. 2431-3 » est une erreur de renvoi pour L. 2421-3. Les conditions dans lesquelles l’avis n’est pas requis sont celles de L. 2421-3, que cet avis combine avec d’autres articles : moins de cinquante salariés, sauf accord prévoyant la consultation. Le troisième alinéa vise un autre cas, l’absence de comité. Rédaction proposée à R. 2421-8 : remplacer « l’article L. 2431-3 » par « l’article L. 2421-3 ». Le reste est inchangé.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000036262703",
+      "analysis": "L. 2421-3 (version du 1er janvier 2018) soumet au comité le licenciement de l’élu, du représentant syndical ou du représentant de proximité, « dans les conditions prévues à la section 3 », propre aux entreprises d’au moins cinquante salariés. La saisine directe suppose l’absence de comité compétent. Assimiler l’établissement au lieu de travail ne sert qu’à désigner l’inspecteur saisi d’une demande pour motif personnel."
+    },
+    {
+      "article_id": "LEGIARTI000036482931",
+      "analysis": "R. 2421-8 (version du 1er janvier 2018) place l’entretien préalable avant la consultation du comité ou, à défaut, avant la demande d’autorisation. Ses deux derniers alinéas ont le même effet dans deux situations différentes : un comité existe sans que son avis soit requis, ou il n’y a pas de comité."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000036262703", "LEGIARTI000036482931"],
+      "facts": "Une entreprise de deux cents salariés a un comité social et économique unique. Elle envisage de licencier, pour un motif personnel, un représentant de proximité travaillant sur un site éloigné, sans comité propre.",
+      "source_outcome": "Le comité de l’entreprise doit être consulté (L. 2421-3). L’entretien préalable a lieu avant cette consultation (premier alinéa de R. 2421-8). L’inspecteur du travail du site est ensuite saisi.",
+      "draft_outcome": "La correction du renvoi ne touche pas ce cas. L’entretien a lieu avant la consultation du comité. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000036262703", "LEGIARTI000036482931"],
+      "facts": "Une entreprise de trente salariés, dotée d’un comité social et économique, envisage de licencier un membre élu. Aucun accord ne prévoit de consulter le comité.",
+      "source_outcome": "L’avis du comité n’est pas requis au-dessous de cinquante salariés (L. 2421-3). L’entretien a lieu avant la demande d’autorisation (deuxième alinéa de R. 2421-8, malgré le renvoi erroné).",
+      "draft_outcome": "L’avis n’est pas requis dans les conditions de L. 2421-3. L’entretien a lieu avant la demande. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000036262703", "LEGIARTI000036482931"],
+      "facts": "Une entreprise a constaté régulièrement l’absence de candidats lors du renouvellement de son comité : elle n’en a plus. Elle envisage de licencier un ancien élu encore protégé.",
+      "source_outcome": "À défaut de comité, l’inspecteur du travail est saisi directement (L. 2421-3) et l’entretien a lieu avant la demande (troisième alinéa de R. 2421-8).",
+      "draft_outcome": "Le troisième alinéa est inchangé. L’entretien a lieu avant la demande. Le résultat est le même."
+    }
+  ]
+}
