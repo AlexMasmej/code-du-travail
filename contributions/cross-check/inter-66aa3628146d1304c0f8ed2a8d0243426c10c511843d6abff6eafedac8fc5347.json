@@ -1,0 +1,50 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-66aa3628146d1304c0f8ed2a8d0243426c10c511843d6abff6eafedac8fc5347",
+  "conclusion": "regrouper",
+  "text": "Oui. Le 1° de l’article R. 1462-1 répète « Lorsque lorsque » ; sa note fait lire « Lorsque la valeur… ». La répétition est une coquille sans portée normative : la corriger dans le texte ne change aucune règle. Le même 1° renvoie au « taux de compétence fixé par décret » sans indiquer où il figure, alors que l’article D. 1462-3 le fixe à 5 000 euros pour les instances introduites à compter du 1er septembre 2020, en application de l’article L. 1462-1. Rédaction proposée du 1° de R. 1462-1 : « 1° Lorsque la valeur totale des prétentions d’aucune des parties ne dépasse le taux de compétence fixé par décret (D. 1462-3 : 5 000 euros) ; ». Le renvoi oriente sans figer le montant au rang de l’article R. 1462-1 ; la note devient sans objet.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006901557",
+      "analysis": "L. 1462-1 (version du 1er mai 2008) ouvre l’appel contre les jugements des conseils de prud’hommes, qui statuent toutefois en dernier ressort en dessous d’un taux fixé par décret. Il ne fixe pas le taux."
+    },
+    {
+      "article_id": "LEGIARTI000018535934",
+      "analysis": "R. 1462-1 (version du 1er mai 2008) fait statuer le conseil en dernier ressort lorsque la valeur totale des prétentions d’aucune des parties ne dépasse le taux de compétence fixé par décret (1°), et pour la remise, même sous astreinte, de certificats de travail, bulletins de paie ou pièces dues, sauf premier ressort en raison du montant des autres demandes (2°). Son 1° répète « Lorsque » ; la note le fait lire une seule fois."
+    },
+    {
+      "article_id": "LEGIARTI000042244522",
+      "analysis": "D. 1462-3 (version du 20 août 2020) fixe le taux de compétence en dernier ressort à 5 000 euros, pour les instances introduites à compter du 1er septembre 2020 selon sa note. C’est le taux auquel renvoient L. 1462-1 et le 1° de R. 1462-1."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006901557", "LEGIARTI000018535934", "LEGIARTI000042244522"],
+      "facts": "Une salariée saisit en 2026 le conseil de prud’hommes de demandes d’un montant total de 4 000 euros ; l’employeur ne forme aucune demande.",
+      "source_outcome": "La valeur des prétentions ne dépasse pas 5 000 euros : le conseil statue en dernier ressort (1° de R. 1462-1, D. 1462-3).",
+      "draft_outcome": "Le texte corrigé et son renvoi donnent le même taux : dernier ressort. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006901557", "LEGIARTI000018535934", "LEGIARTI000042244522"],
+      "facts": "Les demandes d’un salarié, en 2026, s’élèvent exactement à 5 000 euros.",
+      "source_outcome": "Le taux n’est pas dépassé : le jugement est rendu en dernier ressort.",
+      "draft_outcome": "Même formule « ne dépasse » : dernier ressort. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006901557", "LEGIARTI000018535934", "LEGIARTI000042244522"],
+      "facts": "Les demandes d’un salarié, en 2026, s’élèvent à 5 001 euros.",
+      "source_outcome": "Le taux est dépassé : le jugement est rendu en premier ressort et l’appel est ouvert (L. 1462-1).",
+      "draft_outcome": "Même taux : premier ressort. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006901557", "LEGIARTI000018535934", "LEGIARTI000042244522"],
+      "facts": "Un salarié demande en 2026 la remise sous astreinte de ses bulletins de paie et, en outre, 7 000 euros de rappel de salaire.",
+      "source_outcome": "La demande de remise relève du 2°, mais le montant des autres demandes dépasse le taux : le jugement est rendu en premier ressort.",
+      "draft_outcome": "Le 2° n’est pas modifié : premier ressort. Le résultat est le même."
+    }
+  ]
+}
