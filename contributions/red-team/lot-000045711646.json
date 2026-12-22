@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000045711646",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018521466",
+        "LEGIARTI000006904639",
+        "LEGIARTI000006904640"
+      ],
+      "facts": "Pour un enfant non scolarisé de vingt mois, une agence prévoit trois sélections préalables à une activité de mannequin, lundi, mercredi et vendredi de la même semaine, chacune de vingt minutes. Aucun emploi ni autre essai n’est prévu.",
+      "expected": "La troisième journée ne peut être autorisée dans cette semaine, même si les trois sélections totalisent seulement une heure.",
+      "reasoning": "Les vingt minutes continues par jour et les soixante minutes hebdomadaires respectent les plafonds de R. 7124-27 pris en application de L. 7124-6, inchangés dans la réécriture. L. 7124-7 limite séparément à deux les jours ouverts à la sélection de cet enfant. L’absence d’embauche ne retire pas les essais du décompte."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018521466",
+        "LEGIARTI000006904639",
+        "LEGIARTI000006904640"
+      ],
+      "facts": "Un enfant de vingt mois non scolarisé participe à une seule sélection pour une activité de mannequin le mardi, de 10 h à 10 h 31 sans interruption. Aucune autre activité de mannequin n’est prévue cette semaine.",
+      "expected": "La séquence de trente et une minutes excède d’une minute la durée continue autorisable malgré le respect des limites journalière et hebdomadaire.",
+      "reasoning": "Le mardi unique respecte L. 7124-7. Pour cet âge, R. 7124-27 fixe dans le cadre de L. 7124-6 une heure par jour et deux heures par semaine. La réécriture conserve le mot « dont » et la demi-heure maximale en continu. Le solde journalier disponible ne prolonge pas la séquence."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018521466",
+        "LEGIARTI000006904639",
+        "LEGIARTI000006904640"
+      ],
+      "facts": "Deux enfants non scolarisés, l’un de cinq mois et l’autre de huit mois, suivent chacun deux sélections de mannequin de trente minutes le mardi, séparées par trois heures de repos complet, et une de quinze minutes le jeudi de la même semaine. Aucune autre activité n’est prévue.",
+      "expected": "La sélection du jeudi dépasse le plafond hebdomadaire du premier enfant de quinze minutes. Pour le second, les limites de durée et de jours examinées sont respectées.",
+      "reasoning": "Les deux jours satisfont à L. 7124-7. La source et la réécriture de R. 7124-27 maintiennent pour ces deux enfants une heure au plus par jour et trente minutes de suite. En revanche, les soixante-quinze minutes cumulées dépassent l’heure applicable à cinq mois et restent sous les deux heures applicables à huit mois. L. 7124-6 impose de vérifier aussi le cumul hebdomadaire."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Une troisième journée de sélection sans embauche reste-t-elle possible pour un enfant non scolarisé de vingt mois si les trois séances réunies ne consomment que la moitié du plafond hebdomadaire de R. 7124-27 ?",
+      "article_ids": [
+        "LEGIARTI000018521466",
+        "LEGIARTI000006904640",
+        "LEGIARTI000006904639"
+      ]
+    }
+  ]
+}
