@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0951250b153ef864f7390b4563de7bc5d7ae44cc95e79bce06f3dbcbfc7fe21a",
+ "conclusion": "regrouper",
+ "text": "Oui. L'employeur couvert par un accord agréé en faveur des travailleurs handicapés s'acquitte de son obligation d'emploi par la mise en œuvre de l'accord ; en contrepartie, il finance le programme au moins à hauteur de ce qu'il aurait versé au titre de la contribution annuelle de L. 5212-10. R. 5212-17 2° fait établir, au terme de l'accord, le solde des dépenses exposées pour le programme « au regard du montant des contributions » : le pluriel et la place du bilan (bilan récapitulatif de l'accord pluriannuel, après les bilans annuels du 1°) désignent la somme des contributions annuelles théoriques de chacune des années couvertes par l'accord, calculées selon les modalités du décret prévu par L. 5212-10. Ce solde permet de vérifier que les dépenses ont au moins égalé ces contributions ; le reliquat éventuel donne lieu aux suites prévues par la réglementation. Les deux articles se lisent ensemble ; préciser « des contributions annuelles dues au titre de chacune des années de l'accord » lèverait l'ambiguïté.",
+ "sources": [
+  {"article_id": "LEGIARTI000037388673", "analysis": "L5212-10 fixe le principe d'une contribution annuelle, plafonnée à 600 fois le SMIC horaire par bénéficiaire manquant (1 500 fois en cas d'inaction prolongée), dont le calcul est renvoyé au décret. C'est l'étalon annuel du financement du programme."},
+  {"article_id": "LEGIARTI000053488981", "analysis": "R5212-17 fait transmettre, au plus tard le 31 mai suivant le terme de l'accord, les bilans annuels et récapitulatif et le solde des dépenses du programme « au regard du montant des contributions » de L. 5212-10. Le pluriel vise les contributions de chaque année de l'accord."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037388673", "LEGIARTI000053488981"], "facts": "Accord de trois ans ; contributions théoriques de 40 000, 38 000 et 35 000 euros ; dépenses du programme de 120 000 euros.", "source_outcome": "Dépenses supérieures au total des contributions (113 000 euros) : solde positif.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000053488981"], "facts": "Les dépenses totales ne sont que de 90 000 euros pour le même accord.", "source_outcome": "Solde négatif de 23 000 euros au regard des contributions des trois années, à traiter selon la réglementation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037388673", "LEGIARTI000053488981"], "facts": "L'employeur compare ses dépenses à la seule contribution théorique de la dernière année de l'accord.", "source_outcome": "Comparaison incomplète : le solde se mesure au regard des contributions de chacune des années.", "draft_outcome": "Même solution."}
+ ]
+}
