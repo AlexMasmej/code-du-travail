@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000050943179",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000050943179",
+        "LEGIARTI000050943213",
+        "LEGIARTI000048600685",
+        "LEGIARTI000048711640"
+      ],
+      "facts": "Le 2 mars 2026, une salariée en CDD jusqu’au 31 mars reçoit contre décharge une offre écrite de CDI au 1er avril, même poste, lieu, classification, durée et rémunération. L’offre précise qu’une absence de réponse au terme du délai raisonnable accordé, le 20 mars inclus, vaut rejet. Le 12 mars, sans réponse de la salariée, l’employeur signale un refus tacite à France Travail.",
+      "expected": "Au 12 mars, le silence ne constitue pas encore un refus. L’enregistrer comme refus acquis dans le système d’information au titre du 1° b de R. 5312-42 serait prématuré.",
+      "reasoning": "L’offre satisfait aux critères de L. 1243-11-1. R. 1243-2 reporte cependant le rejet tacite à l’expiration du délai de réflexion. Dans les deux rédactions, la finalité d’échange du II, 4° sexies de R. 5312-38 ne transforme pas un signalement anticipé en refus."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050943179",
+        "LEGIARTI000050943213",
+        "LEGIARTI000048600685",
+        "LEGIARTI000048711640"
+      ],
+      "facts": "Un CDD expire le 31 mars 2026. Le 2 mars, l’employeur remet contre décharge une offre écrite de CDI prenant immédiatement la suite, à emploi, lieu, classification, durée et salaire identiques. Le délai raisonnable expire le 20 mars inclus avec avertissement exprès sur le rejet par silence. Sans réponse, l’employeur adresse le 25 mars par voie dématérialisée le descriptif et les justificatifs requis, mais omet la date d’expiration. France Travail la lui demande le 27 mars. Il la communique le 2 avril.",
+      "expected": "Le rejet est acquis à l’expiration du délai le 20 mars. Le complément du 2 avril est fourni à temps. La date du 20 mars, nécessaire pour documenter le refus, peut être enregistrée. Elle ne doit pas être remplacée par celle du complément.",
+      "reasoning": "L. 1243-11-1 couvre l’offre. R. 1243-2, II, distingue le mois de signalement, la date à indiquer en cas de silence et les quinze jours pour compléter le dossier. Le 1° b de R. 5312-42 conserve dans les deux versions cette catégorie de données limitée par la nécessité au regard du II, 4° sexies de R. 5312-38."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050943179",
+        "LEGIARTI000050943213",
+        "LEGIARTI000048600685",
+        "LEGIARTI000048711640"
+      ],
+      "facts": "Avant la fin de son CDD en mai 2026, un salarié refuse par écrit un CDI proposé par le même employeur pour le même poste, au même lieu, à classification et durée inchangées. Sa rémunération brute mensuelle, exclusivement fixe, passerait de 2 500 à 2 300 euros sans contrepartie. L’employeur demande que le refus soit comptabilisé comme relevant de L. 1243-11-1.",
+      "expected": "Ce refus exprès ne relève pas du dispositif invoqué. Le 1° b de R. 5312-42 ne justifie pas son enregistrement comme refus qualifié au titre de cet article législatif.",
+      "reasoning": "La rémunération au moins équivalente exigée par L. 1243-11-1 fait défaut. R. 1243-2 impose précisément d’en justifier. Dans la source et la réécriture, le renvoi du 1° b restreint la catégorie malgré la finalité générale d’échange. Ce test ne tranche pas le droit aux allocations."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer dans les données relatives à un refus tacite la date de son acquisition, celle de sa transmission et celle à laquelle le dossier est complet pour informer le salarié ?",
+      "article_ids": [
+        "LEGIARTI000050943179",
+        "LEGIARTI000050943213",
+        "LEGIARTI000048600685",
+        "LEGIARTI000048711640"
+      ]
+    }
+  ]
+}
