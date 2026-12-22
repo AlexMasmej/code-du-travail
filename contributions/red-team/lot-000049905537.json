@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000049905537",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049905537",
+        "LEGIARTI000048533625"
+      ],
+      "facts": "En novembre 2026, une entreprise de 160 salariés depuis 2020, sans accord au sens de L. 2312-21, renseigne sa base de données économiques, sociales et environnementales. En 2026, une région lui a accordé une subvention de 24 000 € pour une machine et l’État une avance remboursable de 16 000 € pour la rénovation de son atelier. La base indique les deux financeurs, les deux natures, les deux objets et le total de 40 000 €, sans relier ces éléments. Les conditions fixées et les dépenses réalisées sont connues mais seulement présentées en bloc.",
+      "expected": "Le total est exact mais la rubrique 7° A est incomplète dans les deux versions. Relier chaque financeur à la nature, à l’objet, au montant, aux conditions de versement et d’emploi fixées et à l’utilisation effective de son aide remédie à cette insuffisance.",
+      "reasoning": "L. 2312-36 inclut les aides publiques dans les flux financiers. R. 2312-8 vise aussi bien la collectivité territoriale que l’État. La source exige une indication pour chacune des aides et le brouillon conserve ce distributif. Dans « sa nature », le possessif renvoie à chaque aide. Additionner 24 000 et 16 000 ne permet pas de reconstituer les montants respectifs. Aucun format de tableau particulier n’est déduit de ce contrôle."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049905537",
+        "LEGIARTI000048533625",
+        "LEGIARTI000036411580"
+      ],
+      "facts": "En novembre 2026, une entreprise de 120 salariés depuis 2019, sans accord prévu à L. 2312-21, omet de la rubrique 7° A de sa base une subvention d’équipement de l’État de 9 000 €, attribuée, versée et intégralement utilisée en 2024. Le dossier chiffré est disponible. Variante où tous ces faits se sont achevés en 2023. Dans les deux cas, aucune obligation, aucun flux ni emploi de cette aide ne se prolonge les années suivantes.",
+      "expected": "Dans les deux rédactions, l’omission de l’aide de 2024 rend la rubrique incomplète. Dans la variante, les seules règles de période examinées n’imposent pas de reprendre cette aide de 2023 dans les données de 2026.",
+      "reasoning": "Le contenu individualisé de R. 2312-8 se lit avec L. 2312-36 et R. 2312-10. Les deux années précédant 2026 sont 2024 et 2025. Les perspectives 2027 à 2029 n’allongent pas la période rétrospective. La présentation en grandes tendances envisagée pour les années futures ne remplace pas les données disponibles de 2024. Ce contrôle ne tranche pas la conservation des archives."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049905537",
+        "LEGIARTI000048533625",
+        "LEGIARTI000036411594"
+      ],
+      "facts": "En 2026, une filiale employant durablement 180 salariés, dépourvue d’accord au sens de L. 2312-21, a reçu et utilisé une subvention régionale de formation de 30 000 €. Un accord de groupe a créé une base supplémentaire. Tous les détails de l’aide sont accessibles aux élus dans cette seule base. La base de l’entreprise ne contient ni donnée ni renvoi sur cette aide. Variante où tous les détails individualisés sont aussi intégrés à la rubrique 7° A de la base de la filiale.",
+      "expected": "Le seul renseignement de la base supplémentaire ne suffit pas. Dans la variante, l’omission est réparée pour cette aide. Les deux textes donnent ces mêmes résultats.",
+      "reasoning": "R. 2312-15 maintient expressément l’obligation au niveau de l’entreprise malgré la création d’une base de groupe. L. 2312-36 et le 7° A de R. 2312-8 imposent donc que les informations propres à la subvention de la filiale figurent dans sa base. Cette distinction des périmètres n’impose pas deux logiciels séparés."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour une aide reçue par une filiale de moins de 300 salariés sans accord aménageant sa base, quelles informations doivent rester individualisées dans la base de l’entreprise si le groupe tient aussi une base et que le versement remonte à deux ans ?",
+      "article_ids": [
+        "LEGIARTI000049905537",
+        "LEGIARTI000048533625",
+        "LEGIARTI000036411580",
+        "LEGIARTI000036411594"
+      ]
+    }
+  ]
+}
