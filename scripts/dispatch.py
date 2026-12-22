@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -825,7 +826,10 @@ class GitHub:
             source = (f"Exécuter `python3 scripts/cross_check.py {unit}` depuis main pour lire les questions et les sources de chaque lot"
                       if mission == "cross-check" else f"Lire `corpus/articles/{unit}.json`")
             if mission == "simplify" and record.get("basis", "").startswith("shorten-"):
-                source += (f" et `contributions/simplify/{unit}.json` sur main. **V2** · Raccourcir la fiche intégrée "
+                source += (f" et `contributions/simplify/{unit}.json` sur main. **V2** · "
+                           f"Avant de rédiger, vérifier cette attribution dans le registre ou avec "
+                           f"`python3 scripts/dispatch.py --check-start {number} {unit}` depuis main. "
+                           "Raccourcir la fiche intégrée "
                            "à droit constant. Conserver les notes, les renvois et les rectifications acquises. "
                            "Regrouper les règles communes sans étendre les délais ou exceptions propres à chaque article. "
                            "Vérifier les renvois entrants et sortants, même hors lot. Voir la méthode dans `AGENT.md`. "
@@ -995,8 +999,81 @@ def run():
                     output.write("checkpoint=changed\n")
 
 
-if __name__ == "__main__":
-    if sys.argv[1:] == ["--check-backoff"]:
-        check_backoff()
-    else:
+def check_shortening_start(ledger, login, ticket, unit, draft, now):
+    """Check one GitHub grant for a new V2 draft. Never select, claim or release a lot."""
+    index = ledger.get("open_contributions") or {}
+    entries = index.get("entries")
+    if (ledger.get("version") != 1 or index.get("schema") != 1
+            or index.get("complete") is not True or not isinstance(entries, list)):
+        raise ValueError("Registre ou inventaire des PR incomplet.")
+    # Same windows as api/mission.mjs. A notification alone can update the ledger.
+    for stamp in (ledger.get("updated_at"), index.get("observed_at")):
+        if not valid_utc(stamp) or not utc_string(now - timedelta(minutes=30)) <= stamp <= utc_string(now + timedelta(minutes=1)):
+            raise ValueError("Registre ou inventaire des PR à actualiser.")
+    title = REQUEST_TITLE.fullmatch((ticket.get("title") or "").strip())
+    if (not login or ticket.get("state") != "open" or "pull_request" in ticket
+            or not title or title[1].lower() not in ("next", "simplify")
+            or ticket["user"]["login"].casefold() != login.casefold()):
+        raise ValueError("Demande de simplification ouverte à ton nom requise.")
+    records = ledger["assignments"]
+    grant = records.get(str(ticket["number"]))
+    if (not grant or grant.get("status") != "active" or grant["pr"] is not None
+            or grant["owner"].casefold() != login.casefold() or grant["mission"] != "simplify"
+            or grant["unit"] != unit or not valid_utc(grant["assigned_at"]) or not valid_utc(grant["expires_at"])
+            or not grant["assigned_at"] <= utc_string(now) < grant["expires_at"]):
+        raise ValueError("Aucune attribution active pour cette demande, ce compte et ce lot.")
+    if (draft.get("mission") != "simplify" or draft.get("unit") != unit or not draft.get("sections")
+            or grant["basis"] != "shorten-" + digest(draft["sections"])):
+        raise ValueError("Le tour attribué ne correspond pas à la fiche intégrée sur main.")
+    if any(other is not grant and other["status"] in ("active", "review")
+           and other["mission"] == "simplify" and other["unit"] == unit for other in records.values()):
+        raise ValueError("Une autre attribution occupe déjà ce lot.")
+    for entry in entries:
+        if (not isinstance(entry, dict) or entry.get("mission") not in MISSIONS
+                or not re.fullmatch(r"[a-zA-Z0-9_-]+", entry.get("unit") or "")
+                or type(entry.get("pr")) is not int or entry["pr"] <= 0
+                or not re.fullmatch(r"[a-f0-9]{40}", entry.get("head") or "") or not entry.get("owner")):
+            raise ValueError("Inventaire des PR invalide.")
+        if entry["mission"] == "simplify" and entry["unit"] == unit:
+            raise ValueError("Une PR de simplification est déjà ouverte pour ce lot.")
+    return grant["basis"]
+
+
+def check_start(number, unit):
+    """Use the contributor's gh login and the upstream repository, never a fork or a local cache."""
+    def get(path, raw=False):
+        headers = ["-H", "Accept: application/vnd.github.raw+json"] if raw else []
+        result = subprocess.run(["gh", "api", "--hostname", "github.com", "--method", "GET", *headers, path],
+                                capture_output=True, timeout=45, check=True)
+        return json.loads(result.stdout)
+
+    upstream = "repos/AlexMasmej/code-du-travail/"
+    login = get("user")["login"]
+    ticket = get(upstream + "issues/" + number)
+    if ticket["number"] != int(number) or ticket["url"] != "https://api.github.com/" + upstream + "issues/" + number:
+        raise ValueError("Demande GitHub déplacée ou incorrecte.")
+    draft = get(upstream + f"contents/contributions/simplify/{unit}.json?ref=main", raw=True)
+    ledger = get(upstream + f"contents/{REGISTRY_FILE}?ref={REGISTRY_BRANCH}", raw=True)
+    basis = check_shortening_start(ledger, login, ticket, unit, draft, datetime.now(timezone.utc))
+    print(f"Attribution vérifiée · #{number} · @{login} · {unit} · {basis}")
+
+
+def main(args):
+    if not args:
         run()
+    elif args == ["--check-backoff"]:
+        check_backoff()
+    elif (len(args) == 3 and args[0] == "--check-start" and re.fullmatch(r"[1-9][0-9]*", args[1])
+          and re.fullmatch(r"lot-[0-9]{12}", args[2])):
+        try:
+            check_start(args[1], args[2])
+        except (OSError, subprocess.SubprocessError, KeyError, TypeError, AttributeError, json.JSONDecodeError):
+            raise SystemExit("Vérification indisponible. Attendre la confirmation avant de rédiger.") from None
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from None
+    else:
+        raise SystemExit("Usage : dispatch.py [--check-backoff | --check-start NUMÉRO LOT]")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
