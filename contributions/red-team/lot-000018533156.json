@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018533156",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018533122",
+        "LEGIARTI000038944948",
+        "LEGIARTI000038525543"
+      ],
+      "facts": "À Lille, une salariée adhérente au plan d’épargne d’entreprise détient des parts de deux fonds. Le teneur de registre lui remet le 20 mars 2026 sur papier le seul document annuel pour 2025. Il détaille les parts, l’état du compte, les affectations et les valeurs au 31 décembre 2025. Sur 2 000 euros désinvestis en 2025, 800 proviennent d’un déblocage anticipé et 1 200 d’un retrait après disponibilité. Seul le total des retraits figure sur le document, toutes les autres mentions requises sont présentes.",
+      "expected": "Le relevé des parts est fourni mais le relevé annuel de situation est incomplet. Il faut distinguer les 800 euros issus du déblocage anticipé des 1 200 euros restants.",
+      "reasoning": "R. 3332-16 impose une copie annuelle du relevé des parts avec l’état du compte. Le 4° de D. 3332-16-1 précise l’obligation de L. 3332-7-1. La somme est juste mais ne révèle pas la ventilation. Les deux versions exigent la distinction, sans que ce test suppose deux envois séparés."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018533122",
+        "LEGIARTI000038944948",
+        "LEGIARTI000038525543"
+      ],
+      "facts": "À Lille, une salariée adhérente au plan d’épargne d’entreprise détient des parts de deux fonds. Le teneur de registre lui remet le 2 février 2026 une copie du relevé des parts indiquant le seul état du compte, sans affectations ni mouvements. Le relevé de situation complet pour 2025 est édité le 30 mars 2026 mais conservé en interne. Il est remis en main propre le 1er avril 2026, sans mise à disposition antérieure.",
+      "expected": "Le premier envoi répond à R. 3332-16. Le relevé complet est fourni trop tard. Une remise de ce même document le 31 mars aurait respecté le délai.",
+      "reasoning": "Le renvoi de L. 3332-7-1 à la date d’édition ne dispense pas de fournir le relevé. Source et réécriture de D. 3332-16-1 exigent la fourniture dans les trois mois suivant le 31 décembre 2025. L’édition interne ne la réalise pas et la copie de février ne contient pas les données requises."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038944948",
+        "LEGIARTI000018533120",
+        "LEGIARTI000038525543",
+        "LEGIARTI000043197156"
+      ],
+      "facts": "À Lille, un salarié quitte l’entreprise le 30 juin 2025 et conserve ses parts du plan d’épargne d’entreprise. L’entreprise paie les frais de tenue de compte-conservation jusqu’au départ. Ensuite, ils sont prélevés sur ses avoirs selon les conditions de l’accord collectif instituant le plan. L’état remis au départ précise ce changement. Le relevé annuel 2025 remis sur papier le 10 mars 2026 récapitule tous les frais à sa charge mais omet les frais de tenue de compte-conservation pris en charge par l’entreprise avant son départ.",
+      "expected": "Cette omission rend le relevé annuel incomplet même si l’état de départ expliquait le changement et si les frais effectivement prélevés sont indiqués.",
+      "reasoning": "R. 3332-17 permet ici le prélèvement. La cessation de la prise en charge au départ suivie du prélèvement rend obligatoire la mention des frais supportés par l’entreprise dans le relevé de L. 3332-7-1. Les deux versions de D. 3332-16-1 maintiennent cette exception. Ni le récapitulatif du 5° ni l’information de L. 3341-7 ne s’y substituent."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quelles informations le relevé annuel de situation doit-il apporter en plus du relevé des parts et de l’état de départ, et quand doit-il parvenir au bénéficiaire ?",
+      "article_ids": [
+        "LEGIARTI000018533122",
+        "LEGIARTI000038944948",
+        "LEGIARTI000018533120",
+        "LEGIARTI000038525543",
+        "LEGIARTI000043197156"
+      ]
+    }
+  ]
+}
