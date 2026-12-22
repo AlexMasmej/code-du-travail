@@ -1,0 +1,102 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006904508",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018764983",
+        "LEGIARTI000006901112",
+        "LEGIARTI000006901174",
+        "LEGIARTI000006904508",
+        "LEGIARTI000018764981"
+      ],
+      "facts": "Une société éditrice d’un magazine hebdomadaire emploie en CDI deux journalistes professionnels : le journalisme, exercé dans cette entreprise, est leur activité principale, régulière et rétribuée et leur procure le principal de leurs ressources. Amélie y travaille sans interruption depuis le vendredi 1er septembre 2023, Bruno depuis le jeudi 1er septembre 2022. Aucun contrat, accord collectif ou usage ne prévoit un préavis ou une condition d’ancienneté plus favorable. Le lundi 2 mars 2026, l’employeur notifie à Amélie son licenciement pour un motif qui n’est pas une faute grave. Variante : à la même date, Amélie démissionne au lieu d’être licenciée. Le même jour, Bruno démissionne. Aucune de ces démissions n’est motivée par l’une des circonstances énumérées à L. 7112-5.",
+      "expected": "Licenciée, Amélie a droit à un préavis de deux mois. Si elle démissionne à la même date, elle doit un préavis d’un mois. Bruno, démissionnaire, doit un préavis de deux mois.",
+      "reasoning": "Le 2 mars 2026, Amélie compte deux ans et six mois d’ancienneté ; à l’expiration d’un préavis d’un ou de deux mois, elle compte encore moins de trois ans. Elle reste donc dans la tranche « plus de deux ans et moins de trois ans », que l’ancienneté soit appréciée à la notification ou à la fin du préavis. Le 1° de L. 7112-2 fixe un mois pour une ancienneté inférieure ou égale à trois ans, mais son dernier alinéa vise la rupture à l’initiative de l’employeur dans cette tranche et renvoie au 3° de L. 1234-1, soit deux mois pour un licenciement qui n’est pas motivé par une faute grave. Cette exception ne joue pas pour la démission : celle d’Amélie reste soumise au 1°, la loi fixant ici la durée du préavis de démission comme le prévoit L. 1237-1. Bruno compte trois ans et six mois, ancienneté supérieure à trois ans : le 2° fixe deux mois, quelle que soit la partie qui rompt. L. 7111-1 rend le code applicable aux journalistes professionnels sous réserve de ces dispositions particulières. Les faits évitent les bornes exactes de deux et de trois ans ; la combinaison de L. 7112-2 et de L. 1234-1 à ces bornes n’est pas examinée ici."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018764987",
+        "LEGIARTI000039278820",
+        "LEGIARTI000006904509",
+        "LEGIARTI000018521951",
+        "LEGIARTI000018521949",
+        "LEGIARTI000039344708"
+      ],
+      "facts": "Une société éditrice d’un quotidien licencie pour motif économique trois journalistes professionnels en CDI, par lettres notifiées le lundi 2 mars 2026, avec un préavis de deux mois exécuté. Aucune faute grave ni faute répétée n’est invoquée. Chacun collabore sans interruption avec l’entreprise depuis son embauche. Claire, embauchée le lundi 5 novembre 2018, perçoit des derniers appointements de 3 000 € bruts par mois ; son contrat de travail stipule qu’« en cas de licenciement, l’indemnité de rupture est limitée à six mois d’appointements ». Denis a été embauché le mercredi 1er juin 2011 et Émilie le lundi 4 janvier 2010.",
+      "expected": "Claire a droit à une indemnité d’au moins huit mois de ses derniers appointements, soit au moins 24 000 € ; la clause de plafonnement à six mois est nulle. Denis a droit à une indemnité d’au moins quinze mensualités, sans saisine de la commission arbitrale. Pour Émilie, l’indemnité due est déterminée par la commission arbitrale, dont la décision est obligatoire et ne peut être frappée d’appel.",
+      "reasoning": "Claire compte sept ans et près de quatre mois de collaboration à la notification, et sept ans et près de six mois à la fin du préavis : sept années et une fraction d’année, soit huit mensualités au minimum selon L. 7112-3 et D. 7112-1 (8 × 3 000 € = 24 000 €). La clause de son contrat de travail, convention contraire aux dispositions du chapitre II, est nulle en application de L. 7111-2 et ne réduit pas ce minimum. Denis compte quatorze ans et neuf mois à la notification et quatorze ans et onze mois à l’expiration du préavis : quatorze années et une fraction donnent quinze mensualités, ce qui atteint sans le dépasser le maximum de quinze. Son ancienneté n’excède quinze années à aucune de ces dates, de sorte que L. 7112-4 ne s’applique pas. Émilie compte plus de seize ans : L. 7112-4 et D. 7112-2 confient alors à la commission arbitrale la détermination de l’indemnité, et D. 7112-3 fait produire effet à sa décision à compter de sa saisine. Le contrôle ne tranche pas le montant que la commission peut retenir pour Émilie."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006904521",
+        "LEGIARTI000018764983",
+        "LEGIARTI000018764987"
+      ],
+      "facts": "Le jeudi 5 février 2026, la société éditrice d’un magazine mensuel cède ce titre à un autre éditeur. Deux journalistes professionnels du magazine, employés en CDI sans interruption depuis le lundi 3 janvier 2022, rompent leur contrat par lettres du lundi 2 mars 2026. Aucun contrat, accord collectif ou usage ne modifie le préavis. Fanny invoque la seule cession, qui est le motif réel de sa décision. Gilles invoque le changement notable d’orientation éditoriale décidé par le nouvel éditeur ; il est établi que ce changement crée pour lui une situation de nature à porter atteinte à son honneur et à ses intérêts moraux.",
+      "expected": "Les deux journalistes ont droit à l’indemnité de L. 7112-3, d’au moins cinq mensualités de leurs derniers appointements, sans saisine de la commission arbitrale. Gilles peut quitter l’entreprise sans observer de préavis. Fanny reste tenue du préavis de deux mois prévu au 2° de L. 7112-2.",
+      "reasoning": "L. 7112-5 rend L. 7112-3 et L. 7112-4 applicables à la rupture à l’initiative du journaliste motivée par la cession du périodique (1°) ou par un changement notable de caractère ou d’orientation qui crée une situation de nature à porter atteinte à son honneur, à sa réputation ou à ses intérêts moraux (3°). Avec quatre ans et près de deux mois d’ancienneté, soit quatre années et une fraction, le minimum est de cinq mensualités ; l’ancienneté n’excède pas quinze années et L. 7112-4 ne s’applique pas. La dispense résulte de la phrase « Dans ces cas, le salarié qui rompt le contrat n’est pas tenu d’observer la durée du préavis prévue à l’article L. 7112-2 ». Lue isolément, elle pourrait couvrir les trois circonstances. Mais, dans le texte officiel, elle figure dans l’alinéa du 3°, et L. 7112-2 fixe la durée du préavis de toute rupture « sous réserve du 3° de l’article L. 7112-5 » seulement. Dans le périmètre examiné (L. 7112-2 et L. 7112-5), aucun texte ne lève donc le préavis d’une rupture motivée par la seule cession : l’ancienneté de Fanny dépassant trois ans, le 2° de L. 7112-2 fixe deux mois. Le contrôle ne se prononce pas sur les conséquences d’une inexécution de ce préavis."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000035652752",
+        "LEGIARTI000035652749",
+        "LEGIARTI000035652760",
+        "LEGIARTI000019353505"
+      ],
+      "facts": "Dans une entreprise de presse quotidienne, un accord préélectoral a régulièrement créé un collège électoral spécifique pour les journalistes professionnels et assimilés. Au premier tour des dernières élections des titulaires au CSE, le mardi 14 octobre 2025, 250 suffrages sont exprimés dans ce collège : 110 pour le syndicat A, 70 pour B, 45 pour C, 20 pour D et 5 pour E. Les cinq syndicats satisfont aux critères de L. 2121-1 autres que l’audience. Le lundi 2 mars 2026, l’employeur signe avec B et C un accord d’entreprise qui ne concerne que les journalistes et assimilés. Variantes : le même accord est signé par l’employeur et A seulement ; ou par l’employeur, C et D.",
+      "expected": "Signé par B et C, l’accord est valide sans consultation des salariés. Signé par A seul, il n’est pas valide par la seule signature : A peut demander, dans le mois de la signature, la consultation des salariés de L. 2232-12, que l’employeur peut aussi demander au terme de ce délai si A ne s’y oppose pas. Faute de signatures complémentaires portant le total au-delà de 50 % dans le délai de huit jours, l’accord n’est alors valide que s’il est approuvé à la majorité des suffrages exprimés ; à défaut, il est réputé non écrit. Signé par C et D, l’accord n’est pas valide et la voie de la consultation n’est pas ouverte.",
+      "reasoning": "Selon L. 7111-7, est représentatif à l’égard du personnel de ce collège le syndicat qui satisfait aux critères de L. 2121-1 et recueille au moins 10 % des suffrages exprimés dans le collège, soit 25 voix sur 250 : A (44 %), B (28 %) et C (18 %) le sont ; D (8 %) et E (2 %) ne le sont pas. L. 7111-9 calcule la majorité sur les suffrages exprimés en faveur des organisations représentatives dans ce collège : 110 + 70 + 45 = 225. B et C réunissent 115 voix, soit 51,1 % de 225, plus de 50 %, bien qu’elles ne représentent que 46 % des 250 suffrages exprimés. A seul obtient 48,9 % : la majorité n’est pas atteinte, mais le seuil de plus de 30 %, apprécié à l’échelle du collège des journalistes, ouvre la procédure de L. 2232-12. La signature de D, non représentatif dans le collège, ne compte pas ; C seul pèse 20 %, sous les deux seuils. L’accord est signé en 2026, après le 1er mai 2018 visé par la note de L. 7111-9. La composition du corps électoral appelé à cette consultation fait l’objet d’une piste inter-lots et n’est pas tranchée ici."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006904526",
+        "LEGIARTI000032859810",
+        "LEGIARTI000044056630",
+        "LEGIARTI000006904529",
+        "LEGIARTI000006904530",
+        "LEGIARTI000006904531",
+        "LEGIARTI000006904534"
+      ],
+      "facts": "En avril 2026, une société de production de spectacles engage, pour deux concerts en France, les cinq musiciens d’un même orchestre de jazz. Aucun d’eux n’exerce cette activité dans des conditions impliquant son inscription au registre du commerce et des sociétés. Un document unique, intitulé « contrat de prestation de services » et réglé sur facture, désigne nominativement les cinq musiciens et fixe à 400 € par concert la somme attribuée à chacun. Il est signé par le seul chef d’orchestre, qui a reçu un mandat écrit de chacun des quatre autres. Le chef d’orchestre est propriétaire de la sonorisation, emploie lui-même un technicien et joue personnellement aux deux concerts. Par un contrat distinct, la société engage aussi pour ces concerts une violoniste établie en Belgique, où elle fournit habituellement des services analogues, qui vient se produire en France à titre temporaire et indépendant, par la voie de la prestation de services.",
+      "expected": "Le document unique est présumé être un contrat de travail à l’égard de chacun des cinq musiciens, chef d’orchestre compris, qui conserve la qualité de salarié. Le recours à ce contrat commun est permis. La présomption de salariat ne s’applique pas à la violoniste : la qualification de son contrat s’apprécie sans cette présomption.",
+      "reasoning": "Le musicien figure au 5° de L. 7121-2. L. 7121-3 présume l’existence d’un contrat de travail lorsqu’une personne s’assure, moyennant rémunération, le concours d’un artiste du spectacle en vue de sa production, dès lors que l’artiste n’exerce pas cette activité dans des conditions impliquant son inscription au registre du commerce et des sociétés. L. 7121-4 maintient la présomption quels que soient le mode de rémunération et la qualification donnée par les parties, et même si l’artiste est propriétaire de tout ou partie du matériel ou emploie lui-même une personne, dès lors qu’il participe personnellement au spectacle, ce que fait le chef d’orchestre. Le contrat est en principe individuel (L. 7121-6), mais L. 7121-7 admet un contrat commun aux musiciens d’un même orchestre, s’il désigne nominativement chacun et mentionne le montant du salaire attribué à chacun ; il peut être signé par un seul artiste muni du mandat écrit de chacun, et ce signataire conserve la qualité de salarié. L. 7121-5 écarte la présomption pour l’artiste établi dans un autre État membre où il fournit habituellement des services analogues, venu exercer en France par la voie de la prestation de services, à titre temporaire et indépendant. L. 7121-1 maintient pour le surplus l’application du code. La version de L. 7121-3 en vigueur depuis le 1er janvier 2023 régit ces engagements de 2026."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033386701",
+        "LEGIARTI000035652799"
+      ],
+      "facts": "La société éditrice d’un quotidien, dotée d’un CSE, adopte le jeudi 15 janvier 2026 la charte déontologique prévue à l’article 2 bis de la loi du 29 juillet 1881. Hélène y est journaliste depuis le lundi 2 septembre 2019. Ivan est embauché comme journaliste le lundi 2 mars 2026 et ne reçoit aucun exemplaire de la charte ce jour-là. L’employeur remet un exemplaire à chacun d’eux le mercredi 1er avril 2026.",
+      "expected": "La remise à Hélène respecte le délai de trois mois suivant l’adoption de la charte. Celle faite à Ivan est tardive : il devait recevoir la charte lors de son embauche, le 2 mars 2026. Ces remises ne dispensent pas l’employeur d’informer chaque année le CSE du respect de l’article 2 bis.",
+      "reasoning": "L. 7111-5-2 distingue deux obligations. Le journaliste déjà employé lors de l’adoption reçoit un exemplaire dans les trois mois qui suivent celle-ci ; le 1er avril 2026 se situe deux mois et dix-sept jours après le 15 janvier 2026, avant le 15 avril 2026, de sorte que le résultat ne dépend pas du mode de computation du délai. Le journaliste embauché après l’adoption reçoit la charte « lors de son embauche » ; le délai de trois mois vise le journaliste « déjà employé », par opposition à celui qu’on embauche, et ne profite pas à Ivan. L. 7111-11 impose en outre une information annuelle du CSE sur le respect de l’article 2 bis, obligation distincte de la remise. Le contenu de cet article 2 bis, texte extérieur au corpus, n’est pas examiné."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Dans une entreprise où un collège électoral spécifique est créé pour les journalistes, L. 7111-9 subordonne la validité de l’accord qui ne concerne que les journalistes ou assimilés à sa signature par l’employeur et par des organisations représentatives ayant recueilli plus de 50 % des suffrages exprimés en faveur d’organisations représentatives dans ce collège ; il renvoie pour le surplus aux règles de validité de L. 2232-12 et précise seulement que « les taux de 30 % et de 50 % » y sont appréciés à l’échelle du collège des journalistes. L. 2232-12 subordonne la validité de l’accord d’entreprise à une signature à plus de 50 % ; à défaut, après une signature à plus de 30 %, il organise la demande de consultation par ces organisations dans le mois, la demande de l’employeur en l’absence d’opposition de leur part, le délai de huit jours, la consultation dans les deux mois selon un protocole spécifique et l’approbation à la majorité des suffrages exprimés, faute de quoi l’accord est réputé non écrit ; il y fait participer « les salariés des établissements couverts par l’accord et électeurs ». L. 2232-13 reconnaît à l’organisation catégorielle le droit de négocier pour sa catégorie et, pour l’accord qui ne concerne qu’une catégorie professionnelle relevant d’un collège électoral, applique la même majorité, renvoie à L. 2232-12, apprécie les taux à l’échelle du collège et ajoute que « la consultation des salariés, le cas échéant, est également organisée à cette échelle ». Lorsqu’un accord sur les seuls journalistes, signé par une organisation ayant plus de 30 % mais au plus 50 % de ces suffrages, est soumis à consultation, celle-ci réunit-elle les seuls électeurs du collège des journalistes ou tous les électeurs des établissements couverts ? Avec 40 voix pour et 15 contre parmi les journalistes, mais 20 pour et 150 contre parmi les autres électeurs, la première lecture donne une approbation à 72,7 % et la seconde un rejet à 26,7 %. Faut-il aligner L. 7111-9 sur L. 2232-13 ou rattacher expressément l’accord des journalistes à ce dernier article ?",
+      "article_ids": [
+        "LEGIARTI000035652749",
+        "LEGIARTI000035652760",
+        "LEGIARTI000035652757"
+      ]
+    },
+    {
+      "question": "Pour la convention de branche ou l’accord qui ne concerne que les journalistes professionnels et assimilés, L. 7111-10 exige, aux élections prises en compte pour la mesure de l’audience, la signature d’organisations représentatives ayant recueilli au moins 30 % des suffrages exprimés dans le collège de journalistes « en faveur d’organisations reconnues représentatives à ce niveau » et l’absence d’opposition d’organisations représentatives ayant recueilli « la majorité des suffrages exprimés dans ce collège à ces élections », quel que soit le nombre de votants dans les deux cas. L. 2232-7 reconnaît à l’organisation catégorielle le droit de négocier pour sa catégorie et, pour l’accord de branche qui ne concerne qu’une catégorie relevant d’un collège électoral, calcule à la fois le seuil de 30 % et la majorité d’opposition sur les suffrages exprimés dans ce collège en faveur des organisations représentatives (« des mêmes organisations » pour l’opposition), aux élections de mesure de l’audience ou, le cas échéant, aux autres élections qu’il vise, quel que soit le nombre de votants. Si, dans le collège des journalistes, 1 000 suffrages sont exprimés, dont 800 pour les organisations représentatives (A 300, B 260, C 240), l’accord signé par A atteint 37,5 % ; l’opposition de B et C réunit 500 voix, soit 62,5 % des suffrages des organisations représentatives, mais exactement 50 % des suffrages exprimés, ce qui n’est pas une majorité. L’accord des journalistes reste-t-il valide selon la lettre de L. 7111-10, alors qu’il serait privé d’effet selon le calcul de L. 2232-7 ? Cet écart de dénominateur est-il voulu ou appelle-t-il un arbitrage d’alignement ?",
+      "article_ids": [
+        "LEGIARTI000022926957",
+        "LEGIARTI000022926966"
+      ]
+    },
+    {
+      "question": "L. 7112-3 accorde au journaliste, si l’employeur est à l’initiative de la rupture, une indemnité qui ne peut être inférieure à un mois des derniers appointements par année ou fraction d’année de collaboration, avec un maximum de quinze mensualités ; D. 7112-1 répète ce plancher et ce maximum pour « l’indemnité de rupture du contrat de travail, prévue à l’article L. 7112-3 », en visant « un mois de salaire, par année ou fraction d’année d’ancienneté ». L. 7112-4 prévoit la saisine d’une commission arbitrale lorsque l’ancienneté excède quinze années, sa composition paritaire et sa présidence, la nomination supplétive des arbitres et du président par le président du tribunal judiciaire, la réduction ou la suppression de l’indemnité en cas de faute grave ou de fautes répétées, et le caractère obligatoire et sans appel de sa décision ; D. 7112-2 répète que cette commission détermine l’indemnité due au salarié dont l’ancienneté excède quinze années. Ces deux articles réglementaires peuvent-ils être supprimés comme doublons à droit constant, ou les mots « salaire » et « ancienneté » de D. 7112-1, au lieu de « derniers appointements » et « collaboration », peuvent-ils modifier l’assiette ou la durée prise en compte et appellent-ils un arbitrage ?",
+      "article_ids": [
+        "LEGIARTI000018764987",
+        "LEGIARTI000039278820",
+        "LEGIARTI000018521951",
+        "LEGIARTI000018521949"
+      ]
+    }
+  ]
+}
