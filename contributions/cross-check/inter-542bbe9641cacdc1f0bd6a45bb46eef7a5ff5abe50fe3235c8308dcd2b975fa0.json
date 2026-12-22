@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-542bbe9641cacdc1f0bd6a45bb46eef7a5ff5abe50fe3235c8308dcd2b975fa0",
+ "conclusion": "regrouper",
+ "text": "Oui, en substance. R. 4534-60 fixe une vérification initiale : avant les travaux, l'employeur contrôle la résistance et la stabilité de chaque partie de l'ouvrage et pose, s'il y a lieu, des étaiements sûrs. R. 4534-69 prend le relais pendant l'exécution : dès que, après la démolition de certains éléments, l'équilibre des parties restantes ou des constructions voisines « paraît compromis », des mesures telles que la pose d'étais sont prises. Le texte n'impose pas un réexamen formel après chaque démolition partielle ; il impose une vigilance continue, car chaque suppression d'élément modifie le cheminement des charges, de sorte que des étais suffisants au départ peuvent ne plus l'être. En pratique, l'employeur doit apprécier après chaque phase significative si l'équilibre reste assuré et, sinon, renforcer ou compléter les étaiements existants. Les deux articles forment une obligation unique de stabilité, avant puis pendant la démolition.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529174", "analysis": "R4534-69 impose des mesures, telles que la pose d'étais, lorsque, à la suite de la démolition de certains éléments, l'équilibre des parties restantes ou des constructions voisines paraît compromis. C'est une obligation continue pendant les travaux, déclenchée par l'évolution de l'ouvrage."},
+  {"article_id": "LEGIARTI000018529192", "analysis": "R4534-60 impose, avant le début de la démolition, la vérification de la résistance et de la stabilité de chaque partie de l'ouvrage, et la pose d'étaiements sûrs s'il y a lieu. C'est la vérification initiale, qui ne fige pas les étaiements pour toute la durée du chantier."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529192"], "facts": "Avant de démolir un immeuble ancien, l'employeur constate des planchers affaiblis et les fait étayer.", "source_outcome": "Obligation de R. 4534-60 remplie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529174", "LEGIARTI000018529192"], "facts": "Après la dépose d'un mur porteur, un plancher étayé au départ commence à fléchir ; l'employeur poursuit sans renforcer.", "source_outcome": "Manquement à R. 4534-69 : l'équilibre paraît compromis, des étais complémentaires devaient être posés malgré les étaiements initiaux.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529174"], "facts": "La démolition d'une cloison non porteuse ne modifie pas l'équilibre de l'ouvrage.", "source_outcome": "Aucune mesure nouvelle n'est exigée tant que l'équilibre ne paraît pas compromis.", "draft_outcome": "Même solution."}
+ ]
+}
