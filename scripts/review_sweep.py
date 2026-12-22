@@ -62,6 +62,7 @@ FAIR_SLICE_INTERVAL = 60
 SIMPLIFY_SNAPSHOT_INTERVAL = 300
 SIMPLIFY_V2_SLOT = 3  # Three priority inspections, then one V2 when both are available.
 PENDING_RECHECK_LIMIT = 256
+UNAVAILABLE_RECHECK_DELAY = 5 * 60
 # Background reconciliation leaves this smaller band for admitting one already
 # accepted exact pair. The existing worker still verifies proof and protection.
 CRITICAL_RESERVE = 100
@@ -1850,14 +1851,25 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             if pending and background_repair_ready(api, state, now):
                 # Reconstruct from live metadata; the stored head is a routing
                 # hint and the old base is deliberately not persisted.
-                for key in sorted(pending, key=lambda k: (pending[k]["since"], int(k))):
+                # Keep the original waiting time. An unreadable PR gives up
+                # its turn to existing work even if inspections are far apart.
+                def pending_order(key):
+                    entry = pending[key]
+                    return (entry.get("unavailable_at", entry["since"]), entry["since"], int(key))
+
+                for key in sorted(pending, key=pending_order):
                     if int(key) in fetched:
+                        continue
+                    retry = pending[key].get("unavailable_at")
+                    if retry is not None and 0 <= now - retry < UNAVAILABLE_RECHECK_DELAY:
                         continue
                     if state["dispatches"].get(f"review.yml:{key}", {}).get("pair", [])[:1] == [pending[key]["head"]]:
                         continue
                     row = read_pr(int(key))
                     if row is unavailable:
+                        pending[key]["unavailable_at"] = now
                         break
+                    pending[key].pop("unavailable_at", None)
                     if not row or row.get("state") != "OPEN" or row.get("isDraft") or not single_filing(row):
                         pending.pop(key, None)
                     else:

@@ -2522,6 +2522,78 @@ class MergeAdmissionTests(unittest.TestCase):
                     self.assertEqual(self.reconcile_persisted(path, second), [])
                 self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["2", "1"])
 
+    def test_unavailable_pending_recheck_yields_then_recovers_without_extra_reads(self):
+        for error in (HTTPError("https://api.github.com/graphql", 404, "absent", {}, None),
+                      RuntimeError("Échec GraphQL : NOT_FOUND")):
+            with self.subTest(error=type(error).__name__), tempfile.TemporaryDirectory() as folder:
+                self.rows, self.state = [], {}
+                first = self.accepted(1)
+                self.accepted(2)
+                self.prepare_persisted_queue()
+                self.priority_prs[1] = error
+                start = NOW.timestamp() - 600
+                self.state["pending_rechecks"] = {
+                    "1": {"head": HEAD, "since": start}, "2": {"head": HEAD, "since": start + 1}}
+                path = Path(folder) / "state.json"
+                path.write_text(json.dumps(self.state))
+
+                def checked():
+                    return [row["number"] for row in self.priority_queries if "number" in row]
+
+                self.assertEqual(self.reconcile_persisted(path), [1])
+                self.assertEqual(checked(), [1])
+                self.assertEqual(self.state["cursor"], "2")
+                self.assertEqual(self.state["pending_rechecks"]["1"]["since"], start)
+                self.assertEqual(self.priority_dispatches, [])
+                self.assertEqual(self.reconcile_persisted(path, 1), [])
+                self.assertEqual(checked(), [1, 2])
+                self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["2"])
+                self.assertEqual(self.state["cursor"], "4")
+                self.assertEqual(list(self.state["pending_rechecks"]), ["1"])
+
+                self.priority_prs[1] = first
+                # The acceptance slot independently observes the completed merge.
+                self.priority_prs[2]["state"] = "MERGED"
+                self.assertEqual(self.reconcile_persisted(path, 299), [])
+                self.assertEqual(checked(), [1, 2, 2])
+                self.assertEqual(self.reconcile_persisted(path, 300), [])
+                self.assertEqual(checked(), [1, 2, 2, 1])
+                self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["2", "1"])
+                self.assertEqual(self.state["pending_rechecks"], {})
+
+    def test_sparse_inspections_do_not_retry_an_unavailable_pr_ahead_of_waiting_work(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.accepted(1)
+            self.accepted(2)
+            self.prepare_persisted_queue()
+            self.priority_prs[1] = RuntimeError("Échec GraphQL : NOT_FOUND")
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps({"pending_rechecks": {
+                str(n): {"head": HEAD, "since": n} for n in (1, 2)}}))
+            self.assertEqual(self.reconcile_persisted(path), [1])
+            self.assertEqual(self.reconcile_persisted(path, 600), [])
+            self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["2"])
+            self.assertEqual(self.state["pending_rechecks"]["1"]["since"], 1)
+
+    def test_pending_recheck_quota_failure_still_pauses_the_whole_worker(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.accepted(1)
+            self.accepted(2)
+            self.prepare_persisted_queue()
+            stop = GitHubRateLimit("quota")
+            stop.retry_at = NOW.timestamp() + 600
+            self.priority_prs[1] = stop
+            pending = {str(n): {"head": HEAD, "since": n} for n in (1, 2)}
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps({"pending_rechecks": pending}))
+            with self.assertRaises(GitHubRateLimit):
+                self.reconcile_persisted(path)
+            self.assertEqual(self.reconcile_persisted(path, 301), ["quota"])
+            self.assertEqual(self.state["pending_rechecks"], pending)
+            self.assertEqual(self.state["retry_at"], stop.retry_at)
+            self.assertEqual(len(self.priority_queries), 1)
+            self.assertEqual(self.priority_dispatches, [])
+
     def test_incomplete_priority_scope_is_retained_and_terminal_or_changed_scope_is_purged(self):
         for change in ("partial", "closed", "draft", "other-file", "corriger"):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as folder:
