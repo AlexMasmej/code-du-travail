@@ -1,0 +1,74 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000045677119",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000047775968",
+        "LEGIARTI000047775970",
+        "LEGIARTI000047775974",
+        "LEGIARTI000047775976",
+        "LEGIARTI000043894147",
+        "LEGIARTI000006900875"
+      ],
+      "facts": "Un salarié cumule deux emplois identiques, même catégorie socioprofessionnelle et même type de suivi. Son CDI commencé en 2021 est transféré légalement à A en janvier 2026 au titre de L. 1224-1. Son second contrat avec B date de 2024. Les deux relèvent de services interentreprises différents. Le service de A veut refuser l’adhésion de B pour ce salarié.",
+      "expected": "A est l’employeur principal. Son service apprécie les conditions de mutualisation, informe le travailleur, les employeurs et l’autre service du suivi mutualisé et ne peut refuser cette adhésion de B.",
+      "reasoning": "L. 1224-1 maintient le contrat. Dans les deux rédactions de D. 4624-60, le transfert ne remet donc pas à zéro l’ancienneté de la relation. D. 4624-59, D. 4624-61 et D. 4624-62 organisent le suivi commun prévu à L. 4624-1-1."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000047775968",
+        "LEGIARTI000047775970",
+        "LEGIARTI000047775976",
+        "LEGIARTI000043894147"
+      ],
+      "facts": "Une salariée occupe chez A, B et C trois emplois identiques de même catégorie et de même type de suivi. Les contrats ont débuté respectivement en 2021, 2022 et 2023. Son suivi est mutualisé. Seul le contrat avec A se termine le 30 septembre 2026. B souhaite transférer le suivi à son propre service le 1er octobre.",
+      "expected": "Le service de A continue le suivi jusqu’au 31 décembre 2026 inclus, même si B détient désormais la relation contractuelle la plus ancienne encore en cours.",
+      "reasoning": "La désignation selon D. 4624-60 ne supprime pas le maintien temporaire expressément prévu au dernier alinéa de D. 4624-62 dans les deux versions. Avec B et C, les conditions de pluralité et d’identité demeurent satisfaites."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000047775980",
+        "LEGIARTI000043894147",
+        "LEGIARTI000054250639",
+        "LEGIARTI000043891306"
+      ],
+      "facts": "Une salariée au suivi mutualisé, A employeur principal et B second employeur, est arrêtée pour maladie non professionnelle du 1er septembre au 1er novembre 2026 inclus par arrêt délivré le 1er septembre. Elle reprend le 2 novembre. Lors de la préreprise du 15 octobre, le médecin du travail conclut qu’aucune mesure sur le poste ou le temps de travail n’est nécessaire. Personne ne demande de visite de reprise. Variante où la salariée la demande.",
+      "expected": "Malgré les 62 jours d’absence, la visite de reprise n’est pas requise dans la première hypothèse. Dans la variante, la demande de la salariée écarte la dispense et A doit demander la visite au service.",
+      "reasoning": "D. 4624-63, 1°, désigne l’employeur sans créer une visite indépendante de R. 4624-31. Dans les deux versions, il faut d’abord vérifier la dispense. L’arrêt relève du décret n° 2026-503, article 5 (https://www.legifrance.gouv.fr/eli/decret/2026/6/12/TRST2605122D/jo/texte). La préreprise au sens de L. 4624-2-4 précède le retour de 18 jours et la conclusion médicale satisfait au second critère."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000047775980",
+        "LEGIARTI000043894147",
+        "LEGIARTI000054250639"
+      ],
+      "facts": "Pour un salarié au suivi mutualisé, B, employeur secondaire, a déclaré l’accident du travail. L’arrêt délivré le 1er septembre 2026 couvre le 1er au 30 septembre inclus. Il n’y a pas de préreprise. Dans une variante il prend fin le 29 septembre. A est l’employeur principal.",
+      "expected": "Pour trente jours, B doit demander la visite de reprise. Pour vingt-neuf, le seuil n’est pas atteint et l’accident ne déclenche pas à lui seul cette obligation.",
+      "reasoning": "Les deux textes gardent au 3° de D. 4624-63 le critère de la déclaration de l’accident et le seuil inclusif de R. 4624-31. L’absence de préreprise exclut la dispense. Le rôle de A pour une maladie non professionnelle n’est pas transposable."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000047775968",
+        "LEGIARTI000047776021",
+        "LEGIARTI000043894147",
+        "LEGIARTI000043893814"
+      ],
+      "facts": "Au 31 janvier 2026, un salarié occupe deux emplois identiques de même catégorie, avec le même suivi, chez A pour 24 heures hebdomadaires et B pour 8 heures. La situation est connue du service interentreprises de A, employeur principal. La cotisation annuelle applicable à ce salarié est de 120 euros. B souhaite payer 30 euros.",
+      "expected": "Le service de A recouvre 60 euros auprès de chaque employeur, sans pondérer par les horaires. Il ne facture pas deux cotisations entières.",
+      "reasoning": "L. 4622-6 définit la cotisation pour les services obligatoires. D. 4624-65 conserve dans les deux versions le partage à parts égales de cette cotisation pour le suivi mutualisé. Le rapport de trois à un entre les horaires ne change pas le diviseur de deux."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter la dispense après préreprise et l’identité de l’employeur chargé de demander la visite en suivi mutualisé, notamment si le salarié demande la visite malgré la dispense ou si l’accident a été déclaré par le second employeur ?",
+      "article_ids": [
+        "LEGIARTI000047775980",
+        "LEGIARTI000043894147",
+        "LEGIARTI000054250639",
+        "LEGIARTI000043891306"
+      ]
+    }
+  ]
+}
