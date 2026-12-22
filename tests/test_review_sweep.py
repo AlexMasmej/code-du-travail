@@ -344,6 +344,127 @@ class ReviewerLeaseTests(unittest.TestCase):
             self.assertFalse(result["can_publish"])
 
 
+class ReviewerFirstReplayTests(unittest.TestCase):
+    repo = "AlexMasmej/code-du-travail"
+    old, blob = "a" * 40, "b" * 40
+    unit = "lot-000053193584"
+    path = f"contributions/simplify/{unit}.json"
+
+    def setUp(self):
+        target = {"full_name": self.repo, "id": 10, "owner": {"id": 26338480, "login": "AlexMasmej"}}
+        self.pr = {"number": 9, "state": "open", "draft": False, "changed_files": 1,
+                   "body": "Closes #8", "title": "[simplify] V2", "created_at": NOW.isoformat(),
+                   "user": {"id": 11, "type": "User", "login": "author"},
+                   "head": {"sha": HEAD, "repo": {"id": 12, "full_name": "author/code-du-travail"}},
+                   # The PR API may still report the base at opening.
+                   "base": {"sha": self.old, "ref": "main", "repo": target}}
+        bot = {"type": "Bot", "login": BOT}
+        self.status = {"context": "orchestrateur/revue", "state": "pending", "description": FIRST_REVIEW,
+                       "creator": bot, "target_url": f"https://github.com/{self.repo}/actions/runs/42#base-{self.old}"}
+        self.run = {"id": 42, "status": "completed", "conclusion": "success", "repository": target,
+                    "path": ".github/workflows/review.yml", "head_sha": self.old, "head_branch": "main",
+                    "display_title": f"revue #9 {HEAD} {self.old}"}
+        self.request = {"user": bot, "body": NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base="c" * 40)}
+        self.compare = {"merge_base_commit": {"sha": self.old}, "status": "ahead"}
+        self.responses = {"pulls/9": self.pr, "git/ref/heads/main": {"object": {"sha": BASE}},
+                          f"commits/{HEAD}/statuses?per_page=100": [self.status], "actions/runs/42": self.run,
+                          "issues/9/comments?per_page=100&page=1": [self.request],
+                          f"compare/{self.old}...{BASE}?per_page=1": self.compare}
+        self.api = Mock(spec_set=["request"])
+        self.api.request.side_effect = lambda endpoint: deepcopy(self.responses[endpoint])
+        self.event = {"contribution_path": self.path, "contribution_blob": self.blob, "selected": None}
+        self.assignment = {"unit": self.unit, "mission": "simplify", "basis": "shorten-" + "d" * 64,
+                           "status": "review", "pr": 9, "owner": "author"}
+        self.result = ("pending", FIRST_REVIEW)
+        self.diff = (self.path, ("blob", "100644", "e" * 40), ("blob", "100644", self.blob))
+        self.changes = frozenset({"contributions/simplify/other.json"})
+
+    def evaluate(self, api, root, pr, reviewer, *, for_merge, assignment_snapshot, event_snapshot):
+        self.assertFalse(for_merge)
+        self.assertEqual((pr["head"]["sha"], pr["base"]["sha"], reviewer), (HEAD, BASE, "AlexMasmej"))
+        assignment_snapshot.update(self.assignment)
+        event_snapshot.update(self.event)
+        return self.result
+
+    def replay(self):
+        from review_sweep import replay_first_review
+        with patch("review_sweep.require_clean_checkout") as clean, \
+                patch("orchestrator_gate.changed_tree_paths", return_value=self.changes) as changed, \
+                patch("orchestrator_gate.evaluate", side_effect=self.evaluate) as evaluate, \
+                patch("verdict_proof.full_diff", return_value=self.diff) as diff:
+            result = replay_first_review(self.api, Path("."), 9, HEAD, BASE, self.old)
+            evaluate.assert_called_once()
+            self.assertEqual(clean.call_count, 2)
+            changed.assert_called_once_with(self.api, self.old, BASE)
+            diff.assert_called_once_with(self.api, BASE, HEAD, self.path)
+            return result
+
+    def refuse(self):
+        from validate_contribution import Invalid
+        self.assertRaises(Invalid, self.replay)
+
+    def test_replays_on_live_main_without_publishing_or_authorizing(self):
+        result = self.replay()
+        self.assertEqual((result["pr"], result["head"], result["base"], result["gate_base"],
+                          result["contribution_blob"]), (9, HEAD, BASE, self.old, self.blob))
+        self.assertEqual(result["changed_contributions"], sorted(self.changes))
+        self.assertIs(result["can_publish"], False)
+
+    def test_refuses_incomplete_tree_changed_inputs_or_same_lot(self):
+        for path in (None, "corpus/units.json", "scripts/validate_contribution.py", "scripts/measure.py",
+                     self.path, f"contributions/red-team/{self.unit}.json"):
+            with self.subTest(path=path):
+                self.changes = frozenset({path}) if path else None
+                self.refuse()
+
+    def test_requires_latest_pending_status_and_successful_run_bound_to_this_pr_and_base(self):
+        for obj, change in ((self.status, {"creator": {"login": BOT, "type": "User"}}),
+                            (self.status, {"state": "failure"}), (self.status, {"description": CORRECTED_REVIEW}),
+                            (self.run, {"display_title": "revue #10"}), (self.run, {"head_sha": BASE}),
+                            (self.run, {"conclusion": "failure"}), (self.run, {"path": "other.yml"}),
+                            (self.compare, {"status": "diverged"}), (self.request, {"body": NATIVE_REQUEST})):
+            with self.subTest(change=change), patch.dict(obj, change):
+                self.refuse()
+
+    def test_declines_changed_head_or_base_and_ineligible_pr(self):
+        for obj, change in ((self.pr["head"], {"sha": "f" * 40}), (self.pr, {"draft": True}),
+                            (self.pr, {"state": "closed"}), (self.pr["base"], {"ref": "other"}),
+                            (self.responses["git/ref/heads/main"]["object"], {"sha": "f" * 40}),
+                            (self.pr["user"], {"id": 26338480, "login": "AlexMasmej"})):
+            with self.subTest(change=change), patch.dict(obj, change):
+                self.refuse()
+
+    def test_pending_after_stale_acceptance_is_not_a_first_review(self):
+        self.event["selected"] = ({"id": 7}, HEAD, self.old, "accepter")
+        self.refuse()
+
+    def test_no_replay_after_changed_assignment_blob_or_technical_result(self):
+        for obj, change in ((self.assignment, {"basis": "initial"}), (self.assignment, {"mission": "red-team"}),
+                            (self.event, {"contribution_blob": "f" * 40})):
+            with self.subTest(change=change), patch.dict(obj, change):
+                self.refuse()
+        for result in (("pending", CORRECTED_REVIEW), ("failure", "refused"), ("success", FIRST_REVIEW)):
+            with self.subTest(result=result):
+                self.result = result
+                self.refuse()
+
+    def test_refuses_verdict_in_fresh_history(self):
+        self.responses["issues/9/comments?per_page=100&page=1"].append({
+            "user": {"login": "AlexMasmej"}, "body": f"/orchestrateur corriger {HEAD} {BASE}\nMotif."})
+        self.refuse()
+
+    def test_refuses_changed_assignment_ticket_after_evaluation(self):
+        evaluate = self.evaluate
+
+        def mutate(*args, **kwargs):
+            result = evaluate(*args, **kwargs)
+            self.pr["body"] = "Closes #12"
+            return result
+
+        self.evaluate = mutate
+        self.refuse()
+
+
 class ReviewerVerdictPreflightTests(unittest.TestCase):
     def setUp(self):
         self.contribution = {"mission": "cross-check", "sources": [
@@ -2618,6 +2739,60 @@ class SweepAdmissionTests(unittest.TestCase):
         pr["comments"]["nodes"][0].update(createdAt=stamp(-5400), updatedAt=stamp(-5400),
             body=NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base="a"*40))
         return pr, gate
+
+    def v2_replay_filing(self):
+        pr, gate = self.pending_first_review()
+        pr["files"]["nodes"][0]["changeType"] = "MODIFIED"
+        self.state["simplify_lane"] = {"rows": {"9": {
+            "pr": 9, "unit": "lot", "owner": "contributor", "stage": "v2"}}}
+        return pr, gate
+
+    def test_replay_tracks_actual_gate_through_moving_bases_without_minting_admission(self):
+        from review_sweep import review_admission
+        pr, gate = self.v2_replay_filing()
+        # The bot's first request predates the last successful technical check.
+        gate["targetUrl"] = f"https://github.com/{REPO['full_name']}/actions/runs/12#base-{BASE}"
+        self.assertEqual(self.inspect(), [])
+        self.state["worklist_main_sha"] = "b" * 40
+        rows, _ = review_worklist(self.state, NOW)
+        self.assertEqual(rows[0]["first_review_gate_base"], BASE)
+        self.assertFalse(rows[0]["first_review_ready"])
+        self.assertEqual(review_admission(rows, "b" * 40, NOW)["candidates"], [])
+        self.state["pending_rechecks"] = {"9": {"head": HEAD, "since": 1}}
+        for n in range(2):
+            base = str(n+3) * 40
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", [pr], [],
+                                   base=base, state=self.state, simplify_recheck_numbers=(9,) if n else ()), [])
+            row = self.state["substantive_reviews"]["9"]
+            self.assertEqual(row["gate_repair_deferred"], "first_review_replay")
+            self.assertTrue(row["gate_repair_required"])
+            self.assertFalse(row["first_review_ready"])
+            self.assertEqual(row["waiting_since"], stamp(-5400))
+            self.assertEqual(row["first_review_gate_base"], BASE)
+        self.assertEqual((self.reads, self.writes, self.state["pending_rechecks"]), ([], [], {}))
+
+    def test_replay_does_not_reset_fallback_delay_or_block_explicit_recheck(self):
+        pr, gate = self.v2_replay_filing()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [])
+        self.clock.now.return_value = NOW + timedelta(minutes=16)
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+        self.state.pop("dispatches", None)
+        self.state.pop("last_background_repair_at", None)
+        self.clock.now.return_value = NOW
+        self.assertEqual(self.inspect(recheck_numbers=(9,)), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH, DISPATCH])
+
+    def test_replay_cannot_delay_a_new_verdict(self):
+        pr, gate = self.v2_replay_filing()
+        self.assertEqual(self.inspect(), [])
+        pr["comments"]["nodes"].append({"author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur corriger {HEAD} {BASE}\nExemple de divergence confirmé après revue de la nouvelle base.",
+            "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()})
+        self.assertEqual(self.inspect(), [])
+        self.assertNotIn("first_review_gate_base", self.state["substantive_reviews"]["9"])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
 
     def test_first_review_repair_is_immediate_then_coalesced_across_main_advances(self):
         pr, gate = self.pending_first_review()
