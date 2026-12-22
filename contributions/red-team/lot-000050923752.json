@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000050923752",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000050923752",
+        "LEGIARTI000050923763",
+        "LEGIARTI000050923760",
+        "LEGIARTI000050923755"
+      ],
+      "facts": "Sous le droit figé au 3 décembre 2026, deux communes ont chacune une aide à la formation à la conduite proposée aux particuliers et déjà publiée sur la plateforme nationale. Le lundi 1er mars 2027, France Travail reçoit une déclaration électronique commune faite au nom et pour le compte des deux communes, qui les énumère et fournit toutes les informations requises pour chaque aide. La confirmation électronique parvient le 9 mars.",
+      "expected": "Les deux aides ont été déclarées dans le délai annuel. Aucune des communes ne doit être relancée au seul motif qu’elle n’a pas fait un envoi séparé ou que la confirmation est postérieure au 1er mars.",
+      "reasoning": "R. 5312-55 admet la déclaration groupée et inclut le 1er mars. La confirmation obéit à son propre délai de vingt et un jours ouvrés, respecté ici. R. 5312-56 exige les informations par dispositif. Dans les deux textes de R. 5312-58, la publication de R. 5312-57 ne suffit pas pour déclencher la relance si la déclaration a été faite."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050923752",
+        "LEGIARTI000050923763",
+        "LEGIARTI000050923760",
+        "LEGIARTI000050923755"
+      ],
+      "facts": "À droit figé, un département propose aux particuliers deux aides à la formation à la conduite déjà publiées. Le 26 février 2027, il déclare régulièrement la première seule. France Travail le relance pour la seconde le 30 mars 2027. L’opérateur reçoit le lundi 31 mai 2027 la déclaration électronique complète pour cette seconde aide et en confirme l’enregistrement le 4 juin.",
+      "expected": "La relance vise la seconde aide, déclarée tardivement au regard du calendrier annuel mais dans le délai de rattrapage. La confirmation de juin ne déclenche pas la mention d’absence de mise à jour.",
+      "reasoning": "R. 5312-55 et R. 5312-56 permettent d’identifier ce qui a été déclaré pour chaque aide publiée selon R. 5312-57. R. 5312-58 conserve dans les deux versions le contrôle par dispositif, la relance avant le 31 mars et le 31 mai inclus pour déclarer. Le texte n’exige pas la confirmation avant cette dernière date."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050923752",
+        "LEGIARTI000050923763",
+        "LEGIARTI000050923755"
+      ],
+      "facts": "Dans le scénario 2027 à droit constant, une commune maintient une aide à la conduite pour les particuliers déjà publiée sur la plateforme nationale. Aucune déclaration annuelle n’est faite pour son compte. France Travail envoie une relance reçue le mercredi 31 mars 2027. Le service estime avoir respecté sa propre échéance en agissant le dernier jour du mois.",
+      "expected": "La relance intervient trop tard pour respecter l’obligation de France Travail. Ces seuls textes ne permettent pas de déduire de ce retard un report automatique du 31 mai ou une suppression de l’aide.",
+      "reasoning": "Le 1er mars est inclus par R. 5312-55. Pour un dispositif déjà publié suivant R. 5312-57, les deux versions de R. 5312-58 exigent en revanche une relance avant le 31 mars. Le texte prévoit un signalement de l’absence de mise à jour en cas de défaut de déclaration dans le délai, sans régler expressément l’effet d’une relance tardive sur ce signalement."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment rapprocher la déclaration groupée et sa confirmation de la relance par dispositif lorsque deux collectivités figurent sur le même envoi mais qu’une aide déjà publiée n’y est pas décrite ?",
+      "article_ids": [
+        "LEGIARTI000050923752",
+        "LEGIARTI000050923763",
+        "LEGIARTI000050923760",
+        "LEGIARTI000050923755"
+      ]
+    }
+  ]
+}
