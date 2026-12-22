@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-32d865ca719a3590adff2647feb4d6ae161ed84679046bb0606eca4a6cf74cdd",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 1243-10 3° exclut l'indemnité de fin de contrat lorsque le salarié refuse un CDI « pour occuper le même emploi ou un emploi similaire, assorti d'une rémunération au moins équivalente ». L. 1243-11-1, issu de la loi de 2022 applicable depuis 2024, encadre la proposition de CDI à l'échéance du CDD par des conditions plus strictes : même emploi ou emploi similaire, rémunération au moins équivalente « pour une durée de travail équivalente », même classification, sans changement du lieu de travail, proposition notifiée par écrit, et information de France Travail en cas de refus. L. 5422-1 I ne compte, pour priver de l'allocation d'assurance après deux refus en douze mois, que les propositions faites « dans les conditions prévues à l'article L. 1243-11-1 ». Les deux régimes ont des champs différents : tout refus conforme à L. 1243-11-1 écarte aussi l'indemnité de fin de contrat, mais l'inverse n'est pas vrai. Un refus d'un CDI à rémunération équivalente mais à un autre lieu, dans une autre classification, avec une durée différente ou non proposé par écrit fait perdre l'indemnité de précarité sans compter au titre de L. 5422-1. Les trois articles doivent être lus comme posant des conditions distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901221", "analysis": "L1243-10 exclut l'indemnité de fin de contrat, notamment en cas de refus d'un CDI pour le même emploi ou un emploi similaire à rémunération au moins équivalente."},
+  {"article_id": "LEGIARTI000048590547", "analysis": "L5422-1 subordonne l'allocation d'assurance, après deux refus en douze mois de CDI proposés selon L. 1243-11-1, à un emploi en CDI au cours de la période."},
+  {"article_id": "LEGIARTI000048600685", "analysis": "L1243-11-1 encadre la proposition de CDI à l'échéance du CDD : emploi, rémunération, durée, classification, lieu, notification écrite et information de France Travail."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901221", "LEGIARTI000048590547", "LEGIARTI000048600685"], "facts": "Le salarié refuse par écrit un CDI au même poste, même salaire, même durée, même classification et même lieu.", "source_outcome": "Pas d'indemnité de fin de contrat ; refus compté au titre de L. 5422-1.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901221", "LEGIARTI000048590547", "LEGIARTI000048600685"], "facts": "Le CDI proposé, au même salaire, est situé dans un autre établissement à 80 km.", "source_outcome": "Indemnité écartée par L. 1243-10 3° si l'emploi est similaire ; refus non compté par L. 5422-1 faute de même lieu.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006901221", "LEGIARTI000048600685"], "facts": "La proposition de CDI est faite oralement.", "source_outcome": "Hors L. 1243-11-1 ; l'exclusion de l'indemnité reste possible si le refus est prouvé.", "draft_outcome": "Même solution."}
+ ]
+}
