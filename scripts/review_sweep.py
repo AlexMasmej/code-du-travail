@@ -492,6 +492,26 @@ def background_repair_ready(api, state, now):
     return last is None or now - last >= interval
 
 
+def recent_open_contribution_numbers(ledger, now):
+    """Use dispatch visibility only as a scheduling hint. None keeps the live fallback."""
+    index = ledger.get("open_contributions")
+    if (not isinstance(index, dict) or index.get("schema") != 1 or index.get("complete") is not True
+            or not isinstance(index.get("entries"), list)):
+        return None
+    try:
+        for stamp in (ledger.get("updated_at"), index.get("observed_at")):
+            if not -60 <= now - reviewer_lease_time(stamp).timestamp() <= 1800:
+                return None
+    except ValueError:
+        return None
+    numbers = set()
+    for row in index["entries"]:
+        if not isinstance(row, dict) or type(row.get("pr")) is not int or row["pr"] <= 0:
+            return None
+        numbers.add(row["pr"])
+    return numbers
+
+
 def simplify_admission_candidate(api, state, now, skip=()):
     """One bounded round-robin hint for initial, corrective and V2 simplifications.
 
@@ -529,6 +549,11 @@ def simplify_admission_candidate(api, state, now, skip=()):
             rows[key] = {"pr": number, "unit": unit, "owner": owner, "stage": stage}
         for key in ambiguous:
             rows.pop(key, None)
+        # A hidden PR retains its grant. Reconsider it on the next snapshot
+        # instead of spending the rotating slot on an unavailable submission.
+        visible = recent_open_contribution_numbers(ledger, now)
+        if visible is not None:
+            rows = {key: row for key, row in rows.items() if row["pr"] in visible}
         checked = lane.get("checked", {})
         lane = {"rows": rows, "refreshed_at": now, "next_slot": lane.get("next_slot", 0),
                 "checked": {key: value for key, value in checked.items() if key in rows}}
