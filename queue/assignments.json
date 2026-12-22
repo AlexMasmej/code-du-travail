@@ -75673,7 +75673,8 @@
       "expires_at": "2026-12-21T03:37:49Z",
       "notified": "active",
       "checked_head": "30fc608b43ceda8931bda33e59b267da926ff110",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-22T12:31:31Z"
     },
     "11162": {
       "owner": "paulanatolievienne",
@@ -75700,7 +75701,8 @@
       "expires_at": "2026-12-21T03:49:41Z",
       "notified": "active",
       "checked_head": "56bdc5ea3e5741195336f920377217ee719426a5",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-22T12:31:31Z"
     },
     "11166": {
       "owner": "paulanatolievienne",
@@ -77869,7 +77871,8 @@
       "web_ticket": "741d86c55a324e4cb3a91eda5a81f605",
       "notified": "active",
       "checked_head": "ad66b7cad55058debca8137fbde4804ee502792d",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-22T12:31:31Z"
     },
     "11485": {
       "owner": "NicolasVidl",
@@ -80592,47 +80595,55 @@
       "unit": "lot-000033471401",
       "mission": "simplify",
       "basis": "shorten-960491a6181d6b6c42be26dc7d60a766cc9ff67e881d554166354889a2338b96",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11905,
       "assigned_at": "2026-12-22T06:23:34Z",
       "expires_at": "2026-12-24T06:23:34Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "b7461f54d6caa76f242c84176069082a66255ad6",
+      "file_matches": true
     },
     "11902": {
       "owner": "NicolasVidl",
       "unit": "lot-000034113159",
       "mission": "simplify",
       "basis": "shorten-d721ed4d5795c9343ecd1a96f423ac78d3100dab0c8b3765083ecab0d9d645cf",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11908,
       "assigned_at": "2026-12-22T06:23:34Z",
       "expires_at": "2026-12-24T06:23:34Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "1b2bbaadd7aea01b486c4ba612325e6b1d145ef7",
+      "file_matches": true
     },
     "11903": {
       "owner": "NicolasVidl",
       "unit": "lot-000018530919",
       "mission": "simplify",
       "basis": "shorten-2613ab77346547dc7fc09495290ab67a3e2f92661b14ee75af8379efd995ec0c",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11906,
       "assigned_at": "2026-12-22T06:23:34Z",
       "expires_at": "2026-12-24T06:23:34Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "f80897ae9543accb6eb280ceb659093094e6382b",
+      "file_matches": true
     },
     "11904": {
       "owner": "NicolasVidl",
       "unit": "lot-000018521963",
       "mission": "simplify",
       "basis": "shorten-d89af4f6fa7afc0676efe00ac49b5c14fa7b669b7ee0503138d3bdcdff8a252b",
-      "status": "active",
-      "pr": null,
+      "status": "review",
+      "pr": 11907,
       "assigned_at": "2026-12-22T06:23:34Z",
       "expires_at": "2026-12-24T06:23:34Z",
-      "notified": "active"
+      "notified": "active",
+      "checked_head": "7427e3f616897cea44acac316300f9290d254c0c",
+      "file_matches": true
     }
   },
-  "updated_at": "2026-12-22T06:26:36Z",
+  "updated_at": "2026-12-22T06:32:35Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -127824,7 +127835,7 @@
       "mode": "manual",
       "until": "2026-12-24T08:22:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "11902": {
       "evidence": "self-declared",
@@ -127832,7 +127843,7 @@
       "mode": "manual",
       "until": "2026-12-24T08:22:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "11903": {
       "evidence": "self-declared",
@@ -127840,7 +127851,7 @@
       "mode": "manual",
       "until": "2026-12-24T08:22:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     },
     "11904": {
       "evidence": "self-declared",
@@ -127848,12 +127859,12 @@
       "mode": "manual",
       "until": "2026-12-24T08:22:00Z",
       "status": "manual-handoff",
-      "next_action": "submit-and-follow"
+      "next_action": "follow-current-pr"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-22T06:25:37Z",
+    "observed_at": "2026-12-22T06:31:31Z",
     "complete": true,
     "entries": [
       {
@@ -162365,6 +162376,34 @@
         "owner": "NicolasVidl",
         "mission": "simplify",
         "unit": "lot-000018529751"
+      },
+      {
+        "pr": 11905,
+        "head": "b7461f54d6caa76f242c84176069082a66255ad6",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000033471401"
+      },
+      {
+        "pr": 11906,
+        "head": "f80897ae9543accb6eb280ceb659093094e6382b",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000018530919"
+      },
+      {
+        "pr": 11907,
+        "head": "7427e3f616897cea44acac316300f9290d254c0c",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000018521963"
+      },
+      {
+        "pr": 11908,
+        "head": "1b2bbaadd7aea01b486c4ba612325e6b1d145ef7",
+        "owner": "NicolasVidl",
+        "mission": "simplify",
+        "unit": "lot-000034113159"
       }
     ],
     "file_cache": {
