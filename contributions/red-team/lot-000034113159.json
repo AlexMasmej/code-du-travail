@@ -1,0 +1,53 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000034113159",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000034113163",
+        "LEGIARTI000037440926",
+        "LEGIARTI000037481357",
+        "LEGIARTI000032345312",
+        "LEGIARTI000032345293"
+      ],
+      "facts": "En 2026, une commerçante employant deux salariés, non candidate, donne mandat exprès à son conjoint collaborateur pour le collège des employeurs. Leur statut et les conditions d’expérience sont acquis. Tous deux sont français. Le titre d’identité dématérialisé du candidat indique sa nationalité, celui de la mandante ne l’indique pas. Dans la variante, les deux titres la mentionnent.",
+      "expected": "Dans les deux rédactions, les données de nationalité des deux personnes sont enregistrées dans SI-Candidatures. Dans le premier cas, un titre dématérialisé supplémentaire justifiant la nationalité est enregistré pour la mandante seule. Dans la variante, aucun titre supplémentaire n’est requis à ce titre.",
+      "reasoning": "L. 1441-12 étend aux deux personnes la condition de nationalité de L. 1441-7. R. 1441-24 maintient le contrôle du ministre de la justice sur la mandante. Le renvoi du II de D. 1441-22-4 aux 1° à 3° du I reprend pour elle les données d’identité, de naissance et de nationalité. Le III, 1° et le IV, 1° conditionnent séparément la pièce complémentaire au contenu du titre de chacun."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000034113163",
+        "LEGIARTI000037481367",
+        "LEGIARTI000037481357"
+      ],
+      "facts": "Pour une désignation en 2026, les voies de recours sont épuisées alors que le mandat prud’homal se poursuit. Dans SI-Candidatures, on compare la date de naissance et la nationalité de deux candidats distincts, l’un nommé et l’autre non nommé, sans autre rôle dans le traitement.",
+      "expected": "À cette échéance, seule la date de naissance du candidat nommé reste à conserver jusqu’à la fin du mandat parmi les quatre données examinées. La conservation des deux nationalités et de la date de naissance du candidat non nommé s’arrête à l’épuisement des voies de recours dans les deux versions.",
+      "reasoning": "La date de naissance relève du 2° du I de D. 1441-22-4, la nationalité du 3°. Pour le candidat nommé, le c du 1° du I de D. 1441-24-3, devenu b dans la réécriture, conserve la liste fermée des 1°, 2°, 9° et 13°. Le 2° du même I vise les autres données du nommé et toutes celles du candidat non nommé."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000034113159",
+        "LEGIARTI000034113161",
+        "LEGIARTI000034113227",
+        "LEGIARTI000037481367",
+        "LEGIARTI000037481357"
+      ],
+      "facts": "Une organisation ayant obtenu des sièges confie à deux personnes distinctes les fonctions de représentant et de mandataire départemental. En 2026, avant la fin du mandat prud’homal, elle met fin le 1er septembre au seul mandat du représentant et le 1er novembre à celui du mandataire. Un troisième utilisateur perd son habilitation le 1er octobre. Chacun n’a que le rôle décrit. On examine leurs noms enregistrés, hors traces de consultation.",
+      "expected": "Les deux versions arrêtent la conservation du nom du représentant le 1er septembre, de celui de l’utilisateur le 1er octobre et de celui du mandataire le 1er novembre. Le départ du représentant ne déclenche pas la suppression du nom du mandataire.",
+      "reasoning": "D. 1441-22-2 et D. 1441-22-3 distinguent les deux fonctions confiées par l’organisation. Le regroupement des anciens a et b du 1° du I de D. 1441-24-3 maintient une suppression propre à chaque personne à la fin anticipée de son mandat. Pour le troisième utilisateur, le II renvoie aux données de D. 1441-24-1 et retient la fin de son habilitation."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Dans SI-Candidatures, comment vérifier séparément la nationalité du conjoint collaborateur candidat et celle de son mandant lorsque seul un des deux titres d’identité mentionne la nationalité ?",
+      "article_ids": [
+        "LEGIARTI000034113163",
+        "LEGIARTI000037440926",
+        "LEGIARTI000037481357",
+        "LEGIARTI000032345312",
+        "LEGIARTI000032345293"
+      ]
+    }
+  ]
+}
