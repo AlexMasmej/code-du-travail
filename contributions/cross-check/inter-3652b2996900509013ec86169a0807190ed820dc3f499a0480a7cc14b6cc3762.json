@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3652b2996900509013ec86169a0807190ed820dc3f499a0480a7cc14b6cc3762",
+ "conclusion": "regrouper",
+ "text": "Pas exclusivement. R. 4214-23, règle de conception des lieux de travail, impose à partir de deux cents personnes (établissements industriels) ou cinq cents (autres) un local de premiers secours accessible aux brancards, « pouvant contenir les installations et le matériel de premiers secours », et signalé. R. 4224-14, règle d'utilisation, exige que les lieux de travail soient équipés d'un matériel de premiers secours adapté aux risques et « facilement accessible » ; R. 4224-23 en impose la signalisation par panneaux. Le local doit pouvoir accueillir le matériel, et il est naturel que le matériel le plus lourd (brancard, installations de soins) s'y trouve ; mais l'accessibilité exigée par R. 4224-14 s'apprécie depuis les postes de travail. Dans un grand établissement, concentrer tout le matériel dans un seul local éloigné méconnaîtrait cette exigence : des trousses ou équipements adaptés (par exemple défibrillateur, rince-œil près des postes exposés aux produits chimiques) doivent aussi être répartis près des risques. Chaque emplacement est signalé selon R. 4224-23, le local lui-même l'étant selon R. 4214-23. Les trois articles se combinent sans contradiction.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532183", "analysis": "R4224-23 impose la signalisation par panneaux du matériel de premiers secours."},
+  {"article_id": "LEGIARTI000018532205", "analysis": "R4224-14 impose un matériel de premiers secours adapté aux risques et facilement accessible sur les lieux de travail."},
+  {"article_id": "LEGIARTI000018532468", "analysis": "R4214-23 impose, au-delà de 200 ou 500 personnes, un local de premiers secours accessible aux brancards, pouvant contenir installations et matériel, et signalé."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532205", "LEGIARTI000018532468"], "facts": "Usine de 300 salariés sur un seul bâtiment compact, local de premiers secours central équipé.", "source_outcome": "Matériel dans le local, facilement accessible depuis tous les postes : conforme.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532183", "LEGIARTI000018532205", "LEGIARTI000018532468"], "facts": "Site industriel de 800 salariés étendu sur plusieurs hectares, tout le matériel étant rangé dans le local central.", "source_outcome": "Matériel non facilement accessible depuis les ateliers éloignés : il faut des équipements répartis et signalés.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532183", "LEGIARTI000018532205"], "facts": "Bureau de 30 salariés, sans local de premiers secours.", "source_outcome": "Pas de local obligatoire ; trousse adaptée, accessible et signalée.", "draft_outcome": "Même solution."}
+ ]
+}
