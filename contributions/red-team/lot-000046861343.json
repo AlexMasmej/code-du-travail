@@ -1,0 +1,53 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000046861343",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000025818836",
+        "LEGIARTI000043128555",
+        "LEGIARTI000043128546",
+        "LEGIARTI000025819070"
+      ],
+      "facts": "Au 3 décembre 2026, en France, une entreprise dotée d’un CSE prépare une intervention susceptible de provoquer une émission de fibres d’amiante, sans retrait ni encapsulage. Le lieu de l’intervention et l’établissement relèvent de ressorts différents pour l’inspection du travail et la prévention de la sécurité sociale. Les éventuels envois à l’organisme professionnel sont supposés faits. La durée prévisible est exactement de cinq jours. Avant la première utilisation du mode opératoire, seuls l’agent de contrôle et les agents de prévention du ressort de l’établissement ont reçu ce document.",
+      "expected": "Il reste à transmettre le mode opératoire aux destinataires du lieu de l’intervention avant la première mise en œuvre. Les informations supplémentaires de R. 4412-148 ne sont pas dues à ce seuil.",
+      "reasoning": "La reformulation de R. 4412-144 maintient le renvoi au 2° de R. 4412-94. R. 4412-147 conserve les deux ressorts. La condition de durée strictement supérieure à cinq jours ne vise que le complément de R. 4412-148."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000025818836",
+        "LEGIARTI000043128555",
+        "LEGIARTI000043128546",
+        "LEGIARTI000025819070"
+      ],
+      "facts": "Au 3 décembre 2026, en France, une entreprise dotée d’un CSE prépare une intervention susceptible de provoquer une émission de fibres d’amiante, sans retrait ni encapsulage. Le lieu de l’intervention et l’établissement relèvent de ressorts différents pour l’inspection du travail et la prévention de la sécurité sociale. Les éventuels envois à l’organisme professionnel sont supposés faits. La durée prévisible est de six jours dès la préparation. Les deux ressorts ont reçu le mode opératoire. Les informations des 1° à 3° sont complètes, mais la liste nominative ne donne ni dates de délivrance des attestations de compétence ni dates de visite médicale. Aucun sauveteur secouriste du travail n’est affecté au chantier.",
+      "expected": "La transmission complémentaire au lieu d’intervention est incomplète. Les deux séries de dates manquent même sans sauveteur secouriste affecté.",
+      "reasoning": "Six jours dépassent cinq jours. Dans les deux versions, R. 4412-148 ajoute ses exigences à R. 4412-147. Au 4°, la réserve « le cas échéant » concerne les sauveteurs secouristes et la validité de leur formation. Elle ne conditionne pas les deux mentions précédentes."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000025818836",
+        "LEGIARTI000036483567",
+        "LEGIARTI000043128555",
+        "LEGIARTI000043128546",
+        "LEGIARTI000025819070"
+      ],
+      "facts": "Au 3 décembre 2026, en France, une entreprise dotée d’un CSE prépare une intervention susceptible de provoquer une émission de fibres d’amiante, sans retrait ni encapsulage. Le lieu de l’intervention et l’établissement relèvent de ressorts différents pour l’inspection du travail et la prévention de la sécurité sociale. Les éventuels envois à l’organisme professionnel sont supposés faits. Pour une intervention prévue sur trois jours, le mode opératoire déjà établi est modifié avant sa toute première mise en œuvre. Seul le médecin du travail est saisi sur la modification. Les destinataires de l’établissement ont reçu uniquement la version initiale.",
+      "expected": "Il faut aussi saisir le CSE pour avis et transmettre à nouveau le mode opératoire mis à jour. Le lieu de l’intervention doit recevoir la version applicable avant la première mise en œuvre.",
+      "reasoning": "Les deux rédactions maintiennent l’avis du médecin et du CSE lors de la modification selon R. 4412-146 et la nouvelle transmission de R. 4412-147. La durée inférieure au seuil de R. 4412-148 ne dispense d’aucune de ces formalités."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Dans le champ du 2° de R. 4412-94, quelles consultations et transmissions restent obligatoires avant le premier usage du mode opératoire, et quelles informations s’y ajoutent au-delà de cinq jours prévisibles ?",
+      "article_ids": [
+        "LEGIARTI000025818836",
+        "LEGIARTI000036483567",
+        "LEGIARTI000043128555",
+        "LEGIARTI000043128546",
+        "LEGIARTI000025819070"
+      ]
+    }
+  ]
+}
