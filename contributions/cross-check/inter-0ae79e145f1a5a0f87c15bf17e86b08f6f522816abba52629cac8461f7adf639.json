@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0ae79e145f1a5a0f87c15bf17e86b08f6f522816abba52629cac8461f7adf639",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5213-19 ouvre droit, pour l'emploi en entreprise adaptée des travailleurs remplissant les conditions de L. 5213-13-1 (hors lot), à des « aides financières contribuant à compenser les conséquences du handicap et des actions engagées liées à leur emploi », dans la limite des crédits de la loi de finances. D. 5213-81, au paragraphe des mises à disposition de la sous-section des entreprises adaptées, attache à la mise à disposition d'un travailleur handicapé auprès d'un autre employeur une aide financière versée à l'entreprise adaptée au titre de l'accompagnement professionnel individualisé vers l'embauche. Cette aide finance une action liée à l'emploi du travailleur handicapé par l'entreprise adaptée, qui reste son employeur pendant la mise à disposition : elle entre dans la catégorie générale de L. 5213-19, dont le décret détaille les différentes aides. R. 5213-78, placé dans la même sous-section, confie à l'Agence de services et de paiement le versement et le contrôle des « aides mentionnées à l'article L. 5213-19 », avec les conditions de contrat pluriannuel, de non-cumul et de vérification des proportions de travailleurs handicapés. L'aide de D. 5213-81 est donc versée et contrôlée par l'ASP. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037388842", "analysis": "L5213-19 ouvre droit à des aides financières compensant le handicap et les actions liées à l'emploi des travailleurs handicapés en entreprise adaptée."},
+  {"article_id": "LEGIARTI000045950409", "analysis": "R5213-78 confie à l'ASP le versement et le contrôle des aides de L. 5213-19, sous conditions de contrat pluriannuel, de non-cumul et de vérification des effectifs."},
+  {"article_id": "LEGIARTI000049125068", "analysis": "D5213-81 ouvre une aide mensuelle à l'entreprise adaptée pour l'accompagnement du travailleur handicapé mis à disposition d'un autre employeur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037388842", "LEGIARTI000045950409", "LEGIARTI000049125068"], "facts": "Une entreprise adaptée sous contrat pluriannuel met un salarié handicapé à disposition d'une PME.", "source_outcome": "Aide d'accompagnement versée mensuellement par l'ASP.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045950409", "LEGIARTI000049125068"], "facts": "L'entreprise adaptée perçoit déjà pour le même poste une autre aide de l'État de même objet.", "source_outcome": "Cumul exclu par le b) de R. 5213-78.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049125068"], "facts": "Le salarié est mis à disposition d'une autre entreprise adaptée.", "source_outcome": "Pas d'aide : D. 5213-81 vise un employeur autre qu'une entreprise adaptée.", "draft_outcome": "Même solution."}
+ ]
+}
