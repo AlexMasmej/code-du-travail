@@ -1,0 +1,25 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000043893865",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": ["LEGIARTI000043891901", "LEGIARTI000044804695"],
+      "facts": "En novembre 2026, le comité national de prévention et de santé au travail délibère sur les référentiels de certification des services interentreprises. Seuls les partenaires sociaux prennent part au vote. Des syndicats représentatifs ayant obtenu ensemble exactement 30 % des suffrages pris en compte au sens de R. 4641-8 votent pour, sans opposition de syndicats majoritaires. Une organisation professionnelle d'employeurs vote aussi pour. L'opposition des autres organisations d'employeurs représente exactement 50 % de l'effectif de référence défini par R. 4641-8. Dans la variante, cette opposition représente 51 % de cet effectif.",
+      "expected": "Dans la première hypothèse les conditions d'adoption sont remplies. À 51 %, l'opposition patronale empêche l'adoption malgré les mêmes votes favorables.",
+      "reasoning": "La proposition de référentiels relève du 4° de L. 4641-2-1. Elle relève du vote réservé au collège des partenaires sociaux. R. 4641-8 exige simultanément une audience favorable d'au moins 30 % du côté des salariés, sans opposition syndicale majoritaire, et un vote favorable d'au moins une organisation d'employeurs, sans opposition patronale représentant plus de 50 % de l'effectif de référence. Les deux bornes sont formulées différemment. La réécriture conserve le périmètre des 3° à 5° et le renvoi aux modalités réglementaires."
+    },
+    {
+      "article_ids": ["LEGIARTI000025578966", "LEGIARTI000043893862", "LEGIARTI000043893792"],
+      "facts": "En novembre 2026, l'entreprise A comprend deux établissements distincts, dont les effectifs habituels et stables sont respectivement de 249 et 250 salariés. Tous les travailleurs bénéficient d'un service interentreprises de prévention et de santé au travail. Celui-ci ne comprend pas de service social du travail et prévoit de coordonner ses actions avec le service social du site de 250 salariés. L'entreprise envisage de ne mettre en place aucun service social dans ses établissements, en raison de son adhésion au service interentreprises.",
+      "expected": "Le site de 250 salariés doit organiser un service social du travail agissant sur place, en collaboration avec le service de prévention et de santé au travail. Sur les seuls faits posés, L. 4631-1 n'impose pas la même mise en place sur le site de 249 salariés. L'adhésion au service interentreprises ne satisfait pas à elle seule l'obligation du site de 250 salariés.",
+      "reasoning": "Le seuil de L. 4631-1 s'apprécie dans chaque établissement et inclut exactement 250 salariés. L. 4631-2 prévoit l'action sur les lieux de travail et la collaboration avec le service de prévention et de santé. L. 4622-9 distingue le cas où ce dernier comprend un service social et celui où il coordonne son action avec les services sociaux du travail. Dans la seconde hypothèse posée, la coordination n'exonère pas de l'organisation du service social exigée au site de 250 salariés. La réécriture maintient le seuil par établissement et cette collaboration."
+    },
+    {
+      "article_ids": ["LEGIARTI000043893865"],
+      "facts": "En novembre 2026, le suivi médical d'un mannequin est régulièrement effectué par un médecin non spécialisé, en application d'un accord de branche étendu après avis du Conseil national de l'ordre des médecins. Le médecin a signé un protocole conforme avec le service interentreprises S. L'employeur est en désaccord avec un avis rendu par ce médecin. Le mannequin ne conteste pas l'avis mais ne s'oppose pas à un nouvel examen. L'employeur veut le demander à un médecin du travail d'un service T, qui n'a pas signé le protocole.",
+      "expected": "En cas de désaccord, l'employeur peut solliciter un examen au titre de L. 4625-2 auprès d'un médecin du travail de S. Cette faculté ne lui permet pas de désigner à ce titre un médecin du travail de T.",
+      "reasoning": "Le dernier alinéa de L. 4625-2 ouvre le recours à l'examen aussi bien à l'employeur qu'au travailleur. Pour cet examen, il identifie le médecin du travail par son appartenance au service interentreprises signataire du protocole. Le fait que le désaccord vienne de l'employeur ne change pas le service compétent. Le corpus daté et la réécriture conservent le demandeur possible et la condition tenant au service signataire."
+    }
+  ]
+}
