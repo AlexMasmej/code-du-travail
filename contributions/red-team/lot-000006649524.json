@@ -1,0 +1,95 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006649524",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006649524",
+        "LEGIARTI000006649532",
+        "LEGIARTI000035652760"
+      ],
+      "facts": "Le mardi 3 mars 2026, l'employeur d'une entreprise de 120 salariés et deux organisations syndicales représentatives ayant recueilli ensemble 58 % des suffrages exprimés en faveur d'organisations représentatives au premier tour des dernières élections des titulaires au comité social et économique signent un accord d'entreprise. L'accord crée un fonds salarial destiné à financer l'achat d'une nouvelle ligne de production de l'entreprise et prévoit des versements mensuels des salariés qui y adhèrent. Il stipule qu'il entre en vigueur dès sa signature et que le premier versement sera prélevé sur le salaire de mars, payé le mardi 31 mars 2026. À cette date, aucune demande d'agrément n'a été adressée à l'autorité administrative.",
+      "expected": "L'accord, valide au regard du premier alinéa de L. 2232-12 (58 % dépasse 50 %), peut prévoir la création d'un fonds salarial : l'achat d'une ligne de production est un investissement productif au sens de L. 471-1. En revanche, l'accord qui crée le fonds et prévoit les versements doit être agréé par l'autorité administrative compétente ; la clause d'entrée en vigueur à la signature ne dispense pas de cet agrément, qui fait défaut au 31 mars 2026. Les modalités de l'agrément (autorité compétente, forme, délai, effet d'un silence) relèvent des décrets en Conseil d'État prévus par L. 471-3, absents du corpus : le contrôle ne tranche ni le sort des versements déjà prélevés ni l'effet d'un agrément ultérieur.",
+      "reasoning": "L. 471-1 (LEGIARTI000006649524, en vigueur depuis le 20 février 2001, sans terme) vise les « conventions ou accords collectifs conclus en application du titre III du livre premier » de l'ancien code, titre dont les articles ne figurent pas dans le corpus. La note de l'article rapporte l'abrogation, à compter du samedi 1er mars 2008, des dispositions législatives issues de la loi n° 73-4 et maintient expressément L. 471-1 en vigueur. Lire le renvoi comme limité à des dispositions abrogées priverait ce maintien de tout effet ; l'effet utile impose de l'appliquer aux conventions et accords conclus aujourd'hui selon le livre II de la deuxième partie, dont L. 2232-12 (LEGIARTI000035652760, en vigueur depuis le 1er janvier 2018 ; sa note l'applique à compter du 1er mai 2018 aux accords autres que ceux de L. 5125-1, donc à celui-ci) fixe la condition de majorité. Aucune règle de substitution des références n'est reproduite dans le corpus ; cette lecture n'en dépend pas. Le second alinéa de L. 471-1 est impératif (« doit être agréé ») et L. 471-3 (LEGIARTI000006649532) réserve à des décrets en Conseil d'État les « modalités d'agrément des conventions visées à l'article L. 471-1 » : les parties ne peuvent y substituer leur propre calendrier."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006649529"
+      ],
+      "facts": "Une convention collective agréée en application de L. 471-1 crée un fonds salarial au lundi 1er janvier 2024 et stipule que chaque versement reste indisponible cinq ans à compter de sa date. Un salarié en contrat à durée indéterminée y a versé 600 € le vendredi 2 février 2024 et 600 € le lundi 2 février 2026. Il n'a été ni licencié, ni classé en invalidité, ni mis ou parti à la retraite, et n'a pris aucun congé pour création d'entreprise. Premier scénario : toujours en poste, il demande le lundi 6 juillet 2026 la mise à disposition des 1 200 €. Second scénario : il a démissionné et son contrat a pris fin, à l'issue du préavis, le mardi 30 juin 2026 ; il présente la même demande le lundi 6 juillet 2026.",
+      "expected": "Premier scénario : aucune des deux sommes n'est disponible, puisque cinq ans ne se sont écoulés ni depuis la création du fonds ni depuis aucun versement et qu'aucun cas de L. 471-2 n'est réalisé. Second scénario : la démission est un départ volontaire de l'entreprise ; les 1 200 € sont mis à la disposition du salarié sur sa demande, alors même que le délai de cinq ans n'est écoulé pour aucun versement.",
+      "reasoning": "Le premier alinéa de L. 471-2 (LEGIARTI000006649529, en vigueur depuis le 20 février 2001, sans terme) impose que les sommes versées « demeurent indisponibles pendant au moins cinq ans » : la convention peut allonger ce délai, non l'abréger. Il prévoit que ces sommes « sont mises à la disposition du salarié [...] sur [sa] demande » notamment « en cas de départ volontaire de l'entreprise » ; l'indicatif rend la mise à disposition due dès la demande. Les dates sont choisies pour que le délai ne soit écoulé selon aucun point de départ envisageable : au 6 juillet 2026, il s'est écoulé deux ans et un peu plus de six mois depuis la création du fonds, moins encore depuis chaque versement. Le résultat ne dépend donc pas de la question, non tranchée par le texte, du point de départ des cinq ans."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006649529",
+        "LEGIARTI000006903811",
+        "LEGIARTI000018533090"
+      ],
+      "facts": "Un salarié en contrat à durée indéterminée, toujours en poste, a effectué des versements dans un fonds salarial créé par une convention agréée entre le mercredi 1er février 2023 et le lundi 2 février 2026 ; la convention fixe l'indisponibilité à cinq ans à compter de chaque versement. Le mardi 10 mars 2026, la caisse d'assurance maladie le classe en invalidité de première catégorie au sens de l'article L. 341-4 du code de la sécurité sociale ; il demande la mise à disposition de ses sommes le lundi 16 mars 2026. Le lundi 2 novembre 2026, il est reclassé en deuxième catégorie et renouvelle sa demande le lundi 9 novembre 2026. Aucun autre cas prévu par L. 471-2 n'est réalisé.",
+      "expected": "La demande du 16 mars 2026 n'ouvre pas la mise à disposition : l'invalidité de première catégorie ne figure pas parmi les cas de L. 471-2 et aucun versement n'a cinq ans. La demande du 9 novembre 2026 l'ouvre : le classement en deuxième catégorie est un cas de L. 471-2 et les sommes sont mises à la disposition du salarié sur sa demande, bien qu'aucun versement n'ait cinq ans.",
+      "reasoning": "L. 471-2 vise l'invalidité « correspondant au classement dans les deuxième et troisième catégories prévues à l'article L. 310 du code de la sécurité sociale ». Sa note précise que cet article a été transféré à l'article L. 341-4 du même code par le décret n° 85-1353 du 17 décembre 1985 : le renvoi désigne donc les catégories de L. 341-4, auxquelles se réfèrent aussi, dans le corpus, L. 5411-5 (LEGIARTI000006903811) et le 1° de R. 3332-29 (LEGIARTI000018533090), tous deux en vigueur. La première catégorie n'est pas énumérée. Le classement lui-même n'est pas apprécié ici : il est donné par les faits, l'article L. 341-4 du code de la sécurité sociale n'étant pas reproduit dans le corpus. Au 9 novembre 2026, trois ans et un peu plus de neuf mois se sont écoulés depuis le premier versement."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006649529"
+      ],
+      "facts": "Une convention agréée a créé un fonds salarial au lundi 1er janvier 2024. Deux salariés en contrat à durée indéterminée, A et B, y ont chacun versé 1 000 € depuis le jeudi 1er février 2024. Le conjoint de la salariée A décède le lundi 9 mars 2026 ; A, toujours en poste et sans autre cas prévu par L. 471-2, demande le lundi 16 mars 2026 la mise à disposition de ses sommes. Le salarié B décède le mardi 14 avril 2026 ; ses héritiers, qui sont ses ayants droit, demandent le lundi 4 mai 2026 la mise à disposition des sommes qu'il a versées.",
+      "expected": "A n'obtient pas la mise à disposition : le décès de son conjoint n'est pas le décès du salarié visé par L. 471-2, et le délai d'au moins cinq ans n'est pas écoulé. Les ayants droit de B obtiennent, sur leur demande, la mise à disposition des 1 000 € versés par B, avant l'expiration de ce délai.",
+      "reasoning": "L. 471-2 énumère les cas « de décès ou de départ à la retraite du salarié » et met alors les sommes « à la disposition du salarié ou de ses ayants droit, sur leur demande ». Le décès qui ouvre la mise à disposition est celui du titulaire des sommes ; la demande appartient alors à ses ayants droit. Aucun article du lot n'étend ce cas au décès d'un proche ; le contrôle est limité au lot et ne compare pas d'autres régimes d'épargne salariale. Au 16 mars 2026, il s'est écoulé deux ans et un peu plus de deux mois depuis la création du fonds."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006649529",
+        "LEGIARTI000006649532",
+        "LEGIARTI000033022292",
+        "LEGIARTI000033021923",
+        "LEGIARTI000033022279",
+        "LEGIARTI000033006275"
+      ],
+      "facts": "Une salariée est en contrat à durée indéterminée depuis le vendredi 1er mars 2024 dans une entreprise de 80 salariés où aucune convention ni aucun accord, d'entreprise ou de branche, ne fixe les règles du congé pour création ou reprise d'entreprise. Depuis le lundi 3 février 2025, elle verse des sommes dans un fonds salarial créé ce même jour par une convention agréée, qui fixe l'indisponibilité à cinq ans à compter de chaque versement et ne prévoit pas de mise à disposition en cas de congé pour création d'entreprise. Elle prend, pour créer une entreprise, un congé à temps plein du mardi 1er septembre 2026 au mardi 31 août 2027, soit exactement la durée maximale d'un an prévue à défaut d'accord, que l'employeur n'a ni refusé ni différé. Le jeudi 15 octobre 2026, pendant ce congé, elle demande la mise à disposition de ses sommes. À l'issue du congé, elle informe l'employeur qu'elle met fin à la relation de travail ; la rupture, à son initiative et sans préavis, prend effet le mardi 31 août 2027, et elle renouvelle sa demande le lundi 6 septembre 2027.",
+      "expected": "Le 15 octobre 2026, la salariée ne peut pas exiger la mise à disposition : le congé ne rompt pas le contrat et aucun cas du premier alinéa de L. 471-2 n'est réalisé ; le second alinéa prévoit seulement que les sommes « peuvent également » être mises à la disposition des bénéficiaires d'un congé pour la création d'entreprise. Le lot ne désigne pas qui exerce cette faculté et L. 471-3 renvoie les modalités d'emploi des sommes à des décrets en Conseil d'État absents du corpus : le contrôle ne tranche donc pas si une mise à disposition peut lui être accordée pendant le congé lorsque la convention est muette. Le 6 septembre 2027, la rupture à son initiative est un départ volontaire de l'entreprise : les sommes sont mises à sa disposition sur sa demande.",
+      "reasoning": "Le premier alinéa de L. 471-2 emploie l'indicatif (« sont mises à la disposition [...] sur leur demande ») pour les cas qu'il énumère ; le second emploie « peuvent également », qui ouvre une possibilité sans conférer de droit. Le congé est régulier : faute d'accord, L. 3142-119 (LEGIARTI000033006275) fixe à vingt-quatre mois l'ancienneté requise, et la salariée en compte trente au 1er septembre 2026, ainsi qu'à un an la durée maximale, respectée ici. Pendant ce congé ouvert par L. 3142-105 (LEGIARTI000033022292), la salariée retrouverait son emploi à l'issue (L. 3142-108, LEGIARTI000033021923) : le contrat n'est ni rompu par licenciement ni quitté volontairement. À l'issue, L. 3142-109 (LEGIARTI000033022279) soumet la rupture voulue par la salariée aux conditions de son contrat, hors préavis : c'est un départ volontaire. Le renvoi de L. 471-2 à l'ancien article L. 122-32-12, absent du corpus, ne change aucune des deux issues : à la première date, aucune lecture ne crée un droit ; à la seconde, le droit naît du premier alinéa. Au 6 septembre 2027, il s'est écoulé deux ans et un peu plus de sept mois depuis la création du fonds et le premier versement."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006649529",
+        "LEGIARTI000052437183"
+      ],
+      "facts": "Un salarié en contrat à durée indéterminée verse depuis le jeudi 1er février 2024 des sommes dans un fonds salarial créé au lundi 1er janvier 2024 par une convention agréée. Son employeur le met à la retraite dans des conditions qui satisfont à L. 1237-5 ; le contrat prend fin le mercredi 30 juin 2027 et le salarié fait liquider sa pension de vieillesse à compter du lendemain. Il n'a été ni licencié ni classé en invalidité et n'a pas quitté l'entreprise de sa propre initiative. Il demande le lundi 5 juillet 2027 la mise à disposition de ses sommes.",
+      "expected": "Les sommes sont mises à sa disposition sur sa demande : la mise à la retraite réalise le cas du « départ à la retraite du salarié », alors que le délai d'au moins cinq ans n'est pas écoulé.",
+      "reasoning": "L. 1237-5 (LEGIARTI000052437183, en vigueur depuis le 26 octobre 2025) définit la mise à la retraite comme « la possibilité donnée à l'employeur de rompre le contrat de travail » d'un salarié ayant atteint l'âge requis : ce n'est pas un départ à l'initiative du salarié. Quelle que soit sa qualification au regard du licenciement, l'issue repose ici sur le cas du départ à la retraite. L. 471-2 vise, dans la même phrase, le « départ à la retraite du salarié », sans qualificatif, et le « départ volontaire de l'entreprise » : lorsque le texte exige l'initiative du salarié, il le dit. Le salarié mis à la retraite quitte l'entreprise pour la retraite ; exclure ce cas laisserait bloquées ses seules sommes alors que la liste couvre les départs à l'initiative de l'employeur (licenciement) comme du salarié (départ volontaire). L'effet utile impose donc de l'y inclure. Au 5 juillet 2027, il s'est écoulé trois ans et un peu plus de six mois depuis la création du fonds, moins encore depuis chaque versement."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Le second alinéa de L. 471-2 (ancien code, maintenu en vigueur) prévoit que les sommes d'un fonds salarial « peuvent également être mises à la disposition des salariés bénéficiaires d'un congé pour la création d'entreprise prévu à l'article L. 122-32-12 », article de l'ancien code absent du corpus. L. 3142-105 ouvre aujourd'hui au salarié qui crée ou reprend une entreprise, sous réserve d'une condition d'ancienneté dans l'entreprise (l'ancienneté acquise dans toute autre entreprise du même groupe étant prise en compte), soit un congé, soit une période de travail à temps partiel ; L. 3142-106 étend ce régime au salarié qui exerce des responsabilités de direction au sein d'une entreprise répondant, au moment où il sollicite son congé, aux critères de jeune entreprise innovante définis par le code général des impôts. Le renvoi de L. 471-2 vise-t-il l'ensemble de ces bénéficiaires (reprise d'entreprise, période de travail à temps partiel, dirigeant de jeune entreprise innovante) ou seulement le congé pris pour créer une entreprise, seul cas que nomme le texte ?",
+      "article_ids": [
+        "LEGIARTI000006649529",
+        "LEGIARTI000033022292",
+        "LEGIARTI000033022288"
+      ]
+    },
+    {
+      "question": "L. 471-2 met les sommes d'un fonds salarial, indisponibles pendant au moins cinq ans, à la disposition du salarié ou de ses ayants droit, sur leur demande, en cas de licenciement, d'invalidité de deuxième ou troisième catégorie, de décès ou de départ à la retraite du salarié, ainsi qu'en cas de départ volontaire de l'entreprise, et permet en outre leur mise à disposition aux bénéficiaires d'un congé pour la création d'entreprise. Or L. 1243-5 fait cesser le contrat à durée déterminée de plein droit à l'échéance du terme ou, pour celui conclu en vue de la réalisation d'un objet défini, à la réalisation de cet objet après un délai de prévenance d'au moins deux mois, sans faire obstacle aux règles de rupture propres aux salariés victimes d'un accident du travail ou d'une maladie professionnelle et aux salariés titulaires d'un mandat de représentation ; L. 1237-11 définit la rupture conventionnelle comme une rupture convenue en commun par une convention signée des parties, « exclusive du licenciement ou de la démission », qui ne peut être imposée par l'une ou l'autre et est soumise aux garanties de liberté du consentement. De son côté, le 6° de R. 3324-22 (version en vigueur depuis le 7 juillet 2024, abrogation différée au 1er janvier 2029), applicable lorsque le bénéficiaire n'a pas opté pour la disponibilité immédiate et auquel R. 3332-28 renvoie pour le plan d'épargne d'entreprise, retient « la rupture du contrat de travail, la cessation de son activité par l'entrepreneur individuel, la fin du mandat social, la perte du statut de conjoint collaborateur ou de conjoint associé ». La fin d'un contrat à durée déterminée à son terme et la rupture conventionnelle relèvent-elles d'un cas de L. 471-2, notamment du « départ volontaire de l'entreprise », et l'écart de formulation avec R. 3324-22 appelle-t-il un alignement ou un arbitrage ?",
+      "article_ids": [
+        "LEGIARTI000006649529",
+        "LEGIARTI000029946316",
+        "LEGIARTI000019071187",
+        "LEGIARTI000049905590",
+        "LEGIARTI000020464946"
+      ]
+    },
+    {
+      "question": "Pour l'invalidité, L. 471-2 ne vise que celle du salarié classé dans les deuxième et troisième catégories de l'ancien article L. 310 du code de la sécurité sociale, transféré selon sa note à l'article L. 341-4. Le 4° de R. 3324-22 (version en vigueur depuis le 7 juillet 2024, abrogation différée au 1er janvier 2029), applicable à la participation lorsque le bénéficiaire n'a pas opté pour la disponibilité immédiate et, par R. 3332-28, au plan d'épargne d'entreprise, vise « l'invalidité de l'intéressé, de ses enfants, de son conjoint ou de son partenaire lié par un pacte civil de solidarité », appréciée « au sens des 2° et 3° de l'article L. 341-4 du code de la sécurité sociale ou [...] reconnue par décision de la commission des droits et de l'autonomie des personnes handicapées ou du président du conseil départemental, à condition que le taux d'incapacité atteigne au moins 80 % et que l'intéressé n'exerce aucune activité professionnelle ». R. 3332-29 permet, pour les droits affectés au fonds de rachat prévu par L. 3332-16, le déblocage anticipé en cas d'invalidité du salarié au sens des 2° et 3° de L. 341-4, de mise à la retraite ou de décès du salarié, la demande appartenant alors aux ayants droit. Un salarié qui épargne dans ces trois dispositifs et dont l'enfant devient invalide, ou qui n'est reconnu invalide que par la commission, peut-il débloquer sa participation sans pouvoir débloquer son fonds salarial, et cet écart est-il voulu ou appelle-t-il un arbitrage ?",
+      "article_ids": [
+        "LEGIARTI000006649529",
+        "LEGIARTI000049905590",
+        "LEGIARTI000020464946",
+        "LEGIARTI000018533090",
+        "LEGIARTI000038587586"
+      ]
+    }
+  ]
+}
