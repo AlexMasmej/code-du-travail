@@ -1,0 +1,49 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000035492419",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000029134788",
+        "LEGIARTI000029134104",
+        "LEGIARTI000028393578"
+      ],
+      "facts": "Deux exploitations relevant du régime de protection sociale agricole ont effectué respectivement 50 et 51 déclarations préalables à l’embauche en 2025. En 2026, chacune déclare ses deux premiers salariés, un formulaire par personne, dans les temps sur papier alors que le service électronique fonctionne. La seconde soutient que « ces déclarations » désigne seulement celles de 2025.",
+      "expected": "La pénalité pour défaut de dématérialisation s’applique à la seconde exploitation pour les deux nouveaux salariés, soit deux fois 0,5 % du plafond mensuel de la sécurité sociale. La première n’a pas franchi le seuil de cette obligation spéciale.",
+      "reasoning": "Le 2° de L. 1221-12-1 qualifie les employeurs d’après le nombre de déclarations de l’année civile précédente. D. 1221-18, II, exige strictement plus de 50. Dans la source comme dans le texte abrégé, le décompte passé détermine le champ de l’obligation pour les envois nouveaux. Relire « ces » comme imposant de réexpédier les anciens formulaires confond le critère et son effet. D. 1221-19 fixe la pénalité par salarié au maximum légal."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000039809055",
+        "LEGIARTI000024214313",
+        "LEGIARTI000024214263"
+      ],
+      "facts": "La caisse de mutualité sociale agricole du lieu de travail reçoit les données le 9 mars 2026. Elle adresse son accusé le 12 mars. L’employeur le reçoit le 13 et le salarié commence le 16. Le 11 septembre, un service concerné invoque le seul délai de conservation de R. 1221-16 auprès de la caisse.",
+      "expected": "Le délai de six mois est déjà écoulé dans les deux rédactions. Le 11 septembre se situe plus de six mois après le 9 mars, mais moins de six mois après le 13 ou le 16 mars.",
+      "reasoning": "R. 1221-3, 2°, identifie la caisse destinataire. R. 1221-16 rattache la conservation à la réception des données par cet organisme. Supprimer « la date de » ne change ni l’objet reçu ni le destinataire. La réception de l’accusé par l’employeur intervient pour la contestation des informations selon R. 1221-7. Elle ne reporte pas le départ des six mois. Ce test ne préjuge pas d’autres obligations de conservation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018537878",
+        "LEGIARTI000029814209",
+        "LEGIARTI000033971569",
+        "LEGIARTI000029825324"
+      ],
+      "facts": "Un établissement embauche une salariée en CDD à temps partiel et accueille le même jour un stagiaire sous convention, sans contrat de travail. L’employeur entend n’inscrire que le CDD et appliquer au stagiaire la liste des salariés à cause du renvoi au troisième alinéa de L. 1221-13. La salariée quitte effectivement l’établissement le 20 novembre.",
+      "expected": "Les deux mentions « contrat à durée déterminée » et « salarié à temps partiel » se cumulent. La sortie se porte au registre le 20 novembre. Le stagiaire figure dans la partie spécifique avec son identité, les dates du stage, l’identité du tuteur et le lieu de présence.",
+      "reasoning": "Le troisième alinéa de L. 1221-13 vise les stagiaires et les volontaires. Le quatrième renvoie au règlement pour les indications complémentaires. Le décalage du renvoi de D. 1221-23 subsiste après retrait des balises parasites, mais le champ explicite « pour chaque salarié » et les 6°, 9° et 12° permettent de statuer. D. 1221-25 fixe le moment de l’inscription de la sortie. D. 1221-23-1 distingue le stagiaire. La lecture combinée aboutit au même résultat dans la source et la réécriture."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer, dans le registre d’un même établissement, les mentions cumulatives du CDD à temps partiel, celles du stagiaire et la mise à jour à la sortie, malgré le renvoi de D. 1221-23 au troisième alinéa de L. 1221-13 ?",
+      "article_ids": [
+        "LEGIARTI000018537878",
+        "LEGIARTI000029814209",
+        "LEGIARTI000033971569",
+        "LEGIARTI000029825324"
+      ]
+    }
+  ]
+}
