@@ -1,0 +1,49 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018532045",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000033218665",
+        "LEGIARTI000018531990"
+      ],
+      "facts": "Au 3 décembre 2026, dans un établissement de bureaux doté d’un CSE, tout le personnel travaille simultanément sur place, sans régime spécial ni intervention d’une entreprise extérieure. L’effectif passe de dix à onze salariés, sans tenue spécifique ni équipement de protection individuelle obligatoire. Chacun a un rangement sécurisé réservé à ses effets près de son poste. Le seul lavabo, à eau potable et température réglable, est dans un local adapté. Le seul rouleau d’essuie-mains est épuisé, sans autre moyen de séchage ou d’essuyage, et le remplacement est reporté au lundi malgré le besoin immédiat. Aucune dispense n’existe.",
+      "expected": "Les deux versions permettent les rangements en remplacement des vestiaires collectifs. Un lavabo satisfait au ratio à dix mais il en faut deux à onze. Il faut rétablir l’essuyage ou assurer un séchage approprié dès le besoin.",
+      "reasoning": "L’option de R. 4228-2 ne porte que sur les vestiaires. R. 4228-7 plafonne à dix le nombre de travailleurs par lavabo. Le onzième impose donc un second point. La suppression de « cela est » laisse intact le déclencheur de l’entretien ou du changement, chaque fois que nécessaire."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033218665",
+        "LEGIARTI000018531968",
+        "LEGIARTI000018531966",
+        "LEGIARTI000036483591"
+      ],
+      "facts": "Au 3 décembre 2026, dans un établissement de bureaux doté d’un CSE, tout le personnel travaille simultanément sur place, sans régime spécial ni intervention d’une entreprise extérieure. Onze salariés, deux lavabos conformes et un vestiaire collectif. La disposition des lieux rend impossible toute liaison entre ces locaux sans traverser le stockage ni passer dehors. L’employeur vient de déposer une demande de dispense de cette seule condition. Le médecin du travail et le CSE ont donné des avis favorables. Aucune décision n’est intervenue.",
+      "expected": "Dans les deux lectures, les avis favorables et la demande ne suffisent pas à autoriser le trajet par le stockage. L’inspecteur décide et toute dispense reste conditionnée aux mesures d’hygiène nécessaires.",
+      "reasoning": "R. 4228-2 exclut le passage extérieur comme le passage par le stockage. L’impossibilité liée aux locaux ouvre la demande de R. 4228-16. Les deux avis précèdent la décision selon R. 4228-18. R. 4228-17 oblige à se rapprocher dans toute la mesure du possible des conditions normales d’hygiène même en cas de dispense."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018531982",
+        "LEGIARTI000018531968"
+      ],
+      "facts": "Au 3 décembre 2026, dans un établissement de bureaux doté d’un CSE, tout le personnel travaille simultanément sur place, sans régime spécial ni intervention d’une entreprise extérieure. Vingt salariées composent tout le personnel. Un seul cabinet avec poste d’eau et récipient pour garnitures est disponible. L’employeur détient une dispense expresse limitée à l’implantation des lavabos et invoque le même manque de place pour conserver ce cabinet unique.",
+      "expected": "Il manque un cabinet dans les deux versions. La dispense invoquée ne couvre pas le nombre de cabinets.",
+      "reasoning": "Le maximum simultané est de vingt femmes, soit exactement deux cabinets selon R. 4228-10. Le poste d’eau ne remplace pas le second cabinet. R. 4228-16 énumère vestiaires collectifs, lavabos et douches. Son champ ne s’étend pas aux cabinets d’aisance, même avec la même contrainte de locaux."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quand une contrainte de locaux permet-elle de demander une dispense à l’inspecteur pour les vestiaires ou lavabos, et cette voie couvre-t-elle aussi les cabinets d’aisance ?",
+      "article_ids": [
+        "LEGIARTI000033218665",
+        "LEGIARTI000018531990",
+        "LEGIARTI000018531982",
+        "LEGIARTI000018531968",
+        "LEGIARTI000018531966",
+        "LEGIARTI000036483591"
+      ]
+    }
+  ]
+}
