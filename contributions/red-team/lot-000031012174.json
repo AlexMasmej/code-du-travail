@@ -1,0 +1,110 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000031012174",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000031012174",
+        "LEGIARTI000033022642",
+        "LEGIARTI000006903094",
+        "LEGIARTI000033471395",
+        "LEGIARTI000038587601",
+        "LEGIARTI000038837111",
+        "LEGIARTI000048488949",
+        "LEGIARTI000018533064"
+      ],
+      "facts": "En 2026, les entreprises X et Y ont chacune un PERCO. X n’a pas de compte épargne-temps. Sa salariée S1 a acquis 30 jours ouvrables de congé annuel, dont elle n’a encore pris aucun, et dispose de jours de repos non pris distincts du congé annuel ; elle demande de verser au PERCO la valeur de 7 jours de congé annuel et de 3 jours de repos. Son collègue S2, qui a 12 jours de repos non pris, demande d’y verser 11 de ces jours. Ni l’un ni l’autre n’a versé d’autres jours en 2026. Dans Y, l’accord collectif instituant le compte épargne-temps prévoit l’utilisation des droits pour des versements au PERCO et un abondement de l’employeur d’un jour par tranche de quatre jours ainsi utilisés. Le salarié S3 y transfère 8 jours issus de sa propre épargne, ainsi que les 2 jours d’abondement correspondants ; aucun autre droit de son compte n’est utilisé en 2026 pour un PERCO ou une retraite collective. La salariée S4 de Y affecte au PERCO 1 000 € de sa participation, seul versement qu’elle fait dans un plan d’épargne salariale en 2026. Le règlement prévoit un abondement de 300 % de ces sommes ; variante : 350 %. Dans les deux cas, l’abondement total de S4 en 2026 reste sous le plafond de 16 % fixé par R. 3334-2.",
+      "expected": "S1 peut verser au plus 6 jours de congé annuel, soit la part qui excède 24 jours ouvrables, avec ses 3 jours de repos ; le septième jour de congé est refusé. Les jours de congé sont versés pour la valeur de l’indemnité de congés. S2 peut verser au plus 10 jours. Ces sommes ne comptent pas dans le plafond du quart de la rémunération annuelle. Dans Y, la limite de dix jours propre aux entreprises sans compte épargne-temps ne s’applique pas aux 8 jours de S3. Ces jours bénéficient des exonérations visées par L. 3152-4, dont le plafond de dix jours par an n’est pas atteint. Les 2 jours d’abondement sont assimilés à des versements de l’employeur. Pour S4, l’abondement de 3 000 € est permis. À 350 %, 3 500 € dépassent le triple de sa contribution et l’abondement ne peut excéder 3 000 €.",
+      "reasoning": "Le deuxième alinéa de L. 3334-8 ne joue qu’en l’absence de compte épargne-temps dans l’entreprise : il plafonne à dix jours par an les jours de repos versés et n’admet le congé annuel que pour sa durée excédant vingt-quatre jours ouvrables (30 − 24 = 6). S1 reste à 9 jours et S2 est ramené à 10 jours. Les deux demandes reçoivent la même issue, que l’on compte ou non les jours de congé dans les dix jours. R. 3334-1-1, I, valorise les jours de congé investis à l’indemnité calculée selon L. 3141-24 à L. 3141-27. Le troisième alinéa de L. 3332-10 exclut ces sommes et les droits du compte épargne-temps versés au PERCO du plafond du quart. Pour Y, le premier alinéa de L. 3334-8 permet de verser les droits du compte sans la limite propre au deuxième alinéa. L’alinéa de L. 3152-4 qui suit ses 1° et 2°, avec ses a et b, réserve les exonérations des droits non issus d’un abondement à dix jours par an. Le 2° du même article soumet les droits issus d’un abondement au régime des articles L. 3332-11 à L. 3332-13 et L. 3332-27. L. 3334-10 les assimile à des versements des employeurs. L. 3334-9 permet d’abonder la participation versée au PERCO « dans les limites prévues » notamment par L. 3332-11. Le premier alinéa de cet article interdit de dépasser le triple de la contribution du bénéficiaire : 3 × 1 000 € = 3 000 €. Toutes ces versions sont en vigueur pendant toute l’année 2026."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000031012079",
+        "LEGIARTI000049720199",
+        "LEGIARTI000027795629",
+        "LEGIARTI000031588652",
+        "LEGIARTI000049720096"
+      ],
+      "facts": "En mars 2026, le règlement du PERCO d’une entreprise cotée propose trois supports : le fonds A, fonds commun de placement d’entreprise régi par L. 214-164 du code monétaire et financier, détient exactement 10 % d’actions de l’entreprise admises sur un marché réglementé, 6 % de titres non admis émis par des sociétés sans lien avec elle et 15 % de parts d’un OPCVM ; le fonds B, régi par le même article, a un profil monétaire ; le fonds C est régi par L. 214-165 du même code. Le règlement organise l’option d’allocation à risque progressivement réduit prévue par R. 3334-1-2. Il permet aussi d’affecter une partie des sommes à un fonds investi dans des entreprises solidaires d’utilité sociale. Un participant effectue en mars 2026 un versement volontaire sans exprimer de choix de placement. Variante : le fonds A détient 10,5 % d’actions de l’entreprise, toutes autres données inchangées.",
+      "expected": "Le fonds C ne peut pas figurer dans le PERCO. Le fonds A respecte les deux limites de 10 %. Le règlement n’offre donc que deux supports admissibles et doit en proposer un troisième, de profil différent, pour satisfaire à L. 3334-11. Le versement sans choix explicite est affecté selon l’allocation à risque progressivement réduit. Dans la variante, le fonds A devient lui aussi inadmissible et seul B subsiste.",
+      "reasoning": "Le premier alinéa de L. 3334-12, version du 15 juin 2024, exclut du PERCO, par dérogation au 2° de L. 3332-15, les fonds régis par L. 214-165 du code monétaire et financier. Le deuxième alinéa interdit seulement aux fonds de L. 214-164 de détenir « plus de 10 % » de titres non admis ou de titres de l’entreprise ; 10 % exactement reste permis, 10,5 % ne l’est pas. Les parts d’OPCVM sont exclues de ce calcul par la dernière phrase. Le premier alinéa de L. 3334-11 exige au moins trois organismes de placement présentant différents profils, « sous réserve des restrictions » de L. 3334-12. Son second alinéa, applicable selon sa note aux versements effectués depuis le 1er janvier 2016, affecte selon l’allocation pilotée le versement fait sans choix explicite ; R. 3334-1-2 en fixe les modalités. Le support solidaire répond à L. 3334-13. Ce dernier renvoie à L. 3332-17-1 dans sa version en abrogation différée, valable du 1er janvier 2025 au 31 décembre 2026 inclus, qui couvre les faits de 2026. La situation après cette date relève de la piste déjà acceptée dans la fiche de simplification du lot lot-000038587586 et n’est pas tranchée ici."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006903099",
+        "LEGIARTI000006903100",
+        "LEGIARTI000041973758",
+        "LEGIARTI000041973754",
+        "LEGIARTI000031588650"
+      ],
+      "facts": "Un salarié détient des avoirs dans le PERCO de son entreprise. Il signe le lundi 2 mars 2026 une promesse d’achat de sa future résidence principale et l’acte authentique d’acquisition le vendredi 15 mai 2026. Il affecte à cette acquisition les sommes qu’il demande à débloquer. Aucune autre situation de R. 3334-4 ne le concerne. Il présente sa demande le mardi 1er septembre 2026 ; variante : le vendredi 20 novembre 2026. L’accord qui établit le plan ne prévoit aucune délivrance en capital au départ à la retraite.",
+      "expected": "La demande du 1er septembre est recevable : le déblocage prend la forme d’un versement unique portant, à son choix, sur tout ou partie des droits débloquables. Celle du 20 novembre est tardive, et les avoirs restent indisponibles jusqu’au départ à la retraite, sauf autre cas réglementaire. À ce départ, ils lui seront délivrés sous forme de rente viagère acquise à titre onéreux.",
+      "reasoning": "L. 3334-14 bloque les avoirs jusqu’au départ à la retraite, sauf cas exceptionnels liés à la situation ou au projet du participant. Le 3° de R. 3334-4 vise l’affectation des sommes à l’acquisition de la résidence principale. Selon R. 3334-5, la demande doit alors intervenir dans les six mois de la survenance du fait générateur. Selon sa note, cette règle s’applique aux faits générateurs postérieurs à l’entrée en vigueur du décret du 4 juin 2020 ; la version citée date du 7 juin 2020. Le 1er septembre précède les échéances calculées à partir de la promesse (mercredi 2 septembre 2026) ou de l’acte (dimanche 15 novembre 2026). Le 20 novembre les dépasse l’une et l’autre, même si l’on reportait l’échéance du dimanche 15 novembre au lundi 16. L’issue ne dépend donc pas de l’acte retenu comme fait générateur. L. 3334-15 réserve les cas de déblocage anticipé et impose, à défaut de stipulation de l’accord, la rente viagère. Si l’accord prévoyait une délivrance en capital, le participant exprimerait son choix lors du déblocage selon R. 3334-3."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043197156",
+        "LEGIARTI000006903113",
+        "LEGIARTI000043975313",
+        "LEGIARTI000019870489",
+        "LEGIARTI000038613166",
+        "LEGIARTI000038613163",
+        "LEGIARTI000042340834"
+      ],
+      "facts": "Une salariée quitte l’entreprise A le mardi 30 juin 2026. Elle détient des avoirs dans le PEE de A, en partie encore indisponibles, et dans le PERCO de A. Elle est embauchée le mercredi 1er juillet 2026 par l’entreprise B. B a mis en place un PEE et un PERCO, sans condition d’ancienneté. Le règlement de ce PERCO prévoit un abondement des versements. Le mercredi 15 juillet 2026, elle demande le transfert de ses avoirs du PEE de A vers le PERCO de B, puis celui de ses avoirs du PERCO de A vers le même plan. Aucun de ces avoirs n’a bénéficié d’une majoration d’abondement pour l’acquisition de titres de l’entreprise. Variante : elle reste salariée de A, que B absorbe le vendredi 3 juillet 2026. Cette absorption rend impossible la poursuite du PEE de A. Les parts concernées ont été acquises le lundi 3 juillet 2023 et le PEE de B prévoit le délai de cinq ans de L. 3332-25.",
+      "expected": "A lui remet un état récapitulatif distinguant les avoirs disponibles et ceux du PERCO, avec leurs échéances et les éléments utiles au transfert ; B lui remet le livret d’épargne salariale à l’embauche. Les deux transferts sont possibles. Les avoirs venant du PEE ne comptent pas dans le plafond du quart et peuvent recevoir l’abondement de B. Ceux venant du PERCO de A ne le peuvent pas. Elle ne peut plus effectuer de versements sur le PERCO de A. Dans la variante, les sommes du PEE de A peuvent être transférées dans le PEE de B après information des représentants du personnel ; les trois années écoulées s’imputent et il reste deux ans de blocage.",
+      "reasoning": "L. 3341-7 impose l’état récapitulatif au départ, avec la distinction et les échéances indiquées ainsi que l’information sur les frais de tenue de compte. L. 3341-8 y ajoute les références des teneurs de compte. L. 3341-6 impose le livret lors de la conclusion du contrat. Le troisième alinéa de L. 3335-2 permet, à la demande du salarié et même après la rupture, le transfert des avoirs d’un PEE ou d’un PERCO vers un PERCO. Le quatrième alinéa exclut les sommes transférées du plafond de L. 3332-10 et leur refuse l’abondement de L. 3332-11, sauf transfert à l’expiration de l’indisponibilité ou d’un PEE vers un PERCO. Les avoirs du PERCO de A restent bloqués jusqu’à la retraite selon L. 3334-14 : aucune des deux exceptions ne s’applique. La dernière phrase, relative au supplément d’abondement, est hors des faits. L. 3334-7 ferme la faculté de verser sur l’ancien PERCO au salarié qui a accès à un PERCO dans sa nouvelle entreprise. Dans la variante, L. 3335-1 s’applique à la modification de la situation juridique qui rend impossible la poursuite du plan. Du 3 juillet 2023 au 3 juillet 2026, trois ans se sont écoulés, imputés sur les cinq ans de L. 3332-25, sous réserve des cas de déblocage anticipé."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038589820",
+        "LEGIARTI000043975229",
+        "LEGIARTI000027795620",
+        "LEGIARTI000043975272",
+        "LEGIARTI000043975281",
+        "LEGIARTI000018533036"
+      ],
+      "facts": "Dans une entreprise dotée d’un CSE, un salarié est désigné membre du conseil de surveillance d’un fonds commun de placement d’entreprise régi par L. 214-164 du code monétaire et financier. Il y représente les porteurs de parts et prend ses fonctions le lundi 2 février 2026. Il n’a pris aucun congé de formation économique, sociale, environnementale et syndicale en 2026 et n’anime aucun stage. Aucun plafond collectif d’absences de l’établissement n’est atteint. Le lundi 4 mai 2026, il demande par écrit trois jours de formation économique, financière et juridique, du mardi 9 au jeudi 11 juin 2026. Ces jours sont habituellement travaillés et la formation est dispensée par un organisme inscrit sur la liste réglementaire. L’employeur refuse sans consulter le CSE. Variante : il accepte mais retient les trois jours sur le salaire.",
+      "expected": "La formation est de droit. L’employeur ne pouvait la refuser qu’après avis conforme du CSE, en invoquant des conséquences préjudiciables à la production et à la bonne marche de l’entreprise, et par un refus motivé. Le salarié peut contester directement ce refus devant le bureau de jugement du conseil de prud’hommes. Dans la variante, la retenue est irrégulière : ces trois jours sont rémunérés comme du temps de travail. Ils s’imputent sur le congé de formation économique, sociale, environnementale et syndicale, qui ne peut plus dépasser neuf jours pour lui en 2026.",
+      "reasoning": "L. 3341-2 vise les membres de conseils de surveillance de ces fonds représentant les porteurs de parts. L. 3341-4 rend la section applicable aux salariés membres de conseils de surveillance des fonds régis par L. 214-164 et L. 214-165. La formation dure au moins trois jours, « dans les conditions et les limites prévues à l’article L. 2145-11 ». Cet article rend le congé de droit, sauf refus motivé après avis conforme du CSE, contestable devant le bureau de jugement. L. 3341-3 fait prendre ce temps sur le temps de travail, le fait rémunérer comme tel et l’impute sur le congé de formation économique, sociale, environnementale et syndicale. L. 2145-7 limite ce congé à douze jours par an pour un salarié qui n’est pas animateur : 12 − 3 = 9. D. 3341-3 situe la formation dans les six mois suivant la prise de fonctions ; les jours de juin 2026 s’y trouvent. La demande précède de 36 jours le premier jour de formation. Elle respecterait donc le délai de trente jours de R. 2145-4 si ce délai s’appliquait. Le cas où le plafond de douze jours serait déjà atteint fait l’objet d’une piste distincte."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048489003"
+      ],
+      "facts": "Une entreprise de travail temporaire, dont l’exercice coïncide avec l’année civile, a un accord de participation qui exige trois mois d’ancienneté. Aucun accord étendu de la branche du travail temporaire ne prévoit d’autre durée. En 2026, elle répartit la participation de l’exercice 2025, dernier exercice clos. Le salarié temporaire T a été mis à disposition d’entreprises utilisatrices pendant 60 jours au total en 2025, par des contrats de mission totalisant 60 jours, sans aucun contrat en 2024. Le salarié U est dans la même situation, avec 59 jours. Une entreprise de portage salarial, dont l’exercice est également civil, a un accord exigeant la même ancienneté. La salariée portée V, qui n’a pas d’autre contrat avec elle, a réalisé en 2025 des prestations chez des entreprises clientes pendant 60 jours au total.",
+      "expected": "T est réputé compter trois mois d’ancienneté et bénéficie de la répartition. U ne remplit ni la présomption ni la condition calculée sur ses contrats et en est exclu. V est réputée compter trois mois d’ancienneté dans l’entreprise de portage et bénéficie de la répartition.",
+      "reasoning": "L. 3342-1, version du 1er décembre 2023, permet d’exiger au plus trois mois d’ancienneté. Elle prend en compte tous les contrats exécutés pendant la période de calcul et les douze mois qui la précèdent. Ici, cette période et ces douze mois couvrent 2024 et 2025. Elle répute trois mois d’ancienneté le salarié temporaire mis à disposition au moins soixante jours au cours du dernier exercice. Elle applique la même règle au salarié porté qui a réalisé une prestation chez des entreprises clientes pendant au moins soixante jours. Les 60 jours de T et de V atteignent ce seuil ; les 59 jours de U ne l’atteignent pas. Ses contrats de 2024 et 2025, qui totalisent 59 jours, restent sous trois mois. La dérogation que pourrait prévoir un accord étendu de la branche du travail temporaire, dans la limite de quatre-vingt-dix jours, est exclue par les faits."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L’article L. 3341-2 accorde aux administrateurs de SICAV d’actionnariat salarié représentant les salariés actionnaires une formation économique, financière et juridique d’au moins trois jours. Il l’accorde aussi aux membres de conseils de surveillance de fonds communs de placement d’entreprise représentant les porteurs de parts. Cette formation est dispensée par un organisme figurant sur une liste arrêtée par voie réglementaire, « dans les conditions et les limites prévues à l’article L. 2145-11 ». Ce dernier rend le congé de droit, sauf refus motivé de l’employeur, après avis conforme du CSE, pour conséquences préjudiciables à la production et à la bonne marche de l’entreprise ; le refus peut être contesté directement devant le bureau de jugement du conseil de prud’hommes. Il ne fixe aucune durée. L’article L. 3341-3 prend ce temps sur le temps de travail, le rémunère comme tel et l’impute sur la durée du congé de formation économique, sociale, environnementale et syndicale. L’article L. 2145-7 limite ce congé à douze jours par an et par salarié, dix-huit pour les animateurs, chaque congé durant au moins une demi-journée. Un membre de conseil de surveillance qui a déjà pris douze jours de ce congé en 2026 conserve-t-il le droit aux trois jours de formation ? L’imputation fait-elle au contraire relever ces trois jours du plafond annuel ?",
+      "article_ids": [
+        "LEGIARTI000038589820",
+        "LEGIARTI000043975229",
+        "LEGIARTI000043975272",
+        "LEGIARTI000043975281"
+      ]
+    },
+    {
+      "question": "L’article L. 3334-9 permet, « par dérogation » aux articles L. 3332-11 à L. 3332-13 et L. 3334-10, que la participation versée au PERCO donne lieu à abondement « dans les limites prévues à ces articles ». Le premier alinéa de L. 3332-11 qualifie d’abondement les sommes versées annuellement par une ou plusieurs entreprises. Il les plafonne par voie réglementaire et au triple de la contribution du bénéficiaire, laquelle peut provenir de l’intéressement, de la participation, de la prime de partage de la valeur et de versements volontaires. L. 3332-12 limite la modulation de l’abondement à des règles générales qui ne le rendent pas croissant avec la rémunération. L. 3332-13 interdit qu’il se substitue à un élément de rémunération en vigueur lors de la mise en place du plan ou devenu obligatoire. Cette règle ne remet pas en cause les exonérations lorsque douze mois séparent le dernier versement de l’élément supprimé et la mise en place du plan. L. 3334-10, version du 10 août 2016, assimile seulement à des versements des employeurs les sommes d’un compte épargne-temps correspondant à un abondement et transférées vers un PERCO selon le 2° de L. 3152-4. Il ne fixe aucune limite. À quelle règle L. 3334-9 déroge-t-il encore ? Quelles limites désigne-t-il dans L. 3334-10 ? Peut-il être supprimé ou fondu dans L. 3332-11 à droit constant ?",
+      "article_ids": [
+        "LEGIARTI000006903094",
+        "LEGIARTI000033022642",
+        "LEGIARTI000048488949",
+        "LEGIARTI000038613346",
+        "LEGIARTI000038613342",
+        "LEGIARTI000038837111"
+      ]
+    },
+    {
+      "question": "Le premier alinéa de L. 3334-8 permet de verser au PERCO les droits du compte épargne-temps. Il permet aussi de les affecter au financement de prestations de retraite à caractère collectif et obligatoire, sans limite de jours. Le deuxième, en l’absence de compte épargne-temps, limite à dix jours par an les jours de repos non pris ainsi utilisés. Il n’y admet le congé annuel que pour sa durée excédant vingt-quatre jours ouvrables. Les deux derniers alinéas accordent aux « sommes ainsi épargnées » des exonérations sociales et, selon le cas, des régimes fiscaux. L. 3152-4 fait prévoir par l’accord collectif l’usage des droits pour une retraite collective et obligatoire (1°) ou pour des versements à un PERCO ou à un plan d’épargne retraite d’entreprise collectif (2°). Il soumet les droits issus d’un abondement de l’employeur au régime fiscal et social propre à chaque usage. Il réserve aux autres droits ces mêmes exonérations et régimes fiscaux dans la limite de dix jours par an. Quand un salarié transfère en 2026 quinze jours non abondés de son compte vers le PERCO, les cinq jours au-delà de dix bénéficient-ils des exonérations par l’effet de L. 3334-8 ? La réponse dépend aussi de textes du code de la sécurité sociale et du code général des impôts absents du corpus.",
+      "article_ids": [
+        "LEGIARTI000031012174",
+        "LEGIARTI000038837111"
+      ]
+    }
+  ]
+}
