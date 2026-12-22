@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-665411acd4a0610a7dd6af0733407760ebe3a67b0ccca3e1ed72da7369e81d2f",
+ "conclusion": "garder-distinct",
+ "text": "Le texte ne transpose pas la règle d'une unité par salarié au seuil de D. 4622-5, mais c'est la lecture la plus naturelle. L. 4622-6 met les dépenses des services de prévention et de santé au travail à la charge des employeurs et, pour leur répartition, compte chaque salarié (services communs à une unité économique et sociale) ou chaque travailleur suivi (services interentreprises) « pour une unité », sauf dérogations à la masse salariale pour certaines professions (pigistes, intermittents, mannequins). Cette règle est une clé de répartition financière, propre à cet article. D. 4622-5 permet d'instituer un service autonome de groupe, d'entreprise ou d'établissement lorsque « l'effectif de salariés suivis atteint ou dépasse 500 salariés ». Il ne renvoie ni à L. 4622-6 ni aux règles de décompte des effectifs de L. 1111-2 (hors lot), qui pondèrent les temps partiels. L'expression « salariés suivis » désigne les personnes faisant l'objet du suivi de l'état de santé, ce qui conduit à un décompte par tête, chaque salarié suivi, à temps plein ou partiel, comptant pour un. La convergence de résultat ne vient donc pas de L. 4622-6, dont l'objet reste distinct : les deux règles doivent être gardées séparées.",
+ "sources": [
+  {"article_id": "LEGIARTI000043893814", "analysis": "L4622-6 met les dépenses des services de santé au travail à la charge des employeurs et les répartit en comptant chaque salarié ou travailleur suivi pour une unité, sauf dérogations à la masse salariale."},
+  {"article_id": "LEGIARTI000045677031", "analysis": "D4622-5 permet d'instituer un service autonome de groupe, d'entreprise ou d'établissement à partir de 500 salariés suivis."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045677031"], "facts": "Une entreprise suit 520 salariés, dont 100 à temps partiel.", "source_outcome": "Décompte par tête : seuil atteint, service autonome possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043893814"], "facts": "Un service interentreprises facture sa cotisation à une entreprise de 40 travailleurs suivis.", "source_outcome": "Cotisation proportionnelle à 40 unités.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043893814", "LEGIARTI000045677031"], "facts": "Une entreprise compte 480 salariés en équivalent temps plein mais 530 personnes suivies.", "source_outcome": "Seuil de D. 4622-5 apprécié sur les salariés suivis : atteint ; la pondération de L. 1111-2 n'est pas visée.", "draft_outcome": "Même solution."}
+ ]
+}
