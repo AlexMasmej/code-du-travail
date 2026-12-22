@@ -1,0 +1,63 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033453006",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000033452989",
+        "LEGIARTI000033453015",
+        "LEGIARTI000033453018",
+        "LEGIARTI000033020250",
+        "LEGIARTI000033020239",
+        "LEGIARTI000033020232",
+        "LEGIARTI000033003420"
+      ],
+      "facts": "Un atelier travaille six heures par jour du lundi au samedi, avec repos hebdomadaire le dimanche. Aucun accord ne régit le report ou la récupération et aucune dérogation ni suspension ne s’applique. L’employeur informe dès le 2 mars 2026 l’inspecteur du travail de la fermeture collective prévue et de toutes les modalités de récupération décrites. L’atelier ferme les vendredi 15 et samedi 16 mai 2026 entre le jeudi 14 férié et le dimanche 17. Les douze heures perdues par salarié sont récupérées à raison d’une heure par jour du 20 au 25 avril et du 18 au 23 mai. Ces jours sont tous normalement travaillés.",
+      "expected": "Les deux séries de six heures respectent les conditions examinées, y compris celle qui précède la fermeture.",
+      "reasoning": "Le 3° de L. 3121-50 couvre les deux jours ouvrables du pont. En l’absence d’accord au sens de L. 3121-51 ou de dérogation de L. 3121-68, le régime réglementaire de L. 3121-52 s’applique. L’information précède les opérations. R. 3121-34 admet les douze mois avant comme après la perte. Chaque série ajoute exactement une heure par jour et six par semaine, sans étalement uniforme sur l’année. Source et réécriture de R. 3121-35 concordent."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033452989",
+        "LEGIARTI000033453015",
+        "LEGIARTI000033453018",
+        "LEGIARTI000033020250",
+        "LEGIARTI000033020239",
+        "LEGIARTI000033020232",
+        "LEGIARTI000033003420"
+      ],
+      "facts": "Un atelier travaille six heures par jour du lundi au samedi, avec repos hebdomadaire le dimanche. Aucun accord ne régit le report ou la récupération et aucune dérogation ni suspension ne s’applique. L’employeur informe dès le 2 mars 2026 l’inspecteur du travail de la fermeture collective prévue et de toutes les modalités de récupération décrites. L’atelier ferme les vendredi 15 et samedi 16 mai 2026 entre le jeudi 14 férié et le dimanche 17. Du 20 au 25 avril, l’employeur prévoit 75 minutes le lundi, 45 le mardi et 60 chacun des quatre jours suivants. Il prévoit aussi une heure par jour du 18 au 23 mai. Ce sont des jours normalement travaillés.",
+      "expected": "La récupération prévue le lundi 20 avril dépasse la limite de quinze minutes. La réduction du mardi ne la régularise pas.",
+      "reasoning": "Le pont relève de L. 3121-50 et les dates sont dans la fenêtre de R. 3121-34. L’information préalable est faite. À défaut d’accord ou de dérogation, R. 3121-35 impose deux plafonds cumulatifs dans les deux rédactions. La première semaine totalise 75 + 45 + 4 × 60 = 360 minutes, sous huit heures, mais le lundi dépasse à lui seul les 60 minutes admises."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033452989",
+        "LEGIARTI000033453015",
+        "LEGIARTI000033453018",
+        "LEGIARTI000033020250",
+        "LEGIARTI000033020239",
+        "LEGIARTI000033020232",
+        "LEGIARTI000033003420"
+      ],
+      "facts": "Un atelier travaille six heures par jour du lundi au samedi, avec repos hebdomadaire le dimanche. Aucun accord ne régit le report ou la récupération et aucune dérogation ni suspension ne s’applique. L’employeur informe dès le 2 mars 2026 l’inspecteur du travail de la fermeture collective prévue et de toutes les modalités de récupération décrites. L’atelier ferme les vendredi 12 et samedi 13 juin 2026 pour une baisse prévisible des commandes. Le jeudi 11 est travaillé et aucun jour férié ni départ en congés annuels n’encadre la fermeture. Aucun inventaire, accident, intempérie ou cas de force majeure n’est en cause. L’employeur prévoit une heure supplémentaire de présence par jour du 15 au 20 puis du 22 au 27 juin au titre de la récupération.",
+      "expected": "Ces douze heures perdues ne sont pas récupérables sur ce fondement. Le respect des plafonds et l’information préalable ne suffisent pas.",
+      "reasoning": "L. 3121-50 limite les causes admissibles. Deux jours avant le repos hebdomadaire sans jour férié de l’autre côté ne constituent pas ici le pont prévu au 3°. L. 3121-51, L. 3121-52 et L. 3121-68 portent sur les modalités. Dans la source et la réécriture, le renvoi de R. 3121-34 conserve cette condition de cause, même si les deux semaines respecteraient R. 3121-35."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment vérifier, pour deux jours chômés avant le repos hebdomadaire, la cause de l’interruption, la possibilité de récupération anticipée et le respect séparé des limites journalière et hebdomadaire en l’absence d’accord ?",
+      "article_ids": [
+        "LEGIARTI000033452989",
+        "LEGIARTI000033453015",
+        "LEGIARTI000033453018",
+        "LEGIARTI000033020250",
+        "LEGIARTI000033020239",
+        "LEGIARTI000033020232",
+        "LEGIARTI000033003420"
+      ]
+    }
+  ]
+}
