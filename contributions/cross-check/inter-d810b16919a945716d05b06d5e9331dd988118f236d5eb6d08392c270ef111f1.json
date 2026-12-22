@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d810b16919a945716d05b06d5e9331dd988118f236d5eb6d08392c270ef111f1",
+ "conclusion": "garder-distinct",
+ "text": "La seconde mention n'a pas de portée propre : c'est un doublon d'insertion. R. 4722-21-1, pour la vérification des rayonnements ionisants demandée par l'agent de contrôle, fait justifier par l'employeur qu'il a saisi « l'organisme accrédité ou, à défaut, le laboratoire national de métrologie et d'essais ou, à défaut, le laboratoire national de métrologie et d'essais » dans le délai fixé, et transmettre les résultats dès réception. La répétition à l'identique d'une alternative subsidiaire n'ajoute aucun degré : un second « à défaut » du même organisme est sans objet. Elle résulte vraisemblablement d'une double application d'une modification insérant la mention du LNE. Le corpus peut n'en garder qu'une. R. 4722-13, pour le contrôle des valeurs limites d'exposition professionnelle aux agents chimiques, ne vise que l'organisme accrédité, sans recours subsidiaire au LNE : cette différence est un choix de fond, propre au risque radiologique (où les organismes accrédités peuvent manquer), et non une erreur. Les deux articles doivent rester distincts sur ce point : la subsidiarité du LNE ne s'étend pas au contrôle chimique.",
+ "sources": [
+  {"article_id": "LEGIARTI000040477262", "analysis": "R4722-21-1 fait saisir pour les rayonnements l'organisme accrédité ou, à défaut, le LNE, mention répétée deux fois."},
+  {"article_id": "LEGIARTI000043128394", "analysis": "R4722-13 fait saisir pour le contrôle des VLEP chimiques le seul organisme accrédité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000040477262", "LEGIARTI000043128394"], "facts": "Aucun organisme accrédité n'est disponible pour une vérification radiologique ; l'employeur saisit le LNE.", "source_outcome": "Obligation remplie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000040477262", "LEGIARTI000043128394"], "facts": "Pour un contrôle de VLEP chimique, l'employeur saisit le LNE faute d'organisme accrédité.", "source_outcome": "Non prévu par R. 4722-13 : organisme accrédité requis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000040477262"], "facts": "L'employeur reçoit les résultats et attend un mois pour les transmettre.", "source_outcome": "Méconnaissance : transmission dès réception.", "draft_outcome": "Même solution."}
+ ]
+}
