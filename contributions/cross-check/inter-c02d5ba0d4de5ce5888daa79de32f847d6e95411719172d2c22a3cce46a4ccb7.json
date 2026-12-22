@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c02d5ba0d4de5ce5888daa79de32f847d6e95411719172d2c22a3cce46a4ccb7",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5322-4 renvoie à des décrets en Conseil d'État les conditions d'application du chapitre sur le rôle des collectivités territoriales dans le placement, « notamment les conditions de transmission aux maires de la liste des demandeurs d'emploi inscrits sur leur commune » (L. 5322-3, hors lot). R. 5322-6, article en R donc décret en Conseil d'État pris pour cette application, dispose que les dépenses occasionnées par cette communication sont réparties entre France Travail et la commune « dans les conditions fixées par arrêté » des ministres chargés des collectivités locales, du budget et de l'emploi. La prise en charge financière de la transmission relève de ses conditions au sens large de L. 5322-4. Le décret en Conseil d'État pose la règle de principe (partage des dépenses entre l'opérateur et la commune) et renvoie à un arrêté interministériel la clé de répartition ; cette subdélégation de mesures techniques est admise dès lors que le principe figure dans le décret. L'absence de l'arrêté dans le corpus n'affecte pas l'articulation. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903785", "analysis": "L5322-4 renvoie à des décrets en Conseil d'État, notamment pour les conditions de transmission aux maires de la liste des demandeurs d'emploi."},
+  {"article_id": "LEGIARTI000049816334", "analysis": "R5322-6 répartit entre France Travail et la commune les dépenses de communication de la liste, selon un arrêté interministériel."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903785", "LEGIARTI000049816334"], "facts": "Une commune demande la liste mensuelle des demandeurs d'emploi inscrits sur son territoire.", "source_outcome": "Transmission ; dépenses réparties selon l'arrêté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903785", "LEGIARTI000049816334"], "facts": "France Travail facture à la commune l'intégralité du coût de transmission.", "source_outcome": "Contraire au partage prévu par R. 5322-6.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049816334"], "facts": "L'arrêté de répartition n'a pas été pris.", "source_outcome": "Principe de partage posé ; clé non fixée.", "draft_outcome": "Même solution."}
+ ]
+}
