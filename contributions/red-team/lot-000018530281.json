@@ -1,0 +1,59 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018530281",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018530277",
+        "LEGIARTI000018530275",
+        "LEGIARTI000018530255",
+        "LEGIARTI000033769448",
+        "LEGIARTI000018530289",
+        "LEGIARTI000018530287"
+      ],
+      "facts": "En France au 3 décembre 2026, les valeurs journalières de vibrations sont déjà rapportées à huit heures, sans incertitude de mesure. L’évaluation établit un risque dans chaque situation. Deux salariés ont une valeur identique de 0,60 m/s². Le premier subit uniquement des vibrations transmises aux mains et aux bras, le second uniquement des vibrations transmises à l’ensemble du corps.",
+      "expected": "Le programme de R. 4445-1 est déclenché pour le second seul. Ni l’un ni l’autre ne dépasse la limite journalière. Les deux doivent recevoir information et formation.",
+      "reasoning": "L’identification de la transmission selon R. 4441-1 commande le choix de la ligne. Dans les deux versions, 0,60 reste sous 2,5 et 5 pour les mains et les bras, mais dépasse 0,5 sans dépasser 1,15 pour le corps entier. R. 4447-1 se fonde sur le risque révélé. R. 4441-2 impose la même référence temporelle."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018530275",
+        "LEGIARTI000018530255",
+        "LEGIARTI000033769448",
+        "LEGIARTI000018530289",
+        "LEGIARTI000018530287"
+      ],
+      "facts": "En France au 3 décembre 2026, les valeurs journalières de vibrations sont déjà rapportées à huit heures, sans incertitude de mesure. L’évaluation établit un risque dans chaque situation. Pour les mains et les bras, la valeur journalière est de 2,50 m/s², puis de 2,51 dans une variante. L’employeur soutient que le renvoi à une disposition abrogée rend les deux valeurs sans effet.",
+      "expected": "Seule la seconde valeur dépasse le seuil imposant le programme technique ou organisationnel. Les deux situations restent soumises à l’information et à la formation.",
+      "reasoning": "R. 4443-2 fixe le seuil et R. 4445-1 exige qu’il soit dépassé. La mise en commun des renvois dans le brouillon laisse intact le renvoi réciproque entre ces deux textes. L’abrogation de R. 4446-1 le 1er juillet 2012 (décret n° 2012-135, art. 2) ne supprime ni ce programme ni R. 4447-1. Aucune conclusion sur le suivi médical n’est tirée de l’ancien article."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018530277",
+        "LEGIARTI000018530275",
+        "LEGIARTI000018530255",
+        "LEGIARTI000018530245",
+        "LEGIARTI000018530289",
+        "LEGIARTI000018530287"
+      ],
+      "facts": "En France au 3 décembre 2026, les valeurs journalières de vibrations sont déjà rapportées à huit heures, sans incertitude de mesure. L’évaluation établit un risque dans chaque situation. Pour le corps entier, malgré les mesures prises, la valeur journalière atteint 1,15 m/s² ou, en variante, 1,16. Dans cette dernière hypothèse l’employeur propose de revenir à 1,15 exactement.",
+      "expected": "Le programme est dû dans les deux cas. Seule la seconde valeur franchit la limite. Après ce dépassement, un retour à 1,15 est insuffisant.",
+      "reasoning": "Les deux valeurs dépassent 0,5. R. 4443-1 interdit de dépasser 1,15. Une fois ce dépassement constaté, R. 4445-6 impose dans les deux rédactions des mesures immédiates pour revenir strictement sous la limite, la recherche des causes et l’adaptation de la prévention."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "À valeur journalière comparable, comment le mode de transmission des vibrations détermine-t-il le seuil du programme, la limite à respecter et la distinction avec la formation fondée sur le risque ?",
+      "article_ids": [
+        "LEGIARTI000018530277",
+        "LEGIARTI000018530275",
+        "LEGIARTI000018530255",
+        "LEGIARTI000018530245",
+        "LEGIARTI000033769448",
+        "LEGIARTI000018530289",
+        "LEGIARTI000018530287"
+      ]
+    }
+  ]
+}
