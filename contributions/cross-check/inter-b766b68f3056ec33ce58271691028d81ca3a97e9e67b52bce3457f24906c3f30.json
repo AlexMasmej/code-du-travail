@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b766b68f3056ec33ce58271691028d81ca3a97e9e67b52bce3457f24906c3f30",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1321-2 2° impose au règlement intérieur de rappeler « les dispositions relatives aux harcèlements moral et sexuel et aux agissements sexistes prévues par le présent code ». L. 1152-1, placé au chapitre « Harcèlement moral » du titre V du livre Ier, pose l'interdiction de faire subir à un salarié des agissements répétés de harcèlement moral et en donne la définition : c'est la disposition centrale du harcèlement moral et elle entre nécessairement dans le rappel. L. 1153-5, au chapitre « Harcèlement sexuel », oblige l'employeur à prévenir, faire cesser et sanctionner le harcèlement sexuel et à informer les personnes visées à L. 1153-2 du texte de l'article 222-33 du code pénal (hors lot), des actions ouvertes et des services compétents : c'est aussi une disposition « relative au harcèlement sexuel prévue par le présent code ». La formule du 2° renvoie à tout le titre V, sans liste limitative. Le règlement doit au minimum reproduire ou résumer fidèlement ces règles ; l'affichage prévu par L. 1153-5 reste une obligation distincte, que le rappel dans le règlement intérieur ne remplace pas. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006900818", "analysis": "L1152-1 interdit et définit le harcèlement moral."},
+  {"article_id": "LEGIARTI000037389712", "analysis": "L1153-5 impose à l'employeur de prévenir, faire cesser et sanctionner le harcèlement sexuel et d'informer les personnes concernées."},
+  {"article_id": "LEGIARTI000045391757", "analysis": "L1321-2 fait rappeler dans le règlement intérieur les dispositions du code sur les harcèlements moral et sexuel et les agissements sexistes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006900818", "LEGIARTI000037389712", "LEGIARTI000045391757"], "facts": "Un règlement intérieur reproduit L. 1152-1 et L. 1153-5.", "source_outcome": "Rappel conforme au 2° de L. 1321-2.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006900818", "LEGIARTI000045391757"], "facts": "Le règlement intérieur ne mentionne que le harcèlement sexuel et omet le harcèlement moral.", "source_outcome": "Rappel incomplet : L. 1152-1 doit y figurer.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037389712", "LEGIARTI000045391757"], "facts": "L'employeur rappelle L. 1153-5 dans le règlement intérieur mais n'affiche pas l'article 222-33 du code pénal dans les locaux d'embauche.", "source_outcome": "Obligation d'information de L. 1153-5 non remplie : le rappel ne vaut pas affichage.", "draft_outcome": "Même solution."}
+ ]
+}
