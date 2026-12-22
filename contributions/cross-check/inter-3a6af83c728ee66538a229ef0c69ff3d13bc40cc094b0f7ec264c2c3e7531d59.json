@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3a6af83c728ee66538a229ef0c69ff3d13bc40cc094b0f7ec264c2c3e7531d59",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4215-3, dans les obligations du maître d'ouvrage pour la conception des lieux de travail, impose que les installations électriques soient « conçues et réalisées » de sorte qu'aucune partie active dangereuse ne soit accessible aux travailleurs, sauf dans les locaux et emplacements à risques particuliers de choc électrique, « qui font l'objet de prescriptions particulières fixées aux articles R. 4226-9, R. 4226-10 et R. 4226-11 ». R. 4226-9 définit ces locaux (production, conversion, distribution d'électricité avec protection par obstacle ou éloignement) et exige qu'ils soient signalés, « matérialisés par des dispositifs destinés à en empêcher l'accès aux personnes non autorisées », avec des portes fermées pouvant s'ouvrir librement de l'intérieur ; il renvoie à R. 4544-6 pour les règles d'accès. R. 4544-6 réserve l'accès aux personnes habilitées, les autres n'y entrant qu'informées et sous surveillance constante. La dérogation de R. 4215-3 n'est admise qu'en contrepartie du respect des prescriptions particulières : les dispositifs matériels de R. 4226-9 (signalisation, clôture, portes, serrures) relèvent de la conception et de la réalisation et incombent donc au maître d'ouvrage ; les règles d'accès de R. 4544-6, comportementales, relèvent de l'employeur utilisateur. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022765011", "analysis": "R4215-3 impose au maître d'ouvrage des installations sans partie active accessible, sauf locaux à risques particuliers soumis aux prescriptions de R. 4226-9 à R. 4226-11."},
+  {"article_id": "LEGIARTI000022765080", "analysis": "R4226-9 définit les locaux à risques particuliers de choc électrique et impose signalisation, dispositifs empêchant l'accès et portes adaptées."},
+  {"article_id": "LEGIARTI000022849116", "analysis": "R4544-6 réserve l'accès à ces locaux aux personnes habilitées, sauf opérations non électriques sous surveillance."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022765011", "LEGIARTI000022765080"], "facts": "Le maître d'ouvrage d'un entrepôt conçoit un local de transformateur HTA protégé par éloignement.", "source_outcome": "Il doit prévoir clôture, signalisation et porte fermée ouvrable de l'intérieur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022765080", "LEGIARTI000022849116"], "facts": "Un agent d'entretien doit nettoyer le local électrique.", "source_outcome": "Accès autorisé après information et sous surveillance d'une personne habilitée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000022765011"], "facts": "Un atelier ordinaire comporte des borniers sous tension accessibles.", "source_outcome": "Contraire à R. 4215-3 : aucune partie active ne doit être accessible.", "draft_outcome": "Même solution."}
+ ]
+}
