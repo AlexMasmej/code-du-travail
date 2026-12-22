@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-97f02cd0aac9f4c91f68c370e800fd948ca2c1d3a88458e7f7face58ac1880f5",
+ "conclusion": "regrouper",
+ "text": "Oui, dans sa condition d'exclusivité. L. 1251-2 définit l'entrepreneur de travail temporaire comme la personne dont « l'activité exclusive » est de mettre à la disposition temporaire d'entreprises utilisatrices des salariés qu'elle recrute et rémunère à cet effet en fonction d'une qualification convenue. Cette définition n'est pas purement descriptive : l'exigence d'exclusivité est une condition à laquelle l'activité de travail temporaire doit être exercée. L. 1255-1 punit de 3 750 euros d'amende (récidive : six mois et 7 500 euros, interdiction d'exercer de deux à dix ans) la méconnaissance des « dispositions relatives aux conditions d'exercice de l'activité de travail temporaire, prévues à l'article L. 1251-2 ». Le renvoi n'aurait aucun objet si L. 1251-2 ne contenait aucune condition d'exercice : il vise nécessairement l'exclusivité et, le cas échéant, le recrutement des salariés à cet effet. Exerce donc l'infraction la personne qui met à disposition des salariés à titre temporaire tout en exerçant une autre activité, hors les exceptions légales (par exemple les entreprises de travail temporaire d'insertion ou le portage, hors lot). Les autres conditions (déclaration, garantie financière) relèvent d'autres articles et incriminations (hors lot). Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901251", "analysis": "L1251-2 définit l'entrepreneur de travail temporaire par l'exclusivité de son activité de mise à disposition de salariés recrutés et rémunérés à cet effet."},
+  {"article_id": "LEGIARTI000030434983", "analysis": "L1255-1 punit de 3 750 euros, avec récidive et interdiction d'exercer, la méconnaissance des conditions d'exercice prévues à L. 1251-2."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901251", "LEGIARTI000030434983"], "facts": "Une société de nettoyage exerce parallèlement une activité de mise à disposition temporaire d'intérimaires.", "source_outcome": "Méconnaissance de l'exclusivité : amende de 3 750 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901251", "LEGIARTI000030434983"], "facts": "Une entreprise de travail temporaire n'exerce que la mise à disposition d'intérimaires recrutés pour chaque mission.", "source_outcome": "Conditions de L. 1251-2 respectées : pas d'infraction au titre de L. 1255-1.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006901251", "LEGIARTI000030434983"], "facts": "Une société condamnée récidive en poursuivant les deux activités.", "source_outcome": "Six mois d'emprisonnement et 7 500 euros ; interdiction d'exercer possible.", "draft_outcome": "Même solution."}
+ ]
+}
