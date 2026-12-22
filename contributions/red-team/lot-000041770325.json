@@ -1,0 +1,60 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000041770325",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000041771333",
+        "LEGIARTI000037876487",
+        "LEGIARTI000037386025",
+        "LEGIARTI000006904035"
+      ],
+      "facts": "Contrat d’apprentissage conclu en France le 2 mars 2026 avec une entreprise artisanale privée relevant d’une chambre ayant désigné un médiateur. Après des périodes alternées en centre et en entreprise, une apprentie majeure rompt unilatéralement par écrit à midi le 45e jour de formation pratique en entreprise. Variante où elle accomplit entièrement ce jour puis effectue le même acte le 46e jour pratique à midi. Le directeur du CFA et l’organisme de dépôt sont avisés et le CFA reçoit copie. Aucun accord, aucune médiation, aucun diplôme obtenu ni autre motif spécial.",
+      "expected": "Le premier acte intervient encore dans la période de libre rupture. Dans la variante, les notifications ne suffisent pas à respecter la procédure de rupture à l’initiative de l’apprentie.",
+      "reasoning": "L. 6222-18 compte les jours pratiques en entreprise, même non consécutifs. Les périodes au centre ne font pas avancer ce compteur. Après le 45e jour, la voie choisie impose la saisine préalable du médiateur et les délais de D. 6222-21-1. Dans les deux rédactions, R. 6222-21 maintient les formalités écrites sans remplacer la saisine."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000041771333",
+        "LEGIARTI000037876487",
+        "LEGIARTI000037386025",
+        "LEGIARTI000006904035"
+      ],
+      "facts": "Contrat d’apprentissage conclu en France le 2 mars 2026 avec une entreprise artisanale privée relevant d’une chambre ayant désigné un médiateur. Après soixante jours pratiques, un apprenti majeur saisit le médiateur le jeudi 1er octobre 2026. L’employeur est informé contre décharge le mercredi 7 octobre. La rupture écrite intervient le jeudi 15 octobre. Les trois actes ont date certaine et prennent effet aux dates indiquées. Variante où seule l’information de l’employeur est reportée au lundi 12 octobre. Les notifications et la copie au CFA sont assurées.",
+      "expected": "Les deux minima calendaires sont respectés dans le premier scénario. Dans le second, la rupture du 15 est prématurée malgré les quatorze jours écoulés depuis la saisine.",
+      "reasoning": "Les deux versions font partir les cinq jours de la saisine et les sept jours de l’information de l’employeur. Du 1er au 7 puis du 7 au 15, les écarts sont de six et huit jours, week-ends inclus. Du 1er au 12 puis du 12 au 15, ils sont de onze et trois jours. Le temps supplémentaire du premier intervalle ne compense pas le second."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000041771333",
+        "LEGIARTI000037876487",
+        "LEGIARTI000037386025",
+        "LEGIARTI000006904035"
+      ],
+      "facts": "Contrat d’apprentissage conclu en France le 2 mars 2026 avec une entreprise artisanale privée relevant d’une chambre ayant désigné un médiateur. Un apprenti non émancipé de 17 ans a dépassé les 45 jours pratiques. Il saisit le médiateur le 1er octobre 2026 et informe son employeur contre décharge le 9 octobre. Il signe seul l’acte écrit le 23 octobre. Son unique représentante légale a donné son accord oral en personne mais n’a pas signé. Les notifications sont faites et une copie est adressée au CFA.",
+      "expected": "Les délais ne posent pas difficulté, mais il manque la signature conjointe de la représentante légale. Le cas ne permet pas d’invoquer une absence de réponse de celle-ci.",
+      "reasoning": "L. 6222-18 exige la cosignature dans ce cas. Ni l’écrit de R. 6222-21 ni les intervalles de huit et quatorze jours satisfaisant D. 6222-21-1 ne dispensent de cette exigence. La réécriture maintient les renvois et ne transforme pas un accord oral en signature."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000041771333",
+        "LEGIARTI000037386025",
+        "LEGIARTI000038951829"
+      ],
+      "facts": "Contrat d’apprentissage conclu en France le 2 mars 2026 avec une entreprise artisanale privée relevant d’une chambre ayant désigné un médiateur. Après les 45 jours pratiques, les deux parties signent un accord écrit de rupture au 30 septembre 2026. Le directeur du CFA et l’organisme de dépôt sont avertis. Le cycle doit se poursuivre jusqu’en juin 2027. Le 2 novembre 2026, sans nouvel employeur, l’ancien apprenti souhaite encore suivre les cours. Le CFA refuse toute poursuite et toute aide au seul motif que la rupture était amiable.",
+      "expected": "Le motif ne tient pas. Dans cette période de six mois, le CFA doit permettre la poursuite théorique et contribuer à la recherche d’un nouvel employeur. L’intéressé bénéficie du statut de stagiaire de la formation professionnelle.",
+      "reasoning": "L’accord signé relève expressément de L. 6222-18. L. 6222-18-2 vise les ruptures relevant de cet article sans exclure cette voie. Dans la source et le projet, la notification de R. 6222-21 n’épuise donc pas les obligations du centre. L’aide à la recherche ne garantit pas la conclusion d’un nouveau contrat."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter, à côté des notifications de R. 6222-21, les obligations du centre prévues à L. 6222-18-2 après un accord de rupture relevant de L. 6222-18 ?",
+      "article_ids": [
+        "LEGIARTI000041771333",
+        "LEGIARTI000037386025",
+        "LEGIARTI000038951829"
+      ]
+    }
+  ]
+}
