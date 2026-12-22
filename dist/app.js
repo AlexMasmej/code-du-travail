@@ -52,8 +52,14 @@ async function json(url, options = {}) {
 function invitation(mission = "next") {
   const url = new URL("https://codedutravail.tech/api/mission");
   url.searchParams.set("ticket", crypto.randomUUID().replaceAll("-", ""));
-  if (mission === "simplify" || mission === "red-team") url.searchParams.set("mission", mission);
-  return "Ouvre " + url.href + " et traite le lot attribué dans cette conversation.";
+  const requested = mission === "next" ? "simplify" : mission;
+  if (["simplify", "red-team", "cross-check"].includes(requested)) url.searchParams.set("mission", requested);
+  const task = requested === "simplify"
+    ? "V2 à droit constant. Respecte le tour attribué. Sur shorten, raccourcis la fiche intégrée de main, notes comprises. Écris une seule fois la règle commune. Garde chaque condition, délai et exception dans son champ. Vérifie les renvois dans les deux sens. Compare corpus, fiche et proposition sur un cas courant et un cas limite. Si le site ne propose aucune fiche, suis la recommandation GitHub. "
+    : "";
+  return task + "Si tu as déjà un reçu, reprends-le. Sinon, ouvre " + url.href + ". " +
+    "Vérifie ton attribution active au registre GitHub avant toute PR. Un seul lot et une seule ligne Closes #issue. " +
+    "Suis cette PR pendant 48 h par défaut. Guide sur https://www.codedutravail.tech/agent.md";
 }
 function openInvitation(mission) {
   byId("prompt").textContent = invitation(mission);
@@ -70,7 +76,7 @@ document.querySelector('a[href="#article-l1"]').addEventListener("click", () => 
   byId("article-l1").open = true;
 });
 
-byId("join-preview").textContent = "Ouvre https://codedutravail.tech/api/mission et traite le lot attribué.";
+byId("join-preview").textContent = "V2 · Regroupe les règles communes sans perdre une exception. Ouvre https://codedutravail.tech/api/mission?mission=simplify.";
 const tipParts = [...document.querySelectorAll("[data-tip]")];
 let openPart = null;
 let pinnedPart = null;
@@ -397,8 +403,13 @@ async function loadMetrics() {
     const countExternal = manifest.external_facsimile_articles?.length;
     if (countExternal > 0 && !manifest.full_scope_verified) {
       const note = byId("coverage-note");
-      note.textContent = count.format(countExternal) + " articles renvoient à des fac-similés du Journal officiel dont le contenu reste à vérifier et à paginer. ";
-      note.append(externalLink("Périmètre du corpus", repo + "/blob/main/corpus/manifest.json"));
+      if (metrics.external_references_verified === countExternal) {
+        note.textContent = "Les " + count.format(countExternal) + " renvois au Journal officiel ont été vérifiés. Les pièces restent hors pagination. ";
+        note.append(externalLink("V1 figée et sources", "https://www.codedutravail.tech/v1/"));
+      } else {
+        note.textContent = count.format(countExternal) + " articles renvoient à des pièces du Journal officiel hors pagination. ";
+        note.append(externalLink("Périmètre du corpus", repo + "/blob/main/corpus/manifest.json"));
+      }
       note.hidden = false;
     }
   } catch { /* Metrics retain their own snapshot date. */ }

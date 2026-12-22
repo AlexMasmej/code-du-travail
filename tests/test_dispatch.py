@@ -27,7 +27,109 @@ def apply(ledger, issues, pulls=(), tasks=(("simplify", "unit", "initial"),), no
     return ledger["assignments"]
 
 
+class ShorteningStartTests(unittest.TestCase):
+    def setUp(self):
+        self.unit = "lot-000035653297"
+        self.ticket = dict(issue(11609, "simplify", "agent"), state="open",
+                           url="https://api.github.com/repos/AlexMasmej/code-du-travail/issues/11609")
+        self.draft = dict(mission="simplify", unit=self.unit, sections=[{"text": "Droit constant"}])
+        self.ledger = dict(version=1, assignments={}, updated_at=dispatch.utc_string(START))
+        self.ledger["open_contributions"] = dict(schema=1, complete=True, entries=[], observed_at=dispatch.utc_string(START))
+        tasks = [("simplify", self.unit, "shorten-" + dispatch.digest(self.draft["sections"]))]
+        self.grant = apply(self.ledger, [self.ticket], tasks=tasks)["11609"]
+
+    def check(self, **overrides):
+        args = dict(ledger=self.ledger, login="Agent", ticket=self.ticket, unit=self.unit,
+                    draft=self.draft, now=START + timedelta(minutes=1))
+        return dispatch.check_shortening_start(**{**args, **overrides})
+
+    def test_only_the_issued_lot_may_start(self):
+        self.assertEqual(self.check(), self.grant["basis"])
+        for args in (dict(login="another"), dict(unit="lot-000028699416"),
+                     dict(ticket=dict(self.ticket, number=11610)), dict(ticket=dict(self.ticket, state="closed")),
+                     dict(ticket=dict(self.ticket, user={"login": "another"})),
+                     dict(ticket=dict(self.ticket, pull_request={})), dict(draft=dict(self.draft, sections=[]))):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                self.check(**args)
+        # A fresh vacancy is still not authority to start. An old free-list snapshot is even less so.
+        self.ledger["assignments"].clear()
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_expired_review_wrong_round_and_conflicting_grants(self):
+        for changes in (dict(status="review"), dict(status="released"), dict(status="done"), dict(pr=17),
+                        dict(basis="initial"), dict(mission="red-team"), dict(owner="someone"),
+                        dict(expires_at="2026-09-01T10:01:00Z"), dict(assigned_at="2026-09-01T10:02:00Z")):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.check(ledger=dict(self.ledger, assignments={"11609": dict(self.grant, **changes)}))
+        self.ledger["assignments"]["2"] = dict(self.grant, status="review")
+        with self.assertRaises(ValueError):
+            self.check()
+        self.ledger["assignments"]["2"]["unit"] = "lot-000028699416"
+        self.assertEqual(self.check(), self.grant["basis"])
+
+    def test_live_inventory_including_unassigned_prs(self):
+        index = self.ledger["open_contributions"]
+        stale = dispatch.utc_string(START - timedelta(minutes=45))
+        future = dispatch.utc_string(START + timedelta(minutes=3))
+        for changes in (dict(complete=False), dict(observed_at=stale), dict(observed_at=future),
+                        dict(entries=[{}]), dict(schema=2)):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.check(ledger=dict(self.ledger, open_contributions=dict(index, **changes)))
+        with self.assertRaises(ValueError):
+            self.check(ledger=dict(self.ledger, updated_at=stale))
+        index["entries"].append(dict(pr=101, head="a"*40, owner="someone", mission="red-team", unit=self.unit))
+        self.assertEqual(self.check(), self.grant["basis"])
+        index["entries"][0]["mission"] = "simplify"
+        with self.assertRaises(ValueError):
+            self.check()
+
+    @patch("scripts.dispatch.run")
+    def test_unknown_arguments_never_dispatch(self, run):
+        for args in (["--check-start"], ["--check-strat", "11609", self.unit],
+                     ["--check-start", "11609", "../other"], ["--check-start", "0", self.unit]):
+            with self.subTest(args=args), self.assertRaises(SystemExit):
+                dispatch.main(args)
+        run.assert_not_called()
+        dispatch.main([])
+        run.assert_called_once_with()
+
+    @patch("scripts.dispatch.run")
+    @patch("scripts.dispatch.subprocess.run")
+    def test_read_only_command_checks_authenticated_user_and_live_base(self, gh, run):
+        now = datetime.now(timezone.utc)
+        self.grant.update(assigned_at=dispatch.utc_string(now - timedelta(minutes=2)),
+                          expires_at=dispatch.utc_string(now + timedelta(minutes=5)))
+        self.ledger["updated_at"] = self.ledger["open_contributions"]["observed_at"] = dispatch.utc_string(now)
+        gh.side_effect = [Mock(stdout=json.dumps(v)) for v in
+                          ({"login": "Agent"}, self.ticket, self.draft, self.ledger)]
+        dispatch.main(["--check-start", "11609", self.unit])
+        self.assertEqual(gh.call_count, 4)
+        for args, _ in gh.call_args_list:
+            self.assertIn("GET", args[0])
+        self.assertIn("assignments.json?ref=agent-ledger", gh.call_args.args[0][-1])
+        gh.side_effect = OSError("unavailable")
+        with self.assertRaises(SystemExit):
+            dispatch.main(["--check-start", "11609", self.unit])
+        run.assert_not_called()
+
+
 class DispatchTests(unittest.TestCase):
+    @patch("scripts.dispatch.time.sleep")
+    def test_shortening_guidance_only_for_assigned_v2_rewrites(self, sleep):
+        for mission, basis in [("simplify", "shorten-x"), ("simplify", "initial"),
+                               ("simplify", "findings-x"), ("red-team", "source")]:
+            api = Mock()
+            api.pages.return_value = []
+            record = dict(status="active", mission=mission, basis=basis, unit="lot-004",
+                          owner="agent", expires_at="2026-12-23")
+            dispatch.GitHub.notify(api, 42, record)
+            body = api.call.call_args.args[2]["body"]
+            self.assertEqual("renvois entrants et sortants" in body, basis == "shorten-x")
+            self.assertEqual("--check-start 42 lot-004" in body, basis == "shorten-x")
+            self.assertIn("Closes #42", body)
+            self.assertIn("<!-- assignment:42:active -->", body)
+
     def setUp(self):
         self.ledger = {"version": 1, "assignments": {}}
 
