@@ -1296,9 +1296,23 @@ def page_kind(node, reviewer, skips, now):
     return "candidate"
 
 
-def settle_pair(api, repository, branch, reviewer, root, number, capability, sync_state, attempts):
+def settle_pair(api, repository, branch, reviewer, root, number, capability, sync_state, attempts,
+                *, recent_dispatch=None):
     """One accepted PR: sync, ask for the exact gate, or merge. Never posts a verdict."""
-    pr = live_pr(api, number, branch)
+    try:
+        pr = live_pr(api, number, branch)
+    except HTTPError as error:
+        # A pinned PR can disappear between the page and this read. Never
+        # swallow an unavailable main ref, shared throttle or later write.
+        headers = {k.lower(): v for k, v in (error.headers or {}).items()}
+        if api._reserve_stop is not None:
+            raise api._reserve_stop from error
+        if (error.code != 404 or error.url != f"https://api.github.com/repos/{repository}/pulls/{number}"
+                or "retry-after" in headers or headers.get("x-ratelimit-remaining") == "0"):
+            raise
+        error.close()
+        print(f"PR #{number} · lecture indisponible (404), reprise à son retour dans la file.")
+        return {"action": "gone"}
     if pr["state"] != "open" or pr["draft"] or pr.get("changed_files") != 1 or pr["base"]["ref"] != branch:
         return {"action": "gone"}
     head, base = pr["head"]["sha"], pr["base"]["sha"]
@@ -1324,7 +1338,8 @@ def settle_pair(api, repository, branch, reviewer, root, number, capability, syn
                             retry_state=sync_state, capability=capability)
     except (HTTPError, URLError) as error:
         print(f"PR #{number} · fusion interrompue · {getattr(error, 'code', type(error).__name__)}")
-        return {"action": "hold", "head": head, "hours": 1}
+        # A failed response need not mean the protected write failed.
+        return {"action": "postpone", "head": head, "hours": 1}
     if merged:
         print(f"PR #{number} intégrée par la file.")
         return {"action": "merged", "merged": (number, head, base)}
@@ -1356,8 +1371,16 @@ def settle_pair(api, repository, branch, reviewer, root, number, capability, syn
         pending["attempts"] = attempts + 1
         print(f"PR #{number} · contrôle {new_head} sur {new_base} à relancer ({activity}, tentative {pending['attempts']}).")
         return {"action": "gate", "pending": pending, "gate": (number, new_head, new_base)}
-    print(f"PR #{number} · contrôle {activity} ; la file attend.")
-    return {"action": "wait", "pending": pending}
+    if activity == "active" or (activity == "none" and recent_dispatch == (new_head, new_base)):
+        print(f"PR #{number} · contrôle en cours ou tout juste demandé ; la file attend.")
+        return {"action": "wait", "pending": pending}
+    # A missing run, terminal failure or successful workflow without a
+    # favorable status cannot occupy the sole pending slot indefinitely.
+    # The protected worker may have attempted a write. End this passage
+    # before trying another PR, without changing the verdict or grant.
+    delay = 3600 if activity == "failed" else 300
+    print(f"PR #{number} · contrôle {activity} sans statut favorable, reprise au plus tôt dans {delay} s.")
+    return {"action": "postpone", "head": new_head, "until": int(time.time()) + delay}
 
 
 def remember_skip(state, number, head, until):
@@ -1385,11 +1408,11 @@ def apply_queue_result(state, result, now):
     if action == "gone":
         state["pending"] = None
         return False
-    if action == "hold":
+    if action in ("hold", "postpone"):
         state["pending"] = None
         if result.get("head") and result.get("number"):
             remember_skip(state, result["number"], result["head"], result.get("until") or now + result.get("hours", 1) * 3600)
-        return False
+        return action == "postpone"
     return False
 
 
@@ -1416,8 +1439,12 @@ def run_queue(api, repository, branch, reviewer, root, cursor_path, sync_path, *
                 outcome = exact_reverify(api, branch, pending["pr"], pending["head"], pending["base"],
                                          pending["attempts"])
             else:
+                # GitHub's run listing may lag the dispatch. Waiting does
+                # not update last_mutation_at, so the grace period expires.
+                recent = ((pending["head"], pending["base"])
+                          if 0 <= now - state["last_mutation_at"] < 90 else None)
                 outcome = settle_pair(api, repository, branch, reviewer, root, pending["pr"], capability,
-                                      sync_state, pending["attempts"])
+                                      sync_state, pending["attempts"], recent_dispatch=recent)
             outcome.setdefault("number", state["pending"]["pr"])
             acted = apply_queue_result(state, outcome, now)
             if acted:
