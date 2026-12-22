@@ -1,0 +1,46 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-62560fe4d0b1ae535e977b8de9a04530d04e9ecfcd5355bed464af5491c3f75c",
+  "conclusion": "garder-distinct",
+  "text": "Oui pour le premier point, dans une limite : un opérateur du réseau pour l’emploi mentionné aux 2° et 3° du II de l’article L. 5311-7 peut être visé par la demande même s’il agit dans plusieurs départements, mais l’audit demandé au comité départemental ne porte que sur ses activités dans ce département, comme le précise l’article R. 5311-3-5. Oui pour le second : la demande est adressée aux deux coprésidents, mais le délai maximal de six mois pour l’inscrire à l’ordre du jour d’une séance plénière court de sa réception par le préfet, quelle que soit la date à laquelle le président du conseil départemental la reçoit ; la coprésidence prévue au III de L. 5311-10 ne déplace pas ce point de départ. Rédaction commune testée dans R. 5311-3-5 : faire courir le délai « de sa réception par le dernier des coprésidents ». Elle est rejetée : elle reporterait l’échéance lorsque le président du conseil départemental reçoit la demande après le préfet. Les deux articles, qui ont des objets distincts (attribution du pouvoir d’audit, procédure de la demande), restent distincts. La version de L. 5311-10 examinée est applicable jusqu’au 1er janvier 2027.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000048585432",
+      "analysis": "L. 5311-10 (version du 1er juillet 2024, applicable jusqu’au 1er janvier 2027) institue des comités territoriaux pour l’emploi et permet au comité départemental de faire procéder à des audits des opérateurs mentionnés aux 2° et 3° du II de L. 5311-7, et, avec l’accord de la collectivité ou du groupement, de leurs organismes délégataires. Il ne limite pas cette faculté aux opérateurs dont l’activité est purement départementale. Son III fait présider le comité départemental conjointement par le représentant de l’État et le président du conseil départemental ou son représentant ; il ne règle pas la procédure de demande d’audit."
+    },
+    {
+      "article_id": "LEGIARTI000053718955",
+      "analysis": "R. 5311-3-5 (version du 27 mars 2026) ouvre à tout membre ayant voix délibérative la demande d’inscription à l’ordre du jour d’un audit, adressée par tout moyen au préfet et au président du conseil départemental. Il borne l’audit « dans les limites de ses activités départementales » et impose l’inscription à la prochaine séance plénière, au plus tard dans les six mois suivant la réception par le préfet : le point de départ est cette seule réception."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000048585432", "LEGIARTI000053718955"],
+      "facts": "Un membre ayant voix délibérative du comité départemental pour l’emploi demande l’audit d’un opérateur mentionné aux 2° et 3° du II de L. 5311-7, actif dans ce seul département. Le préfet et le président du conseil départemental reçoivent la demande le 6 avril 2026.",
+      "source_outcome": "La demande est recevable ; l’audit est inscrit à la prochaine séance plénière, au plus tard le 6 octobre 2026.",
+      "draft_outcome": "Les deux réceptions coïncident : même échéance du 6 octobre 2026. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000048585432", "LEGIARTI000053718955"],
+      "facts": "La même demande vise un opérateur actif dans trois départements de la région.",
+      "source_outcome": "L’opérateur peut être visé, mais l’audit décidé par ce comité ne porte que sur ses activités dans le département (R. 5311-3-5).",
+      "draft_outcome": "La rédaction testée ne touche pas cette limite : audit limité aux activités départementales. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000048585432", "LEGIARTI000053718955"],
+      "facts": "Une demande d’audit est reçue par le préfet le 6 avril 2026 et, à la suite d’une erreur d’envoi, par le président du conseil départemental le 27 avril 2026.",
+      "source_outcome": "Le délai court de la réception par le préfet : inscription au plus tard le 6 octobre 2026.",
+      "draft_outcome": "La rédaction testée ferait courir le délai du 27 avril : échéance le 27 octobre 2026. Le résultat diffère des sources."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000048585432", "LEGIARTI000053718955"],
+      "facts": "Une demande d’audit est reçue par le président du conseil départemental le 6 avril 2026 et par le préfet le 27 avril 2026.",
+      "source_outcome": "Le délai court de la réception par le préfet, le 27 avril : inscription au plus tard le 27 octobre 2026.",
+      "draft_outcome": "La dernière réception est aussi celle du préfet : échéance le 27 octobre 2026. Le résultat est le même."
+    }
+  ]
+}
