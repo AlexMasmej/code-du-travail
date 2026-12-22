@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000036481865",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000036417711",
+        "LEGIARTI000036417713",
+        "LEGIARTI000035651253"
+      ],
+      "facts": "Le CSE d’une entreprise à établissement unique a déjà tenu deux réunions par visioconférence en 2026. Aucun accord n’autorise ce mode de réunion. Le 8 septembre, à la troisième visioconférence, les accès ont été vérifiés et les membres identifiés. La séance est suspendue de 10 h à 10 h 15, sans délibération. Le son et l’image ne sont coupés que pendant cette pause puis la même séance reprend avec tous les membres dans les conditions initiales. Variante où la séance est close et une quatrième réunion distincte est convoquée en visioconférence le 15 septembre, toujours sans accord.",
+      "expected": "La reprise du 8 septembre est possible et reste dans la limite annuelle. La réunion distincte du 15 septembre excède cette limite, même avec un matériel conforme. Les deux rédactions conduisent à cette distinction.",
+      "reasoning": "L. 2315-4 compte trois réunions par année civile en l’absence d’accord. D. 2315-2 impose la vérification préalable. La formule abrégée de D. 2315-1 maintient la possibilité de suspendre la séance malgré la continuité requise pendant les délibérations. Les deux séquences de la même réunion ne sont pas deux réunions autonomes."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036417711",
+        "LEGIARTI000036417713",
+        "LEGIARTI000035651253"
+      ],
+      "facts": "En octobre 2026, le CSE d’une entreprise à établissement unique tient une quatrième visioconférence de l’année, expressément autorisée par accord entre l’employeur et les élus de la délégation. L’accès de tous est vérifié avant le début des débats. Une panne prive une élue de l’image pendant dix minutes. Le comité continue à délibérer avec elle par le son seul, puis lui transmet la vidéo enregistrée. Variante où le président suspend immédiatement la séance, sans poursuivre les débats, jusqu’au rétablissement du son et de l’image pour tous.",
+      "expected": "L’accord permet la quatrième visioconférence mais la poursuite des délibérations en audio seul ne satisfait pas au texte. Le visionnage différé ne répare pas la simultanéité manquante. La suspension immédiate évite ce défaut dans les deux versions.",
+      "reasoning": "L’autorisation de L. 2315-4 et la vérification initiale du 1° de D. 2315-2 ne remplacent pas la retransmission continue et simultanée du son et de l’image des délibérations exigée par D. 2315-1. La faculté de suspendre concerne une interruption des travaux, non la seule interruption de l’image."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036417711",
+        "LEGIARTI000036417713",
+        "LEGIARTI000035651253"
+      ],
+      "facts": "Lors de la première visioconférence de 2026 du CSE d’une entreprise à établissement unique sans accord de visioconférence, le comité procède à un vote électronique à bulletin secret. Les accès ont été vérifiés, la retransmission est conforme et le secret comme les garanties techniques sont assurés. Le président annonce l’ouverture à 14 h. Un groupe peut voter de 14 h à 14 h 05, l’autre de 14 h 05 à 14 h 10. Variante où chacun peut voter de 14 h à 14 h 05, les suffrages étant déposés à différents instants de cette plage.",
+      "expected": "Deux plages successives de cinq minutes ne satisfont pas à la simultanéité. La plage commune la respecte même si les participants valident à des instants différents. La source et la réécriture concordent.",
+      "reasoning": "L. 2315-4 permet cette réunion et renvoie au décret pour le vote secret. Les garanties de D. 2315-1 ne suffisent pas à elles seules. Le 2° de D. 2315-2 rattache la même durée pour tous à l’ouverture indiquée par le président. L’égalité de durée sans point de départ commun ne suffit donc pas."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Sans accord de visioconférence, comment distinguer la reprise de la troisième réunion annuelle du CSE après suspension d’une nouvelle réunion, et pendant quelles séquences le son et l’image doivent-ils être retransmis simultanément ?",
+      "article_ids": [
+        "LEGIARTI000036417711",
+        "LEGIARTI000036417713",
+        "LEGIARTI000035651253"
+      ]
+    }
+  ]
+}
