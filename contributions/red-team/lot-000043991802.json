@@ -1,0 +1,63 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000043991802",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000043991883",
+        "LEGIARTI000042667465",
+        "LEGIARTI000048590314"
+      ],
+      "facts": "Une entreprise de travail temporaire d’insertion a une place disponible pour un CDI d’inclusion. Un salarié de 57 ans révolus rencontrant des difficultés sociales et professionnelles particulières est en parcours depuis treize mois. À la fin de son CDD de mission, l’entreprise vérifie sa situation au regard de l’emploi, mais reporte après la signature du CDI l’examen des actions d’accompagnement et de formation réalisées pendant ce CDD.",
+      "expected": "La signature est prématurée dans les deux versions. Il faut achever l’examen avant de conclure le contrat.",
+      "reasoning": "Le seuil d’âge de L. 5132-6-1 et le délai minimal de D. 5132-10-15 sont atteints. Le second alinéa de ce dernier impose aussi l’examen des actions du précédent CDD relevant de L. 5132-6. La retouche du renvoi ne change ni son étendue ni son antériorité."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043991883",
+        "LEGIARTI000043991887",
+        "LEGIARTI000042667465"
+      ],
+      "facts": "Une entreprise de travail temporaire d’insertion compte quatre CDI d’inclusion en cours pour vingt postes d’insertion à temps plein fixés par sa convention. Trois départs volontaires sont prévus, aucun n’a eu lieu. Les nouveaux candidats remplissent toutes les conditions individuelles. L’entreprise envisage un cinquième CDI immédiatement, puis un sixième et un septième avant les départs.",
+      "expected": "Sans décision préfectorale, le cinquième dépasserait déjà la limite. Une dérogation accordée jusqu’au maximum permettrait les cinquième et sixième CDI, jamais le septième à effectif conventionné inchangé et sans départ effectif.",
+      "reasoning": "Dans la source et la réécriture, D. 5132-10-17 ajoute aux conditions de L. 5132-6-1 et D. 5132-10-15 une limite de 20 % de vingt, soit quatre. Les ruptures projetées éclairent la décision du préfet de département. Elles ne valent pas dérogation et le maximum dérogatoire de 30 % donne six."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043991883",
+        "LEGIARTI000043991885",
+        "LEGIARTI000042667465",
+        "LEGIARTI000047321951",
+        "LEGIARTI000037379970"
+      ],
+      "facts": "Un intérimaire de 59 ans a été régulièrement embauché en CDI d’inclusion par une entreprise de travail temporaire d’insertion et l’embauche a été déclarée en ligne. Sa première mission prend fin en juin 2026, la deuxième commence en juillet sans rupture du CDI. En octobre il démissionne et le CDI prend effectivement fin en novembre.",
+      "expected": "La fin de la première mission n’appelle pas de déclaration de rupture de CDI. La rupture de novembre doit être déclarée au moyen du téléservice de la Plateforme de l’inclusion.",
+      "reasoning": "L. 5132-6-1 renvoie au CDI pour missions successives de L. 1251-58-1. D. 5132-10-16 vise la rupture du contrat de D. 5132-10-15, et non le terme de chaque mission. Les deux rédactions renvoient au même téléservice de R. 5132-1-19."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043991883",
+        "LEGIARTI000042667465",
+        "LEGIARTI000048590314",
+        "LEGIARTI000037379970",
+        "LEGIARTI000046774658"
+      ],
+      "facts": "Une entreprise de travail temporaire d’insertion propose à un salarié régulièrement titulaire d’un CDI d’inclusion une seule mission de trente-sept mois chez le même utilisateur. Elle invoque la règle générale du CDI intérimaire. Seule la limite légale propre à l’inclusion est en débat.",
+      "expected": "Dans les deux lectures, trente-sept mois excèdent le plafond spécial d’un mois. Ce plafond vise la mission, sans fixer de terme au CDI.",
+      "reasoning": "D. 5132-10-15 identifie le CDI dérogatoire à L. 5132-6. L. 1251-58-6 écarte la durée prévue à L. 1251-12-1 pour le CDI intérimaire, mais ne supprime pas la limite autonome de trente-six mois par mission posée par L. 5132-6-1 pour cette forme du contrat de L. 1251-58-1."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer, pour un CDI d’inclusion, la durée maximale d’une mission de la durée du contrat et l’événement qui impose de déclarer sa rupture ?",
+      "article_ids": [
+        "LEGIARTI000043991883",
+        "LEGIARTI000043991885",
+        "LEGIARTI000042667465",
+        "LEGIARTI000037379970",
+        "LEGIARTI000046774658"
+      ]
+    }
+  ]
+}
