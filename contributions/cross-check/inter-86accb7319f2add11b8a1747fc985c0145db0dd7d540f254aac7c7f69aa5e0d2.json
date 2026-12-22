@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-86accb7319f2add11b8a1747fc985c0145db0dd7d540f254aac7c7f69aa5e0d2",
+ "conclusion": "garder-distinct",
+ "text": "Oui. Les deux sections ont des objets différents. R. 4323-107 ouvre une section du chapitre III (mesures d'organisation et conditions d'utilisation) applicable à tous les ascenseurs et équipements de travail desservant des niveaux définis à l'aide d'un habitacle, le long d'une course verticale définie ou guidée sensiblement verticale, sans liste limitative : son champ est défini par une caractéristique technique. R. 4324-46 ouvre une section du chapitre IV, consacré aux équipements non soumis à des règles de conception lors de leur première mise sur le marché ; il impose des prescriptions techniques complémentaires à quatre catégories seulement, et seulement lorsqu'elles échappent à l'annexe I de R. 4312-1. La liste de R. 4324-46 délimite le champ de ces prescriptions de conception, non celui des règles d'utilisation. Un équipement à habitacle et course verticale qui n'entre dans aucune des quatre rubriques reste soumis à la section de R. 4323-107 ; il échappe seulement aux prescriptions complémentaires du chapitre IV. Les articles gardent des objets distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000019940011", "analysis": "R4323-107 rend la section 10 du chapitre III (conditions d'utilisation) applicable aux ascenseurs et équipements de travail desservant des niveaux à l'aide d'un habitacle, le long d'une course verticale définie ou guidée sensiblement verticale. Champ défini par la seule technique, sans liste."},
+  {"article_id": "LEGIARTI000019940030", "analysis": "R4324-46 applique les prescriptions complémentaires du chapitre IV (équipements non soumis aux règles de conception à la mise sur le marché) à quatre catégories : monte-charges inaccessibles, monte-charges à commande extérieure, élévateurs de personnes lents, ascenseurs de chantier, lorsqu'ils échappent à l'annexe I de R. 4312-1. La liste limite ces seules prescriptions."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019940011", "LEGIARTI000019940030"], "facts": "Un ascenseur de chantier ancien, non soumis à l'annexe I, est utilisé sur un chantier.", "source_outcome": "Soumis aux règles d'utilisation de la section de R. 4323-107 et aux prescriptions complémentaires de R. 4324-46 (4°).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019940011", "LEGIARTI000019940030"], "facts": "Un élévateur de personnes rapide (0,5 m/s) installé dans un entrepôt ne relève d'aucune des quatre rubriques.", "source_outcome": "Pas de prescriptions complémentaires de R. 4324-46 ; les règles d'utilisation de R. 4323-107 s'appliquent.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019940011"], "facts": "Une plateforme élévatrice inclinée, sans course sensiblement verticale, dessert deux niveaux.", "source_outcome": "Hors champ de R. 4323-107, faute de course verticale ou sensiblement verticale.", "draft_outcome": "Même solution."}
+ ]
+}
