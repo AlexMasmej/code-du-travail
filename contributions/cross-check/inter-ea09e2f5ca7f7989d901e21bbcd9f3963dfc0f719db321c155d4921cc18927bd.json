@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ea09e2f5ca7f7989d901e21bbcd9f3963dfc0f719db321c155d4921cc18927bd",
+ "conclusion": "regrouper",
+ "text": "Non. L. 6241-2 II 1° fait verser le solde de la taxe d'apprentissage (0,09 %), déclaré et recouvré annuellement, par l'intermédiaire de la Caisse des dépôts, aux établissements « désignés par l'employeur », selon des modalités fixées par décret, au moyen d'un service dématérialisé. D. 6241-27 fixe ces modalités : « chaque année », les employeurs désignent les établissements destinataires, pendant une période d'au moins deux mois fixée par un calendrier ministériel, au cours de laquelle ils peuvent « désigner le ou les établissements bénéficiaires ou modifier leurs choix ». La désignation est donc un acte annuel attaché au solde de l'année : le solde est lui-même annuel, versé en une fois, et la campagne s'ouvre chaque année. Aucun texte ne prévoit la reconduction tacite d'une désignation antérieure ; la faculté de « modifier leurs choix » s'exerce au cours de la campagne de l'année. L'employeur qui ne désigne rien pour une année ne voit donc pas son solde affecté aux établissements choisis l'année précédente ; le sort des fonds non affectés relève des règles de répartition prévues par les dispositions réglementaires suivantes (hors lot). Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043701705", "analysis": "L6241-2 II 1° affecte le solde annuel de la taxe d'apprentissage, versé par la Caisse des dépôts, aux établissements désignés par l'employeur au moyen d'un service dématérialisé, selon des modalités réglementaires. Il ne prévoit pas de reconduction."},
+  {"article_id": "LEGIARTI000047851979", "analysis": "D6241-27 impose une désignation annuelle des établissements destinataires sur le service dématérialisé, pendant une période d'au moins deux mois fixée par un calendrier ministériel, au cours de laquelle l'employeur peut désigner ou modifier ses choix."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043701705", "LEGIARTI000047851979"], "facts": "En 2025, un employeur désigne deux lycées professionnels pendant la campagne.", "source_outcome": "Solde de l'année versé à ces établissements par la Caisse des dépôts.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043701705", "LEGIARTI000047851979"], "facts": "En 2026, le même employeur ne se connecte pas au service pendant la campagne.", "source_outcome": "Pas de reconduction de la désignation de 2025 : fonds répartis selon les règles applicables aux soldes non affectés.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047851979"], "facts": "Pendant la campagne, l'employeur modifie la désignation qu'il a faite la semaine précédente.", "source_outcome": "Modification permise pendant la période de désignation.", "draft_outcome": "Même solution."}
+ ]
+}
