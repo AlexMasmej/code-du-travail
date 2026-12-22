@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-db80696e2c1193f2c70f4683b1af9eaf66e5c52de390142ceb4f0c89f6577d65",
+ "conclusion": "garder-distinct",
+ "text": "Elle relève du cycle personnel de L. 3261-3-1, non des services de mobilité partagée. L. 3261-3-1 permet à l'employeur de prendre en charge, sous forme de forfait mobilités durables, les frais des trajets domicile-travail effectués notamment avec le « cycle ou cycle à pédalage assisté personnel » du salarié, ou à l'aide d'« autres services de mobilité partagée définis par décret ». R. 3261-13-1 définit ces services : au 1°, la location ou la mise à disposition « en libre-service » de certains véhicules légers (dont les cycles), « avec ou sans station d'attache et accessibles sur la voie publique », à motorisation non thermique ; au 2°, l'autopartage de véhicules à faibles émissions. Les compléments « avec ou sans station d'attache » et « accessibles sur la voie publique » montrent que la modalité « en libre-service » qualifie aussi la location : le 1° vise les flottes partagées, utilisées successivement par plusieurs usagers. La location de longue durée d'un vélo à assistance électrique, mis à la disposition exclusive du salarié, n'est pas un service partagé ; le cycle est « personnel » au sens de L. 3261-3-1, qui vise l'usage et non la propriété, et les loyers sont des frais de ce cycle. Les deux articles doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000042913106", "analysis": "L3261-3-1 permet la prise en charge, par le forfait mobilités durables, des frais de cycle personnel, de covoiturage, de transports publics et d'autres services de mobilité partagée."},
+  {"article_id": "LEGIARTI000044338432", "analysis": "R3261-13-1 définit les autres services de mobilité partagée : location ou mise à disposition en libre-service de véhicules légers non thermiques, autopartage de véhicules à faibles émissions."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000042913106", "LEGIARTI000044338432"], "facts": "Un salarié emprunte chaque jour des vélos en libre-service municipaux.", "source_outcome": "Service de mobilité partagée du 1° de R. 3261-13-1.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000042913106", "LEGIARTI000044338432"], "facts": "Un salarié loue pour trois ans un vélo à assistance électrique qu'il est seul à utiliser.", "source_outcome": "Hors du 1° (pas de libre-service) ; frais du cycle personnel de L. 3261-3-1.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000042913106"], "facts": "Un salarié vient au travail avec le vélo qu'il a acheté.", "source_outcome": "Cycle personnel : frais pris en charge par le forfait.", "draft_outcome": "Même solution."}
+ ]
+}
