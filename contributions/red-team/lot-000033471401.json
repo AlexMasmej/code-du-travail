@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033471401",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018534006",
+        "LEGIARTI000006902785",
+        "LEGIARTI000006902788"
+      ],
+      "facts": "Dans une librairie à Lyon, en novembre 2026, sans règle conventionnelle plus favorable ni récidive, une salariée de 17 ans travaille de 8 h à 12 h 30 sans interruption. Elle n’effectue aucun autre travail ce jour-là.",
+      "expected": "Aucun des deux manquements de R. 3165-2 n’est constitué par cet horaire.",
+      "reasoning": "La salariée relève du 1° de L. 3161-1. Le bloc et le total quotidien valent chacun 270 minutes. L. 3162-3 et les deux versions de R. 3165-2 visent un dépassement strict de ce seuil, tant pour le bloc que pour le déclenchement de la pause."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018534006",
+        "LEGIARTI000006902785",
+        "LEGIARTI000006902788",
+        "LEGIARTI000033020444"
+      ],
+      "facts": "Dans une librairie à Lyon, en novembre 2026, sans règle conventionnelle plus favorable ni récidive, un salarié de 17 ans travaille de 8 h à 10 h, de 10 h 20 à 12 h 20 puis de 12 h 30 à 14 h 30. Hors de ces horaires, il est libre de toute obligation et n’effectue aucun autre travail ce jour-là.",
+      "expected": "Seul le défaut de pause consécutive de trente minutes relève ici de R. 3165-2. Il est passible de l’amende de cinquième classe. Une seule pause de 10 h à 10 h 30 entre deux blocs de 8 h à 10 h et de 10 h 30 à 14 h 30 éviterait les deux manquements.",
+      "reasoning": "À six heures de travail, les vingt minutes consécutives satisfont L. 3121-16. Pour ce jeune travailleur au sens de L. 3161-1, elles ne se cumulent pas avec les dix minutes ultérieures pour satisfaire L. 3162-3. Aucun bloc ne dépasse quatre heures et demie. La deuxième phrase de R. 3165-2 conserve la même sanction dans la réécriture."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018534006",
+        "LEGIARTI000006902785",
+        "LEGIARTI000006902788",
+        "LEGIARTI000033020444"
+      ],
+      "facts": "Dans une librairie à Lyon, en novembre 2026, sans règle conventionnelle plus favorable ni récidive, deux salariés de 17 ans travaillent chacun sans interruption de 8 h à 12 h 31, sont entièrement libres de 12 h 31 à 13 h 01 puis travaillent de 13 h 01 à 14 h 30, sans autre travail ce jour-là.",
+      "expected": "Le premier manquement de R. 3165-2 concerne deux salariés, soit deux amendes de cinquième classe prévues à ce titre. Le défaut de pause de trente minutes n’est pas caractérisé.",
+      "reasoning": "Chacun relève de L. 3161-1 et travaille 271 + 89 = 360 minutes. La pause de trente minutes satisfait en durée L. 3121-16 et la seconde phrase de L. 3162-3, mais ne corrige pas la minute excédentaire du premier bloc. Source et réécriture de R. 3165-2 maintiennent le décompte par salarié. Avancer la pause à 12 h 30 et reprendre à 13 h ramènerait le bloc à la limite permise."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour un salarié mineur, comment contrôler séparément chaque bloc de travail et la pause quotidienne lorsque le minimum général de vingt minutes est atteint, et décompter les salariés concernés par un bloc excessif ?",
+      "article_ids": [
+        "LEGIARTI000018534006",
+        "LEGIARTI000006902785",
+        "LEGIARTI000006902788",
+        "LEGIARTI000033020444"
+      ]
+    }
+  ]
+}
