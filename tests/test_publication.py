@@ -1,6 +1,8 @@
 import copy
 import json
+import subprocess
 import sys
+import textwrap
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +10,63 @@ from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from verify_publication import PATHS, create_proof, validate_artifacts, verify_edition_url, verify_url
+
+
+class PublicationRevisionTest(unittest.TestCase):
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/pages.yml").read_text(encoding="utf-8")
+
+    def guard(self, tip, revision="a" * 40, status=0):
+        # Run the actual shell guard, substituting only the GitHub CLI.
+        block = self.workflow.split("      - &check_tip\n", 1)[1].split("\n      - ", 1)[0]
+        script = textwrap.dedent(block.split("        run: |\n", 1)[1])
+        fake = """gh() {
+            [[ "$*" == "api repos/example/repo/git/ref/heads/main --jq .object.sha" ]] || return 2
+            printf '%s\\n' "$TIP"
+            return "$STATUS"
+        }
+        """
+        with tempfile.TemporaryDirectory() as work:
+            output = Path(work) / "output"
+            output.touch()
+            result = subprocess.run(["bash", "-c", fake + script], capture_output=True, text=True,
+                                    env={"GITHUB_REPOSITORY": "example/repo", "GITHUB_SHA": revision,
+                                         "TIP": tip, "STATUS": str(status), "GITHUB_OUTPUT": str(output)})
+            return result.returncode, output.read_text()
+
+    def test_current_then_superseded_during_build(self):
+        self.assertEqual(self.guard("a" * 40), (0, "current=true\n"))
+        self.assertEqual(self.guard("b" * 40), (0, "current=false\n"))
+
+    def test_delayed_dispatch_cannot_republish_older_edition(self):
+        self.assertEqual(self.guard("96ed54baf8a445ade9bcd6fb3e112daf991f7e85",
+                                    "9f7ececaa9bd8415114c6842ed33b35901e44a66"), (0, "current=false\n"))
+
+    def test_failure_or_bad_sha_cannot_authorize_deployment(self):
+        for tip, revision, status in [("", "a"*40, 0), ("a"*40, "a"*40, 1),
+                                      ("a"*39, "a"*40, 0), ("a"*40, "main", 0),
+                                      ("a"*40 + "\ncurrent=true", "a"*40, 0)]:
+            with self.subTest(tip=tip, revision=revision, status=status):
+                code, fields = self.guard(tip, revision, status)
+                self.assertNotEqual(code, 0)
+                self.assertEqual(fields, "")
+
+    def test_both_jobs_gate_all_publication_steps(self):
+        build, publish = self.workflow.split("\n  publish:\n")
+        self.assertIn("group: publication-pages\n", build)
+        self.assertIn("queue: max\n", build)
+        self.assertIn("cancel-in-progress: false", build)
+        self.assertIn("if: github.ref == 'refs/heads/main'", build)
+        self.assertIn("current: ${{ steps.tip.outputs.current }}", build)
+        self.assertIn("if: needs.build.outputs.current == 'true'", publish)
+        guard = "if: steps.tip.outputs.current == 'true'"
+        for step in build.split("\n      - &check_tip\n")[1].split("\n      - ")[1:]:
+            self.assertTrue(step.startswith(guard))
+        self.assertLess(publish.index("actions/download-artifact"), publish.index("- *check_tip"))
+        after = publish.split("- *check_tip")[1]
+        for marker in ("actions/deploy-pages", "--site-url", "--edition-url"):
+            self.assertIn(marker, after)
+        for step in after.split("\n      - ")[1:]:
+            self.assertIn(guard, step)
 
 
 class PublicationTest(unittest.TestCase):
