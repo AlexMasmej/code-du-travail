@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000053786005",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018530532",
+        "LEGIARTI000018530773",
+        "LEGIARTI000018529819"
+      ],
+      "facts": "Au 3 décembre 2026, en France, les salariés d’un établissement sont exposés à un composé du plomb relevant par hypothèse du régime des agents toxiques pour la reproduction, avec risque de contamination. Une même entreprise extérieure intervient dans l’établissement et assure le transport et l’entretien hors site des vêtements de travail et des équipements de protection individuelle. Les récipients de vêtements sont fermés et portent la mention clairement lisible « présence de plomb ». Seul le conducteur salarié a vu les étiquettes. Il est établi que le chef de l’entreprise extérieure ignore tant le risque que la nature de la contamination.",
+      "expected": "Le conditionnement décrit satisfait à R. 4412-159 pour les vêtements. L’obligation d’informer le chef du prestataire reste à remplir.",
+      "reasoning": "Dans les deux rédactions, « sans préjudice » maintient R. 4412-73. Le raccourcissement du renvoi conserve le destinataire et les deux éléments d’information. L’affichage vu par le seul conducteur ne les a pas portés à la connaissance du chef de l’entreprise extérieure dans le cadre de la coordination prévue à R. 4511-5."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018530532",
+        "LEGIARTI000018530773"
+      ],
+      "facts": "Au 3 décembre 2026, en France, les salariés d’un établissement sont exposés à un composé du plomb relevant par hypothèse du régime des agents toxiques pour la reproduction, avec risque de contamination. Une même entreprise extérieure intervient dans l’établissement et assure le transport et l’entretien hors site des vêtements de travail et des équipements de protection individuelle. Le chef du prestataire a été informé du risque de contamination et de sa nature. Les vêtements sont dans des récipients fermés portant uniquement la mention lisible « linge contaminé ». Le bordereau séparé mentionne le plomb.",
+      "expected": "L’information du chef est acquise mais l’affichage sur les récipients est insuffisant. La présence de plomb doit y être indiquée clairement.",
+      "reasoning": "La source et la réécriture de R. 4412-159 attachent l’affichage aux récipients mêmes. L’information exigée par R. 4412-73 et le bordereau ne remplacent pas cette mention spécifique."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018530532",
+        "LEGIARTI000018530773",
+        "LEGIARTI000018530775"
+      ],
+      "facts": "Au 3 décembre 2026, en France, les salariés d’un établissement sont exposés à un composé du plomb relevant par hypothèse du régime des agents toxiques pour la reproduction, avec risque de contamination. Une même entreprise extérieure intervient dans l’établissement et assure le transport et l’entretien hors site des vêtements de travail et des équipements de protection individuelle. Le chef du prestataire est correctement informé. Les récipients clos sont clairement marqués pour le plomb. Au lieu de la collecte prévue dans l’établissement, l’employeur demande aux salariés exposés de quitter celui-ci avec leurs propres vêtements de travail dans ces récipients pour les remettre au prestataire à l’extérieur.",
+      "expected": "La conformité des récipients ne permet pas d’organiser cette sortie des salariés avec leurs vêtements de travail.",
+      "reasoning": "R. 4412-159 traite du transport en cas de lavage externalisé. Aucune des deux formulations ne déroge au 3° de R. 4412-72, qui oblige ici l’employeur à veiller à ce que les travailleurs ne sortent pas avec leurs vêtements de travail. Il faut distinguer la collecte par le prestataire du départ des salariés avec les effets concernés."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "En cas de lavage externalisé de vêtements de travail exposés au plomb sous régime CMR, comment articuler l’affichage sur les récipients, l’information du chef du prestataire et l’interdiction pour les salariés de sortir avec leurs vêtements de travail ?",
+      "article_ids": [
+        "LEGIARTI000018530532",
+        "LEGIARTI000018530773",
+        "LEGIARTI000018529819",
+        "LEGIARTI000018530775"
+      ]
+    }
+  ]
+}
