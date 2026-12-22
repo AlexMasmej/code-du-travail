@@ -1,0 +1,64 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000036409997",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000036409997",
+        "LEGIARTI000036409990",
+        "LEGIARTI000033792464",
+        "LEGIARTI000033792466",
+        "LEGIARTI000037064956",
+        "LEGIARTI000048600517"
+      ],
+      "facts": "En 2026, une titulaire du compte personnel d’activité partage son projet de mobilité avec d’autres titulaires dans un espace non indexé. Elle refuse expressément qu’un agent de conseil en évolution professionnelle accède, en sa qualité de conseiller, aux données de son projet issues de son utilisation des services en ligne. L’agent invoque le partage pour consulter ces données par son accès professionnel.",
+      "expected": "Le partage entre titulaires ne vaut pas consentement à l’accès professionnel. L’agent ne peut utiliser cette habilitation. La titulaire conserve son accès direct à ses propres données.",
+      "reasoning": "L. 6111-6 définit la mission de conseil. Pour les données du c du 3° de R. 5151-4 se rapportant au projet, R. 5151-5 cumule consentement et stricte nécessité. Les services de L. 5151-6 et le partage entre pairs de R. 5151-3 et R. 5151-6, II, ne lèvent pas cette condition. Les renvois restent identiques dans la réécriture."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036409997",
+        "LEGIARTI000036409990",
+        "LEGIARTI000033792466",
+        "LEGIARTI000037064956"
+      ],
+      "facts": "Pour discuter d’une reconversion avec les autres titulaires en 2026, une salariée choisit de partager uniquement les métiers envisagés. La plateforme prévoit d’inclure aussi son adresse électronique, d’autoriser l’indexation du profil par un moteur de recherche et d’interdire tout retrait pendant trente jours.",
+      "expected": "Aucune de ces trois modalités ne respecte le choix permis. La salariée peut limiter le partage aux métiers envisagés, sans indexation, et revenir immédiatement sur sa décision.",
+      "reasoning": "Les métiers et l’adresse sont des catégories distinctes de R. 5151-4, 3°, d et f. Leur enregistrement pour les services de L. 5151-6 ne vaut pas autorisation de diffusion. Pour la finalité du 4° de R. 5151-3, le II de R. 5151-6 conserve le choix des données, la garantie de non-indexation et la révocabilité à tout moment."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033792464",
+        "LEGIARTI000033792470",
+        "LEGIARTI000033792472",
+        "LEGIARTI000046454647",
+        "LEGIARTI000033792458"
+      ],
+      "facts": "Une titulaire consulte directement son profil le 1er mars 2025 et décède le 1er décembre 2025. Au 3 décembre 2026, hors contentieux, le gestionnaire du système d’information du compte personnel d’activité se demande si la trace de cette consultation et les données de profil suivent le même calendrier.",
+      "expected": "Le délai propre à la trace est écoulé. Les données du profil sont encore dans les trois ans suivant la fermeture au décès. La fermeture ne provoque pas leur effacement immédiat.",
+      "reasoning": "La consultation permise par R. 5151-5 est une opération sur le système de R. 5151-2. R. 5151-9 fixe un an pour les informations de journalisation. L. 5151-2 ferme le compte au décès et R. 5151-8 conserve les données de fond trois ans à compter de cette date. Les deux textes distinguent ces délais."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033792470",
+        "LEGIARTI000046454647",
+        "LEGIARTI000033792458"
+      ],
+      "facts": "À droit constant selon le corpus du 3 décembre 2026, un titulaire décède le 1er juin 2025. Un contentieux portant sur les données de son profil enregistrées dans le système débute en 2026 et reste en cours le 3 décembre 2028, sans décision juridictionnelle définitive.",
+      "expected": "Le gestionnaire doit prolonger la conservation de ces données au-delà des trois ans jusqu’à la décision juridictionnelle définitive, sans rouvrir le compte.",
+      "reasoning": "Dans les deux versions, la fermeture au décès prévue par L. 5151-2 est distincte de la conservation dans le traitement géré selon R. 5151-2. La seconde phrase de R. 5151-8 proroge le délai ordinaire déjà écoulé pour ce contentieux."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter ensemble la fermeture du compte au décès et les échéances distinctes de conservation du profil et du journal des opérations, notamment si un contentieux porte sur le profil ?",
+      "article_ids": [
+        "LEGIARTI000033792470",
+        "LEGIARTI000033792472",
+        "LEGIARTI000046454647",
+        "LEGIARTI000033792458"
+      ]
+    }
+  ]
+}
