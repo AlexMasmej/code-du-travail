@@ -1,0 +1,52 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018532499",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018532468",
+        "LEGIARTI000018532205",
+        "LEGIARTI000018532203",
+        "LEGIARTI000036483045"
+      ],
+      "facts": "Une entreprise privée à établissement unique fait aménager un nouveau bâtiment. Les effectifs indiqués sont les effectifs salariés pertinents, stables depuis dix ans et identiques à ceux prévus pour le bâtiment, sauf précision contraire. L’usine compte 199 salariés. Dans son unique atelier de travaux dangereux, un salarié a reçu la formation de secouriste requise. Le médecin du travail et le CSE demandent tous deux un infirmier. L’employeur ne conteste pas.",
+      "expected": "Dans les deux versions, le seuil du local de premiers secours n’est pas atteint. Il faut cependant un infirmier ainsi que le matériel adapté et facilement accessible.",
+      "reasoning": "R. 4214-23 retient 200 personnes prévues dans l’industrie. En dessous, la demande conjointe prévue par R. 4623-33 impose ici la présence infirmière. Le secouriste répond au besoin de l’atelier mais ne remplace pas l’infirmier selon R. 4224-15. R. 4224-14 ne subordonne pas le matériel au seuil du local."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018532468",
+        "LEGIARTI000018532205",
+        "LEGIARTI000018532203",
+        "LEGIARTI000025279788"
+      ],
+      "facts": "Une entreprise privée à établissement unique fait aménager un nouveau bâtiment. Les effectifs indiqués sont les effectifs salariés pertinents, stables depuis dix ans et identiques à ceux prévus pour le bâtiment, sauf précision contraire. L’usine compte 200 salariés. Un salarié de son unique atelier de travaux dangereux est formé au secourisme. Seul du matériel adapté et facilement accessible est prévu, sans aucun local utilisable pour les premiers secours ni infirmier.",
+      "expected": "Les deux rédactions imposent un local de premiers secours et au moins un infirmier. Le matériel et la formation de l’atelier ne suffisent pas.",
+      "reasoning": "Le seuil industriel de R. 4214-23 inclut 200. Le local doit être signalé, facilement accessible avec des brancards et pouvoir contenir les installations et le matériel nécessaires. R. 4623-32 inclut également 200. R. 4224-15 interdit de substituer le secouriste à l’infirmier."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018532468",
+        "LEGIARTI000018532205",
+        "LEGIARTI000025279788",
+        "LEGIARTI000036483045"
+      ],
+      "facts": "Une entreprise privée à établissement unique fait aménager un nouveau bâtiment. Les effectifs indiqués sont les effectifs salariés pertinents, stables depuis dix ans et identiques à ceux prévus pour le bâtiment, sauf précision contraire. Un établissement de bureaux non industriel compte 480 salariés. L’aménagement est expressément prévu pour 500 salariés à terme. Avant tout recrutement, ni le médecin du travail ni le CSE ne demandent un infirmier.",
+      "expected": "Le projet doit déjà prévoir un local conforme et signalé. À cette date, les dispositions examinées n’imposent pas d’infirmier du seul fait de la capacité prévue. Le matériel reste exigé.",
+      "reasoning": "Dans les deux versions, R. 4214-23 vise l’effectif prévu de 500, seuil inclus. Pour la présence infirmière, l’établissement emploie encore moins de 500 salariés et la demande prévue à R. 4623-33 manque. Le seuil de R. 4623-32 n’est pas atteint. R. 4224-14 s’applique indépendamment de cet écart."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer l’effectif prévu pour le local de premiers secours de l’effectif de l’établissement pour la présence infirmière, et quel rôle conserve le secouriste d’atelier ?",
+      "article_ids": [
+        "LEGIARTI000018532468",
+        "LEGIARTI000018532205",
+        "LEGIARTI000018532203",
+        "LEGIARTI000025279788",
+        "LEGIARTI000036483045"
+      ]
+    }
+  ]
+}
