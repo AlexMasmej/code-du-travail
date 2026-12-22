@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018530919",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018530899",
+        "LEGIARTI000033769394"
+      ],
+      "facts": "Au 3 décembre 2026, dans un établissement français, un réservoir contient en permanence un produit corrosif dangereux non CMR. L’évaluation révèle un risque non faible pour les travailleurs. Une personne qualifiée assure les visites sous la responsabilité de l’employeur. Après la visite du 1er décembre 2025, la suivante a lieu le 1er décembre 2026 ou, en variante, le 2 décembre 2026, sans visite intermédiaire.",
+      "expected": "Le premier intervalle respecte le maximum. Le second le dépasse d’un jour, malgré une visite dans chaque année civile.",
+      "reasoning": "Le 2° de R. 4412-12 rend applicables les vérifications de la sous-section 4. Dans les deux rédactions de R. 4412-25, on mesure au plus un an entre deux visites successives. L’anniversaire est inclus, le lendemain est hors délai."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018530899",
+        "LEGIARTI000018530897",
+        "LEGIARTI000033769394",
+        "LEGIARTI000018527634"
+      ],
+      "facts": "Au 3 décembre 2026, dans un établissement français, un réservoir contient en permanence un produit corrosif dangereux non CMR. L’évaluation révèle un risque non faible pour les travailleurs. Une personne qualifiée assure les visites sous la responsabilité de l’employeur. La visite annuelle a eu lieu à temps. Les résultats écrits et datés mentionnent l’organisme chargé de la visite, mais aucun élément n’identifie la personne qui l’a réalisée.",
+      "expected": "La consignation est incomplète. Il faut aussi identifier la personne qui a effectué la visite.",
+      "reasoning": "Le renvoi de R. 4412-26 à D. 4711-2 est conservé. Le choix entre personne et organisme concerne le chargé du contrôle. L’identité de l’exécutant s’y ajoute dans les deux versions."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018530899",
+        "LEGIARTI000018530897",
+        "LEGIARTI000033769394",
+        "LEGIARTI000018527634",
+        "LEGIARTI000020398142"
+      ],
+      "facts": "Au 3 décembre 2026, dans un établissement français, un réservoir contient en permanence un produit corrosif dangereux non CMR. L’évaluation révèle un risque non faible pour les travailleurs. Une personne qualifiée assure les visites sous la responsabilité de l’employeur. Les visites ont lieu chaque 1er décembre depuis 2022. Sans règle particulière de conservation, l’employeur a détruit les résultats de 2022 à 2024 et gardé ceux de 2025 et 2026, tous initialement datés et complets.",
+      "expected": "Les deux derniers résultats ne suffisent pas. Les trois documents détruits devaient encore être conservés.",
+      "reasoning": "Dans les deux textes, la consignation des visites reste soumise à D. 4711-2. D. 4711-3 impose en outre de conserver les documents des cinq dernières années. Les deux derniers contrôles constituent un minimum qui ne raccourcit pas cette période."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment appliquer aux visites des réservoirs de produits corrosifs les obligations d’identification et de conservation des résultats, indépendamment du respect de l’intervalle maximal entre visites ?",
+      "article_ids": [
+        "LEGIARTI000018530899",
+        "LEGIARTI000018530897",
+        "LEGIARTI000033769394",
+        "LEGIARTI000018527634",
+        "LEGIARTI000020398142"
+      ]
+    }
+  ]
+}
