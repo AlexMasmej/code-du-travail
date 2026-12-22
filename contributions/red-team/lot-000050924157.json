@@ -1,0 +1,46 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000050924157",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000050924152",
+        "LEGIARTI000039216028",
+        "LEGIARTI000044539699"
+      ],
+      "facts": "Un agent d’un organisme habilité, hors prestataire référencé, effectue sa dernière opération dans le SI-CPF le 10 février 2025. Son habilitation est supprimée le 10 juin 2025. On distingue la fiche de l’agent relevant exclusivement du II de R. 6323-39 de l’enregistrement de l’opération relevant de R. 6323-40. Aucun contentieux ni usage pour fraude ou recouvrement. Situation au 15 novembre 2026.",
+      "expected": "Le délai de la fiche court encore, jusqu’en décembre 2026. Celui de l’enregistrement de l’opération a expiré en février 2026. La dernière utilisation ne déclenche pas les dix-huit mois de la fiche.",
+      "reasoning": "Pour le traitement identifié par R. 6323-32, les deux versions distinguent dix-huit mois depuis la suppression de l’habilitation et un an pour l’enregistrement de l’opération. Prendre la dernière opération comme point de départ des deux délais ferait expirer à tort le premier en août 2026."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050924152",
+        "LEGIARTI000044539699"
+      ],
+      "facts": "Dans le SI-CPF, une première demande de référencement est rejetée le 3 novembre 2025. La Caisse des dépôts et consignations notifie le refus le 24 novembre 2025. Le prestataire n’a jamais été référencé. Hors contentieux, fraude et recouvrement, on examine les données du refus les 12 novembre et 2 décembre 2026.",
+      "expected": "Le 12 novembre, le délai d’un an n’est pas écoulé. Le 2 décembre, il est expiré. Le régime de cinq ans après la fin d’un référencement ne s’applique pas à cette demande refusée.",
+      "reasoning": "Dans le II de R. 6323-39, la suppression des mots « une durée d’ » ne déplace pas le point de départ. La source et la réécriture retiennent la notification du 24 novembre, distincte de la décision du 3 novembre."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000050924152",
+        "LEGIARTI000039216028",
+        "LEGIARTI000044539699"
+      ],
+      "facts": "Le 15 avril 2025, le SI-CPF enregistre une opération et une trace applicative distincte. En septembre 2025 un litige porte spécifiquement sur ces deux éléments, nécessaires à sa résolution. Au 10 juin 2026, aucune décision juridictionnelle définitive n’est intervenue. Variante, une décision juridictionnelle définitive est intervenue le 20 mars 2026. Aucun autre fondement de prolongation ne joue.",
+      "expected": "Dans le premier cas, la prorogation nécessaire couvre encore les deux éléments au 10 juin. Dans la variante, les deux délais ordinaires se sont terminés en avril 2026. La décision de mars ne déclenche pas une nouvelle année de conservation.",
+      "reasoning": "Le IV de R. 6323-39 couvre, le cas échéant, le délai du V pour la trace applicative. R. 6323-40 prévoit sa propre prorogation pour l’enregistrement. Dans les deux rédactions, la décision définitive borne la prolongation éventuelle et ne remet pas les délais à zéro."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Dans le SI-CPF institué par R. 6323-32, comment distinguer la durée attachée à la fiche d’un agent, à une trace applicative et à l’enregistrement d’une opération lorsque l’habilitation prend fin ou qu’un litige subsiste ?",
+      "article_ids": [
+        "LEGIARTI000050924152",
+        "LEGIARTI000039216028",
+        "LEGIARTI000044539699"
+      ]
+    }
+  ]
+}
