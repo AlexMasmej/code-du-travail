@@ -1,0 +1,47 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018537482",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000047456645",
+        "LEGIARTI000046773104"
+      ],
+      "facts": "Un salarié en CDI abandonne volontairement son poste. La lettre recommandée expédiée le 2 mars 2026 et présentée le 9 lui demande de justifier son absence et de reprendre le travail dans les vingt et un jours suivant la présentation, soit au plus tard le 30 mars. Elle précise que sans reprise ni motif légitime il sera présumé démissionnaire à cette échéance. Il revient travailler le 26 mars sans justifier les jours d’absence.",
+      "expected": "Aucune démission ne se présume à cette échéance dans les deux versions. Le salarié a repris dix-sept jours après la présentation. L’absence de justification ne suffit pas à effacer cette reprise.",
+      "reasoning": "R. 1237-13 fixe un minimum de quinze jours. La suppression de « date de » conserve la présentation comme point de départ. Ni l’envoi du 2 ni l’expiration du minimum ne raccourcissent les vingt et un jours accordés. L. 1237-1-1 exige une absence de reprise dans le délai fixé par l’employeur. L’information sur les conséquences figure bien dans la mise en demeure (CE, 18 décembre 2024, n° 473640, https://www.legifrance.gouv.fr/ceta/id/CETATEXT000050797374). Ce contrôle ne traite pas de sanction disciplinaire."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036247093",
+        "LEGIARTI000036247095",
+        "LEGIARTI000036762156"
+      ],
+      "facts": "L’administration reçoit le 2 mars 2026 un dossier complet de rupture conventionnelle collective et le confirme immédiatement. Un CSE existe. Au 25 mars, aucune décision n’a été notifiée. L’employeur envoie aux signataires et au CSE le seul accusé de réception administratif, estimant qu’aucune autre pièce ne leur est due.",
+      "expected": "Dans les deux rédactions, la validation tacite est acquise mais il manque la copie de la demande de validation à chacun de ces destinataires.",
+      "reasoning": "D. 1237-9 fait courir les quinze jours de L. 1237-19-4 à la réception du dossier complet. Les vingt-trois jours écoulés dépassent ce délai. D. 1237-10 traite de l’envoi d’une décision expresse par l’administration. En son absence, L. 1237-19-4, alinéa 3, charge l’employeur de transmettre ensemble demande et accusé. Le silence ne dispense donc pas de cette transmission."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000036247492",
+        "LEGIARTI000036247494",
+        "LEGIARTI000036762161",
+        "LEGIARTI000036762156",
+        "LEGIARTI000036762152"
+      ],
+      "facts": "En 2026, à la suite d’un refus de validation d’une rupture conventionnelle collective, l’entreprise informe le CSE de la reprise de la négociation. Les parties concluent un nouvel accord tenant compte des motifs du refus. Bien que le service fonctionne, l’employeur envoie la nouvelle demande exclusivement par recommandé papier avec avis de réception. Il invoque la possibilité de prouver la date de réception.",
+      "expected": "Cette voie ne respecte pas la modalité de transmission exigée pour la nouvelle demande. Les deux versions prescrivent une transmission dématérialisée, sans préjuger de la décision sur le fond.",
+      "reasoning": "L. 1237-19-6 renvoie le nouvel accord au contrôle de L. 1237-19-3 et L. 1237-19-4. D. 1237-11 renvoie spécifiquement à D. 1237-8 pour le mode de transmission. Les notes de ces deux articles situent le passage à la voie dématérialisée au 4 janvier 2018. La faculté transitoire d’employer tout moyen conférant date certaine ne couvre donc pas cet envoi."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment distinguer dans la mise en demeure le délai minimal de quinze jours à partir de la présentation et le délai plus long choisi par l’employeur dont dépend la présomption de démission ?",
+      "article_ids": [
+        "LEGIARTI000047456645",
+        "LEGIARTI000046773104"
+      ]
+    }
+  ]
+}
