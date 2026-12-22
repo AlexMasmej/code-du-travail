@@ -76991,7 +76991,8 @@
       "web_ticket": "8a3f7fd403974367b81474a66e2f5937",
       "notified": "active",
       "checked_head": "0d39bac889863acb81da486bc687a75bba545ef9",
-      "file_matches": true
+      "file_matches": true,
+      "next_status_check": "2026-12-22T07:53:08Z"
     },
     "11360": {
       "owner": "NicolasVidl",
@@ -79308,13 +79309,14 @@
       "unit": "lot-000050943213",
       "mission": "simplify",
       "basis": "shorten-06ea7f46590a46241cbee4c52614120e550cd8b0eeb7f69e71d4465be824750c",
-      "status": "review",
+      "status": "done",
       "pr": 11711,
       "assigned_at": "2026-12-22T00:08:11Z",
       "expires_at": "2026-12-24T00:08:11Z",
       "notified": "active",
       "checked_head": "d993cf88d80c1f8353d5638ae8d8291b4dc0ce65",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-22T01:53:08Z"
     },
     "11710": {
       "owner": "NicolasVidl",
@@ -79628,9 +79630,49 @@
       "notified": "active",
       "checked_head": "7aa2f72334b1954e066cdcf3e02d8d91f56b5a51",
       "file_matches": true
+    },
+    "11761": {
+      "owner": "NicolasVidl",
+      "unit": "lot-000034665665",
+      "mission": "simplify",
+      "basis": "shorten-fa0702d1c2b8422db27136b437bd495f4669ba4f39e5264e9bf43f36bd9081b2",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-22T01:53:08Z",
+      "expires_at": "2026-12-24T01:53:08Z"
+    },
+    "11762": {
+      "owner": "NicolasVidl",
+      "unit": "lot-000033453006",
+      "mission": "simplify",
+      "basis": "shorten-e938d2989989a60a3bd6662727039f32ca6f12297279de55d923f9c4b08860e2",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-22T01:53:08Z",
+      "expires_at": "2026-12-24T01:53:08Z"
+    },
+    "11763": {
+      "owner": "NicolasVidl",
+      "unit": "lot-000037385769",
+      "mission": "simplify",
+      "basis": "shorten-8e1dd85862fa547dfa8d20470e9165c589efad0dc8b1019550d7b310a0c35468",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-22T01:53:08Z",
+      "expires_at": "2026-12-24T01:53:08Z"
+    },
+    "11764": {
+      "owner": "NicolasVidl",
+      "unit": "lot-000034545763",
+      "mission": "simplify",
+      "basis": "shorten-7e6d2a78aaefeb13f1c2e2ec0aa51182199ba5fccfdc7a521f0e09b1f67380cd",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-22T01:53:08Z",
+      "expires_at": "2026-12-24T01:53:08Z"
     }
   },
-  "updated_at": "2026-12-22T01:52:20Z",
+  "updated_at": "2026-12-22T01:54:12Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -126062,7 +126104,7 @@
       "mode": "manual",
       "until": "2026-12-24T02:07:00Z",
       "status": "manual-handoff",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "11710": {
       "evidence": "self-declared",
@@ -126255,11 +126297,43 @@
       "until": "2026-12-24T03:37:00Z",
       "status": "manual-handoff",
       "next_action": "follow-current-pr"
+    },
+    "11761": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-24T03:52:00Z",
+      "status": "manual-handoff",
+      "next_action": "submit-and-follow"
+    },
+    "11762": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-24T03:52:00Z",
+      "status": "manual-handoff",
+      "next_action": "submit-and-follow"
+    },
+    "11763": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-24T03:52:00Z",
+      "status": "manual-handoff",
+      "next_action": "submit-and-follow"
+    },
+    "11764": {
+      "evidence": "self-declared",
+      "fork_write": "verified",
+      "mode": "manual",
+      "until": "2026-12-24T03:52:00Z",
+      "status": "manual-handoff",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-22T01:51:05Z",
+    "observed_at": "2026-12-22T01:53:08Z",
     "complete": true,
     "entries": [
       {
@@ -160129,13 +160203,6 @@
         "unit": "lot-000018531415"
       },
       {
-        "pr": 11711,
-        "head": "d993cf88d80c1f8353d5638ae8d8291b4dc0ce65",
-        "owner": "NicolasVidl",
-        "mission": "simplify",
-        "unit": "lot-000050943213"
-      },
-      {
         "pr": 11712,
         "head": "bc999105ebae6eec8c15298bbfc8d36a5083df8b",
         "owner": "NicolasVidl",
@@ -160321,7 +160388,7 @@
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "479263a1dd52c06461dcdcb5860eb812fcce3a2f",
+        "base": "541b32c97cb33769cdc93c4826d03d38ba0933bb",
         "changed_files": 6,
         "files": [
           {
@@ -160352,7 +160419,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "479263a1dd52c06461dcdcb5860eb812fcce3a2f",
+        "base": "541b32c97cb33769cdc93c4826d03d38ba0933bb",
         "changed_files": 4,
         "files": [
           {
@@ -160375,7 +160442,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "479263a1dd52c06461dcdcb5860eb812fcce3a2f",
+        "base": "541b32c97cb33769cdc93c4826d03d38ba0933bb",
         "changed_files": 3,
         "files": [
           {
@@ -160394,7 +160461,7 @@
       },
       "11096": {
         "head": "f0d188efc31dd2269037228f6840c00e5954b513",
-        "base": "479263a1dd52c06461dcdcb5860eb812fcce3a2f",
+        "base": "541b32c97cb33769cdc93c4826d03d38ba0933bb",
         "changed_files": 7,
         "files": [
           {
@@ -160429,7 +160496,7 @@
       },
       "11604": {
         "head": "feb0a2c8617d70e467b5589ac8ea1421f97ffc10",
-        "base": "479263a1dd52c06461dcdcb5860eb812fcce3a2f",
+        "base": "541b32c97cb33769cdc93c4826d03d38ba0933bb",
         "changed_files": 3,
         "files": [
           {
