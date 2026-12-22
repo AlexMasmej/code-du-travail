@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000036419587",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000037535713",
+        "LEGIARTI000036761916",
+        "LEGIARTI000036761908"
+      ],
+      "facts": "En mars 2026, le CSE d’une entreprise de 750 salariés envisage de transférer par délibération 800 € sur les 12 000 € d’excédent annuel de fonctionnement de 2025 vers les activités sociales et culturelles. Seule expertise passée, celle de juin 2024 a été intégralement financée par l’employeur. Dans A, la prise en charge relevait du 1° de L. 2315-80. Dans B, elle relevait du 3° de cet article. Ces qualifications sont acquises. Aucun autre transfert. Les inscriptions comptables et le rapport sont prévus.",
+      "expected": "En A, le transfert respecte le plafond et la prise en charge ne l’interdit pas. En B, même 800 € ne peuvent être transférés par cette décision. Les deux versions donnent les mêmes résultats.",
+      "reasoning": "Le plafond de R. 2315-31-1 est de 12 000 × 10 % = 1 200 €. Son renvoi à L. 2315-61 maintient cependant l’interdiction de décider un tel transfert pendant les trois années suivant la prise en charge au titre du seul 3° de L. 2315-80. Mars 2026 se situe dans cette période pour juin 2024. Le montant payé par l’employeur ne suffit donc pas à distinguer A et B."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037535713",
+        "LEGIARTI000036761916",
+        "LEGIARTI000036761908",
+        "LEGIARTI000035611325",
+        "LEGIARTI000036413338"
+      ],
+      "facts": "En avril 2026, un CSE dispose au titre de 2025 d’un excédent de fonctionnement de 12 000 € et d’un reliquat de 6 000 € sur les activités sociales et culturelles. L’employeur a financé une expertise en juin 2024 au titre du 3° de L. 2315-80, donnée du cas. Les membres de la délégation envisagent cette fois de transférer par délibération 600 € du budget des activités sociales et culturelles vers le fonctionnement. Variante à 601 €. Aucun autre transfert et obligations documentaires supposées remplies.",
+      "expected": "Pour cette direction de transfert, les 600 € atteignent exactement le plafond. Les 601 € le dépassent. L’interdiction temporaire pesant sur le transfert inverse ne bloque pas ici les 600 €.",
+      "reasoning": "L. 2315-61 et R. 2315-31-1 visent le départ du budget de fonctionnement vers les activités sociales et culturelles. Le texte réécrit ne change pas ce sens. Dans le sens inverse, L. 2312-84 et R. 2312-51 prennent pour base l’excédent du budget des activités sociales et culturelles. Ses 10 % valent 600 € et non 1 200 €. Le test ne porte pas sur le financement d’une expertise future."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037535713",
+        "LEGIARTI000036761916",
+        "LEGIARTI000036262535"
+      ],
+      "facts": "En mars 2026, un CSE qui établit des comptes annuels individuels, sans comptes consolidés ni régime du livre simplifié, décide par délibération de transférer 900 € d’un excédent annuel de fonctionnement de 9 000 € vers les activités sociales et culturelles. Aucune prise en charge d’expertise par l’employeur ni autre transfert. Les comptes mentionnent les 900 € et leur utilisation pour des chèques culture. Le rapport d’activité et de gestion financière indique le montant sans préciser son utilisation. Variante où le rapport précise aussi cette affectation.",
+      "expected": "Le montant respecte le plafond dans les deux cas. Dans le premier, le rapport reste incomplet même si les comptes sont détaillés. La variante satisfait à la double inscription pour ce transfert.",
+      "reasoning": "La somme est exactement égale à 10 % de 9 000 €. L. 2315-61 et les deux rédactions de R. 2315-31-1 demandent que la somme et ses modalités d’utilisation figurent sur chacun des deux supports. Le rapport de L. 2315-69 complète les comptes. La répétition de la règle ne crée ni un second transfert ni une faculté de choisir entre les deux supports."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Lorsque l’employeur a financé une expertise au titre du 3° de L. 2315-80, comment distinguer le sens du transfert temporairement interdit et l’excédent servant au calcul du plafond dans le sens inverse ?",
+      "article_ids": [
+        "LEGIARTI000037535713",
+        "LEGIARTI000036761916",
+        "LEGIARTI000036761908",
+        "LEGIARTI000035611325",
+        "LEGIARTI000036413338"
+      ]
+    }
+  ]
+}
