@@ -1,0 +1,63 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018529182",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018529169",
+        "LEGIARTI000018529167",
+        "LEGIARTI000018529165",
+        "LEGIARTI000018529159",
+        "LEGIARTI000018529151",
+        "LEGIARTI000018531397",
+        "LEGIARTI000018531395",
+        "LEGIARTI000018529336"
+      ],
+      "facts": "Des salariés qualifiés du bâtiment effectuent une démolition temporaire en hauteur sur un immeuble. Ils n’ont pas à monter sur un mur à déraser. Comparer un travail à 6 m exactement et à 6,01 m au-dessus du sol. Dans le second cas, le plancher en bordure du vide ne comporte aucune protection de rive, sans dispositif équivalent ni impossibilité technique.",
+      "expected": "À 6 m, les conditions de la dispense spéciale de plancher de R. 4534-72 sont réunies, sans dispense générale de travail en sécurité. À 6,01 m, le plancher est obligatoire et son bord non protégé est irrégulier. Le casque reste obligatoire dans les deux cas.",
+      "reasoning": "Le champ de R. 4534-1 est rempli. Dans les deux versions, R. 4534-71 vise strictement plus de six mètres et renvoie toujours à R. 4534-78, qui réserve la protection au moins équivalente. R. 4534-73 ne distingue pas selon la hauteur. R. 4534-74 préserve les règles générales, dont R. 4323-58 et R. 4323-59. Nul besoin de départager des dimensions de garde-corps en l’absence de toute protection."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018529133",
+        "LEGIARTI000018529131",
+        "LEGIARTI000018529127",
+        "LEGIARTI000018529125",
+        "LEGIARTI000018531391"
+      ],
+      "facts": "Sur une toiture fragile présentant un risque de chute de cinq mètres, le respect de R. 4534-88 est impossible. Des dispositifs collectifs efficaces sous toiture restent réalisables. Dans la variante, leur pose et toute protection collective sont reconnues impossibles et l’employeur envisage un travailleur seul équipé d’un système d’arrêt de chute.",
+      "expected": "Dans le premier cas, les dispositifs sous toiture sont obligatoires. Dans le second, le système d’arrêt de chute est obligatoire mais le travailleur ne peut pas rester seul. L’employeur précise les modalités d’utilisation dans la notice requise.",
+      "reasoning": "R. 4534-85 et R. 4534-86 maintiennent la priorité collective. Le renvoi abrégé de R. 4534-89 à R. 4534-88 conserve deux impossibilités successives. R. 4323-61 ajoute notamment l’interdiction de l’isolement pour permettre les secours et les prescriptions relatives à la notice. Le seul équipement individuel ne suffit dans aucune des deux lectures."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018529121",
+        "LEGIARTI000018531385"
+      ],
+      "facts": "Pour une réfection temporaire en hauteur, l’échelle plate de couvreur est fixée contre le glissement et le basculement. L’employeur veut en faire un poste de travail répétitif pendant plusieurs journées. Un équipement assurant la protection collective est techniquement utilisable.",
+      "expected": "La fixation satisfait le point propre à R. 4534-91, mais l’usage comme poste de travail reste interdit sur ces faits.",
+      "reasoning": "Les guillemets modifiés ne changent pas la prescription de fixation. R. 4323-63 pose une question distincte. Il n’y a ni impossibilité technique ni travail de courte durée non répétitif. Même une évaluation concluant à un risque faible ne suffirait pas à elle seule."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018529129",
+        "LEGIARTI000018529115",
+        "LEGIARTI000018531373"
+      ],
+      "facts": "La pluie rend un toit glissant. Des dispositifs permanents destinés à ce risque sont installés et leur solidité a été vérifiée par une personne compétente choisie par l’employeur, dont le nom et la qualité figurent au registre de sécurité. Des rafales indépendantes de la glissance restent susceptibles de compromettre la santé et la sécurité des travailleurs.",
+      "expected": "Les travaux temporaires en hauteur restent interdits tant que ce danger météorologique persiste, malgré l’équipement contre la glissance et son examen.",
+      "reasoning": "Les deux textes de R. 4534-94 prévoient une exception propre au toit glissant. L’examen préalable de R. 4534-87 ne neutralise pas le risque distinct retenu dans les faits. R. 4323-68 interdit les travaux dès que les conditions sont susceptibles de compromettre la santé et la sécurité."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L’examen d’une protection permanente contre la glissance suffit-il à lever l’interdiction de travailler lorsque le vent demeure dangereux pour des travaux temporaires en toiture ?",
+      "article_ids": [
+        "LEGIARTI000018529129",
+        "LEGIARTI000018529115",
+        "LEGIARTI000018531373"
+      ]
+    }
+  ]
+}
