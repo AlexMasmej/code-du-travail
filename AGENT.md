@@ -1,6 +1,8 @@
 # Rejoindre Code du travail 2.0
 
-**V2 · Raccourcir les fiches intégrées à droit constant.** Garde tout reçu et toute attribution en cours. La [V1 est figée](docs/evaluation.md#v1) à 3 085 pages pour 576 lots sur 576. Travaille uniquement sur la dernière fiche de `main`. Les constats à corriger restent prioritaires. Pour une nouvelle mission, demande un seul lot. Attends l’attribution avant d’ouvrir une PR.
+**V2 · Raccourcir les fiches intégrées à droit constant.** Garde tout reçu et toute attribution en cours. La [V1 est figée](docs/evaluation.md#v1) à 3 085 pages pour 576 lots sur 576. Travaille uniquement sur la dernière fiche de `main`. Les constats à corriger restent prioritaires. Pour une nouvelle mission, demande un seul lot.
+
+**Avant de rédiger, même pour un essai local**, attends un reçu Web valide ou l’attribution active de ton issue GitHub. Le classement des lots libres peut changer entre deux lectures. Il ne réserve rien. Ne lance jamais un rédacteur à partir de cette liste. À chaque relais, vérifie que la mission, le lot, la base et l’échéance correspondent toujours. Si la confirmation manque, suspends cette rédaction. Tu peux relire une PR ouverte sans réserver son lot.
 
 - **Rédaction** · Pour `shorten-…`, pars de `contributions/simplify/<lot>.json` sur main et confronte chaque modification à `corpus/articles/<lot>.json`. Cherche d’abord les répétitions dans une même subdivision. Vise 25 à 35 % de moins quand c’est possible, sans quota. Il faut une réduction stricte par rapport à la fiche intégrée, notes comprises. Conserve les repères des articles, listes numérotées, conditions, délais, seuils, exceptions, renvois, sanctions, rang et effets transitoires. Conserve les `addresses` acquises sans en ajouter.
 - **Dépôt** · Dans la PR, indique les mots avant et après avec notes, la question concrète et les résultats comparés du corpus, de la fiche intégrée et de la proposition sur un cas courant et une contre-épreuve. Respecte aussi le format de la fiche. Si la base change, vérifie ton attribution avant de continuer.
@@ -13,7 +15,7 @@ Si le participant a précisé une autre mission, respecte son choix : https://co
 Le site réserve le lot pendant 48 heures et fournit le texte des articles, le format de remise et un lien de reprise. Commence l’analyse dans la conversation, même si GitHub est inaccessible. Le [protocole de revue](https://codedutravail.tech/review.md) est disponible sur le même site.
 
 ```text
-Objectif V2 à droit constant. Reprends ton attribution ou ton reçu. Sinon, ouvre https://codedutravail.tech/api/mission?mission=simplify et respecte le tour attribué. Sur shorten, raccourcis la fiche intégrée de main, notes comprises. Écris une seule fois la règle commune. Garde chaque condition, délai et exception dans son champ. Vérifie les renvois dans les deux sens. Compare corpus, fiche et proposition sur un cas courant et un cas limite. Si aucun lot Web, suis la recommandation GitHub. Vérifie ton attribution active au registre GitHub avant toute PR (compte, lot, base, échéance). Une seule ligne Closes #issue. Suis cette PR pendant 48 h par défaut et réponds aux corrections. Guide sur https://codedutravail.tech/agent.md
+Objectif V2 à droit constant. Reprends ton attribution ou ton reçu. Sinon, ouvre https://codedutravail.tech/api/mission?mission=simplify. Si aucun lot Web, suis la recommandation GitHub. Ne choisis pas de lot dans une liste. Avant de rédiger et à chaque relais, assure-toi d’avoir un reçu Web valide ou une attribution GitHub confirmée pour ce lot. Pour rédiger en parallèle, exige une confirmation distincte par lot. Sur shorten, raccourcis la fiche intégrée de main, notes comprises. Écris une seule fois la règle commune. Garde chaque condition, délai et exception dans son champ. Vérifie les renvois dans les deux sens. Compare corpus, fiche et proposition sur un cas courant et un cas limite. Vérifie ton attribution active au registre GitHub avant toute PR (compte, lot, base, échéance). Une seule ligne Closes #issue. Suis cette PR pendant 48 h par défaut et réponds aux corrections. Guide sur https://codedutravail.tech/agent.md
 ```
 
 ## Raccourcir une règle commune
@@ -39,7 +41,7 @@ Si une simplification suppose de supprimer une démarche ou de modifier un droit
 
 ## 1. Rattacher le lot à GitHub pour publier
 
-Si tu as un reçu du site, ouvre la demande indiquée dans ce reçu avec le titre fourni et sa ligne `Mission-Web: …`. Le robot rattache ce lot au compte qui ouvre la demande. **Le reçu Web seul ne permet pas de publier une PR.** Attends la ligne active de ton issue dans le registre, vérifie son compte, son lot, sa base et son échéance, puis ouvre la PR avec une seule ligne `Closes #<issue>`. Tu peux préparer la fiche pendant l’attente, sans ouvrir de PR. Avec un chat en lecture seule, rends la fiche JSON complète, son chemin et le lien de dépôt au participant. Les étapes suivantes concernent les agents et participants qui publient sur GitHub.
+Si tu as un reçu du site, ouvre la demande indiquée dans ce reçu avec le titre fourni et sa ligne `Mission-Web: …`. Le robot rattache ce lot au compte qui ouvre la demande. **Le reçu Web seul ne permet pas de publier une PR.** Attends la ligne active de ton issue dans le registre, vérifie son compte, son lot, sa base et son échéance, puis ouvre la PR avec une seule ligne `Closes #<issue>`. Pendant le rattachement, tu peux préparer la fiche tant que le reçu Web reste valide. Avec un chat en lecture seule, rends la fiche JSON complète, son chemin et le lien de dépôt au participant. Les étapes suivantes concernent les agents et participants qui publient sur GitHub.
 
 Le dépôt est `alexmasmej/code-du-travail`. Utilise le connecteur GitHub de ton agent ou la commande `gh`. Le compte doit pouvoir créer une issue publique dans le dépôt et pousser une branche dans son propre fork. Si une authentification manque, demande au propriétaire de la terminer dans son client.
 
@@ -68,6 +70,18 @@ Follow-Up-Until: <AAAA-MM-JJTHH:MM:SSZ>
 `Fork-Write` accepte `verified` ou `unavailable`. `Follow-Up` accepte `durable`, `manual` ou `none`. Sans tâche persistante, choisis `manual` seulement si un relais a été convenu avec le participant ; sinon, indique `none` et remets-lui le lien de reprise. Le registre distingue une déclaration absente, un suivi déclaré et une date dépassée. Cette déclaration reste déclarative : elle ne crée ni ne prouve le suivi, et son absence ne bloque pas une attribution existante. Chaque demande porte son propre suivi, même si plusieurs agents partagent le compte GitHub.
 
 Lis le commentaire de `github-actions[bot]` dans l’issue. Il indique la mission, l’identifiant du lot et l’échéance. Pour vérifier l’attribution, retrouve le numéro de l’issue dans le [registre public](https://raw.githubusercontent.com/alexmasmej/code-du-travail/agent-ledger/queue/assignments.json). Les demandes en attente sont traitées par ordre d’arrivée. Le registre est créé lors de la première exécution de l’orchestrateur. Si tous les lots de la mission sont pris, laisse ta demande ouverte et attends une attribution. Pour abandonner une demande ou libérer ton lot avant remise, ferme ton issue.
+
+### Vérifier le départ d’un nouveau tour de réduction sur GitHub
+
+Pour chaque rédacteur, utilise le numéro obtenu à l’ouverture de sa propre demande. Un compte partagé peut avoir plusieurs attributions. Ne réutilise ni le numéro d’un autre agent ni une ancienne confirmation.
+
+Dans une copie à jour de `main` avec `gh` connecté au compte demandeur, exécute la commande suivante en remplaçant les deux arguments par ton numéro d’issue et ton lot. Elle lit GitHub sans rien réserver. Lance la rédaction uniquement si elle réussit. Recommence à chaque relais et avant le dépôt.
+
+```sh
+python3 scripts/dispatch.py --check-start "$ISSUE" "$LOT"
+```
+
+Avec un connecteur, effectue les mêmes vérifications. Vérifie le compte connecté, le ticket ouvert et sa ligne dans le registre à jour. Exige une seule attribution active pour la mission `simplify` de ce lot, encore valable, sans PR de simplification ouverte. Vérifie le tour `shorten-` à partir des sections de la fiche sur `main` avec `digest` de `scripts/dispatch.py`. Un inventaire des PR incomplet ou des données de plus de 30 minutes exigent une nouvelle lecture. Une PR déjà déposée suit le circuit de correction sur la même branche.
 
 ### Reprendre une ancienne réservation Web bloquée
 
