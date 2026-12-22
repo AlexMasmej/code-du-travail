@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9fd9998d07a188bca09cc10077d6640040b04476e4eb0c4d97639dd1dc0ada37",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 2312-22 impose d'informer et consulter le comité social et économique préalablement à la mise en place ou à la modification d'une garantie collective de protection sociale complémentaire (article L. 911-2 du code de la sécurité sociale, hors lot). Il ne fixe aucun délai propre. R. 2312-5 dispose que, pour « l'ensemble des consultations mentionnées au présent code pour lesquelles la loi n'a pas fixé de délai spécifique », le délai de consultation court à compter de la communication des informations par l'employeur ou de l'information sur leur mise à disposition dans la base de données économiques, sociales et environnementales. La consultation de R. 2312-22 est mentionnée par le code du travail et aucune loi ne lui fixe de délai spécifique : elle entre dans le champ de R. 2312-5. Le délai, fixé par accord ou à défaut par les délais supplétifs (R. 2312-6, hors lot : un mois en principe), court donc à compter de la transmission des informations, et l'avis est réputé rendu à son expiration. La circonstance que la consultation soit prévue par un texte réglementaire et non par la loi est indifférente : R. 2312-5 vise les consultations « mentionnées au présent code ». Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036412644", "analysis": "R2312-22 impose la consultation préalable du CSE sur la mise en place ou la modification d'une garantie collective de protection sociale complémentaire."},
+  {"article_id": "LEGIARTI000045680873", "analysis": "R2312-5 fait courir le délai des consultations du code sans délai légal spécifique à compter de la communication ou de la mise à disposition des informations."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036412644", "LEGIARTI000045680873"], "facts": "L'employeur projette de modifier le contrat de mutuelle obligatoire et met les informations dans la BDESE le 1er mars.", "source_outcome": "Le délai de consultation court à compter du 1er mars.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036412644", "LEGIARTI000045680873"], "facts": "L'employeur n'a transmis aucune information mais convoque le CSE pour avis.", "source_outcome": "Délai non déclenché faute de communication des informations.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045680873"], "facts": "Une consultation pour laquelle la loi fixe un délai spécifique.", "source_outcome": "R. 2312-5 inapplicable : délai légal propre.", "draft_outcome": "Même solution."}
+ ]
+}
