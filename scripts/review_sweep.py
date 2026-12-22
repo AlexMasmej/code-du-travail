@@ -26,7 +26,7 @@ from orchestrator_gate import (
 # scheduling hints: the gate and the merge worker independently verify the live GitHub state.
 FIELDS = """number title state baseRefName createdAt updatedAt isDraft headRefOid baseRefOid mergeStateStatus changedFiles
     files(first:1) { nodes { path changeType } pageInfo { hasNextPage } }
-    author { login } headRepository { nameWithOwner }
+    author { login __typename } headRepository { nameWithOwner }
     commits(last:1) { nodes { commit { oid status { context(name:"orchestrateur/revue") {
       state updatedAt description targetUrl creator { login __typename }
     } } } } }
@@ -60,6 +60,7 @@ BACKGROUND_REST_FLOOR = QUOTA_RESERVE + 250
 BACKGROUND_REPAIR_INTERVAL = 30
 FAIR_SLICE_INTERVAL = 60
 SIMPLIFY_SNAPSHOT_INTERVAL = 300
+SIMPLIFY_V2_SLOT = 3  # Three priority inspections, then one V2 when both are available.
 PENDING_RECHECK_LIMIT = 256
 # Background reconciliation leaves this smaller band for admitting one already
 # accepted exact pair. The existing worker still verifies proof and protection.
@@ -491,8 +492,28 @@ def background_repair_ready(api, state, now):
     return last is None or now - last >= interval
 
 
+def recent_open_contribution_numbers(ledger, now):
+    """Use dispatch visibility only as a scheduling hint. None keeps the live fallback."""
+    index = ledger.get("open_contributions")
+    if (not isinstance(index, dict) or index.get("schema") != 1 or index.get("complete") is not True
+            or not isinstance(index.get("entries"), list)):
+        return None
+    try:
+        for stamp in (ledger.get("updated_at"), index.get("observed_at")):
+            if not -60 <= now - reviewer_lease_time(stamp).timestamp() <= 1800:
+                return None
+    except ValueError:
+        return None
+    numbers = set()
+    for row in index["entries"]:
+        if not isinstance(row, dict) or type(row.get("pr")) is not int or row["pr"] <= 0:
+            return None
+        numbers.add(row["pr"])
+    return numbers
+
+
 def simplify_admission_candidate(api, state, now, skip=()):
-    """One bounded round-robin hint for outstanding initial simplifications.
+    """One bounded round-robin hint for initial, corrective and V2 simplifications.
 
     The ledger is read-only here. Its cached assignment list grants no authority:
     the selected PR is read live and the gate checks the complete current grant.
@@ -507,7 +528,16 @@ def simplify_admission_candidate(api, state, now, skip=()):
         rows, ambiguous = {}, set()
         for record in ledger["assignments"].values():
             if (not isinstance(record, dict) or record.get("mission") != "simplify"
-                    or record.get("basis") != "initial" or record.get("status") != "review"):
+                    or record.get("status") != "review"):
+                continue
+            basis = record.get("basis")
+            if basis == "initial":
+                stage = "initial"
+            elif isinstance(basis, str) and basis.startswith("findings-"):
+                stage = "findings"
+            elif isinstance(basis, str) and basis.startswith("shorten-"):
+                stage = "v2"
+            else:
                 continue
             number, unit, owner = record.get("pr"), record.get("unit"), record.get("owner")
             if (type(number) is not int or number <= 0 or not isinstance(unit, str)
@@ -516,15 +546,20 @@ def simplify_admission_candidate(api, state, now, skip=()):
             key = str(number)
             if key in rows:
                 ambiguous.add(key)
-            rows[key] = {"pr": number, "unit": unit, "owner": owner}
+            rows[key] = {"pr": number, "unit": unit, "owner": owner, "stage": stage}
         for key in ambiguous:
             rows.pop(key, None)
+        # A hidden PR retains its grant. Reconsider it on the next snapshot
+        # instead of spending the rotating slot on an unavailable submission.
+        visible = recent_open_contribution_numbers(ledger, now)
+        if visible is not None:
+            rows = {key: row for key, row in rows.items() if row["pr"] in visible}
         checked = lane.get("checked", {})
-        lane = {"rows": rows, "refreshed_at": now,
+        lane = {"rows": rows, "refreshed_at": now, "next_slot": lane.get("next_slot", 0),
                 "checked": {key: value for key, value in checked.items() if key in rows}}
         state["simplify_lane"] = lane
     excluded = set(skip)
-    rows = (row for row in lane["rows"].values() if row["pr"] not in excluded)
+    rows = [row for row in lane["rows"].values() if row["pr"] not in excluded]
 
     def rank(row):
         key = str(row["pr"])
@@ -537,9 +572,24 @@ def simplify_admission_candidate(api, state, now, skip=()):
                                                   [None, None, None], now))
         return reserved, lane["checked"].get(key, 0), -row["pr"]
 
-    chosen = min(rows, key=rank, default=None)
+    # Legacy cached rows had no stage and represented V1 only. Retain them
+    # until the ordinary five-minute snapshot refresh.
+    initial = [row for row in rows if row.get("stage", "initial") == "initial"]
+    findings = [row for row in rows if row.get("stage") == "findings"]
+    later = [row for row in rows if row.get("stage") == "v2"]
+    priority = min(initial or findings, key=rank, default=None)
+    v2 = min(later, key=rank, default=None)
+    slot = lane.get("next_slot", 0)
+    if type(slot) is not int or not 0 <= slot <= SIMPLIFY_V2_SLOT:
+        slot = 0
+    chosen = (v2 if slot == SIMPLIFY_V2_SLOT else priority) or priority or v2
+    # Never waste a slot on a known in-flight head when the other lane can
+    # supply an unreserved one. Exact admission and all quota limits remain.
+    if priority and v2 and rank(priority)[0] != rank(v2)[0]:
+        chosen = v2 if rank(priority)[0] else priority
     if chosen:
         lane["checked"][str(chosen["pr"])] = now
+        lane["next_slot"] = (slot + 1) % (SIMPLIFY_V2_SLOT + 1)
     return chosen
 
 
@@ -1326,6 +1376,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                             f"Tête `{head}` · base `{base}`.\n\n"
                             "Applique les règles de revue du dépôt à cette contribution. "
                             "Pour une simplification, compare chaque règle à sa source. "
+                            "Sur shorten, confronte aussi la fiche intégrée à la base et les notes. "
+                            "Vérifie les renvois entrants et sortants et teste la portée des exceptions après regroupement. "
                             "Pour un audit, vérifie les lectures adverses et leurs renvois. "
                             "Pour cross-check, relis les sources de chacun des lots. Cite tous leurs identifiants "
                             "et publie ton propre cas avec les trois lignes prévues dans docs/review.md. "
