@@ -27,7 +27,109 @@ def apply(ledger, issues, pulls=(), tasks=(("simplify", "unit", "initial"),), no
     return ledger["assignments"]
 
 
+class ShorteningStartTests(unittest.TestCase):
+    def setUp(self):
+        self.unit = "lot-000035653297"
+        self.ticket = dict(issue(11609, "simplify", "agent"), state="open",
+                           url="https://api.github.com/repos/AlexMasmej/code-du-travail/issues/11609")
+        self.draft = dict(mission="simplify", unit=self.unit, sections=[{"text": "Droit constant"}])
+        self.ledger = dict(version=1, assignments={}, updated_at=dispatch.utc_string(START))
+        self.ledger["open_contributions"] = dict(schema=1, complete=True, entries=[], observed_at=dispatch.utc_string(START))
+        tasks = [("simplify", self.unit, "shorten-" + dispatch.digest(self.draft["sections"]))]
+        self.grant = apply(self.ledger, [self.ticket], tasks=tasks)["11609"]
+
+    def check(self, **overrides):
+        args = dict(ledger=self.ledger, login="Agent", ticket=self.ticket, unit=self.unit,
+                    draft=self.draft, now=START + timedelta(minutes=1))
+        return dispatch.check_shortening_start(**{**args, **overrides})
+
+    def test_only_the_issued_lot_may_start(self):
+        self.assertEqual(self.check(), self.grant["basis"])
+        for args in (dict(login="another"), dict(unit="lot-000028699416"),
+                     dict(ticket=dict(self.ticket, number=11610)), dict(ticket=dict(self.ticket, state="closed")),
+                     dict(ticket=dict(self.ticket, user={"login": "another"})),
+                     dict(ticket=dict(self.ticket, pull_request={})), dict(draft=dict(self.draft, sections=[]))):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                self.check(**args)
+        # A fresh vacancy is still not authority to start. An old free-list snapshot is even less so.
+        self.ledger["assignments"].clear()
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_expired_review_wrong_round_and_conflicting_grants(self):
+        for changes in (dict(status="review"), dict(status="released"), dict(status="done"), dict(pr=17),
+                        dict(basis="initial"), dict(mission="red-team"), dict(owner="someone"),
+                        dict(expires_at="2026-09-01T10:01:00Z"), dict(assigned_at="2026-09-01T10:02:00Z")):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.check(ledger=dict(self.ledger, assignments={"11609": dict(self.grant, **changes)}))
+        self.ledger["assignments"]["2"] = dict(self.grant, status="review")
+        with self.assertRaises(ValueError):
+            self.check()
+        self.ledger["assignments"]["2"]["unit"] = "lot-000028699416"
+        self.assertEqual(self.check(), self.grant["basis"])
+
+    def test_live_inventory_including_unassigned_prs(self):
+        index = self.ledger["open_contributions"]
+        stale = dispatch.utc_string(START - timedelta(minutes=45))
+        future = dispatch.utc_string(START + timedelta(minutes=3))
+        for changes in (dict(complete=False), dict(observed_at=stale), dict(observed_at=future),
+                        dict(entries=[{}]), dict(schema=2)):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.check(ledger=dict(self.ledger, open_contributions=dict(index, **changes)))
+        with self.assertRaises(ValueError):
+            self.check(ledger=dict(self.ledger, updated_at=stale))
+        index["entries"].append(dict(pr=101, head="a"*40, owner="someone", mission="red-team", unit=self.unit))
+        self.assertEqual(self.check(), self.grant["basis"])
+        index["entries"][0]["mission"] = "simplify"
+        with self.assertRaises(ValueError):
+            self.check()
+
+    @patch("scripts.dispatch.run")
+    def test_unknown_arguments_never_dispatch(self, run):
+        for args in (["--check-start"], ["--check-strat", "11609", self.unit],
+                     ["--check-start", "11609", "../other"], ["--check-start", "0", self.unit]):
+            with self.subTest(args=args), self.assertRaises(SystemExit):
+                dispatch.main(args)
+        run.assert_not_called()
+        dispatch.main([])
+        run.assert_called_once_with()
+
+    @patch("scripts.dispatch.run")
+    @patch("scripts.dispatch.subprocess.run")
+    def test_read_only_command_checks_authenticated_user_and_live_base(self, gh, run):
+        now = datetime.now(timezone.utc)
+        self.grant.update(assigned_at=dispatch.utc_string(now - timedelta(minutes=2)),
+                          expires_at=dispatch.utc_string(now + timedelta(minutes=5)))
+        self.ledger["updated_at"] = self.ledger["open_contributions"]["observed_at"] = dispatch.utc_string(now)
+        gh.side_effect = [Mock(stdout=json.dumps(v)) for v in
+                          ({"login": "Agent"}, self.ticket, self.draft, self.ledger)]
+        dispatch.main(["--check-start", "11609", self.unit])
+        self.assertEqual(gh.call_count, 4)
+        for args, _ in gh.call_args_list:
+            self.assertIn("GET", args[0])
+        self.assertIn("assignments.json?ref=agent-ledger", gh.call_args.args[0][-1])
+        gh.side_effect = OSError("unavailable")
+        with self.assertRaises(SystemExit):
+            dispatch.main(["--check-start", "11609", self.unit])
+        run.assert_not_called()
+
+
 class DispatchTests(unittest.TestCase):
+    @patch("scripts.dispatch.time.sleep")
+    def test_shortening_guidance_only_for_assigned_v2_rewrites(self, sleep):
+        for mission, basis in [("simplify", "shorten-x"), ("simplify", "initial"),
+                               ("simplify", "findings-x"), ("red-team", "source")]:
+            api = Mock()
+            api.pages.return_value = []
+            record = dict(status="active", mission=mission, basis=basis, unit="lot-004",
+                          owner="agent", expires_at="2026-12-23")
+            dispatch.GitHub.notify(api, 42, record)
+            body = api.call.call_args.args[2]["body"]
+            self.assertEqual("renvois entrants et sortants" in body, basis == "shorten-x")
+            self.assertEqual("--check-start 42 lot-004" in body, basis == "shorten-x")
+            self.assertIn("Closes #42", body)
+            self.assertIn("<!-- assignment:42:active -->", body)
+
     def setUp(self):
         self.ledger = {"version": 1, "assignments": {}}
 
@@ -276,6 +378,26 @@ class DispatchTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 list(api.pull_pages())
 
+    def test_pinned_not_found_is_scoped_to_a_requested_null_alias(self):
+        api = dispatch.GitHub("o/r", "unused")
+        missing = {"type": "NOT_FOUND", "path": ["repository", "p4"]}
+        result = {"data": {"repository": {"p4": None, "p5": {"number": 5}}}, "errors": [missing]}
+        with patch.object(api, "send", return_value=result) as send, \
+                patch("scripts.dispatch.pull_record", side_effect=lambda row: row):
+            self.assertEqual(list(api.pinned_pulls({4, 5})), [{"number": 5}])
+            with self.assertRaises(RuntimeError):
+                list(api.pull_pages())
+            for errors in ([], [dict(missing, path=["repository", "p6"])],
+                           [dict(missing, path=["repository", "p5"])],
+                           [dict(missing, path=["repository", "p4", "files"])],
+                           [missing, {"type": "FORBIDDEN"}], [dict(missing, type="INTERNAL")]):
+                send.return_value = dict(result, errors=errors)
+                with self.subTest(errors=errors), self.assertRaises(RuntimeError):
+                    list(api.pinned_pulls({4, 5}))
+            send.return_value = dict(result, errors=[missing, {"type": "RATE_LIMITED"}])
+            with self.assertRaises(dispatch.AssignmentRateLimit):
+                list(api.pinned_pulls({4, 5}))
+
     def test_unrelated_pr_cannot_hold_slot_in_review(self):
         apply(self.ledger, [issue(1)])
         rows = apply(self.ledger, [issue(1), issue(2)], [pull(8)], files_ok=False)
@@ -414,9 +536,10 @@ class DispatchTests(unittest.TestCase):
             def pull_pages(self):
                 return []
 
+            def open_issues(self):
+                return [issue(1)]
+
             def pages(self, path):
-                if path.startswith("issues?"):
-                    return [issue(1)]
                 if path == "issues/1/comments":
                     return self.comments
                 if path.startswith("pulls?"):
@@ -531,6 +654,43 @@ class OpenContributionTests(unittest.TestCase):
         self.assertEqual(rows["2"]["status"], "active")
         self.assertEqual(self.ledger["open_contributions"]["entries"], [])
 
+    def test_hidden_pin_and_ticket_keep_grants_while_another_agent_starts(self):
+        tasks = [("simplify", u, "initial") for u in ("unit", "second", "free")]
+        rows = self.reconcile([issue(1), issue(2)], [], tasks=tasks)
+        self.reconcile([issue(1), issue(2)], [self.contribution()], tasks=tasks)
+        rows["2"]["notified"] = "active"
+        before = copy.deepcopy(rows)
+        result = {"data": {"repository": {"p4": None}},
+                  "errors": [{"type": "NOT_FOUND", "path": ["repository", "p4"]}]}
+        with tempfile.TemporaryDirectory() as folder, patch.object(dispatch, "datetime", wraps=datetime) as clock, \
+                patch.object(self.api, "ensure_branch"), \
+                patch.object(self.api, "load", return_value=(self.ledger, "sha")), \
+                patch.object(self.api, "open_issues", return_value=[issue(3, "simplify")]), \
+                patch.object(self.api, "pull_pages", return_value=[]), \
+                patch.object(self.api, "send", return_value=result), \
+                patch.object(self.api, "call", side_effect=urllib.error.HTTPError("url", 404, "", {}, None)) as direct, \
+                patch.object(self.api, "save") as save, patch.object(self.api, "notify") as notify:
+            root = Path(folder)
+            (root / "corpus").mkdir()
+            (root / "corpus/units.json").write_text(json.dumps([{"id": t[1]} for t in tasks]))
+            clock.now.return_value = START + timedelta(hours=25)
+            dispatch.run_once(self.api, "main", root)
+            direct.assert_called_once_with("issues/2")
+            self.assertEqual({key: rows[key] for key in before}, before)
+            self.assertEqual(rows["3"]["unit"], "free")
+            self.assertTrue(save.called)
+            notify.assert_called_once()
+            self.assertEqual(notify.call_args.args[0], "3")
+        # A visible ticket alone does not disprove an invisible, timely submission.
+        requests = [issue(1), issue(2), issue(3), issue(6, "simplify")]
+        later = START + timedelta(hours=40)
+        self.reconcile(requests, [], now=later, tasks=tasks)
+        self.assertEqual(rows["1"], before["1"])
+        self.assertNotIn("6", rows)
+        self.reconcile(requests, [self.contribution(state="closed")], now=later, tasks=tasks)
+        self.assertEqual(rows["1"]["status"], "released")
+        self.assertEqual(rows["6"]["unit"], "unit")
+
     def test_expired_holder_with_wrong_closes_or_pregrant_pr_is_preserved_without_review_promotion(self):
         cases = [self.contribution(body=""),
                  self.contribution(body="Closes #999"),
@@ -543,6 +703,75 @@ class OpenContributionTests(unittest.TestCase):
                 rows = self.reconcile([issue(1), issue(2)], [pr], now=START + timedelta(days=3))
                 self.assertEqual(rows, {"1": original})
                 self.assertIsNone(rows["1"]["pr"])
+
+    def stranded_web_grant(self):
+        apply(self.ledger, [issue(1)])
+        old = self.ledger["assignments"]["1"]
+        old["web_ticket"] = "a" * 32
+        pr = self.contribution(created_at=dispatch.utc_string(START - timedelta(minutes=2)))
+        request = dict(issue(5, "simplify", owner="agent1"), body="Reprise-Attribution: #1")
+        return old, pr, request
+
+    def test_owner_recovery_replaces_expired_web_grant_without_backdating_or_reusing_pr(self):
+        old, pr, request = self.stranded_web_grant()
+        now = START + timedelta(days=3)
+        rows = self.reconcile([issue(1), request], [pr], now=now)
+        self.assertEqual((old["status"], old["replaced_by"]), ("released", "5"))
+        self.assertEqual(old["assigned_at"], dispatch.utc_string(START))
+        row = rows["5"]
+        self.assertEqual((row["owner"], row["mission"], row["unit"], row["basis"]), ("agent1", "simplify", "unit", "initial"))
+        self.assertEqual((row["status"], row["pr"], row["recovery_of"], row["recovery_pr"]), ("active", None, "1", 4))
+        self.assertEqual(row["assigned_at"], dispatch.utc_string(now))
+        self.assertEqual(row["expires_at"], dispatch.utc_string(now + dispatch.LEASE))
+        self.assertNotIn("web_ticket", row)
+        # Repointing the old PR can never make its historical creation timely.
+        self.reconcile([request], [dict(pr, body="Closes #5")], now=now + timedelta(minutes=1))
+        self.assertEqual(row["status"], "active")
+        replay = dict(issue(6, "simplify", owner="agent1"), body="Reprise-Attribution: #1")
+        replacement = self.contribution(number=7, body="Closes #5", created_at=dispatch.utc_string(now + timedelta(minutes=1)))
+        self.reconcile([request, replay], [dict(pr, state="closed"), replacement], now=now + timedelta(minutes=2))
+        self.assertEqual((row["status"], row["pr"]), ("review", 7))
+        self.assertNotIn("6", rows)
+
+    def test_recovery_rejects_wrong_author_duplicate_marker_missing_file_wrong_basis_or_competitor(self):
+        now = START + timedelta(days=3)
+        for scenario in ("owner", "duplicate", "file", "basis", "competing-pr", "competing-holder", "unexpired", "no-ticket", "wrong-mission", "ticket"):
+            with self.subTest(scenario=scenario):
+                self.ledger = {"version": 1, "assignments": {}}
+                old, pr, request = self.stranded_web_grant()
+                tasks = [("simplify", "unit", "initial")]
+                prs = [pr]
+                when = now
+                if scenario == "owner":
+                    request["user"]["login"] = "other"
+                elif scenario == "duplicate":
+                    request["body"] += "\nReprise-Attribution: invalid"
+                elif scenario == "file":
+                    pr["files"]["nodes"][0]["changeType"] = "REMOVED"
+                elif scenario == "basis":
+                    tasks = [("simplify", "unit", "shorten-new")]
+                elif scenario == "competing-pr":
+                    prs.append(self.contribution(number=8, user={"login": "other"}))
+                elif scenario == "competing-holder":
+                    self.ledger["assignments"]["2"] = dict(old, owner="other", expires_at=dispatch.utc_string(now + dispatch.LEASE))
+                elif scenario == "unexpired":
+                    when = START + timedelta(hours=1)
+                elif scenario == "no-ticket":
+                    del old["web_ticket"]
+                elif scenario == "wrong-mission":
+                    request["title"] = "[agent] next"
+                elif scenario == "ticket":
+                    request["body"] += "\nMission-Web: " + "b" * 32
+                rows = self.reconcile([issue(1), issue(2, owner="other"), request], prs, now=when, tasks=tasks)
+                self.assertNotIn("5", rows)
+                self.assertEqual(old["status"], "active")
+
+    def test_timely_submission_is_not_replaced_by_recovery_request(self):
+        old, pr, request = self.stranded_web_grant()
+        pr["created_at"] = dispatch.utc_string(START + timedelta(minutes=1))
+        rows = self.reconcile([issue(1), request], [pr], now=START + timedelta(days=3))
+        self.assertEqual((old["status"], old["pr"]), ("review", 4))
+        self.assertNotIn("5", rows)
 
     def test_other_authors_open_pr_blocks_reassignment_but_does_not_extend_holder_grant(self):
         apply(self.ledger, [issue(1)])
@@ -735,6 +964,68 @@ class OpenContributionTests(unittest.TestCase):
         self.assertEqual(results[599]["state"], "OPEN")
         self.assertEqual(calls.call_count, 53)
 
+    def test_ticket_cursor_beyond_rest_limit_preserves_owners_and_filters_closed(self):
+        rows = [dict(number=n, state="OPEN" if n % 2 else "CLOSED", title="[agent] next",
+                     body=f"ticket {n}", author={"login": "agent", "__typename": "Bot"})
+                for n in range(1, 10001)]
+
+        def graph(query, **variables):
+            self.assertIn("issues(first:100", query)
+            self.assertEqual(variables["states"], ["OPEN", "CLOSED"])
+            self.assertEqual(variables["order"], {"field": "CREATED_AT", "direction": "ASC"})
+            start = int(variables["after"] or 0)
+            if start == 100:
+                rows[200]["state"] = "CLOSED"
+                rows[201]["state"] = "OPEN"
+                rows.append(dict(rows[0], number=10001, author={"login": "Alex", "__typename": "User"}))
+            end = start + 100
+            return {"issues": {"nodes": rows[start:end], "totalCount": len(rows),
+                               "pageInfo": {"hasNextPage": end < len(rows), "endCursor": str(end)}}}
+
+        with patch.object(self.api, "graph", side_effect=graph) as calls, patch.object(self.api, "call") as rest:
+            result = list(self.api.open_issues())
+        self.assertEqual(calls.call_count, 101)
+        rest.assert_not_called()
+        self.assertEqual([x["number"] for x in result], [x["number"] for x in rows if x["state"] == "OPEN"])
+        self.assertEqual(result[0], dict(issue(1, owner="agent[bot]"), state="open", body="ticket 1"))
+        self.assertEqual(result[-1]["user"]["login"], "Alex")
+
+    def test_missing_ticket_author_requires_direct_read(self):
+        page = {"issues": {"nodes": [dict(number=9, state="OPEN", author=None)], "totalCount": 1,
+                           "pageInfo": {"hasNextPage": False}}}
+        record = dict(issue(9), state="open")
+        with patch.object(self.api, "graph", return_value=page), patch.object(self.api, "call") as direct:
+            direct.return_value = record
+            self.assertEqual(list(self.api.open_issues()), [record])
+            direct.assert_called_once_with("issues/9")
+            direct.return_value = dict(record, state="closed")
+            self.assertEqual(list(self.api.open_issues()), [])
+            direct.return_value = dict(record, number=10)
+            with self.assertRaises(ValueError):
+                list(self.api.open_issues())
+
+    def test_bad_ticket_inventory_aborts_before_reconciliation(self):
+        row = dict(number=9, state="CLOSED")
+        def page(rows, count, more=False):
+            return {"issues": {"nodes": rows, "totalCount": count,
+                               "pageInfo": {"hasNextPage": more, "endCursor": "repeat"}}}
+        with tempfile.TemporaryDirectory() as folder, patch.object(self.api, "ensure_branch"), \
+                patch.object(self.api, "load", return_value=(self.ledger, "sha")), \
+                patch.object(self.api, "graph") as read, patch.object(self.api, "save") as save, \
+                patch.object(self.api, "notify") as notify, patch.object(self.api, "relevant_pulls") as pulls:
+            root = Path(folder)
+            (root / "corpus").mkdir()
+            (root / "corpus/units.json").write_text('[{"id":"unit"}]')
+            for pages in ([page([row], 2)], [page([row, row], 2)], [page([dict(row, state="MERGED")], 1)],
+                          [page([row], 3, True), page([dict(row, number=10)], 3, True)],
+                          [page([row], 2, True), page([], 1)], [page([], 1, True)]):
+                read.side_effect = pages
+                with self.assertRaises(ValueError):
+                    dispatch.run_once(self.api, "main", root)
+            save.assert_not_called()
+            notify.assert_not_called()
+            pulls.assert_not_called()
+
     def test_partial_inventory_stops_before_reconciliation_or_any_ledger_save(self):
         apply(self.ledger, [issue(1)])
         before = copy.deepcopy(self.ledger)
@@ -746,7 +1037,7 @@ class OpenContributionTests(unittest.TestCase):
             (root / "corpus").mkdir()
             (root / "corpus/units.json").write_text('[{"id":"unit"}]')
             with patch.object(self.api, "ensure_branch"), patch.object(self.api, "load", return_value=(self.ledger, "sha")), \
-                    patch.object(self.api, "pages", return_value=[issue(1), issue(2)]), \
+                    patch.object(self.api, "open_issues", return_value=[issue(1), issue(2)]), \
                     patch.object(self.api, "relevant_pulls", return_value=incomplete()), \
                     patch.object(self.api, "save") as save, patch.object(self.api, "notify") as notify:
                 with self.assertRaises(RuntimeError):
