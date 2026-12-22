@@ -1,0 +1,64 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000020529441",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049816204",
+        "LEGIARTI000026566107",
+        "LEGIARTI000038902605",
+        "LEGIARTI000006903775",
+        "LEGIARTI000029321367"
+      ],
+      "facts": "En métropole en 2026, une mission locale conventionnée pour agir au nom de l’État refuse à une association sans but lucratif une aide au titre d’un contrat d’accompagnement dans l’emploi d’un jeune de 21 ans sans RSA. Son enveloppe annuelle est épuisée. L’association conteste ce refus et hésite entre recours gracieux et recours hiérarchique.",
+      "expected": "La qualité de l’employeur ne permet pas à la mission locale de dépasser son enveloppe. La mission locale statue au nom de l’État sur le recours gracieux. Le recours hiérarchique relève du préfet de région.",
+      "reasoning": "L. 5134-21 inclut l’association parmi les employeurs envisageables. L. 5134-19-1 et L. 5314-1 identifient la mission locale et R. 5134-14 borne son intervention. R. 5134-15 vise les décisions prises pour le compte de l’État, ce qui inclut ici le refus. Les retouches des renvois ne changent pas les destinataires."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000026566093",
+        "LEGIARTI000026566090",
+        "LEGIARTI000026566039",
+        "LEGIARTI000026566037",
+        "LEGIARTI000026549801"
+      ],
+      "facts": "Une association présente une demande d’aide pour un contrat d’accompagnement dans l’emploi. Elle détaille l’orientation, l’accompagnement, la formation et la validation des acquis. Elle indique le nom et la fonction de sa tutrice. La mission locale désigne en interne une référente distincte mais ni la demande ni la décision initiale ne précisent son nom ou son organisme. La mission locale veut adresser la décision telle quelle à l’Agence de services et de paiement.",
+      "expected": "Il manque le nom de la référente et son organisme dans la demande et dans la décision à transmettre. Les renseignements sur la tutrice et les actions prévues ne les remplacent pas.",
+      "reasoning": "L. 5134-22 concerne le contenu de l’accompagnement. R. 5134-37 confie à l’autorité la désignation du référent et R. 5134-38 à l’employeur celle du tuteur dans ce cas. R. 5134-17, 4°, c et d, distingue leurs mentions. Dans les deux versions, R. 5134-17-1 reprend tous les éléments et impose la transmission par le signataire."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000026566093",
+        "LEGIARTI000026566090",
+        "LEGIARTI000026566037"
+      ],
+      "facts": "À la transmission d’une nouvelle demande d’aide pour un contrat d’accompagnement dans l’emploi, l’association indique comme tuteur un salarié qualifié et volontaire ayant exactement deux ans d’expérience professionnelle. Il suit déjà deux salariés sous ce type de contrat. En variante, il en suit trois, sans sortie prévue.",
+      "expected": "Le troisième suivi est permis au regard de ces conditions. Le quatrième est exclu, même si le dossier indique le nom et la fonction du tuteur.",
+      "reasoning": "R. 5134-38 inclut deux ans d’expérience mais limite le suivi simultané à trois salariés en contrat d’accompagnement dans l’emploi. La reprise des renseignements de R. 5134-17 dans la décision selon R. 5134-17-1 ne valide pas une désignation contraire à cette limite, dans aucune rédaction."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049816204",
+        "LEGIARTI000026566093",
+        "LEGIARTI000026566090",
+        "LEGIARTI000038902605",
+        "LEGIARTI000006903775"
+      ],
+      "facts": "Une mission locale a régulièrement attribué une aide pour le compte de l’État au titre d’un contrat d’accompagnement dans l’emploi. Avant le terme de la décision, elle s’accorde avec l’employeur pour modifier le nombre d’heures servant au calcul de l’aide. Le salarié refuse. L’Agence de services et de paiement est prête à modifier le versement.",
+      "expected": "L’accord du salarié manque. Celui des autres intervenants ne suffit pas pour cette modification anticipée des conditions de l’aide.",
+      "reasoning": "L. 5134-19-1, L. 5314-1 et R. 5134-14 identifient l’autorité attributrice. R. 5134-17 mentionne les heures et exige l’accord de l’employeur, du salarié et de cette autorité. R. 5134-17-1 désigne l’agence destinataire de la décision sans lui permettre de remplacer le salarié. Les deux rédactions concordent."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour une aide au titre d’un contrat d’accompagnement dans l’emploi, comment rapprocher les mentions de la demande et de la décision des règles de désignation du référent et du tuteur, notamment quand celui-ci suit déjà trois salariés ?",
+      "article_ids": [
+        "LEGIARTI000026566093",
+        "LEGIARTI000026566090",
+        "LEGIARTI000026566039",
+        "LEGIARTI000026566037"
+      ]
+    }
+  ]
+}
