@@ -17,6 +17,9 @@ from review_sweep import BOT, login
 from validate_contribution import Invalid, PATH, require
 
 
+# A second exact run can replace the successful status while its notify
+# job is finishing. Give it time to complete before the one full recheck.
+GATE_COMPLETION_DELAY = 25
 SYNC_DELAY = 30 * 60
 SYNC_MAX_ATTEMPTS = 5  # 30 minutes, then 1, 2, 4 and at most 8 hours.
 SYNC_RETENTION = 14 * 24 * 60 * 60
@@ -918,8 +921,8 @@ def run_target(api, repository, branch, reviewer, root, number, head, base, *, p
                 # A duplicate exact gate can replace a completed status while its final job
                 # still runs. Wait once, then restart every live/proof/protection check with
                 # the same client and quota/retry budgets. This exception is pre-write only.
-                print(f"PR #{number} · {error} Une seule reprise complète après 8 s.")
-                time.sleep(8)
+                print(f"PR #{number} · {error} Une seule reprise complète après {GATE_COMPLETION_DELAY} s.")
+                time.sleep(GATE_COMPLETION_DELAY)
                 sha = merge_candidate(api, repository, branch, reviewer, root, number, expected=(head, base),
                                       publication_output=publication_output)
         except StaleBranch as error:
