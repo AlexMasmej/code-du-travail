@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000051818943",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000051818943",
+        "LEGIARTI000037386025",
+        "LEGIARTI000052437380"
+      ],
+      "facts": "Deux employeurs privés concluent chacun le 2 février 2026 un premier contrat d’apprentissage en France, hors dispositif transfrontalier, pour un titre à finalité professionnelle de niveau 6. Les contrats sont pris en charge par leur opérateur de compétences. Chaque apprenti rompt son contrat au cours de sa 45e journée de pratique en entreprise, après plus de deux mois d’alternance. Les montants déjà proratisés au titre des jours effectués dans chaque contrat sont respectivement de 1 498 et 1 502 euros.",
+      "expected": "Le premier employeur participe à hauteur de 749 euros et le second de 750 euros. La prise en charge de l’opérateur est minorée du montant de chaque participation.",
+      "reasoning": "La 45e journée pratique n’est pas encore achevée. L. 6222-18 compte ces journées même discontinues. Dans les deux rédactions de R. 6332-25-1, la moitié de la base déjà proratisée donne 749 et 751 euros. Seul le second résultat dépasse le plafond de 750 euros. L. 6332-14 impute la participation sur la prise en charge de l’opérateur."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051818943",
+        "LEGIARTI000051818948",
+        "LEGIARTI000037386025",
+        "LEGIARTI000052437380"
+      ],
+      "facts": "Un premier contrat d’apprentissage de droit privé, conclu en France le 2 février 2026 pour un diplôme de niveau 6 et financé par l’opérateur de compétences, alterne entreprise et CFA. Au 45e jour calendaire, seules 24 journées de pratique sont accomplies. Le CFA transmet alors sa seule facture de 750 euros. Le contrat se poursuit jusqu’au 46e jour de pratique, où les parties le rompent par un accord écrit signé des deux. Une base proratisée de 1 300 euros aurait donné 650 euros à 50 %.",
+      "expected": "La participation reste de 750 euros. La transmission de la facture par le CFA est prématurée malgré son montant exact. Elle doit intervenir à l’issue des 45 premières journées de pratique en entreprise.",
+      "reasoning": "La source et la réécriture renvoient toutes deux à la même période pour la rupture et la facturation. Le calendrier seul n’en fixe pas le terme. Lors de la transmission, il restait 21 journées pratiques à accomplir. Lors de la rupture par accord écrit, le terme était dépassé et le calcul à 50 % ne s’appliquait plus."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051818943",
+        "LEGIARTI000037386025",
+        "LEGIARTI000038951829",
+        "LEGIARTI000052437380"
+      ],
+      "facts": "Un contrat d’apprentissage français conclu le 5 janvier 2026 avec la société A pour un diplôme de niveau 7 est rompu le 3 avril par accord écrit signé des deux parties après 51 jours de pratique. Le CFA maintient la formation théorique et aide l’apprentie à trouver la société B, employeur distinct, avec qui elle signe le 4 mai pour achever le même cycle. Le second contrat se poursuit sans rupture. Les deux contrats de droit privé sont pris en charge par un opérateur de compétences.",
+      "expected": "La participation de A est de 750 euros et celle de B de 200 euros, soit 950 euros pour les deux contrats. La rupture après les 45 premières journées n’exclut pas le forfait du nouvel employeur.",
+      "reasoning": "L. 6222-18 prévoit aussi la rupture par accord écrit après la période initiale. L. 6222-18-2 renvoie à cet article entier et le relais a lieu dans les six mois. Les deux rédactions distinguent la réduction pour rupture pendant la période initiale, inapplicable à A, du forfait attaché à la reprise par un autre employeur, applicable à B."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Selon que le contrat est rompu pendant les 45 premières journées de pratique ou après, quand le CFA facture-t-il la participation et combien doivent le premier employeur et celui qui reprend le cycle de formation ?",
+      "article_ids": [
+        "LEGIARTI000051818943",
+        "LEGIARTI000051818948",
+        "LEGIARTI000037386025",
+        "LEGIARTI000038951829",
+        "LEGIARTI000052437380"
+      ]
+    }
+  ]
+}
