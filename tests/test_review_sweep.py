@@ -3744,6 +3744,33 @@ class SimplifyV2AdmissionTests(unittest.TestCase):
         self.now += 30
         return result
 
+    def test_hidden_pins_rejoin_after_the_next_visible_snapshot(self):
+        grants = deepcopy(self.ledger["assignments"])
+        observed = datetime.fromtimestamp(self.now, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        index = dict(schema=1, complete=True, observed_at=observed, entries=[{"pr": 4}])
+        self.ledger.update(updated_at=observed, open_contributions=index)
+        self.assertEqual(self.choose()["pr"], 4)
+        self.assertIsNone(self.choose(skip={4}))
+        self.read.assert_called_once_with(self.api)
+        index["entries"].append({"pr": 5})
+        self.now += v2_worker.SIMPLIFY_SNAPSHOT_INTERVAL
+        self.assertEqual(self.choose()["pr"], 5)
+        self.assertEqual(self.ledger["assignments"], grants)
+
+    def test_only_a_recent_complete_snapshot_can_defer_rotation(self):
+        def utc(offset):
+            return datetime.fromtimestamp(self.now + offset, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        index = dict(schema=1, complete=True, observed_at=utc(0), entries=[])
+        self.ledger.update(updated_at=utc(0), open_contributions=index)
+        visible = v2_worker.recent_open_contribution_numbers
+        self.assertEqual(visible(self.ledger, self.now), set())
+        for changes in (dict(complete=False), dict(observed_at=utc(-1801)), dict(observed_at=utc(61)),
+                        dict(observed_at="invalid"), dict(entries=[{}]), dict(schema=2)):
+            with self.subTest(changes=changes):
+                self.assertIsNone(visible(dict(self.ledger, open_contributions={**index, **changes}), self.now))
+        self.ledger["updated_at"] = utc(-1801)
+        self.assertEqual(self.choose()["pr"], 2)
+
     def test_three_initial_slots_then_one_v2_and_round_robin(self):
         rows = [self.choose() for _ in range(8)]
         self.assertEqual([r["stage"] for r in rows], ["initial"] * 3 + ["v2"] + ["initial"] * 3 + ["v2"])
