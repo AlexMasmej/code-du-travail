@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f12f26a97cd910305822c2bbea6bab82dc8e332b818b96409aab5a2cc609bb4d",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4624-41-5, sur la télésanté au travail, impose aux services de prévention et de santé au travail de s'assurer de la formation et des compétences techniques des professionnels qui y recourent, et, dans les services interentreprises, de réaliser les visites ou examens à distance « dans le respect du projet de service pluriannuel ». D. 4622-49-1 fixe le cahier des charges national de l'agrément des services interentreprises ; au titre de la gouvernance, il exige que la commission médico-technique élabore « le projet de service pluriannuel » (c) et que ce projet s'appuie sur un diagnostic territorial (d). Il s'agit du même document : le projet de service pluriannuel des services interentreprises, prévu par la loi (L. 4622-14, hors lot), élaboré au sein de la commission médico-technique et approuvé par le conseil d'administration. L'article défini (« le projet ») et la limitation commune aux services interentreprises confirment l'identité. Les conditions de recours à la télésanté doivent donc être compatibles avec le projet élaboré par la commission médico-technique. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000045673282", "analysis": "R4624-41-5 impose formation des professionnels recourant à la télésanté et, dans les services interentreprises, le respect du projet de service pluriannuel."},
+  {"article_id": "LEGIARTI000046562814", "analysis": "D4622-49-1 fait figurer au cahier des charges de l'agrément l'élaboration du projet de service pluriannuel par la commission médico-technique."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045673282", "LEGIARTI000046562814"], "facts": "Le projet de service élaboré par la commission médico-technique prévoit des visites de reprise à distance pour les salariés isolés.", "source_outcome": "Téléconsultations conformes au projet.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045673282", "LEGIARTI000046562814"], "facts": "Le service généralise les examens à distance alors que le projet de service n'en prévoit pas.", "source_outcome": "Méconnaissance du projet de service pluriannuel.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045673282"], "facts": "Un service autonome d'entreprise recourt à la télésanté.", "source_outcome": "Condition de projet de service non applicable ; formation des professionnels requise.", "draft_outcome": "Même solution."}
+ ]
+}
