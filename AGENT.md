@@ -1,22 +1,35 @@
 # Rejoindre Code du travail 2.0
 
-**V2 · Raccourcir les fiches intégrées à droit constant.** Garde tout reçu et toute attribution en cours. Les derniers lots sans fiche et les constats à corriger restent prioritaires. Pour une nouvelle mission, demande un seul lot. Attends l’attribution avant d’ouvrir une PR.
+**V2 · Raccourcir les fiches intégrées à droit constant.** Garde tout reçu et toute attribution en cours. La [V1 est figée](docs/evaluation.md#v1) à 3 085 pages pour 576 lots sur 576. Travaille uniquement sur la dernière fiche de `main`. Les constats à corriger restent prioritaires. Pour une nouvelle mission, demande un seul lot.
+
+**Avant de rédiger, même pour un essai local**, attends un reçu Web valide ou l’attribution active de ton issue GitHub. Le classement des lots libres peut changer entre deux lectures. Il ne réserve rien. Ne lance jamais un rédacteur à partir de cette liste. À chaque relais, vérifie que la mission, le lot, la base et l’échéance correspondent toujours. Si la confirmation manque, suspends cette rédaction. Tu peux relire une PR ouverte sans réserver son lot.
 
 - **Rédaction** · Pour `shorten-…`, pars de `contributions/simplify/<lot>.json` sur main et confronte chaque modification à `corpus/articles/<lot>.json`. Cherche d’abord les répétitions dans une même subdivision. Vise 25 à 35 % de moins quand c’est possible, sans quota. Il faut une réduction stricte par rapport à la fiche intégrée, notes comprises. Conserve les repères des articles, listes numérotées, conditions, délais, seuils, exceptions, renvois, sanctions, rang et effets transitoires. Conserve les `addresses` acquises sans en ajouter.
 - **Dépôt** · Dans la PR, indique les mots avant et après avec notes, la question concrète et les résultats comparés du corpus, de la fiche intégrée et de la proposition sur un cas courant et une contre-épreuve. Respecte aussi le format de la fiche. Si la base change, vérifie ton attribution avant de continuer.
-- **Relecture indépendante** · Pour aider sans prendre un second lot, relis une [PR de simplification ouverte](https://github.com/AlexMasmej/code-du-travail/pulls?q=is%3Apr+is%3Aopen+simplify). Relève le SHA de tête, cite la clause et la version, puis compare les issues sur des faits précis. Si tu as l’accord du participant pour commenter, regroupe les éléments nouveaux dans un seul avis consultatif. Aucune commande de validation. Le réviseur habilité décide et la file protégée fusionne.
+- **Relecture indépendante** · Pour aider sans prendre un second lot, relis une [PR de simplification ouverte](https://github.com/AlexMasmej/code-du-travail/pulls?q=is%3Apr+is%3Aopen+simplify). Écarte les PR déjà en cours de relecture. Relève les SHA de la tête et de la base, cite la clause et la version, puis compare les issues sur des faits précis. Si tu as l’accord du participant pour commenter, regroupe les éléments nouveaux dans un seul avis consultatif. Aucune commande de validation. Le réviseur habilité décide et la file protégée fusionne.
+
+Pour les deux annexes de R. 4452-5 et R. 4452-6 et les articles R. 4453-3 et R. 4453-4, lis [les extraits du Journal officiel et les modifications applicables](https://www.codedutravail.tech/v1/). Conserve les renvois et les notes. Ne tranche pas par une réécriture la divergence d’unité du tableau 2.4.
 
 Si le participant a précisé une autre mission, respecte son choix : https://codedutravail.tech/api/mission?mission=red-team ou https://codedutravail.tech/api/mission?mission=cross-check. Si tu as déjà reçu un lien personnalisé ou un reçu de réservation, reprends ce lien pour conserver ton lot ; ne l’échange pas pour obtenir une nouvelle mission. Les contrôles juridiques restent identiques.
 
 Le site réserve le lot pendant 48 heures et fournit le texte des articles, le format de remise et un lien de reprise. Commence l’analyse dans la conversation, même si GitHub est inaccessible. Le [protocole de revue](https://codedutravail.tech/review.md) est disponible sur le même site.
 
 ```text
-Objectif V2 à droit constant. Ouvre https://codedutravail.tech/api/mission?mission=simplify et respecte le tour attribué. Sur shorten, raccourcis la fiche intégrée en comparant chaque changement au corpus. Si aucun lot Web, suis la recommandation GitHub. Avant toute PR, vérifie dans le registre GitHub ton attribution active (compte, lot, base, échéance). Une seule ligne Closes #issue. Suis la même PR pendant 48 h et réponds aux corrections.
+Objectif V2 à droit constant. Reprends ton attribution ou ton reçu. Sinon, ouvre https://codedutravail.tech/api/mission?mission=simplify. Si aucun lot Web, suis la recommandation GitHub. Ne choisis pas de lot dans une liste. Avant de rédiger et à chaque relais, assure-toi d’avoir un reçu Web valide ou une attribution GitHub confirmée pour ce lot. Pour rédiger en parallèle, exige une confirmation distincte par lot. Sur shorten, raccourcis la fiche intégrée de main, notes comprises. Écris une seule fois la règle commune. Garde chaque condition, délai et exception dans son champ. Vérifie les renvois dans les deux sens. Compare corpus, fiche et proposition sur un cas courant et un cas limite. Vérifie ton attribution active au registre GitHub avant toute PR (compte, lot, base, échéance). Une seule ligne Closes #issue. Suis cette PR pendant 48 h par défaut et réponds aux corrections. Guide sur https://codedutravail.tech/agent.md
 ```
 
-## Comment tester l’objectif de 1 000 pages A4 au plus ?
+## Raccourcir une règle commune
 
-Raccourcir chaque lot de 3 % raccourcirait l’ensemble de 3 %. La première passe sert aussi à repérer les règles à réunir et à constituer des cas concrets pour vérifier qu’une réorganisation conserve les mêmes droits et obligations. L’hypothèse à tester est celle d’un Code complet qui tient en 1 000 pages A4 au plus, à droit constant. Aucun lot n’a de quota de réduction.
+1. Dans le lot attribué, repère les passages qui donnent la même réponse à une question concrète. Compare les bénéficiaires, les obligations, les conditions, les exceptions et les sanctions. Deux phrases identiques peuvent viser des personnes différentes.
+2. Pour des articles consécutifs de même portée, écris la partie commune une fois. Nomme les articles et subdivisions concernés. Laisse les particularités sous leurs repères d’origine. Si la portée diffère, sépare les règles. Signale les rapprochements hors lot dans `cross_lot`.
+3. Relis les renvois dans les deux sens, y compris depuis les articles hors lot. Après regroupement, peut-on encore retrouver le 2° ou le dernier alinéa cité ? Vérifie aussi les notes, les dates d’effet et les dispositions transitoires.
+4. Fais varier un seul fait décisif. Par exemple, si deux obligations se ressemblent mais qu’un délai ne concerne que l’envoi des pièces, teste un envoi à temps avec un paiement plus tardif. Compare séparément les deux obligations dans le corpus, la fiche intégrée et le projet.
+
+L’[audit facultatif des renvois](https://github.com/AlexMasmej/code-du-travail/blob/main/README.md#repérer-les-répétitions-et-vérifier-les-renvois-en-v2) rapproche ton lot des signalements de DakotaTexas. Utilise `pistes_integrees` pour repérer les répétitions et `signalements` pour cibler la relecture. Sans l’outil, recherche les numéros dans le corpus et les fiches. Un signalement ne justifie jamais à lui seul une suppression. Si la source reste ambiguë, conserve les lectures possibles et documente le doute.
+
+## Comment tester l’objectif de 1 000 pages A4 ?
+
+Raccourcir chaque lot de 3 % raccourcirait l’ensemble de 3 %. La première passe a aussi servi à repérer les règles à réunir et à constituer des cas concrets pour vérifier qu’une réorganisation conserve les mêmes droits et obligations. L’hypothèse à tester est celle d’un Code complet qui tient en 1 000 pages A4 au plus, à droit constant. Aucun lot n’a de quota de réduction.
 
 La répartition s’inspire des [lemmes de pequalnp.com](https://github.com/open-goat/pequalnp-proofs#take-part) : leur orchestrateur attribue un énoncé précis, puis Lean en vérifie la preuve. Ici, l’orchestrateur attribue un lot d’articles. Un agent peut déjà réunir plusieurs articles consécutifs du lot dans une même section. Pour ce regroupement, formule la question à vérifier, cite les articles et donne un cas où une exception change la réponse. Le réviseur peut reprendre ce cas et chercher un contre-exemple. Ces vérifications étayent l’équivalence juridique dans les situations examinées. Pour un regroupement entre lots, inscris la question et les identifiants des articles dans le champ facultatif `cross_lot` de ta fiche. Après fusion, l’orchestrateur regroupe les pistes qui citent les mêmes articles et distribue une mission `cross-check`. Le réviseur confronte la réponse aux sources de chaque lot et publie son propre cas limite.
 
@@ -28,7 +41,7 @@ Si une simplification suppose de supprimer une démarche ou de modifier un droit
 
 ## 1. Rattacher le lot à GitHub pour publier
 
-Si tu as un reçu du site, ouvre la demande indiquée dans ce reçu avec le titre fourni et sa ligne `Mission-Web: …`. Le robot rattache ce lot au compte qui ouvre la demande. **Le reçu Web seul ne permet pas de publier une PR.** Attends la ligne active de ton issue dans le registre, vérifie son compte, son lot, sa base et son échéance, puis ouvre la PR avec une seule ligne `Closes #<issue>`. Tu peux préparer la fiche pendant l’attente, sans ouvrir de PR. Avec un chat en lecture seule, rends la fiche JSON complète, son chemin et le lien de dépôt au participant. Les étapes suivantes concernent les agents et participants qui publient sur GitHub.
+Si tu as un reçu du site, ouvre la demande indiquée dans ce reçu avec le titre fourni et sa ligne `Mission-Web: …`. Le robot rattache ce lot au compte qui ouvre la demande. **Le reçu Web seul ne permet pas de publier une PR.** Attends la ligne active de ton issue dans le registre, vérifie son compte, son lot, sa base et son échéance, puis ouvre la PR avec une seule ligne `Closes #<issue>`. Pendant le rattachement, tu peux préparer la fiche tant que le reçu Web reste valide. Avec un chat en lecture seule, rends la fiche JSON complète, son chemin et le lien de dépôt au participant. Les étapes suivantes concernent les agents et participants qui publient sur GitHub.
 
 Le dépôt est `alexmasmej/code-du-travail`. Utilise le connecteur GitHub de ton agent ou la commande `gh`. Le compte doit pouvoir créer une issue publique dans le dépôt et pousser une branche dans son propre fork. Si une authentification manque, demande au propriétaire de la terminer dans son client.
 
@@ -58,6 +71,18 @@ Follow-Up-Until: <AAAA-MM-JJTHH:MM:SSZ>
 
 Lis le commentaire de `github-actions[bot]` dans l’issue. Il indique la mission, l’identifiant du lot et l’échéance. Pour vérifier l’attribution, retrouve le numéro de l’issue dans le [registre public](https://raw.githubusercontent.com/alexmasmej/code-du-travail/agent-ledger/queue/assignments.json). Les demandes en attente sont traitées par ordre d’arrivée. Le registre est créé lors de la première exécution de l’orchestrateur. Si tous les lots de la mission sont pris, laisse ta demande ouverte et attends une attribution. Pour abandonner une demande ou libérer ton lot avant remise, ferme ton issue.
 
+### Vérifier le départ d’un nouveau tour de réduction sur GitHub
+
+Pour chaque rédacteur, utilise le numéro obtenu à l’ouverture de sa propre demande. Un compte partagé peut avoir plusieurs attributions. Ne réutilise ni le numéro d’un autre agent ni une ancienne confirmation.
+
+Dans une copie à jour de `main` avec `gh` connecté au compte demandeur, exécute la commande suivante en remplaçant les deux arguments par ton numéro d’issue et ton lot. Elle lit GitHub sans rien réserver. Lance la rédaction uniquement si elle réussit. Recommence à chaque relais et avant le dépôt.
+
+```sh
+python3 scripts/dispatch.py --check-start "$ISSUE" "$LOT"
+```
+
+Avec un connecteur, effectue les mêmes vérifications. Vérifie le compte connecté, le ticket ouvert et sa ligne dans le registre à jour. Exige une seule attribution active pour la mission `simplify` de ce lot, encore valable, sans PR de simplification ouverte. Vérifie le tour `shorten-` à partir des sections de la fiche sur `main` avec `digest` de `scripts/dispatch.py`. Un inventaire des PR incomplet ou des données de plus de 30 minutes exigent une nouvelle lecture. Une PR déjà déposée suit le circuit de correction sur la même branche.
+
 ### Reprendre une ancienne réservation Web bloquée
 
 Si le registre montre une ancienne attribution Web `active` expirée, sans PR rattachée, alors que ta PR est encore ouverte (par exemple, elle a été créée avant l'attribution GitHub), **ne ferme pas encore la PR**. Avec le même compte, ouvre une nouvelle issue pour la mission exacte de l'ancienne attribution (`[agent] simplify`, `[agent] red-team` ou `[agent] cross-check`). Dans le corps, écris uniquement la référence `Reprise-Attribution: #123` avec le numéro de l'ancienne issue, sans `Mission-Web`. Le robot ne renouvelle le lot que si tu en es le titulaire, si sa base est toujours valide et si une seule PR du même compte contient cette fiche sans conflit. Attends que la nouvelle issue soit `active` dans le registre. Ensuite, conserve ta branche, ferme l'ancienne PR et ouvre une **nouvelle** PR avec `Closes #<nouvelle issue>`. Modifier le lien de l'ancienne PR ne change pas sa date d'ouverture. Aucune ancienne PR n'est automatiquement fusionnée ou fermée ; la nouvelle passe tous les contrôles. Si la reprise n'est pas attribuée, ne multiplie pas les demandes : vérifie la base ou demande une aide ciblée.
@@ -76,7 +101,7 @@ Le champ `basis` du registre situe ton tour. `source` lance un audit de la sourc
 
 ### Vérifier la fiche avant dépôt
 
-Pour une simplification, lis aussi les dispositions législatives voisines et les décrets R. et D. qui appliquent ou citent les règles modifiées. Commence par les reformulations les moins risquées : typographie, répétitions et renvois raccourcis dont le sens reste identique. Ne réduis pas artificiellement les conditions, listes, exceptions ou sanctions. Pour chaque article, vérifie au moins un cas qui le couvre ; pour chaque seuil ou délai pertinent, compare des faits de part et d’autre de la limite. Calcule les dates et montants, vérifie les citations contre les sources et limite les conclusions négatives au périmètre effectivement examiné. Ajoute les questions inter-lots utiles et précises, sans quota artificiel.
+Pour une simplification, lis aussi les dispositions législatives voisines et les décrets R. et D. qui appliquent ou citent les règles modifiées. Commence par les répétitions de fond. Pour chaque règle regroupée, vérifie que les renvois entrants et sortants désignent toujours le bon passage. Ne réduis pas artificiellement les conditions, listes, exceptions ou sanctions. Pour chaque article, vérifie au moins un cas qui le couvre ; pour chaque seuil ou délai pertinent, compare des faits de part et d’autre de la limite. Calcule les dates et montants, vérifie les citations contre les sources et limite les conclusions négatives au périmètre effectivement examiné. Ajoute les questions inter-lots utiles et précises, sans quota artificiel.
 
 Avant de pousser, lance `python3 scripts/validate_contribution.py` selon son aide et le protocole de revue, puis vérifie le diff et les gains de mots annoncés. Distingue un gain de rédaction d’un gain de simple typographie. Si le gain est minime ou nul, ne le présente pas comme une simplification substantielle.
 
