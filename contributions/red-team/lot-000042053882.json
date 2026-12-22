@@ -1,0 +1,55 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000042053882",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000042053882",
+        "LEGIARTI000049854418",
+        "LEGIARTI000038589722",
+        "LEGIARTI000047293332",
+        "LEGIARTI000018764596"
+      ],
+      "facts": "Une PME lyonnaise applique volontairement la participation pour l’exercice civil 2025. Les deux seules bénéficiaires, A et B, sont salariées à temps complet toute l’année avec les mêmes horaires. Seule absence différenciant leurs présences, A prend en 2025 son congé de maternité de seize semaines relevant de L. 1225-17. Les bases salariales admises hors de cette période pour A et sur toute l’année pour B valent respectivement 24 000 et 24 000 euros. A aurait gagné 12 000 euros pendant son congé. La réserve est de 4 000 euros. Aucun plancher ni plafond ne joue. A ne perçoit aucun salaire pendant le congé. L’accord affecte la moitié de la réserve au prorata des salaires et l’autre moitié au prorata de la présence.",
+      "expected": "A reçoit 2 200 euros et B 1 800 euros, avant prélèvements. Répartir chaque moitié à parts égales au vu des seuls montants perçus minorerait la part de A de 200 euros.",
+      "reasoning": "L. 3324-5 permet le cumul des critères. L. 3324-6 assimile le congé de L. 1225-17 à de la présence, soit 1 000 euros chacune sur 2 000. Pour la base de D. 3324-10, D. 3324-11 rétablit 36 000 euros pour A. Les deux versions donnent 2 000 × 36/60 = 1 200 euros pour A et 800 pour B au titre des salaires."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000042053882",
+        "LEGIARTI000049854418",
+        "LEGIARTI000038589722",
+        "LEGIARTI000047293332",
+        "LEGIARTI000018764596"
+      ],
+      "facts": "Une PME lyonnaise applique volontairement la participation pour l’exercice civil 2025. Les deux seules bénéficiaires, A et B, sont salariées à temps complet toute l’année avec les mêmes horaires. Seule absence différenciant leurs présences, A prend en 2025 son congé de maternité de seize semaines relevant de L. 1225-17. Les bases salariales admises hors de cette période pour A et sur toute l’année pour B valent respectivement 24 000 et 24 000 euros. A aurait gagné 12 000 euros pendant son congé. La réserve est de 4 000 euros. Aucun plancher ni plafond ne joue. A a bénéficié pendant le congé d’un maintien partiel de salaire de 6 000 euros déjà inclus dans sa base annuelle de 30 000 euros. L’accord répartit uniquement en proportion des salaires.",
+      "expected": "A reçoit 2 400 euros et B 1 600 euros avant prélèvements. Il faut compléter la base de A de 6 000 euros, sans ajouter une seconde fois la fraction déjà maintenue.",
+      "reasoning": "L. 3324-5 et D. 3324-10 déterminent le critère. Dans les deux versions, D. 3324-11 substitue, pour le congé de L. 1225-17, 12 000 aux 6 000 déjà comptés. A pèse donc 36/60 de la réserve et B 24/60. L’assimilation de L. 3324-6 ne crée aucune tranche supplémentaire de répartition."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000042053882",
+        "LEGIARTI000049854418",
+        "LEGIARTI000038589722",
+        "LEGIARTI000047293332",
+        "LEGIARTI000018764596"
+      ],
+      "facts": "Une PME lyonnaise applique volontairement la participation pour l’exercice civil 2025. Les deux seules bénéficiaires, A et B, sont salariées à temps complet toute l’année avec les mêmes horaires. Seule absence différenciant leurs présences, A prend en 2025 son congé de maternité de seize semaines relevant de L. 1225-17. Les bases salariales admises hors de cette période pour A et sur toute l’année pour B valent respectivement 24 000 et 24 000 euros. A aurait gagné 12 000 euros pendant son congé. La réserve est de 4 000 euros. Aucun plancher ni plafond ne joue. A ne perçoit aucun salaire pendant son congé. L’accord répartit la totalité de la réserve au prorata de la durée de présence.",
+      "expected": "Chaque salariée reçoit 2 000 euros avant prélèvements, malgré la différence de salaire reconstitué et de temps effectivement travaillé.",
+      "reasoning": "La présence seule est permise par L. 3324-5. Pour le congé de L. 1225-17, L. 3324-6 égalise ici les durées retenues. D. 3324-11 ne transforme pas cette répartition en répartition salariale. La pondération de 36/60 issue des bases salariales ne joue dans aucune des deux versions."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment traiter le congé de maternité dans chaque part de la réserve lorsque l’accord combine présence et salaire, sans compter deux fois un maintien partiel ?",
+      "article_ids": [
+        "LEGIARTI000042053882",
+        "LEGIARTI000049854418",
+        "LEGIARTI000038589722",
+        "LEGIARTI000047293332",
+        "LEGIARTI000018764596"
+      ]
+    }
+  ]
+}
