@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4e730caeb9881a1451ff2b461973fb78f0bd493687ad0ea58e52c4cb9a6a473a",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne l'exige pas, mais il le devrait. R. 7232-17 fixe le contenu de la déclaration des organismes de services à la personne : au 4°, l'engagement du représentant légal de la personne morale « ou de l'entrepreneur individuel » d'exercer à titre exclusif, « sous réserve du 5° » ; au 5°, l'engagement « du représentant légal de la personne morale dispensée de la condition d'activité exclusive » de tenir une comptabilité séparée pour les prestations de services à la personne. L. 7232-1-2, dans sa version en vigueur depuis 2025, dispense de l'exclusivité, au e du 1°, les entrepreneurs individuels relevant du micro-régime ainsi que les entreprises de moins de onze salariés exerçant à titre principal ces activités, les activités accessoires ne pouvant dépasser 30 % du chiffre d'affaires. Le 5°, rédigé en 2016 avant l'ouverture de la dispense aux entrepreneurs individuels, ne les vise pas, alors que le 4°, qui les vise, renvoie au 5° : l'entrepreneur individuel dispensé n'a ainsi, à la lettre, ni l'engagement d'exclusivité (dont il est dispensé) ni celui de comptabilité séparée. Cette lacune prive l'administration du moyen de contrôler le plafond de 30 % et le bénéfice des avantages fiscaux réservés aux services à la personne. Arbitrage requis : étendre le 5° à « l'entrepreneur individuel » dispensé.",
+ "sources": [
+  {"article_id": "LEGIARTI000033747559", "analysis": "R7232-17 fixe le contenu de la déclaration, dont l'engagement d'exclusivité (4°) et l'engagement de comptabilité séparée de la seule personne morale dispensée (5°)."},
+  {"article_id": "LEGIARTI000048843974", "analysis": "L7232-1-2 dispense de l'exclusivité divers organismes, dont au e du 1° les entrepreneurs individuels et petites entreprises dont les activités accessoires n'excèdent pas 30 % du chiffre d'affaires."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033747559", "LEGIARTI000048843974"], "facts": "Une SARL de huit salariés, dispensée au titre du e, se déclare.", "source_outcome": "Engagement de comptabilité séparée requis par le 5°.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033747559", "LEGIARTI000048843974"], "facts": "Un micro-entrepreneur dispensé au titre du e se déclare sans engagement de comptabilité séparée.", "source_outcome": "À la lettre, déclaration complète : le 5° ne le vise pas.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033747559"], "facts": "Un entrepreneur individuel non dispensé, exerçant à titre exclusif, se déclare.", "source_outcome": "Engagement d'exclusivité du 4° ; pas de comptabilité séparée.", "draft_outcome": "Même solution."}
+ ]
+}
