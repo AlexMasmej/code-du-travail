@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-16311ca9a187cba01cbaab639b4438dc4aaf030bc5e14a17f084ecc5b86eee6b",
+ "conclusion": "regrouper",
+ "text": "Oui pour les allocations servies pour le compte de l'État, à l'exclusion de celles servies pour l'assurance chômage et des décisions que la loi confie à l'opérateur en propre. Le 4° du I de L. 5312-1 distingue deux mandants : l'opérateur sert, pour le compte de l'organisme gestionnaire du régime d'assurance chômage, l'allocation d'assurance et l'allocation des travailleurs indépendants ; et, pour le compte de l'État, les allocations de solidarité (ASS notamment), celles de L. 5424-21, certaines aides et sommes restant dues, ainsi que toute allocation que l'État lui confie par convention. R. 5312-4 dispose que, lorsque l'opérateur prend des décisions pour le compte de l'État, il statue aussi, au nom de l'État, sur les recours administratifs formés contre elles. Le service d'une allocation comprend l'ouverture des droits, le calcul, le versement, la révision et la récupération de l'indu : toutes ces décisions, prises pour l'allocation d'État, sont prises pour le compte de l'État et leurs recours relèvent de R. 5312-4. En revanche, les décisions concernant l'allocation d'assurance sont prises pour l'organisme gestionnaire, et la suppression du revenu de remplacement ou la pénalité administrative relèvent d'une compétence propre de l'opérateur (4° bis), non du 4°. L'allocation du contrat d'engagement jeune (7°) est aussi servie pour le compte de l'État. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049816440", "analysis": "R5312-4 fait statuer France Travail, au nom de l'État, sur les recours administratifs contre les décisions prises ou conventions conclues pour le compte de l'État."},
+  {"article_id": "LEGIARTI000053606086", "analysis": "L5312-1 I 4° distingue le service des allocations d'assurance pour l'organisme gestionnaire et celui des allocations de solidarité et autres aides pour le compte de l'État ; 4° bis et 7° fixent d'autres compétences."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049816440", "LEGIARTI000053606086"], "facts": "France Travail refuse l'ASS à un demandeur d'emploi, qui forme un recours gracieux.", "source_outcome": "Décision prise pour le compte de l'État ; France Travail statue au nom de l'État sur le recours.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049816440", "LEGIARTI000053606086"], "facts": "France Travail réclame un trop-perçu d'allocation d'assurance chômage, contesté par le demandeur.", "source_outcome": "Décision prise pour l'organisme gestionnaire du régime d'assurance chômage : R. 5312-4 ne s'applique pas.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049816440", "LEGIARTI000053606086"], "facts": "France Travail récupère un indu d'ASS par retenue sur les allocations suivantes.", "source_outcome": "Décision accessoire au service d'une allocation d'État : prise pour le compte de l'État ; recours tranché au nom de l'État.", "draft_outcome": "Même solution."}
+ ]
+}
