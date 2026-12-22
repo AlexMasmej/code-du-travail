@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-55c41af6507c12ae91a44eb302cc1e560915d731a331bfe060ae58ae37cef815",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6332-2-1 interdit de cumuler une fonction salariée dans un organisme de formation ou un établissement de crédit avec une fonction salariée dans un opérateur de compétences, et soumet à information des instances paritaires et du commissaire aux comptes le cumul d'administrateur de l'opérateur avec une fonction dans un établissement de crédit. R. 6332-12 précise ces incompatibilités (salariés) et ces cumuls déclarés (administrateurs), étendus aux sociétés de financement, avec abstention de l'administrateur lors des délibérations concernant l'organisme auquel il est lié. D. 6323-20-2 II rend ces incompatibilités applicables « aux membres de la commission paritaire interprofessionnelle régionale » ; son I vise les membres du conseil d'administration et son III les administrateurs et salariés de la commission. La transposition se fait par substitution : la commission prend la place de l'opérateur de compétences. Ses administrateurs relèvent des règles de cumul déclaré et d'abstention, ses salariés des incompatibilités ; l'information est donnée aux instances paritaires de la commission et à son commissaire aux comptes. Les termes « membres de la commission » désignent ainsi les administrateurs et, par la logique des incompatibilités salariales, ses salariés. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037934427", "analysis": "R6332-12 fixe les incompatibilités des salariés et les règles de cumul déclaré et d'abstention des administrateurs des opérateurs de compétences."},
+  {"article_id": "LEGIARTI000038031220", "analysis": "D6323-20-2 rend applicables aux membres des commissions paritaires interprofessionnelles régionales les incompatibilités de L. 6332-2-1 et R. 6332-12."},
+  {"article_id": "LEGIARTI000038951615", "analysis": "L6332-2-1 interdit certains cumuls de fonctions salariées avec un opérateur de compétences et organise l'information sur les cumuls d'administrateurs."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037934427", "LEGIARTI000038031220"], "facts": "Un administrateur d'une commission régionale est aussi salarié d'un organisme de formation.", "source_outcome": "Cumul déclaré aux instances de la commission ; abstention sur les délibérations concernant cet organisme.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038031220", "LEGIARTI000038951615"], "facts": "Un salarié de la commission régionale veut être aussi salarié d'une banque.", "source_outcome": "Incompatibilité applicable par substitution.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038951615"], "facts": "Un salarié d'opérateur de compétences devient formateur salarié d'un organisme de formation.", "source_outcome": "Cumul interdit.", "draft_outcome": "Même solution."}
+ ]
+}
