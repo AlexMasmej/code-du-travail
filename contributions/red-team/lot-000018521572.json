@@ -1,0 +1,48 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018521572",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018521556",
+        "LEGIARTI000018521590"
+      ],
+      "facts": "Deux mannequins salariés mis à disposition par une agence défaillante demandent simultanément au garant 21 000 € et 15 000 € de salaires de base exigibles, sans contestation. Les deux demandes régulières sont reçues ensemble. La garantie disponible est de 24 000 €. Il n’existe ni autre créance ni versement antérieur.",
+      "expected": "Dans les dix jours à compter de la réception des demandes, le garant doit régler respectivement 14 000 € et 10 000 €. Les soldes sont de 7 000 € et 5 000 €.",
+      "reasoning": "Les deux salaires entrent dans R. 7123-20. Le reliquat demandé excède la garantie et les créances sont de même nature. R. 7123-34 impose la même fraction de paiement pour chacune, soit 24 000 / 36 000. Un partage à parts égales modifierait cette proportion."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018521546",
+        "LEGIARTI000006904620",
+        "LEGIARTI000018521590"
+      ],
+      "facts": "Hors procédure collective, la caution d’une agence défaillante est épuisée. Il reste à un mannequin salarié 7 000 € de salaires impayés, dont 4 000 € pour les journées effectuées chez A et 3 000 € pour celles chez B. Chacun doit encore à l’agence plus que le salaire correspondant. Le contrat d’A exclut toute substitution. Le salarié remet à A contre récépissé une lettre l’informant de l’insuffisance et lui demandant les 4 000 € correspondants.",
+      "expected": "A doit payer 4 000 € dans les dix jours à compter de la réception de la lettre. La prestation pour B ne donne lieu à aucun paiement par A au titre de cette substitution.",
+      "reasoning": "L. 7123-21 limite la substitution à la prestation accomplie pour l’utilisateur sollicité. R. 7123-38 applique ce critère aux salaires couverts par R. 7123-20 malgré toute convention contraire. Le délai d’A court à la réception de la demande qui lui est adressée, indépendamment de la date d’épuisement de la caution."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018521552",
+        "LEGIARTI000018521542",
+        "LEGIARTI000018521590",
+        "LEGIARTI000006904620"
+      ],
+      "facts": "Une salariée mannequin détient une créance de salaire de 8 000 € contre son agence défaillante pour une prestation auprès d’un seul utilisateur. Le garant a réglé 5 000 €, épuisant la caution. Après demande régulière, l’utilisateur substitué paie les 3 000 € restants. Les deux payeurs prétendent chacun exercer contre l’agence les droits de la salariée pour la totalité du salaire initial.",
+      "expected": "Le garant est subrogé pour 5 000 € et l’utilisateur pour 3 000 €. Aucun des deux ne recueille les droits correspondant au paiement de l’autre.",
+      "reasoning": "Pour ce salaire couvert par R. 7123-20, la substitution de L. 7123-21 porte sur le solde. Les deux subrogations contre l’agence sont ensuite limitées à due concurrence, par R. 7123-36 pour le garant et par R. 7123-40 pour l’utilisateur. L’étendue des droits transmis ne double pas l’assiette du recours."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Lorsque deux mannequins ont travaillé pour des utilisateurs distincts et que le garant règle au prorata leurs seules créances salariales, comment rattacher le solde individuel à chaque utilisateur au titre de la substitution ?",
+      "article_ids": [
+        "LEGIARTI000018521556",
+        "LEGIARTI000018521546",
+        "LEGIARTI000006904620",
+        "LEGIARTI000018521590"
+      ]
+    }
+  ]
+}
