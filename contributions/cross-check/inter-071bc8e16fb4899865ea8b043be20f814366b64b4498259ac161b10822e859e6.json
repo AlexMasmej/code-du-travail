@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-071bc8e16fb4899865ea8b043be20f814366b64b4498259ac161b10822e859e6",
+ "conclusion": "regrouper",
+ "text": "Oui, quant à leur exigence de base ; R. 4323-90 l'assortit de mesures complémentaires. R. 4323-61 impose, lorsqu'un travailleur utilise un système d'arrêt de chute, qu'il ne reste « jamais seul, afin de pouvoir être secouru dans un délai compatible avec la préservation de sa santé » : la présence d'un tiers est finalisée par le secours, ce qui suppose une personne en mesure de voir ou d'entendre le travailleur et d'intervenir rapidement (le risque visé étant notamment la suspension inerte après une chute arrêtée). R. 4323-90 autorise exceptionnellement les travaux sur une seule corde, lorsque l'évaluation montre qu'une seconde corde serait plus dangereuse, « à condition que le travailleur concerné ne reste jamais seul ». La formule est la même et la finalité aussi : un travailleur suspendu à une corde unique est exposé au même risque d'immobilisation dans le harnais. La condition doit donc s'entendre dans les deux cas comme la présence d'une personne capable de donner l'alerte et de porter secours dans un délai compatible avec la santé du travailleur ; une simple présence sur le chantier hors de vue ne suffit pas. R. 4323-90 renvoie en outre à un arrêté les circonstances et les mesures de sécurité appropriées, qui peuvent préciser cette obligation. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531320", "analysis": "R4323-90 autorise une seule corde quand une deuxième serait plus dangereuse, à condition que le travailleur ne reste jamais seul ; arrêté pour les circonstances et mesures."},
+  {"article_id": "LEGIARTI000018531391", "analysis": "R4323-61 impose un système d'arrêt de chute à défaut de protection collective et interdit que le travailleur reste seul, afin qu'il puisse être secouru à temps."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531320", "LEGIARTI000018531391"], "facts": "Un cordiste travaille sur une seule corde, un collègue formé au sauvetage restant en vue au sommet.", "source_outcome": "Condition remplie dans les deux articles.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531320", "LEGIARTI000018531391"], "facts": "Le seul autre salarié présent travaille dans le bâtiment, sans contact visuel ni moyen de communication.", "source_outcome": "Secours non assuré dans un délai compatible avec la santé : travailleur considéré comme seul.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531391"], "facts": "Un travailleur en arrêt de chute est relié par radio permanente à un collègue situé à deux minutes.", "source_outcome": "Admissible si le collègue peut intervenir dans un délai compatible avec la préservation de la santé.", "draft_outcome": "Même solution."}
+ ]
+}
