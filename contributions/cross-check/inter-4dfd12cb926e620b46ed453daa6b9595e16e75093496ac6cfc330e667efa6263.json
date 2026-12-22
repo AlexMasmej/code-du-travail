@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-4dfd12cb926e620b46ed453daa6b9595e16e75093496ac6cfc330e667efa6263",
+  "conclusion": "arbitrage-requis",
+  "text": "Non. Les articles R. 6423-2 et R. 6423-3 n’existent plus ; l’accompagnement à la validation des acquis de l’expérience est aujourd’hui décrit à l’article R. 6412-2, issu du décret n° 2023-1275 du 27 décembre 2023. La note de cet article ne maintient les anciens articles que pour les parcours commencés avant la date fixée par arrêté pour chaque certification. Pour les autres, deux lectures sont possibles. Lecture A : le renvoi suit l’accompagnement actuel de l’article R. 6412-2. Lecture B : il fige les actions définies par les textes abrogés. Elles divergent sur les actions nouvelles, comme l’avis sur les formations complémentaires. Le droit de l’article L. 7342-3 subsiste dans les deux cas ; le pouvoir réglementaire doit fixer la liste des actions remboursées.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000039784462",
+      "analysis": "L. 7342-3 (version du 27 décembre 2019) ouvre au travailleur les actions de validation des acquis de l’expérience et oblige la plateforme à payer les frais d’accompagnement et une indemnité « dans des conditions définies par décret ». Le droit ne dépend pas de l’existence des articles R. 6423-2 et R. 6423-3."
+    },
+    {
+      "article_id": "LEGIARTI000042648445",
+      "analysis": "D. 7342-3 (version du 11 décembre 2020) définit les frais par les actions des articles R. 6423-2 et R. 6423-3, absents du corpus, dans la limite de 3 % du plafond annuel de la sécurité sociale. Il n’a pas été adapté à la réforme de 2023. Le plafond et l’indemnité restent applicables ; seule la liste des actions manque."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000039784462", "LEGIARTI000042648445"],
+      "facts": "En 2026, un chauffeur inscrit sur le portail de la validation des acquis paie une aide à la constitution de son dossier.",
+      "source_outcome": "La prise en charge est due sous plafond, mais les articles censés définir l’action n’existent plus.",
+      "draft_outcome": "Lecture A : l’aide au dossier figure à l’article R. 6412-2 et se rembourse. Lecture B : elle se rembourse si les textes abrogés la comprenaient."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000039784462", "LEGIARTI000042648445"],
+      "facts": "Le parcours a commencé en 2024, avant la date fixée par arrêté pour la certification visée.",
+      "source_outcome": "La disposition transitoire maintient les articles R. 6423-2 à R. 6423-3-1 : le renvoi garde un objet.",
+      "draft_outcome": "Les deux lectures appliquent les anciens articles. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000039784462", "LEGIARTI000042648445"],
+      "facts": "L’accompagnateur facture un avis sur l’adéquation de formations complémentaires, mission inscrite à l’article R. 6412-2.",
+      "source_outcome": "L’article D. 7342-3 ne permet pas de dire si cette action entre dans les frais remboursés.",
+      "draft_outcome": "Lecture A : remboursement sous plafond. Lecture B : pas de remboursement si les textes abrogés ignoraient cette action."
+    }
+  ]
+}
