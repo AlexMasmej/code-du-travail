@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000048831021",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000049781160",
+        "LEGIARTI000049781162",
+        "LEGIARTI000049781164",
+        "LEGIARTI000054334528",
+        "LEGIARTI000037386232"
+      ],
+      "facts": "Un organisme de formation déclaré a reçu à tort 8 000 euros le 7 juillet 2026. Il est solvable, le montant dépasse le seuil de R. 6333-7-4 et aucune fraude n’est constatée. La demande complète de remboursement, expédiée le 3 août, est notifiée à l’organisme le 14 août avec preuve de réception. Il ne paie rien. Le directeur général de la Caisse des dépôts et consignations envisage de délivrer la contrainte le 8 septembre, puis, s’il attend, le 22 septembre.",
+      "expected": "Le 8 septembre est prématuré, même si plus d’un mois s’est écoulé depuis l’envoi. Le 22 septembre, le directeur général peut délivrer la contrainte. Aucune de ces dates ne lance à elle seule le délai d’opposition.",
+      "reasoning": "La source et la réécriture font partir le mois de la notification de la demande, ici le 14 août. Le 8 septembre précède le 14 septembre et le 22 lui est postérieur. L. 6323-44 ouvre une faculté. Les quinze jours de R. 6333-7-3 concernent un autre acte, la notification ou la signification de la contrainte."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049781160",
+        "LEGIARTI000049781162",
+        "LEGIARTI000054334528",
+        "LEGIARTI000037386232"
+      ],
+      "facts": "Après demande régulière de remboursement notifiée le 5 août 2026 et restée impayée, le directeur général délivre le 1er octobre une contrainte de 12 000 euros contre un organisme de formation déclaré et solvable. Aucune manœuvre frauduleuse n’est constatée. L’organisme reçoit la notification complète à date certaine le 12 octobre. Le 20 octobre, il fait inscrire une opposition motivée au greffe du tribunal compétent de son domicile avec copie de la contrainte. Le greffe informe le directeur général le 26 octobre.",
+      "expected": "L’opposition suspend la mise en œuvre de la contrainte dès le 20 octobre, sans attendre le 26. L’organisme a agi dans le délai et le greffe a respecté le sien.",
+      "reasoning": "Dans les deux textes, huit jours séparent la réception de la contrainte de l’opposition, même si dix-neuf jours séparent sa délivrance de l’opposition. Le greffe intervient six jours après le dépôt, dans les huit jours. L. 6323-44 attache les effets d’un jugement à l’absence d’opposition. L’information du directeur général ne conditionne pas ici la suspension."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049781162",
+        "LEGIARTI000054334528",
+        "LEGIARTI000037386232"
+      ],
+      "facts": "Le 12 octobre 2026, un organisme de formation déclaré reçoit à date certaine une contrainte régulière qui résulte expressément de la constatation d’une manœuvre frauduleuse. Le 20 octobre, il forme opposition motivée avec copie au greffe compétent de son domicile. Il invoque un moyen sérieux d’invalidation et un risque de conséquences manifestement excessives. Aucune décision d’arrêt de l’exécution n’a été rendue. L’organisme soutient que la seule inscription au greffe a suspendu la contrainte.",
+      "expected": "L’opposition seule ne permet pas de tenir cette contrainte pour suspendue. L. 6323-44 prévoit une exécution immédiate et distingue la demande d’arrêt de l’exécution provisoire. Le cas ne préjuge ni des modalités réglementaires de cette demande ni de son succès.",
+      "reasoning": "Pris isolément, le passage relatif à l’opposition paraît général dans la source et dans la réécriture. Toutes deux renvoient toutefois à L. 6323-44, dont la règle législative spéciale vise la contrainte résultant d’une manœuvre frauduleuse constatée. Les deux conditions invoquées pour demander l’arrêt ne valent pas décision d’arrêt. Cette distinction ne dépend pas du choix des mots de la réécriture."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Quand l’opposition d’un organisme de formation suspend-elle la contrainte de la Caisse des dépôts et que change la constatation d’une manœuvre frauduleuse pour l’exécution provisoire ?",
+      "article_ids": [
+        "LEGIARTI000049781160",
+        "LEGIARTI000049781162",
+        "LEGIARTI000054334528",
+        "LEGIARTI000037386232"
+      ]
+    }
+  ]
+}
