@@ -1,0 +1,53 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018522076",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000037584018",
+        "LEGIARTI000037584015",
+        "LEGIARTI000037563064",
+        "LEGIARTI000030520600",
+        "LEGIARTI000018522418",
+        "LEGIARTI000043464007"
+      ],
+      "facts": "Une stagiaire mariée de 32 ans réside à Mayotte et y suit, du 2 février au 30 juin 2026, un stage agréé et rémunéré par l’État. Elle loge au centre. La distance retenue entre celui-ci et le domicile conjugal est exactement de 10 km dans les deux sens. Les trajets initial et final coûtent chacun 8 euros et l’unique aller-retour familial d’avril coûte 16 euros. Variante, la distance reconnue est de 11 km par trajet. Les frais sont justifiés et sans autre financement.",
+      "expected": "À 10 km, aucun des trois déplacements ne franchit le seuil. À 11 km, le remboursement est de 16 euros pour le début et la fin du stage et de 12 euros pour la visite familiale, soit 28 euros.",
+      "reasoning": "Les deux versions de R. 6523-14-4 remplacent les deux occurrences de 25 km dans R. 6523-11 sans modifier la comparaison stricte. La distance s’apprécie pour rejoindre la destination, sans additionner aller et retour. Le premier alinéa de R. 6341-49 pose le principe. Ici, le régime local ouvre le droit en dessous des distances de R. 6341-50 et R. 6341-51. Le stage de la personne mariée dure entre trois et huit mois."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037584015",
+        "LEGIARTI000037563064",
+        "LEGIARTI000043464007"
+      ],
+      "facts": "Deux résidents de Mayotte célibataires sans charge de famille suivent sur place un stage agréé de quatre mois rémunéré par l’État, du 1er juin au 30 septembre 2026. Hébergés au centre situé à 18 km du domicile familial, ils rentrent chacun une fois en juillet et une fois en août chez leurs parents, pour 20 euros par aller-retour justifié. Le premier a 17 ans pendant tout le stage. Le second a eu 18 ans le 1er juin. Aucune autre aide ne couvre ces visites.",
+      "expected": "Le premier a droit à deux remboursements de 15 euros, soit 30 euros. Le second ne remplit pas la condition de durée exigée pour le voyage familial d’un célibataire majeur. Le calcul exclut les trajets de début et de fin de stage.",
+      "reasoning": "Le seuil mahorais est franchi et le seuil général de R. 6341-51 ne l’est pas. Le texte initial et le texte réécrit réservent un voyage mensuel aux moins de 18 ans. À 18 ans révolus, le célibataire sans charge de famille doit dépasser huit mois de stage pour cette prise en charge."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000037584015",
+        "LEGIARTI000037563064",
+        "LEGIARTI000043464007"
+      ],
+      "facts": "Une résidente de Mayotte de 35 ans mariée y suit un stage agréé rémunéré par l’État du 1er février au 30 septembre 2026 inclus. Elle loge au centre à 20 km du domicile conjugal et y retourne dans sa famille en avril et en juillet, pour 24 euros par aller-retour justifié sans autre aide. Variante, le stage est prévu dès l’origine jusqu’au 31 octobre inclus. Les deux voyages restent identiques.",
+      "expected": "Pour huit mois calendaires, un seul voyage donne lieu à remboursement, soit 18 euros. Pour neuf mois, les deux voyages ouvrent droit à 36 euros au total.",
+      "reasoning": "R. 6341-51 ne donne pas de droit trimestriel à cette distance. Dans les deux versions du régime spécial, la stagiaire mariée dépasse le seuil local de 10 km. Huit mois restent dans la première tranche. Au-delà, deux voyages sont admis par le 2° de R. 6523-11, chacun à hauteur de trois quarts des frais."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour un stage suivi à Mayotte entre 10 et 25 km du domicile, comment appliquer aux trajets de début et de fin de stage et aux visites familiales la distance locale, les tranches de durée et les taux de remboursement ?",
+      "article_ids": [
+        "LEGIARTI000037584018",
+        "LEGIARTI000037584015",
+        "LEGIARTI000037563064",
+        "LEGIARTI000030520600",
+        "LEGIARTI000018522418",
+        "LEGIARTI000043464007"
+      ]
+    }
+  ]
+}
