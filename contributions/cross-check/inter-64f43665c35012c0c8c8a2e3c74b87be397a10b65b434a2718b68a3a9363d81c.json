@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-64f43665c35012c0c8c8a2e3c74b87be397a10b65b434a2718b68a3a9363d81c",
+ "conclusion": "arbitrage-requis",
+ "text": "R. 3252-1 permet au créancier muni d'un titre exécutoire constatant une créance liquide et exigible de faire saisir les sommes dues « à titre de rémunération par un employeur » à son débiteur. L. 3252-4, modifié en 2025, prévoit que, lorsque le débiteur perçoit de « plusieurs payeurs » des sommes saisissables ou cessibles au sens du chapitre et du code des procédures civiles d'exécution, la fraction saisissable est calculée sur l'ensemble de ces sommes, les retenues étant opérées selon des modalités réglementaires. Sur la première question : la saisie porte sur les sommes dues par chaque employeur, chacun étant tiers saisi ; mais le calcul global de la fraction saisissable suppose une répartition des retenues entre payeurs, que le texte renvoie à un décret. Sur la seconde : « payeurs » est plus large qu'« employeurs » et le renvoi au code des procédures civiles d'exécution suggère que des sommes non salariales assimilées (pensions, indemnités) peuvent entrer dans l'assiette globale ; R. 3252-1 ne vise pourtant que les rémunérations dues par un employeur. Le corpus ne contient pas les modalités de répartition ni la liste des sommes assimilées. Arbitrage requis : préciser si un payeur non employeur entre dans le calcul et comment les retenues se répartissent entre tiers saisis.",
+ "sources": [
+  {"article_id": "LEGIARTI000018533764", "analysis": "R3252-1 ouvre au créancier muni d'un titre exécutoire la saisie des rémunérations dues par un employeur à son débiteur. Il ne vise que l'employeur."},
+  {"article_id": "LEGIARTI000048447294", "analysis": "L3252-4 calcule la fraction saisissable sur l'ensemble des sommes saisissables ou cessibles versées par plusieurs payeurs, au sens du chapitre et du code des procédures civiles d'exécution, et renvoie les modalités de retenue à un décret en Conseil d'État."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018533764", "LEGIARTI000048447294"], "facts": "Un salarié à temps partiel chez deux employeurs fait l'objet d'une saisie des rémunérations.", "source_outcome": "Saisie auprès de chaque employeur ; fraction saisissable calculée sur le cumul des deux salaires.", "draft_outcome": "Même solution, répartition précisée."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018533764", "LEGIARTI000048447294"], "facts": "Le débiteur perçoit un salaire et une pension d'invalidité versée par une caisse.", "source_outcome": "Incertain : la caisse est un « payeur » au sens de L. 3252-4 mais pas un employeur au sens de R. 3252-1.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048447294"], "facts": "Le cumul des sommes dépasse le seuil de saisissabilité alors que chaque salaire pris isolément est en dessous.", "source_outcome": "Fraction saisissable calculée sur le total : retenue possible malgré des salaires isolément insaisissables.", "draft_outcome": "Même solution."}
+ ]
+}
