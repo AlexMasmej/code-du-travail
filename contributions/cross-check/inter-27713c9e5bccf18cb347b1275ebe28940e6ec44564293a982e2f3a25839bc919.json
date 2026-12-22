@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-27713c9e5bccf18cb347b1275ebe28940e6ec44564293a982e2f3a25839bc919",
+ "conclusion": "regrouper",
+ "text": "Non, elle ne s'y ajoute pas : un seul entretien satisfait les deux textes. L. 1332-3 interdit, après une mise à pied conservatoire à effet immédiat, toute sanction définitive pour les mêmes faits sans respect de la procédure disciplinaire de L. 1332-2 (hors lot), qui comporte une convocation à un entretien préalable puis la notification motivée de la sanction dans un délai encadré. L. 1232-2 impose, pour tout licenciement pour motif personnel, une convocation par lettre recommandée ou remise en main propre contre décharge, indiquant l'objet, et un entretien qui ne peut avoir lieu moins de cinq jours ouvrables après la présentation de la lettre. Lorsque la sanction définitive est un licenciement, les deux procédures portent sur le même acte et se confondent : l'employeur organise un entretien unique, qui doit respecter la plus protectrice des exigences, notamment le délai de cinq jours ouvrables de L. 1232-2, et notifie ensuite le licenciement dans les délais applicables, y compris le délai maximal propre à la procédure disciplinaire. La mise à pied conservatoire ne crée pas d'entretien supplémentaire ; elle impose seulement d'engager la procédure sans délai, la mesure n'étant que provisoire. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901000", "analysis": "L1232-2 impose, avant tout licenciement pour motif personnel, une convocation écrite indiquant l'objet et un entretien préalable au moins cinq jours ouvrables après la présentation de la lettre."},
+  {"article_id": "LEGIARTI000006901449", "analysis": "L1332-3 subordonne toute sanction définitive consécutive à une mise à pied conservatoire au respect de la procédure disciplinaire de L. 1332-2. Il ne prévoit pas d'entretien distinct de celui du licenciement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901000", "LEGIARTI000006901449"], "facts": "Un salarié est mis à pied à titre conservatoire le 2 mars, convoqué le même jour à un entretien le 10 mars, puis licencié pour faute grave.", "source_outcome": "Un entretien unique satisfait L. 1232-2 et L. 1332-2 ; délai de cinq jours ouvrables respecté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901449"], "facts": "Après la mise à pied conservatoire, l'employeur prononce seulement un avertissement.", "source_outcome": "Seule la procédure disciplinaire de L. 1332-2 s'applique ; L. 1232-2 ne joue pas.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006901000", "LEGIARTI000006901449"], "facts": "L'employeur tient l'entretien trois jours ouvrables après la convocation, puis licencie.", "source_outcome": "Délai de L. 1232-2 méconnu : irrégularité de procédure, même si la procédure disciplinaire est par ailleurs respectée.", "draft_outcome": "Même solution."}
+ ]
+}
