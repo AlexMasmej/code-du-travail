@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5a7abf1fb9668f4b4210a351d6f0dfa15a338cd75626d2409fdd8c4840472a61",
+ "conclusion": "garder-distinct",
+ "text": "Non. D. 4153-26 interdit d'affecter les jeunes de quinze à dix-huit ans à la conduite des quadricycles à moteur et des tracteurs agricoles ou forestiers non munis de dispositif de protection en cas de renversement, ou dont le dispositif est rabattu, et non munis de système de retenue du conducteur. R. 4153-51, dérogation permanente, permet d'affecter les jeunes travailleurs à la conduite d'équipements de travail mobiles automoteurs et d'équipements de levage lorsqu'ils ont reçu la formation de R. 4323-55 et, si nécessaire, l'autorisation de conduite de R. 4323-56 (hors lot). R. 4323-55 réserve cette conduite aux travailleurs formés. La dérogation de R. 4153-51 se rattache à l'interdiction générale de conduite d'équipements mobiles et de levage (D. 4153-27, hors lot) ; D. 4153-26 vise un risque spécifique, le renversement d'un engin sans protection, et n'est assorti d'aucune dérogation, contrairement aux interdictions que le code assortit expressément de la possibilité de déroger. La formation ne supprime pas ce risque, qui tient à l'équipement. Un jeune formé peut conduire un tracteur muni d'une structure de protection en position relevée et d'une ceinture, mais jamais un tracteur qui en est dépourvu. Les articles doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531407", "analysis": "R4323-55 réserve la conduite des équipements mobiles automoteurs et de levage aux travailleurs ayant reçu une formation adéquate."},
+  {"article_id": "LEGIARTI000028057958", "analysis": "R4153-51 permet aux jeunes formés et autorisés de conduire des équipements mobiles automoteurs et de levage."},
+  {"article_id": "LEGIARTI000028058807", "analysis": "D4153-26 interdit sans dérogation la conduite par les jeunes de tracteurs et quadricycles sans protection en cas de renversement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531407", "LEGIARTI000028057958"], "facts": "Un apprenti de 17 ans formé conduit un chariot élévateur, avec autorisation de conduite.", "source_outcome": "Conduite permise.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000028057958", "LEGIARTI000028058807"], "facts": "Le même apprenti formé conduit un tracteur ancien sans arceau de sécurité.", "source_outcome": "Interdit : D. 4153-26 ne souffre aucune dérogation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000028058807"], "facts": "Un jeune conduit un tracteur dont l'arceau est rabattu pour passer sous un hangar.", "source_outcome": "Interdit : dispositif en position rabattue.", "draft_outcome": "Même solution."}
+ ]
+}
