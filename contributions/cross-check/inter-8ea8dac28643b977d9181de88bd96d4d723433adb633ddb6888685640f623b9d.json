@@ -1,0 +1,46 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-8ea8dac28643b977d9181de88bd96d4d723433adb633ddb6888685640f623b9d",
+  "conclusion": "garder-distinct",
+  "text": "Oui. L’article R. 4412-92 inclut expressément parmi les expositions anormales à signaler celles de l’article R. 4412-75, sans distinguer selon qu’elles sont imprévues ou prévues lors d’une maintenance programmée. La détermination préalable des mesures par l’employeur, après avis du médecin du travail et du comité social et économique, ne remplace pas cette information : celle-ci porte sur l’exposition elle-même, ses causes et les mesures prises ou à prendre, et elle est due « le plus rapidement possible » pour chaque exposition, donc pour chaque opération qui l’entraîne. Rédaction commune testée dans R. 4412-92 : ajouter « sauf lorsque les mesures ont été déterminées en application de l’article R. 4412-75 ». Elle est rejetée : elle supprimerait l’information que le renvoi actuel impose précisément pour ces activités. Les deux articles, qui règlent l’un la prévention, l’autre l’information, restent distincts.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000036483572",
+      "analysis": "R. 4412-75 (version du 1er janvier 2018) vise les activités, comme l’entretien ou la maintenance, où une augmentation sensible de l’exposition aux agents cancérogènes, mutagènes ou toxiques pour la reproduction est prévisible et les autres mesures techniques épuisées. L’employeur détermine, après avis du médecin du travail et du comité social et économique, les mesures de réduction de la durée d’exposition et de protection, fournit vêtement et protection respiratoire, limite l’exposition au strict nécessaire et délimite les zones. Il règle la prévention, non l’information."
+    },
+    {
+      "article_id": "LEGIARTI000036483723",
+      "analysis": "R. 4412-92 (version du 1er janvier 2018) fait informer le plus rapidement possible les travailleurs, les membres du comité social et économique et le médecin du travail des expositions anormales, « y compris celles mentionnées à l’article R. 4412-75 », de leurs causes et des mesures prises ou à prendre. Le renvoi classe ces expositions prévisibles parmi les expositions à signaler, sans exception pour les opérations programmées."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000036483572", "LEGIARTI000036483723"],
+      "facts": "Une fuite imprévue sur une installation expose des opérateurs à un agent cancérogène au-delà du niveau habituel.",
+      "source_outcome": "C’est une exposition anormale : travailleurs, membres du comité et médecin du travail sont informés le plus rapidement possible de l’exposition, de ses causes et des mesures (R. 4412-92).",
+      "draft_outcome": "Aucune mesure de R. 4412-75 n’est en cause : la même information est due. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000036483572", "LEGIARTI000036483723"],
+      "facts": "En mars 2026, une maintenance programmée d’un réacteur entraîne, comme prévu, une augmentation sensible de l’exposition. Les mesures ont été déterminées en 2025 après avis du médecin du travail et du comité.",
+      "source_outcome": "L’exposition relève de R. 4412-75 et R. 4412-92 la vise expressément : l’information sur cette opération, ses causes et les mesures est due le plus rapidement possible.",
+      "draft_outcome": "La rédaction testée dispenserait d’information, les mesures ayant été déterminées. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000036483572", "LEGIARTI000036483723"],
+      "facts": "Une opération d’entretien est réalisée en circuit fermé ; aucune augmentation de l’exposition n’est prévisible ni constatée.",
+      "source_outcome": "L’activité ne relève pas de R. 4412-75 et aucune exposition anormale n’a lieu : R. 4412-92 n’impose pas d’information à ce titre.",
+      "draft_outcome": "Même absence d’exposition anormale : pas d’information à ce titre. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000036483572", "LEGIARTI000036483723"],
+      "facts": "La même maintenance programmée est répétée en juin 2026 dans des conditions identiques, avec la même augmentation sensible de l’exposition.",
+      "source_outcome": "Chaque opération entraîne une exposition de R. 4412-75 : l’information de R. 4412-92 est de nouveau due pour l’opération de juin.",
+      "draft_outcome": "La rédaction testée dispenserait aussi cette opération de toute information. Le résultat diffère des sources."
+    }
+  ]
+}
