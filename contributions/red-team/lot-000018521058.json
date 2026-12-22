@@ -1,0 +1,120 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018521058",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "lacune",
+      "article_ids": [
+        "LEGIARTI000042648436",
+        "LEGIARTI000042648461",
+        "LEGIARTI000042648445",
+        "LEGIARTI000042648425",
+        "LEGIARTI000039784462",
+        "LEGIARTI000039784456"
+      ],
+      "facts": "Un livreur à vélo, travailleur indépendant, n’utilise que deux plateformes, A et B, qui déterminent chacune les caractéristiques de la livraison et en fixent le prix. En 2025, il a réalisé 30 000 € de chiffre d’affaires par A et 10 000 € par B, chacun de ces montants dépassant 13 % du plafond annuel de la sécurité sociale de 2025 comme de 2026 ; en 2026, A et B représentent de nouveau 75 % et 25 % de son chiffre d’affaires de plateformes. À sa demande, il suit en avril et mai 2026 des actions permettant de faire valider les acquis de son expérience, sans exposer aucun frais d’accompagnement. Il justifie d’une perte de revenus de 600 €, supérieure à vingt-quatre fois le taux horaire du SMIC applicable, montant plafond noté I. Le lundi 15 juin 2026, il demande à A le versement de l’indemnité.",
+      "reading_a": "Lecture A : le mot « frais » de D. 7342-4 désigne toutes les charges « mentionnés aux articles D. 7342-1 à D. 7342-3 », y compris l’indemnité prévue au second alinéa de D. 7342-3 et rangée par D. 7342-1 parmi les sommes « pris[es] en charge par la plateforme ». A et B étant toutes deux tenues (chiffre d’affaires de 2025, dernière année civile écoulée, au moins égal au seuil), l’indemnité, plafonnée à I, se répartit au prorata : A en doit 75 % (30 000 / 40 000) et B 25 % (10 000 / 40 000). La demande suit la procédure de D. 7342-5.",
+      "reading_b": "Lecture B : D. 7342-4 ne répartit que « les cotisations, contributions et frais » et D. 7342-5 n’organise qu’un « remboursement » des « dépenses » exposées. Or L. 7342-3 distingue la prise en charge des « frais d’accompagnement » et le versement d’une « indemnité », et D. 7342-1 comme D. 7342-3 traitent séparément ces deux sommes ; l’indemnité compense une perte de revenus et non une dépense. Aucune clé de répartition ne la vise donc : A, tenue en vertu du second alinéa de D. 7342-1, doit l’indemnité entière dans la limite de I, et les textes examinés (L. 7342-3, L. 7342-4, D. 7342-1 à D. 7342-5) ne règlent ni sa contribution avec B ni un éventuel cumul des demandes.",
+      "consequence": "Pour la même demande du 15 juin 2026, A doit 0,75 I dans la lecture A et I dans la lecture B ; B doit 0,25 I dans la lecture A, alors que la lecture B ne fixe aucune part de B. La seconde phrase de L. 7342-4, qui ne retient que le chiffre d’affaires réalisé sur la plateforme, vise seulement la cotisation accidents du travail et la contribution à la formation professionnelle ; elle ne départage pas les deux lectures pour l’indemnité. Choisir une clé déplacerait une charge entre les plateformes et le travailleur : arbitrage requis.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018521058",
+        "LEGIARTI000006904714",
+        "LEGIARTI000006904715",
+        "LEGIARTI000006904716",
+        "LEGIARTI000006904719",
+        "LEGIARTI000006904726",
+        "LEGIARTI000049461568"
+      ],
+      "facts": "Un représentant travaille pour un seul employeur, exerce en fait de façon exclusive et constante la représentation et ne fait aucune opération commerciale pour son compte. Son contrat fixe les produits, le secteur et le taux de commission, lui interdit de représenter d’autres entreprises et le rémunère uniquement à la commission, y compris sur toute commande d’un client de son secteur qui résulte de sa prospection et parvient à l’employeur pendant une absence. Il prend quatre semaines de congés payés du lundi 3 août au samedi 29 août 2026. Le vendredi 24 juillet 2026, il a remis un échantillon et un prix à un client, qui passe commande le lundi 10 août 2026 ; la commission correspondante est de 1 500 €. L’employeur veut imputer ces 1 500 € sur l’indemnité de congé. Variante : un vendeur du même employeur, payé à la commission, revend aussi pour son propre compte des produits achetés à des grossistes.",
+      "expected": "Le représentant a droit, au titre de D. 7313-1, à la rémunération moyenne reçue pour une période de quatre semaines dans l’année précédant le 3 août 2026, et à la commission de 1 500 € prévue par son contrat. L’employeur ne peut pas réduire cette commission à raison de l’indemnité de congé, ni la compenser avec celle-ci. Dans la variante, la condition du 3° de L. 7311-3 manque : D. 7313-1 ne régit pas l’indemnité de ce vendeur, qui relève des règles générales de L. 3141-24 ; ce contrôle n’en calcule pas le montant.",
+      "reasoning": "D. 7313-1 (version du 1er mai 2008) vise le représentant qui exerce dans les conditions de L. 7311-1 à L. 7311-3, L. 7313-1 et L. 7313-6. Les quatre conditions de L. 7311-3 sont réunies, L. 7313-1 qualifie la convention de représentation de contrat de travail et la clause d’exclusivité relève du premier cas de L. 7313-6. Le premier alinéa fixe le droit à la rémunération moyenne d’une période de même durée, prise dans les douze mois précédant le congé. Le second alinéa interdit que cette indemnité réduise les commissions dues selon le contrat pour l’activité antérieure au départ : la remise d’échantillon et de prix du vendredi 24 juillet précède le départ du lundi 3 août. Dans la variante, le vendeur fait des opérations commerciales pour son compte personnel ; L. 7311-2 n’étend le titre qu’aux autres activités exercées pour le compte de l’employeur. L. 7311-1 rend le code applicable au représentant ; la comparaison entre la moyenne de D. 7313-1 et le dixième du I de L. 3141-24 (version du 24 avril 2024) n’est pas l’objet de ce contrôle et n’y est pas tranchée."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018521044",
+        "LEGIARTI000006904750",
+        "LEGIARTI000006904751"
+      ],
+      "facts": "En 2026, un accord collectif conclu selon L. 7322-3 entre des entreprises de commerce de détail alimentaire et des organisations de gérants non salariés de leurs succursales fixe le minimum de rémunération garanti. Hypothèse 1 : après consultation des organisations professionnelles intéressées, le ministre chargé du travail le rend obligatoire par arrêté pour l’ensemble des commerces de détail alimentaire et des coopératives de consommation compris dans son champ. Hypothèse 2 : le préfet de région prend, après la même consultation, une décision au même effet. Hypothèse 3 : aucun accord de ce type n’est applicable aux succursales d’une région ; le ministre, après la même consultation, fixe par arrêté pour cette seule région les conditions des contrats individuels, dont un minimum de rémunération.",
+      "expected": "Hypothèse 1 : l’accord devient obligatoire dans son seul champ, pour les commerces de détail alimentaire et les coopératives de consommation. Hypothèse 2 : la décision n’émane pas de l’autorité désignée par D. 7322-1 ; sur le périmètre examiné (L. 7322-3, L. 7322-4 et D. 7322-1), aucun texte ne confie ce pouvoir au préfet. Hypothèse 3 : le ministre peut fixer ces conditions pour la région déterminée, par arrêté.",
+      "reasoning": "L. 7322-4 (version du 1er mai 2008) confie à « l’autorité administrative », après consultation des organisations professionnelles intéressées, deux décisions : rendre obligatoires les accords de L. 7322-3 dans leur champ, ou, à défaut de tels accords, fixer pour une région déterminée ou pour l’ensemble du territoire les conditions des contrats individuels, notamment le minimum de rémunération. D. 7322-1 (version du 1er mai 2008) désigne pour ces deux décisions le ministre chargé du travail et impose la forme de l’arrêté."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000031394626",
+        "LEGIARTI000031394628",
+        "LEGIARTI000029317531"
+      ],
+      "facts": "Une coopérative d’activité et d’emploi clôt son exercice 2025 le mercredi 31 décembre 2025. Le contrat d’un entrepreneur salarié associé fixe une part fixe de 1 000 € versée chaque mois, déterminée forfaitairement selon ses objectifs d’activité minimale, et une part variable calculée sur l’exercice en fonction du chiffre d’affaires de son activité, après déduction des charges directement et exclusivement liées à celle-ci et de sa contribution aux services mutualisés. La coopérative lui a versé douze acomptes mensuels de 300 € sur la part variable de 2025, soit 3 600 €. La régularisation fixe cette part variable à 5 000 €. L’assemblée générale statuant sur les comptes de 2025 se tient le mardi 23 juin 2026. La coopérative verse le solde le lundi 27 juillet 2026 ; variante : le lundi 20 juillet 2026.",
+      "expected": "Le solde dû est de 1 400 € (5 000 € moins 3 600 €). Le délai maximal d’un mois court de l’assemblée du mardi 23 juin 2026 et expire le jeudi 23 juillet 2026 : le versement du 27 juillet est tardif, celui du 20 juillet intervient dans le délai. La clôture du 31 décembre 2025 ne fait pas courir ce délai.",
+      "reasoning": "R. 7331-11 (version du 1er janvier 2016) compose la rémunération de L. 7332-3 d’une part fixe mensuelle et forfaitaire et d’une part variable calculée pour chaque exercice, avec faculté d’acomptes mensuels. L. 7332-3 (version du 2 août 2014) calcule la part variable sur le chiffre d’affaires après déduction des charges directement et exclusivement liées à l’activité et de la contribution du c du 2° de L. 7331-2. R. 7331-12 (version du 1er janvier 2016) impose, en fin d’exercice, la régularisation de la part variable et le versement du solde dans un délai maximum d’un mois « après la date de l’assemblée générale statuant sur la clôture des comptes » : le point de départ est l’assemblée, non la clôture. Le 23 juillet 2026, dernier jour du délai, est un jeudi."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000042648461",
+        "LEGIARTI000042648452",
+        "LEGIARTI000042648445",
+        "LEGIARTI000039784489",
+        "LEGIARTI000039784485",
+        "LEGIARTI000039784462",
+        "LEGIARTI000039784456"
+      ],
+      "facts": "Un chauffeur de voiture de transport avec chauffeur, travailleur indépendant, n’utilise que la plateforme A, qui détermine les caractéristiques de la prestation et en fixe le prix. Il adhère seul à l’assurance volontaire en matière d’accidents du travail de L. 743-1 du code de la sécurité sociale ; A n’a souscrit aucun contrat collectif. Son chiffre d’affaires réalisé sur A est de 4 000 € en 2025 et de 20 000 € en 2026, soit respectivement moins et plus de 13 % du plafond annuel de la sécurité sociale, que l’on retienne le plafond de 2025 ou celui de 2026. Il acquitte sa cotisation accidents du travail et sa contribution à la formation professionnelle au titre de 2026. À sa demande, il suit d’avril à juin 2026 des actions permettant de faire valider les acquis de son expérience et demande à A, le lundi 15 juin 2026, la prise en charge des frais d’accompagnement et de l’indemnité. Variante : les mêmes actions et la même demande ont lieu en février et mars 2027.",
+      "expected": "A prend en charge la cotisation accidents du travail de 2026, dans la limite du plafond de D. 7342-2, et la contribution à la formation professionnelle de 2026. Elle n’est pas tenue des frais d’accompagnement ni de l’indemnité liés aux actions de 2026, appréciés sur le chiffre d’affaires de 2025, inférieur au seuil. Dans la variante, la dernière année civile écoulée est 2026 : A est tenue de l’indemnité dans la limite de vingt-quatre fois le taux horaire du SMIC et des frais dans la limite de 3 % du plafond annuel ; la qualification des frais au regard des articles R. 6423-2 et R. 6423-3, absents du corpus, n’est pas tranchée.",
+      "reasoning": "A remplit les deux conditions de L. 7342-1. Le premier alinéa de L. 7342-2 s’applique, faute de contrat collectif pris en charge par la plateforme. L. 7342-4 écarte L. 7342-2 et les deux premiers alinéas de L. 7342-3 lorsque le chiffre d’affaires réalisé sur la plateforme est « inférieur » au seuil ; D. 7342-1 fixe ce seuil à 13 % du plafond annuel, atteint dès l’égalité, et l’apprécie sur deux années distinctes : l’année au titre de laquelle la cotisation et la contribution sont acquittées (2026 : 20 000 €) et, pour les frais et l’indemnité de validation des acquis, la dernière année civile écoulée (2025 : 4 000 € pour les actions de 2026 ; 2026 : 20 000 € pour celles de 2027). D. 7342-2 plafonne la cotisation prise en charge, D. 7342-3 les frais et l’indemnité. Les montants du plafond annuel de la sécurité sociale et du SMIC ne figurent pas dans le corpus ; les faits les situent sans dépendre de leur valeur exacte."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000042648436",
+        "LEGIARTI000042648425",
+        "LEGIARTI000042648461",
+        "LEGIARTI000042648452",
+        "LEGIARTI000033013018",
+        "LEGIARTI000039784489",
+        "LEGIARTI000039784456"
+      ],
+      "facts": "Un livreur à vélo, travailleur indépendant, réalise en 2026 un chiffre d’affaires de 30 000 € par la plateforme A, de 10 000 € par la plateforme B et de 10 000 € par la plateforme C, toutes trois plateformes de mise en relation par voie électronique au sens de l’article 242 bis du code général des impôts. A et B déterminent les caractéristiques de la livraison et en fixent le prix ; C publie les demandes des clients et laisse au livreur la fixation de son prix et des modalités de sa prestation. 10 000 € dépassent 13 % du plafond annuel de la sécurité sociale de 2026. Il adhère seul à l’assurance volontaire en matière d’accidents du travail ; aucune plateforme n’a souscrit de contrat collectif. Sa cotisation au titre de 2026, d’un montant P, n’excède pas le plafond de D. 7342-2. Le lundi 15 février 2027, il adresse par voie électronique à A et à B une demande de remboursement, avec le justificatif de sa cotisation et les documents du II de l’article 242 bis établis par A, B et C.",
+      "expected": "A rembourse 60 % de P (30 000 / 50 000) et B 20 % de P (10 000 / 50 000). C ne remplit pas les conditions de L. 7342-1 et n’est pas au nombre des plateformes tenues entre lesquelles D. 7342-4 répartit la charge ; ce texte ne met à la charge ni de A ni de B la part de 20 % de P correspondant au chiffre d’affaires réalisé par C. La demande peut être faite gratuitement et par voie électronique.",
+      "reasoning": "D. 7342-1 rend A et B tenues de la cotisation de 2026, leur chiffre d’affaires de l’année au titre de laquelle elle est acquittée atteignant le seuil. D. 7342-4 s’applique dès lors que plusieurs plateformes sont tenues : chacune rembourse au prorata du chiffre d’affaires réalisé par son intermédiaire, rapporté au chiffre d’affaires total réalisé dans l’année par l’intermédiaire des plateformes de L. 7341-1, c’est-à-dire toutes celles de l’article 242 bis, C comprise : 50 000 €. La seconde phrase de L. 7342-4, qui ne retient que le chiffre d’affaires réalisé sur la plateforme, va dans le même sens. D. 7342-5 subordonne la prise en charge à une demande justifiant des dépenses et du chiffre d’affaires total, gratuite et électronique, et oblige A et B à informer le livreur de cette possibilité. Le contenu actuel du II de l’article 242 bis, texte fiscal hors corpus, n’est pas vérifié ici."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000043802821",
+        "LEGIARTI000039678044",
+        "LEGIARTI000033013018",
+        "LEGIARTI000039784489",
+        "LEGIARTI000039678035"
+      ],
+      "facts": "Un travailleur indépendant utilise depuis le 1er septembre 2024 la plateforme C, plateforme de mise en relation au sens de l’article 242 bis du code général des impôts, qui ne détermine pas les caractéristiques de ses prestations de ménage et n’en fixe pas le prix. C détient des évaluations de ses prestations. Le lundi 9 mars 2026, il demande à C, par le formulaire électronique de celle-ci qui confère date certaine à la réception, intervenue le même jour, l’ensemble de ses données et leur transmission directe à une autre plateforme, D, ce qui est techniquement possible. C répond le vendredi 10 avril 2026 ; variante : le mercredi 8 avril 2026.",
+      "expected": "C doit fournir, sur cette requête unique, dans un format structuré, couramment utilisé et lisible par machine, les données du I, notamment celles des 1° à 5° du II (immatriculation, date d’entrée en relation du 1er septembre 2024, données des prestations, revenus versés déduction faite des commissions, évaluations des douze derniers mois), et les transmettre directement à D, sans atteinte aux droits et libertés de tiers. Le 6° du II ne vise que les données attachées à la responsabilité sociale de L. 7342-1, dont les conditions ne sont pas réunies pour C. Le délai d’un mois court de la réception du lundi 9 mars 2026 et expire le jeudi 9 avril 2026 : la réponse du 10 avril est tardive, celle du 8 avril intervient dans le délai.",
+      "reasoning": "L. 7342-7, placé dans la section 1 « Dispositions communes », bénéficie aux travailleurs de L. 7341-1, et D. 7342-6 (version du 19 juillet 2021) vise les données détenues par la plateforme « mentionnée à l’article L. 7341-1 », sans condition de détermination du prix ; la restriction aux activités de transport avec chauffeur et de livraison à deux ou trois roues posée par L. 7342-8 porte sur la section 2 législative, dont L. 7342-7 ne fait pas partie. Le 6° du II, introduit par « le cas échéant », ne vise que les données attachées à la responsabilité sociale « qui lui incombe en vertu de l’article L. 7342-1 ». Le III impose la requête unique, la voie électronique conférant date certaine, la transmission directe lorsqu’elle est techniquement possible et le délai d’un mois à compter de la réception. Le 9 avril 2026 est un jeudi ; aucune prorogation n’est en cause."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L’article D. 7342-4 fait rembourser par chaque plateforme tenue, lorsque plusieurs le sont, les cotisations, contributions et frais au prorata du chiffre d’affaires réalisé par son intermédiaire, rapporté au chiffre d’affaires total réalisé au cours de l’année civile par l’intermédiaire des plateformes mentionnées à l’article L. 7341-1, lequel vise toute plateforme de mise en relation par voie électronique définie à l’article 242 bis du code général des impôts. L’article L. 7342-1 ne fait naître la responsabilité sociale que lorsque la plateforme détermine les caractéristiques de la prestation de service fournie ou du bien vendu et fixe son prix. La fraction des cotisations, contributions et frais correspondant au chiffre d’affaires réalisé par des plateformes qui ne remplissent pas ces conditions n’est ainsi remboursée par aucune plateforme tenue en application de D. 7342-4. Ce dénominateur doit-il être signalé au lecteur de L. 7342-1 ?",
+      "article_ids": [
+        "LEGIARTI000042648436",
+        "LEGIARTI000033013018",
+        "LEGIARTI000039784489"
+      ]
+    },
+    {
+      "question": "Les articles D. 7342-1 et D. 7342-6 appliquent les articles L. 7342-2 et L. 7342-7, placés dans la section 1 « Dispositions communes » du chapitre II, mais figurent dans la partie réglementaire sous la section 2 « Dispositions particulières », sous-section « Demande d’homologation ». L’article L. 7342-8 limite les dispositions de la section 2 législative aux travailleurs en lien avec des plateformes définis à l’article L. 7341-1 qui exercent la conduite d’une voiture de transport avec chauffeur ou la livraison de marchandises au moyen d’un véhicule à deux ou trois roues, motorisé ou non. Un renvoi ou un intitulé doit-il éviter de lire ces deux articles réglementaires comme réservés à ces deux activités ?",
+      "article_ids": [
+        "LEGIARTI000042648461",
+        "LEGIARTI000043802821",
+        "LEGIARTI000033013018",
+        "LEGIARTI000039784485",
+        "LEGIARTI000039678044",
+        "LEGIARTI000039678035"
+      ]
+    }
+  ]
+}
