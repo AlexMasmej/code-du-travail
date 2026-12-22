@@ -1,0 +1,43 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-edd7f44647963c0772be9abdad9db204370594ba0e9e0e29f3cffe2cba0d1e79",
+  "conclusion": "arbitrage-requis",
+  "text": "Pas entièrement : les deux textes n’emploient pas le même critère. Pour une opération transfrontalière, L. 2372-3 rend applicables L. 2352-3 à L. 2352-8. L. 2352-5 fait désigner les membres par les organisations syndicales parmi leurs élus aux comités sociaux et économiques ou leurs représentants syndicaux ; L. 2352-6 les fait élire directement lorsqu’il n’existe pas d’organisation syndicale dans la société, l’entreprise ou l’établissement. D. 2372-10, lui, répartit les sièges français entre membres désignés et membres élus selon la part des effectifs des entités qui ont ou non « un représentant ou un élu ». Les deux critères coïncident lorsque les élus d’une entité sont présentés par des organisations syndicales et que les entités sans élu n’ont pas d’organisation syndicale. Ils divergent pour une entité dont les élus ont été élus hors de toute liste syndicale et où n’existe aucune organisation syndicale : D. 2372-10 la range parmi les entités qui ont un élu, donc dans la part des membres désignés, alors qu’aucune organisation ne peut y désigner et que L. 2352-6 prévoit l’élection directe. Lecture A : la loi prévaut ; la part de cette entité va aux membres élus. Lecture B : le critère réglementaire s’applique tel quel (D. 2372-10 ou, si toutes les entités ont un élu, D. 2372-6) et les sièges correspondants sont pourvus par désignation des organisations présentes dans les autres entités. Rédaction commune testée, qui retient la lecture A : dans D. 2372-6 et dans les deux alinéas de D. 2372-10, remplacer la présence d’« un représentant ou un élu » par l’existence d’une organisation syndicale au sens de l’article L. 2352-6 ; ainsi, au deuxième alinéa de D. 2372-10, « ayant ou non un représentant ou un élu » devient « dans lesquels existe ou non une organisation syndicale ». Elle tranche un conflit que les textes ne règlent pas expressément ; la même question se pose pour D. 2352-10 dans la société européenne. Les autres alinéas sont inchangés.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000019719863",
+      "analysis": "D. 2372-10 (version du 2 novembre 2008) vise le cas où seules certaines sociétés, filiales et établissements ont un représentant ou un élu. Les membres sont alors soit désignés selon D. 2372-6 à D. 2372-9, soit élus selon D. 2372-11, en nombres déterminés à la représentation proportionnelle au plus fort reste d’après la part des effectifs cumulés des entités ayant ou non un représentant ou un élu. Son critère est la présence d’un représentant ou d’un élu, non celle d’une organisation syndicale."
+    },
+    {
+      "article_id": "LEGIARTI000035652836",
+      "analysis": "L. 2352-6 (version du 1er janvier 2018), applicable par L. 2372-3, fait élire directement les représentants au groupe spécial de négociation, selon les règles du comité social et économique, lorsqu’il n’existe pas d’organisation syndicale dans la société ou dans l’établissement ou l’entreprise implanté en France. Son critère est l’absence d’organisation syndicale."
+    },
+    {
+      "article_id": "LEGIARTI000035653175",
+      "analysis": "L. 2352-5 (version du 1er janvier 2018), applicable par L. 2372-3, fait désigner les membres par les organisations syndicales parmi leurs élus aux comités sociaux et économiques ou leurs représentants syndicaux, sur la base des dernières élections, avec répartition des sièges entre collèges puis entre organisations à la proportionnelle au plus fort reste. La désignation suppose donc une organisation syndicale présente."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000019719863", "LEGIARTI000035652836", "LEGIARTI000035653175"],
+      "facts": "Une opération transfrontalière ouvre cinq sièges à la France au groupe spécial de négociation. La société A, huit cents salariés, a un comité social et économique dont tous les élus ont été présentés par deux organisations syndicales. Sa filiale B, deux cents salariés, n’a ni élu, ni représentant, ni organisation syndicale.",
+      "source_outcome": "D. 2372-10 s’applique : 80 % des effectifs relèvent d’une entité avec élus, d’où quatre membres désignés par les organisations de A (L. 2352-5) et un membre élu directement par les salariés (L. 2352-6, D. 2372-11). Les deux critères coïncident.",
+      "draft_outcome": "Le critère de l’organisation syndicale donne la même partition : quatre désignés, un élu. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000019719863", "LEGIARTI000035652836", "LEGIARTI000035653175"],
+      "facts": "Même opération. La filiale B a un comité social et économique dont les élus ont tous été élus au second tour sur des candidatures libres ; aucune organisation syndicale n’y existe. A est inchangée.",
+      "source_outcome": "Toutes les entités ont un élu : D. 2372-10 ne s’applique pas à la lettre, et D. 2372-6 fait désigner les cinq membres par les organisations syndicales, y compris pour la part de B. Or L. 2352-6 prévoit l’élection directe là où il n’existe pas d’organisation syndicale. Lecture A : la loi prévaut et la part de B donne un membre élu. Lecture B : les cinq membres sont désignés par les organisations de A. Le choix relève d’un arbitrage.",
+      "draft_outcome": "Le critère de l’organisation syndicale range B parmi les entités sans organisation : un membre est élu directement par ses salariés et quatre sont désignés. La rédaction testée impose la lecture A."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000019719863", "LEGIARTI000035652836", "LEGIARTI000035653175"],
+      "facts": "Même opération, mais ni A ni B n’ont d’élu, de représentant ou d’organisation syndicale.",
+      "source_outcome": "Aucune entité n’a de représentant ou d’élu : D. 2372-10 ne s’applique pas. Les cinq membres sont élus directement (D. 2372-11, L. 2352-6).",
+      "draft_outcome": "Aucune organisation syndicale n’existe : élection directe des cinq membres. Le résultat est le même."
+    }
+  ]
+}
