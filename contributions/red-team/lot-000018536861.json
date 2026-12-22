@@ -1,0 +1,50 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018536861",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018536861",
+        "LEGIARTI000018536855",
+        "LEGIARTI000006901457",
+        "LEGIARTI000006901460"
+      ],
+      "facts": "Une salariée réclame 420 € de salaire à son employeur privé. Elle travaille exclusivement dans son établissement de production du ressort A, a contracté son engagement en B et habite en D. Le siège où l’employeur est établi est en C. Les quatre ressorts français sont distincts. Le contrat désigne exclusivement le conseil de C.",
+      "expected": "La salariée peut choisir A, B ou C. La clause d’exclusivité est réputée non écrite. C reste possible au titre du choix légal. D ne résulte pas du seul domicile dans ce cas.",
+      "reasoning": "L. 1411-1 et L. 1411-4 rattachent cette créance contractuelle aux prud’hommes sans seuil de montant. R. 1412-1, 1°, désigne A. Le passage au singulier dans la dernière phrase maintient les deux options du salarié. Même si C est une option permise, en imposer l’exclusivité écarterait A et B. Les deux rédactions de R. 1412-4 neutralisent cette dérogation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018536861",
+        "LEGIARTI000006901457",
+        "LEGIARTI000006901460"
+      ],
+      "facts": "Un employeur privé réclame au salarié la restitution d’un trop-perçu de salaire. Le travail est intégralement accompli au domicile du salarié en A, sans présence dans un établissement. L’engagement a été conclu en B et l’employeur est établi en C, ressorts français distincts. Variante où le salarié agit lui-même en paiement d’un rappel de salaire.",
+      "expected": "Pour sa demande initiale, l’employeur doit saisir le conseil de A. Dans la variante, le salarié peut saisir A, B ou C.",
+      "reasoning": "Le différend relève dans les deux sens de L. 1411-1 et L. 1411-4. Le 2° de R. 1412-1 fixe le rattachement de base au domicile en cas de travail à domicile. Dans la source et le brouillon, seul le salarié est sujet de la phrase ouvrant les choix supplémentaires."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018536861",
+        "LEGIARTI000018536857",
+        "LEGIARTI000006901457",
+        "LEGIARTI000039278825"
+      ],
+      "facts": "Deux conseils A et B existent déjà dans le ressort d’un même tribunal judiciaire. Une nouvelle délimitation, sans création ni suppression de conseil et sans règle transitoire spéciale, transfère le 1er octobre 2026 une commune de A à B. L’établissement où tout le travail est accompli, le lieu d’engagement et le siège de l’employeur se trouvent dans cette commune. Une demande salariale est régulièrement introduite en A le 30 septembre. Variante où elle est introduite pour la première fois le 2 octobre.",
+      "expected": "A reste compétent pour statuer dans le premier cas. Dans le second, les trois rattachements conduisent désormais à B.",
+      "reasoning": "L. 1422-1 permet plusieurs conseils dans le ressort d’un tribunal judiciaire. Pour ce litige de L. 1411-1, R. 1412-3 maintient le conseil initialement saisi si la procédure a été introduite avant la modification. La réécriture déplace la subordonnée sans déplacer cette limite. Après la modification, une nouvelle demande suit R. 1412-1."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment présenter les options territoriales du salarié sans faire croire que la compétence exclusive des prud’hommes prévue par L. 1411-4 permet de désigner contractuellement un conseil unique ?",
+      "article_ids": [
+        "LEGIARTI000018536861",
+        "LEGIARTI000018536855",
+        "LEGIARTI000006901457",
+        "LEGIARTI000006901460"
+      ]
+    }
+  ]
+}
