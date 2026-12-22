@@ -1,0 +1,56 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018532577",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018532563",
+        "LEGIARTI000018532336",
+        "LEGIARTI000018532328",
+        "LEGIARTI000018532324"
+      ],
+      "facts": "Un maître d’ouvrage aménage un bureau fermé pour huit occupants permanents, sans travail physique ni pollution propre autre que la présence humaine. La ventilation est mécanique. L’air neuf est pris à l’extérieur hors des sources de pollution. L’installation prévoit 190 m³/h d’air neuf et 50 m³/h d’air recyclé filtré provenant d’un second bureau à pollution non spécifique. Aucun risque particulaire sur l’air neuf n’est identifié.",
+      "expected": "Malgré 240 m³/h au total, il manque 10 m³/h d’air neuf dans les deux rédactions.",
+      "reasoning": "Le renvoi de R. 4212-1 impose dès la conception les règles de ventilation du bureau. R. 4222-6 exige 8 × 25 = 200 m³/h. Selon R. 4222-8, filtrer l’air recyclé ne permet pas de le compter dans ce minimum."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018532563",
+        "LEGIARTI000018532555",
+        "LEGIARTI000018532336",
+        "LEGIARTI000018532328",
+        "LEGIARTI000018532324"
+      ],
+      "facts": "Un maître d’ouvrage aménage un bureau fermé pour huit occupants permanents, sans travail physique ni pollution propre autre que la présence humaine. La ventilation est mécanique. L’air neuf est pris à l’extérieur hors des sources de pollution. Le projet introduit 200 m³/h d’air neuf. Il existe un risque établi de particules solides en suspension dans l’air extérieur. Le seul filtre est sur la branche de recyclage qui ramène 50 m³/h depuis un autre bureau à pollution non spécifique, avant le mélange des deux flux.",
+      "expected": "Le débit minimal est atteint, mais le maître d’ouvrage doit aussi prévoir la filtration de l’air neuf dans les deux textes.",
+      "reasoning": "L’introduction mécanique et le risque particulaire réunissent les conditions du 1° de R. 4212-5. Le filtre qui ne traite que l’air recyclé répond à une obligation distincte de R. 4222-8. Le calcul de 200 m³/h ne dispense pas du traitement requis."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018532563",
+        "LEGIARTI000018532555",
+        "LEGIARTI000018532336",
+        "LEGIARTI000018532328",
+        "LEGIARTI000018532324",
+        "LEGIARTI000018532322"
+      ],
+      "facts": "Un maître d’ouvrage aménage un bureau fermé pour huit occupants permanents, sans travail physique ni pollution propre autre que la présence humaine. La ventilation est mécanique. L’air neuf est pris à l’extérieur hors des sources de pollution. Le projet prévoit 200 m³/h d’air neuf filtré et 50 m³/h d’air recyclé issu des sanitaires voisins. Après filtration, ce dernier flux reste pollué et est dirigé vers le bureau.",
+      "expected": "Les deux textes imposent d’empêcher l’arrivée de ce flux pollué, même si le débit d’air neuf suffit.",
+      "reasoning": "R. 4222-3 classe les sanitaires parmi les locaux à pollution spécifique. R. 4212-5 impose au maître d’ouvrage de prévenir la pénétration d’air pollué de cette provenance. Pour le recyclage, R. 4222-9 interdit précisément cet envoi. Ni le filtre ni les 200 m³/h d’air neuf n’écartent cette interdiction."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Pour un bureau ventilé mécaniquement, comment distinguer dès la conception le débit d’air neuf, la filtration de chaque flux et l’interdiction de recycler l’air pollué des sanitaires ?",
+      "article_ids": [
+        "LEGIARTI000018532563",
+        "LEGIARTI000018532555",
+        "LEGIARTI000018532336",
+        "LEGIARTI000018532328",
+        "LEGIARTI000018532324",
+        "LEGIARTI000018532322"
+      ]
+    }
+  ]
+}
