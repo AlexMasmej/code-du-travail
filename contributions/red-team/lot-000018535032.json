@@ -1,0 +1,51 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000018535032",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000018535032",
+        "LEGIARTI000018050515",
+        "LEGIARTI000006902214",
+        "LEGIARTI000018535056"
+      ],
+      "facts": "En novembre 2026, une société européenne se constitue en France par création d’une filiale commune, sans régime de participation préexistant. Le périmètre complet et stable compte 900 salariés en France, 33 en Allemagne, 33 en Espagne et 34 en Italie. Les douze membres du groupe spécial de négociation votent sur la clôture des négociations engagées et l’application des règles nationales d’information et de consultation dans les États membres où la société emploie des salariés. Seuls huit membres issus de France votent pour.",
+      "expected": "La décision échoue malgré huit voix sur douze et 800 salariés représentés sur 1 000. Les votes favorables proviennent d’un seul État.",
+      "reasoning": "Selon L. 2352-3 et R. 2352-5, la France, à exactement 90 %, reçoit neuf sièges et chacun des trois autres États un siège. Dans les deux versions de D. 2352-16, un membre issu de France représente 900 / 9 = 100 salariés. Le deuxième alinéa de L. 2352-13 exige aussi que les membres favorables soient issus d’au moins deux États membres."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018535032",
+        "LEGIARTI000018050515",
+        "LEGIARTI000006902214",
+        "LEGIARTI000018535056"
+      ],
+      "facts": "En novembre 2026, une société européenne se constitue en France par création d’une filiale commune, sans régime de participation préexistant. Le périmètre complet et stable compte 900 salariés en France, 33 en Allemagne, 33 en Espagne et 34 en Italie. Les douze membres du groupe spécial de négociation votent sur la clôture des négociations engagées et l’application des règles nationales d’information et de consultation dans les États membres où la société emploie des salariés. Seuls six membres issus de France, le membre issu d’Allemagne et celui issu d’Espagne votent pour.",
+      "expected": "Les huit voix issues de trois États satisfont aux conditions de nombre de membres et de provenance. La décision échoue car ces membres représentent seulement 666 salariés sur 1 000.",
+      "reasoning": "L. 2352-3 et R. 2352-5 donnent neuf sièges à la France et un à chacun des autres États. Dans la source et la réécriture de D. 2352-16, les divisions sont exactes. Les voix favorables pèsent 6 × 100 + 33 + 33 = 666. L’arrondi prévu pour le poids individuel ne réduit pas le seuil de L. 2352-13. Trois fois 666 vaut 1 998, en dessous de deux fois 1 000."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000018535032",
+        "LEGIARTI000018050515",
+        "LEGIARTI000006902214",
+        "LEGIARTI000018535056"
+      ],
+      "facts": "En novembre 2026, une société européenne se constitue en France par création d’une filiale commune, sans régime de participation préexistant. Le périmètre complet et stable compte 900 salariés en France, 33 en Allemagne, 33 en Espagne et 34 en Italie. Les douze membres du groupe spécial de négociation votent sur la clôture des négociations engagées et l’application des règles nationales d’information et de consultation dans les États membres où la société emploie des salariés. Seuls six membres issus de France, le membre issu d’Allemagne et celui issu d’Italie votent pour.",
+      "expected": "Les conditions sont réunies avec huit membres sur douze issus de trois États et 667 salariés représentés. La décision est adoptée et les dispositions du chapitre III ne s’appliquent pas.",
+      "reasoning": "Les neuf sièges français et les trois sièges unitaires résultent de L. 2352-3 et R. 2352-5. D. 2352-16 donne dans les deux rédactions 6 × 100 + 33 + 34 = 667 salariés. Trois fois 667 vaut 2 001, au-dessus de 2 000. Les deux tiers des membres sont exactement atteints et la pluralité d’États est établie. L. 2352-13 attache à cette décision l’exclusion du chapitre III. La constitution par filiale commune écarte la restriction propre à la transformation."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Lors du vote de clôture des négociations d’une société européenne, comment passer des sièges par État aux salariés représentés et vérifier séparément la provenance des voix et les deux seuils des deux tiers ?",
+      "article_ids": [
+        "LEGIARTI000018535032",
+        "LEGIARTI000018050515",
+        "LEGIARTI000006902214",
+        "LEGIARTI000018535056"
+      ]
+    }
+  ]
+}
