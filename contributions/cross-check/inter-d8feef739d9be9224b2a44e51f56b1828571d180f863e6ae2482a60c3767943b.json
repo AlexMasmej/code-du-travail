@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d8feef739d9be9224b2a44e51f56b1828571d180f863e6ae2482a60c3767943b",
+ "conclusion": "regrouper",
+ "text": "Seulement les canalisations de combustibles. R. 4227-19, dans la section « Chauffage des locaux » des règles d'utilisation des lieux de travail (risques d'incendie et d'explosion), impose que les canalisations amenant les liquides ou gaz combustibles aux appareils fixes de production-émission de chaleur soient entièrement métalliques et assemblées par soudure, puis interdit « l'emploi des conduites en plomb ». Le second alinéa précise le premier : le plomb, métal à bas point de fusion, satisfait formellement l'exigence d'une canalisation métallique mais résiste mal au feu ; son exclusion complète la règle sur les canalisations de combustibles. Le contexte (section chauffage, finalité incendie-explosion) et l'enchaînement des deux phrases interdisent d'en faire une prohibition générale visant les conduites d'eau ou d'évacuation, qui relèvent d'autres réglementations. R. 4216-17, dans les règles de conception des lieux de travail (version en vigueur jusqu'au 1er janvier 2027), impose de concevoir et réaliser les bâtiments de manière à respecter R. 4227-18 à R. 4227-20 ; il transpose la même règle, avec la même portée, au stade de la construction. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532105", "analysis": "R4227-19 exige des canalisations de combustibles alimentant les appareils fixes de chauffage qu'elles soient entièrement métalliques et soudées, et interdit l'emploi des conduites en plomb, dans le cadre du risque incendie-explosion."},
+  {"article_id": "LEGIARTI000018532402", "analysis": "R4216-17 (en vigueur jusqu'au 1er janvier 2027) impose de concevoir les bâtiments de manière à respecter notamment R. 4227-18 à R. 4227-20 sur le chauffage et les réglementations particulières des installations de chauffage, de gaz et de produits pétroliers."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532105", "LEGIARTI000018532402"], "facts": "Le maître d'ouvrage d'un atelier prévoit une alimentation en gaz de la chaudière par tube de cuivre brasé.", "source_outcome": "Non conforme : canalisation de combustible devant être métallique et soudée, conçue ainsi dès la construction.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532105"], "facts": "L'alimentation en fioul d'un générateur d'air chaud fixe utilise une conduite en plomb.", "source_outcome": "Interdite par le second alinéa de R. 4227-19.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532105", "LEGIARTI000018532402"], "facts": "Un ancien réseau d'évacuation des eaux usées en plomb subsiste dans le bâtiment.", "source_outcome": "Hors champ de R. 4227-19 : l'interdiction ne vise que les canalisations de combustibles ; d'autres règles peuvent s'appliquer.", "draft_outcome": "Même solution."}
+ ]
+}
