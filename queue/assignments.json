@@ -19438,14 +19438,16 @@
       "unit": "lot-000018050546",
       "mission": "red-team",
       "basis": "draft-adf820820f9f11db173481c1b960dd30bf2929befa04758dd392c1e16d1677e2",
-      "status": "review",
+      "status": "released",
       "pr": 2633,
       "assigned_at": "2026-12-10T01:27:46Z",
       "expires_at": "2026-12-12T01:27:46Z",
       "notified": "active",
       "checked_head": "45ead3d6775cad816a1b764dc647fd1f0a99ebf5",
       "file_matches": true,
-      "next_status_check": "2026-12-23T03:23:10Z"
+      "next_status_check": "2026-12-23T03:23:10Z",
+      "reason": "texte ou constats modifiés depuis l'attribution",
+      "finished_at": "2026-12-22T22:10:21Z"
     },
     "2632": {
       "owner": "AlexMasmej",
@@ -76380,13 +76382,14 @@
       "unit": "lot-000018050546",
       "mission": "simplify",
       "basis": "shorten-adf820820f9f11db173481c1b960dd30bf2929befa04758dd392c1e16d1677e2",
-      "status": "review",
+      "status": "done",
       "pr": 11266,
       "assigned_at": "2026-12-19T09:06:22Z",
       "expires_at": "2026-12-21T09:06:22Z",
       "notified": "active",
       "checked_head": "3dca191fb7132330980bb2466a2a53d63bd2aae6",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-22T22:10:21Z"
     },
     "11265": {
       "owner": "NicolasVidl",
@@ -81121,7 +81124,7 @@
       "notified": "active"
     }
   },
-  "updated_at": "2026-12-22T22:09:28Z",
+  "updated_at": "2026-12-22T22:11:41Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -91529,7 +91532,7 @@
       "mode": "durable",
       "until": "2026-12-12T04:27:07Z",
       "status": "expired",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "2632": {
       "evidence": "self-declared",
@@ -125809,7 +125812,7 @@
       "mode": "manual",
       "until": "2026-12-21T09:00:00Z",
       "status": "expired",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "11265": {
       "evidence": "self-declared",
@@ -128598,7 +128601,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-22T22:08:16Z",
+    "observed_at": "2026-12-22T22:10:21Z",
     "complete": true,
     "entries": [
       {
@@ -161038,13 +161041,6 @@
         "owner": "paulanatolievienne",
         "mission": "simplify",
         "unit": "lot-000048831021"
-      },
-      {
-        "pr": 11266,
-        "head": "3dca191fb7132330980bb2466a2a53d63bd2aae6",
-        "owner": "paulanatolievienne",
-        "mission": "simplify",
-        "unit": "lot-000018050546"
       },
       {
         "pr": 11268,
