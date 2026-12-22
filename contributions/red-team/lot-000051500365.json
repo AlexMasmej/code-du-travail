@@ -1,0 +1,64 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000051500365",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000051500365",
+        "LEGIARTI000051496288",
+        "LEGIARTI000051500368"
+      ],
+      "facts": "Le 3 décembre 2026, une salariée détient une habilitation limitée au voisinage de pièces nues sous tension et une attestation médicale délivrée pour ces opérations le 2 octobre 2025. Elle vient d’obtenir le document de formation agréée pour les travaux sous tension. L’employeur ne lui a délivré aucun nouveau titre.",
+      "expected": "Elle ne peut pas effectuer les travaux sous tension sur ces seuls justificatifs. Il manque au moins l’habilitation spécifique de l’employeur.",
+      "reasoning": "R. 4544-10 limite le titre aux opérations autorisées. Dans les deux versions de R. 4544-11, le document de formation précède la délivrance du titre spécifique et ne s’y substitue pas. La durée de cinq ans prévue par R. 4544-11-1 concerne l’attestation médicale et n’élargit pas le titre."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051500365",
+        "LEGIARTI000051496288"
+      ],
+      "facts": "Le médecin du travail examine un salarié le 12 novembre 2025 et lui délivre ce jour-là l’attestation pour travaux sous tension. En décembre 2026, l’employeur, qui en a reçu copie, veut la détruire parce que le médecin en a déjà versé une au dossier médical. Le salarié exerce toujours les mêmes fonctions.",
+      "expected": "L’employeur conserve sa copie. En décembre 2026, moins de cinq ans se sont écoulés depuis la délivrance.",
+      "reasoning": "Dans les deux rédactions de R. 4544-11-1, la conservation par l’employeur pendant toute la validité de l’attestation exigée par R. 4544-11 se cumule avec le versement au dossier par le médecin. Le raccourci sur les ministres qui fixent le modèle ne modifie aucune de ces obligations."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000051500365",
+        "LEGIARTI000051496290",
+        "LEGIARTI000043894091"
+      ],
+      "facts": "Le médecin du travail refuse l’attestation demandée pour des travaux sous tension. Le salarié ne conteste pas ce refus mais l’employeur veut le contester et soutient que seul le salarié peut agir et que le médecin doit être partie à l’instance.",
+      "expected": "L’employeur peut lui-même saisir le conseil de prud’hommes selon la procédure accélérée au fond. Il informe le médecin, qui n’est pas partie au litige. Le conseil peut confier une mesure d’instruction au médecin inspecteur territorialement compétent.",
+      "reasoning": "R. 4544-11-2 ouvre directement le recours aux deux intéressés pour le refus visant R. 4544-11. La formule abrégée conserve le renvoi aux seuls II à IV de L. 4624-7, dont le II permet cette instruction sans la rendre obligatoire."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049743379",
+        "LEGIARTI000049743381"
+      ],
+      "facts": "La mise hors tension d’un ouvrage a été convenue. L’exploitant a accusé réception de la demande de l’employeur et fixé avec lui la partie concernée et les horaires de travail. À l’heure de début prévue, l’employeur ne possède que cet accusé de réception qui n’atteste aucune opération réalisée.",
+      "expected": "L’employeur ne peut pas commencer. Il doit détenir le document daté et signé de l’exploitant attestant la mise hors tension ou la consignation, avec le périmètre et les indications de dates et d’heures requis.",
+      "reasoning": "La source et la réécriture distinguent la réception de la demande et la programmation des travaux (R. 4544-21) de la preuve de l’opération (R. 4544-22). Une date certaine de réception de la demande ne prouve pas cette opération."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000049743381",
+        "LEGIARTI000049743383"
+      ],
+      "facts": "La première attestation couvre la journée. À midi l’employeur suspend les travaux, vérifie que le périmètre est libre et adresse à l’exploitant l’avis régulier de cessation. À 14 heures, l’exploitant confirme oralement que la situation est inchangée. Aucune nouvelle attestation n’a été obtenue.",
+      "expected": "L’employeur ne peut pas reprendre à 14 heures sur la foi de l’attestation du matin et de la confirmation orale. Il lui faut une nouvelle attestation de mise hors tension ou de consignation.",
+      "reasoning": "Dans les deux textes, R. 4544-23 attache cette obligation à l’envoi de l’avis, y compris en cas de suspension. Elle ne dépend pas d’une remise effective sous tension. Le document initial de R. 4544-22 ne suffit donc plus."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "Comment rapprocher le recours contre le refus d’attestation pour travaux sous tension des pouvoirs d’instruction du conseil de prud’hommes sans soumettre ce recours particulier aux conditions du I de L. 4624-7 ?",
+      "article_ids": [
+        "LEGIARTI000051500365",
+        "LEGIARTI000051496290",
+        "LEGIARTI000043894091"
+      ]
+    }
+  ]
+}
