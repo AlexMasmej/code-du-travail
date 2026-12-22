@@ -107,6 +107,18 @@ class MeasuringTest(unittest.TestCase):
         self.assertIn("C1, L1–2 · Montant", rows[0])
         self.assertIn("C2 · 20", rows[1])
 
+    def test_jo_links_are_scoped_to_the_checked_article_versions(self):
+        manifest = measure.read_json(measure.ROOT / "corpus/manifest.json")
+        self.assertEqual(set(manifest["external_facsimile_articles"]), set(measure.JO_REFERENCES))
+        self.assertEqual(len(measure.JO_REFERENCES), 4)
+        for key, anchor in measure.JO_REFERENCES.items():
+            article = {"id": key, "requires_facsimile": True}
+            link, = measure.notes_flow(article, False)
+            self.assertIn("https://www.codedutravail.tech/v1/#" + anchor, link.text)
+            self.assertEqual(list(measure.notes_flow({"id": key}, False)), [])
+        note, = measure.notes_flow({"id": "unknown", "requires_facsimile": True}, False)
+        self.assertIn("Vérifier le fac-similé", note.getPlainText())
+
     def test_empty_note_markup_and_reviewed_incorporation(self):
         self.assertEqual(list(measure.notes_flow(
             {"number": "L1", "note": "", "note_html": "<p><br/></p>"}, False)), [])
@@ -131,6 +143,65 @@ class MeasuringTest(unittest.TestCase):
         record["sections"][0]["incorporated_note_ids"] = ["3"]
         with self.assertRaises(ValueError):
             measure.groups(self.articles, record)
+
+    def test_renvois_require_both_pinned_inputs(self):
+        for name in audit.RENVOIS_SHA256:
+            self.write(name, [])
+            with self.assertRaisesRegex(ValueError, "Empreinte"):
+                audit.read_alerts(self.root)
+        with patch.dict(audit.RENVOIS_SHA256, {"renvois.json": audit.hashlib.sha256(b"[]").hexdigest()}):
+            with self.assertRaisesRegex(ValueError, "renvois-v2.json"):
+                audit.read_alerts(self.root)
+
+    def test_renvois_keep_note_and_regrouping_distinct_from_number_hits(self):
+        self.articles[0].update(text="L. 12-3-1 et L. 12-30", note="L. 12‑3")
+        self.write("corpus/articles/lot.json", self.articles)
+        current = dict(mission="simplify", unit="lot", sections=[
+            dict(article_ids=["1", "2"], text="L.\u00a012-3, L12-3 et L. 12 - 3 - 1.", incorporated_note_ids=["1"])])
+        self.write("contributions/simplify/lot.json", current)
+        alert = dict(id=1, lien_article="/1", article_qui_cite="L1", texte_cite="Code du travail",
+                     article_cite="L12-3", subdivision="2°", statut="subdivision absente")
+        proposal = dict(current, sections=[dict(article_ids=["1"], text="Texte."),
+                                           dict(article_ids=["2"], text="L12-3")])
+        alerts = [alert, dict(alert, id=2, article_cite="25 bis", texte_cite="Loi")]
+        row, bare = audit.renvois(self.root, alerts, "lot", proposal)["signalements"]
+        self.assertEqual((row["occurrences_source"], row["occurrences_note"]), (0, 1))
+        self.assertEqual(row["integree"], dict(ids=["1", "2"], note_incorporee=True, occurrences=2))
+        self.assertEqual(row["proposition"], dict(ids=["1"], note_incorporee=False, occurrences=0))
+        self.assertEqual(row["subdivision"], "2°")
+        self.assertTrue(row["section_modifiee"])
+        self.assertEqual(row["variation_occurrences"], -2)
+        self.assertIsNone(bare["variation_occurrences"])
+        self.assertIsNone(bare["proposition"]["occurrences"])
+        for bad in (dict(alert, source_id="2"), dict(alert, article_qui_cite="L2"), dict(alert, lien_article="/3")):
+            with self.assertRaisesRegex(ValueError, "citante"):
+                audit.renvois(self.root, [bad])
+        with self.assertRaisesRegex(ValueError, "inconnu"):
+            audit.renvois(self.root, alerts, "autre")
+        with self.assertRaisesRegex(ValueError, "proposition"):
+            audit.renvois(self.root, alerts, "lot", dict(proposal, unit="autre"))
+        with self.assertRaisesRegex(ValueError, "Couverture"):
+            audit.renvois(self.root, alerts, "lot", dict(proposal, sections=proposal["sections"][:1]))
+
+    def test_renvois_rank_repetitions_only_with_unambiguous_internal_anchors(self):
+        anchor = '<a href="?cidTexte=LEGITEXT000006072050&amp;idArticle=3">L. 12-3</a>'
+        owners = {r: ("lot", dict(id=r, text_html=anchor, number="L" + r)) for r in ("1", "2", "3")}
+        owners["3"][1]["number"] = "L12-3"
+        sentence = "Le délai court dès la notification prévue à l’article L. 12-3."
+        current = {"lot": {r: dict(ids=[r], text=sentence) for r in ("1", "2")}}
+        lead, = audit.repeated_passages(current, owners, set())
+        self.assertEqual(lead["passage"], sentence)
+        self.assertEqual(lead["cibles"], ["L12-3"])
+        self.assertEqual(lead["mots_repetes"], audit.words(sentence))
+        for ref in owners:
+            self.assertFalse(audit.repeated_passages(current, owners, {ref}))
+        for invalid in (anchor * 2, anchor.replace("000006072050", "000006072051"),
+                        anchor.replace("idArticle=3", "idArticle=4")):
+            owners["1"][1]["text_html"] = invalid
+            self.assertFalse(audit.repeated_passages(current, owners, set()))
+        owners["1"][1]["text_html"] = anchor
+        current["lot"]["2"]["text"] = sentence.replace("dès", "avant")
+        self.assertFalse(audit.repeated_passages(current, owners, set()))
 
     def test_paired_scores_and_blinding(self):
         dest = self.root / "audit"
