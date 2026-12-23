@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-eb89c0b33d2463f07fc3325f3e65e29ca92a58837d018b7816fed17654d2d8b1",
+ "conclusion": "regrouper",
+ "text": "Non. R. 4412-97-3 I 4° permet de se dispenser du repérage amiante, en appliquant les mesures de protection comme si l'amiante était présent, lorsque l'opération vise une réparation ou une maintenance corrective et « relève à la fois » des interventions du 2° de R. 4412-94 (interventions sur des matériaux susceptibles d'émettre des fibres, par opposition aux travaux de retrait ou d'encapsulage du 1°) et du premier niveau d'empoussièrement de R. 4412-98 (hors lot). R. 4412-96 8° définit les phases opérationnelles comme les parties de l'opération, simultanées ou successives, susceptibles d'engendrer différents niveaux d'empoussièrement : le niveau d'une opération s'apprécie donc phase par phase, et une opération comportant une phase au-delà du premier niveau ne relève pas, dans son ensemble, du premier niveau. Le « à la fois » exige que l'opération entière se situe au premier niveau ; il s'agit d'une exception à l'obligation de repérage, d'interprétation stricte. Une seule phase dépassant ce niveau fait sortir l'opération du 4°, et le repérage préalable redevient obligatoire, sauf autre motif du I (urgence, risque excessif). Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000025819070", "analysis": "R4412-94 distingue les travaux de retrait ou d'encapsulage (1°) et les interventions susceptibles d'émettre des fibres d'amiante (2°)."},
+  {"article_id": "LEGIARTI000034665665", "analysis": "R4412-97-3 dispense du repérage dans des cas limités, dont la maintenance corrective relevant à la fois du 2° de R. 4412-94 et du premier niveau d'empoussièrement."},
+  {"article_id": "LEGIARTI000035725437", "analysis": "R4412-96 définit les phases opérationnelles comme les parties d'une opération susceptibles d'engendrer différents niveaux d'empoussièrement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000025819070", "LEGIARTI000034665665"], "facts": "Réparation d'une fuite par perçage ponctuel d'une cloison, toutes phases au premier niveau.", "source_outcome": "Dispense de repérage au titre du 4°, mesures comme si l'amiante était avéré.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000034665665", "LEGIARTI000035725437"], "facts": "Maintenance corrective dont la phase de découpe atteint le deuxième niveau.", "source_outcome": "Hors 4° : repérage préalable obligatoire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000025819070", "LEGIARTI000034665665"], "facts": "Retrait de dalles amiantées au premier niveau pour réparer un plancher.", "source_outcome": "Travaux du 1° de R. 4412-94 : 4° inapplicable.", "draft_outcome": "Même solution."}
+ ]
+}
