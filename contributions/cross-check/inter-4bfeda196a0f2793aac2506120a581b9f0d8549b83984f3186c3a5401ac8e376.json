@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4bfeda196a0f2793aac2506120a581b9f0d8549b83984f3186c3a5401ac8e376",
+ "conclusion": "arbitrage-requis",
+ "text": "Non, le renvoi est inexact. L. 1111-2 fixe les règles de calcul des effectifs « pour la mise en œuvre des dispositions du présent code » : il inclut les salariés temporaires et mis à disposition, à due proportion de leur temps de présence, sauf lorsqu'ils remplacent un salarié absent. R. 1111-1, qui se dit pris « en application » de cet article, exclut au contraire les salariés d'ETT, de groupement d'employeurs ou d'association intermédiaire du calcul des effectifs de l'entreprise utilisatrice pour la tarification des risques AT-MP. Cette tarification relève du code de la sécurité sociale, hors du champ de L. 1111-2 ; et un décret d'application ne peut retenir une règle contraire à la loi qu'il applique. La base légale réelle se trouve dans le code de la sécurité sociale (règles de seuil d'effectif et de tarification, hors lot), et l'article serait mieux placé dans la partie réglementaire de ce code. Il faut rectifier le visa ou déplacer le texte. Un arbitrage est requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000019353569", "analysis": "L1111-2 : intérimaires comptés."},
+  {"article_id": "LEGIARTI000041455681", "analysis": "R1111-1 : exclusion, renvoi inexact."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019353569", "LEGIARTI000041455681"], "facts": "Entreprise de 140 salariés et 20 intérimaires, taux AT-MP.", "source_outcome": "Intérimaires exclus pour la tarification.", "draft_outcome": "Même solution, base à rectifier."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019353569", "LEGIARTI000041455681"], "facts": "Même entreprise, seuil du CSE.", "source_outcome": "Intérimaires comptés.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019353569"], "facts": "Intérimaire remplaçant un salarié en congé maternité.", "source_outcome": "Exclu.", "draft_outcome": "Même solution."}
+ ]
+}
