@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from http.client import RemoteDisconnected
 from itertools import chain
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -1615,7 +1616,14 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 if want_review:
                     items = [item for item in all_comments(api, number) if item.get("user")]
                     want_review = review_state(items, reviewer, head, base)[2]
-                current = live_pr(api, number, branch)
+                try:
+                    current = live_pr(api, number, branch)
+                except RemoteDisconnected:
+                    # Only these final GETs are known to be read-only. A lost
+                    # response to a dispatch or comment could hide a write.
+                    summary.append(f"- #{number} · incident GitHub (RemoteDisconnected)")
+                    failed.append(number)
+                    continue
                 if ((retarget_sync or retarget_first or retarget_accepted)
                         and (background_rest(api) or 0) <= BACKGROUND_REST_FLOOR + 1):
                     summary.append(f"- #{number} · reprise du contrôle différée pour quota")

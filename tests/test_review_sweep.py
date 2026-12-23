@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+from http.client import RemoteDisconnected
 from pathlib import Path
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
@@ -2786,6 +2787,39 @@ class SweepAdmissionTests(unittest.TestCase):
     def inspect(self, **kwargs):
         return sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
                      state=self.state, base=BASE, **kwargs)
+
+    def test_live_pr_disconnect_reports_only_that_pr_and_continues_without_retry(self):
+        for number in (9, 10):
+            self.add(number)["updatedAt"] = stamp(-1200)
+        def request(endpoint, payload=None):
+            if endpoint == "pulls/9":
+                self.reads.append(endpoint)
+                raise RemoteDisconnected("Remote end closed connection without response")
+            return self.request(endpoint, payload)
+        self.api.request.side_effect = request
+        summary = []
+        self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, summary,
+                               state=self.state, base=BASE), [9])
+        self.assertIn("- #9 · incident GitHub (RemoteDisconnected)", summary)
+        self.assertEqual(self.reads.count("pulls/9"), 1)
+        self.assertNotIn("review.yml:9", self.state["dispatches"])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "10", "head": HEAD, "base": BASE}})])
+
+    def test_live_pr_disconnect_handling_excludes_quota_and_ambiguous_dispatch(self):
+        self.add(9)["updatedAt"] = stamp(-1200)
+        self.api.request.side_effect = GitHubRateLimit("quota")
+        with self.assertRaises(GitHubRateLimit):
+            self.inspect()
+        def request(endpoint, payload=None):
+            result = self.request(endpoint, payload)
+            if payload is not None:
+                raise RemoteDisconnected()
+            return result
+        self.api.request.side_effect = request
+        with self.assertRaises(RemoteDisconnected):
+            self.inspect()
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
 
     def test_overdue_native_request_is_recoverable_work_without_more_api_reads_or_comments(self):
         pr = self.add(9)
