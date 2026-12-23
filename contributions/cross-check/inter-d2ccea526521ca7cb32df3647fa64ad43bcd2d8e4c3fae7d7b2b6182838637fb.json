@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d2ccea526521ca7cb32df3647fa64ad43bcd2d8e4c3fae7d7b2b6182838637fb",
+ "conclusion": "regrouper",
+ "text": "Oui, elles s'y ajoutent. L. 2122-10-8 rend applicables aux opérations du scrutin de mesure de l'audience syndicale dans les entreprises de moins de onze salariés les articles L. 10 et L. 67 du code électoral (hors corpus) : le premier interdit l'inscription sur plusieurs listes électorales, le second reconnaît à tout candidat ou à son représentant le droit de contrôler l'ensemble des opérations de vote, de dépouillement et de décompte, et de faire inscrire ses observations au procès-verbal. R. 2122-59 organise ce droit pour le scrutin TPE : chaque organisation syndicale candidate au niveau national et interprofessionnel désigne cinq délégués habilités à contrôler l'ensemble des opérations et à faire mentionner leurs observations au procès-verbal, deux au plus présents à la fois au bureau de vote. R. 2122-59 est la mise en œuvre réglementaire de la règle de L. 67 rendue applicable par la loi ; l'interdiction de L. 10 s'y ajoute sur un autre plan (inscriptions). Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022926925", "analysis": "L2122-10-8 applique au scrutin TPE les articles L. 10 et L. 67 du code électoral."},
+  {"article_id": "LEGIARTI000024280487", "analysis": "R2122-59 permet aux organisations candidates de désigner cinq délégués contrôlant les opérations de vote."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022926925", "LEGIARTI000024280487"], "facts": "Une confédération désigne deux délégués présents au dépouillement national.", "source_outcome": "Contrôle et observations au procès-verbal.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024280487"], "facts": "Une organisation veut faire entrer trois délégués simultanément au bureau de vote.", "source_outcome": "Limite de deux délégués à la fois.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000022926925"], "facts": "Un salarié figure deux fois sur la liste électorale, au titre de deux employeurs.", "source_outcome": "Règle de L. 10 du code électoral applicable.", "draft_outcome": "Même solution."}
+ ]
+}
