@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c4f4c8a8e612ed2d275a2bc9d1243333e371588f1a3e9273f3c51f8c3077f1ac",
+ "conclusion": "regrouper",
+ "text": "Oui, si l'accord le prévoit. R. 3324-21-1 renvoie à l'accord de participation les modalités d'information du bénéficiaire (sommes attribuées, montant disponible, délai, affectation par défaut) et la date à laquelle il est présumé informé ; le délai de quinze jours pour demander le versement court de cette information. D. 3323-16 impose une fiche distincte du bulletin de paie portant ces mêmes mentions et autorise, sauf opposition du salarié, sa remise par voie électronique garantissant l'intégrité des données. Lorsque l'accord retient cette fiche comme support d'information et fixe la date de présomption, sa remise électronique fait courir le délai. À défaut de stipulation conventionnelle, R. 3324-21-1 exige une lettre recommandée avec avis de réception ou une remise contre récépissé : la seule fiche électronique ne suffit alors pas. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049854421", "analysis": "D3323-16 : fiche, remise électronique."},
+  {"article_id": "LEGIARTI000049905629", "analysis": "R3324-21-1 : délai de quinze jours."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049854421", "LEGIARTI000049905629"], "facts": "Accord prévoyant l'information par fiche électronique.", "source_outcome": "Délai court de la date prévue.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049854421", "LEGIARTI000049905629"], "facts": "Accord muet, fiche envoyée par courriel.", "source_outcome": "Délai non déclenché, LRAR requise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049854421"], "facts": "Salarié opposé à la voie électronique.", "source_outcome": "Remise papier.", "draft_outcome": "Même solution."}
+ ]
+}
