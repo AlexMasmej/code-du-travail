@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-657bab73b08b2969c9a964e2377da56d15bd6a81ef16a437f331d0eb53deec72",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4544-10 pose le régime général de l'habilitation électrique : habilitation délivrée par l'employeur dans les limites des attributions, après formation théorique et pratique, selon les normes de R. 4544-3, et remise d'un carnet de prescriptions. R. 4544-11, de même date et dans la même section, ajoute pour les travaux sous tension une habilitation « spécifique » : formation attestée par un organisme agréé, vérification préalable des capacités et de l'expérience, attestation d'absence de contre-indication médicale. L'adjectif « spécifique » désigne une habilitation qui reste une habilitation au sens de R. 4544-10 et s'ajoute à ses exigences sans les écarter. La formation par organisme agréé satisfait, en la renforçant, l'exigence de formation théorique et pratique ; le carnet de prescriptions doit être remis, complété des instructions de sécurité propres aux travaux sous tension. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000051500365", "analysis": "R4544-11 : habilitation spécifique TST."},
+  {"article_id": "LEGIARTI000051500368", "analysis": "R4544-10 : régime général, carnet."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000051500365", "LEGIARTI000051500368"], "facts": "Monteur formé par organisme agréé.", "source_outcome": "Habilitation avec carnet.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000051500365", "LEGIARTI000051500368"], "facts": "Habilitation TST sans carnet remis.", "source_outcome": "Manquement de l'employeur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051500365"], "facts": "Formation interne non agréée.", "source_outcome": "Habilitation TST impossible.", "draft_outcome": "Même solution."}
+ ]
+}
