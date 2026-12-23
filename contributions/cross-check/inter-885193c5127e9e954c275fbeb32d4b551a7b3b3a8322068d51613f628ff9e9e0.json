@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-885193c5127e9e954c275fbeb32d4b551a7b3b3a8322068d51613f628ff9e9e0",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4412-100 fixe la valeur limite d'exposition à l'amiante à dix fibres par litre en moyenne sur huit heures, contrôlée « dans l'air inhalé par le travailleur », c'est-à-dire à l'intérieur de l'appareil de protection respiratoire lorsqu'il en porte un. R. 4412-96, 6°, définit le niveau d'empoussièrement comme la concentration générée par le processus dans la zone de respiration, à l'extérieur de l'appareil ; il sert à organiser les protections collectives et à choisir les équipements individuels. La concentration inhalée ne se mesure pas directement : elle s'évalue en divisant le niveau d'empoussièrement par le facteur de protection assigné de l'appareil porté (règles techniques fixées par arrêté, hors lot). Le choix de l'appareil doit donc garantir que ce rapport reste sous dix fibres par litre, compte tenu des durées de vacation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000025818757", "analysis": "R4412-100 : VLEP dans l'air inhalé."},
+  {"article_id": "LEGIARTI000035725437", "analysis": "R4412-96, 6° : empoussièrement hors de l'appareil."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000025818757", "LEGIARTI000035725437"], "facts": "Empoussièrement de 5 000 f/L, appareil de facteur 1 000.", "source_outcome": "5 f/L inhalées, VLEP respectée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000025818757", "LEGIARTI000035725437"], "facts": "Même empoussièrement, appareil de facteur 100.", "source_outcome": "50 f/L, VLEP dépassée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000025818757"], "facts": "Travailleur sans appareil.", "source_outcome": "Air ambiant comparé directement.", "draft_outcome": "Même solution."}
+ ]
+}
