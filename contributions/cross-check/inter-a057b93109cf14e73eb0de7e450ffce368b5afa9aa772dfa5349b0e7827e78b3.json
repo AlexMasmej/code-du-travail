@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a057b93109cf14e73eb0de7e450ffce368b5afa9aa772dfa5349b0e7827e78b3",
+ "conclusion": "regrouper",
+ "text": "Une seule fois. L. 5424-12 rend l'indemnité journalière d'intempéries due pour chaque heure perdue après un délai de carence fixé par décret. D. 5424-12 fixe cette carence à une heure : l'indemnité est due à partir de la deuxième heure perdue « au cours d'une même semaine ou au cours d'une période continue d'arrêt ». La seconde branche n'aurait aucune utilité si la semaine restait toujours l'unité de décompte : elle sert à traiter l'arrêt continu comme un tout, même lorsqu'il franchit la fin d'une semaine. Un arrêt continu sur deux semaines ne supporte donc qu'une heure de carence ; en revanche, deux arrêts séparés par une reprise du travail sur des semaines différentes en supportent chacun une, et plusieurs arrêts discontinus dans une même semaine n'en supportent qu'une. Cette lecture, la plus favorable au salarié, est cohérente avec la finalité d'une carence unique par événement. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903891", "analysis": "L5424-12 rend l'indemnité d'intempéries due pour chaque heure perdue après une carence fixée par décret."},
+  {"article_id": "LEGIARTI000018524922", "analysis": "D5424-12 fait courir l'indemnité à partir de la deuxième heure perdue dans une même semaine ou une période continue d'arrêt."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903891", "LEGIARTI000018524922"], "facts": "Un maçon perd 3 heures le mardi pour cause de gel.", "source_outcome": "Indemnisation de 2 heures, la première étant de carence.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903891", "LEGIARTI000018524922"], "facts": "Le chantier est arrêté sans reprise du jeudi de la semaine 1 au mardi de la semaine 2.", "source_outcome": "Une seule heure de carence pour toute la période continue.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018524922"], "facts": "Le salarié perd 2 heures le lundi et 2 heures le jeudi de la même semaine, avec reprise entre les deux.", "source_outcome": "Une seule carence dans la semaine : 3 heures indemnisées.", "draft_outcome": "Même solution."}
+ ]
+}
