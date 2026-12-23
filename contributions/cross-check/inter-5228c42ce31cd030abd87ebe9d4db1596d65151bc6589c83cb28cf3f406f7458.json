@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5228c42ce31cd030abd87ebe9d4db1596d65151bc6589c83cb28cf3f406f7458",
+ "conclusion": "garder-distinct",
+ "text": "Non, les périmètres diffèrent. R. 4451-14, 9°, fait prendre en compte, dans l'évaluation collective des risques liés aux rayonnements ionisants, les incidents raisonnablement prévisibles « inhérents au procédé de travail ou du travail effectué » : l'ensemble des incidents que l'activité peut générer dans l'établissement. R. 4451-53, 4°, fait estimer, dans l'évaluation individuelle préalable de chaque travailleur, la dose qu'il est susceptible de recevoir sur douze mois en tenant compte des incidents raisonnablement prévisibles « inhérents au poste de travail » : seuls ceux qui peuvent l'atteindre à son poste. L'évaluation individuelle est une déclinaison de l'évaluation collective : elle retient, parmi les incidents identifiés au titre de R. 4451-14, ceux qui affectent le poste considéré. Les deux formulations ne sont pas incohérentes mais n'ont pas la même étendue. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000043948530", "analysis": "R4451-14, 9°, vise les incidents inhérents au procédé ou au travail effectué dans l'évaluation des risques."},
+  {"article_id": "LEGIARTI000053220724", "analysis": "R4451-53, 4°, vise les incidents inhérents au poste dans l'évaluation individuelle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043948530", "LEGIARTI000053220724"], "facts": "Blocage d'une source de gammagraphie identifié dans l'évaluation des risques.", "source_outcome": "Retenu pour le radiologue opérateur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043948530", "LEGIARTI000053220724"], "facts": "Même incident pour un comptable travaillant dans un bâtiment séparé.", "source_outcome": "Non retenu dans son évaluation individuelle.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053220724"], "facts": "Travailleur exposé au radon dans une activité visée au 4° de R. 4451-1.", "source_outcome": "Dose radon évaluée séparément (5°).", "draft_outcome": "Même solution."}
+ ]
+}
