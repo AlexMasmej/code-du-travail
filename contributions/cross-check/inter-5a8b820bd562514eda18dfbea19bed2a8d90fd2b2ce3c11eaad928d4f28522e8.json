@@ -1,0 +1,19 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5a8b820bd562514eda18dfbea19bed2a8d90fd2b2ce3c11eaad928d4f28522e8",
+ "conclusion": "garder-distinct",
+ "text": "Deux types d'adaptation coexistent et doivent rester distingués. 1) Retrait d'une condition d'accès : R. 5522-89, 1°, abroge à Mayotte le 6° de R. 5123-29, qui subordonnait la prise en charge par l'État de l'allocation de cessation anticipée d'activité (CATS) à quinze ans de travail à la chaîne, en équipes successives ou de nuit, ou, pour les travailleurs handicapés, à quarante trimestres validés ; à Mayotte, ces conditions de pénibilité ou de durée d'assurance ne s'appliquent pas, les autres (âge, ancienneté, suspension du contrat, absence de taux plein) demeurent. 2) Renvois aux règles de retraite : R. 5522-88 remplace, pour l'allocation spéciale de R. 5123-17, l'âge limite du code de la sécurité sociale par celui de l'ordonnance de 2002 sur la protection sociale à Mayotte ; R. 5522-89, 2°, et R. 5522-90 remplacent, pour la CATS, la notion de retraite à taux plein. Mais ces deux derniers ne visent pas le même texte : l'article 12 de l'ordonnance pour la condition d'entrée (7° de R. 5123-29), l'article 10 du décret de 2003 pour la cessation du versement (R. 5123-31). Une même notion de taux plein renvoie ainsi à deux références différentes, ce qu'il conviendrait d'harmoniser. Le 9° de R. 5123-29, qui renvoie au code de la sécurité sociale, n'est pas adapté.",
+ "sources": [
+  {"article_id": "LEGIARTI000020083034", "analysis": "R5123-29 fixe les conditions de prise en charge de la CATS, dont le 6° de pénibilité et le 7° de taux plein."},
+  {"article_id": "LEGIARTI000024113186", "analysis": "R5123-17 limite l'allocation spéciale à l'âge de L. 351-8 du code de la sécurité sociale."},
+  {"article_id": "LEGIARTI000024113189", "analysis": "R5123-31 fait cesser la CATS dès que le bénéficiaire peut obtenir le taux plein."},
+  {"article_id": "LEGIARTI000037561607", "analysis": "R5522-88 substitue à Mayotte l'âge de l'ordonnance de 2002 pour l'allocation spéciale."},
+  {"article_id": "LEGIARTI000037561609", "analysis": "R5522-89 abroge le 6° de R. 5123-29 à Mayotte et renvoie à l'article 12 de l'ordonnance pour le taux plein."},
+  {"article_id": "LEGIARTI000037561611", "analysis": "R5522-90 renvoie à l'article 10 du décret de 2003 pour la cessation au taux plein."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000020083034", "LEGIARTI000037561609"], "facts": "Un salarié mahorais de 58 ans, sans quinze ans de travail de nuit, adhère à la CATS.", "source_outcome": "Condition du 6° inapplicable à Mayotte.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024113189", "LEGIARTI000037561611"], "facts": "Le bénéficiaire atteint les conditions du taux plein mahorais.", "source_outcome": "Cessation selon l'article 10 du décret de 2003.", "draft_outcome": "Même solution, référence à harmoniser avec R. 5522-89."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024113186", "LEGIARTI000037561607"], "facts": "Un bénéficiaire de l'allocation spéciale à Mayotte atteint l'âge de l'ordonnance de 2002.", "source_outcome": "Fin de l'allocation spéciale.", "draft_outcome": "Même solution."}
+ ]
+}
