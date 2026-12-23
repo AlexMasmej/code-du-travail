@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a208bf40741b127d6447056acd10bf45de42192f44baef0b0562e92de9a96bf9",
+ "conclusion": "arbitrage-requis",
+ "text": "Le corpus doit traiter l'absence de L. 5133-1, mais pas nécessairement en le reprenant. R. 5133-1 fixe la durée d'activité (quatre mois, 78 heures mensuelles) ouvrant droit à la prime de retour à l'emploi « instituée par l'article L. 5133-1 » ; R. 5133-5 limite son octroi à une fois tous les dix-huit mois ; R. 5423-3, 5°, exclut cette prime des ressources prises en compte pour l'ASS. L'absence de L. 5133-1 dans le corpus s'explique vraisemblablement par son abrogation : la prime de retour à l'emploi des titulaires de minima sociaux a été supprimée dans le cadre des réformes de l'intéressement (RSA, puis prime d'activité), les dispositions réglementaires de la section 1 n'ayant pas été formellement abrogées. Si L. 5133-1 est abrogé, R. 5133-1 à R. 5133-8 sont privés de base légale et inapplicables, et la mention du 5° de R. 5423-3 est sans objet ; il faut alors signaler ces articles comme caducs plutôt que reprendre une version historique de la loi. Si L. 5133-1 est en vigueur, il doit être ajouté au corpus. La vérification de son statut est requise ; un arbitrage est nécessaire.",
+ "sources": [
+  {"article_id": "LEGIARTI000020529413", "analysis": "R5133-5 : dix-huit mois."},
+  {"article_id": "LEGIARTI000020529422", "analysis": "R5133-1 : renvoi à L5133-1."},
+  {"article_id": "LEGIARTI000045920175", "analysis": "R5423-3, 5° : ressource exclue."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000020529413", "LEGIARTI000020529422", "LEGIARTI000045920175"], "facts": "Demandeur d'ASS réclamant la prime après quatre mois d'emploi.", "source_outcome": "Base légale incertaine.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000020529413", "LEGIARTI000020529422", "LEGIARTI000045920175"], "facts": "Calcul des ressources ASS.", "source_outcome": "Prestations familiales exclues.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045920175"], "facts": "Indemnités de citoyen tiré au sort au CESE.", "source_outcome": "Exclues.", "draft_outcome": "Même solution."}
+ ]
+}
