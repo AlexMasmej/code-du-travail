@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2db68dad48389cbb4f42df6b5c03968d9189c9bf88aa25846e8b192c52d6f637",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 7342-1 définit les plateformes qui, déterminant les caractéristiques de la prestation et fixant son prix, ont une responsabilité sociale envers les travailleurs indépendants, quel que soit leur secteur. L. 7343-1 organise un dialogue social entre « les plateformes mentionnées à l'article L. 7342-1 » et les travailleurs qui y recourent « au niveau de chacun des secteurs d'activité suivants » : VTC et livraison en deux ou trois roues. Le champ de L. 7343-1 est donc l'intersection des deux critères : plateformes de L. 7342-1 opérant dans l'un de ces secteurs. R. 7345-7, II, interdit au président, aux administrateurs (sauf ceux des 3° et 4° de R. 7345-1) et au directeur général de l'Autorité des relations sociales des plateformes d'emploi de détenir un intérêt ou une fonction dans une entreprise de VTC ou de livraison ou « dans une plateforme mentionnée à l'article L. 7343-1 ». Une plateforme relevant de L. 7342-1 mais n'opérant dans aucun des deux secteurs (services à domicile, par exemple) n'est pas mentionnée à L. 7343-1 et échappe à l'interdiction, qui vise à prévenir les conflits d'intérêts dans les seuls secteurs régulés par l'Autorité. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000039784489", "analysis": "L7342-1 définit les plateformes à responsabilité sociale."},
+  {"article_id": "LEGIARTI000043405411", "analysis": "L7343-1 limite le dialogue social à deux secteurs."},
+  {"article_id": "LEGIARTI000047321611", "analysis": "R7345-7, II, vise les plateformes de L. 7343-1."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000039784489", "LEGIARTI000043405411", "LEGIARTI000047321611"], "facts": "Administrateur de l'ARPE actionnaire d'une plateforme de livraison à vélo.", "source_outcome": "Interdit.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000039784489", "LEGIARTI000043405411", "LEGIARTI000047321611"], "facts": "Administrateur salarié d'une plateforme de ménage à domicile.", "source_outcome": "Hors interdiction.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047321611"], "facts": "Administrateur intéressé personnellement à un point de l'ordre du jour.", "source_outcome": "Ne délibère pas, non compté au quorum.", "draft_outcome": "Même solution."}
+ ]
+}
