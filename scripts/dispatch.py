@@ -183,7 +183,7 @@ def follow_up_declaration(issue, now):
 
 
 def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, failed_review_expired, reserve=None,
-              *, open_contributions=None):
+              *, open_contributions=None, unavailable_issues=()):
     """A complete scan of outstanding requests also recovers coalesced workflow events."""
     records = ledger["assignments"]
     current = utc_string(now)
@@ -207,6 +207,10 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
     for issue, record in records.items():
         if record["status"] not in ("active", "review"):
             continue
+        # A pin missing from both the full scan and the targeted lookup is
+        # unresolved, not closed. Keep its grant occupied until it reappears.
+        if record["pr"] is not None and record["pr"] not in pulls_by_number:
+            continue
         eligible = [
             pr for pr in linked.get(issue, [])
             if pr["user"]["login"].casefold() == record["owner"].casefold()
@@ -220,6 +224,9 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
                             (record["mission"], record["unit"], record["owner"].casefold()) in owned_prs)
         if pr and pr.get("merged_at") and file_matches(pr, record):
             record.update(status="done", pr=pr["number"], finished_at=current)
+        elif issue in unavailable_issues and (pr["state"] == "open" if pr else current < record["expires_at"]):
+            # A hidden ticket does not cancel a submission or shorten a lease.
+            continue
         elif protected_active and (not pr or pr["state"] != "open" or issue not in open_issues):
             # A missing Closes line or submission just before the bot's receipt must
             # not make an existing holder's open contribution available to others.
@@ -262,6 +269,10 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
     assigned_units = {(r["mission"], r["unit"]) for r in records.values() if r["status"] in ("active", "review")}
     active_counts = Counter((r["mission"], r["unit"]) for r in records.values()
                             if r["status"] in ("active", "review"))
+    # Existing grants (including hidden pins) survive. Serialize new work
+    # across missions and across all requests in this same reconciliation.
+    busy = {r["owner"].casefold() for r in records.values() if r["status"] in ("active", "review")}
+    contributing = {r["owner"].casefold() for r in holds}
     occupied = assigned_units | occupied_prs
     completed = {(r["mission"], r["unit"], r["basis"]) for r in records.values() if r["status"] == "done"}
     available = {mission: [] for mission in MISSIONS}
@@ -282,6 +293,10 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         body = issue.get("body") or ""
         ticket_match = WEB_TICKET.search(body)
         ticket = ticket_match.group(1) if ticket_match else None
+        if issue.get("unavailable"):
+            if ticket:
+                requested_tickets.add(ticket)
+            continue
         # A stranded Web grant can only be replaced on a NEW request authored
         # by its original GitHub holder. Never backdate a grant, revive a ticket,
         # approve an old PR, or infer authority from an open file alone.
@@ -325,15 +340,22 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             # Preserve the first request's priority even when an unrelated open PR
             # blocks it. A later author must not win by copying its public receipt.
             requested_tickets.add(ticket)
+        owner = issue["user"]["login"].casefold()
+        if owner in busy:
+            continue
+        # A PR without a grant may still attach its matching pre-existing
+        # receipt. Never join a new Web queue on behalf of a busy account.
+        if owner in contributing and not (ticket_match and reserve):
+            continue
         choices = available
         if ticket_match and reserve:
             # A pre-existing Web receipt can still be attached to its own author's
             # open contribution. The trusted lookup, not the PR, authorizes this
             # ordinary grant; never displace another holder or revive a used ticket.
-            owner = issue["user"]["login"].casefold()
             own = [task for task in tasks if pr_owners.get(task[:2]) == {owner}
                    and task[:2] not in assigned_units and task not in completed]
-            choices = {m: available[m] + [t for t in own if t[0] == m] for m in MISSIONS}
+            if owner in contributing:
+                choices = {m: [t for t in own if t[0] == m] for m in MISSIONS}
         options = [m for m in MISSIONS if choices[m] and requested in (m, "next")]
         if not options:
             continue
@@ -398,6 +420,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             mission = "simplify" if "simplify" in eligible else min(eligible, key=lambda m: load[m])
             _, unit, basis = native[mission][0]
         available[mission] = [task for task in available[mission] if task[1] != unit]
+        busy.add(owner)
         assigned_units.add((mission, unit))
         load[mission] += 1
         records[number] = dict(owner=issue["user"]["login"], unit=unit, mission=mission, basis=basis,
@@ -409,7 +432,8 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
     # Missing capability never strands an existing mission or caps a shared account.
     follow_up = ledger.setdefault("follow_up", {})
     for number, record in records.items():
-        detail = (follow_up_declaration(open_issues[number], now) if number in open_issues else
+        detail = (follow_up_declaration(open_issues[number], now)
+                  if number in open_issues and number not in unavailable_issues else
                   dict(follow_up.get(number) or follow_up_declaration({}, now)))
         if detail.get("until") and detail["until"] <= current:
             detail["status"] = "expired"
@@ -582,16 +606,26 @@ class GitHub:
             # A denied fork permission is not an installation-wide throttle.
             raise urllib.error.HTTPError(exc.url, exc.code, exc.msg, exc.headers, BytesIO(detail)) from exc
 
-    def graph(self, query, **variables):
+    def graph(self, query, *, pin_aliases=(), **variables):
         result = self.send("https://api.github.com/graphql", "POST", {"query": query, "variables":
                            dict(variables, owner=self.owner, name=self.name)}, "graphql")
         if any(error.get("type") == "RATE_LIMITED" or "rate limit" in error.get("message", "").lower()
                for error in result.get("errors", [])):
             self.defer = AssignmentRateLimit(self.last_headers)
             raise self.defer
-        if result.get("errors") or not isinstance((result.get("data") or {}).get("repository"), dict):
+        repository = (result.get("data") or {}).get("repository")
+        if not isinstance(repository, dict):
             raise RuntimeError("Inventaire GraphQL incomplet. Registre conservé.")
-        return result["data"]["repository"]
+        # Only a targeted pin may be unavailable. Require a matching NOT_FOUND
+        # for each explicit null. Inventory, nested and mixed errors stay fatal.
+        missing = [["repository", key] for key in pin_aliases if key in repository and repository[key] is None]
+        for error in result.get("errors", []):
+            if error.get("type") != "NOT_FOUND" or error.get("path") not in missing:
+                raise RuntimeError("Inventaire GraphQL incomplet. Registre conservé.")
+            missing.remove(error["path"])
+        if missing:
+            raise RuntimeError("PR épinglée sans réponse. Registre conservé.")
+        return repository
 
     def inventory(self, query, field, states):
         # Scan all states in creation order so closing or reopening an item
@@ -637,7 +671,20 @@ class GitHub:
             login = actor_login(row)
             if not login:
                 # GraphQL can omit the author of a deleted account.
-                issue = self.call(f"issues/{row['number']}")
+                try:
+                    issue = self.call(f"issues/{row['number']}")
+                except urllib.error.HTTPError as error:
+                    headers = {k.lower(): v for k, v in (error.headers or {}).items()}
+                    if (error.code not in (404, 410) or "retry-after" in headers
+                            or headers.get("x-ratelimit-remaining") == "0"):
+                        raise
+                    error.close()
+                    if error.code == 404:
+                        # Keep its place for a Web receipt but never invent an
+                        # owner or grant work without a verified identity.
+                        yield {"number": row["number"], "title": row["title"], "body": row["body"],
+                               "unavailable": True}
+                    continue
                 if issue["number"] != row["number"] or "pull_request" in issue or not issue["user"]["login"]:
                     raise ValueError("Identité du ticket non vérifiée. Registre conservé.")
                 if issue["state"] == "open":
@@ -654,9 +701,11 @@ class GitHub:
                 raise ValueError("Numéro épinglé invalide.")
             fields = " ".join(f"p{n}:pullRequest(number:{n}) {{ {PULL_FIELDS} }}" for n in batch)
             rows = self.graph("query($owner:String!, $name:String!) { repository(owner:$owner,name:$name) { "
-                              + fields + " } }")
+                              + fields + " } }", pin_aliases=[f"p{n}" for n in batch])
             for n in batch:
                 row = rows[f"p{n}"]
+                if row is None:
+                    continue
                 if not row or row["number"] != n:
                     raise ValueError("PR épinglée indisponible. Registre conservé.")
                 yield pull_record(row)
@@ -886,23 +935,35 @@ def run_once(api, default_branch, root):
     ledger, sha = api.load()
     before = copy.deepcopy(ledger)
     issues = list(api.open_issues())
+    now = datetime.now(timezone.utc)
+    pulls = list(api.relevant_pulls(ledger["assignments"], now))
+    hidden_pins = {r["pr"] for r in ledger["assignments"].values()
+                   if r["status"] in ("active", "review") and r["pr"] is not None}
+    hidden_pins.difference_update(pr["number"] for pr in pulls)
+    unavailable_issues = {str(item["number"]) for item in issues if item.get("unavailable")}
     # Recheck missing active tickets directly in case they reopened during the scan.
     observed = {str(item["number"]) for item in issues}
     for number, record in ledger["assignments"].items():
         if record["status"] in ("active", "review") and number not in observed:
+            # No ticket read can resolve a hidden pin. Avoid one REST call per PR.
+            if record["pr"] in hidden_pins:
+                continue
             try:
                 direct = api.call(f"issues/{number}")
             except urllib.error.HTTPError as exc:
-                if exc.code not in (404, 410):
+                if exc.code == 404:
+                    unavailable_issues.add(number)
+                elif exc.code != 410:
                     raise
                 continue
             if direct["state"] == "open":
                 issues.append(direct)
-    now = datetime.now(timezone.utc)
-    pulls = list(api.relevant_pulls(ledger["assignments"], now))
+    if hidden_pins or unavailable_issues:
+        print(f"PR épinglées indisponibles · {len(hidden_pins)} · tickets introuvables · {len(unavailable_issues)}")
     open_contributions = api.open_contributions(pulls, default_branch, ledger.get("open_contributions"), now)
     reconcile(ledger, issues, pulls, tasks, now, default_branch,
-              api.file_matches, api.failed_review_expired, reservation_for_pass(), open_contributions=open_contributions)
+              api.file_matches, api.failed_review_expired, reservation_for_pass(),
+              open_contributions=open_contributions, unavailable_issues=unavailable_issues)
     # Commit assignments before notifying anyone. If the action fails, the next run resumes here.
     if ledger != before or sha is None:
         sha = api.save(ledger, sha, "Synchroniser les lots de travail")
