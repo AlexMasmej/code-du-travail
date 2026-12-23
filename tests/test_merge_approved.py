@@ -1725,6 +1725,43 @@ class SyncedContributionTests(unittest.TestCase):
                     sleep.assert_called_once_with(1)
                 self.assertEqual(reads, 2)
 
+    def test_double_503_on_verdict_still_requires_fresh_approval_and_revisions(self):
+        for change in (None, "verdict", "head", "base"):
+            with self.subTest(change=change):
+                self.setUp()
+                self.api.usage.remaining["core"] = "3607"
+                original = self.transport
+                reads = 0
+
+                def transport(client, path, payload=None, *, method=None):
+                    nonlocal reads
+                    if path == "issues/113/comments?per_page=100&page=1":
+                        reads += 1
+                        if reads <= 2:
+                            raise HTTPError(path, 503, "Unavailable", {}, None)
+                    return original(client, path, payload, method=method)
+
+                def during_wait(seconds):
+                    if seconds == 4:
+                        if change == "verdict":
+                            self.comments.append(self.decision(HEAD, "corriger"))
+                        elif change == "head":
+                            self.pr["head"]["sha"] = "9" * 40
+                        elif change == "base":
+                            self.routes["git/ref/heads/main"]["object"]["sha"] = "9" * 40
+
+                with patch.object(self, "transport", side_effect=transport), \
+                     patch("merge_approved.time.sleep", side_effect=during_wait) as sleep:
+                    if change is None:
+                        self.assertEqual(self.merge(), MERGED)
+                        self.assertEqual(self.writes, [("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"})])
+                    else:
+                        with self.assertRaises(Invalid):
+                            self.merge()
+                        self.assertEqual(self.writes, [])
+                self.assertEqual([c.args[0] for c in sleep.call_args_list], [1, 4])
+                self.assertGreaterEqual(reads, 3)
+
     def test_corrected_dossier_waits_for_new_verdict_and_never_merges(self):
         from orchestrator_gate import CORRECTED_REVIEW
         self.comments[:] = [self.decision(self.old, "corriger")]
@@ -1862,6 +1899,42 @@ class ProtectionTests(unittest.TestCase):
 
 
 class TransientReadTests(unittest.TestCase):
+    def test_second_comments_retry_is_bounded_and_charged_to_the_same_worker(self):
+        api = ProtectedMergeAPI(REPO, "unused", "main")
+        endpoint = "issues/113/comments?per_page=100&page=2"
+        failures = [HTTPError(endpoint, 503, "Unavailable", {"X-RateLimit-Remaining": str(n)}, None)
+                    for n in range(3000, 2996, -1)]
+        with patch("orchestrator_gate.urlopen", side_effect=failures) as request, \
+             patch("merge_approved.time.sleep") as sleep:
+            with self.assertRaises(HTTPError) as caught:
+                api.request(endpoint, method="GET")
+            self.assertIs(caught.exception, failures[2])
+            with self.assertRaises(HTTPError) as caught:
+                api.request(endpoint)
+            self.assertIs(caught.exception, failures[3])
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], [1, 4])
+        self.assertEqual([c.args[0].full_url for c in request.call_args_list], [api.url + endpoint] * 4)
+        self.assertEqual(api.usage.calls["core"], 4)
+
+    def test_second_comments_retry_stops_on_backoff_or_insufficient_budget(self):
+        endpoint = "issues/113/comments?per_page=100&page=1"
+        for code, headers, reserve in ((503, {}, 0), (503, {"x-ratelimit-remaining": "100"}, 0),
+                                       (503, {"X-RateLimit-Remaining": "150"}, 150),
+                                       (503, {"rEtry-aFter": "30", "X-RateLimit-Remaining": "500"}, 0),
+                                       (429, {"X-RateLimit-Remaining": "500"}, 0)):
+            with self.subTest(code=code, headers=headers):
+                api = ProtectedMergeAPI(REPO, "unused", "main")
+                api.reserve = reserve
+                first = HTTPError(endpoint, 503, "Unavailable", {}, None)
+                second = HTTPError(endpoint, code, "Unavailable", headers, None)
+                with patch("merge_approved.GitHub.request", side_effect=[first, second]) as request, \
+                     patch("merge_approved.time.sleep") as sleep:
+                    with self.assertRaises(HTTPError) as caught:
+                        api.request(endpoint)
+                self.assertIs(caught.exception, second)
+                self.assertEqual(request.call_count, 2)
+                sleep.assert_called_once_with(1)
+
     def test_one_retry_is_shared_by_all_reads_in_the_worker(self):
         api = ProtectedMergeAPI(REPO, "unused", "main")
         first = HTTPError("pulls/113", 502, "Bad Gateway", {}, None)
