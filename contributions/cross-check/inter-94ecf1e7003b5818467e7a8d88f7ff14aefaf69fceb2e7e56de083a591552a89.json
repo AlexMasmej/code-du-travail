@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-94ecf1e7003b5818467e7a8d88f7ff14aefaf69fceb2e7e56de083a591552a89",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 3111-2 exclut de la réglementation de la durée du travail et des repos les cadres dirigeants, définis par trois critères cumulatifs : des responsabilités dont l'importance implique « une grande indépendance dans l'organisation de leur emploi du temps », un pouvoir de décision largement autonome et une rémunération parmi les plus élevées de l'entreprise ; la jurisprudence en déduit une participation à la direction de l'entreprise. L. 3121-58 ouvre le forfait en jours aux cadres qui disposent « d'une autonomie dans l'organisation de leur emploi du temps » et ne suivent pas l'horaire collectif, ainsi qu'aux salariés dont la durée du travail ne peut être prédéterminée et qui disposent d'une « réelle autonomie ». Les deux critères sont gradués : l'autonomie suffisante pour le forfait jours est une simple liberté d'organisation, compatible avec un encadrement et un contrôle de la charge de travail ; la « grande indépendance » du cadre dirigeant, liée à l'importance de ses responsabilités, est d'un degré supérieur et s'apprécie avec les deux autres critères. Un cadre au forfait jours n'est pas pour autant un cadre dirigeant. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902439", "analysis": "L3111-2 définit le cadre dirigeant par une grande indépendance, une décision autonome et une rémunération parmi les plus élevées."},
+  {"article_id": "LEGIARTI000033003228", "analysis": "L3121-58 ouvre le forfait en jours aux cadres disposant d'une autonomie dans l'organisation de leur emploi du temps."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033003228"], "facts": "Un ingénieur d'études organise librement ses journées mais rend compte à un chef de projet.", "source_outcome": "Forfait en jours possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902439"], "facts": "Le directeur financier membre du comité de direction, parmi les cinq meilleures rémunérations, fixe librement son emploi du temps.", "source_outcome": "Cadre dirigeant, exclu des titres II et III.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902439", "LEGIARTI000033003228"], "facts": "Un cadre au forfait jours très autonome, mais sans pouvoir de décision stratégique, revendique la qualité de cadre dirigeant.", "source_outcome": "Autonomie insuffisante pour L. 3111-2.", "draft_outcome": "Même solution."}
+ ]
+}
