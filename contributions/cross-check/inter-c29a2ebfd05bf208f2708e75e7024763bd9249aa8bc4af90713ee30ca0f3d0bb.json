@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c29a2ebfd05bf208f2708e75e7024763bd9249aa8bc4af90713ee30ca0f3d0bb",
+ "conclusion": "regrouper",
+ "text": "Oui, transposé au début des travaux du sous-traitant. R. 4512-1 rend les procédures préalables du chapitre (inspection commune, analyse des risques, plan de prévention) à nouveau applicables aux nouveaux sous-traitants auxquels l'entreprise extérieure recourt après le début de l'intervention. R. 4514-9, placé dans un autre chapitre, organise la participation du CSE de l'entreprise extérieure à l'inspection commune préalable : « avant le début des travaux », un représentant du personnel affecté à l'équipe intervenante, ou à défaut un autre élu affecté dans l'entreprise utilisatrice, est désigné. Cette désignation n'a de sens que rapportée à l'inspection à laquelle elle se rattache. Lorsque l'inspection est renouvelée pour un nouveau sous-traitant, le CSE de ce sous-traitant peut participer dans les mêmes conditions, et « avant le début des travaux » s'entend alors du début de ses propres travaux, non de ceux de l'opération initiale. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529799", "analysis": "R4512-1 : procédures rejouées pour les nouveaux sous-traitants."},
+  {"article_id": "LEGIARTI000036483950", "analysis": "R4514-9 : désignation avant le début des travaux."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529799", "LEGIARTI000036483950"], "facts": "Sous-traitant arrivant au troisième mois du chantier.", "source_outcome": "Désignation avant son intervention.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529799", "LEGIARTI000036483950"], "facts": "Entreprise extérieure initiale.", "source_outcome": "Désignation avant le début de l'opération.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036483950"], "facts": "Aucun élu affecté sur le site.", "source_outcome": "Pas de désignation possible.", "draft_outcome": "Même solution."}
+ ]
+}
