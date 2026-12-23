@@ -248,6 +248,43 @@ class CrossChapterTest(unittest.TestCase):
     def leads(self):
         return audit.inventory(self.src, self.records, set())
 
+    def test_reading_queue_detects_context_changes_and_separates_shared_lots(self):
+        def queue(previous=None):
+            return audit.reading_queue(self.src, self.records, self.leads(), previous)
+
+        first = queue()
+        self.assertGreaterEqual(len(first["reading_queue"]), 2)
+        self.assertTrue(all(len(w) == 1 for w in first["reading_waves"]))
+        self.assertTrue(all(t["same_recorded_inputs"] and not t["can_publish"]
+                            for t in queue(first)["reading_queue"]))
+        self.records["a"]["cases"] = [{"facts": "Nouvelle hypothèse"}]
+        self.assertFalse(any(t["same_recorded_inputs"] for t in queue(first)["reading_queue"]))
+        with self.assertRaises(ValueError):
+            queue({"reading_schema": 0})
+
+    def test_reading_queue_caps_parallelism_and_tracks_external_lots(self):
+        for i in range(8):
+            ref = str(i)
+            self.src[ref] = [dict(self.src["a"][0], id=ref, number=f"L2222-{i}")]
+            self.records[ref] = dict(unit=ref, sections=[dict(article_ids=[ref], text=RULE)])
+        families = [dict(kind="note", rank="L", exact=NOTE, net_words=10,
+                         members=[dict(article_id=str(i), number=f"L2222-{i}",
+                                       incoming_article_ids=[], outgoing=["L3333-1"])])
+                    for i in range(8)]
+        def queue(previous=None):
+            return audit.reading_queue(self.src, self.records, families, previous)
+
+        first = queue()
+        self.assertEqual(first["reading_waves"], [[0, 1, 2], [3, 4, 5], [6, 7]])
+        self.assertEqual(first["reading_queue"][0]["unresolved_numbers"], ["L3333-1"])
+        families[0]["members"][0]["incoming_article_ids"] = ["1"]
+        second = queue(first)
+        self.assertEqual(second["reading_waves"][0], [0, 2, 3])
+        self.assertFalse(second["reading_queue"][0]["same_recorded_inputs"])
+        self.assertTrue(second["reading_queue"][1]["same_recorded_inputs"])
+        self.records["1"]["cases"] = [{"facts": "Autre cas"}]
+        self.assertFalse(queue(second)["reading_queue"][0]["same_recorded_inputs"])
+
     def variant_report(self, unit=None):
         with patch.object(audit, "revision", return_value="base"), \
                 patch.object(audit, "load_corpus", return_value=({"as_of": "2026-12-03"}, self.src)), \

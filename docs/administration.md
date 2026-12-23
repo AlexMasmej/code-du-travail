@@ -510,3 +510,14 @@ Le repérage cherche deux suites distinctes de cinq mots communs, échantillonn�
 Dans chaque paire, `left` et `right` donnent la version, le lot, la subdivision et le texte examiné. Les lignes `first_line` et `last_line` sont inclusives, numérotées à partir de 1 dans la section intégrée, en séparant sur le caractère de fin de ligne. Pour éviter d’attribuer une reformulation à un alinéa incertain, `source` reproduit le texte entier de l’article figé avec sa propre numérotation et sa note séparée. Les bornes `start` incluse et `stop` exclue de chaque différence sont en caractères Unicode depuis zéro dans le passage intégré de chaque côté.
 
 Les indicateurs de champ, de seuil, de date ou délai, de polarité, de coordination et de renvoi s’appuient sur les termes modifiés et leur voisinage. Ils peuvent signaler un mot inchangé ou manquer une exception. Relire le contexte des deux articles, leurs notes et les renvois dans les deux sens. Les numéros relevés ne résolvent ni les intervalles ni les codes externes. Le rapport ne constitue ni une attribution ni une validation juridique.
+
+### Préparer les lectures inter-lots en parallèle
+
+```sh
+python3 scripts/audit.py repetitions /chemin/vers/releves > /tmp/lecture-1.json
+python3 scripts/audit.py repetitions /chemin/vers/releves --previous /tmp/lecture-1.json > /tmp/lecture-2.json
+```
+
+Le tableau `reading_queue` suit le gain net décroissant de la simulation, coût des repères inclus. Chaque indice de `reading_waves` désigne une famille de `families` et sa ligne dans `reading_queue`, à partir de zéro. Chaque groupe accueille au plus trois lectures sans lot commun détecté, en plaçant chaque famille dans le premier groupe compatible. Le périmètre comprend les membres, les références numérotées entrantes et les destinations directes trouvées, y compris les homonymes. Examiner séparément `unresolved_numbers`, les autres codes, les plages, les renvois implicites et les effets indirects. Ce classement de recherche ne change ni les attributions ni l’ordre des verdicts.
+
+Le rapport antérieur est facultatif. Pour retrouver ses observations, comparer `family_id` et `context_sha256`. Le champ `same_recorded_inputs` compare la famille reconstruite, les ambiguïtés de numéro détectées et les lots complets du corpus et des fiches associées, cas et notes compris. Un changement extérieur au périmètre peut encore avoir un effet juridique. Vérifier la provenance du rapport, les règles et le diff de base avant de réutiliser un relevé factuel. Rejouer les cas et les contre-épreuves, notamment les dates et exceptions territoriales de chaque membre. Le rapport antérieur ne détermine ni la sélection ni la composition. Il ne contient aucune autorisation de publier et ne remplace jamais une preuve du contrôleur.

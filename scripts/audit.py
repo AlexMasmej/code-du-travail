@@ -683,7 +683,57 @@ def variantes(directory, unit=None):
     return result
 
 
-def repetitions(directory, measure_pages=False, preview=None):
+def reading_queue(source, records, families, previous=None):
+    """Rank disjoint reading tasks. Matching hashes only locate earlier observations."""
+    articles, by_number, lot_of = {}, defaultdict(list), {}
+    for lot, rows in source.items():
+        for article in rows:
+            ref = article["id"]
+            articles[ref] = article
+            by_number[article["number"]].append(ref)
+            lot_of[ref] = lot
+    stamps = {lot: fingerprint([source[lot], records[lot]]) for lot in source}
+    prior = {}
+    if previous is not None:
+        if not isinstance(previous, dict) or previous.get("reading_schema") != 1:
+            raise ValueError("Rapport de lecture incompatible")
+        for task in previous["reading_queue"]:
+            key = task["family_id"]
+            if key in prior:
+                raise ValueError("Famille répétée dans le rapport précédent")
+            prior[key] = task["context_sha256"]
+    tasks, waves = [], []
+    for index, family in enumerate(families):
+        refs, targets = set(), set()
+        for member in family["members"]:
+            refs.add(member["article_id"])
+            refs.update(member["incoming_article_ids"])
+            targets.update(member["outgoing"])
+        for number in targets:
+            refs.update(by_number[number])
+        lots = sorted({lot_of[ref] for ref in refs})
+        unresolved = sorted(n for n in targets if len(by_number[n]) != 1)
+        key = fingerprint([family["kind"], family["rank"], family["exact"],
+                           sorted(m["article_id"] for m in family["members"])])
+        stamp = fingerprint([family, [(lot, stamps[lot]) for lot in lots], unresolved])
+        task = dict(family_id=key, family_index=index, context_sha256=stamp,
+                    same_recorded_inputs=prior.get(key) == stamp,
+                    kind=family["kind"], net_words=family["net_words"],
+                    anchor=family["members"][0]["number"], lots=lots,
+                    unresolved_numbers=unresolved, can_publish=False)
+        tasks.append(task)
+        for wave, occupied in waves:
+            if len(wave) < 3 and occupied.isdisjoint(lots):
+                break
+        else:
+            wave, occupied = [], set()
+            waves.append((wave, occupied))
+        wave.append(index)
+        occupied.update(lots)
+    return dict(reading_schema=1, reading_queue=tasks, reading_waves=[w for w, _ in waves])
+
+
+def repetitions(directory, measure_pages=False, preview=None, previous=None):
     """Reuse the pinned reference audit and add a strictly advisory cross-chapter report."""
     base = revision()
     report = renvois(ROOT, read_alerts(directory))
@@ -696,6 +746,10 @@ def repetitions(directory, measure_pages=False, preview=None):
                   articles=len({r["article_id"] for r in members}), lots=len({r["lot"] for r in members}),
                   chapters=len({chapter(r) for r in members}), net_words=sum(f["net_words"] for f in families),
                   advisory_only=True, families=families)
+    prior = None
+    if previous is not None:
+        prior = json.loads(previous.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    result.update(reading_queue(source, records, families, prior))
     if measure_pages:
         result["a4"] = trial(manifest, source, records, families, flagged=flagged)
     else:
@@ -739,6 +793,7 @@ if __name__ == "__main__":
     check.add_argument("--root", type=Path, default=ROOT)
     repeat = sub.add_parser("repetitions", help="Mesurer les répétitions exactes entre chapitres")
     repeat.add_argument("directory", type=Path, help="Dossier contenant les deux relevés de renvois")
+    repeat.add_argument("--previous", type=Path, help="Comparer les pièces du précédent rapport de lecture")
     repeat.add_argument("--measure", action="store_true", help="Comparer trois compositions A4 complètes")
     repeat.add_argument("--preview", type=Path, help="Épreuve des notes uniquement, nouveau PDF hors du dépôt")
     near = sub.add_parser("variantes", help="Comparer les passages proches entre chapitres, sans réécriture")
@@ -746,7 +801,7 @@ if __name__ == "__main__":
     near.add_argument("--lot", help="Limiter la sélection globale aux paires et groupes exacts touchant ce lot")
     args = parser.parse_args()
     if args.mode == "repetitions":
-        print(json.dumps(repetitions(args.directory, args.measure, args.preview), ensure_ascii=False, indent=2))
+        print(json.dumps(repetitions(args.directory, args.measure, args.preview, args.previous), ensure_ascii=False, indent=2))
     elif args.mode == "variantes":
         try:
             result = variantes(args.directory, args.lot)
