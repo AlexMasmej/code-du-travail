@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e6a33fb841a42abfa22fd5acbacfe1e9fa96329f56e6b6b9303d0a3e051a02f8",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 5422-12 permet de moduler le taux de contribution d'assurance chômage de chaque employeur selon plusieurs critères, dont le 1°, le nombre de fins de contrat suivies d'une inscription comme demandeur d'emploi (bonus-malus). Son dernier alinéa autorise la communication à « l'employeur » des données nécessaires à la détermination de ce nombre, y compris celles relatives aux personnes inscrites, dans des conditions fixées par décret. D. 5422-4-1, II, rend destinataires des données du traitement les employeurs mentionnés à ce dernier alinéa, aux seules fins du contrôle de l'exactitude des données de D. 5422-4, 1° (hors lot), dans la limite du besoin d'en connaître. L'employeur visé est donc celui dont le taux est déterminé à partir du nombre du 1° : la communication n'a d'objet que pour lui permettre de vérifier ce calcul. Un employeur dont le taux n'est pas modulé selon le 1° n'a aucune donnée à contrôler ; lui transmettre des données personnelles sur d'anciens salariés excéderait la finalité strictement limitée du traitement. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000047869060", "analysis": "D5422-4-1, II, rend destinataires les employeurs du dernier alinéa de L. 5422-12."},
+  {"article_id": "LEGIARTI000052437203", "analysis": "L5422-12 permet la communication des données du 1° à l'employeur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000047869060", "LEGIARTI000052437203"], "facts": "Employeur soumis au bonus-malus vérifiant son taux.", "source_outcome": "Destinataire des données.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000047869060", "LEGIARTI000052437203"], "facts": "Employeur d'un secteur non modulé selon le 1°.", "source_outcome": "Non destinataire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047869060"], "facts": "Tiers déclarant d'un employeur assujetti.", "source_outcome": "Destinataire dans la limite du besoin d'en connaître.", "draft_outcome": "Même solution."}
+ ]
+}
