@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-813b87427b67c9779e97ab3f90918db9454ec89ac9b7ddfe1bbfb36ae3dfc3ab",
+ "conclusion": "regrouper",
+ "text": "Non. R. 5221-26 autorise l'étudiant étranger titulaire d'un titre ou visa « étudiant » à exercer une activité salariée à titre accessoire, dans la limite de 964 heures par an : son autorisation de travail n'existe que dans cette limite. R. 5221-45 dispense l'employeur qui a fait la déclaration de R. 5221-27 (hors lot) de vérifier l'existence de l'autorisation, à défaut de réponse du préfet sous deux jours ouvrables. Cette présomption de vérification ne peut couvrir que l'autorisation qui existe, c'est-à-dire un emploi accessoire compatible avec le plafond. Un emploi dont la durée prévue excède, seule ou cumulée avec les heures connues de l'employeur, 964 heures sort du champ de l'autorisation ; la déclaration ne vaut pas autorisation au-delà et n'exonère pas l'employeur pour les heures excédentaires. Le dépassement résultant d'emplois chez d'autres employeurs que l'employeur ignorait relève de la responsabilité de l'étudiant. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043320747", "analysis": "R5221-26 : plafond de 964 heures."},
+  {"article_id": "LEGIARTI000043320779", "analysis": "R5221-45 : déclaration valant vérification."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043320747", "LEGIARTI000043320779"], "facts": "Contrat de 20 heures par semaine déclaré.", "source_outcome": "Vérification accomplie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043320747", "LEGIARTI000043320779"], "facts": "CDI à temps plein déclaré.", "source_outcome": "Emploi non couvert.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043320747"], "facts": "Second emploi ignoré portant le total à 1 000 heures.", "source_outcome": "Dépassement imputable à l'étudiant.", "draft_outcome": "Même solution."}
+ ]
+}
