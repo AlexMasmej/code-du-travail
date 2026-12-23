@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-61b27678cc8d9c755ff7084a62de1e9836352cec1592fa972c5b57b35b0fd291",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6323-18 fait des heures de formation suivies pendant le temps de travail au titre du compte personnel de formation un temps de travail effectif avec maintien de la rémunération par l'employeur ; L. 6323-19 maintient la protection accidents du travail et maladies professionnelles pendant la formation. L. 6422-3 étend ces deux règles aux heures de validation des acquis de l'expérience (VAE) bénéficiant de l'autorisation d'absence de L. 6422-1, « par dérogation » à L. 6323-17-5, qui prévoit pour le projet de transition professionnelle une rémunération minimale réglementaire versée par l'employeur et remboursée par la commission paritaire interprofessionnelle régionale. La dérogation signifie que le salarié en VAE autorisée conserve sa rémunération intégrale, à la charge de l'employeur, au lieu du régime de rémunération minimale remboursée. Un lecteur de L. 6323-18 et L. 6323-19, qui visent la seule formation, ne peut deviner leur extension à la VAE, ni que celle-ci écarte L. 6323-17-5. Les quatre articles se lisent ensemble ; un renvoi à L. 6422-3 dans L. 6323-18 et L. 6323-19 orienterait le lecteur.",
+ "sources": [
+  {"article_id": "LEGIARTI000028697900", "analysis": "L6323-19 maintient la protection accidents du travail et maladies professionnelles pendant la formation suivie au titre du CPF. Il ne mentionne pas la VAE."},
+  {"article_id": "LEGIARTI000028697902", "analysis": "L6323-18 fait des heures de formation CPF pendant le temps de travail un temps de travail effectif avec maintien de la rémunération par l'employeur. Il ne mentionne pas la VAE."},
+  {"article_id": "LEGIARTI000037385837", "analysis": "L6422-3 applique L. 6323-18 et L. 6323-19 aux heures de VAE autorisées au titre de L. 6422-1, par dérogation à L. 6323-17-5 : temps de travail effectif, maintien de la rémunération et de la protection sociale."},
+  {"article_id": "LEGIARTI000038610058", "analysis": "L6323-17-5 accorde au bénéficiaire d'un projet de transition professionnelle une rémunération minimale réglementaire, versée par l'employeur et remboursée par la CPIR dans les entreprises d'au moins cinquante salariés. Écarté pour la VAE par L. 6422-3."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000028697902", "LEGIARTI000037385837"], "facts": "Une salariée obtient une autorisation d'absence de 24 heures pour son jury de VAE.", "source_outcome": "Temps de travail effectif, rémunération intégralement maintenue par l'employeur.", "draft_outcome": "Même solution, signalée dans L. 6323-18."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037385837", "LEGIARTI000038610058"], "facts": "Un salarié en projet de transition professionnelle dans une entreprise de 80 salariés suit une formation longue.", "source_outcome": "Rémunération minimale réglementaire versée par l'employeur et remboursée par la CPIR ; la dérogation VAE ne joue pas.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000028697900", "LEGIARTI000037385837"], "facts": "Pendant une session de VAE autorisée, un salarié est victime d'un accident sur le lieu de l'évaluation.", "source_outcome": "Protection accidents du travail maintenue par l'effet de L. 6422-3 et L. 6323-19.", "draft_outcome": "Même solution."}
+ ]
+}
