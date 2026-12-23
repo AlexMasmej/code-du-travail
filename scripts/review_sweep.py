@@ -687,8 +687,8 @@ def remember_recheck(state, number, head, now):
         pending[key] = {"head": head, "since": old["since"] if old else now}
 
 
-def failed_gate_dispatch(runs, repository, branch, number, head, base, prior, now):
-    """Release only a terminal failed dispatch of this exact leased pair."""
+def terminal_gate_dispatch(runs, repository, branch, number, head, base, prior, now, *, obsolete_sync=False):
+    """Identify a failed exact dispatch or a completed, superseded sync gate."""
     requested = prior.get("requested_at", prior["expires"] - DISPATCH_TTL)
     if type(requested) not in (int, float) or not 0 <= requested <= now.timestamp():
         return None
@@ -698,6 +698,13 @@ def failed_gate_dispatch(runs, repository, branch, number, head, base, prior, no
         return None
     matches = {}
     for run in runs:
+        if obsolete_sync and isinstance(run, dict) and run.get("path") == ".github/workflows/review.yml":
+            title = run.get("display_title")
+            if isinstance(title, str) and (
+                    (title == f"revue #{number}" and run.get("status") != "completed")
+                    or (title.startswith(f"revue #{number} {head} ") and
+                        (title != f"revue #{number} {head} {base}" or run.get("event") != "workflow_dispatch"))):
+                return None
         if (not isinstance(run, dict) or run.get("path") != ".github/workflows/review.yml"
                 or run.get("event") != "workflow_dispatch"
                 or run.get("display_title") != f"revue #{number} {head} {base}"):
@@ -731,11 +738,39 @@ def failed_gate_dispatch(runs, repository, branch, number, head, base, prior, no
     if any(row[1].get("status") != "completed" for row in matches.values()):
         return None
     created, run = max(matches.values(), key=lambda row: (row[0], row[1]["id"]))
+    if obsolete_sync:
+        # GitHub truncates creation times to seconds. Only the single completed
+        # run on the *old* base may match that second. Never release its pair.
+        try:
+            finished = timestamp(run["updated_at"])
+            if not (created <= finished <= now - SIGNAL_DELIVERY and finished.timestamp() > requested):
+                return None
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return None
+        if (len(matches) != 1 or created.timestamp() < int(requested) or run["id"] <= consumed[0]
+                or run.get("conclusion") != "success"):
+            return None
+        return [run["id"], run["run_attempt"]]
     if (created.timestamp() < requested or run["id"] <= consumed[0]
             or run.get("conclusion") not in (
             "failure", "cancelled", "timed_out", "startup_failure")):
         return None
     return [run["id"], run["run_attempt"]]
+
+
+def obsolete_sync_ready(api, runs, repository, branch, number, head, prior, lease, now):
+    """A synchronization is only a hint to run the full gate on today's base."""
+    old_head, old_base = prior[1:3]
+    if ((background_rest(api) or 0) <= BACKGROUND_REST_FLOOR + 4 or
+            not terminal_gate_dispatch(runs, repository, branch, number, head, old_base, lease, now,
+                                       obsolete_sync=True)):
+        return False
+    try:
+        commit = api.request(f"git/commits/{head}")
+        return (commit["sha"] == head and [p["sha"] for p in commit["parents"]] == [old_head, old_base]
+                and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 3)
+    except (KeyError, TypeError, ValueError, OSError):
+        return False
 
 
 def recent(stamp, now, window=SIGNAL_LIFETIME):
@@ -1188,6 +1223,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
     merge_sent = False
     first_repair_sent = False
     base_drift_refresh = False
+    sync_probed = False
     runs = None
     overlaps = set()
     failed = []
@@ -1342,7 +1378,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     and admitted(state, "review.yml", number, [head, base, cause], now.timestamp())):
                 if runs is None:
                     runs = recent_runs(api, now)
-                failed_run = failed_gate_dispatch(runs, repository, branch, number, head, base, lease, now)
+                failed_run = terminal_gate_dispatch(runs, repository, branch, number, head, base, lease, now)
                 if failed_run:
                     # Consume the exact failed attempt before admitting its replacement.
                     # A legal FAILURE is a decision, not a transport retry condition.
@@ -1407,11 +1443,33 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     and (gate.get("description") or "").startswith("Dossier conforme.")):
                 state.setdefault("quiet", {})[str(number)] = {
                     "revision": observation(pr, base), "until": now.timestamp() + 300}
+            retarget_sync = False
             if scheduled and filing and repair and not critical_only:
                 tick = now.timestamp()
                 key = str(number)
                 favorable = prior and prior[3] == "accepter"
                 active = same_repair_in_flight(state, number, head, cause, tick)
+                # #11317: main advanced during an accepted fork sync. The pinned
+                # gate exited cleanly without a status. One retarget is possible
+                # only FROM the base named by the verdict, never on every push.
+                # The five possible requests are a shared run list, the commit,
+                # the live PR and branch, and the gate dispatch.
+                if (active and favorable and gate is None and not sync_probed
+                        and pr["commits"]["nodes"] and pr["commits"]["nodes"][0]["commit"]["oid"] == head
+                        and prior[1] != head and prior[2] != base and lease["pair"][1] == prior[2]
+                        and type(requested) in (int, float) and 0 <= requested <= tick - 120
+                        and tick >= lease.get("next_sync_probe", 0)
+                        and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 5):
+                    # Share the bounded list. Probe at most twice per reservation
+                    # and only one synchronized candidate per inspection.
+                    sync_probed = True
+                    lease["next_sync_probe"] = lease["expires"] if "next_sync_probe" in lease else tick + 300
+                    if runs is None:
+                        runs = recent_runs(api, now)
+                    if obsolete_sync_ready(api, runs, repository, branch, number, head, prior, lease, now):
+                        active = False
+                        retarget_sync = True
+                        note += " · contrôle synchronisé sans statut sur l’ancienne base"
                 # Exact-pair failure recovery above still uses the exact lease.
                 # An older base must not trigger a second running gate for the
                 # same head and same verdict. A changed verdict is fresh work.
@@ -1451,6 +1509,9 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     items = [item for item in all_comments(api, number) if item.get("user")]
                     want_review = review_state(items, reviewer, head, base)[2]
                 current = live_pr(api, number, branch)
+                if retarget_sync and (background_rest(api) or 0) <= BACKGROUND_REST_FLOOR + 1:
+                    summary.append(f"- #{number} · reprise après synchronisation différée pour quota")
+                    continue
                 if scheduled and current["state"] == "closed":
                     state.get("substantive_reviews", {}).pop(str(number), None)
                 if (current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch

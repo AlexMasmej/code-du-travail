@@ -3427,6 +3427,140 @@ class SweepAdmissionTests(unittest.TestCase):
         self.assertEqual(self.reads.count("pulls/9"), 1)
         self.assertEqual(self.writes, [])
 
+    def synced_gate(self):
+        # #11317: an accepted H on M becomes S = merge(H, M). Main advances
+        # while the gate for S/M starts, so that successful run sets no status.
+        old_head, old_base = "3" * 40, "4" * 40
+        pr, _, run = admission_fixture()
+        pr["updatedAt"] = stamp(-260)
+        pr["comments"]["nodes"] = [{"author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur accepter {old_head} {old_base}\nLe seuil et toutes ses exceptions sont conservés dans le cas indépendant.",
+            "createdAt": stamp(-500), "updatedAt": stamp(-500)}]
+        self.rows.append(pr)
+        self.api.usage.remaining = {"core": "1000"}
+        self.clock.now.return_value = NOW - timedelta(seconds=179.75)
+        with patch("orchestrator_gate.base_tip", return_value=old_base):
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                   state=self.state, base=old_base), [])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "9", "head": HEAD, "base": old_base}})])
+        self.writes.clear()
+        self.reads.clear()
+        self.clock.now.return_value = NOW
+        run.update(event="workflow_dispatch", display_title=f"revue #9 {HEAD} {old_base}",
+                   workflow_id=42, head_sha=old_base, status="completed", conclusion="success",
+                   created_at=stamp(-180), updated_at=stamp(-140))
+        self.runs.append(run)
+        commit = {"sha": HEAD, "parents": [{"sha": old_head}, {"sha": old_base}]}
+
+        def request(endpoint, payload=None):
+            if endpoint == f"git/commits/{HEAD}" and payload is None:
+                self.reads.append(endpoint)
+                return commit
+            return self.request(endpoint, payload)
+
+        self.api.request.side_effect = request
+        return pr, run, commit
+
+    def test_synced_acceptance_retargets_once_without_new_verdict_or_merge_dispatch(self):
+        pr, run, commit = self.synced_gate()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "9", "head": HEAD, "base": BASE}})])
+        self.assertEqual(self.state["substantive_reviews"]["9"]["state"], "accepted_needs_refresh")
+        self.assertEqual(len(self.reads), 4)
+        self.reads.clear()
+        self.state = json.loads(json.dumps(self.state))
+        self.runs[:] = [dict(run, head_sha=BASE, display_title=f"revue #9 {HEAD} {BASE}",
+                            created_at=stamp(1), updated_at=stamp(40))]
+        for n in range(1, 8):
+            self.clock.now.return_value = NOW + timedelta(seconds=n * 165)
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                   state=self.state, base=f"{n+5:040x}"), [])
+        self.assertEqual(len(self.writes), 1)
+        self.assertEqual(self.reads, [])
+        # An edited verdict is new work, not covered by the previous reservation.
+        pr["comments"]["nodes"][0]["body"] += " Vérification supplémentaire."
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH, DISPATCH])
+
+    def test_synced_acceptance_requires_a_terminal_old_pair_and_no_competing_gate(self):
+        pr, run, commit = self.synced_gate()
+        original = deepcopy(self.state)
+        for runs in ([], [dict(run, status="queued")], [dict(run, head_repository=FORK)],
+                     [dict(run, conclusion="failure")], [dict(run, created_at=stamp(-181))],
+                     [dict(run, updated_at=stamp(-1))], [dict(run, updated_at=None)],
+                     [run, dict(run, id=999)], [run, dict(run, run_attempt=2, status="in_progress")],
+                     [run, dict(run, display_title=f"revue #9 {HEAD} {BASE}", head_sha=BASE)],
+                     [run, dict(run, display_title="revue #9", status="in_progress")]):
+            with self.subTest(count=len(runs)):
+                self.state = deepcopy(original)
+                self.runs[:] = runs
+                self.assertEqual(self.inspect(), [])
+                self.assertEqual(self.writes, [])
+        self.assertTrue(all(x.startswith("actions/runs?") for x in self.reads))
+        self.runs[:] = [run]
+        self.state = deepcopy(original)
+        commit["parents"].reverse()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [])
+
+    def test_synced_gate_probes_are_bounded_and_respect_backoff(self):
+        pr, run, commit = self.synced_gate()
+        for remaining in ({}, {"core": "150"}, {"core": "400"}, {"core": "405"}):
+            self.api.usage.remaining = remaining
+            self.assertEqual(self.inspect(), [])
+        self.api.usage.remaining = {"core": "1000"}
+        self.assertEqual(self.inspect(critical_only=True), [])
+        self.assertEqual(self.reads, [])
+        run["status"] = "in_progress"
+        for lag in (0, 60, 299, 300, 610, 1200):
+            self.clock.now.return_value = NOW + timedelta(seconds=lag)
+            self.state = json.loads(json.dumps(self.state))
+            self.assertEqual(self.inspect(), [])
+        self.assertEqual(len(self.reads), 2)
+        self.assertEqual(self.writes, [])
+
+    def test_quota_or_revision_change_during_sync_probe_cannot_dispatch(self):
+        self.synced_gate()
+        original = deepcopy(self.state)
+        with patch("orchestrator_gate.base_tip", return_value="9" * 40):
+            self.assertEqual(self.inspect(), [])
+        self.state = original
+        self.api.request.side_effect = GitHubRateLimit("quota")
+        with self.assertRaises(GitHubRateLimit):
+            self.inspect()
+        self.assertEqual(self.writes, [])
+
+    def test_synced_retarget_stops_if_another_process_consumes_the_budget(self):
+        self.synced_gate()
+        original = deepcopy(self.state)
+        read = self.api.request.side_effect
+        for endpoint in ("actions/runs?", "git/commits/", "git/ref/heads/"):
+            self.state = deepcopy(original)
+            self.api.usage.remaining = {"core": "1000"}
+
+            def drop(path, payload=None):
+                result = read(path, payload)
+                if path.startswith(endpoint):
+                    self.api.usage.remaining["core"] = "400"
+                return result
+
+            self.api.request.side_effect = drop
+            self.assertEqual(self.inspect(), [])
+            self.assertEqual(self.writes, [])
+
+    def test_synced_retarget_requires_no_status_on_the_observed_head(self):
+        pr, _, _ = self.synced_gate()
+        commit = pr["commits"]["nodes"][0]["commit"]
+        commit["oid"] = "f" * 40
+        self.assertEqual(self.inspect(), [])
+        commit.update(oid=HEAD, status=deepcopy(item()["commits"]["nodes"][0]["commit"]["status"]))
+        commit["status"]["context"].update(state="FAILURE", targetUrl=f"https://example.org/#base-{'4'*40}")
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.reads, [])
+        self.assertEqual(self.writes, [])
+
     def add_failed_dispatch(self, number=9, *, age=60, conclusion="failure"):
         pr, _, run = admission_fixture(number)
         pr["updatedAt"] = stamp(-1200)
