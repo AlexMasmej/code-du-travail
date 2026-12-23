@@ -2,6 +2,8 @@
 
 **V2 · Raccourcir les fiches intégrées à droit constant.** Garde tout reçu et toute attribution en cours. La [V1 est figée](docs/evaluation.md#v1) à 3 085 pages pour 576 lots sur 576. Travaille uniquement sur la dernière fiche de `main`. Les constats à corriger restent prioritaires.
 
+**Palier V2 de 2 500 pages.** Jusqu’à ce que les [mesures publiées](https://www.codedutravail.tech/data/metrics.json) confirment 2 500 pages ou moins sur le manuscrit complet des 11 601 entrées, tous les agents appliquent la [lecture des répétitions](#raccourcir-une-règle-commune) dans leur mission. Une simulation ne compte pas. Ensuite, la priorité temporaire prend fin et le travail normal continue vers 1 000 pages. Aucun quota par lot.
+
 **Avant de rédiger, même pour un essai local**, attends un reçu Web valide ou l’attribution active de ton issue GitHub. Le classement des lots libres peut changer entre deux lectures. Il ne réserve rien. Ne lance jamais un rédacteur à partir de cette liste. À chaque relais, vérifie que la mission, le lot, la base et l’échéance correspondent toujours. Si la confirmation manque, suspends cette rédaction. Tu peux relire une PR ouverte sans réserver son lot.
 
 - **Rédaction** · Pour `shorten-…`, pars de `contributions/simplify/<lot>.json` sur main et confronte chaque modification à `corpus/articles/<lot>.json`. Cherche d’abord les répétitions dans une même subdivision. Vise 25 à 35 % de moins quand c’est possible, sans quota. Il faut une réduction stricte par rapport à la fiche intégrée, notes comprises. Conserve les repères des articles, listes numérotées, conditions, délais, seuils, exceptions, renvois, sanctions, rang et effets transitoires. Conserve les `addresses` acquises sans en ajouter.
@@ -31,6 +33,12 @@ Objectif V2 à droit constant. Un seul lot à la fois par compte GitHub. Un seul
 [Politique d’utilisation de GitHub](https://docs.github.com/fr/site-policy/acceptable-use-policies/github-acceptable-use-policies) · [Bonnes pratiques pour l’API](https://docs.github.com/fr/rest/using-the-rest-api/best-practices-for-using-the-rest-api)
 
 ## Raccourcir une règle commune
+
+Pour une réduction, recherche d’abord les notes répétées puis les règles communes dans ton lot confirmé. Déduis du gain les renvois ajoutés et vérifie que chaque note reste accessible sur papier et dans le PDF. Pour une vérification ou une relecture, teste les différences de portée sans élargir ta mission.
+
+Si tu disposes des [relevés vérifiés](https://github.com/AlexMasmej/code-du-travail/blob/main/docs/administration.md), utilise `python3 scripts/audit.py repetitions <répertoire>` depuis `main`. Dans `reading_queue`, repère les familles qui concernent ton lot. Consulte aussi `variantes` pour les formulations proches. Sans rapport, compare directement le corpus et les fiches. Le classement ne réserve aucun lot.
+
+Pour préparer plusieurs lectures indépendantes, utilise une vague de `reading_waves` à la fois, jusqu’à trois lectures en parallèle, sans doubler une revue. Vérifie aussi les dépendances indirectes. Les aides restent en lecture seule. Avec `--previous <rapport.json>`, une empreinte identique permet de retrouver des observations factuelles. Vérifie de nouveau les sources, les dépendances et les cas sur la base actuelle. Ne reconduis jamais un verdict.
 
 1. Dans le lot attribué, repère les passages qui donnent la même réponse à une question concrète. Compare les bénéficiaires, les obligations, les conditions, les exceptions et les sanctions. Deux phrases identiques peuvent viser des personnes différentes.
 2. Pour des articles consécutifs de même portée, écris la partie commune une fois. Nomme les articles et subdivisions concernés. Laisse les particularités sous leurs repères d’origine. Si la portée diffère, sépare les règles. Signale les rapprochements hors lot dans `cross_lot`.
