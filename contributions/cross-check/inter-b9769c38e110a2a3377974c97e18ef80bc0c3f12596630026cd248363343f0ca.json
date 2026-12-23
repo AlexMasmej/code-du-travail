@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b9769c38e110a2a3377974c97e18ef80bc0c3f12596630026cd248363343f0ca",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne règle pas l'ordre des opérations. D. 6332-82 fait majorer par l'opérateur de compétences le niveau de prise en charge du contrat d'apprentissage, dans la limite de 4 000 euros, pour l'accueil d'un apprenti reconnu travailleur handicapé. D. 6332-82-1 minore de 20 % ce niveau lorsque les enseignements du CFA sont à distance pour au moins 80 % de leur durée (I), sauf certifications entièrement à distance (II), et dispose (III) que « le niveau de prise en charge versé ... après application de la minoration ne peut être inférieur à 4 000 euros ». Le III vise le montant « versé », ce qui suggère le montant final, majoration comprise : la majoration handicap pourrait alors servir à atteindre le plancher. Mais le plancher protège l'équilibre financier de la formation elle-même, alors que la majoration compense un surcoût propre à l'accueil de l'apprenti handicapé ; l'imputer sur le plancher priverait celui-ci de son effet. On peut aussi se demander si la minoration de 20 % porte sur la majoration elle-même. Arbitrage requis : préciser si le plancher de 4 000 euros s'apprécie sur le niveau de base minoré, hors majoration, et si la minoration s'applique à la majoration.",
+ "sources": [
+  {"article_id": "LEGIARTI000042571214", "analysis": "D6332-82 majore le niveau pour l'apprenti handicapé."},
+  {"article_id": "LEGIARTI000051818287", "analysis": "D6332-82-1 minore de 20 % avec plancher de 4 000 euros."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000042571214", "LEGIARTI000051818287"], "facts": "Formation à distance à 90 %, niveau de base 6 000 euros, sans handicap.", "source_outcome": "4 800 euros versés.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000042571214", "LEGIARTI000051818287"], "facts": "Niveau de base 4 500 euros, minoré à 3 600, apprenti handicapé majoré.", "source_outcome": "Calcul du plancher incertain.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051818287"], "facts": "Certification préparée uniquement à distance par tous les CFA.", "source_outcome": "Pas de minoration.", "draft_outcome": "Même solution."}
+ ]
+}
