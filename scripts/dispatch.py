@@ -269,6 +269,10 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
     assigned_units = {(r["mission"], r["unit"]) for r in records.values() if r["status"] in ("active", "review")}
     active_counts = Counter((r["mission"], r["unit"]) for r in records.values()
                             if r["status"] in ("active", "review"))
+    # Existing grants (including hidden pins) survive. Serialize new work
+    # across missions and across all requests in this same reconciliation.
+    busy = {r["owner"].casefold() for r in records.values() if r["status"] in ("active", "review")}
+    contributing = {r["owner"].casefold() for r in holds}
     occupied = assigned_units | occupied_prs
     completed = {(r["mission"], r["unit"], r["basis"]) for r in records.values() if r["status"] == "done"}
     available = {mission: [] for mission in MISSIONS}
@@ -336,15 +340,22 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             # Preserve the first request's priority even when an unrelated open PR
             # blocks it. A later author must not win by copying its public receipt.
             requested_tickets.add(ticket)
+        owner = issue["user"]["login"].casefold()
+        if owner in busy:
+            continue
+        # A PR without a grant may still attach its matching pre-existing
+        # receipt. Never join a new Web queue on behalf of a busy account.
+        if owner in contributing and not (ticket_match and reserve):
+            continue
         choices = available
         if ticket_match and reserve:
             # A pre-existing Web receipt can still be attached to its own author's
             # open contribution. The trusted lookup, not the PR, authorizes this
             # ordinary grant; never displace another holder or revive a used ticket.
-            owner = issue["user"]["login"].casefold()
             own = [task for task in tasks if pr_owners.get(task[:2]) == {owner}
                    and task[:2] not in assigned_units and task not in completed]
-            choices = {m: available[m] + [t for t in own if t[0] == m] for m in MISSIONS}
+            if owner in contributing:
+                choices = {m: [t for t in own if t[0] == m] for m in MISSIONS}
         options = [m for m in MISSIONS if choices[m] and requested in (m, "next")]
         if not options:
             continue
@@ -409,6 +420,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             mission = "simplify" if "simplify" in eligible else min(eligible, key=lambda m: load[m])
             _, unit, basis = native[mission][0]
         available[mission] = [task for task in available[mission] if task[1] != unit]
+        busy.add(owner)
         assigned_units.add((mission, unit))
         load[mission] += 1
         records[number] = dict(owner=issue["user"]["login"], unit=unit, mission=mission, basis=basis,

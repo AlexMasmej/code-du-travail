@@ -595,6 +595,39 @@ def missed_first_gate(row, lease, base, now):
             and now < lease.get("expires", 0))
 
 
+def v2_routing(row, seen, base, now):
+    """Rank one read only. Never infer admission or a legal verdict from a hint."""
+    ordinary = (2, 0)
+    if row.get("stage") != "v2" or not seen or not base:
+        return ordinary
+    number = row["pr"]
+    head = row.get("checked_head") or seen.get("head")
+    verdict = seen.get("last_verdict") or {}
+    if verdict.get("decision") == "corriger":
+        if head and head not in (verdict.get("head"), seen.get("head"), seen.get("return_selected")):
+            return (0, number)
+        if head == verdict.get("head") and seen.get("state") == "awaiting_correction":
+            # Never suppress a live read indefinitely, even with a stale ledger.
+            try:
+                if 0 <= now - timestamp(seen["observed_at"]).timestamp() < 6 * 3600:
+                    return (3, 0)
+            except (KeyError, AttributeError, TypeError, ValueError, OverflowError):
+                pass
+        return ordinary
+    gate = seen.get("first_review_gate_base")
+    if (verdict or not gate or gate == base or head != seen.get("head")
+            or seen.get("first_refresh_selected")):
+        return ordinary
+    try:
+        posted = timestamp(seen["first_review_gate_at"]).timestamp()
+        first = timestamp(seen["requested_at"]).timestamp()
+    except (KeyError, AttributeError, TypeError, ValueError, OverflowError):
+        return ordinary
+    if first <= now and posted <= now - DISPATCH_TTL:
+        return (1, first)
+    return ordinary
+
+
 def simplify_admission_candidate(api, state, now, skip=()):
     """One bounded round-robin hint for initial, corrective and V2 simplifications.
 
@@ -630,6 +663,10 @@ def simplify_admission_candidate(api, state, now, skip=()):
             if key in rows:
                 ambiguous.add(key)
             rows[key] = {"pr": number, "unit": unit, "owner": owner, "stage": stage}
+            checked_head = record.get("checked_head")
+            if (stage == "v2" and record.get("file_matches") is True
+                    and isinstance(checked_head, str) and re.fullmatch(SHA, checked_head)):
+                rows[key]["checked_head"] = checked_head
         for key in ambiguous:
             rows.pop(key, None)
         # A hidden PR retains its grant. Reconsider it on the next snapshot
@@ -659,7 +696,9 @@ def simplify_admission_candidate(api, state, now, skip=()):
         probe = (reserved and row.get("stage") == "v2" and not lease.get("first_selected")
                  and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 4
                  and missed_first_gate(seen, lease, state.get("worklist_main_sha"), now))
-        return reserved and not probe, not probe, lane["checked"].get(key, 0), -row["pr"]
+        routing = v2_routing(row, seen, state.get("worklist_main_sha"), now)
+        tie = row["pr"] if routing[0] == 1 else lane["checked"].get(key, 0)
+        return reserved and not probe, not probe, routing, tie, -row["pr"]
 
     # Legacy cached rows had no stage and represented V1 only. Retain them
     # until the ordinary five-minute snapshot refresh.
@@ -677,9 +716,16 @@ def simplify_admission_candidate(api, state, now, skip=()):
     if priority and v2 and rank(priority)[0] != rank(v2)[0]:
         chosen = v2 if rank(priority)[0] else priority
     if chosen:
-        _, ordinary, *_ = rank(chosen)
+        reserved, ordinary, routing, *_ = rank(chosen)
         if not ordinary:
             state["dispatches"][f"review.yml:{chosen['pr']}"]["first_selected"] = True
+        elif not reserved and routing[0] in (0, 1):
+            # Rotate even when this live read fails. No extra API call.
+            seen = state["substantive_reviews"][str(chosen["pr"])]
+            if routing[0] == 1:
+                seen["first_refresh_selected"] = True
+            else:
+                seen["return_selected"] = chosen["checked_head"]
         lane["checked"][str(chosen["pr"])] = now
         lane["next_slot"] = (slot + 1) % (SIMPLIFY_V2_SLOT + 1)
     return chosen
@@ -1067,7 +1113,12 @@ def observe_review(state, repository, pr, base, history, prior, decision, now, r
                 and grant and grant.get("stage") == "v2" and simplify_lane_matches(pr, grant, "main")
                 and pr["files"]["nodes"][0]["changeType"] == "MODIFIED"
                 and grant["owner"].casefold() != repository.split("/")[0].casefold()):
-            rows[number]["first_review_gate_base"] = gate["targetUrl"].split("#base-")[1]
+            gate_base = gate["targetUrl"].split("#base-")[1]
+            rows[number]["first_review_gate_base"] = gate_base
+            rows[number]["first_review_gate_at"] = gate.get("updatedAt")
+            if (previous.get("head") == head and previous.get("first_review_gate_base") == gate_base
+                    and previous.get("first_refresh_selected")):
+                rows[number]["first_refresh_selected"] = True
     elif (exact and not decision and corrected_head(prior, head)
           and gate["description"] == CORRECTED_REVIEW):
         try:
@@ -1169,8 +1220,13 @@ def save_review_worklist(state, checkpoint, entries):
     # The bounded artifact is a projection, not the lifetime of an acceptance.
     # Keep its routing hint until a fresh read consumes or supersedes it, even
     # when it falls outside the artifact's age or row limits.
+    # A rotating artifact must not drop an older V2 routing hint before
+    # its turn. Limit these extra observations to the current lane and TTL.
+    lane = state.get("simplify_lane", {}).get("rows", {})
     retained = {number: row for number, row in state.get("substantive_reviews", {}).items()
-                if row.get("state", "").startswith("accepted_")}
+                if row.get("state", "").startswith("accepted_")
+                or (lane.get(number, {}).get("stage") == "v2"
+                    and now - timestamp(row["observed_at"]) <= WORKLIST_RETENTION)}
     retained.update({str(row["pr"]): row for row in items})
     state["substantive_reviews"] = retained
     document = {"schema": 1, "generated_at": now.isoformat(), "main_sha": state.get("worklist_main_sha"),
