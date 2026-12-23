@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-e48ea21b3fc2e5eed1f35edb2f1905559aa4ad8e911d74b1f32031c4c44dea4f",
+  "conclusion": "garder-distinct",
+  "text": "Réponse à la question : oui. Les deux règles s’appliquent cumulativement. Les mesures contre la glissade prises selon R. 4534-83 ne dispensent pas de l’appréciation de R. 4323-68. Le travail en hauteur depuis la passerelle reste interdit tant que les conditions météorologiques ou d’environnement sont susceptibles de compromettre la santé et la sécurité des travailleurs. Il ne redevient possible que si, mesures prises, plus aucune condition de ce type ne subsiste. R. 4534-83 figure parmi les prescriptions propres au bâtiment et au génie civil sur les passerelles et escaliers. Lorsque les passerelles sont rendues glissantes par le verglas, la gelée ou la neige, « des mesures sont prises pour prévenir toute glissade ». C’est une obligation de moyens ciblée, qui porte sur un risque, la glissade, et sur un ouvrage, la passerelle. R. 4323-68 pose, pour tous les travaux temporaires en hauteur, une interdiction générale lorsque les conditions météorologiques ou liées à l’environnement du poste « sont susceptibles de compromettre la santé et la sécurité des travailleurs ». Elle vise l’ensemble des effets de ces conditions : vent, froid, visibilité, précipitations, glissance de toute surface. Les deux textes ne se contredisent pas, et aucun ne déroge à l’autre. R. 4534-83 n’autorise pas le travail en hauteur par temps de verglas. Il impose de traiter la glissance de la passerelle, qui sert d’abord à la circulation. R. 4323-68 demande ensuite si les conditions, compte tenu des mesures prises, compromettent encore la sécurité du travail à réaliser. Si les mesures neutralisent la glissance et qu’aucune autre condition ne crée de danger, l’interdiction ne joue pas. Si le vent, la poursuite des chutes de neige ou la glace sur d’autres surfaces maintiennent le danger, elle joue malgré les mesures. Les deux textes restent distincts, et leur articulation peut être explicitée par un ajout à R. 4534-83 : « Ces mesures ne font pas obstacle à l’application de l’article R. 4323-68. » Issue : identique dans les trois cas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018529139",
+      "analysis": "R. 4534-83 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018529139), version en vigueur depuis le 1er mai 2008, sans note. Rang réglementaire. Bâtiment et génie civil : lorsque les passerelles sont rendues glissantes par le verglas, la gelée ou la neige, des mesures sont prises pour prévenir toute glissade. Le texte ne traite que de la glissance de la passerelle, et ne vaut pas autorisation de travailler en hauteur."
+    },
+    {
+      "article_id": "LEGIARTI000018531373",
+      "analysis": "R. 4323-68 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018531373), version en vigueur depuis le 1er mai 2008, sans note. Rang réglementaire. Les travaux temporaires en hauteur sont interdits lorsque les conditions météorologiques ou liées à l’environnement du poste sont susceptibles de compromettre la santé et la sécurité des travailleurs. Interdiction générale, appréciée compte tenu des mesures prises."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000018529139",
+        "LEGIARTI000018531373"
+      ],
+      "facts": "Le matin, une légère gelée rend glissante une passerelle de chantier. L’entreprise la sable et pose des caillebotis antidérapants. Le temps est calme et sec, la visibilité bonne. Un ouvrier pose des garde-corps depuis la passerelle.",
+      "source_outcome": "R. 4534-83 est respecté. Les mesures prises neutralisent la glissance, et aucune autre condition ne compromet la sécurité : l’interdiction de R. 4323-68 ne joue pas, et le travail peut être réalisé.",
+      "draft_outcome": "L’ajout confirme l’examen au titre de R. 4323-68 : travail possible. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000018531373",
+        "LEGIARTI000018529139"
+      ],
+      "facts": "La passerelle verglacée est traitée de la même façon, mais un vent fort en rafales souffle et une pluie verglaçante continue de tomber.",
+      "source_outcome": "Les mesures de R. 4534-83 ne couvrent que la glissade. Le vent et la pluie verglaçante restent des conditions météorologiques susceptibles de compromettre la sécurité : R. 4323-68 interdit le travail en hauteur.",
+      "draft_outcome": "Les mesures ne font pas obstacle à R. 4323-68 : travail interdit. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000018529139",
+        "LEGIARTI000018531373"
+      ],
+      "facts": "Il neige sans discontinuer. La passerelle est déneigée toutes les heures, mais elle se recouvre entre deux passages.",
+      "source_outcome": "Les mesures prises ne préviennent pas efficacement la glissade, et R. 4534-83 n’est donc pas satisfait. La glissance persistante est une condition qui compromet la sécurité : R. 4323-68 interdit le travail.",
+      "draft_outcome": "Travail interdit tant que le risque persiste. Même issue."
+    }
+  ]
+}
