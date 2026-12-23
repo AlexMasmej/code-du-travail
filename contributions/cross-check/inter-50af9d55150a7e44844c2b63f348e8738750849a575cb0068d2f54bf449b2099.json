@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-50af9d55150a7e44844c2b63f348e8738750849a575cb0068d2f54bf449b2099",
+  "conclusion": "garder-distinct",
+  "text": "Oui : la mention « apprenti » est due pour un apprenti majeur. L. 3161-1 ne définit les jeunes travailleurs que « pour l’application des dispositions du présent titre », consacré à leur durée du travail et à leur repos ; D. 1221-23, sur le registre du personnel, n’en fait pas partie. Son 13° identifie un type de contrat, comme les mentions voisines relatives au contrat à durée déterminée ou au temps partiel. Rédaction commune testée : « 13° Pour les jeunes travailleurs au sens de l’article L. 3161-1 titulaires d’un contrat d’apprentissage ou de professionnalisation, la mention “apprenti” ou “contrat de professionnalisation”. » Elle est rejetée : elle supprime la mention pour tous les majeurs. Les deux emplois de l’expression doivent rester distincts.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006902785",
+      "analysis": "L. 3161-1 (version du 1er mai 2008) retient l’âge de dix-huit ans pour les salariés et certains stagiaires. La définition est limitée à son titre par ses premiers mots. Elle fixe le champ d’une protection liée à l’âge, qui n’a pas de rapport avec la tenue du registre."
+    },
+    {
+      "article_id": "LEGIARTI000018537878",
+      "analysis": "D. 1221-23 (version du 1er mai 2008) énumère les indications du registre unique pour chaque salarié. L’âge y est déjà connu par la date de naissance (2°). Le 13° n’indique pas de limite d’âge et signale la nature du contrat ; « jeunes travailleurs » y désigne le public habituel de ces contrats."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006902785", "LEGIARTI000018537878"],
+      "facts": "Une entreprise recrute une apprentie de dix-sept ans et l’inscrit sur le registre unique du personnel.",
+      "source_outcome": "La mention « apprenti » est due (13° de D. 1221-23). L’apprentie relève aussi de la définition de L. 3161-1, pour sa durée du travail.",
+      "draft_outcome": "Elle a moins de dix-huit ans et un contrat d’apprentissage. La mention est due. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006902785", "LEGIARTI000018537878"],
+      "facts": "La même entreprise recrute un apprenti de vingt ans.",
+      "source_outcome": "L. 3161-1 ne s’applique pas au registre. L’apprenti, même majeur, est inscrit avec la mention « apprenti ».",
+      "draft_outcome": "Il n’est pas un jeune travailleur au sens de L. 3161-1. La mention n’est pas due. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006902785", "LEGIARTI000018537878"],
+      "facts": "La même entreprise recrute un salarié de dix-sept ans en contrat à durée indéterminée de droit commun.",
+      "source_outcome": "Il est un jeune travailleur pour l’application de L. 3161-1, mais n’a ni contrat d’apprentissage ni contrat de professionnalisation. La mention du 13° n’est pas due.",
+      "draft_outcome": "Le contrat n’est pas visé. La mention n’est pas due. Le résultat est le même."
+    }
+  ]
+}
