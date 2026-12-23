@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1c21e11e6ab13c5a1bac4615b4666af2c47eb1b37c2984ef9b5a39a7baa1d6cd",
+ "conclusion": "regrouper",
+ "text": "Par le mécanisme des sièges restants, au bénéfice des organisations de plus forte audience. L. 7343-24 confie au directeur général de l'ARPE l'arrêté de la liste des organisations de plateformes représentatives, sans en limiter le nombre. D. 7343-98 attribue au collège des plateformes autant de sièges qu'au collège des travailleurs, répartis à parts égales entre les organisations ; lorsque le nombre de sièges ne le permet pas, les sièges restants sont attribués aux organisations ayant la plus forte audience, à raison d'un siège par organisation. Si les organisations sont plus nombreuses que les sièges, la part égale entière est nulle et tous les sièges sont « restants » : ils vont, un par un, aux organisations classées par audience décroissante, jusqu'à épuisement. Les organisations les moins représentatives n'obtiennent pas de siège à la commission de négociation, sans perdre leur représentativité. La règle s'applique sans lacune, même si une mention expresse de ce cas serait plus lisible. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000045524493", "analysis": "L7343-24 : liste sans plafond."},
+  {"article_id": "LEGIARTI000046322345", "analysis": "D7343-98 : parts égales puis audience."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045524493", "LEGIARTI000046322345"], "facts": "Cinq organisations pour trois sièges.", "source_outcome": "Trois premières en audience, un siège chacune.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045524493", "LEGIARTI000046322345"], "facts": "Deux organisations pour quatre sièges.", "source_outcome": "Deux sièges chacune.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000046322345"], "facts": "Trois organisations pour quatre sièges.", "source_outcome": "Un chacune, le quatrième à la première en audience.", "draft_outcome": "Même solution."}
+ ]
+}
