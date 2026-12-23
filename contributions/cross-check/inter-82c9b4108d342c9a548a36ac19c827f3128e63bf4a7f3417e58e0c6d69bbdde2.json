@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-82c9b4108d342c9a548a36ac19c827f3128e63bf4a7f3417e58e0c6d69bbdde2",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4216-2-2, placé dans les dispositions générales du chapitre sur les risques d'incendie des lieux de travail (obligations du maître d'ouvrage), rend équivalent à un espace d'attente sécurisé le palier d'un escalier ou le local d'attente d'un ascenseur « mentionné à l'article R. 4216-26 », s'il est équipé de portes coupe-feu de degré une heure, ou un espace à l'air libre. R. 4216-28 fait appliquer les dispositions de la section 6 (bâtiments dont le dernier niveau est à plus de huit mètres) compte tenu de la classification des matériaux et éléments de construction selon leur comportement au feu définie aux articles D. 141-1 et suivants du code de la construction et de l'habitation et par les arrêtés pris pour leur application. Les escaliers et ascenseurs visés par R. 4216-2-2 sont ceux de R. 4216-26, donc de la section 6 ; et le « degré coupe-feu » est une notion de cette même classification, seule existante. Les portes s'apprécient donc selon elle, quelle que soit la place de l'article. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000024768820", "analysis": "R4216-2-2 admet comme espace d'attente sécurisé un palier ou local d'ascenseur de R. 4216-26 équipé de portes coupe-feu une heure."},
+  {"article_id": "LEGIARTI000054103294", "analysis": "R4216-28 applique la section 6 selon la classification au feu du code de la construction et de l'habitation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000024768820", "LEGIARTI000054103294"], "facts": "Un immeuble de bureaux de 30 m comporte des paliers d'escalier protégés par des portes classées EI 60.", "source_outcome": "Paliers équivalents à des espaces d'attente sécurisés.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024768820"], "facts": "Le bâtiment prévoit une terrasse accessible à l'air libre.", "source_outcome": "Espace à l'air libre équivalent, sans exigence de porte.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024768820", "LEGIARTI000054103294"], "facts": "Les portes du palier sont certifiées pare-flammes une heure mais non coupe-feu.", "source_outcome": "Classification insuffisante : pas d'équivalence.", "draft_outcome": "Même solution."}
+ ]
+}
