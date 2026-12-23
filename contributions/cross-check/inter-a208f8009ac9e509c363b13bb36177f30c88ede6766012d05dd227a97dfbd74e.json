@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a208f8009ac9e509c363b13bb36177f30c88ede6766012d05dd227a97dfbd74e",
+ "conclusion": "regrouper",
+ "text": "Oui, les deux. R. 4323-63 interdit d'utiliser échelles, escabeaux et marchepieds comme poste de travail (premier alinéa) puis, au deuxième alinéa introduit par « Toutefois », admet leur utilisation dans deux cas alternatifs : impossibilité technique de recourir à un équipement de protection collective, ou risque évalué comme faible pour des travaux de courte durée sans caractère répétitif. D. 4153-30, I, interdit d'affecter les jeunes de quinze à dix-huit ans à des travaux temporaires en hauteur sans protection collective ; le II permet d'y déroger, pour les échelles, escabeaux et marchepieds, « dans les conditions prévues par le deuxième alinéa de l'article R. 4323-63 ». Le renvoi vise l'alinéa entier, sans distinguer ses deux branches reliées par « ou » : chacune ouvre la dérogation pour le jeune comme pour l'adulte. La protection propre aux mineurs résulte du respect strict de ces conditions et des obligations générales d'évaluation des risques et d'encadrement, non d'une restriction à l'un des deux cas. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531385", "analysis": "R4323-63, al. 2, prévoit deux cas alternatifs."},
+  {"article_id": "LEGIARTI000030493270", "analysis": "D4153-30, II, renvoie à l'alinéa 2 pour les jeunes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531385", "LEGIARTI000030493270"], "facts": "Apprenti de 16 ans changeant une ampoule sur escabeau, risque faible, quelques minutes.", "source_outcome": "Dérogation ouverte.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531385", "LEGIARTI000030493270"], "facts": "Jeune travaillant toute la journée sur une échelle alors qu'un échafaudage est possible.", "source_outcome": "Aucun des deux cas, interdit.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531385"], "facts": "Accès impossible avec une nacelle dans une cage d'escalier.", "source_outcome": "Impossibilité technique.", "draft_outcome": "Même solution."}
+ ]
+}
