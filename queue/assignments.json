@@ -38578,14 +38578,16 @@
       "unit": "lot-000050927391",
       "mission": "red-team",
       "basis": "draft-4300df3fd8b7ae94063224fa91372bd94b20bdc6bc7238b59f24bb6261cba5d5",
-      "status": "review",
+      "status": "released",
       "pr": 5365,
       "assigned_at": "2026-12-13T22:33:12Z",
       "expires_at": "2026-12-15T22:33:12Z",
       "notified": "active",
       "checked_head": "1901dcbe189ed76724fb86193e24aeebe841d9ab",
       "file_matches": true,
-      "next_status_check": "2026-12-23T03:23:10Z"
+      "next_status_check": "2026-12-23T03:23:10Z",
+      "reason": "texte ou constats modifiés depuis l'attribution",
+      "finished_at": "2026-12-23T02:24:47Z"
     },
     "5364": {
       "owner": "tguillemaud",
@@ -79715,13 +79717,14 @@
       "unit": "lot-000050927391",
       "mission": "simplify",
       "basis": "shorten-4300df3fd8b7ae94063224fa91372bd94b20bdc6bc7238b59f24bb6261cba5d5",
-      "status": "review",
+      "status": "done",
       "pr": 11758,
       "assigned_at": "2026-12-22T01:20:12Z",
       "expires_at": "2026-12-24T01:20:12Z",
       "notified": "active",
       "checked_head": "91d64ea51f417843d5a2e7f082d53eb95c192d90",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-23T02:24:47Z"
     },
     "11748": {
       "owner": "NicolasVidl",
@@ -81191,7 +81194,7 @@
       "file_matches": true
     }
   },
-  "updated_at": "2026-12-23T02:19:39Z",
+  "updated_at": "2026-12-23T02:26:03Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -102447,7 +102450,7 @@
       "mode": "durable",
       "until": "2026-12-18T00:00:00Z",
       "status": "expired",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "5364": {
       "evidence": "self-declared",
@@ -127767,7 +127770,7 @@
       "mode": "durable",
       "until": "2026-12-24T01:20:00Z",
       "status": "declared",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "11748": {
       "evidence": "self-declared",
@@ -128668,7 +128671,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-23T02:18:23Z",
+    "observed_at": "2026-12-23T02:24:47Z",
     "complete": true,
     "entries": [
       {
@@ -161327,13 +161330,6 @@
         "unit": "inter-546950f51dc6b4ca984353f1a49ae7f542fda3b3d938d5259d799c96998e8972"
       },
       {
-        "pr": 11758,
-        "head": "91d64ea51f417843d5a2e7f082d53eb95c192d90",
-        "owner": "antoineprbt",
-        "mission": "simplify",
-        "unit": "lot-000050927391"
-      },
-      {
         "pr": 11815,
         "head": "c0ecb2ca85b3f14f0c8123649c4156dc1f076b43",
         "owner": "Interne52105110",
@@ -161421,7 +161417,7 @@
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "b628b61ed2177ddab2645f74b814f72e0f270cd2",
+        "base": "b04e68ed50dd84a80ee8a3655ed61b769d544802",
         "changed_files": 6,
         "files": [
           {
@@ -161452,7 +161448,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "b628b61ed2177ddab2645f74b814f72e0f270cd2",
+        "base": "b04e68ed50dd84a80ee8a3655ed61b769d544802",
         "changed_files": 4,
         "files": [
           {
@@ -161475,7 +161471,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "b628b61ed2177ddab2645f74b814f72e0f270cd2",
+        "base": "b04e68ed50dd84a80ee8a3655ed61b769d544802",
         "changed_files": 3,
         "files": [
           {
@@ -161494,7 +161490,7 @@
       },
       "11096": {
         "head": "f0d188efc31dd2269037228f6840c00e5954b513",
-        "base": "b628b61ed2177ddab2645f74b814f72e0f270cd2",
+        "base": "b04e68ed50dd84a80ee8a3655ed61b769d544802",
         "changed_files": 7,
         "files": [
           {
@@ -161529,7 +161525,7 @@
       },
       "11604": {
         "head": "feb0a2c8617d70e467b5589ac8ea1421f97ffc10",
-        "base": "b628b61ed2177ddab2645f74b814f72e0f270cd2",
+        "base": "b04e68ed50dd84a80ee8a3655ed61b769d544802",
         "changed_files": 3,
         "files": [
           {
