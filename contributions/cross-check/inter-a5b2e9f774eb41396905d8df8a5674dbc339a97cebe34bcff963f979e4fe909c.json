@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a5b2e9f774eb41396905d8df8a5674dbc339a97cebe34bcff963f979e4fe909c",
+ "conclusion": "arbitrage-requis",
+ "text": "Probablement oui, mais le texte omet la collectivité. L. 6341-9 fait rembourser par l'État ou la région, totalement ou partiellement, les frais de transport des stagiaires rémunérés par l'État ou les régions. R. 6523-11 ouvre, aux stagiaires résidant notamment à Saint-Martin et suivant un stage dans la même collectivité, le remboursement intégral des trajets de début et fin de stage et des trois quarts des voyages familiaux au-delà de 25 km, lorsque le stage donne lieu à rémunération « à la charge de l'État ou de la région ». R. 6523-10 (application de R. 6341-49) et R. 6523-12 (stage dans un autre territoire) visent au contraire « l'État, la région ou la collectivité ». À Saint-Martin et Saint-Barthélemy, il n'existe pas de région : la collectivité exerce les compétences régionales de formation professionnelle. L'omission de R. 6523-11, adopté en 2018 avec ses deux voisins, apparaît comme une erreur de rédaction ; la lettre de L. 6341-9 et R. 6523-11 ne vise pourtant que l'État et la région, et ne désigne pas la collectivité comme débitrice du remboursement. Arbitrage requis : ajouter « ou de la collectivité » à R. 6523-11.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904375", "analysis": "L6341-9 vise les stagiaires rémunérés par l'État ou les régions."},
+  {"article_id": "LEGIARTI000037584015", "analysis": "R6523-11 omet la collectivité pour les stages dans le même territoire."},
+  {"article_id": "LEGIARTI000037584018", "analysis": "R6523-10 vise l'État, la région ou la collectivité."},
+  {"article_id": "LEGIARTI000037584053", "analysis": "R6523-12 vise aussi la collectivité pour les stages dans un autre territoire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904375", "LEGIARTI000037584015", "LEGIARTI000037584018", "LEGIARTI000037584053"], "facts": "Stagiaire martiniquais rémunéré par la région, centre à 40 km.", "source_outcome": "Remboursement intégral des trajets initial et final.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904375", "LEGIARTI000037584015", "LEGIARTI000037584018", "LEGIARTI000037584053"], "facts": "Stagiaire de Saint-Martin rémunéré par la collectivité, stage à Saint-Martin.", "source_outcome": "Droit non prévu à la lettre.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037584053"], "facts": "Stagiaire de Saint-Martin rémunéré par la collectivité, stage en Guadeloupe.", "source_outcome": "Remboursement par l'État.", "draft_outcome": "Même solution."}
+ ]
+}
