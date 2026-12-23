@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2fc6c33617de96977b5d0538f460310afdf5817610f5df9b7d1b8d30f5217925",
+ "conclusion": "regrouper",
+ "text": "Du moment où le solde est disponible, c'est-à-dire après le versement par la banque et le prélèvement. L. 3262-5 fixe la péremption des titres non présentés avant la fin du deuxième mois suivant leur période d'utilisation et affecte leur contre-valeur aux activités sociales et culturelles, sous réserve des prélèvements réglementaires. R. 3262-13 fait verser cette contre-valeur à l'émetteur par l'établissement bancaire, puis autorise l'émetteur à opérer un prélèvement forfaitaire. R. 3262-14 vise « le solde disponible après le prélèvement » et impose, à défaut de CSE, son affectation au budget des activités sociales et culturelles dans un délai de six mois. Le délai ne peut courir avant que le solde existe : la péremption ne suffit pas, puisque les fonds sont encore sur le compte bancaire. Le point de départ logique est donc l'opération de prélèvement, qui suit immédiatement le versement et rend le solde disponible. Un texte explicite lèverait toute ambiguïté. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018533502", "analysis": "R3262-13 : versement puis prélèvement."},
+  {"article_id": "LEGIARTI000020886895", "analysis": "L3262-5 : péremption."},
+  {"article_id": "LEGIARTI000036483134", "analysis": "R3262-14 : solde affecté sous six mois."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018533502", "LEGIARTI000020886895", "LEGIARTI000036483134"], "facts": "Employeur émetteur sans CSE, versement de la banque en mai.", "source_outcome": "Affectation avant novembre.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018533502", "LEGIARTI000020886895", "LEGIARTI000036483134"], "facts": "Entreprise dotée d'un CSE.", "source_outcome": "Solde versé au CSE.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036483134"], "facts": "Émetteur spécialisé.", "source_outcome": "Répartition au prorata des achats.", "draft_outcome": "Même solution."}
+ ]
+}
