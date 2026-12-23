@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ecc0067fa2a7f62e977a454197b731eab6a2a1a311ecdfc9e00ffec1d2243a50",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 2362-17 et R. 2363-5 font transmettre à l'inspection du travail les éléments attestant, pour la constitution d'une société coopérative européenne par fusion, que les modalités d'implication des salariés ont été fixées conformément à une liste d'articles qui omet L. 2362-9 et L. 2363-7. Cette exclusion est cohérente : L. 2362-9 applique aux membres du groupe spécial de négociation la protection contre le licenciement et le secret professionnel, et L. 2363-7 soumet les membres du comité et leurs experts au secret professionnel et à la discrétion. Ces règles ne portent pas sur les « modalités relatives à l'implication des salariés » fixées avant l'immatriculation, mais sur le statut des représentants, qui s'applique de plein droit et ne se prête pas à une attestation préalable. Les éléments transmis n'en attestent donc pas le respect. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018050391", "analysis": "L2363-7 : secret des membres du comité."},
+  {"article_id": "LEGIARTI000018050480", "analysis": "L2362-9 : protection et secret du GSN."},
+  {"article_id": "LEGIARTI000043128674", "analysis": "R2363-5 : liste sans L. 2363-7."},
+  {"article_id": "LEGIARTI000043128687", "analysis": "R2362-17 : liste sans L. 2362-9."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018050391", "LEGIARTI000018050480", "LEGIARTI000043128674", "LEGIARTI000043128687"], "facts": "Attestation transmise lors d'une fusion SCE.", "source_outcome": "Ne couvre pas secret ni protection.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018050391", "LEGIARTI000018050480", "LEGIARTI000043128674", "LEGIARTI000043128687"], "facts": "Licenciement d'un membre du GSN.", "source_outcome": "Protection applicable de plein droit.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018050391"], "facts": "Expert divulguant une information confidentielle.", "source_outcome": "Violation du secret.", "draft_outcome": "Même solution."}
+ ]
+}
