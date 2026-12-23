@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b03a0e869cb82ad60dd6e39b61050f3c0813626dc333af60a527fb67ae49d917",
+ "conclusion": "regrouper",
+ "text": "Non. L. 2315-18 fixe la durée minimale de la formation santé, sécurité et conditions de travail des membres du CSE : cinq jours au premier mandat ; en cas de renouvellement, trois jours, ou cinq jours pour les membres de la CSSCT dans les entreprises d'au moins trois cents salariés. R. 2315-18 prévoit que le congé de formation est pris en une seule fois, sauf accord du bénéficiaire et de l'employeur pour le prendre en deux fois. La durée minimale légale s'apprécie sur l'ensemble de la formation : elle est respectée si la somme des deux fractions l'atteint. Aucun texte n'impose de durée minimale à chaque fraction ; le fractionnement, limité à deux périodes et subordonné à l'accord du salarié, suffit à préserver la cohérence pédagogique. Une formation de cinq jours peut ainsi être prise en trois puis deux jours. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036419612", "analysis": "R2315-18 : deux fractions par accord."},
+  {"article_id": "LEGIARTI000043894249", "analysis": "L2315-18 : durée minimale globale."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036419612", "LEGIARTI000043894249"], "facts": "Premier mandat, trois puis deux jours.", "source_outcome": "Minimum respecté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036419612", "LEGIARTI000043894249"], "facts": "Fractionnement imposé par l'employeur.", "source_outcome": "Irrégulier sans accord.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036419612"], "facts": "Formation en trois périodes.", "source_outcome": "Fractionnement excessif.", "draft_outcome": "Même solution."}
+ ]
+}
