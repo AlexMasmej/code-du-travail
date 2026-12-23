@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2529952c0ae3160aabf3cf94cae64f6402b7065da83d56ebe83be583d265c25c",
+ "conclusion": "regrouper",
+ "text": "Oui pour la règle de date, non pour le reste de D. 6222-31. D. 6325-16 fait calculer les montants de rémunération du contrat de professionnalisation (D. 6325-15, hors lot) « à partir du premier jour du mois suivant le jour où le titulaire du contrat a atteint l'âge indiqué ». D. 6222-31, premier alinéa, majore la rémunération de l'apprenti « à compter du premier jour du mois suivant le jour où l'apprenti atteint dix-huit ans ou vingt et un ans ou vingt-six ans ». Les deux règles ont le même mécanisme : le changement de tranche d'âge prend effet le premier jour du mois suivant l'anniversaire. Une formule commune est possible : « Le changement de montant lié à l'âge prend effet le premier jour du mois suivant le jour où le titulaire du contrat atteint l'âge prévu », applicable aux deux contrats. En revanche, D. 6222-31 contient deux règles propres à l'apprentissage, qui doivent subsister : le plafonnement des majorations à 100 % du SMIC sauf stipulation plus favorable (deuxième alinéa) et la prise en compte des années de contrat exécutées avant le changement d'âge (troisième alinéa). Aucune issue ne change si la règle de date est seule mutualisée.",
+ "sources": [
+  {"article_id": "LEGIARTI000018522995", "analysis": "D6325-16 fait courir les montants de rémunération du contrat de professionnalisation à partir du premier jour du mois suivant l'âge atteint."},
+  {"article_id": "LEGIARTI000041770354", "analysis": "D6222-31 majore la rémunération de l'apprenti le premier jour du mois suivant ses 18, 21 ou 26 ans, plafonne les majorations à 100 % du SMIC et tient compte des années déjà exécutées."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018522995", "LEGIARTI000041770354"], "facts": "Un apprenti et un salarié en contrat de professionnalisation ont 21 ans le 10 mars.", "source_outcome": "Nouveau montant à compter du 1er avril pour l'un et l'autre.", "draft_outcome": "Même solution par la règle commune."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000041770354"], "facts": "La majoration conduirait un apprenti au-delà de 100 % du SMIC sans stipulation plus favorable.", "source_outcome": "Salaire plafonné à 100 % du SMIC.", "draft_outcome": "Même solution, l'alinéa propre étant conservé."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018522995", "LEGIARTI000041770354"], "facts": "Le titulaire atteint l'âge le premier jour d'un mois.", "source_outcome": "Nouveau montant le premier jour du mois suivant.", "draft_outcome": "Même solution."}
+ ]
+}
