@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7068e5266c00e742bd223ba6a50a6818a2ec69b7e7b0d21a103204c81a69e356",
+ "conclusion": "regrouper",
+ "text": "Non. L. 4622-1 impose aux employeurs relevant du titre sur les services de prévention et de santé au travail d'organiser de tels services. R. 4412-93-3 fait communiquer la liste des travailleurs exposés aux agents chimiques cancérogènes, mutagènes ou toxiques pour la reproduction (R. 4412-93-1, hors lot), et ses actualisations, « aux services de prévention et de santé au travail mentionnés à l'article L. 4622-1 et aux services de santé au travail en agriculture mentionnés à l'article L. 717-2 du code rural » (hors lot) ; les informations sont versées au dossier médical en santé au travail et la liste conservée quarante ans. La conjonction « et » énumère les deux catégories de services auxquelles l'article s'applique selon le régime de l'employeur, et non une double transmission : chaque employeur relève de l'un ou de l'autre, et la finalité, alimenter le dossier médical tenu par le service qui suit le travailleur, ne justifie pas d'envoyer la liste à un service qui ne le suit pas. L'employeur qui adhère seulement à un service de prévention et de santé au travail la communique à ce seul service. Les deux articles se lisent ensemble ; « ou, selon le cas, » serait plus clair.",
+ "sources": [
+  {"article_id": "LEGIARTI000043893834", "analysis": "L4622-1 impose aux employeurs du titre d'organiser des services de prévention et de santé au travail."},
+  {"article_id": "LEGIARTI000049367553", "analysis": "R4412-93-3 fait communiquer la liste des travailleurs exposés aux CMR aux SPST de L. 4622-1 et aux services de santé au travail agricoles."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043893834", "LEGIARTI000049367553"], "facts": "Un laboratoire industriel adhérent d'un SPST interentreprises met à jour sa liste des salariés exposés au benzène.", "source_outcome": "Liste communiquée au seul SPST.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049367553"], "facts": "Une exploitation agricole expose des salariés à un pesticide CMR.", "source_outcome": "Liste communiquée au service de santé au travail de la MSA.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043893834", "LEGIARTI000049367553"], "facts": "Une coopérative agricole emploie des salariés relevant du régime agricole et d'autres du régime général.", "source_outcome": "Chaque service reçoit la liste des travailleurs qu'il suit.", "draft_outcome": "Même solution."}
+ ]
+}
