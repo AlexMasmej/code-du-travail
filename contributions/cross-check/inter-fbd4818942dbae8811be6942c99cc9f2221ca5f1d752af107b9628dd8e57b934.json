@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-fbd4818942dbae8811be6942c99cc9f2221ca5f1d752af107b9628dd8e57b934",
+ "conclusion": "garder-distinct",
+ "text": "Non. D. 4624-61, pour le salarié occupant des emplois identiques chez plusieurs employeurs, fait apprécier par le SPSTI de l'employeur principal si le travailleur relève du suivi mutualisé et en informer le travailleur, ses employeurs et les services des autres employeurs. Cette information porte sur le rattachement au suivi de L. 4624-1-1 (hors lot), c'est-à-dire sur l'identité du service chargé du suivi. L. 4624-8 régit l'accès au dossier médical en santé au travail, couvert par le secret médical : le dossier est accessible aux professionnels de santé chargés du suivi, sauf opposition, et, dans la partie du texte relative aux travailleurs suivis par plusieurs services, au service compétent. Le service qui ne suit pas le travailleur n'est pas « chargé du suivi » et l'information reçue ne lui confère aucun droit d'accès : elle lui signale au contraire que le suivi est assuré ailleurs. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000043908383", "analysis": "L4624-8 limite l'accès au DMST aux professionnels chargés du suivi, sauf opposition."},
+  {"article_id": "LEGIARTI000047775974", "analysis": "D4624-61 fait informer les autres services du rattachement au suivi mutualisé."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043908383", "LEGIARTI000047775974"], "facts": "Agent d'entretien chez trois employeurs, suivi par le SPSTI de l'employeur principal.", "source_outcome": "Accès au dossier pour ce seul service.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043908383", "LEGIARTI000047775974"], "facts": "Service d'un employeur secondaire demandant le dossier après l'information.", "source_outcome": "Pas d'accès.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043908383"], "facts": "Travailleur s'opposant à l'accès du médecin praticien correspondant.", "source_outcome": "Accès refusé.", "draft_outcome": "Même solution."}
+ ]
+}
