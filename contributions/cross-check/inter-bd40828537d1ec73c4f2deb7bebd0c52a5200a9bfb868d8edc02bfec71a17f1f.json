@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bd40828537d1ec73c4f2deb7bebd0c52a5200a9bfb868d8edc02bfec71a17f1f",
+ "conclusion": "garder-distinct",
+ "text": "L'arrêté de R. 4451-110, le texte spécial primant. R. 4451-102 accorde au travailleur du premier groupe intervenant en situation d'urgence radiologique, notamment, une surveillance dosimétrique individuelle « telle que celle prévue à l'article R. 4451-64 » (4°) et un dosimètre opérationnel (5°). R. 4451-110 renvoie à un arrêté conjoint des ministres du travail et de l'agriculture les modalités du « suivi de l'exposition individuelle en situation d'urgence radiologique prévu aux articles R. 4451-102 et R. 4451-103 ». R. 4451-73 renvoie à un autre arrêté conjoint, pour la sous-section relative aux résultats de la surveillance, les modalités de la surveillance prévue à R. 4451-65 (et non R. 4451-64, dans sa rédaction en vigueur au 1er janvier 2025), de l'exposition durable, et de la gestion du système SISERI. Le 4° de R. 4451-102 renvoie au modèle de la surveillance ordinaire, dont les règles techniques (dosimètres, accréditation des organismes, transmission à SISERI) continuent de s'appliquer par cette référence ; les adaptations propres à l'urgence relèvent de l'arrêté de R. 4451-110, qui l'emporte en cas de divergence. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000037024260", "analysis": "R4451-110 : arrêté propre à l'urgence."},
+  {"article_id": "LEGIARTI000037024315", "analysis": "R4451-102 : surveillance du premier groupe."},
+  {"article_id": "LEGIARTI000050927463", "analysis": "R4451-73 : arrêté de surveillance ordinaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037024260", "LEGIARTI000037024315", "LEGIARTI000050927463"], "facts": "Intervenant du premier groupe lors d'un rejet accidentel.", "source_outcome": "Arrêté de R. 4451-110, règles techniques ordinaires en appui.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037024260", "LEGIARTI000037024315", "LEGIARTI000050927463"], "facts": "Divergence sur la fréquence de lecture des dosimètres.", "source_outcome": "Arrêté d'urgence prévaut.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050927463"], "facts": "Travailleur en exposition durable.", "source_outcome": "Arrêté de R. 4451-73.", "draft_outcome": "Même solution."}
+ ]
+}
