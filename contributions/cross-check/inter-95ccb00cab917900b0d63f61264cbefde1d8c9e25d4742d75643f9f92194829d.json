@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-95ccb00cab917900b0d63f61264cbefde1d8c9e25d4742d75643f9f92194829d",
+ "conclusion": "regrouper",
+ "text": "Oui, pour l'essentiel. R. 6332-64 affecte les ressources du FAF de non-salariés aux actions de formation (1°), aux études (2°), à l'information et au conseil (3°) et aux « frais de gestion du fonds » (4°), ces trois dernières catégories étant plafonnées par arrêté. R. 6332-77, dans le paragraphe « Contribution et gestion », interdit de confier « les tâches de gestion » du fonds à un établissement de formation, une banque ou un organisme de crédit. Les deux articles visent la même fonction : l'administration du fonds (collecte des ressources, instruction et paiement des prises en charge, tenue des comptes), dont le coût est financé au 4°. L'interdiction prévient le conflit d'intérêts d'un gestionnaire qui serait aussi prestataire de formation ou dépositaire des fonds. Les tâches d'études ou de conseil (2° et 3°) ne sont pas des tâches de gestion au sens de R. 6332-77. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022850544", "analysis": "R6332-77 interdit de confier les tâches de gestion à un organisme de formation, une banque ou un organisme de crédit."},
+  {"article_id": "LEGIARTI000045987435", "analysis": "R6332-64 affecte les ressources, dont les frais de gestion du fonds (4°)."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022850544", "LEGIARTI000045987435"], "facts": "FAF confiant l'instruction des dossiers et le paiement des prises en charge à un prestataire administratif indépendant.", "source_outcome": "Admis ; frais financés au 4°.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022850544", "LEGIARTI000045987435"], "facts": "FAF confiant cette gestion à un organisme de formation qu'il finance.", "source_outcome": "Interdit par R. 6332-77.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045987435"], "facts": "FAF commandant une étude sur les besoins de formation à un organisme de formation.", "source_outcome": "Dépense du 2°, hors tâches de gestion.", "draft_outcome": "Même solution."}
+ ]
+}
