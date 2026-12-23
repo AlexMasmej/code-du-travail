@@ -27,6 +27,17 @@ SHA = r"[a-f0-9]{40}"
 IMMUTABLE_READ = re.compile(rf"(?:git/(?:trees|commits|blobs)/{SHA}(?:\?recursive=1)?|compare/{SHA}\.\.\.{SHA}\?per_page=1)")
 DECISION = re.compile(rf"/orchestrateur (accepter|corriger|hors-mandat) ({SHA}) ({SHA})")
 CHECK = "orchestrateur/revue"
+# Réviseur délégué : l’application GitHub NanoCorp, exploitée pour le propriétaire
+# avec son accord, publie des verdicts selon docs/review.md. Elle s’ajoute au
+# compte de décision (propriétaire ou ORCHESTRATOR_REVIEWER) sans le remplacer.
+# REST renvoie « nanocorp-app[bot] », GraphQL « nanocorp-app ».
+DELEGATED_REVIEWERS = frozenset({"nanocorp-app[bot]", "nanocorp-app"})
+
+
+def is_reviewer(login, reviewer):
+    """Vrai pour le compte de décision configuré ou le réviseur délégué."""
+    login = (login or "").casefold()
+    return bool(login) and (login == (reviewer or "").casefold() or login in DELEGATED_REVIEWERS)
 MAX_BYTES = 512 * 1024
 CONDITIONAL_READ_LIMIT = 128
 REVIEW_API_RESERVE = 150
@@ -1066,7 +1077,7 @@ def check_basis(item, data, root):
 def verdict(comments, reviewer, head, base, cross_refs=()):
     decision = None
     for comment in comments:
-        if comment["user"]["login"].casefold() != reviewer.casefold():
+        if not is_reviewer(comment["user"]["login"], reviewer):
             continue
         lines = comment["body"].strip().splitlines()
         if not lines:
@@ -1213,12 +1224,12 @@ def record_withdrawal(api, event_name, event, pr, reviewer, base):
     if event_name != "issue_comment" or event.get("action") not in ("edited", "deleted"):
         return False
     comment = event.get("comment") or {}
-    if comment.get("user", {}).get("login", "").casefold() != reviewer.casefold():
+    if not is_reviewer(comment.get("user", {}).get("login", ""), reviewer):
         return False
     number = pr_number(comment.get("id"))
     heads = {pr["head"]["sha"]}
     for row in list(all_comments(api, pr["number"])) + [comment]:
-        if row.get("user", {}).get("login", "").casefold() != reviewer.casefold():
+        if not is_reviewer(row.get("user", {}).get("login", ""), reviewer):
             continue
         lines = (row.get("body") or "").strip().splitlines()
         match = DECISION.fullmatch(lines[0]) if lines else None
@@ -1290,7 +1301,7 @@ def resolve_pr(api, event_name, event, reviewer):
         actor = event["comment"]["user"]
         owner = event.get("repository", {}).get("owner", {}).get("login", "")
         if (not event["issue"].get("pull_request") or
-                (actor["login"].casefold() != reviewer.casefold() and
+                (not is_reviewer(actor["login"], reviewer) and
                  not (actor.get("type") == "User" and actor["login"].casefold() == owner.casefold()))):
             return None
         if event.get("action") == "created":
