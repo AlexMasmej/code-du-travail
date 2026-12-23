@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-49ec82727a262f56fb004ab4e55f142b8ce26dc3d06a939a9798212597d48aef",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas au sens du RGPD. R. 6323-35, I, ouvre au titulaire du CPF (ou du DIF des élus) un accès direct à ses données pour les « renseigner et mettre à jour », ainsi que son dossier de formation et ses passeports : c'est une fonctionnalité du service, limitée aux données que le titulaire déclare lui-même. R. 6323-38, III, fait exercer les droits d'accès, de rectification et de limitation des articles 15, 16 et 18 du RGPD auprès de la Caisse des dépôts. Le droit de rectification vise toute donnée inexacte, y compris celles alimentées par des tiers (employeurs, organismes de formation, droits acquis) que le titulaire ne peut modifier lui-même ; il appelle une réponse du responsable de traitement dans les délais de l'article 12 du RGPD. La mise à jour en libre-service n'en est qu'une modalité pratique pour certaines données ; elle ne se confond pas avec la demande de rectification, qui reste ouverte auprès de la Caisse. Les deux régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000047929046", "analysis": "R6323-38 : droits RGPD auprès de la CDC."},
+  {"article_id": "LEGIARTI000050924182", "analysis": "R6323-35, I : mise à jour directe."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000047929046", "LEGIARTI000050924182"], "facts": "Titulaire corrigeant son adresse en ligne.", "source_outcome": "Mise à jour directe.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000047929046", "LEGIARTI000050924182"], "facts": "Heures acquises mal créditées.", "source_outcome": "Demande de rectification à la CDC.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047929046"], "facts": "Demande d'effacement du compte.", "source_outcome": "Droit exclu.", "draft_outcome": "Même solution."}
+ ]
+}
