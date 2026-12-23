@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-681eb29025f3c7adb0d688c06d39d0a5a3955431d8acc22c7e80db19c5805578",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3312-6 permet un accord d'intéressement de projet entre entreprises qui ne forment pas un groupe, négocié selon les modalités de l'intéressement interentreprises (L. 3333-2). R. 3312-2 lui rend applicables les dispositions réglementaires du titre, dont D. 3313-1, qui impose le dépôt de l'accord sur la plateforme de téléprocédure « dans les conditions prévues [...] au II de l'article D. 2231-2 ». Ce II fait déposer les accords interentreprises par « les représentants légaux de celles-ci ». L'accord de projet conclu entre entreprises sans lien de groupe est un accord interentreprises : il est déposé par les représentants légaux des entreprises parties, chacun pour la sienne ou conjointement par l'un d'eux mandaté, dans le délai de quinze jours suivant la date limite de L. 3314-4. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018533403", "analysis": "R3312-2 : titre applicable au projet."},
+  {"article_id": "LEGIARTI000036920600", "analysis": "D2231-2, II : dépôt interentreprises."},
+  {"article_id": "LEGIARTI000043987783", "analysis": "D3313-1 : dépôt de l'accord."},
+  {"article_id": "LEGIARTI000046194076", "analysis": "L3312-6 : intéressement de projet."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018533403", "LEGIARTI000036920600", "LEGIARTI000043987783", "LEGIARTI000046194076"], "facts": "Accord de projet entre un constructeur et trois sous-traitants.", "source_outcome": "Dépôt par les représentants légaux.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018533403", "LEGIARTI000036920600", "LEGIARTI000043987783", "LEGIARTI000046194076"], "facts": "Projet interne à un groupe.", "source_outcome": "Dépôt par le représentant du groupe.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000046194076"], "facts": "Période de calcul de six ans.", "source_outcome": "Au-delà de cinq ans, irrégulier.", "draft_outcome": "Même solution."}
+ ]
+}
