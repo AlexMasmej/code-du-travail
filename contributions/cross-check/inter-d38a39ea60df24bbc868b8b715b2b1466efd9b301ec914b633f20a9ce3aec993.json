@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d38a39ea60df24bbc868b8b715b2b1466efd9b301ec914b633f20a9ce3aec993",
+ "conclusion": "regrouper",
+ "text": "R. 4626-33 (agents des établissements publics de santé) prévoit que, lorsque l'agent quitte l'établissement, son dossier médical en santé au travail est transmis « dans les conditions prévues à l'article R. 4624-45-7 », et qu'en cas d'opposition seuls la liste des vaccinations et les résultats des tests tuberculiniques le sont. R. 4624-45-7 organise la transmission à la demande du service compétent pour assurer la continuité du suivi, après information du travailleur, par messagerie sécurisée. (1) Le renvoi global à R. 4624-45-7 porte sur les modalités de transmission ; la transmission partielle, simple dérogation à l'effet de l'opposition, suit les mêmes modalités : demande du service compétent et messagerie sécurisée. (2) Le service demandeur est celui « compétent pour assurer la continuité du suivi », c'est-à-dire le service de santé au travail dont relève l'agent dans son nouvel établissement ou son nouvel emploi, qui n'est pas nécessairement un établissement public de santé. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000046563093", "analysis": "R4624-45-7 : demande, messagerie sécurisée."},
+  {"article_id": "LEGIARTI000046563751", "analysis": "R4626-33 : renvoi, transmission partielle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000046563093", "LEGIARTI000046563751"], "facts": "Infirmière mutée, le nouveau service demande le dossier.", "source_outcome": "Transmission sécurisée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000046563093", "LEGIARTI000046563751"], "facts": "Agent opposé à la transmission.", "source_outcome": "Vaccinations et tests seuls, même voie.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000046563093"], "facts": "Informations sur des tiers.", "source_outcome": "Seulement si nécessaires.", "draft_outcome": "Même solution."}
+ ]
+}
