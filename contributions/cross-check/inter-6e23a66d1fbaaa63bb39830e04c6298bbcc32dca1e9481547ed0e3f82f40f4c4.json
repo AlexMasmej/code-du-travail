@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6e23a66d1fbaaa63bb39830e04c6298bbcc32dca1e9481547ed0e3f82f40f4c4",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte est incertain. L. 4624-1-1 mutualise le suivi de l'état de santé des travailleurs à employeurs multiples occupant des emplois identiques, selon des modalités réglementaires. D. 4624-65 fait recouvrer la cotisation annuelle par le SPSTI de l'employeur principal, répartie à parts égales entre les employeurs, sur la base des situations « constituées au 31 janvier de l'année en cours portées à sa connaissance » ; il peut demander aux adhérents la liste des travailleurs concernés avant le 28 février ; « au-delà de la date prévue au deuxième alinéa », aucune cotisation complémentaire n'est recouvrée. La « date » visée peut être le 31 janvier (date de constitution des situations) ou le 28 février (date de transmission), selon que la phrase sur la liste appartient ou non au deuxième alinéa ; dans aucune lecture le texte ne fixe de date limite de connaissance. Une situation constituée au 31 janvier mais connue en septembre entre dans la lettre du deuxième alinéa, alors que le quatrième semble fermer toute régularisation tardive. Arbitrage requis : fixer la date limite de prise en compte.",
+ "sources": [
+  {"article_id": "LEGIARTI000043894147", "analysis": "L4624-1-1 mutualise le suivi des travailleurs à employeurs multiples."},
+  {"article_id": "LEGIARTI000047776021", "analysis": "D4624-65 répartit la cotisation selon les situations au 31 janvier connues du service et exclut les compléments au-delà d'une date."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043894147", "LEGIARTI000047776021"], "facts": "Liste transmise le 20 février, situations au 31 janvier.", "source_outcome": "Cotisation répartie entre les employeurs.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043894147", "LEGIARTI000047776021"], "facts": "Situation au 31 janvier révélée au service en septembre.", "source_outcome": "Répartition incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047776021"], "facts": "Second contrat conclu le 1er mars.", "source_outcome": "Situation non constituée au 31 janvier ; pas de cotisation complémentaire.", "draft_outcome": "Même solution."}
+ ]
+}
