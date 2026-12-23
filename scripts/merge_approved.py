@@ -20,6 +20,7 @@ from validate_contribution import Invalid, PATH, require
 # A second exact run can replace the successful status while its notify
 # job is finishing. Give it time to complete before the one full recheck.
 GATE_COMPLETION_DELAY = 25
+TARGET_REST_FLOOR = 100
 SYNC_DELAY = 30 * 60
 SYNC_MAX_ATTEMPTS = 5  # 30 minutes, then 1, 2, 4 and at most 8 hours.
 SYNC_RETENTION = 14 * 24 * 60 * 60
@@ -372,25 +373,28 @@ class ProtectedMergeAPI(GitHub):
                         and payload["body"].startswith("Actualisation de la contribution.")
                         and re.search(rf"<!-- actualisation-fork:{SHA} -->\Z", payload["body"]),
                         "Écriture étrangère à la fusion ou à l’actualisation.")
-        try:
+        # Never replay a write, or start a second retry sequence in this worker.
+        if payload is not None or method not in (None, "GET") or self._read_retry_used:
             return super().request(endpoint, payload, method=method)
-        except HTTPError as error:
-            headers = {key.lower(): value for key, value in (error.headers or {}).items()}
-            remaining = headers.get("x-ratelimit-remaining", "")
-            if (payload is not None or method not in (None, "GET") or self._read_retry_used
-                    or error.code not in (500, 502, 503, 504) or "retry-after" in headers
-                    or (remaining.isdecimal() and int(remaining) <= self.reserve)):
-                raise
-            # A transient final protection read must not require an agent to
-            # rerun the whole job. One extra GET is the entire worker's budget;
-            # writes and their potentially ambiguous outcomes are never retried.
-            self._read_retry_used = True
-            print(f"Lecture GitHub {endpoint} interrompue (HTTP {error.code}) ; une seule reprise après 1 s.")
-            error.close()
-            time.sleep(1)
-            # Read again, without caching mutable state or bypassing any of the
-            # caller's subsequent head/base, decision and protection checks.
-            return super().request(endpoint, payload, method=method)
+        # #11323: two consecutive 503s reading the verdict stalled a clean
+        # acceptance. Allow one further GET of that same comments page only.
+        comments = re.fullmatch(r"issues/[1-9][0-9]*/comments\?per_page=100&page=[1-9][0-9]*", endpoint)
+        for delay in ((1, 4) if comments else (1,)):
+            try:
+                return super().request(endpoint, payload, method=method)
+            except HTTPError as error:
+                headers = {key.lower(): value for key, value in (error.headers or {}).items()}
+                remaining = headers.get("x-ratelimit-remaining", self.usage.remaining.get("core", ""))
+                if (error.code not in (500, 502, 503, 504) or "retry-after" in headers
+                        or (remaining.isdecimal() and int(remaining) <= self.reserve)):
+                    raise
+                if delay == 4 and (not remaining.isdecimal() or int(remaining) <= TARGET_REST_FLOOR):
+                    raise
+                self._read_retry_used = True
+                print(f"Lecture GitHub {endpoint} interrompue (HTTP {error.code}), reprise après {delay} s.")
+                error.close()
+                time.sleep(delay)
+        return super().request(endpoint, payload, method=method)
 
 
 def review_pages(repository, number, api=None, branch="main"):
@@ -1009,7 +1013,7 @@ def checkpointed_target(api, repository, branch, reviewer, root, target, checkpo
         # confirmation and publication output must still complete. Actual
         # provider throttles remain enforced by GitHub._send throughout.
         prior_reserve = api.reserve
-        api.reserve = 100
+        api.reserve = TARGET_REST_FLOOR
         try:
             api.quota_preflight()
             if api._reserve_stop:
