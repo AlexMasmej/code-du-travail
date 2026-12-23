@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-33a77d5c3baf2b762f363e312819eb771145d8e2479f6ead4370a3ffcf169554",
+ "conclusion": "regrouper",
+ "text": "À la date de l'approbation ministérielle. L. 5424-7 fait déterminer par l'autorité administrative, par région et catégorie d'entreprises du BTP, les périodes d'arrêt saisonnier non indemnisables au titre des intempéries. D. 5424-9 permet de réviser chaque année ces périodes par une révision « intervenant avant le 1er août » ; D. 5424-10 soumet la décision du directeur régional à l'approbation du ministre chargé de l'emploi. Tant que l'approbation n'est pas acquise, la décision régionale n'est pas parfaite et ne peut produire d'effet : la révision n'« intervient » qu'avec elle. Le délai, qui vise à fixer les périodes avant la saison suivante pour assurer la prévisibilité des entreprises et des caisses de congés intempéries, doit donc être respecté par l'approbation. Une décision régionale prise avant le 1er août mais approuvée après ne vaut pas pour l'année en cours. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903886", "analysis": "L5424-7 : périodes non indemnisables."},
+  {"article_id": "LEGIARTI000018524930", "analysis": "D5424-9 : révision avant le 1er août."},
+  {"article_id": "LEGIARTI000049854219", "analysis": "D5424-10 : approbation ministérielle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903886", "LEGIARTI000018524930", "LEGIARTI000049854219"], "facts": "Décision du 15 juillet approuvée le 25 juillet.", "source_outcome": "Révision valable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903886", "LEGIARTI000018524930", "LEGIARTI000049854219"], "facts": "Décision du 20 juillet approuvée le 10 août.", "source_outcome": "Révision tardive.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903886"], "facts": "Arrêt pendant la période fixée.", "source_outcome": "Pas d'indemnisation.", "draft_outcome": "Même solution."}
+ ]
+}
