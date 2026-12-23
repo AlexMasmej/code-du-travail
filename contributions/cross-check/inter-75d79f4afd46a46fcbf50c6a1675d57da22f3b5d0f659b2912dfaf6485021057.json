@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-75d79f4afd46a46fcbf50c6a1675d57da22f3b5d0f659b2912dfaf6485021057",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4532-46 (opérations de première et deuxième catégories) et R. 4532-53 (opérations de troisième catégorie) sont rédigés à l'identique, au nom du plan près : les dossiers techniques amiante prévus par R. 1334-22, R. 1334-27 et R. 1334-28 du code de la santé publique sont joints au plan général de coordination (PGC) ou au plan général simplifié de coordination (PGCS). La règle est la même, le régime ne diffère que par la catégorie d'opération et le type de plan. Une rédaction commune serait possible, par exemple un article unique placé en tête de la section 4 : « Les dossiers techniques [...] sont joints au plan général de coordination ou, pour les opérations de troisième catégorie, au plan général simplifié de coordination. » La structure actuelle, qui duplique la règle dans chaque sous-section pour que chacune soit autosuffisante, n'est pas fautive ; la fusion est une simplification rédactionnelle sans incidence de fond. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529470", "analysis": "R4532-53 : PGCS."},
+  {"article_id": "LEGIARTI000018529486", "analysis": "R4532-46 : PGC."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529470", "LEGIARTI000018529486"], "facts": "Réhabilitation d'immeuble, opération de 2e catégorie.", "source_outcome": "DTA joint au PGC.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529470", "LEGIARTI000018529486"], "facts": "Petite opération de 3e catégorie.", "source_outcome": "DTA joint au PGCS.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529486"], "facts": "Bâtiment neuf sans DTA.", "source_outcome": "Rien à joindre.", "draft_outcome": "Même solution."}
+ ]
+}
