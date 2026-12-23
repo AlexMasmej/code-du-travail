@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-82e5112e672e1e3f4cdaa42cb070a23c9b86d95eb3f78a148b834ba3be758359",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3121-41 pose le principe du décompte des heures supplémentaires à l'issue de la période de référence en cas d'aménagement pluri-hebdomadaire, et renvoie au décret pour l'aménagement par décision unilatérale. D. 3121-25 retient pour ce cas deux catégories : au 1°, les heures au-delà de trente-neuf heures par semaine, constatées semaine par semaine ; au 2°, les heures au-delà de la moyenne de trente-cinq heures sur la période, déduction faite des premières. Le 1° institue ainsi un décompte hebdomadaire qui déroge à la règle du décompte en fin de période ; ces heures sont acquises dès la semaine où elles sont faites et payées, avec leur majoration, avec le salaire du mois correspondant. D. 3121-28 lisse la rémunération mensuelle sur trente-cinq heures, indépendamment de l'horaire réel : ce lissage couvre les heures normales jusqu'à trente-neuf heures compensées sur la période, non les heures supplémentaires du 1°, qui s'y ajoutent. Seules celles du 2° sont payées en fin de période. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033020315", "analysis": "L3121-41 : décompte en fin de période."},
+  {"article_id": "LEGIARTI000033509784", "analysis": "D3121-25 : au-delà de 39 heures."},
+  {"article_id": "LEGIARTI000033509816", "analysis": "D3121-28 : rémunération lissée."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033020315", "LEGIARTI000033509784", "LEGIARTI000033509816"], "facts": "Semaine de 42 heures en mars.", "source_outcome": "Trois heures majorées payées en mars, en plus du lissé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033020315", "LEGIARTI000033509784", "LEGIARTI000033509816"], "facts": "Moyenne de 36 heures sur la période sans semaine au-delà de 39.", "source_outcome": "Payées en fin de période.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033509784"], "facts": "Départ en cours de période.", "source_outcome": "Au-delà de 35 heures hebdomadaires.", "draft_outcome": "Même solution."}
+ ]
+}
