@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-46bd027994d7ea37e450b680545a78a71d13fdb53e37b5f6c47225c09fd80552",
+ "conclusion": "garder-distinct",
+ "text": "Oui sur les deux points. R. 2312-25 organise la consultation du CSE sur la demande d'autorisation d'une installation classée : documents portés à sa connaissance avant envoi au préfet ; dossier de l'employeur transmis « au comité » dans les quinze jours du lancement de l'enquête publique ; « Il émet un avis motivé » dans les quinze jours de la réception par l'employeur du rapport d'enquête ; le président transmet « cet avis » au préfet dans les trois jours « suivant la remise de l'avis du comité ». Le dernier membre de phrase désigne sans ambiguïté le comité comme auteur de l'avis : « il » renvoie au comité, non à l'employeur. R. 2312-6 fixe, à défaut d'accord, un délai d'un à trois mois pour les consultations de R. 2312-5 (hors lot), à l'expiration duquel le comité est réputé avoir rendu un avis négatif. Le délai de R. 2312-25, spécial, calé sur la procédure d'autorisation environnementale et partant d'un autre point (réception du rapport d'enquête), déroge au délai général. Reste un silence : R. 2312-25 ne prévoit pas d'avis réputé rendu à l'expiration des quinze jours. Les deux délais restent distincts ; le spécial prévaut.",
+ "sources": [
+  {"article_id": "LEGIARTI000036411558", "analysis": "R2312-6 fixe le délai général et l'avis réputé négatif."},
+  {"article_id": "LEGIARTI000036412652", "analysis": "R2312-25 fixe un délai spécial de quinze jours pour l'avis du comité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036411558", "LEGIARTI000036412652"], "facts": "Rapport d'enquête reçu le 1er juin.", "source_outcome": "Avis du comité attendu au 16 juin.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036411558", "LEGIARTI000036412652"], "facts": "Comité invoquant le délai d'un mois de R. 2312-6.", "source_outcome": "Délai spécial de quinze jours applicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036412652"], "facts": "Avis remis le 16 juin, transmis le 25 juin.", "source_outcome": "Transmission tardive au préfet.", "draft_outcome": "Même solution."}
+ ]
+}
