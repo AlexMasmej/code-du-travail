@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5012380fe80f4d083c8ab184f977c68a34b83a83067164118bea0c6c0de1d9a1",
+ "conclusion": "regrouper",
+ "text": "L. 4624-1, II, permet au professionnel de santé de recourir aux technologies de l'information pour le suivi individuel, sous réserve du consentement préalable du travailleur, et de proposer, avec son accord, la participation de son médecin traitant ou d'un professionnel de son choix. R. 4624-41-3 encadre chaque visite à distance : consentement du travailleur à la vidéotransmission (1°), consentement, le cas échéant, à la participation de son médecin traitant ou d'un professionnel de son choix (2°), recueil préalable et consignation au dossier, consultation physique en cas de refus. (1) Le consentement du 1° est le consentement préalable exigé par la loi, précisé quant à son recueil et sa traçabilité ; il est requis pour chaque visite. (2) Le 2° vise la participation « le cas échéant », sans la limiter à celle proposée par le professionnel ; la loi n'interdit pas qu'elle soit sollicitée par le travailleur, dont le consentement reste requis et la prise en charge définie par R. 4624-41-6. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043909039", "analysis": "L4624-1, II : consentement préalable."},
+  {"article_id": "LEGIARTI000045673278", "analysis": "R4624-41-3 : modalités du consentement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043909039", "LEGIARTI000045673278"], "facts": "Visite par vidéo avec accord consigné.", "source_outcome": "Régulière.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043909039", "LEGIARTI000045673278"], "facts": "Refus de la vidéotransmission.", "source_outcome": "Visite physique programmée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045673278"], "facts": "Travailleur demandant la présence de son médecin traitant.", "source_outcome": "Admise avec son consentement.", "draft_outcome": "Même solution."}
+ ]
+}
