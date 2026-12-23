@@ -1,0 +1,47 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-7068ac31c8b2e08ba3847c91ae4e99694aff7ea12871704a2192a4c3457febd1",
+  "conclusion": "garder-distinct",
+  "text": "Non, pas utilement : les quatre règles ont des champs emboîtés et des moments différents. R. 4323-6 vise tout équipement de travail ; R. 4324-24, l’équipement et l’installation des appareils de levage ; R. 4323-29, l’emploi des seuls appareils démontables ou mobiles ; R. 4323-39, celui des appareils mobiles levant des charges non guidées. Les réunir sans perte obligerait à reproduire les quatre phrases, sans gain. Rédaction commune testée : « Les équipements de travail servant au levage de charges sont équipés, installés et utilisés de manière à assurer leur stabilité. S’ils sont mobiles, des mesures sont prises pour éviter leur basculement, leur renversement, leur déplacement et leur glissement inopinés. » Elle est rejetée : elle étend ces mesures aux charges guidées, perd la solidité et oublie les équipements qui ne lèvent rien.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018531212",
+      "analysis": "R. 4324-24 (version du 1er mai 2008) exige que les équipements de levage soient équipés et installés pour assurer leur solidité et leur stabilité, compte tenu des charges et des efforts aux points de suspension ou de fixation. Il est le seul à traiter de la solidité."
+    },
+    {
+      "article_id": "LEGIARTI000018531443",
+      "analysis": "R. 4323-39 (version du 1er mai 2008) impose des mesures contre le basculement, le renversement, le déplacement et le glissement inopinés, pour les équipements mobiles levant des charges non guidées. Le balancement de ces charges explique la limitation."
+    },
+    {
+      "article_id": "LEGIARTI000018531463",
+      "analysis": "R. 4323-29 (version du 1er mai 2008) garantit la stabilité pendant l’emploi des équipements de levage démontables ou mobiles, selon la nature des appuis. Il fixe un résultat, charges guidées comprises, sans énumérer de mesures."
+    },
+    {
+      "article_id": "LEGIARTI000018531521",
+      "analysis": "R. 4323-6 (version du 1er mai 2008) pose la règle générale : tout équipement de travail et ses éléments sont installés, et doivent pouvoir être utilisés, de façon stable. Il s’applique même sans levage et ne peut se fondre dans une règle spéciale."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000018531212", "LEGIARTI000018531443", "LEGIARTI000018531463", "LEGIARTI000018531521"],
+      "facts": "Une grue mobile, solide et bien équipée, lève une charge suspendue non guidée sur un sol meuble, sans calage. Elle risque de basculer.",
+      "source_outcome": "L’installation et l’emploi ne sont pas stables (R. 4323-6, R. 4324-24 et R. 4323-29) et aucune mesure n’évite le basculement (R. 4323-39). L’emploi est irrégulier.",
+      "draft_outcome": "La stabilité n’est pas assurée et les mesures manquent. L’emploi est irrégulier. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018531212", "LEGIARTI000018531443", "LEGIARTI000018531463", "LEGIARTI000018531521"],
+      "facts": "Un équipement de levage mobile dont la charge est guidée sur toute sa course est solide, stable et placé sur un sol dur et plat. Aucune mesure particulière n’est prise contre son glissement.",
+      "source_outcome": "La stabilité et la solidité exigées par R. 4323-6, R. 4323-29 et R. 4324-24 sont assurées. R. 4323-39, réservé aux charges non guidées, ne s’applique pas. L’emploi est régulier au regard de ces articles.",
+      "draft_outcome": "L’équipement est mobile : des mesures contre le glissement sont dues. Elles manquent. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000018531212", "LEGIARTI000018531443", "LEGIARTI000018531463", "LEGIARTI000018531521"],
+      "facts": "Une perceuse à colonne, qui ne sert pas au levage, est posée sans fixation sur un établi où elle vacille.",
+      "source_outcome": "R. 4323-6 impose sa stabilité et n’est pas respecté. R. 4323-29, R. 4323-39 et R. 4324-24, propres au levage, ne s’appliquent pas.",
+      "draft_outcome": "La rédaction qui remplacerait les quatre articles ne vise que le levage. Elle n’impose rien pour la perceuse. Le résultat diffère des sources."
+    }
+  ]
+}
