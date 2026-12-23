@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b5983c977858479c739435c4f9ccae7c3dbfd026397f36107e4028da82a6bfb6",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4722-14 permet à l'agent de contrôle de demander à « l'employeur exerçant une activité relevant de la section 3 » (risques d'exposition à l'amiante) de faire contrôler les niveaux d'empoussièrement par un laboratoire accrédité, dans un délai fixé. R. 4412-94 définit le champ de cette section en deux catégories alternatives : les travaux de retrait ou d'encapsulage (1°) et les interventions sur des matériaux, équipements, matériels ou articles susceptibles de provoquer l'émission de fibres (2°). Le renvoi de R. 4722-14 vise la section entière, sans distinguer entre les deux catégories : l'employeur dont les travailleurs ne réalisent que des interventions du 2° (maintenance, plomberie, électricité sur matériaux amiantés) exerce une activité relevant de la section et peut recevoir la demande. Cette lecture est cohérente avec l'objet du contrôle, l'empoussièrement pouvant être significatif lors d'interventions. R. 4722-15 complète le dispositif : l'employeur justifie avoir saisi le laboratoire dans le délai fixé et transmet les résultats dès réception, quelle que soit la catégorie. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019761436", "analysis": "R4722-15 oblige l'employeur à justifier la saisine du laboratoire accrédité dans le délai fixé et à transmettre les résultats dès réception."},
+  {"article_id": "LEGIARTI000025819070", "analysis": "R4412-94 fixe le champ de la section amiante : travaux de retrait ou d'encapsulage (1°) et interventions susceptibles d'émettre des fibres (2°)."},
+  {"article_id": "LEGIARTI000043128429", "analysis": "R4722-14 permet à l'agent de contrôle de demander à l'employeur exerçant une activité relevant de la section amiante un contrôle d'empoussièrement par laboratoire accrédité, dans un délai fixé."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000025819070", "LEGIARTI000043128429"], "facts": "Une entreprise de désamiantage réalise un retrait de flocages.", "source_outcome": "Activité du 1° : demande de contrôle possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019761436", "LEGIARTI000025819070", "LEGIARTI000043128429"], "facts": "Une entreprise de plomberie ne fait que percer des conduits en amiante-ciment lors de dépannages ; l'agent demande un contrôle sous quinze jours.", "source_outcome": "Activité du 2° relevant de la section : demande valable ; l'employeur justifie la saisine dans le délai et transmet les résultats.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000025819070", "LEGIARTI000043128429"], "facts": "Une entreprise intervient sur des matériaux dont rien n'indique qu'ils contiennent de l'amiante.", "source_outcome": "Hors champ de R. 4412-94 si l'intervention n'est pas susceptible d'émettre des fibres : la demande est sans base.", "draft_outcome": "Même solution."}
+ ]
+}
