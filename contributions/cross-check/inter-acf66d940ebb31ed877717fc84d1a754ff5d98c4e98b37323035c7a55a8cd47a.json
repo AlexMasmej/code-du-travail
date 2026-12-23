@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-acf66d940ebb31ed877717fc84d1a754ff5d98c4e98b37323035c7a55a8cd47a",
+ "conclusion": "garder-distinct",
+ "text": "Non. Le chapitre sur les champs électromagnétiques distingue deux familles de valeurs limites. R. 4453-20 (section 8) permet de dépasser temporairement les valeurs relatives aux effets sensoriels lorsque la prévention ne suffit pas et que la pratique de travail l'exige, sans autorisation, à condition de ne pas dépasser les valeurs relatives aux effets sur la santé. R. 4453-31 (section 9, IRM médicale et recherche) soumet à autorisation du DREETS le seul dépassement des valeurs limites relatives aux effets sur la santé. Un équipement d'IRM dont l'exposition ne dépasse que les valeurs sensorielles relève de la section 8 : aucune autorisation n'est requise, sous réserve des conditions de R. 4453-20 et des autres obligations du chapitre. L'autorisation ne devient nécessaire que si les valeurs relatives aux effets sur la santé sont dépassées. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000032980652", "analysis": "R4453-31 : autorisation, effets sur la santé."},
+  {"article_id": "LEGIARTI000032980707", "analysis": "R4453-20 : effets sensoriels sans autorisation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000032980652", "LEGIARTI000032980707"], "facts": "Manipulateur IRM ressentant des vertiges, valeurs santé respectées.", "source_outcome": "Pas d'autorisation.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000032980652", "LEGIARTI000032980707"], "facts": "Intervention dépassant les valeurs santé.", "source_outcome": "Autorisation DREETS.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000032980707"], "facts": "Dépassement sensoriel évitable par la prévention.", "source_outcome": "Dépassement non admis.", "draft_outcome": "Même solution."}
+ ]
+}
