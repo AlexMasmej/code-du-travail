@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c59695c193138a12223cf096930fa52850214fb17e608df236bb6ec0314588f6",
+ "conclusion": "regrouper",
+ "text": "En pratique oui : le « déjà » de R. 2122-86 se vérifie sur la liste d'émargement électronique, arrêtée et scellée à la clôture prévue par R. 2122-67. R. 2122-67 fait procéder, à la clôture du vote électronique à distance, au scellement de l'urne électronique et de la liste d'émargement. R. 2122-79 pose la règle de fond : si l'électeur a utilisé les deux modes de vote, seul le vote électronique est retenu. R. 2122-86 en tire la conséquence au dépouillement du vote par correspondance : lors de la mise à jour de la liste d'émargement, le vote par correspondance d'un électeur ayant « déjà voté électroniquement » est détruit et l'opération mentionnée au procès-verbal. Le dépouillement intervenant après la clôture du scrutin, la comparaison se fait avec la liste d'émargement électronique scellée, qui recense tous les votes électroniques exprimés jusqu'à la clôture, quel que soit l'ordre chronologique dans lequel l'électeur a utilisé les deux modes. Lire « déjà » comme « avant l'envoi du vote par correspondance » contredirait R. 2122-79, qui retient le vote électronique dans tous les cas. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000024280506", "analysis": "R2122-67 fait sceller l'urne électronique et la liste d'émargement à la clôture du vote électronique à distance."},
+  {"article_id": "LEGIARTI000024280536", "analysis": "R2122-79 ne retient que le vote électronique lorsque l'électeur a utilisé les deux modes de vote."},
+  {"article_id": "LEGIARTI000024280554", "analysis": "R2122-86 fait détruire, à la mise à jour de la liste d'émargement, le vote par correspondance de l'électeur ayant déjà voté électroniquement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000024280536", "LEGIARTI000024280554"], "facts": "Un salarié vote électroniquement le lundi puis envoie un vote par correspondance le mardi.", "source_outcome": "Vote par correspondance détruit ; vote électronique retenu.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024280506", "LEGIARTI000024280536", "LEGIARTI000024280554"], "facts": "Un salarié envoie son vote par correspondance puis vote électroniquement avant la clôture.", "source_outcome": "Électeur émargé sur la liste scellée : vote par correspondance détruit.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024280506", "LEGIARTI000024280554"], "facts": "Un salarié tente de voter électroniquement après la clôture ; seul son vote par correspondance est enregistré.", "source_outcome": "Pas d'émargement électronique : vote par correspondance comptabilisé s'il est recevable.", "draft_outcome": "Même solution."}
+ ]
+}
