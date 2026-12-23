@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ef791a254d32ea8c32a5a3c50ee6502ca015db78625ae42dc7b222f797fca36a",
+ "conclusion": "garder-distinct",
+ "text": "Oui, l'exclusion doit rester propre aux entreprises de travail temporaire mais être signalée. L. 6222-42 permet d'exécuter le contrat d'apprentissage en partie à l'étranger, jusqu'à un an et la moitié du contrat, selon une convention entre les parties, le CFA et la structure d'accueil, la mobilité se faisant par mise en veille du contrat ou mise à disposition. L. 6226-1 permet aux entreprises de travail temporaire de conclure des contrats d'apprentissage dont la partie en entreprise s'effectue dans le cadre de missions d'au moins six mois, avec un maître d'apprentissage dans l'ETT et un autre dans l'entreprise utilisatrice. R. 6226-4 interdit à l'ETT de conclure, pour son apprenti, une convention d'accueil (R. 6223-10, hors lot) ou une convention avec une entreprise « d'un autre État membre de l'Union européenne » au titre de L. 6222-42 : la formation en entreprise de l'apprenti intérimaire passe exclusivement par des missions. Cette règle spéciale ne contredit pas la loi, qui renvoie l'organisation aux missions, mais un lecteur de L. 6222-42 ne la devinerait pas. Par ailleurs, L. 6222-42, élargi à toute mobilité à l'étranger, dépasse la lettre de R. 6226-4, qui ne vise que l'UE ; l'exclusion devrait être alignée. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000024410833", "analysis": "L6226-1 organise l'apprentissage en ETT par missions d'au moins six mois avec double maître d'apprentissage."},
+  {"article_id": "LEGIARTI000041771522", "analysis": "R6226-4 interdit à l'ETT les conventions d'accueil et les conventions de mobilité dans l'UE pour son apprenti."},
+  {"article_id": "LEGIARTI000048686231", "analysis": "L6222-42 ouvre l'exécution d'une partie du contrat d'apprentissage à l'étranger par convention."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000041771522", "LEGIARTI000048686231"], "facts": "Une ETT veut envoyer son apprenti six mois dans une entreprise allemande par convention de mobilité.", "source_outcome": "Interdit par R. 6226-4.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024410833", "LEGIARTI000048686231"], "facts": "Un employeur classique envoie son apprenti six mois en Espagne.", "source_outcome": "Mobilité ouverte par L. 6222-42.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024410833", "LEGIARTI000041771522", "LEGIARTI000048686231"], "facts": "L'ETT envisage une mobilité de son apprenti au Canada.", "source_outcome": "Hors lettre de R. 6226-4 (UE seulement) ; logique de l'exclusion applicable.", "draft_outcome": "Exclusion à aligner sur toute mobilité à l'étranger."}
+ ]
+}
