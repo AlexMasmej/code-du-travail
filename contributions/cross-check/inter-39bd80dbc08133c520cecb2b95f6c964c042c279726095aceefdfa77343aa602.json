@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-39bd80dbc08133c520cecb2b95f6c964c042c279726095aceefdfa77343aa602",
+ "conclusion": "regrouper",
+ "text": "Oui, dans le champ que lui attribuent les textes réglementaires. R. 4451-89 fait adresser à « l'agent de contrôle de l'inspection du travail mentionné à l'article L. 8112-1 » la demande d'autorisation de dépasser les valeurs limites d'exposition aux rayonnements ionisants en circonstances exceptionnelles ; R. 4451-93 lui fait prendre sa décision sous quinze jours, le silence valant rejet, avec possibilité de saisir l'ASNR. L. 8112-1 définit ces agents (inspecteurs et contrôleurs du travail) et, en son dernier alinéa, permet que leurs attributions soient exercées par des agents de contrôle assimilés « dans des conditions fixées par voie réglementaire ». Le renvoi de R. 4451-89 et R. 4451-93 à L. 8112-1 vise l'article dans son ensemble, y compris ce dernier alinéa. Là où un agent assimilé exerce les attributions de l'inspection du travail (par exemple les inspecteurs de la radioprotection dans les installations nucléaires de base, ou les agents compétents dans les mines et carrières), il reçoit la demande et prend la décision. Hors de ce champ, la compétence reste à l'inspecteur ou au contrôleur du travail. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033025397", "analysis": "L8112-1 : agents assimilés."},
+  {"article_id": "LEGIARTI000043948472", "analysis": "R4451-89 : demande."},
+  {"article_id": "LEGIARTI000050927395", "analysis": "R4451-93 : décision."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033025397", "LEGIARTI000043948472", "LEGIARTI000050927395"], "facts": "Intervention exceptionnelle dans une INB.", "source_outcome": "Agent assimilé compétent.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033025397", "LEGIARTI000043948472", "LEGIARTI000050927395"], "facts": "Service de radiologie hospitalier.", "source_outcome": "Inspecteur du travail compétent.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050927395"], "facts": "Silence de seize jours.", "source_outcome": "Rejet implicite.", "draft_outcome": "Même solution."}
+ ]
+}
