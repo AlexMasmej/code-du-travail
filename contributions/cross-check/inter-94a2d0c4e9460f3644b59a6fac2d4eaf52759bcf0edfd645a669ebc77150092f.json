@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-94a2d0c4e9460f3644b59a6fac2d4eaf52759bcf0edfd645a669ebc77150092f",
+ "conclusion": "regrouper",
+ "text": "Oui, le renvoi est définitionnel. R. 4511-1 applique le titre relatif aux travaux réalisés par une entreprise extérieure au chef de l'entreprise utilisatrice et au chef de l'entreprise extérieure ; R. 4511-2 exclut de ce titre les travaux de construction et de réparation navales. R. 4412-96, 4°, définit pour la section amiante le donneur d'ordre comme le chef d'entreprise utilisatrice « mentionné à l'article R. 4511-1 », le maître d'ouvrage de L. 4531-1 ou l'armateur pour les travaux à bord. Le renvoi emprunte à R. 4511-1 la désignation de la personne (celle qui accueille dans son établissement une entreprise extérieure), non le champ d'application du titre ; l'exclusion de R. 4511-2 écarte le plan de prévention et la coordination du titre, pas les obligations de la section amiante (repérage avant travaux, information). La finalité de ces obligations, qui pèsent sur celui qui commande les travaux, et l'ajout de l'armateur pour les navires confirment que le secteur naval n'est pas exclu. Le chef de l'établissement de réparation navale où les travaux se déroulent est donc donneur d'ordre, l'armateur l'étant pour les opérations à bord. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529827", "analysis": "R4511-2 : exclusion des travaux navals."},
+  {"article_id": "LEGIARTI000018529829", "analysis": "R4511-1 : chef d'entreprise utilisatrice."},
+  {"article_id": "LEGIARTI000035725437", "analysis": "R4412-96, 4° : donneur d'ordre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529827", "LEGIARTI000018529829", "LEGIARTI000035725437"], "facts": "Chantier naval accueillant un sous-traitant de désamiantage.", "source_outcome": "Chef d'établissement donneur d'ordre.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529827", "LEGIARTI000018529829", "LEGIARTI000035725437"], "facts": "Travaux à bord d'un navire armé.", "source_outcome": "Armateur donneur d'ordre.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529827"], "facts": "Plan de prévention pour réparation navale.", "source_outcome": "Titre non applicable.", "draft_outcome": "Même solution."}
+ ]
+}
