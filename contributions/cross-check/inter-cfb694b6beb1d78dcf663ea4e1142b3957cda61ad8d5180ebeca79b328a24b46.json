@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-cfb694b6beb1d78dcf663ea4e1142b3957cda61ad8d5180ebeca79b328a24b46",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4462-15 distingue deux régimes pour les transports internes de substances ou objets explosifs. Lorsque le transport respecte la réglementation des transports de marchandises dangereuses, ou présente un niveau de sécurité que l'employeur juge équivalent, celui-ci tient seulement à disposition un document du type de R. 4462-14 (hors lot). Sinon, le transport est « couvert par une étude de sécurité telle que prévue à l'article R. 4462-3 » (hors lot). R. 4462-30 soumet « chacune des études de sécurité prévues à l'article R. 4462-3 », accompagnée de l'avis du comité social et économique, à l'approbation du DREETS, après consultation de l'inspecteur de l'armement. Le délai d'instruction est de trois mois, prorogeable jusqu'à six mois ; à défaut de réponse dans ce délai, l'employeur peut mettre en œuvre les activités envisagées. L'étude du second alinéa de R. 4462-15 est donc une étude de R. 4462-3 : le transport ne peut commencer qu'après son approbation expresse ou l'expiration du délai valant feu vert. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000028140541", "analysis": "R4462-15 couvre par une étude de sécurité de R. 4462-3 les transports internes d'explosifs ne respectant pas la réglementation TMD."},
+  {"article_id": "LEGIARTI000036483521", "analysis": "R4462-30 soumet chaque étude de sécurité de R. 4462-3 à l'approbation du DREETS, le silence au terme du délai autorisant l'activité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000028140541", "LEGIARTI000036483521"], "facts": "Un site pyrotechnique veut transporter des détonateurs entre ateliers sur un chariot non conforme à l'ADR.", "source_outcome": "Étude de sécurité soumise à approbation avant le premier transport.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000028140541"], "facts": "Les transports internes respectent intégralement la réglementation des transports de marchandises dangereuses.", "source_outcome": "Simple document tenu à disposition, sans approbation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000028140541", "LEGIARTI000036483521"], "facts": "Le DREETS ne répond pas dans les trois mois et n'a pas prorogé le délai.", "source_outcome": "L'employeur peut commencer les transports selon l'étude.", "draft_outcome": "Même solution."}
+ ]
+}
