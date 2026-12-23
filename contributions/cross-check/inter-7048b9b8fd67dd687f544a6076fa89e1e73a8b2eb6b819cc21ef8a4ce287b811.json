@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7048b9b8fd67dd687f544a6076fa89e1e73a8b2eb6b819cc21ef8a4ce287b811",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4724-1, premier alinéa, fait délivrer les accréditations par le Comité français d'accréditation (COFRAC) « ou par tout autre organisme d'accréditation désigné en application du règlement (CE) n° 765/2008 ». Son second alinéa ne mentionne pas d'autre organisme accréditeur : il permet à un organisme de mesure établi dans un autre État membre d'intervenir occasionnellement en France s'il dispose d'une accréditation ; cet organisme est un accrédité, non un accréditeur. R. 4451-73, 6°, renvoie à un arrêté pour les conditions d'accréditation des organismes de dosimétrie « par le Comité français d'accréditation ou par tout autre organisme mentionné à l'article R. 4724-1 ». La structure parallèle des deux formules (COFRAC ou tout autre organisme) et l'objet du renvoi (l'accréditation) désignent les seuls organismes nationaux d'accréditation désignés au titre du règlement n° 765/2008, c'est-à-dire les homologues européens du COFRAC. Les articles se lisent ensemble ; la formule « tout autre organisme d'accréditation mentionné » serait plus précise.",
+ "sources": [
+  {"article_id": "LEGIARTI000022402315", "analysis": "R4724-1 désigne COFRAC et organismes du règlement 765/2008."},
+  {"article_id": "LEGIARTI000050927463", "analysis": "R4451-73, 6°, renvoie aux accréditeurs de R. 4724-1."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022402315", "LEGIARTI000050927463"], "facts": "Laboratoire de dosimétrie accrédité par le COFRAC.", "source_outcome": "Accréditation valable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022402315", "LEGIARTI000050927463"], "facts": "Laboratoire accrédité par l'organisme national allemand.", "source_outcome": "Accréditation valable au titre du règlement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000022402315"], "facts": "Organisme belge accrédité intervenant occasionnellement en France.", "source_outcome": "Prestation possible, sans qualité d'accréditeur.", "draft_outcome": "Même solution."}
+ ]
+}
