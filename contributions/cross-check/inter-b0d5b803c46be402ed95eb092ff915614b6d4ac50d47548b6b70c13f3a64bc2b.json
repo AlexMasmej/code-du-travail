@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b0d5b803c46be402ed95eb092ff915614b6d4ac50d47548b6b70c13f3a64bc2b",
+ "conclusion": "regrouper",
+ "text": "Pour l'essentiel, oui. L. 6123-12 énumère les recettes de France compétences : « impositions de toutes natures », subventions, redevances, produit des ventes et locations, dons et legs, recettes diverses, et renvoie au décret leurs modalités d'affectation. R. 6123-15, 1°, a, inscrit au budget « les versements de l'État, de l'Union européenne et les produits des contributions des employeurs et des travailleurs non-salariés » reversées notamment en application de L. 6131-1 et des articles de L. 6331-50 à L. 6331-68 (contribution unique à la formation professionnelle et à l'alternance, contributions des indépendants). Ces contributions sont des impositions de toutes natures au sens de l'article 34 de la Constitution : la formule réglementaire désigne, par leur origine, les recettes que la loi qualifie par leur nature. Les deux expressions ne se recouvrent toutefois pas exactement : le a agrège aussi les versements de l'État et de l'Union, qui relèvent des subventions de la loi, et le « notamment » laisse ouverte l'affectation d'autres impositions. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037374877", "analysis": "L6123-12 qualifie les recettes d'impositions de toutes natures."},
+  {"article_id": "LEGIARTI000051777158", "analysis": "R6123-15, 1°, a, vise les contributions des employeurs et indépendants."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037374877", "LEGIARTI000051777158"], "facts": "Reversement de la contribution unique à la formation par l'Urssaf.", "source_outcome": "Imposition inscrite en recette au a.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037374877", "LEGIARTI000051777158"], "facts": "Subvention exceptionnelle de l'État.", "source_outcome": "Subvention, inscrite aussi au a.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051777158"], "facts": "Produit du placement de la trésorerie.", "source_outcome": "Recette du c.", "draft_outcome": "Même solution."}
+ ]
+}
