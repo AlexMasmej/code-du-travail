@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a8976bd45c300571258bab834cdbd47a839e1d604aa6424c977668d3ba92282c",
+ "conclusion": "garder-distinct",
+ "text": "Oui, mais pas au titre de R. 4323-99. Ce texte ne crée d'obligation de vérification générale périodique que pour les équipements de protection individuelle désignés par arrêté, qui en fixe la périodicité ; en l'absence d'arrêté visant les gants isolants, il ne s'applique pas. Le paragraphe 3.8 de l'annexe II à R. 4312-6 relève des règles de conception : il impose au fabricant d'indiquer dans la notice des EPI contre les risques électriques la périodicité des essais diélectriques ; il s'adresse au fabricant, non à l'employeur. La périodicité devient néanmoins obligatoire pour l'employeur par l'effet des règles d'utilisation : celui-ci maintient les EPI en état de conformité et fixe leurs conditions de mise à disposition et d'utilisation d'après la notice du fabricant (R. 4323-95 et R. 4323-97, hors lot). Un gant non soumis aux essais prévus n'est plus conforme et ne peut être remis. Les deux régimes, vérification réglementaire et maintien en conformité, restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531296", "analysis": "R4323-99 : vérifications par arrêté."},
+  {"article_id": "LEGIARTI000024777415", "analysis": "Annexe II, 3.8 : notice du fabricant."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531296", "LEGIARTI000024777415"], "facts": "Gants isolants non testés depuis neuf mois, notice à six mois.", "source_outcome": "Gants non conformes, remise interdite.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531296", "LEGIARTI000024777415"], "facts": "EPI visé par un arrêté de vérification.", "source_outcome": "Périodicité de l'arrêté.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024777415"], "facts": "Notice muette sur la périodicité.", "source_outcome": "Manquement du fabricant.", "draft_outcome": "Même solution."}
+ ]
+}
