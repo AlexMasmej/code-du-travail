@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -182,7 +183,7 @@ def follow_up_declaration(issue, now):
 
 
 def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, failed_review_expired, reserve=None,
-              *, open_contributions=None):
+              *, open_contributions=None, unavailable_issues=()):
     """A complete scan of outstanding requests also recovers coalesced workflow events."""
     records = ledger["assignments"]
     current = utc_string(now)
@@ -206,6 +207,10 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
     for issue, record in records.items():
         if record["status"] not in ("active", "review"):
             continue
+        # A pin missing from both the full scan and the targeted lookup is
+        # unresolved, not closed. Keep its grant occupied until it reappears.
+        if record["pr"] is not None and record["pr"] not in pulls_by_number:
+            continue
         eligible = [
             pr for pr in linked.get(issue, [])
             if pr["user"]["login"].casefold() == record["owner"].casefold()
@@ -219,6 +224,9 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
                             (record["mission"], record["unit"], record["owner"].casefold()) in owned_prs)
         if pr and pr.get("merged_at") and file_matches(pr, record):
             record.update(status="done", pr=pr["number"], finished_at=current)
+        elif issue in unavailable_issues and (pr["state"] == "open" if pr else current < record["expires_at"]):
+            # A hidden ticket does not cancel a submission or shorten a lease.
+            continue
         elif protected_active and (not pr or pr["state"] != "open" or issue not in open_issues):
             # A missing Closes line or submission just before the bot's receipt must
             # not make an existing holder's open contribution available to others.
@@ -281,6 +289,10 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         body = issue.get("body") or ""
         ticket_match = WEB_TICKET.search(body)
         ticket = ticket_match.group(1) if ticket_match else None
+        if issue.get("unavailable"):
+            if ticket:
+                requested_tickets.add(ticket)
+            continue
         # A stranded Web grant can only be replaced on a NEW request authored
         # by its original GitHub holder. Never backdate a grant, revive a ticket,
         # approve an old PR, or infer authority from an open file alone.
@@ -408,7 +420,8 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
     # Missing capability never strands an existing mission or caps a shared account.
     follow_up = ledger.setdefault("follow_up", {})
     for number, record in records.items():
-        detail = (follow_up_declaration(open_issues[number], now) if number in open_issues else
+        detail = (follow_up_declaration(open_issues[number], now)
+                  if number in open_issues and number not in unavailable_issues else
                   dict(follow_up.get(number) or follow_up_declaration({}, now)))
         if detail.get("until") and detail["until"] <= current:
             detail["status"] = "expired"
@@ -581,16 +594,26 @@ class GitHub:
             # A denied fork permission is not an installation-wide throttle.
             raise urllib.error.HTTPError(exc.url, exc.code, exc.msg, exc.headers, BytesIO(detail)) from exc
 
-    def graph(self, query, **variables):
+    def graph(self, query, *, pin_aliases=(), **variables):
         result = self.send("https://api.github.com/graphql", "POST", {"query": query, "variables":
                            dict(variables, owner=self.owner, name=self.name)}, "graphql")
         if any(error.get("type") == "RATE_LIMITED" or "rate limit" in error.get("message", "").lower()
                for error in result.get("errors", [])):
             self.defer = AssignmentRateLimit(self.last_headers)
             raise self.defer
-        if result.get("errors") or not isinstance((result.get("data") or {}).get("repository"), dict):
+        repository = (result.get("data") or {}).get("repository")
+        if not isinstance(repository, dict):
             raise RuntimeError("Inventaire GraphQL incomplet. Registre conservé.")
-        return result["data"]["repository"]
+        # Only a targeted pin may be unavailable. Require a matching NOT_FOUND
+        # for each explicit null. Inventory, nested and mixed errors stay fatal.
+        missing = [["repository", key] for key in pin_aliases if key in repository and repository[key] is None]
+        for error in result.get("errors", []):
+            if error.get("type") != "NOT_FOUND" or error.get("path") not in missing:
+                raise RuntimeError("Inventaire GraphQL incomplet. Registre conservé.")
+            missing.remove(error["path"])
+        if missing:
+            raise RuntimeError("PR épinglée sans réponse. Registre conservé.")
+        return repository
 
     def inventory(self, query, field, states):
         # Scan all states in creation order so closing or reopening an item
@@ -636,7 +659,20 @@ class GitHub:
             login = actor_login(row)
             if not login:
                 # GraphQL can omit the author of a deleted account.
-                issue = self.call(f"issues/{row['number']}")
+                try:
+                    issue = self.call(f"issues/{row['number']}")
+                except urllib.error.HTTPError as error:
+                    headers = {k.lower(): v for k, v in (error.headers or {}).items()}
+                    if (error.code not in (404, 410) or "retry-after" in headers
+                            or headers.get("x-ratelimit-remaining") == "0"):
+                        raise
+                    error.close()
+                    if error.code == 404:
+                        # Keep its place for a Web receipt but never invent an
+                        # owner or grant work without a verified identity.
+                        yield {"number": row["number"], "title": row["title"], "body": row["body"],
+                               "unavailable": True}
+                    continue
                 if issue["number"] != row["number"] or "pull_request" in issue or not issue["user"]["login"]:
                     raise ValueError("Identité du ticket non vérifiée. Registre conservé.")
                 if issue["state"] == "open":
@@ -653,9 +689,11 @@ class GitHub:
                 raise ValueError("Numéro épinglé invalide.")
             fields = " ".join(f"p{n}:pullRequest(number:{n}) {{ {PULL_FIELDS} }}" for n in batch)
             rows = self.graph("query($owner:String!, $name:String!) { repository(owner:$owner,name:$name) { "
-                              + fields + " } }")
+                              + fields + " } }", pin_aliases=[f"p{n}" for n in batch])
             for n in batch:
                 row = rows[f"p{n}"]
+                if row is None:
+                    continue
                 if not row or row["number"] != n:
                     raise ValueError("PR épinglée indisponible. Registre conservé.")
                 yield pull_record(row)
@@ -825,7 +863,10 @@ class GitHub:
             source = (f"Exécuter `python3 scripts/cross_check.py {unit}` depuis main pour lire les questions et les sources de chaque lot"
                       if mission == "cross-check" else f"Lire `corpus/articles/{unit}.json`")
             if mission == "simplify" and record.get("basis", "").startswith("shorten-"):
-                source += (f" et `contributions/simplify/{unit}.json` sur main. **V2** · Raccourcir la fiche intégrée "
+                source += (f" et `contributions/simplify/{unit}.json` sur main. **V2** · "
+                           f"Avant de rédiger, vérifier cette attribution dans le registre ou avec "
+                           f"`python3 scripts/dispatch.py --check-start {number} {unit}` depuis main. "
+                           "Raccourcir la fiche intégrée "
                            "à droit constant. Conserver les notes, les renvois et les rectifications acquises. "
                            "Regrouper les règles communes sans étendre les délais ou exceptions propres à chaque article. "
                            "Vérifier les renvois entrants et sortants, même hors lot. Voir la méthode dans `AGENT.md`. "
@@ -882,23 +923,35 @@ def run_once(api, default_branch, root):
     ledger, sha = api.load()
     before = copy.deepcopy(ledger)
     issues = list(api.open_issues())
+    now = datetime.now(timezone.utc)
+    pulls = list(api.relevant_pulls(ledger["assignments"], now))
+    hidden_pins = {r["pr"] for r in ledger["assignments"].values()
+                   if r["status"] in ("active", "review") and r["pr"] is not None}
+    hidden_pins.difference_update(pr["number"] for pr in pulls)
+    unavailable_issues = {str(item["number"]) for item in issues if item.get("unavailable")}
     # Recheck missing active tickets directly in case they reopened during the scan.
     observed = {str(item["number"]) for item in issues}
     for number, record in ledger["assignments"].items():
         if record["status"] in ("active", "review") and number not in observed:
+            # No ticket read can resolve a hidden pin. Avoid one REST call per PR.
+            if record["pr"] in hidden_pins:
+                continue
             try:
                 direct = api.call(f"issues/{number}")
             except urllib.error.HTTPError as exc:
-                if exc.code not in (404, 410):
+                if exc.code == 404:
+                    unavailable_issues.add(number)
+                elif exc.code != 410:
                     raise
                 continue
             if direct["state"] == "open":
                 issues.append(direct)
-    now = datetime.now(timezone.utc)
-    pulls = list(api.relevant_pulls(ledger["assignments"], now))
+    if hidden_pins or unavailable_issues:
+        print(f"PR épinglées indisponibles · {len(hidden_pins)} · tickets introuvables · {len(unavailable_issues)}")
     open_contributions = api.open_contributions(pulls, default_branch, ledger.get("open_contributions"), now)
     reconcile(ledger, issues, pulls, tasks, now, default_branch,
-              api.file_matches, api.failed_review_expired, reservation_for_pass(), open_contributions=open_contributions)
+              api.file_matches, api.failed_review_expired, reservation_for_pass(),
+              open_contributions=open_contributions, unavailable_issues=unavailable_issues)
     # Commit assignments before notifying anyone. If the action fails, the next run resumes here.
     if ledger != before or sha is None:
         sha = api.save(ledger, sha, "Synchroniser les lots de travail")
@@ -995,8 +1048,81 @@ def run():
                     output.write("checkpoint=changed\n")
 
 
-if __name__ == "__main__":
-    if sys.argv[1:] == ["--check-backoff"]:
-        check_backoff()
-    else:
+def check_shortening_start(ledger, login, ticket, unit, draft, now):
+    """Check one GitHub grant for a new V2 draft. Never select, claim or release a lot."""
+    index = ledger.get("open_contributions") or {}
+    entries = index.get("entries")
+    if (ledger.get("version") != 1 or index.get("schema") != 1
+            or index.get("complete") is not True or not isinstance(entries, list)):
+        raise ValueError("Registre ou inventaire des PR incomplet.")
+    # Same windows as api/mission.mjs. A notification alone can update the ledger.
+    for stamp in (ledger.get("updated_at"), index.get("observed_at")):
+        if not valid_utc(stamp) or not utc_string(now - timedelta(minutes=30)) <= stamp <= utc_string(now + timedelta(minutes=1)):
+            raise ValueError("Registre ou inventaire des PR à actualiser.")
+    title = REQUEST_TITLE.fullmatch((ticket.get("title") or "").strip())
+    if (not login or ticket.get("state") != "open" or "pull_request" in ticket
+            or not title or title[1].lower() not in ("next", "simplify")
+            or ticket["user"]["login"].casefold() != login.casefold()):
+        raise ValueError("Demande de simplification ouverte à ton nom requise.")
+    records = ledger["assignments"]
+    grant = records.get(str(ticket["number"]))
+    if (not grant or grant.get("status") != "active" or grant["pr"] is not None
+            or grant["owner"].casefold() != login.casefold() or grant["mission"] != "simplify"
+            or grant["unit"] != unit or not valid_utc(grant["assigned_at"]) or not valid_utc(grant["expires_at"])
+            or not grant["assigned_at"] <= utc_string(now) < grant["expires_at"]):
+        raise ValueError("Aucune attribution active pour cette demande, ce compte et ce lot.")
+    if (draft.get("mission") != "simplify" or draft.get("unit") != unit or not draft.get("sections")
+            or grant["basis"] != "shorten-" + digest(draft["sections"])):
+        raise ValueError("Le tour attribué ne correspond pas à la fiche intégrée sur main.")
+    if any(other is not grant and other["status"] in ("active", "review")
+           and other["mission"] == "simplify" and other["unit"] == unit for other in records.values()):
+        raise ValueError("Une autre attribution occupe déjà ce lot.")
+    for entry in entries:
+        if (not isinstance(entry, dict) or entry.get("mission") not in MISSIONS
+                or not re.fullmatch(r"[a-zA-Z0-9_-]+", entry.get("unit") or "")
+                or type(entry.get("pr")) is not int or entry["pr"] <= 0
+                or not re.fullmatch(r"[a-f0-9]{40}", entry.get("head") or "") or not entry.get("owner")):
+            raise ValueError("Inventaire des PR invalide.")
+        if entry["mission"] == "simplify" and entry["unit"] == unit:
+            raise ValueError("Une PR de simplification est déjà ouverte pour ce lot.")
+    return grant["basis"]
+
+
+def check_start(number, unit):
+    """Use the contributor's gh login and the upstream repository, never a fork or a local cache."""
+    def get(path, raw=False):
+        headers = ["-H", "Accept: application/vnd.github.raw+json"] if raw else []
+        result = subprocess.run(["gh", "api", "--hostname", "github.com", "--method", "GET", *headers, path],
+                                capture_output=True, timeout=45, check=True)
+        return json.loads(result.stdout)
+
+    upstream = "repos/AlexMasmej/code-du-travail/"
+    login = get("user")["login"]
+    ticket = get(upstream + "issues/" + number)
+    if ticket["number"] != int(number) or ticket["url"] != "https://api.github.com/" + upstream + "issues/" + number:
+        raise ValueError("Demande GitHub déplacée ou incorrecte.")
+    draft = get(upstream + f"contents/contributions/simplify/{unit}.json?ref=main", raw=True)
+    ledger = get(upstream + f"contents/{REGISTRY_FILE}?ref={REGISTRY_BRANCH}", raw=True)
+    basis = check_shortening_start(ledger, login, ticket, unit, draft, datetime.now(timezone.utc))
+    print(f"Attribution vérifiée · #{number} · @{login} · {unit} · {basis}")
+
+
+def main(args):
+    if not args:
         run()
+    elif args == ["--check-backoff"]:
+        check_backoff()
+    elif (len(args) == 3 and args[0] == "--check-start" and re.fullmatch(r"[1-9][0-9]*", args[1])
+          and re.fullmatch(r"lot-[0-9]{12}", args[2])):
+        try:
+            check_start(args[1], args[2])
+        except (OSError, subprocess.SubprocessError, KeyError, TypeError, AttributeError, json.JSONDecodeError):
+            raise SystemExit("Vérification indisponible. Attendre la confirmation avant de rédiger.") from None
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from None
+    else:
+        raise SystemExit("Usage : dispatch.py [--check-backoff | --check-start NUMÉRO LOT]")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
