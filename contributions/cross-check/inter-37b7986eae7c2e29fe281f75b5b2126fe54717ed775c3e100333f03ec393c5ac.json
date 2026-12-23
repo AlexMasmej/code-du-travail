@@ -1,0 +1,44 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-37b7986eae7c2e29fe281f75b5b2126fe54717ed775c3e100333f03ec393c5ac",
+  "conclusion": "arbitrage-requis",
+  "text": "Les articles R. 5312-42, R. 5312-42-2 et R. 5312-43 (tous de rang décret en Conseil d'État, entrés en vigueur le 1er janvier 2025 en application de l'article 19 du décret n° 2024-1268 du 31 décembre 2024) remplissent trois fonctions distinctes dans l'encadrement informatique et libertés du système d'information France Travail (catégories de données enregistrées ; accès directs via les services dématérialisés ; destinataires des données) et ne doivent pas être fusionnés. Leur confrontation met toutefois en évidence une hétérogénéité terminologique qui laisse incertaine l'identité du périmètre visé pour les conseillers de France Travail. Alors que le 5° (a) de R. 5312-42 (enregistrement) et le deuxième alinéa de R. 5312-42-2 (accès direct des demandeurs d'emploi titulaires d'un compte) emploient la formule générique « données d'identification et de contact » — sans lister les champs ni préciser leur caractère exclusivement professionnel —, le 2° de R. 5312-43 (destinataires) retient une énumération fermée et plus restrictive (« les noms, prénoms, numéro de téléphone et l'adresse électronique professionnelle »). Deux lectures divergentes sont possibles : (1) lecture d'équivalence restrictive — les trois textes visent le même noyau strictement professionnel énuméré au 2° de R. 5312-43 (mais cette lecture restreindrait l'enregistrement au 5° de R. 5312-42 en excluant par exemple l'identifiant interne ou l'adresse postale de l'agence) ; (2) lecture littérale différenciée — la catégorie générique de R. 5312-42 (5°, a) et de R. 5312-42-2 (al. 2) excède les quatre données énumérées au 2° de R. 5312-43 (pouvant inclure identifiant interne, adresse postale d'affectation ou autres coordonnées de contact), créant une asymétrie inexpliquée entre ce qu'un demandeur d'emploi peut consulter directement en ligne (R. 5312-42-2) et ce dont il peut être destinataire (R. 5312-43, 2°), sans compter l'ambiguïté grammaticale du caractère « professionnelle » dans R. 5312-43 (2°). Un arbitrage réglementaire est requis pour harmoniser les trois rédactions (préciser le caractère exclusivement professionnel des coordonnées et aligner le périmètre accessible aux demandeurs d'emploi entre R. 5312-42-2 al. 2 et R. 5312-43, 2° par renvoi explicite ou énumération uniforme).",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000050940449",
+      "analysis": "Article R. 5312-42-2 (décret en Conseil d'État, en vigueur le 1er janvier 2025, art. 19 du décret n° 2024-1268 du 31 décembre 2024) : ouvre aux demandeurs d'emploi titulaires d'un compte sur les services dématérialisés (R. 5312-39) un accès direct, aux seules fins de consultation, aux « données d'identification et de contact » du conseiller chargé de leur accompagnement ou indemnisation. Reprend la formule générique de R. 5312-42 (5°, a) sans préciser si cet accès est limité aux quatre éléments énumérés à R. 5312-43 (2°) ni si ces coordonnées sont exclusivement professionnelles."
+    },
+    {
+      "article_id": "LEGIARTI000050943175",
+      "analysis": "Article R. 5312-43 (décret en Conseil d'État, en vigueur le 1er janvier 2025, même art. 19 du décret n° 2024-1268) : fixe les destinataires des données du traitement R. 5312-38 et désigne au 2° les demandeurs d'emploi uniquement pour « les noms, prénoms, numéro de téléphone et l'adresse électronique professionnelle » du conseiller chargé de leur accompagnement ou indemnisation — énumération fermée plus étroite que la formule générique de R. 5312-42 (5°, a) et R. 5312-42-2 (al. 2), avec une ambiguïté sur la portée de l'adjectif « professionnelle »."
+    },
+    {
+      "article_id": "LEGIARTI000050943179",
+      "analysis": "Article R. 5312-42 (décret en Conseil d'État, en vigueur le 1er janvier 2025, même art. 19 du décret n° 2024-1268) : liste les catégories de données pouvant être enregistrées dans le traitement R. 5312-38 et vise au 5° (a), pour les conseillers de France Travail, « les données d'identification et de contact » (aux côtés au b des fonctions professionnelles exercées), sans énumération fermée ni renvoi à R. 5312-43 (2°)."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "facts": "Un demandeur d'emploi titulaire d'un compte en ligne France Travail consulte sur son espace personnel les nom, prénom, numéro de téléphone professionnel et adresse électronique professionnelle du conseiller chargé de son accompagnement, données préalablement enregistrées dans le système d'information France Travail.",
+      "article_ids": [
+        "LEGIARTI000050940449",
+        "LEGIARTI000050943175",
+        "LEGIARTI000050943179"
+      ],
+      "source_outcome": "Ces quatre données professionnelles relèvent simultanément de l'enregistrement autorisé par R. 5312-42 (5°, a), de l'accès direct en consultation prévu à R. 5312-42-2 (al. 2) et de la communication au demandeur d'emploi en qualité de destinataire au titre de R. 5312-43 (2°).",
+      "draft_outcome": "Aucune divergence dans ce cas nominal : les trois articles convergent pleinement pour les nom, prénom, téléphone professionnel et courriel professionnel du conseiller."
+    },
+    {
+      "kind": "limite",
+      "facts": "Le système d'information France Travail enregistre au titre de R. 5312-42 (5°, a) des données d'identification et de contact supplémentaires du conseiller (telles que son identifiant administratif interne, l'adresse postale de son agence, sa messagerie instantanée professionnelle ou un numéro de contact secondaire) ; un demandeur d'emploi ou la CNIL conteste l'affichage (ou le refus d'affichage) de ces données supplémentaires sur l'espace en ligne (R. 5312-42-2 al. 2) au regard de l'énumération limitative de R. 5312-43 (2°).",
+      "article_ids": [
+        "LEGIARTI000050940449",
+        "LEGIARTI000050943175",
+        "LEGIARTI000050943179"
+      ],
+      "source_outcome": "Divergence de lecture : selon une lecture littérale différenciée, R. 5312-42 (5°, a) et R. 5312-42-2 (al. 2) utilisent la catégorie large « données d'identification et de contact » (sans restriction expresse aux seules quatre données de R. 5312-43, 2° ni à leur caractère professionnel), permettant l'enregistrement et la consultation directe d'éléments additionnels que R. 5312-43 (2°) exclut de la liste des données communicables au demandeur d'emploi destinataire ; selon une lecture d'équivalence restrictive, l'accès du demandeur d'emploi par R. 5312-42-2 (al. 2) est borné aux seuls nom, prénom, téléphone et courriel professionnels de R. 5312-43 (2°).",
+      "draft_outcome": "Un arbitrage réglementaire est requis pour lever l'asymétrie rédactionnelle entre R. 5312-42 (5°, a), R. 5312-42-2 (al. 2) et R. 5312-43 (2°), en définissant explicitement si l'accès direct en ligne et la qualité de destinataire portent sur un périmètre strictement identique et exclusivement professionnel."
+    }
+  ]
+}
