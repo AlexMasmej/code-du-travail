@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4a0a431895b57be6688e09127473249e47ca012f3b81d46e91ff300f34d14af2",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas de plein droit. R. 4215-3, 1°, interdit que des parties actives dangereuses soient accessibles aux travailleurs, sauf dans les locaux à risques particuliers de choc électrique soumis aux prescriptions particulières de R. 4226-9, R. 4226-10 et R. 4226-11 : il les range dans une même exception, sans leur appliquer un régime unique. R. 4226-9 vise les locaux réservés à la production, la conversion ou la distribution d'électricité et leur impose lui-même signalisation visible, dispositifs empêchant l'accès des personnes non autorisées, portes fermées ouvrables de l'intérieur, et renvoie à R. 4544-6 pour l'accès réservé aux personnes habilitées. R. 4226-10 vise d'autres locaux, où des parties actives accessibles résultent d'une nécessité technique de fonctionnement (bancs d'essai, électrolyse), et confie à des arrêtés ministériels les prescriptions d'agencement et d'utilisation. Les « Ces locaux » du deuxième alinéa de R. 4226-9 ne renvoient qu'aux locaux de son premier alinéa, et R. 4544-6 confirme cette limitation pour l'accès. La signalisation et les portes des locaux de R. 4226-10 relèvent des arrêtés qu'il prévoit, lesquels peuvent reprendre des mesures analogues. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000022765011", "analysis": "R4215-3 regroupe les locaux à risques dans une exception commune."},
+  {"article_id": "LEGIARTI000022765079", "analysis": "R4226-10 renvoie à des arrêtés les prescriptions de ses locaux."},
+  {"article_id": "LEGIARTI000022765080", "analysis": "R4226-9 impose signalisation et portes à ses seuls locaux."},
+  {"article_id": "LEGIARTI000022849116", "analysis": "R4544-6 réserve l'accès aux seuls locaux de R. 4226-9."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022765011", "LEGIARTI000022765079", "LEGIARTI000022765080", "LEGIARTI000022849116"], "facts": "Poste de transformation HTA en entreprise.", "source_outcome": "Signalisation, portes fermées et accès habilité.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022765011", "LEGIARTI000022765079", "LEGIARTI000022765080", "LEGIARTI000022849116"], "facts": "Atelier d'électrolyse à parties actives nécessaires.", "source_outcome": "Prescriptions fixées par arrêté, non par R. 4226-9.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000022849116"], "facts": "Peintre intervenant dans un poste électrique.", "source_outcome": "Accès sous surveillance d'une personne habilitée.", "draft_outcome": "Même solution."}
+ ]
+}
