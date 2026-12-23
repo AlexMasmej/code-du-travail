@@ -1,0 +1,54 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-9fb8f64bc8bed291ad49ba17e7a1907f88364051b305f24957795661743cfab4",
+  "conclusion": "regrouper",
+  "text": "Réponse à la question : non. Les niveaux de R. 4451-22 ne servent pas à délimiter les zones spécifiques à la situation d’urgence radiologique de R. 4451-101, 2°. R. 4451-22 figure dans la sous-section 2, « Aménagement du lieu de travail », de la section 5. Il fait identifier les zones où les travailleurs peuvent être exposés au-delà de 0,08 mSv par mois pour l’organisme entier, de 4 mSv par mois pour les extrémités ou la peau, ou du niveau de référence du radon. Ces niveaux sont évalués en considérant le lieu de travail occupé de manière permanente. R. 4451-21, 3°, écarte toute cette sous-section « en situation d’urgence radiologique et aux situations d’exposition durable résultant de cette situation ». R. 4451-22 en fait partie : ses seuils ne s’appliquent donc pas dans ce cadre. La délimitation en urgence a sa propre base. R. 4451-101, 2°, fait signaler et délimiter « si possible », dans les périmètres de R. 4451-96, II (hors dossier), des zones spécifiques à la situation, « afin d’organiser les mesures de protection collective et individuelle adaptées à la situation ». Le texte ne fixe pas de seuil chiffré. Les repères de la section d’urgence sont les niveaux de référence de R. 4451-11 (hors dossier) : 100 mSv de dose efficace pour un intervenant, et 500 mSv dans les situations exceptionnelles. Les zones se délimitent en fonction de la situation et de l’organisation des interventions, non des seuils mensuels d’une exploitation normale. L’exclusion est attachée à la situation, non au lieu. Une installation éloignée, hors des périmètres de l’urgence et qui poursuit son activité normale, reste soumise à R. 4451-22. Rédaction commune proposée, ajout à R. 4451-101, 2° : « … adaptées à la situation. Cette délimitation n’est pas soumise aux niveaux mentionnés à l’article R. 4451-22. » Issue : identique dans les trois cas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000037024322",
+      "analysis": "R. 4451-101 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000037024322), version en vigueur depuis le 1er juillet 2018, sans note. Rang réglementaire, intervention en situation d’urgence radiologique. L’employeur désigne un conseiller en radioprotection (1°). Il signale et délimite, si possible, dans les périmètres de R. 4451-96, II, des zones spécifiques à la situation pour organiser les protections adaptées (2°). Aucun seuil chiffré n’est fixé."
+    },
+    {
+      "article_id": "LEGIARTI000037024862",
+      "analysis": "R. 4451-21 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000037024862), version en vigueur depuis le 1er juillet 2018, sans note. Rang réglementaire. La sous-section 2, « Aménagement du lieu de travail », ne s’applique pas aux aéronefs et engins spatiaux (1°), aux transports de substances radioactives hors établissement (2°), ni en situation d’urgence radiologique et aux situations d’exposition durable qui en résultent (3°)."
+    },
+    {
+      "article_id": "LEGIARTI000050927545",
+      "analysis": "R. 4451-22 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000050927545), version en vigueur depuis le 1er janvier 2025, sans note. Rang réglementaire, sous-section 2, paragraphe « Délimitation et signalisation ». L’employeur identifie les zones dépassant 0,08 mSv par mois (organisme entier), 4 mSv par mois (extrémités, peau) ou le niveau de référence du radon. Les niveaux sont évalués pour un lieu occupé de manière permanente. Le texte relève de la sous-section que R. 4451-21, 3°, écarte en urgence."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000037024322",
+        "LEGIARTI000037024862",
+        "LEGIARTI000050927545"
+      ],
+      "facts": "Après un incident sur une installation nucléaire de base, l’exploitant engage des équipes dans le périmètre de l’établissement. Il veut délimiter les zones d’intervention.",
+      "source_outcome": "En situation d’urgence radiologique, R. 4451-21, 3°, écarte la sous-section dont relève R. 4451-22. Les zones se délimitent selon R. 4451-101, 2°, en fonction de la situation et pour organiser les protections, sans référence aux seuils de 0,08 et 4 mSv par mois.",
+      "draft_outcome": "La phrase ajoutée exclut expressément les niveaux de R. 4451-22 : délimitation propre à l’urgence. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000037024862",
+        "LEGIARTI000050927545"
+      ],
+      "facts": "Plusieurs mois après l’incident, une contamination résiduelle persiste sur une partie du site. Des travailleurs y mènent des opérations d’assainissement.",
+      "source_outcome": "R. 4451-21, 3°, écarte aussi la sous-section pour « les situations d’exposition durable résultant de cette situation ». Les niveaux de R. 4451-22 ne s’appliquent pas à cette zone d’exposition durable.",
+      "draft_outcome": "L’exclusion de R. 4451-21 est inchangée, et R. 4451-22 ne s’applique pas. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000050927545",
+        "LEGIARTI000037024322",
+        "LEGIARTI000037024862"
+      ],
+      "facts": "Pendant l’urgence, le même exploitant poursuit normalement l’activité d’un laboratoire situé sur un autre site, hors des périmètres de R. 4451-96, II.",
+      "source_outcome": "Le laboratoire n’est ni en situation d’urgence radiologique, ni dans un périmètre de R. 4451-101. L’exclusion de R. 4451-21, 3°, ne joue pas, et ses zones restent délimitées selon les niveaux de R. 4451-22.",
+      "draft_outcome": "La phrase ajoutée ne vise que la délimitation en urgence : R. 4451-22 s’applique au laboratoire. Même issue."
+    }
+  ]
+}
