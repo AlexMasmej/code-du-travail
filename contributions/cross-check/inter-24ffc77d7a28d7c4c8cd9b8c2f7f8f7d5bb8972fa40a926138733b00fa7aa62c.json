@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-24ffc77d7a28d7c4c8cd9b8c2f7f8f7d5bb8972fa40a926138733b00fa7aa62c",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6323-6, II, 1°, rend éligibles au CPF les actions de validation des acquis de l'expérience. L. 6333-1 désigne la Caisse des dépôts et consignations comme gestionnaire des ressources du CPF. D. 6323-14-3-1, I, énumère les dépenses de VAE que les commissions paritaires interprofessionnelles régionales (CPIR) peuvent financer dans le cadre d'un projet de transition professionnelle : transport, repas et hébergement (1°), recevabilité (2°), accompagnement (3°), formations recommandées (4°), session d'évaluation (5°), sur la base d'un forfait de 2 000 euros (II). Le dernier alinéa du I exclut seulement la prise en charge des frais du 1° « par l'organisme mentionné à l'article L. 6333-1 », c'est-à-dire la Caisse des dépôts, lorsque le CPF est mobilisé. Il n'interdit rien aux CPIR, que le premier alinéa autorise expressément à financer ces frais : les droits du CPF (gérés par la Caisse) couvrent les coûts pédagogiques, et la CPIR peut prendre en charge les frais annexes, dans la limite du forfait. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000044375694", "analysis": "L6333-1 désigne la Caisse des dépôts."},
+  {"article_id": "LEGIARTI000054337187", "analysis": "L6323-6, II, 1°, rend la VAE éligible au CPF."},
+  {"article_id": "LEGIARTI000054552585", "analysis": "D6323-14-3-1 exclut les frais annexes pour la seule Caisse des dépôts."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000044375694", "LEGIARTI000054337187", "LEGIARTI000054552585"], "facts": "VAE dans un projet de transition, CPF mobilisé, frais de déplacement.", "source_outcome": "Frais pris en charge par la CPIR, non par la Caisse.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000044375694", "LEGIARTI000054337187", "LEGIARTI000054552585"], "facts": "Frais de transport réclamés à la Caisse des dépôts.", "source_outcome": "Refus.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000054552585"], "facts": "Dépenses de VAE totalisant 2 600 euros.", "source_outcome": "Financement sur forfait de 2 000 euros.", "draft_outcome": "Même solution."}
+ ]
+}
