@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6e26b8d193344c39f6206d07c368f8ae41dbd6f1dba773dc6c9704227c9cce1d",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas seulement. R. 4213-2 et R. 4213-3 s'adressent au maître d'ouvrage qui conçoit et réalise des bâtiments destinés au travail : utilisation de la lumière naturelle et baies transparentes à hauteur des yeux, sauf lorsque la nature (technique) des activités s'y oppose. R. 4223-3 s'adresse à l'employeur qui utilise les locaux : ceux-ci disposent « autant que possible » d'une lumière naturelle suffisante. Cette réserve couvre les cas d'incompatibilité avec l'activité (chambres noires, salles blanches), mais aussi les contraintes propres aux locaux existants que l'employeur occupe sans les avoir conçus : bâtiments anciens, sous-sols, configuration imposée, où l'apport de lumière naturelle ne peut être obtenu par des aménagements raisonnables. Elle est donc plus large que la seule exception tenant à la nature des activités. Les obligations du maître d'ouvrage et de l'employeur restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532267", "analysis": "R4223-3 : employeur, autant que possible."},
+  {"article_id": "LEGIARTI000018532541", "analysis": "R4213-3 : baies, maître d'ouvrage."},
+  {"article_id": "LEGIARTI000018532543", "analysis": "R4213-2 : conception, lumière naturelle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532267", "LEGIARTI000018532541", "LEGIARTI000018532543"], "facts": "Employeur louant un sous-sol ancien sans fenêtre.", "source_outcome": "Autant que possible, éclairage artificiel admis.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532267", "LEGIARTI000018532541", "LEGIARTI000018532543"], "facts": "Construction neuve de bureaux sans baies.", "source_outcome": "Méconnaissance de R. 4213-3.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532543"], "facts": "Laboratoire photographique neuf.", "source_outcome": "Exception de nature technique.", "draft_outcome": "Même solution."}
+ ]
+}
