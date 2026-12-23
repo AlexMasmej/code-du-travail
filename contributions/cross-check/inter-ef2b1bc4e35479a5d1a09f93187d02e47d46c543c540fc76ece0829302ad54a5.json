@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ef2b1bc4e35479a5d1a09f93187d02e47d46c543c540fc76ece0829302ad54a5",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas à lui seul. L'annexe II à R. 4312-6 fixe les règles techniques de conception et de fabrication des équipements de protection individuelle neufs mis sur le marché ; son paragraphe 3.9.1 impose aux oculaires de protection contre les rayonnements non ionisants une densité d'éclairement énergétique transmise « aussi faible que possible », dans les conditions d'emploi prévisibles et pour les classes de protection prévues par le fabricant. R. 4323-94, dans les règles d'utilisation, oblige l'employeur à fournir des équipements tels que la densité d'éclairement susceptible d'atteindre les yeux « ne présente pas de dangers ». La conformité de conception est une condition nécessaire : elle garantit un niveau de protection pour chaque classe d'oculaire. Mais l'obligation d'utilisation est un résultat apprécié au regard de la source réelle (laser, soudage, UV) : l'employeur doit choisir la classe et le filtre adaptés à l'intensité du rayonnement et à l'usage. Un oculaire conforme mais d'une classe insuffisante pour la source ne remplit pas R. 4323-94. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531308", "analysis": "R4323-94 : absence de danger à l'usage."},
+  {"article_id": "LEGIARTI000024777415", "analysis": "Annexe II : conception, aussi faible que possible."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531308", "LEGIARTI000024777415"], "facts": "Soudeur muni d'un filtre de teinte adaptée à l'intensité.", "source_outcome": "Exigences satisfaites.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531308", "LEGIARTI000024777415"], "facts": "Lunettes conformes de classe faible pour un laser puissant.", "source_outcome": "R. 4323-94 méconnu.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024777415"], "facts": "Oculaire d'occasion remis sur le marché.", "source_outcome": "Hors règles des EPI neufs.", "draft_outcome": "Même solution."}
+ ]
+}
