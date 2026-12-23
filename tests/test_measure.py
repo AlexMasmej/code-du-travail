@@ -1,3 +1,4 @@
+import copy
 import json
 import sys
 import tempfile
@@ -228,6 +229,256 @@ class MeasuringTest(unittest.TestCase):
         self.assertEqual(result["evaluated"], 0)
         self.assertEqual(len(result["excluded"]), 2)
         self.assertIsNone(result["reduction_percentage_points"])
+
+
+RULE = ("L'employeur informe le salarié de sa décision dans les dix jours de la réception "
+        "de la demande, par écrit, en précisant les motifs du refus et les voies de recours.")
+NOTE = "Les présentes dispositions entrent en vigueur le 1er janvier 2025 et concernent les demandes déposées à compter de cette date."
+
+
+class CrossChapterTest(unittest.TestCase):
+    def setUp(self):
+        self.src, self.records = {}, {}
+        for ref, number in (("a", "L1111-1"), ("b", "L1112-1")):
+            self.src[ref] = [dict(id=ref, number=number, status="VIGUEUR", valid_from="2025-01-01",
+                                  valid_to_exclusive="2999-01-01", path=["Livre I", "Chapitre " + ref],
+                                  text=RULE, note=NOTE, note_html=f"<p>{NOTE}</p>")]
+            self.records[ref] = dict(unit=ref, sections=[dict(article_ids=[ref], text=RULE)])
+
+    def leads(self):
+        return audit.inventory(self.src, self.records, set())
+
+    def test_reading_queue_detects_context_changes_and_separates_shared_lots(self):
+        def queue(previous=None):
+            return audit.reading_queue(self.src, self.records, self.leads(), previous)
+
+        first = queue()
+        self.assertGreaterEqual(len(first["reading_queue"]), 2)
+        self.assertTrue(all(len(w) == 1 for w in first["reading_waves"]))
+        self.assertTrue(all(t["same_recorded_inputs"] and not t["can_publish"]
+                            for t in queue(first)["reading_queue"]))
+        self.records["a"]["cases"] = [{"facts": "Nouvelle hypothèse"}]
+        self.assertFalse(any(t["same_recorded_inputs"] for t in queue(first)["reading_queue"]))
+        with self.assertRaises(ValueError):
+            queue({"reading_schema": 0})
+
+    def test_reading_queue_caps_parallelism_and_tracks_external_lots(self):
+        for i in range(8):
+            ref = str(i)
+            self.src[ref] = [dict(self.src["a"][0], id=ref, number=f"L2222-{i}")]
+            self.records[ref] = dict(unit=ref, sections=[dict(article_ids=[ref], text=RULE)])
+        families = [dict(kind="note", rank="L", exact=NOTE, net_words=10,
+                         members=[dict(article_id=str(i), number=f"L2222-{i}",
+                                       incoming_article_ids=[], outgoing=["L3333-1"])])
+                    for i in range(8)]
+        def queue(previous=None):
+            return audit.reading_queue(self.src, self.records, families, previous)
+
+        first = queue()
+        self.assertEqual(first["reading_waves"], [[0, 1, 2], [3, 4, 5], [6, 7]])
+        self.assertEqual(first["reading_queue"][0]["unresolved_numbers"], ["L3333-1"])
+        families[0]["members"][0]["incoming_article_ids"] = ["1"]
+        second = queue(first)
+        self.assertEqual(second["reading_waves"][0], [0, 2, 3])
+        self.assertFalse(second["reading_queue"][0]["same_recorded_inputs"])
+        self.assertTrue(second["reading_queue"][1]["same_recorded_inputs"])
+        self.records["1"]["cases"] = [{"facts": "Autre cas"}]
+        self.assertFalse(queue(second)["reading_queue"][0]["same_recorded_inputs"])
+
+    def variant_report(self, unit=None):
+        with patch.object(audit, "revision", return_value="base"), \
+                patch.object(audit, "load_corpus", return_value=({"as_of": "2026-12-03"}, self.src)), \
+                patch.object(audit, "get_contributions", return_value=self.records), \
+                patch.object(audit, "read_alerts", return_value=[]), \
+                patch.object(audit, "renvois", return_value={"signalements": []}):
+            return audit.variantes(Path("."), unit)
+
+    def test_variant_filter_preserves_both_sides_and_global_selection(self):
+        for ref, delay in (("a", "dix"), ("b", "onze"), ("c", "douze")):
+            self.src[ref] = [dict(self.src["a"][0], id=ref, number="L1111-" + str(ord(ref)),
+                                  path=["Livre I", "Chapitre " + ref])]
+            self.records[ref] = dict(unit=ref, sections=[dict(article_ids=[ref], text=RULE.replace("dix", delay))])
+        report = self.variant_report()
+        self.assertNotIn("lot", report)
+        self.assertNotIn("exact_groups", report)
+        self.assertEqual(len(report["pairs"]), 1)
+        pair = report["pairs"][0]
+        for lot in self.src:
+            local = self.variant_report(lot)
+            expected = [pair] if lot in (pair["left"]["lot"], pair["right"]["lot"]) else []
+            self.assertEqual(local["lot"], lot)
+            self.assertEqual(local["pairs"], expected)
+            self.assertEqual(local["common_words"], pair["common_words"] if expected else 0)
+            group, = local["exact_groups"]
+            self.assertEqual(set(group), {"kind", "members"})
+            self.assertEqual(group["kind"], "note")
+            self.assertEqual({m["lot"] for m in group["members"]}, set(self.src))
+
+    def test_variant_filter_rejects_unknown_lot_and_omits_unrelated_groups(self):
+        with self.assertRaisesRegex(ValueError, "Lot inconnu"):
+            self.variant_report("absent")
+        self.src["c"] = [dict(self.src["a"][0], id="c", number="D1111-1", path=["Chapitre C"])]
+        self.records["c"] = dict(unit="c", sections=[dict(article_ids=["c"], text=RULE)])
+        self.assertEqual(self.variant_report("c")["exact_groups"], [])
+        self.assertEqual({g["kind"] for g in self.variant_report("a")["exact_groups"]}, {"block", "note"})
+
+    def test_variant_signals_and_offsets(self):
+        left = "Sauf urgence, le salarié peut agir dans les dix jours avant le 1er mai 2026 à partir de 50 euros selon L. 2111-3."
+        right = "Hors dérogation, le salarié ne peut agir dans les huit jours avant le 2 mai 2025 à partir de 60 euros selon L. 2111-4."
+        _, changes = audit.compare_passages(left, right)
+        signals = {signal for change in changes for signal in change["signals"]}
+        self.assertTrue({"champ", "seuil", "date_delai", "polarite", "renvoi"} <= signals)
+        for change in changes:
+            for label, text in (("left", left), ("right", right)):
+                part = change[label]
+                self.assertEqual(part["exact"], text[part["start"]:part["stop"]])
+        _, refs = audit.compare_passages("Selon L. 2020-1.", "Selon L. 2020-2.")
+        self.assertEqual(["renvoi"], refs[0]["signals"])
+
+    def test_variants_keep_whole_source_and_reserve_exact_coverage(self):
+        for ref, delay in (("a", "dix"), ("b", "onze")):
+            self.src[ref][0]["text"] = "Source.\n" + RULE
+            self.records[ref]["sections"][0]["text"] = RULE + "\n" + RULE.replace("dix", delay)
+        # Exact block on line 1 is already used by the separate, reversible pilot.
+        exact = self.leads()
+        initial = copy.deepcopy((self.src, self.records))
+        pairs = audit.variants(self.src, self.records, set(), exact)
+        self.assertEqual(len(pairs), 1)
+        self.assertEqual(pairs, audit.variants(self.src, self.records, set(), exact))
+        self.assertEqual(initial, (self.src, self.records))
+        pair = pairs[0]
+        self.assertEqual((2, 2), (pair["left"]["first_line"], pair["right"]["last_line"]))
+        self.assertEqual(pair["left"]["source"]["exact"], "Source.\n" + RULE)
+        self.assertEqual(pair["right"]["source"]["note"], NOTE)
+        self.assertNotIn("net_words", pair)
+        self.assertNotIn("pointer", pair)
+        self.assertIn("date_delai", pair["differences"][0]["signals"])
+
+    def test_variants_exclude_exact_ranks_chapters_flags_and_incorporation(self):
+        def scan(flagged=()):
+            return audit.variants(self.src, self.records, flagged, [])
+
+        self.assertEqual([], scan())
+        section = self.records["b"]["sections"][0]
+        section["text"] = RULE.replace("dix", "onze")
+        self.assertTrue(scan())
+        self.assertEqual([], scan({"b"}))
+        for field, value in (("path", ["Livre I", "Chapitre a"]), ("number", "R1112-1"),
+                             ("requires_facsimile", True), ("text_html", "<table></table>")):
+            with patch.dict(self.src["b"][0], {field: value}):
+                self.assertEqual([], scan())
+        section["incorporated_note_ids"] = ["b"]
+        self.assertEqual([], scan())
+
+    def test_variants_never_reuse_paragraphs_across_pairs(self):
+        for ref, delay in (("a", "dix"), ("b", "onze"), ("c", "douze")):
+            self.src[ref] = [dict(self.src["a"][0], id=ref, number="L1111-" + str(ord(ref)),
+                                  path=["Livre I", "Chapitre " + ref])]
+            changed = RULE.replace("dix", delay)
+            self.records[ref] = dict(unit=ref, sections=[dict(article_ids=[ref], text=changed + "\n" + changed)])
+        pairs = audit.variants(self.src, self.records, (), [])
+        self.assertEqual(1, len(pairs))
+        self.assertEqual(2, pairs[0]["left"]["last_line"])
+        self.assertEqual(pairs, audit.variants(dict(reversed(self.src.items())), self.records, (), []))
+
+    def test_roundtrip_and_isolation(self):
+        initial = copy.deepcopy((self.src, self.records))
+        families = self.leads()
+        self.assertEqual(["block", "note"], sorted(f["kind"] for f in families))
+        source, drafts = audit.simulate(self.src, self.records, families)
+        self.assertEqual((self.src, self.records), initial)
+        self.assertEqual(source["a"][0]["note_html"], f"<p>{NOTE}</p>")
+        self.assertNotIn("note_html", source["b"][0])
+        self.assertIn("L1111-1", source["b"][0]["note"])
+        self.assertIn("L1111-1", drafts["b"]["sections"][0]["text"])
+        self.assertEqual(families, self.leads())
+
+    def test_source_disagrees_or_draft_changes_deadline(self):
+        self.src["b"][0]["text"] = RULE.replace("dix jours", "onze jours")
+        self.assertEqual(["note"], [f["kind"] for f in self.leads()])
+        self.src["b"][0]["text"] = RULE
+        self.records["b"]["sections"][0]["text"] = RULE.replace("dix jours", "onze jours")
+        self.assertEqual(["note"], [f["kind"] for f in self.leads()])
+
+    def test_separate_ranks_chapters_and_exclusions(self):
+        self.assertFalse(audit.inventory(self.src, self.records, {"b"}))
+        for field, value in (("requires_facsimile", True), ("path", ["Livre I", "Chapitre a"]),
+                             ("number", "R1112-1"), ("status", "ABROGE_DIFF"), ("number", "L1111-1")):
+            with self.subTest(field=field):
+                article = self.src["b"][0].copy()
+                self.src["b"][0][field] = value
+                self.assertFalse(self.leads())
+                self.src["b"][0] = article
+
+    def test_note_is_text_and_html_and_not_already_incorporated(self):
+        self.src["b"][0]["note_html"] = f"<strong>{NOTE}</strong>"
+        self.assertEqual(["block"], [f["kind"] for f in self.leads()])
+        self.src["b"][0]["note_html"] = f"<p>{NOTE}</p>"
+        self.records["b"]["sections"][0]["incorporated_note_ids"] = ["b"]
+        self.assertEqual(["block"], [f["kind"] for f in self.leads()])
+
+    def test_overlapping_candidates_counted_once_and_exceptions_local(self):
+        for ref in self.records:
+            text = RULE + "\n" + RULE + "\n" + ("Sauf urgence." if ref == "a" else "Sauf accord.")
+            self.records[ref]["sections"][0]["text"] = text
+            self.src[ref][0]["text"] = text
+        self.src["a"][0]["text"] += " Voir L. 1112-1."
+        families = self.leads()
+        blocks = [f for f in families if f["kind"] == "block"]
+        self.assertEqual(1, len(blocks))
+        self.assertEqual(["a"], blocks[0]["members"][1]["incoming_article_ids"])
+        self.assertEqual((1, 2), tuple(blocks[0]["members"][0][k] for k in ("first_line", "last_line")))
+        _, trial = audit.simulate(self.src, self.records, families)
+        self.assertTrue(trial["a"]["sections"][0]["text"].endswith("Sauf urgence."))
+        self.assertTrue(trial["b"]["sections"][0]["text"].endswith("Sauf accord."))
+
+    def test_refuse_mutation_and_wrong_pointer(self):
+        families = self.leads()
+        families[0]["pointer"] += "X"
+        with self.assertRaises(ValueError):
+            audit.simulate(self.src, self.records, families)
+        families = self.leads()
+        self.src["a"][0]["note"] += "X"
+        with self.assertRaises(ValueError):
+            audit.simulate(self.src, self.records, families)
+
+    def test_refuse_new_alert_or_edited_anchor_and_table(self):
+        families = self.leads()
+        with self.assertRaises(ValueError):
+            audit.simulate(self.src, self.records, families, flagged={"b"})
+        with self.assertRaises(ValueError):
+            audit.simulate(self.src, self.records, families + families)
+        families[0]["anchor_text"] += "X"
+        with self.assertRaises(ValueError):
+            audit.simulate(self.src, self.records, families)
+        self.src["a"][0]["note_html"] = "<table></table>"
+        self.assertFalse(self.leads())
+
+    def test_clickable_note_rendering_and_scope(self):
+        from io import BytesIO
+
+        families = self.leads()
+        notes = [f for f in families if f["kind"] == "note"]
+        source, drafts = audit.simulate(self.src, self.records, notes)
+        out = BytesIO()
+        pages, _, count, links = audit.reading_copy(
+            out, source, drafts, notes, "a" * 40, "2026-12-03", True)
+        self.assertEqual((1, 1, 1), (pages, count, links))
+        self.assertIn(b"/Subtype /Link", out.getvalue())
+        self.assertEqual(drafts, self.records)
+        with self.assertRaises(ValueError):
+            audit.reading_copy(BytesIO(), source, drafts, families,
+                                       "a" * 40, "2026-12-03", True)
+
+    def test_no_broken_pointer_is_printed(self):
+        from io import BytesIO
+
+        notes = [f for f in self.leads() if f["kind"] == "note"]
+        source, drafts = audit.simulate(self.src, self.records, notes)
+        source["b"][0]["note"] = "Autre destination."
+        with self.assertRaises(ValueError):
+            audit.reading_copy(BytesIO(), source, drafts, notes,
+                                       "a" * 40, "2026-12-03", True)
 
 
 if __name__ == "__main__":
