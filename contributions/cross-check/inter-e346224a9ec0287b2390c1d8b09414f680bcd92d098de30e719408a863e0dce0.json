@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e346224a9ec0287b2390c1d8b09414f680bcd92d098de30e719408a863e0dce0",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 4534-4 impose, sur les chantiers du BTP, de munir les ouvertures donnant sur le vide, une fois le gros œuvre d'un étage terminé, de garde-corps placés à 90 cm des planchers et de plinthes d'au moins 15 cm, sauf protection équivalente ou accès interdit. R. 4534-21 impose d'aménager les recettes (plateformes de réception des charges en hauteur) de sorte que les travailleurs ne soient pas obligés, pour tirer la charge, de se pencher au-dessus du vide ; pour les charges de 50 kg au plus, des crochets de longueur suffisante pour amener la charge à l'aplomb du plancher et des appuis assurant l'équilibre peuvent suffire. Un garde-corps à 90 cm protège contre la chute d'une personne qui circule ; il ne dispense pas de se pencher par-dessus pour saisir une charge suspendue au-delà, et peut même y inciter. R. 4534-21 vise un geste de travail et exige un aménagement de la recette elle-même (plateforme en encorbellement, recette mobile, dispositifs d'amenée de la charge). Les deux exigences se cumulent sans se confondre : le garde-corps est nécessaire, non suffisant. Les articles doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529284", "analysis": "R4534-21 impose d'aménager les recettes pour que les travailleurs n'aient pas à se pencher au-dessus du vide, avec crochets et appuis pour les charges légères."},
+  {"article_id": "LEGIARTI000018529326", "analysis": "R4534-4 impose des garde-corps à 90 cm et des plinthes sur les ouvertures donnant sur le vide après le gros œuvre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529284", "LEGIARTI000018529326"], "facts": "Une recette d'étage dispose d'une plateforme en encorbellement avec garde-corps, la charge étant déposée sur la plateforme.", "source_outcome": "Exigences des deux articles remplies.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529284", "LEGIARTI000018529326"], "facts": "Une baie munie d'un garde-corps sert de recette ; les ouvriers se penchent par-dessus pour attraper des palettes de 200 kg.", "source_outcome": "Garde-corps conforme mais recette non aménagée : méconnaissance de R. 4534-21.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529284"], "facts": "Des sacs de 25 kg sont amenés par crochet à l'aplomb du plancher, l'ouvrier disposant d'un appui.", "source_outcome": "Dispositif admis pour les charges de 50 kg au plus.", "draft_outcome": "Même solution."}
+ ]
+}
