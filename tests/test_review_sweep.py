@@ -2856,6 +2856,114 @@ class SweepAdmissionTests(unittest.TestCase):
         self.assertEqual(self.inspect(recheck_numbers=(9,)), [])
         self.assertEqual([path for path, _ in self.writes], [DISPATCH, DISPATCH])
 
+    def missed_first_dispatch(self):
+        # #11173 still showed its much older status after the green refresh.
+        pr, gate = self.v2_replay_filing()
+        gate["updatedAt"] = stamp(-3600)
+        old = "4" * 40
+        self.api.usage.remaining = {"core": "1000"}
+        self.clock.now.return_value = NOW - timedelta(seconds=179.75)
+        with patch("orchestrator_gate.base_tip", return_value=old):
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                   state=self.state, base=old, recheck_numbers=(9,)), [])
+        self.assertEqual([body["inputs"]["base"] for _, body in self.writes], [old])
+        self.writes.clear()
+        self.reads.clear()
+        self.clock.now.return_value = NOW
+        run = admission_fixture()[2]
+        run.update(event="workflow_dispatch", display_title=f"revue #9 {HEAD} {old}",
+                   workflow_id=42, head_sha=old, status="completed", conclusion="success",
+                   created_at=stamp(-180), updated_at=stamp(-140))
+        self.runs[:] = [run]
+        self.state["worklist_main_sha"] = BASE
+        lane = self.state["simplify_lane"]
+        lane.update(refreshed_at=NOW.timestamp(), checked={"9": NOW.timestamp() - 179.75})
+        lane["rows"]["10"] = dict(lane["rows"]["9"], pr=10)
+        return pr, gate, run
+
+    def test_missed_first_gate_uses_one_existing_slot_and_one_retarget(self):
+        pr, gate, run = self.missed_first_dispatch()
+        tick = NOW.timestamp()
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick)["pr"], 9)
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 1)["pr"], 10)
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "9", "head": HEAD, "base": BASE}})])
+        self.assertEqual(len(self.reads), 3)
+        row = self.state["substantive_reviews"]["9"]
+        self.assertFalse(row["first_review_ready"])
+        self.assertEqual(row["first_review_gate_base"], "a" * 40)
+        self.assertEqual(row["waiting_since"], stamp(-5400))
+        self.reads.clear()
+        self.state = json.loads(json.dumps(self.state))
+        self.runs[:] = [dict(run, head_sha=BASE, display_title=f"revue #9 {HEAD} {BASE}",
+                            created_at=stamp(1), updated_at=stamp(40))]
+        for lag in (150, 300, 610, 1200):
+            self.clock.now.return_value = NOW + timedelta(seconds=lag)
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                   state=self.state, base="7" * 40, recheck_numbers=(9,)), [])
+        self.assertEqual((len(self.writes), self.reads), (1, []))
+
+    def test_missed_first_gate_requires_unique_terminal_dispatch_and_no_competitor(self):
+        pr, gate, run = self.missed_first_dispatch()
+        original = deepcopy(self.state)
+        for runs in ([], [dict(run, status="in_progress")], [dict(run, conclusion="failure")],
+                     [dict(run, head_repository=FORK)], [dict(run, updated_at=stamp(-5))],
+                     [run, dict(run, id=999)], [run, dict(run, status="queued", display_title="revue #9")],
+                     [run, dict(run, status="queued", display_title=f"revue #9 {'f'*40} {BASE}")],
+                     [run, admission_fixture()[1]],
+                     [run, dict(run, display_title=f"revue #9 {HEAD} {BASE}", head_sha=BASE)]):
+            with self.subTest(runs=runs):
+                self.state = deepcopy(original)
+                self.runs[:] = runs
+                self.reads.clear()
+                for lag in (0, 60, 300, 900):
+                    self.clock.now.return_value = NOW + timedelta(seconds=lag)
+                    self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+                self.assertEqual(len(self.reads), 1)
+                self.assertTrue(self.reads[0].startswith("actions/runs?"))
+                self.assertEqual(self.writes, [])
+
+    def test_missed_first_gate_keeps_general_suppression_and_freshness_guards(self):
+        pr, gate, run = self.missed_first_dispatch()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.inspect(critical_only=True), [])
+        for remaining in ({}, {"core": "400"}, {"core": "404"}):
+            self.api.usage.remaining = remaining
+            self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.api.usage.remaining = {"core": "1000"}
+        original = deepcopy(self.state)
+        for updated in (stamp(-110), stamp(-1800 + 1), None):
+            self.state = deepcopy(original)
+            gate["updatedAt"] = updated
+            self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        gate.update(updatedAt=stamp(-3600), targetUrl=f"https://github.com/{REPO['full_name']}/actions/runs/4#base-{'4'*40}")
+        self.state = deepcopy(original)
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual((self.reads, self.writes), ([], []))
+
+    def test_missed_first_gate_keeps_quota_and_live_pair_checks(self):
+        self.missed_first_dispatch()
+        original = deepcopy(self.state)
+        with patch("orchestrator_gate.base_tip", return_value="9" * 40):
+            self.assertEqual(self.inspect(recheck_numbers=(9,)), [])
+        for endpoint in ("actions/runs?", "git/ref/heads/"):
+            self.state = deepcopy(original)
+            self.api.usage.remaining = {"core": "1000"}
+            def drop(path, payload=None):
+                result = self.request(path, payload)
+                if path.startswith(endpoint):
+                    self.api.usage.remaining["core"] = "400"
+                return result
+            self.api.request.side_effect = drop
+            self.assertEqual(self.inspect(recheck_numbers=(9,)), [])
+        self.state = deepcopy(original)
+        self.api.usage.remaining = {"core": "1000"}
+        self.api.request.side_effect = GitHubRateLimit("quota")
+        with self.assertRaises(GitHubRateLimit):
+            self.inspect(recheck_numbers=(9,))
+        self.assertEqual(self.writes, [])
+
     def test_replay_cannot_delay_a_new_verdict(self):
         pr, gate = self.v2_replay_filing()
         self.assertEqual(self.inspect(), [])
