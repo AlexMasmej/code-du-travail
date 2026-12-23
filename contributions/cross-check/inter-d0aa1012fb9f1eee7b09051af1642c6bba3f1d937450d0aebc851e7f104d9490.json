@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d0aa1012fb9f1eee7b09051af1642c6bba3f1d937450d0aebc851e7f104d9490",
+ "conclusion": "regrouper",
+ "text": "Oui. Les deux articles posent la même règle de durée (cinq ans à compter de la réception de l'ouvrage) pour deux documents distincts de la coordination sécurité et protection de la santé sur les chantiers, à la charge de deux débiteurs distincts : le registre-journal, conservé par le coordonnateur (R. 4532-41), et le plan général de coordination tenu sur le chantier, conservé par le maître d'ouvrage (R. 4532-51). Une rédaction commune est possible à condition d'attribuer nommément chaque document à son débiteur, par exemple : « Sont conservés pendant cinq ans à compter de la date de réception de l'ouvrage : 1° Le registre-journal, par le coordonnateur ; 2° Le plan général de coordination tenu sur le chantier, par le maître d'ouvrage. » Le regroupement ne doit pas faire du maître d'ouvrage un débiteur solidaire de la conservation du registre-journal, ni du coordonnateur celui du plan général. Il faut aussi préserver le champ propre à chaque disposition : le plan général de coordination ne concerne que les opérations de première et deuxième catégories, alors que le registre-journal suit la mission de coordination. L'emplacement retenu doit en tenir compte. Les deux articles peuvent se lire ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529476", "analysis": "R4532-51, dans la sous-section relative aux opérations de première et deuxième catégories, fait conserver le plan général de coordination tenu sur le chantier par le maître d'ouvrage pendant cinq ans à compter de la réception de l'ouvrage."},
+  {"article_id": "LEGIARTI000018529500", "analysis": "R4532-41 fait conserver le registre-journal par le coordonnateur pendant cinq ans à compter de la réception de l'ouvrage. Même durée et même point de départ, débiteur différent."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529476", "LEGIARTI000018529500"], "facts": "Un immeuble de bureaux de première catégorie est réceptionné le 1er juin 2024.", "source_outcome": "Le coordonnateur conserve le registre-journal et le maître d'ouvrage le plan général jusqu'au 1er juin 2029.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529500"], "facts": "Pour une opération de troisième catégorie sans plan général de coordination, le coordonnateur a tenu un registre-journal.", "source_outcome": "Seule la conservation du registre-journal par le coordonnateur s'applique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529476", "LEGIARTI000018529500"], "facts": "Le coordonnateur cesse son activité deux ans après la réception ; le maître d'ouvrage est mis en cause pour la perte du registre-journal.", "source_outcome": "Obligation de conservation du registre-journal pesant sur le coordonnateur seul ; le maître d'ouvrage ne répond que du plan général.", "draft_outcome": "Même solution, débiteurs distincts maintenus."}
+ ]
+}
