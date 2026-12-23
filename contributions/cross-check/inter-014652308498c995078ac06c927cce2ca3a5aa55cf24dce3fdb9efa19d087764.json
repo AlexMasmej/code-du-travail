@@ -1,0 +1,43 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-014652308498c995078ac06c927cce2ca3a5aa55cf24dce3fdb9efa19d087764",
+  "conclusion": "regrouper",
+  "text": "Oui, c’est la même association : celle qui gère le fonds paritaire de L. 2135-9 en application de L. 2135-15. R. 2232-1-4 vise la réception de « la demande complète mentionnée à l’article R. 2232-1-5 », que ce dernier fait adresser à « l’association mentionnée à l’article L. 2135-15 » : l’expéditeur, la demande et le destinataire sont les mêmes. Rédaction proposée pour R. 2232-1-4, au rang réglementaire : « Le montant pris en charge par le fonds en application du deuxième alinéa de l’article L. 2232-8, pour l’exercice de sa mission mentionnée au 1° de l’article L. 2135-11, est imputé sur le montant des crédits dus à l’organisation syndicale de salariés au titre de l’année au cours de laquelle l’association mentionnée à l’article L. 2135-15 a reçu la demande complète mentionnée à l’article R. 2232-1-5. » L. 2135-15 et R. 2232-1-5 restent inchangés. Les mots « fonds » et « association » ne sont pas confondus : l’association gère le fonds et reçoit la demande, le fonds prend en charge et rembourse.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000033023424",
+      "analysis": "L. 2135-15 (version du 10 août 2016) confie la gestion du fonds mentionné à L. 2135-9 à « une association paritaire », au singulier, dont il fixe l’administration et le contrôle. L. 2135-9 ne crée qu’un fonds, et le deuxième alinéa de L. 2232-8 désigne ce même fonds pour la prise en charge des négociateurs de branche."
+    },
+    {
+      "article_id": "LEGIARTI000036405169",
+      "analysis": "R. 2232-1-4 (version du 1er janvier 2018) impute le montant pris en charge sur les crédits de l’organisation syndicale, au titre de l’année de réception de la demande complète par « l’association de gestion du fonds paritaire national ». Cette périphrase décrit l’association que L. 2135-15 charge de gérer le fonds. Le critère de l’année est la réception de la demande complète, et non la date de la réunion ni celle du remboursement."
+    },
+    {
+      "article_id": "LEGIARTI000036405189",
+      "analysis": "R. 2232-1-5 (version du 1er janvier 2018) fait adresser par l’employeur sa demande à « l’association mentionnée à l’article L. 2135-15 », dans les six mois de la réception de l’attestation syndicale. Le fonds rembourse dans les quatre-vingt-dix jours de la réception de la demande complète. R. 2232-1-4 renvoie à cette demande, ce qui confirme l’identité du destinataire."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000033023424", "LEGIARTI000036405169", "LEGIARTI000036405189"],
+      "facts": "Une entreprise dont l’effectif est inférieur au seuil de cinquante salariés maintient le salaire d’une salariée pour une négociation de branche du 8 septembre 2026. Elle reçoit l’attestation syndicale le 1er octobre. L’association gestionnaire du fonds reçoit sa demande complète le 14 décembre 2026.",
+      "source_outcome": "La demande est adressée dans les six mois à l’association de L. 2135-15 (R. 2232-1-5). Le montant est imputé sur les crédits dus à l’organisation syndicale au titre de 2026, année de réception (R. 2232-1-4).",
+      "draft_outcome": "L’association mentionnée à L. 2135-15 a reçu la demande complète en 2026. Le montant est imputé au titre de 2026. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000033023424", "LEGIARTI000036405169", "LEGIARTI000036405189"],
+      "facts": "Même entreprise et même attestation reçue le 1er octobre 2026. L’association reçoit le 28 décembre 2026 une demande à laquelle manque l’attestation de participation, puis cette pièce le 8 janvier 2027.",
+      "source_outcome": "La demande n’est complète que le 8 janvier 2027, encore dans les six mois. Le montant est imputé au titre de 2027 (R. 2232-1-4) et le fonds rembourse au plus tard quatre-vingt-dix jours après le 8 janvier, soit le 8 avril 2027 (R. 2232-1-5).",
+      "draft_outcome": "L’association n’a reçu la demande complète que le 8 janvier 2027. L’imputation se fait au titre de 2027 et le délai de remboursement, inchangé, expire le 8 avril 2027. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000033023424", "LEGIARTI000036405169", "LEGIARTI000036405189"],
+      "facts": "Même entreprise et même attestation reçue le 1er octobre 2026. L’employeur envoie par erreur, le 14 décembre 2026, sa demande complète à une association de branche qui ne gère pas le fonds. Il l’adresse à l’association gestionnaire du fonds le 5 janvier 2027, qui la reçoit le 7 janvier.",
+      "source_outcome": "L’association de branche n’est ni « l’association de gestion du fonds » ni celle de L. 2135-15. Seule la réception du 7 janvier 2027 compte : le montant est imputé au titre de 2027.",
+      "draft_outcome": "L’association mentionnée à L. 2135-15 a reçu la demande le 7 janvier 2027. Le montant est imputé au titre de 2027. Le résultat est le même."
+    }
+  ]
+}
