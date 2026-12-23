@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-cba80c13e918973a306bd9d4af89ad023ebfc304de1ca5b87d1c917346559754",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4532-17, placé au paragraphe 2 (conditions et modalités d'exercice de la mission) de la sous-section 2 consacrée au coordonnateur en matière de sécurité et de protection de la santé, interdit, sauf opérations d'un particulier pour son usage personnel, d'exercer la fonction de coordonnateur sans « la compétence requise conformément aux dispositions des paragraphes 3 et 4 ». Les paragraphes 3 (« Compétences », dont R. 4532-25 sur les niveaux et l'expérience ou le diplôme exigés et la formation actualisée tous les cinq ans) et 4 (« Formation du coordonnateur et organisme de formation », dont R. 4532-30 sur les formateurs) sont les subdivisions qui suivent immédiatement dans la même sous-section. Un renvoi interne sans autre précision vise les paragraphes de la même division ; aucune autre sous-section ne comporte de paragraphes portant sur la compétence du coordonnateur. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000020398162", "analysis": "R4532-17 : renvoi aux paragraphes 3 et 4."},
+  {"article_id": "LEGIARTI000023417019", "analysis": "R4532-30 : paragraphe 4, formateurs."},
+  {"article_id": "LEGIARTI000043538762", "analysis": "R4532-25 : paragraphe 3, compétences."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000020398162", "LEGIARTI000023417019", "LEGIARTI000043538762"], "facts": "Coordonnateur niveau 2 sans formation actualisée.", "source_outcome": "Ne peut exercer.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000020398162", "LEGIARTI000023417019", "LEGIARTI000043538762"], "facts": "Particulier construisant pour son usage.", "source_outcome": "Exigence non applicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000023417019"], "facts": "Formateur sans stage OPPBTP ou INRS.", "source_outcome": "Ne peut former.", "draft_outcome": "Même solution."}
+ ]
+}
