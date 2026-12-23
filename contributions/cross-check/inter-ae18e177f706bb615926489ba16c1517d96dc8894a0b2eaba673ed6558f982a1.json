@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ae18e177f706bb615926489ba16c1517d96dc8894a0b2eaba673ed6558f982a1",
+ "conclusion": "regrouper",
+ "text": "Oui pour les vestiaires et les douches, non pour le reste. R. 4228-1 impose à tout employeur de fournir aux travailleurs les moyens d'assurer leur propreté individuelle, notamment vestiaires, lavabos, cabinets d'aisance et, le cas échéant, douches. R. 4412-156, règle spéciale au plomb, impose pour les travailleurs exposés deux vestiaires collectifs près de la sortie, l'un réservé aux vêtements de ville, l'autre aux vêtements de travail, reliés par des douches. Ces installations satisfont l'obligation générale de vestiaires et de douches, en la renforçant : il n'y a pas lieu d'aménager en outre un vestiaire ordinaire pour ces travailleurs. Elles ne couvrent pas les lavabos et cabinets d'aisance, qui restent dus en application de R. 4228-1, ni les autres prescriptions de la section (hors lot : nombre, équipement, séparation par sexe), que les vestiaires spéciaux doivent également respecter. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530538", "analysis": "R4412-156 : double vestiaire et douches pour le plomb."},
+  {"article_id": "LEGIARTI000018532006", "analysis": "R4228-1 : installations sanitaires générales."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530538", "LEGIARTI000018532006"], "facts": "Fonderie de plomb équipée du double vestiaire et des douches.", "source_outcome": "Pas de vestiaire supplémentaire.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530538", "LEGIARTI000018532006"], "facts": "Même fonderie sans lavabos.", "source_outcome": "Manquement à R. 4228-1.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532006"], "facts": "Bureau administratif sans exposition.", "source_outcome": "Vestiaire ordinaire.", "draft_outcome": "Même solution."}
+ ]
+}
