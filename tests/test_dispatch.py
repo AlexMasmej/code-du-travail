@@ -378,6 +378,26 @@ class DispatchTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 list(api.pull_pages())
 
+    def test_pinned_not_found_is_scoped_to_a_requested_null_alias(self):
+        api = dispatch.GitHub("o/r", "unused")
+        missing = {"type": "NOT_FOUND", "path": ["repository", "p4"]}
+        result = {"data": {"repository": {"p4": None, "p5": {"number": 5}}}, "errors": [missing]}
+        with patch.object(api, "send", return_value=result) as send, \
+                patch("scripts.dispatch.pull_record", side_effect=lambda row: row):
+            self.assertEqual(list(api.pinned_pulls({4, 5})), [{"number": 5}])
+            with self.assertRaises(RuntimeError):
+                list(api.pull_pages())
+            for errors in ([], [dict(missing, path=["repository", "p6"])],
+                           [dict(missing, path=["repository", "p5"])],
+                           [dict(missing, path=["repository", "p4", "files"])],
+                           [missing, {"type": "FORBIDDEN"}], [dict(missing, type="INTERNAL")]):
+                send.return_value = dict(result, errors=errors)
+                with self.subTest(errors=errors), self.assertRaises(RuntimeError):
+                    list(api.pinned_pulls({4, 5}))
+            send.return_value = dict(result, errors=[missing, {"type": "RATE_LIMITED"}])
+            with self.assertRaises(dispatch.AssignmentRateLimit):
+                list(api.pinned_pulls({4, 5}))
+
     def test_unrelated_pr_cannot_hold_slot_in_review(self):
         apply(self.ledger, [issue(1)])
         rows = apply(self.ledger, [issue(1), issue(2)], [pull(8)], files_ok=False)
@@ -633,6 +653,43 @@ class OpenContributionTests(unittest.TestCase):
         self.reconcile([issue(2)], [dict(pr, state="closed")])
         self.assertEqual(rows["2"]["status"], "active")
         self.assertEqual(self.ledger["open_contributions"]["entries"], [])
+
+    def test_hidden_pin_and_ticket_keep_grants_while_another_agent_starts(self):
+        tasks = [("simplify", u, "initial") for u in ("unit", "second", "free")]
+        rows = self.reconcile([issue(1), issue(2)], [], tasks=tasks)
+        self.reconcile([issue(1), issue(2)], [self.contribution()], tasks=tasks)
+        rows["2"]["notified"] = "active"
+        before = copy.deepcopy(rows)
+        result = {"data": {"repository": {"p4": None}},
+                  "errors": [{"type": "NOT_FOUND", "path": ["repository", "p4"]}]}
+        with tempfile.TemporaryDirectory() as folder, patch.object(dispatch, "datetime", wraps=datetime) as clock, \
+                patch.object(self.api, "ensure_branch"), \
+                patch.object(self.api, "load", return_value=(self.ledger, "sha")), \
+                patch.object(self.api, "open_issues", return_value=[issue(3, "simplify")]), \
+                patch.object(self.api, "pull_pages", return_value=[]), \
+                patch.object(self.api, "send", return_value=result), \
+                patch.object(self.api, "call", side_effect=urllib.error.HTTPError("url", 404, "", {}, None)) as direct, \
+                patch.object(self.api, "save") as save, patch.object(self.api, "notify") as notify:
+            root = Path(folder)
+            (root / "corpus").mkdir()
+            (root / "corpus/units.json").write_text(json.dumps([{"id": t[1]} for t in tasks]))
+            clock.now.return_value = START + timedelta(hours=25)
+            dispatch.run_once(self.api, "main", root)
+            direct.assert_called_once_with("issues/2")
+            self.assertEqual({key: rows[key] for key in before}, before)
+            self.assertEqual(rows["3"]["unit"], "free")
+            self.assertTrue(save.called)
+            notify.assert_called_once()
+            self.assertEqual(notify.call_args.args[0], "3")
+        # A visible ticket alone does not disprove an invisible, timely submission.
+        requests = [issue(1), issue(2), issue(3), issue(6, "simplify")]
+        later = START + timedelta(hours=40)
+        self.reconcile(requests, [], now=later, tasks=tasks)
+        self.assertEqual(rows["1"], before["1"])
+        self.assertNotIn("6", rows)
+        self.reconcile(requests, [self.contribution(state="closed")], now=later, tasks=tasks)
+        self.assertEqual(rows["1"]["status"], "released")
+        self.assertEqual(rows["6"]["unit"], "unit")
 
     def test_expired_holder_with_wrong_closes_or_pregrant_pr_is_preserved_without_review_promotion(self):
         cases = [self.contribution(body=""),
@@ -945,6 +1002,44 @@ class OpenContributionTests(unittest.TestCase):
             self.assertEqual(list(self.api.open_issues()), [])
             direct.return_value = dict(record, number=10)
             with self.assertRaises(ValueError):
+                list(self.api.open_issues())
+
+    def test_invisible_issue_without_author_cannot_stop_or_redirect_other_grants(self):
+        ticket = "Mission-Web: " + "a" * 32
+        tasks = [("simplify", u, "initial") for u in ("first", "free", "lot-004")]
+        rows = apply(self.ledger, [issue(1)], tasks=tasks)
+        rows["1"]["notified"] = "active"
+        initial = copy.deepcopy(rows["1"])
+        def request(n, body="", author=None):
+            return dict(number=n, title="[agent] simplify", body=body, author=author, state="OPEN")
+        inventory = [request(1), request(2, ticket), request(3, ticket, {"login": "copier"}),
+                     request(4, author={"login": "next"}), request(5)]
+        def missing(path):
+            raise urllib.error.HTTPError("url", 410 if path == "issues/5" else 404, "", {}, None)
+        with tempfile.TemporaryDirectory() as folder, patch.object(dispatch, "datetime", wraps=datetime) as clock, \
+                patch.object(self.api, "ensure_branch"), patch.object(self.api, "load", return_value=(self.ledger, "sha")), \
+                patch.object(self.api, "inventory", return_value=inventory), patch.object(self.api, "call", side_effect=missing) as direct, \
+                patch.object(self.api, "relevant_pulls", return_value=[]), patch.object(self.api, "save"), \
+                patch.object(self.api, "notify") as notify, patch.object(dispatch, "web_reservation") as reserve:
+            root = Path(folder)
+            (root / "corpus").mkdir()
+            (root / "corpus/units.json").write_text(json.dumps([{"id": t[1]} for t in tasks]))
+            clock.now.return_value = START + timedelta(hours=25)
+            dispatch.run_once(self.api, "main", root)
+            self.assertEqual([c.args[0] for c in direct.call_args_list], ["issues/1", "issues/2", "issues/5"])
+            self.assertEqual(set(rows), {"1", "4"})
+            self.assertEqual(rows["1"], initial)
+            self.assertEqual((rows["4"]["unit"], rows["4"]["owner"]), ("free", "next"))
+            reserve.assert_not_called()
+            self.assertEqual([c.args[0] for c in notify.call_args_list], ["4"])
+
+    def test_missing_ticket_author_keeps_permission_provider_and_quota_failures_fatal(self):
+        for code, headers in ((403, {}), (503, {}), (429, {}), (404, {"Retry-After": "30"}),
+                              (410, {"X-RateLimit-Remaining": "0"})):
+            error = urllib.error.HTTPError("url", code, "", headers, None)
+            with self.subTest(code=code, headers=headers), \
+                    patch.object(self.api, "inventory", return_value=[dict(number=9, state="OPEN", author=None)]), \
+                    patch.object(self.api, "call", side_effect=error), self.assertRaises(urllib.error.HTTPError):
                 list(self.api.open_issues())
 
     def test_bad_ticket_inventory_aborts_before_reconciliation(self):
