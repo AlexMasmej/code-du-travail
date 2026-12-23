@@ -3430,6 +3430,145 @@ class SweepAdmissionTests(unittest.TestCase):
         event = {"inputs": {"mode": "merge", "pr": "9", "head": HEAD, "base": "a"*40}}
         return pr, gate, event
 
+    def superseded_acceptance(self):
+        # #11828: verdict on A, revalidated on B, merge wake on C naming B.
+        pr, gate, event = self.stale_merge_wake()
+        old = "4" * 40
+        self.api.usage.remaining = {"core": "1000"}
+        self.clock.now.return_value = NOW - timedelta(seconds=171.75)
+        with patch("orchestrator_gate.base_tip", return_value=old):
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                   state=self.state, base=old, merge_only_numbers=(9,), retarget_merge=True), [])
+            gate.update(updatedAt=stamp(-123), targetUrl=f"https://github.com/{REPO['full_name']}/actions/runs/209#base-{old}")
+            self.clock.now.return_value = NOW - timedelta(seconds=62)
+            with patch("merge_approved.trusted_run", return_value=True):
+                self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                       state=self.state, base=old, merge_only_numbers=(9,)), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH, "actions/workflows/merge-approved.yml/dispatches"])
+        self.clock.now.return_value = NOW
+        self.writes.clear()
+        self.reads.clear()
+        run = admission_fixture()[2]
+        run.update(event="workflow_dispatch", display_title=f"revue #9 {HEAD} {old}",
+                   workflow_id=42, head_sha=old, status="completed", conclusion="success",
+                   created_at=stamp(-172), updated_at=stamp(-107))
+        worker = dict(run, id=210, path=".github/workflows/merge-approved.yml", workflow_id=43,
+                      display_title=f"fusion 9 {HEAD} {old}", created_at=stamp(-62), updated_at=stamp(-16))
+        self.runs[:] = [run, worker]
+        current = {"state": "success", "creator": {"login": BOT, "type": "Bot"}, "context": "orchestrateur/revue",
+                   "description": gate["description"], "target_url": gate["targetUrl"], "updated_at": stamp(-123)}
+        def request(endpoint, payload=None):
+            if endpoint == f"commits/{HEAD}/statuses?per_page=100":
+                self.reads.append(endpoint)
+                return [current]
+            return self.request(endpoint, payload)
+        self.api.request.side_effect = request
+        event["inputs"]["base"] = old
+        self.wake_options = dict(merge_only_numbers=(9,), retarget_merge=True, merge_signal_base=old)
+        return pr, gate, event, current
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    def test_superseded_acceptance_dispatches_one_full_gate_on_stale_merge_wake(self, tick):
+        pr, gate, event, current = self.superseded_acceptance()
+        with tempfile.TemporaryDirectory() as folder:
+            checkpoint = Path(folder) / "state.json"
+            checkpoint.write_text(json.dumps(self.state))
+            for _ in range(2):
+                self.assertEqual(run_event(self.api, REPO["full_name"], "main", "owner", checkpoint,
+                                           [], "workflow_dispatch", event), [])
+            self.state = json.loads(checkpoint.read_text())
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "9", "head": HEAD, "base": BASE}})])
+        self.assertEqual(sum(r.startswith("actions/runs?") for r in self.reads), 1)
+        self.assertTrue(self.state["dispatches"]["review.yml:9"]["accepted_probed"])
+        self.assertEqual(self.state["dispatches"]["merge-approved.yml:9"]["pair"][1], "4"*40)
+        # Another success on C cannot retarget again on D even if its own merge was requested.
+        gate["targetUrl"] = f"https://github.com/{REPO['full_name']}/actions/runs/300#base-{BASE}"
+        self.clock.now.return_value = NOW + timedelta(seconds=170)
+        self.state["dispatches"]["merge-approved.yml:9"]["pair"][1] = BASE
+        self.reads.clear()
+        self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [], state=self.state,
+                               base="7"*40, merge_only_numbers=(9,), retarget_merge=True, merge_signal_base=BASE), [])
+        self.assertEqual((self.reads, len(self.writes)), ([], 1))
+
+    def test_superseded_acceptance_needs_exact_event_and_both_live_reservations(self):
+        pr, gate, event, current = self.superseded_acceptance()
+        original = deepcopy(self.state)
+        for opts in ({}, {"critical_only": True}, {"recheck_numbers": (9,)},
+                     dict(self.wake_options, merge_signal_base="3"*40), dict(self.wake_options, retarget_merge=False)):
+            self.assertEqual(self.inspect(**opts), [])
+        self.state = deepcopy(original)
+        self.state["dispatches"]["merge-approved.yml:9"]["expires"] = NOW.timestamp()
+        self.assertEqual(self.inspect(**self.wake_options), [])
+        self.state = deepcopy(original)
+        self.state["dispatches"]["merge-approved.yml:9"]["pair"][2][1] = "different proof"
+        self.assertEqual(self.inspect(**self.wake_options), [])
+        self.state = deepcopy(original)
+        gate["creator"]["__typename"] = "User"
+        gate["creator"]["login"] = BOT
+        self.assertEqual(self.inspect(**self.wake_options), [])
+        self.assertEqual((self.reads, self.writes), ([], []))
+
+    def test_superseded_acceptance_rejects_competing_work_and_untrusted_dispatch(self):
+        self.superseded_acceptance()
+        original = deepcopy(self.state)
+        run, worker = self.runs
+        for runs in ([], [dict(run, status="queued")], [dict(run, conclusion="failure")],
+                     [dict(run, head_repository=FORK)], [dict(run, head_sha=BASE)], [dict(run, id=200)],
+                     [dict(run, updated_at=stamp(-130))], [dict(run, created_at=stamp(-120))],
+                     [run, dict(run, id=888)], [run, dict(worker, status="in_progress")],
+                     [run, dict(worker, display_title=f"fusion 9 {HEAD} {BASE}")],
+                     [run, dict(run, display_title="revue #9", id=305, updated_at=stamp(-5))],
+                     [run, dict(run, id=999, display_title=f"revue #9 {HEAD} {BASE}")],
+                     [run, admission_fixture()[1]]):
+            with self.subTest(runs=runs):
+                self.state = deepcopy(original)
+                self.runs[:] = runs
+                self.reads.clear()
+                for _ in range(2):
+                    self.assertEqual(self.inspect(**self.wake_options), [])
+                self.assertEqual(len(self.reads), 1)
+                self.assertEqual(self.writes, [])
+
+    def test_superseded_acceptance_requires_latest_matching_bot_proof(self):
+        pr, gate, event, current = self.superseded_acceptance()
+        original, saved = deepcopy(self.state), deepcopy(current)
+        for change in (dict(state="failure"), dict(context="other"), dict(creator={"type":"User","login":BOT}),
+                       dict(description="different proof"), dict(target_url="wrong run"), dict(updated_at=stamp(-10))):
+            self.state = deepcopy(original)
+            current.update(saved)
+            current.update(change)
+            self.assertEqual(self.inspect(**self.wake_options), [])
+            self.assertEqual(self.writes, [])
+
+    def test_superseded_acceptance_keeps_live_pair_quota_and_backoff(self):
+        self.superseded_acceptance()
+        original = deepcopy(self.state)
+        for balance in ({}, {"core": "400"}, {"core": "405"}):
+            self.api.usage.remaining = balance
+            self.assertEqual(self.inspect(**self.wake_options), [])
+        self.assertEqual(self.reads, [])
+        self.api.usage.remaining = {"core": "1000"}
+        with patch("orchestrator_gate.base_tip", return_value="9"*40):
+            self.assertEqual(self.inspect(**self.wake_options), [])
+        read = self.api.request.side_effect
+        for endpoint in ("actions/runs?", "commits/", "git/ref/heads/"):
+            self.state = deepcopy(original)
+            self.api.usage.remaining = {"core": "1000"}
+            def drop(path, payload=None):
+                result = read(path, payload)
+                if path.startswith(endpoint):
+                    self.api.usage.remaining["core"] = "400"
+                return result
+            self.api.request.side_effect = drop
+            self.assertEqual(self.inspect(**self.wake_options), [])
+        self.state = deepcopy(original)
+        self.api.usage.remaining = {"core": "1000"}
+        self.api.request.side_effect = GitHubRateLimit("quota")
+        with self.assertRaises(GitHubRateLimit):
+            self.inspect(**self.wake_options)
+        self.assertEqual(self.writes, [])
+
     @patch("review_sweep.time.time", return_value=NOW.timestamp())
     def test_stale_merge_wake_repairs_current_pair_then_consumes_fresh_gate_once(self, tick):
         pr, gate, event = self.stale_merge_wake()
