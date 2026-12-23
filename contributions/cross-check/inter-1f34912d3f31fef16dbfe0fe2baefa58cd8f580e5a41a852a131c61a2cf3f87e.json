@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1f34912d3f31fef16dbfe0fe2baefa58cd8f580e5a41a852a131c61a2cf3f87e",
+ "conclusion": "garder-distinct",
+ "text": "R. 4626-13 s'applique. D. 4626-1 rend les chapitres I à V du titre sur les services de santé au travail applicables aux établissements de santé, sociaux et médico-sociaux de la fonction publique hospitalière, « sous réserve des dispositions du présent chapitre ». R. 4623-14, au chapitre III, rend les fonctions du médecin du travail exclusives de « toute autre fonction » dans les établissements dont il a la charge. R. 4626-13, au chapitre VI propre à ces établissements, ne les rend exclusives que des fonctions susceptibles de remettre en cause son indépendance (L. 4622-4) ou contraires à R. 4127-99 du code de la santé publique (hors lot). La règle spéciale du chapitre VI l'emporte en vertu de la réserve de D. 4626-1 : dans un hôpital public, le médecin du travail peut exercer d'autres fonctions (par exemple des vacations cliniques dans un autre service) dès lors qu'elles ne compromettent pas son indépendance ni ne le placent en situation de médecin traitant des agents qu'il suit. Les délégations par protocole, prévues dans les deux textes, suivent aussi le régime du chapitre VI. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000026886629", "analysis": "D4626-1 applique les chapitres I à V aux établissements de santé sous réserve du chapitre VI."},
+  {"article_id": "LEGIARTI000045676616", "analysis": "R4623-14 rend les fonctions du médecin du travail exclusives de toute autre fonction."},
+  {"article_id": "LEGIARTI000045676873", "analysis": "R4626-13 n'exclut, en établissement de santé, que les fonctions menaçant l'indépendance ou contraires à R. 4127-99 CSP."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000026886629", "LEGIARTI000045676873"], "facts": "Le médecin du travail d'un CHU assure des vacations de consultation de pathologie professionnelle pour des patients extérieurs.", "source_outcome": "Admis si son indépendance n'est pas compromise.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045676873", "LEGIARTI000045676616"], "facts": "Ce médecin devrait soigner, comme médecin traitant, des agents de l'hôpital qu'il suit.", "source_outcome": "Exclu (R. 4127-99 CSP).", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045676616"], "facts": "Le médecin d'un service interentreprises veut exercer une autre fonction dans une entreprise suivie.", "source_outcome": "Exclusivité stricte de R. 4623-14.", "draft_outcome": "Même solution."}
+ ]
+}
