@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4312d10ca7a7d51df9fac8e9e347e0c6f33d88ef9170495b92389d814936e86c",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4152-15 traite spécialement des enfants : séjour limité au temps de l'allaitement, non-admission ou éviction de l'enfant atteint ou paraissant atteint d'une maladie contagieuse, mesures contre tout risque de contamination. R. 4152-25 vise de manière générale « aucune personne pouvant constituer une cause de contamination » : la formule englobe toute personne accédant au local, y compris la mère venant allaiter, le personnel ou les visiteurs. La mère atteinte d'une maladie contagieuse transmissible peut donc se voir interdire l'accès au local ou imposer des précautions, dans le respect du secret médical et sans discrimination, l'avis du médecin du travail étant utile. Les deux articles se complètent : règle spéciale pour les enfants, règle générale pour toute personne. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532755", "analysis": "R4152-25 écarte du local toute personne pouvant être cause de contamination."},
+  {"article_id": "LEGIARTI000018532775", "analysis": "R4152-15 écarte du local les enfants atteints d'une maladie contagieuse."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532755", "LEGIARTI000018532775"], "facts": "Enfant fiévreux présentant une varicelle amené au local.", "source_outcome": "Non admis.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532755", "LEGIARTI000018532775"], "facts": "Mère atteinte d'une grippe contagieuse venant allaiter.", "source_outcome": "Mesures d'accès ou de précaution au titre de R. 4152-25.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532775"], "facts": "Enfant restant au local après l'allaitement.", "source_outcome": "Séjour limité au temps nécessaire.", "draft_outcome": "Même solution."}
+ ]
+}
