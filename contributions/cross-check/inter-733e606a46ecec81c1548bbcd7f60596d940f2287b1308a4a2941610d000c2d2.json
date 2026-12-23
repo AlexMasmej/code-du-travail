@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-733e606a46ecec81c1548bbcd7f60596d940f2287b1308a4a2941610d000c2d2",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 1225-10 et L. 1225-14 organisent deux régimes parallèles de suspension du contrat de la salariée enceinte lorsque l'employeur ne peut lui proposer un autre emploi : le premier pour la salariée travaillant de nuit, le second pour la salariée exposée à des risques particuliers. Chacun prévoit une garantie de rémunération composée de l'allocation journalière de L. 333-1 du code de la sécurité sociale et d'une indemnité complémentaire calculée comme celle de L. 1226-1, sans condition d'ancienneté. R. 1225-4 subordonne la garantie « prévue au troisième alinéa de l'article L. 1225-14 » à l'exposition à l'un des risques qu'il énumère (agents toxiques pour la reproduction, certains antiparasitaires, benzène, plomb, rubéole ou toxoplasme, hyperbarie) : c'est la liste des risques particuliers qui justifient l'affectation temporaire, propre à ce régime. Elle n'a aucun lien avec le travail de nuit, dont le risque tient à l'horaire ; R. 1225-4 ne vise pas L. 1225-10, et l'étendre ajouterait au texte légal une condition qu'il ne prévoit pas, privant de garantie toute salariée de nuit non exposée à ces substances. La garantie de L. 1225-10 est donc due dès que ses propres conditions sont réunies. Les deux régimes doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006900889", "analysis": "L1225-10 suspend le contrat de la salariée de nuit enceinte faute de reclassement et lui garantit sa rémunération (allocation journalière et indemnité complémentaire)."},
+  {"article_id": "LEGIARTI000006900893", "analysis": "L1225-14 suspend le contrat de la salariée exposée à des risques particuliers faute de reclassement et lui garantit sa rémunération selon les mêmes modalités."},
+  {"article_id": "LEGIARTI000023417352", "analysis": "R1225-4 subordonne la garantie du troisième alinéa de L. 1225-14 à l'exposition à l'un des risques qu'il énumère."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006900889", "LEGIARTI000023417352"], "facts": "Une infirmière de nuit enceinte, non exposée aux agents listés, ne peut être affectée de jour ; son contrat est suspendu.", "source_outcome": "Garantie de rémunération de L. 1225-10 due ; R. 1225-4 inapplicable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006900893", "LEGIARTI000023417352"], "facts": "Une salariée de jour exposée au benzène ne peut être reclassée.", "source_outcome": "Garantie de L. 1225-14 due, risque listé par R. 1225-4.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006900893", "LEGIARTI000023417352"], "facts": "Une salariée de jour exposée à un risque non listé (bruit) voit son contrat suspendu.", "source_outcome": "Garantie de L. 1225-14 non due faute de risque listé.", "draft_outcome": "Même solution."}
+ ]
+}
