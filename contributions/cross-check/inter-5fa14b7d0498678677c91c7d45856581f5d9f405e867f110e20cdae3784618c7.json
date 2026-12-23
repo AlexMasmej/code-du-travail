@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5fa14b7d0498678677c91c7d45856581f5d9f405e867f110e20cdae3784618c7",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 7231-1, II, 11°, range l'« assistance informatique à domicile » parmi les activités de services à la personne soumises facultativement à déclaration. D. 7233-5, 2°, plafonne à 3 000 euros par an et par foyer l'« assistance informatique et Internet à domicile » ouvrant droit à l'avantage fiscal de l'article 199 sexdecies du CGI. D. 7233-5 ne crée pas une activité nouvelle : il vise, pour l'avantage fiscal, les activités de services à la personne définies par D. 7231-1, et la mention d'Internet n'est qu'une explicitation de l'assistance informatique (installation, paramétrage, initiation, connexion), qui l'inclut. L'écart rédactionnel, hérité de versions successives, mériterait d'être harmonisé, mais les deux textes désignent la même activité. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033747497", "analysis": "D7233-5, 2° : plafond 3 000 euros."},
+  {"article_id": "LEGIARTI000047850989", "analysis": "D7231-1, II, 11° : assistance informatique."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033747497", "LEGIARTI000047850989"], "facts": "Installation d'une box et d'un ordinateur à domicile.", "source_outcome": "Activité SAP, crédit d'impôt dans le plafond.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033747497", "LEGIARTI000047850989"], "facts": "Dépannage en atelier du prestataire.", "source_outcome": "Hors domicile, exclu.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033747497"], "facts": "Petit bricolage de trois heures.", "source_outcome": "Intervention trop longue.", "draft_outcome": "Même solution."}
+ ]
+}
