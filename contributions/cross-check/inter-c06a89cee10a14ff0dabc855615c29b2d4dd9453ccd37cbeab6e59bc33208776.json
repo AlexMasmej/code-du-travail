@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c06a89cee10a14ff0dabc855615c29b2d4dd9453ccd37cbeab6e59bc33208776",
+ "conclusion": "regrouper",
+ "text": "Oui, en tant qu'elle vaut invitation à négocier. L. 2314-5, premier alinéa, fait informer « par tout moyen » de l'organisation des élections et inviter à négocier le protocole préélectoral les syndicats remplissant les critères de valeurs républicaines, d'indépendance, d'ancienneté de deux ans et de champ couvrant l'entreprise ; le deuxième alinéa invite « également » par courrier les syndicats représentatifs, ceux ayant une section et les affiliés à une confédération nationale. La différence porte sur le support, non sur l'objet : dans les deux cas, il s'agit d'une invitation à négocier. D. 2314-1-1 fixe le contenu minimal de « l'invitation à négocier le protocole d'accord préélectoral mentionnée à l'article L. 2314-5 », sans distinguer selon le canal. L'information par tout moyen (affichage, site internet, courriel) doit donc comporter le nom et l'adresse de l'employeur, la convention collective applicable et le lieu, la date et l'heure de la première réunion, faute de quoi les syndicats ne peuvent y donner suite. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000035651159", "analysis": "L2314-5 : tout moyen ou courrier."},
+  {"article_id": "LEGIARTI000049667184", "analysis": "D2314-1-1 : mentions de l'invitation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035651159", "LEGIARTI000049667184"], "facts": "Avis sur le site de l'entreprise sans date de réunion.", "source_outcome": "Invitation irrégulière.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035651159", "LEGIARTI000049667184"], "facts": "Courrier complet au syndicat représentatif.", "source_outcome": "Régulier.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035651159"], "facts": "Entreprise de quinze salariés sans candidat.", "source_outcome": "Pas d'invitation obligatoire.", "draft_outcome": "Même solution."}
+ ]
+}
