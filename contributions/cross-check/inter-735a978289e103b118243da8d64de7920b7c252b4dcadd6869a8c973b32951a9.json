@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-735a978289e103b118243da8d64de7920b7c252b4dcadd6869a8c973b32951a9",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 3233-1, 1°, punit d'une contravention de cinquième classe le paiement de salaires inférieurs au SMIC « prévu par les articles L. 3231-1 à L. 3231-12 ». Ces articles renvoient au décret pour les modalités d'application, notamment l'abattement applicable aux jeunes (L. 3231-3, hors lot). D. 3231-3 fixe ce SMIC des jeunes travailleurs de moins de dix-huit ans avec un abattement de 20 % avant dix-sept ans et de 10 % entre dix-sept et dix-huit ans, supprimé après six mois de pratique professionnelle dans la branche. Le salaire minimum légalement applicable au jeune est donc le SMIC abattu ; l'infraction s'apprécie par rapport à ce montant, sauf si l'abattement est supprimé par l'ancienneté de pratique, auquel cas le SMIC plein sert de référence. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018533820", "analysis": "R3233-1 : contravention."},
+  {"article_id": "LEGIARTI000018533884", "analysis": "D3231-3 : abattement jeunes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018533820", "LEGIARTI000018533884"], "facts": "Salarié de 16 ans payé 85 % du SMIC.", "source_outcome": "Pas d'infraction (seuil 80 %).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018533820", "LEGIARTI000018533884"], "facts": "Jeune de 17 ans avec sept mois de pratique, payé 92 %.", "source_outcome": "Infraction, abattement supprimé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018533820"], "facts": "Trois salariés sous-payés.", "source_outcome": "Trois amendes.", "draft_outcome": "Même solution."}
+ ]
+}
