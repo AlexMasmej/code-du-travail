@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9553606d82487aeb95476c86abfa521f5372c23e141318ca99bdd6c2712ec679",
+ "conclusion": "regrouper",
+ "text": "Non. R. 4216-2 fixe un objectif général : les bâtiments sont conçus et réalisés de manière à permettre, en cas de sinistre, l'accès de l'extérieur et l'intervention des services de secours et de lutte contre l'incendie. R. 4216-25 pose, pour les bâtiments dont le plancher bas du dernier niveau est à plus de huit mètres (R. 4216-24, hors lot), un minimum de moyens : accessibilité « au moins sur une façade ». Ce minimum ne libère pas le maître d'ouvrage de l'obligation de résultat de R. 4216-2 : si la configuration du bâtiment (grande longueur, façades multiples, ailes séparées) rend une seule façade insuffisante pour une intervention effective, d'autres accès doivent être prévus. Les articles se lisent ensemble : règle spéciale minimale et objectif général cumulés.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532382", "analysis": "R4216-25 : une façade minimum."},
+  {"article_id": "LEGIARTI000024769367", "analysis": "R4216-2 : objectif général."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532382", "LEGIARTI000024769367"], "facts": "Immeuble de bureaux compact de 15 m, une façade accessible.", "source_outcome": "Conforme si l'intervention est effective.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532382", "LEGIARTI000024769367"], "facts": "Bâtiment en L de 200 m, une seule façade accessible.", "source_outcome": "Accès complémentaires requis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024769367"], "facts": "Bâtiment de plain-pied.", "source_outcome": "Objectif général seul.", "draft_outcome": "Même solution."}
+ ]
+}
