@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e3e92c83657fcebeffe48d1a00315bef335bcf2b0a381be9658abb472134ac2b",
+ "conclusion": "regrouper",
+ "text": "Non, pour les zones et activités exclues. R. 4216-31 impose au maître d'ouvrage de concevoir et réaliser les bâtiments et locaux « de manière à respecter les dispositions relatives à la prévention des explosions prévues par les articles R. 4227-42 à R. 4227-54 ». Le renvoi inclut R. 4227-42 lui-même, qui écarte la section pour les zones servant directement au traitement médical de patients, l'utilisation des appareils à gaz et la fabrication, le maniement, l'utilisation, le stockage et le transport d'explosifs et de substances chimiques instables. Le maître d'ouvrage n'est tenu de respecter que ce que l'employeur devra lui-même respecter : pour ces zones et activités, l'obligation de conception est sans objet au titre de cette section. Il reste tenu pour les autres parties du bâtiment (locaux techniques, stockages de produits inflammables non exclus), et les régimes spéciaux applicables aux activités exclues (pyrotechnie, gaz, hors lot) s'appliquent. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532047", "analysis": "R4227-42 exclut trois lieux ou activités."},
+  {"article_id": "LEGIARTI000018532366", "analysis": "R4216-31 renvoie à R. 4227-42 à R. 4227-54, exclusions comprises."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532047", "LEGIARTI000018532366"], "facts": "Atelier de peinture au solvant dans un bâtiment neuf.", "source_outcome": "Conception selon la section.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532047", "LEGIARTI000018532366"], "facts": "Bloc opératoire d'une clinique neuve.", "source_outcome": "Section inapplicable à la zone de soins.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532047"], "facts": "Dépôt d'explosifs.", "source_outcome": "Hors section, régime pyrotechnique.", "draft_outcome": "Même solution."}
+ ]
+}
