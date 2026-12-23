@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2a3437a8ba631baf5f32d336f413b4c3745891111f602050f1a4491be0104801",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 4624-1 est divisé en I et II ; le premier alinéa du I énumère les professionnels qui assurent le suivi individuel de l'état de santé : médecin du travail, médecin praticien correspondant et, sous l'autorité du médecin du travail, collaborateur médecin, interne en médecine du travail et infirmier. L. 4624-8 renvoie précisément au « premier alinéa du I ». D. 4625-28 et D. 4625-29, pour les travailleurs éloignés suivis par un service de proximité, visent les « professionnels de santé mentionnés au premier alinéa de l'article L. 4624-1 » compétents, dont l'employeur communique les coordonnées au service de proximité et au service principal. Le premier alinéa de l'article est nécessairement le premier alinéa du I, qui ouvre l'article ; le II ne contient d'ailleurs aucune liste de professionnels de santé. Les deux formules désignent les mêmes professionnels ; l'imprécision est de pure rédaction. Les quatre articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043908383", "analysis": "L4624-8 renvoie aux professionnels de santé du premier alinéa du I de L. 4624-1 pour le dossier médical en santé au travail."},
+  {"article_id": "LEGIARTI000043909039", "analysis": "L4624-1 I, premier alinéa, énumère les professionnels assurant le suivi individuel de l'état de santé."},
+  {"article_id": "LEGIARTI000045676725", "analysis": "D4625-29 fait informer le service principal des coordonnées des professionnels du premier alinéa de L. 4624-1 compétents."},
+  {"article_id": "LEGIARTI000045676729", "analysis": "D4625-28 fait communiquer au service de proximité les coordonnées des professionnels du premier alinéa de L. 4624-1."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043909039", "LEGIARTI000045676729"], "facts": "Lors de son adhésion à un service de proximité, l'employeur communique les coordonnées de l'infirmier de santé au travail du service principal.", "source_outcome": "Professionnel visé au premier alinéa du I.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043908383", "LEGIARTI000045676725"], "facts": "L'employeur omet d'informer le service principal du nom du médecin praticien correspondant du service de proximité.", "source_outcome": "Information due dans le mois.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043909039"], "facts": "Un ergonome du service est-il un professionnel de santé du premier alinéa ?", "source_outcome": "Non : il ne figure pas dans l'énumération.", "draft_outcome": "Même solution."}
+ ]
+}
