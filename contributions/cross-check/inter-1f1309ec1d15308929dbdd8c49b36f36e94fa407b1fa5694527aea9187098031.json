@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1f1309ec1d15308929dbdd8c49b36f36e94fa407b1fa5694527aea9187098031",
+ "conclusion": "garder-distinct",
+ "text": "Oui. L. 7233-6 vise l'aide financière « de l'entreprise » en faveur des salariés pour des services à la personne (CESU préfinancé) : versée par l'employeur, elle n'entre pas dans les activités sociales et culturelles du CSE et ne constitue pas une dépense sociale ; ses renvois à L. 2323-83 et L. 2323-86, articles abrogés, se lisent comme visant les dispositions actuelles sur les activités sociales et culturelles du CSE (L. 2312-78 s., hors lot). Cette exclusion ne vise pas l'aide que le CSE verse lui-même sur son budget. R. 2312-35 range parmi les activités sociales et culturelles celles qui tendent à l'amélioration des conditions de bien-être (cantines, logements, crèches…) : une aide aux services à la personne (garde d'enfants, aide à domicile) financée par le comité au bénéfice des salariés et de leur famille relève de cette catégorie. Les deux aides relèvent de régimes distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000035652805", "analysis": "L7233-6 : aide de l'entreprise exclue."},
+  {"article_id": "LEGIARTI000036413296", "analysis": "R2312-35 : activités de bien-être."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035652805", "LEGIARTI000036413296"], "facts": "CSE finançant des CESU pour la garde d'enfants.", "source_outcome": "Activité sociale et culturelle.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035652805", "LEGIARTI000036413296"], "facts": "Employeur finançant des CESU.", "source_outcome": "Hors activités sociales du CSE.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036413296"], "facts": "Colonie de vacances organisée par le CSE.", "source_outcome": "Activité de bien-être.", "draft_outcome": "Même solution."}
+ ]
+}
