@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6e49c2c1f76d7e0e55d783b2c4f850a3e0aa0383275d2ac7c494bf61cfc3fbed",
+ "conclusion": "garder-distinct",
+ "text": "Oui. R. 5312-30, 5°, fait transmettre le procès-verbal de l'instance paritaire régionale de France Travail aux dirigeants de « l'organisme gestionnaire de l'assurance chômage mentionné à l'article L. 5427-1 ». Ce renvoi est dynamique : il désigne l'organisme que L. 5427-1 identifie à la date considérée. La version de L. 5427-1 reprise au corpus est valable jusqu'au 1er janvier 2028 ; la modification annoncée porte, selon toute vraisemblance, sur les modalités de recouvrement des contributions (énumération des dérogations), non sur le principe d'un organisme de droit privé désigné par les partenaires sociaux. À compter de 2028, le renvoi se lit au regard de la version alors en vigueur ; pour l'interpréter de manière fiable, le corpus devrait intégrer cette version suivante. Le renvoi de R. 5312-30 reste valable sans modification de sa lettre. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000048600544", "analysis": "L5427-1 confie la gestion de l'assurance chômage à un organisme de droit privé ; version valable jusqu'en 2028."},
+  {"article_id": "LEGIARTI000049816416", "analysis": "R5312-30 transmet les procès-verbaux à l'organisme gestionnaire de L. 5427-1."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048600544", "LEGIARTI000049816416"], "facts": "Procès-verbal de 2026 transmis aux dirigeants de l'organisme gestionnaire.", "source_outcome": "Organisme désigné par la version en vigueur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048600544", "LEGIARTI000049816416"], "facts": "Procès-verbal de 2028, après modification de L. 5427-1.", "source_outcome": "Renvoi lu selon la version nouvelle.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048600544"], "facts": "Contributions dues pour un salarié à Saint-Pierre-et-Miquelon.", "source_outcome": "Recouvrement par la caisse de prévoyance sociale.", "draft_outcome": "Même solution."}
+ ]
+}
