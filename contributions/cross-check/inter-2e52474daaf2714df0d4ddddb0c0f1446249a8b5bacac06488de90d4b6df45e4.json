@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2e52474daaf2714df0d4ddddb0c0f1446249a8b5bacac06488de90d4b6df45e4",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui, le corpus devrait reprendre les versions applicables au 1er mars 2029, faute de quoi il cesse de couvrir ces obligations à cette date. L. 1142-11, issu de la loi du 24 décembre 2021 visant à accélérer l'égalité économique et professionnelle (hors lot), impose aux entreprises d'au moins mille salariés pendant trois exercices consécutifs de publier les écarts de représentation entre femmes et hommes parmi les cadres dirigeants et les membres des instances dirigeantes, rendus publics par le ministère, et fixe dans sa version en vigueur depuis le 1er mars 2026 une proportion minimale de 30 % de chaque sexe. D. 1142-15 définit les indicateurs (pourcentages de femmes et d'hommes dans chaque ensemble, appréciés au prorata du temps sur l'exercice) et D. 1142-16 les modalités de publication annuelle au 1er mars sur le site de l'entreprise. Les trois versions reprises expirent le 1er mars 2029, date à laquelle la loi porte la proportion minimale à 40 % (selon la version suivante, hors lot) et ouvre un régime de mise en conformité et de pénalité. Les décrets d'application suivent la même échéance. Conserver les seules versions actuelles laisserait, après le 1er mars 2029, un corpus sans texte applicable ou avec un seuil périmé. Arbitrage requis : intégrer au corpus les versions à venir de L. 1142-11, D. 1142-15 et D. 1142-16, avec leurs dates d'effet.",
+ "sources": [
+  {"article_id": "LEGIARTI000045669609", "analysis": "D1142-15 définit les données mesurant les écarts de représentation entre femmes et hommes parmi cadres dirigeants et instances dirigeantes."},
+  {"article_id": "LEGIARTI000045669624", "analysis": "D1142-16 organise la publication annuelle, au plus tard le 1er mars, des écarts de représentation."},
+  {"article_id": "LEGIARTI000045951643", "analysis": "L1142-11 impose aux entreprises d'au moins mille salariés de publier ces écarts et fixe une proportion minimale de 30 % de chaque sexe."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045669609", "LEGIARTI000045669624", "LEGIARTI000045951643"], "facts": "Une entreprise de 1 500 salariés publie le 1er mars 2027 une part de 32 % de femmes parmi ses cadres dirigeants.", "source_outcome": "Publication régulière ; seuil de 30 % respecté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045951643"], "facts": "En mars 2029, la même entreprise compte 35 % de femmes parmi ses cadres dirigeants.", "source_outcome": "Versions reprises expirées : situation non couverte par le corpus.", "draft_outcome": "Solution fixée par l'arbitrage (seuil de 40 % de la version suivante)."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045951643", "LEGIARTI000045669624"], "facts": "Une entreprise de 1 200 salariés n'atteint ce seuil que depuis deux exercices.", "source_outcome": "Pas encore soumise à l'obligation de publication.", "draft_outcome": "Même solution."}
+ ]
+}
