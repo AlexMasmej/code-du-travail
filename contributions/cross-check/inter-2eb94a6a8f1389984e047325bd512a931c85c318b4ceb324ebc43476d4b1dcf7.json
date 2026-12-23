@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2eb94a6a8f1389984e047325bd512a931c85c318b4ceb324ebc43476d4b1dcf7",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 4435-2 accorde au travailleur exposé au bruit au-delà des valeurs d'exposition inférieures un examen audiométrique préventif, « à sa demande ou à celle du médecin du travail dans les conditions prévues aux articles R. 4624-35 à R. 4624-38 », lorsque l'évaluation des risques révèle un risque pour sa santé. R. 4624-35 et suivants régissent les examens complémentaires que le médecin du travail réalise ou prescrit (compatibilité au poste, dépistage des maladies professionnelles ou dangereuses pour l'entourage), et leur prise en charge. R. 4624-34 prévoit, de façon distincte, la visite médicale à la demande du travailleur ou de l'employeur, indépendamment des visites périodiques. L'audiométrie est un examen complémentaire, non une visite : le renvoi aux règles des examens complémentaires est donc approprié, y compris lorsque l'examen est demandé par le travailleur, la demande déclenchant l'examen dans ces conditions. Le travailleur peut par ailleurs solliciter une visite au titre de R. 4624-34, à l'occasion de laquelle le médecin prescrira l'audiométrie, mais R. 4435-2 n'a pas besoin de ce détour. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000033769129", "analysis": "R4624-35 : examens complémentaires."},
+  {"article_id": "LEGIARTI000033769441", "analysis": "R4435-2 : audiométrie à la demande."},
+  {"article_id": "LEGIARTI000045676635", "analysis": "R4624-34 : visite à la demande."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033769129", "LEGIARTI000033769441", "LEGIARTI000045676635"], "facts": "Ouvrier exposé à 82 dB(A) demandant une audiométrie.", "source_outcome": "Examen dans les conditions des examens complémentaires.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033769129", "LEGIARTI000033769441", "LEGIARTI000045676635"], "facts": "Travailleur demandant d'abord une visite médicale.", "source_outcome": "Visite au titre de R. 4624-34, audiométrie prescrite.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769441"], "facts": "Exposition inférieure aux valeurs inférieures.", "source_outcome": "Pas de droit propre à l'audiométrie.", "draft_outcome": "Même solution."}
+ ]
+}
