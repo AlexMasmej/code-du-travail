@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-36decf26c2dd30a35d7542b0282f7bd153da86c4dae102cc0854466ae51f1dc6",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 4624-2 soumet au suivi individuel renforcé tout travailleur affecté à un poste présentant des risques particuliers. R. 4624-23 définit ces postes : la liste réglementaire du I, les postes soumis à un examen d'aptitude spécifique (II), et ceux que l'employeur ajoute par une liste motivée après avis du médecin et du CSE (III), postes qu'il qualifie expressément de « mentionnés au premier alinéa de l'article L. 4624-2 ». R. 4625-18 oblige l'entreprise utilisatrice à indiquer à l'entreprise de travail temporaire si le poste occupé par l'intérimaire « présente des risques particuliers mentionné à l'article L. 4624-2 ». Les postes ajoutés au titre du III relevant de cette catégorie, l'indication les couvre : c'est l'entreprise utilisatrice qui connaît sa liste, et l'entreprise de travail temporaire en a besoin pour organiser l'examen d'aptitude. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033024916", "analysis": "L4624-2 : suivi renforcé."},
+  {"article_id": "LEGIARTI000045676671", "analysis": "R4625-18 : indication de l'EU."},
+  {"article_id": "LEGIARTI000053786012", "analysis": "R4624-23, III : liste complétée."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033024916", "LEGIARTI000045676671", "LEGIARTI000053786012"], "facts": "Intérimaire sur un poste ajouté à la liste de l'EU.", "source_outcome": "Indication due, suivi renforcé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033024916", "LEGIARTI000045676671", "LEGIARTI000053786012"], "facts": "Poste sans risque particulier.", "source_outcome": "Pas d'indication spécifique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053786012"], "facts": "Inscription non motivée par écrit.", "source_outcome": "Liste irrégulière.", "draft_outcome": "Même solution."}
+ ]
+}
