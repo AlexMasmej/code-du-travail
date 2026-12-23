@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-72d09bf1892c4b6c218d371e0fdb91a285d97cd1d3f5499ea233b301dbf05c3f",
+ "conclusion": "regrouper",
+ "text": "Le directeur régional de l'environnement, de l'aménagement et du logement (DREAL), dans le seul champ de R. 8111-8. R. 4462-31 à R. 4462-36 confient au DREETS « ou à l'autorité qui lui est substituée en application des articles R. 8111-8 et R. 4462-29 » la réception des signalements d'événements pyrotechniques et l'octroi des dérogations. R. 4462-29 organise des substitutions au profit des ministres de la défense et de l'intérieur et du CEA, sans viser les carrières. R. 8111-8 attribue les missions d'inspection du travail, dans les mines et carrières comportant des installations souterraines accessibles aux travailleurs et leurs dépendances, à des agents habilités par les DREAL, sous l'autorité du ministre du travail. Dans ce champ, l'autorité régionale substituée au DREETS est donc le DREAL, dont relèvent ces agents. Pour une carrière à ciel ouvert sans installation souterraine, R. 8111-8 ne joue pas et le DREETS reste compétent. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000028140891", "analysis": "R4462-31 : signalement."},
+  {"article_id": "LEGIARTI000036483508", "analysis": "R4462-36 : dérogations."},
+  {"article_id": "LEGIARTI000043104966", "analysis": "R8111-8 : mines et carrières, DREAL."},
+  {"article_id": "LEGIARTI000050953249", "analysis": "R4462-29 : défense, intérieur, CEA."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000028140891", "LEGIARTI000036483508", "LEGIARTI000043104966", "LEGIARTI000050953249"], "facts": "Tir de mines dans une carrière avec galeries souterraines.", "source_outcome": "Signalement et dérogation : DREAL.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000028140891", "LEGIARTI000036483508", "LEGIARTI000043104966", "LEGIARTI000050953249"], "facts": "Carrière à ciel ouvert sans installation souterraine.", "source_outcome": "DREETS compétent.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050953249"], "facts": "Établissement de la gendarmerie.", "source_outcome": "Ministre de l'intérieur.", "draft_outcome": "Même solution."}
+ ]
+}
