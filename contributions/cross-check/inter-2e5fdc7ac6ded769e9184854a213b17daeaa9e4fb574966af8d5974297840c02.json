@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2e5fdc7ac6ded769e9184854a213b17daeaa9e4fb574966af8d5974297840c02",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne règle pas l'articulation. L. 3141-5-1, issu de la loi du 22 avril 2024, limite à deux jours ouvrables par mois (24 jours par période de référence) le congé acquis pendant les arrêts pour maladie ou accident non professionnels (7° de L. 3141-5), contre deux jours et demi pour le travail effectif. D. 3141-29 permet au règlement intérieur des caisses de congés payés du BTP d'inclure dans l'assiette de la cotisation employeur les salaires que les salariés « auraient perçus » pendant ces périodes (5° et 7°), sans prévoir de proratisation. À la lettre, ces salaires sont retenus en entier ; mais la cotisation finançant des droits réduits à 2/2,5 pour le 7°, une assiette intégrale ferait cotiser au-delà des droits ouverts, ce qui plaide pour une réduction proportionnelle ou un ajustement du taux par la caisse. Le décret ne tranche pas et laisse au règlement intérieur l'option d'inclusion, pas le calibrage. Un arbitrage est requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000049459068", "analysis": "L3141-5-1 : deux jours par mois."},
+  {"article_id": "LEGIARTI000049854134", "analysis": "D3141-29 : assiette de la cotisation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049459068", "LEGIARTI000049854134"], "facts": "Ouvrier du BTP en arrêt maladie trois mois, règlement incluant ces salaires.", "source_outcome": "Assiette entière ou réduite incertaine.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049459068", "LEGIARTI000049854134"], "facts": "Règlement n'incluant pas ces périodes.", "source_outcome": "Seuls salaires payés.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049459068"], "facts": "Arrêt de quinze mois.", "source_outcome": "Plafond de 24 jours par période.", "draft_outcome": "Même solution."}
+ ]
+}
