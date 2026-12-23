@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-80fa4f272fa81ce65a75a9ce1e9bafae5cb39699e6126a0a84854359f02f956c",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2242-9 permet à « un employeur » de demander à l'administration d'apprécier la conformité de son accord ou plan d'action sur l'égalité professionnelle à L. 2242-8, dont la pénalité s'apprécie au niveau de l'entreprise ou, lorsque la négociation y a lieu, de l'établissement. R. 2242-9 exige dans la demande la raison sociale « de l'établissement », ses adresses et « son numéro de SIRET », identifiant propre à chaque établissement. Le décret organise donc la demande au niveau de l'établissement couvert par l'accord ou le plan d'action. Une demande peut porter sur un seul établissement, notamment lorsque l'accord ou le plan est conclu à ce niveau ; la réponse ne lie alors l'administration que pour cet établissement. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000035627834", "analysis": "L2242-9 : demande de l'employeur."},
+  {"article_id": "LEGIARTI000036226444", "analysis": "R2242-9 : établissement, SIRET."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035627834", "LEGIARTI000036226444"], "facts": "Plan d'action d'un établissement distinct.", "source_outcome": "Demande pour cet établissement.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035627834", "LEGIARTI000036226444"], "facts": "Accord d'entreprise couvrant tous les sites.", "source_outcome": "Demande au niveau de l'entreprise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035627834"], "facts": "Contrôle de l'inspection déjà engagé.", "source_outcome": "Demande irrecevable.", "draft_outcome": "Même solution."}
+ ]
+}
