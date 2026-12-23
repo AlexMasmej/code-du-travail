@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e86047b4c757d88be548570549ce6f196e6fc9ebb71c20ae2effeb75c8dfbec9",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui, le renvoi se lit comme visant le 7°. R. 6332-77-1 plafonne les disponibilités d'un fonds d'assurance formation de non-salariés au 31 décembre au tiers de ses charges, et les définit comme les montants des comptes de placement, de banque et de caisse « tels que définis par le plan comptable prévu au 5° de l'article R. 6332-63 », l'excédent étant versé à France compétences. R. 6332-63 rend applicables à ces fonds plusieurs articles du régime des opérateurs de compétences : le 5° vise R. 6332-23 à R. 6332-26, relatifs à la prise en charge et au paiement des frais de formation, qui ne contiennent aucun plan comptable ; le 7° vise R. 6332-34 à R. 6332-36, relatifs à la comptabilité et au contrôle des comptes. R. 6332-28, règle jumelle pour les opérateurs de compétences, renvoie au plan comptable « prévu à l'article R. 6332-35 », lequel impose des comptes annuels selon un règlement de l'Autorité des normes comptables. Le renvoi au 5° est une erreur de numérotation, probablement issue d'une renumérotation de R. 6332-63 ; le seul plan comptable rendu applicable aux fonds est celui de R. 6332-35, par le 7°. Arbitrage requis : corriger le renvoi en « 7° de l'article R. 6332-63 » ou, comme R. 6332-28, en « article R. 6332-35 ».",
+ "sources": [
+  {"article_id": "LEGIARTI000037934354", "analysis": "R6332-28 définit les disponibilités des opérateurs de compétences par le plan comptable de R. 6332-35."},
+  {"article_id": "LEGIARTI000039476632", "analysis": "R6332-35 impose aux opérateurs de compétences des comptes annuels selon un règlement de l'Autorité des normes comptables."},
+  {"article_id": "LEGIARTI000045987392", "analysis": "R6332-77-1 plafonne les disponibilités des FAF de non-salariés, définies par le plan comptable « prévu au 5° de R. 6332-63 »."},
+  {"article_id": "LEGIARTI000045987445", "analysis": "R6332-63 rend applicables aux FAF de non-salariés des articles du régime des OPCO ; le 7° vise la comptabilité (R. 6332-34 à R. 6332-36)."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045987392", "LEGIARTI000045987445", "LEGIARTI000039476632"], "facts": "Un FAF de non-salariés calcule ses disponibilités au 31 décembre.", "source_outcome": "Comptes de placement, banque et caisse selon le plan comptable de R. 6332-35, applicable par le 7°.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045987392", "LEGIARTI000045987445"], "facts": "Le FAF soutient qu'aucun plan comptable ne lui est applicable puisque le 5° n'en prévoit pas.", "source_outcome": "Erreur de renvoi ; plan de R. 6332-35 applicable par le 7°.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037934354", "LEGIARTI000045987392"], "facts": "Les disponibilités d'un FAF excèdent le tiers de ses charges.", "source_outcome": "Excédent versé à France compétences avant le 30 avril.", "draft_outcome": "Même solution."}
+ ]
+}
