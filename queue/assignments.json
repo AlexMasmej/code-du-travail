@@ -78527,12 +78527,14 @@
       "unit": "lot-000018531340",
       "mission": "simplify",
       "basis": "shorten-9c2a219d19de21c19552edfe85746ebd5e9bbf8450a2c2cd235c55a75c3c51cc",
-      "status": "active",
+      "status": "released",
       "pr": null,
       "assigned_at": "2026-12-21T08:31:33Z",
       "expires_at": "2026-12-23T08:31:33Z",
       "web_ticket": "f6ddf5be06d5410c844a276eda2172ad",
-      "notified": "active"
+      "notified": "active",
+      "reason": "délai de remise écoulé",
+      "finished_at": "2026-12-23T08:34:25Z"
     },
     "11556": {
       "owner": "tguillemaud",
@@ -81112,13 +81114,14 @@
       "unit": "lot-000036262591",
       "mission": "simplify",
       "basis": "shorten-d247e885edbaefbac153f9996fc9d3302ce328600d7eab72f7351996adfb8102",
-      "status": "review",
+      "status": "done",
       "pr": 11949,
       "assigned_at": "2026-12-22T08:53:36Z",
       "expires_at": "2026-12-24T08:53:36Z",
       "notified": "active",
       "checked_head": "563c3ec6f7c0b4320d3a6063740827364b682904",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-23T08:34:25Z"
     },
     "11950": {
       "owner": "xterLeVrai",
@@ -81277,7 +81280,7 @@
       "file_matches": true
     }
   },
-  "updated_at": "2026-12-23T08:32:12Z",
+  "updated_at": "2026-12-23T08:35:41Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -127093,7 +127096,7 @@
       "mode": "undeclared",
       "until": null,
       "status": "needs-setup",
-      "next_action": "submit-and-follow"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "11556": {
       "evidence": "self-declared",
@@ -128653,7 +128656,7 @@
       "mode": "durable",
       "until": "2026-12-24T12:00:00Z",
       "status": "declared",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "11950": {
       "evidence": "self-declared",
@@ -128762,7 +128765,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-23T08:31:06Z",
+    "observed_at": "2026-12-23T08:34:25Z",
     "complete": true,
     "entries": [
       {
@@ -161302,13 +161305,6 @@
         "unit": "lot-000018765556"
       },
       {
-        "pr": 11949,
-        "head": "563c3ec6f7c0b4320d3a6063740827364b682904",
-        "owner": "xterLeVrai",
-        "mission": "simplify",
-        "unit": "lot-000036262591"
-      },
-      {
         "pr": 11951,
         "head": "c35fb082ad1c89cbf1b89ae06d84d3503161fe04",
         "owner": "xterLeVrai",
@@ -161340,7 +161336,7 @@
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "ced9126996d1f5b3413e62c5c7fe74cb0e5936ef",
+        "base": "34b386ad666987d57005f0d24791533b53e274ec",
         "changed_files": 6,
         "files": [
           {
@@ -161371,7 +161367,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "ced9126996d1f5b3413e62c5c7fe74cb0e5936ef",
+        "base": "34b386ad666987d57005f0d24791533b53e274ec",
         "changed_files": 4,
         "files": [
           {
@@ -161394,7 +161390,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "ced9126996d1f5b3413e62c5c7fe74cb0e5936ef",
+        "base": "34b386ad666987d57005f0d24791533b53e274ec",
         "changed_files": 3,
         "files": [
           {
@@ -161413,7 +161409,7 @@
       },
       "11096": {
         "head": "f0d188efc31dd2269037228f6840c00e5954b513",
-        "base": "ced9126996d1f5b3413e62c5c7fe74cb0e5936ef",
+        "base": "34b386ad666987d57005f0d24791533b53e274ec",
         "changed_files": 7,
         "files": [
           {
@@ -161448,7 +161444,7 @@
       },
       "11604": {
         "head": "feb0a2c8617d70e467b5589ac8ea1421f97ffc10",
-        "base": "ced9126996d1f5b3413e62c5c7fe74cb0e5936ef",
+        "base": "34b386ad666987d57005f0d24791533b53e274ec",
         "changed_files": 3,
         "files": [
           {
