@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-afaeaeaafcca802255c7214739d306acd58af9751aae4fecbcbc0bad71de34a7",
+ "conclusion": "regrouper",
+ "text": "R. 2314-5 ouvre le vote électronique pour l'élection du CSE par accord d'entreprise ou de groupe, et, « à défaut d'accord », par décision de l'employeur, valable aussi pour les élections partielles ; le cahier des charges est alors établi par l'employeur. R. 2314-13 fait mentionner dans le protocole d'accord préélectoral « la conclusion de l'accord d'entreprise ou de l'accord de groupe » autorisant le vote électronique, le nom du prestataire s'il est arrêté, et annexer la description détaillée du système et des opérations. Rédigé avant que la décision unilatérale ne soit admise, il ne vise que l'accord. Sa fonction est d'informer les parties à la négociation préélectorale et les électeurs de la base du recours au vote électronique. Lorsque celui-ci résulte d'une décision de l'employeur, le protocole doit mentionner cette décision (et sa date) au lieu de l'accord, ainsi que le prestataire et la description du système en annexe. Une actualisation de R. 2314-13 visant « l'accord ou la décision de l'employeur » alignerait la lettre sur R. 2314-5. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036481841", "analysis": "R2314-13 : mention de l'accord."},
+  {"article_id": "LEGIARTI000036481875", "analysis": "R2314-5 : décision de l'employeur à défaut."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036481841", "LEGIARTI000036481875"], "facts": "Vote électronique prévu par accord d'entreprise.", "source_outcome": "Protocole mentionne l'accord.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036481841", "LEGIARTI000036481875"], "facts": "Vote décidé par l'employeur faute d'accord.", "source_outcome": "Protocole mentionne la décision.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036481875"], "facts": "Élection partielle après décision initiale.", "source_outcome": "Décision vaut aussi.", "draft_outcome": "Même solution."}
+ ]
+}
