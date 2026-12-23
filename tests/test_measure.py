@@ -248,6 +248,43 @@ class CrossChapterTest(unittest.TestCase):
     def leads(self):
         return audit.inventory(self.src, self.records, set())
 
+    def variant_report(self, unit=None):
+        with patch.object(audit, "revision", return_value="base"), \
+                patch.object(audit, "load_corpus", return_value=({"as_of": "2026-12-03"}, self.src)), \
+                patch.object(audit, "get_contributions", return_value=self.records), \
+                patch.object(audit, "read_alerts", return_value=[]), \
+                patch.object(audit, "renvois", return_value={"signalements": []}):
+            return audit.variantes(Path("."), unit)
+
+    def test_variant_filter_preserves_both_sides_and_global_selection(self):
+        for ref, delay in (("a", "dix"), ("b", "onze"), ("c", "douze")):
+            self.src[ref] = [dict(self.src["a"][0], id=ref, number="L1111-" + str(ord(ref)),
+                                  path=["Livre I", "Chapitre " + ref])]
+            self.records[ref] = dict(unit=ref, sections=[dict(article_ids=[ref], text=RULE.replace("dix", delay))])
+        report = self.variant_report()
+        self.assertNotIn("lot", report)
+        self.assertNotIn("exact_groups", report)
+        self.assertEqual(len(report["pairs"]), 1)
+        pair = report["pairs"][0]
+        for lot in self.src:
+            local = self.variant_report(lot)
+            expected = [pair] if lot in (pair["left"]["lot"], pair["right"]["lot"]) else []
+            self.assertEqual(local["lot"], lot)
+            self.assertEqual(local["pairs"], expected)
+            self.assertEqual(local["common_words"], pair["common_words"] if expected else 0)
+            group, = local["exact_groups"]
+            self.assertEqual(set(group), {"kind", "members"})
+            self.assertEqual(group["kind"], "note")
+            self.assertEqual({m["lot"] for m in group["members"]}, set(self.src))
+
+    def test_variant_filter_rejects_unknown_lot_and_omits_unrelated_groups(self):
+        with self.assertRaisesRegex(ValueError, "Lot inconnu"):
+            self.variant_report("absent")
+        self.src["c"] = [dict(self.src["a"][0], id="c", number="D1111-1", path=["Chapitre C"])]
+        self.records["c"] = dict(unit="c", sections=[dict(article_ids=["c"], text=RULE)])
+        self.assertEqual(self.variant_report("c")["exact_groups"], [])
+        self.assertEqual({g["kind"] for g in self.variant_report("a")["exact_groups"]}, {"block", "note"})
+
     def test_variant_signals_and_offsets(self):
         left = "Sauf urgence, le salarié peut agir dans les dix jours avant le 1er mai 2026 à partir de 50 euros selon L. 2111-3."
         right = "Hors dérogation, le salarié ne peut agir dans les huit jours avant le 2 mai 2025 à partir de 60 euros selon L. 2111-4."
