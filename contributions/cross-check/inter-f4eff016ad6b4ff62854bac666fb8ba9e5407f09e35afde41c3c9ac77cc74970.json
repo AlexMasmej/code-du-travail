@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f4eff016ad6b4ff62854bac666fb8ba9e5407f09e35afde41c3c9ac77cc74970",
+ "conclusion": "regrouper",
+ "text": "Par salarié. R. 5122-6 attribue l'allocation d'activité partielle dans la limite d'un contingent annuel d'heures indemnisables fixé par arrêté du ministre chargé de l'emploi, dépassable seulement à titre exceptionnel par décision conjointe des ministres de l'emploi et du budget. R. 5122-19 calcule, pour chaque salarié, le nombre d'heures indemnisables comme la différence entre la durée légale, collective ou contractuelle sur la période et les heures travaillées. Le décret ne précise pas l'unité du contingent, mais l'arrêté pris pour son application (hors lot) le fixe en heures par salarié et par an, cohérent avec le calcul individuel de R. 5122-19 : le contingent s'apprécie salarié par salarié, l'allocation n'étant plus due pour les heures excédant ce plafond. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000027629111", "analysis": "R5122-6 : contingent annuel."},
+  {"article_id": "LEGIARTI000045248370", "analysis": "R5122-19 : heures par salarié."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000027629111", "LEGIARTI000045248370"], "facts": "Salarié ayant atteint le contingent annuel.", "source_outcome": "Heures suivantes non indemnisées.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000027629111", "LEGIARTI000045248370"], "facts": "Décision conjointe des ministres pour l'entreprise.", "source_outcome": "Dépassement autorisé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045248370"], "facts": "Salarié à temps partiel contractuel.", "source_outcome": "Base : durée contractuelle.", "draft_outcome": "Même solution."}
+ ]
+}
