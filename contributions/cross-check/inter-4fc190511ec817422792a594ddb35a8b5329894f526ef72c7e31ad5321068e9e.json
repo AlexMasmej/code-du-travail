@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4fc190511ec817422792a594ddb35a8b5329894f526ef72c7e31ad5321068e9e",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui, par substitution, mais le renvoi doit être mis à jour. L. 1143-1 permet de négocier un plan pour l'égalité professionnelle reprenant les mesures d'égalité des chances de L. 1142-4 (hors lot), mesures prises « au vu notamment des données mentionnées au 1° bis de l'article L. 2323-8 ». Ce 1° bis, issu de la loi du 17 août 2015, désignait dans la base de données économiques et sociales les indicateurs relatifs à l'égalité professionnelle (situation comparée des femmes et des hommes). L. 2323-8 a disparu avec la création du comité social et économique par les ordonnances de 2017 ; la base de données est désormais régie par L. 2312-18, qui y fait figurer « l'ensemble des indicateurs relatifs à l'égalité professionnelle entre les femmes et les hommes », notamment les écarts de rémunération et de répartition parmi les cadres dirigeants et instances dirigeantes, et la méthodologie des indicateurs de L. 1142-8. Les données visées par L. 1143-1 sont donc ces indicateurs, dont le périmètre s'est élargi. Le renvoi à un article abrogé reste toutefois une source d'incertitude pour l'interprète. Arbitrage requis : remplacer le renvoi par « des indicateurs relatifs à l'égalité professionnelle figurant dans la base de données prévue à l'article L. 2312-18 ».",
+ "sources": [
+  {"article_id": "LEGIARTI000031086250", "analysis": "L1143-1 permet un plan d'égalité professionnelle négocié, établi au vu des données du 1° bis de L. 2323-8."},
+  {"article_id": "LEGIARTI000052437125", "analysis": "L2312-18 définit la base de données économiques, sociales et environnementales, comprenant les indicateurs relatifs à l'égalité professionnelle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000031086250", "LEGIARTI000052437125"], "facts": "Une entreprise négocie un plan d'égalité au vu des indicateurs d'égalité de sa BDESE.", "source_outcome": "Plan établi sur les données requises.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000031086250", "LEGIARTI000052437125"], "facts": "Le plan ignore les écarts de répartition parmi les cadres dirigeants figurant dans la BDESE.", "source_outcome": "Données désormais comprises dans les indicateurs visés par substitution.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000052437125"], "facts": "Les informations sont mises à jour dans la base de données.", "source_outcome": "Mise à disposition actualisée valant communication au CSE.", "draft_outcome": "Même solution."}
+ ]
+}
