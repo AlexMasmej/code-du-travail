@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ee13628c6342bb07f2650af5f277357a9455456b71725096e27b53185ec56505",
+ "conclusion": "regrouper",
+ "text": "Oui, le renvoi est acceptable, quoique imprécis. R. 1233-32 garantit au salarié en congé de reclassement, au-delà du préavis, une rémunération d'au moins 65 % de son salaire brut moyen des douze derniers mois, sans pouvoir être inférieure à 85 % du produit du « salaire minimum de croissance prévu à l'article L. 3231-2 » par le nombre d'heures de la durée collective de l'entreprise. L. 3231-2 ouvre la section « Principes » du chapitre sur le SMIC et en donne l'objet (garantie du pouvoir d'achat et participation au développement économique) ; le montant horaire résulte des mécanismes de revalorisation des articles suivants (L. 3231-4 à L. 3231-11, hors lot) et du décret annuel. Le renvoi désigne l'institution du SMIC à travers son article de principe : il identifie sans ambiguïté le SMIC horaire en vigueur, ce qui suffit au calcul. Une référence au « salaire minimum de croissance mentionné à l'article L. 3231-1 » ou au chapitre entier serait plus exacte, mais le sens n'est pas affecté. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902832", "analysis": "L3231-2 énonce l'objet du SMIC : garantie du pouvoir d'achat et participation au développement."},
+  {"article_id": "LEGIARTI000043521814", "analysis": "R1233-32 fixe la rémunération du congé de reclassement avec un plancher de 85 % du SMIC de L. 3231-2."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902832", "LEGIARTI000043521814"], "facts": "Un salarié au SMIC à temps plein entre en congé de reclassement après son préavis.", "source_outcome": "Plancher : 85 % du SMIC horaire × 151,67 h.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043521814"], "facts": "Le salarié gagnait 4 000 euros brut par mois.", "source_outcome": "65 % de 4 000 euros, soit 2 600 euros.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902832", "LEGIARTI000043521814"], "facts": "Le SMIC est revalorisé pendant le congé de reclassement.", "source_outcome": "Plancher recalculé sur le SMIC en vigueur.", "draft_outcome": "Même solution."}
+ ]
+}
