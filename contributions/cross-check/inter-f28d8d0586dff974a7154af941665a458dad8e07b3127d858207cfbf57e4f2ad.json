@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f28d8d0586dff974a7154af941665a458dad8e07b3127d858207cfbf57e4f2ad",
+ "conclusion": "garder-distinct",
+ "text": "Seulement de la contravention. L. 8251-1 pose deux interdictions : employer un étranger « non muni du titre » l'autorisant à travailler (premier alinéa) ; l'employer dans une catégorie, une profession ou une zone autres que celles mentionnées sur ce titre (second alinéa). L. 8256-2 punit de cinq ans d'emprisonnement et 30 000 euros l'emploi d'un étranger « non muni du titre l'autorisant à exercer une activité salariée en France, en méconnaissance de l'article L. 8251-1 » : l'élément matériel décrit est celui du premier alinéa ; le renvoi à l'article entier ne suffit pas, en droit pénal d'interprétation stricte, à incriminer le comportement distinct du second alinéa. R. 8256-1 réprime précisément ce second alinéa par une contravention de cinquième classe. L'étranger muni d'un titre valable mais employé hors de sa profession ou de sa zone relève donc de la contravention, non du délit. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018520540", "analysis": "R8256-1 : contravention, second alinéa."},
+  {"article_id": "LEGIARTI000024197709", "analysis": "L8251-1 : deux interdictions."},
+  {"article_id": "LEGIARTI000049049561", "analysis": "L8256-2 : délit, absence de titre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018520540", "LEGIARTI000024197709", "LEGIARTI000049049561"], "facts": "Titre limité à l'Île-de-France, salarié employé à Lyon.", "source_outcome": "Contravention de cinquième classe.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018520540", "LEGIARTI000024197709", "LEGIARTI000049049561"], "facts": "Étranger sans aucun titre de travail.", "source_outcome": "Délit de L. 8256-2.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049049561"], "facts": "Employeur trompé par un faux titre après vérification.", "source_outcome": "Délit non constitué.", "draft_outcome": "Même solution."}
+ ]
+}
