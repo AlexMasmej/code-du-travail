@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e5ca8739c5825db32dd79b92b1564d60bfaf2da4ad4efb6ccc9d2a31ed095562",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4323-22 impose, pour les équipements désignés par arrêté, une vérification initiale lors de la mise en service et précise qu'elle « est réalisée dans les mêmes conditions que les vérifications périodiques prévues à la sous-section 2 ». Cette sous-section comprend R. 4323-25, qui fait consigner le résultat des vérifications générales périodiques sur le ou les registres de sécurité, L. 4711-5 permettant de les réunir en un registre unique. La consignation du résultat fait partie des conditions de réalisation des vérifications de la sous-section 2 : elle en garantit la traçabilité et la consultation par l'inspection et les représentants du personnel, au titre de L. 4711-1 et L. 4711-2 (hors lot). Le renvoi général de R. 4323-22 l'étend à la vérification initiale, dont le résultat est donc consigné sur le même registre. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903389", "analysis": "L4711-5 : registre unique possible."},
+  {"article_id": "LEGIARTI000018531475", "analysis": "R4323-25 : consignation des résultats."},
+  {"article_id": "LEGIARTI000018531483", "analysis": "R4323-22 : mêmes conditions."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903389", "LEGIARTI000018531475", "LEGIARTI000018531483"], "facts": "Vérification initiale d'un appareil de levage.", "source_outcome": "Résultat consigné au registre.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903389", "LEGIARTI000018531475", "LEGIARTI000018531483"], "facts": "Rapport initial conservé hors registre.", "source_outcome": "Consignation manquante.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531483"], "facts": "Équipement non visé par arrêté.", "source_outcome": "Pas de vérification initiale obligatoire.", "draft_outcome": "Même solution."}
+ ]
+}
