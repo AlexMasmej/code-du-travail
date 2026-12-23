@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0fcafd851ba9c4298e19027ab567a28dde9653db42fb65d6ce3f98a1b143eec0",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3253-18-1 charge les institutions de garantie (AGS) du règlement des créances des salariés travaillant habituellement en France pour un employeur établi dans un autre État de l'Union ou de l'EEE devenu insolvable. L. 3253-18-7, rédigé en 2008, rend applicables à ces procédures certains articles du régime interne (L. 3253-7, L. 3253-10 à L. 3253-13, L. 3253-17) et organise la subrogation. L. 3253-17-1, dans sa rédaction en vigueur en 2026, n'est pas un article de procédure à transposer : il oblige les institutions de garantie de L. 3253-14 à procéder aux contrôles nécessaires en cas de présomption de fraude et dote leurs agents d'un droit de communication de tout document utile à l'appréciation des droits des salariés à l'assurance contre le risque de non-paiement. Il vise les institutions elles-mêmes, dans toutes leurs missions de garantie, sans distinguer selon le lieu d'établissement de l'employeur ; le règlement des créances de L. 3253-18-1 est une modalité de cette garantie. L'absence de mention dans L. 3253-18-7, antérieur à la création du droit de communication, ne l'exclut donc pas. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018050532", "analysis": "L3253-18-7 : liste de 2008."},
+  {"article_id": "LEGIARTI000018050557", "analysis": "L3253-18-1 : employeur établi dans l'UE."},
+  {"article_id": "LEGIARTI000054317307", "analysis": "L3253-17-1 : droit de communication des agents."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018050532", "LEGIARTI000018050557", "LEGIARTI000054317307"], "facts": "Fraude présumée chez un employeur français.", "source_outcome": "Droit de communication.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018050532", "LEGIARTI000018050557", "LEGIARTI000054317307"], "facts": "Fraude présumée, employeur établi en Belgique.", "source_outcome": "Droit de communication.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000054317307"], "facts": "Refus de communiquer.", "source_outcome": "Amende de 1 500 euros par bénéficiaire.", "draft_outcome": "Même solution."}
+ ]
+}
