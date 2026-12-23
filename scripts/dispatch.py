@@ -269,6 +269,10 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
     assigned_units = {(r["mission"], r["unit"]) for r in records.values() if r["status"] in ("active", "review")}
     active_counts = Counter((r["mission"], r["unit"]) for r in records.values()
                             if r["status"] in ("active", "review"))
+    # Existing grants (including hidden pins) survive. Serialize new work
+    # across missions and across all requests in this same reconciliation.
+    busy = {r["owner"].casefold() for r in records.values() if r["status"] in ("active", "review")}
+    contributing = {r["owner"].casefold() for r in holds}
     occupied = assigned_units | occupied_prs
     completed = {(r["mission"], r["unit"], r["basis"]) for r in records.values() if r["status"] == "done"}
     available = {mission: [] for mission in MISSIONS}
@@ -289,6 +293,10 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
         body = issue.get("body") or ""
         ticket_match = WEB_TICKET.search(body)
         ticket = ticket_match.group(1) if ticket_match else None
+        if issue.get("unavailable"):
+            if ticket:
+                requested_tickets.add(ticket)
+            continue
         # A stranded Web grant can only be replaced on a NEW request authored
         # by its original GitHub holder. Never backdate a grant, revive a ticket,
         # approve an old PR, or infer authority from an open file alone.
@@ -332,15 +340,22 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             # Preserve the first request's priority even when an unrelated open PR
             # blocks it. A later author must not win by copying its public receipt.
             requested_tickets.add(ticket)
+        owner = issue["user"]["login"].casefold()
+        if owner in busy:
+            continue
+        # A PR without a grant may still attach its matching pre-existing
+        # receipt. Never join a new Web queue on behalf of a busy account.
+        if owner in contributing and not (ticket_match and reserve):
+            continue
         choices = available
         if ticket_match and reserve:
             # A pre-existing Web receipt can still be attached to its own author's
             # open contribution. The trusted lookup, not the PR, authorizes this
             # ordinary grant; never displace another holder or revive a used ticket.
-            owner = issue["user"]["login"].casefold()
             own = [task for task in tasks if pr_owners.get(task[:2]) == {owner}
                    and task[:2] not in assigned_units and task not in completed]
-            choices = {m: available[m] + [t for t in own if t[0] == m] for m in MISSIONS}
+            if owner in contributing:
+                choices = {m: [t for t in own if t[0] == m] for m in MISSIONS}
         options = [m for m in MISSIONS if choices[m] and requested in (m, "next")]
         if not options:
             continue
@@ -405,6 +420,7 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
             mission = "simplify" if "simplify" in eligible else min(eligible, key=lambda m: load[m])
             _, unit, basis = native[mission][0]
         available[mission] = [task for task in available[mission] if task[1] != unit]
+        busy.add(owner)
         assigned_units.add((mission, unit))
         load[mission] += 1
         records[number] = dict(owner=issue["user"]["login"], unit=unit, mission=mission, basis=basis,
@@ -416,7 +432,8 @@ def reconcile(ledger, issues, pulls, tasks, now, default_branch, file_matches, f
     # Missing capability never strands an existing mission or caps a shared account.
     follow_up = ledger.setdefault("follow_up", {})
     for number, record in records.items():
-        detail = (follow_up_declaration(open_issues[number], now) if number in open_issues else
+        detail = (follow_up_declaration(open_issues[number], now)
+                  if number in open_issues and number not in unavailable_issues else
                   dict(follow_up.get(number) or follow_up_declaration({}, now)))
         if detail.get("until") and detail["until"] <= current:
             detail["status"] = "expired"
@@ -654,7 +671,20 @@ class GitHub:
             login = actor_login(row)
             if not login:
                 # GraphQL can omit the author of a deleted account.
-                issue = self.call(f"issues/{row['number']}")
+                try:
+                    issue = self.call(f"issues/{row['number']}")
+                except urllib.error.HTTPError as error:
+                    headers = {k.lower(): v for k, v in (error.headers or {}).items()}
+                    if (error.code not in (404, 410) or "retry-after" in headers
+                            or headers.get("x-ratelimit-remaining") == "0"):
+                        raise
+                    error.close()
+                    if error.code == 404:
+                        # Keep its place for a Web receipt but never invent an
+                        # owner or grant work without a verified identity.
+                        yield {"number": row["number"], "title": row["title"], "body": row["body"],
+                               "unavailable": True}
+                    continue
                 if issue["number"] != row["number"] or "pull_request" in issue or not issue["user"]["login"]:
                     raise ValueError("Identité du ticket non vérifiée. Registre conservé.")
                 if issue["state"] == "open":
@@ -910,7 +940,7 @@ def run_once(api, default_branch, root):
     hidden_pins = {r["pr"] for r in ledger["assignments"].values()
                    if r["status"] in ("active", "review") and r["pr"] is not None}
     hidden_pins.difference_update(pr["number"] for pr in pulls)
-    unavailable_issues = set()
+    unavailable_issues = {str(item["number"]) for item in issues if item.get("unavailable")}
     # Recheck missing active tickets directly in case they reopened during the scan.
     observed = {str(item["number"]) for item in issues}
     for number, record in ledger["assignments"].items():

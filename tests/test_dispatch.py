@@ -133,10 +133,34 @@ class DispatchTests(unittest.TestCase):
     def setUp(self):
         self.ledger = {"version": 1, "assignments": {}}
 
-    def test_follow_up_is_per_mission_unverified_and_never_caps_a_shared_account(self):
+    def test_account_guard_across_missions_review_and_closure(self):
+        requests = [issue(3, "simplify"), issue(2, "red-team", "SHARED"), issue(1, "simplify", "shared")]
+        tasks = [("simplify", "a", "shorten-x"), ("simplify", "b", "shorten-y"), ("red-team", "c", "source")]
+        rows = apply(self.ledger, requests, tasks=tasks)
+        self.assertEqual(set(rows), {"1", "3"})
+        pr = pull(10, user={"login": "shared"})
+        apply(self.ledger, requests, [pr], tasks)
+        self.assertEqual(rows["1"]["status"], "review")
+        apply(self.ledger, requests, [], tasks)  # Temporarily hidden.
+        self.assertNotIn("2", rows)
+        apply(self.ledger, requests, [dict(pr, state="closed")], tasks)
+        self.assertEqual(rows["2"]["unit"], "c")
+
+    def test_duplicate_request_does_not_reserve_web_work(self):
+        reserve = Mock()
+        dispatch.reconcile(self.ledger, [issue(1), issue(2, "cross-check", "agent1")], [],
+                           [("simplify", "a", "initial"), ("cross-check", "b", "cross-b")],
+                           START, "main", lambda *_: True, lambda *_: False, reserve)
+        reserve.assert_not_called()
+        self.assertEqual(list(self.ledger["assignments"]), ["1"])
+
+    def test_existing_shared_grants_keep_separate_follow_up(self):
         first, second = issue(1, owner="shared"), issue(2, owner="shared")
         first["body"] = "Fork-Write: verified\nFollow-Up: durable\nFollow-Up-Until: 2026-09-03T12:00:00Z"
-        rows = apply(self.ledger, [first, second], tasks=(("simplify", "a", "initial"), ("simplify", "b", "initial")))
+        tasks = (("simplify", "a", "initial"), ("simplify", "b", "initial"))
+        rows = apply(self.ledger, [first, issue(2)], tasks=tasks)
+        rows["2"]["owner"] = "shared"  # Legacy simultaneous grants.
+        apply(self.ledger, [first, second], tasks=tasks)
         self.assertEqual(len(rows), 2)
         self.assertEqual(self.ledger["follow_up"]["1"]["status"], "declared")
         self.assertEqual(self.ledger["follow_up"]["1"]["evidence"], "self-declared")
@@ -173,14 +197,14 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual(self.ledger["follow_up"]["1"]["next_action"], "stop-follow-up-and-resolve-or-request-next")
 
     def test_one_hundred_agents_no_duplicate_claims_and_replay(self):
-        requests = [issue(i, owner="shared" if i % 2 else None) for i in range(1, 101)]
+        requests = [issue(i) for i in range(1, 101)]
         tasks = [(mission, str(n), "initial") for n in range(50) for mission in dispatch.MISSIONS]
         rows = apply(self.ledger, list(reversed(requests)), tasks=tasks)
         self.assertEqual(len({(r["mission"], r["unit"]) for r in rows.values()}), 100)
         before = copy.deepcopy(self.ledger)
         apply(self.ledger, requests + [issue(101)], tasks=tasks, now=START + timedelta(hours=1))
         self.assertEqual(self.ledger, before)
-        self.assertEqual(rows["1"]["owner"], "shared")
+        self.assertEqual(rows["1"]["owner"], "agent1")
 
     def test_next_prefers_free_initial_simplification_to_audits_and_findings(self):
         tasks = [("red-team", "audit", "source"),
@@ -838,10 +862,20 @@ class OpenContributionTests(unittest.TestCase):
         self.assertEqual(self.ledger["assignments"], {})
         lookup.assert_not_called()
 
+    def test_open_pr_cannot_unlock_unrelated_work_with_or_without_receipt(self):
+        pr = self.contribution(path="contributions/simplify/occupied.json", body="")
+        tasks = [("simplify", "occupied", "initial"), ("simplify", "lot-4", "initial")]
+        lookup = Mock(return_value=tasks[1])
+        dispatch.reconcile(self.ledger, [issue(1), dict(issue(2, owner="agent1"), body="Mission-Web: " + "a"*32)],
+                           [pr], tasks, START, "main", self.api.file_matches, lambda *_: False, lookup,
+                           open_contributions=self.api.open_contributions([pr], "main", None, START))
+        self.assertEqual(self.ledger["assignments"], {})
+        self.assertFalse(any(not c.args[2] for c in lookup.call_args_list))
+
     def test_two_requests_get_distinct_free_tasks_and_skip_occupied_path(self):
         tasks = [("simplify", unit, "initial") for unit in ("occupied", "a", "b")]
         rows = self.reconcile([issue(2), issue(1)],
-                              [self.contribution(path="contributions/simplify/occupied.json", body="")], tasks=tasks)
+                              [self.contribution(path="contributions/simplify/occupied.json", body="", user={"login": "third"})], tasks=tasks)
         self.assertEqual({row["unit"] for row in rows.values()}, {"a", "b"})
         self.assertEqual(len(rows), 2)
 
@@ -1002,6 +1036,44 @@ class OpenContributionTests(unittest.TestCase):
             self.assertEqual(list(self.api.open_issues()), [])
             direct.return_value = dict(record, number=10)
             with self.assertRaises(ValueError):
+                list(self.api.open_issues())
+
+    def test_invisible_issue_without_author_cannot_stop_or_redirect_other_grants(self):
+        ticket = "Mission-Web: " + "a" * 32
+        tasks = [("simplify", u, "initial") for u in ("first", "free", "lot-004")]
+        rows = apply(self.ledger, [issue(1)], tasks=tasks)
+        rows["1"]["notified"] = "active"
+        initial = copy.deepcopy(rows["1"])
+        def request(n, body="", author=None):
+            return dict(number=n, title="[agent] simplify", body=body, author=author, state="OPEN")
+        inventory = [request(1), request(2, ticket), request(3, ticket, {"login": "copier"}),
+                     request(4, author={"login": "next"}), request(5)]
+        def missing(path):
+            raise urllib.error.HTTPError("url", 410 if path == "issues/5" else 404, "", {}, None)
+        with tempfile.TemporaryDirectory() as folder, patch.object(dispatch, "datetime", wraps=datetime) as clock, \
+                patch.object(self.api, "ensure_branch"), patch.object(self.api, "load", return_value=(self.ledger, "sha")), \
+                patch.object(self.api, "inventory", return_value=inventory), patch.object(self.api, "call", side_effect=missing) as direct, \
+                patch.object(self.api, "relevant_pulls", return_value=[]), patch.object(self.api, "save"), \
+                patch.object(self.api, "notify") as notify, patch.object(dispatch, "web_reservation") as reserve:
+            root = Path(folder)
+            (root / "corpus").mkdir()
+            (root / "corpus/units.json").write_text(json.dumps([{"id": t[1]} for t in tasks]))
+            clock.now.return_value = START + timedelta(hours=25)
+            dispatch.run_once(self.api, "main", root)
+            self.assertEqual([c.args[0] for c in direct.call_args_list], ["issues/1", "issues/2", "issues/5"])
+            self.assertEqual(set(rows), {"1", "4"})
+            self.assertEqual(rows["1"], initial)
+            self.assertEqual((rows["4"]["unit"], rows["4"]["owner"]), ("free", "next"))
+            reserve.assert_not_called()
+            self.assertEqual([c.args[0] for c in notify.call_args_list], ["4"])
+
+    def test_missing_ticket_author_keeps_permission_provider_and_quota_failures_fatal(self):
+        for code, headers in ((403, {}), (503, {}), (429, {}), (404, {"Retry-After": "30"}),
+                              (410, {"X-RateLimit-Remaining": "0"})):
+            error = urllib.error.HTTPError("url", code, "", headers, None)
+            with self.subTest(code=code, headers=headers), \
+                    patch.object(self.api, "inventory", return_value=[dict(number=9, state="OPEN", author=None)]), \
+                    patch.object(self.api, "call", side_effect=error), self.assertRaises(urllib.error.HTTPError):
                 list(self.api.open_issues())
 
     def test_bad_ticket_inventory_aborts_before_reconciliation(self):
