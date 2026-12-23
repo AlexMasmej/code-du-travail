@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a101cf54c1f0691f40000ad0943bac78b149911da571cc1057428ff4f91d73a5",
+ "conclusion": "garder-distinct",
+ "text": "Oui, une mention utile, mais les règles restent distinctes. L. 7124-1 interdit d'engager ou de produire un enfant de moins de seize ans sans autorisation individuelle préalable de l'autorité administrative dans les spectacles, le cinéma et l'audiovisuel, le mannequinat, les compétitions de jeux vidéo et les vidéos d'influenceurs diffusées à titre lucratif ; il ne dit rien de la procédure. R. 7124-24 prévoit que, faute de décision dans le mois fixé par R. 7124-23 (hors lot), la demande d'autorisation individuelle est considérée comme rejetée, tandis que la demande de renouvellement d'agrément est considérée comme acceptée. Le silence vaut ainsi rejet, par exception au principe « silence vaut acceptation » du code des relations entre le public et l'administration, justifiée par la protection de l'enfant. Le lecteur de L. 7124-1 seul pourrait croire qu'une demande sans réponse permet d'engager l'enfant : ce serait une infraction. Un renvoi de L. 7124-1 à la procédure réglementaire, ou une mention dans la présentation de l'article, éviterait cette erreur.",
+ "sources": [
+  {"article_id": "LEGIARTI000045711728", "analysis": "R7124-24 tient pour rejetée la demande d'autorisation individuelle sans décision dans un mois."},
+  {"article_id": "LEGIARTI000047666661", "analysis": "L7124-1 exige une autorisation individuelle préalable pour engager un enfant de moins de seize ans dans ces activités."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045711728", "LEGIARTI000047666661"], "facts": "Un producteur dépose une demande pour un enfant de dix ans dans un film ; un mois passe sans réponse.", "source_outcome": "Demande rejetée : tournage interdit.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045711728"], "facts": "Une agence de mannequins demande le renouvellement de son agrément ; un mois passe sans réponse.", "source_outcome": "Renouvellement accepté.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045711728", "LEGIARTI000047666661"], "facts": "Une chaîne de vidéos familiales tourne avec un enfant après un mois de silence de l'administration.", "source_outcome": "Pas d'autorisation : infraction.", "draft_outcome": "Même solution."}
+ ]
+}
