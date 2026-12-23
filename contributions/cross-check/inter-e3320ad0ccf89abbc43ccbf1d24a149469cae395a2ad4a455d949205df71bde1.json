@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e3320ad0ccf89abbc43ccbf1d24a149469cae395a2ad4a455d949205df71bde1",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6323-24 permet au titulaire du compte personnel de formation à la recherche d'emploi dans un autre État membre de l'Union, s'il n'est pas inscrit auprès de « l'institution mentionnée à l'article L. 5312-1 », de mobiliser son compte sous réserve d'une convention entre cette institution et le service public de l'emploi du pays concerné. L. 5312-1, dans sa rédaction en vigueur, désigne cette institution comme « l'opérateur France Travail », institution nationale publique chargée notamment de l'accompagnement des demandeurs d'emploi et des inscriptions. L. 6323-22, dans la même section, emploie directement ce nom. Le renvoi de L. 6323-24 désigne donc France Travail ; la périphrase, héritée de la rédaction antérieure à la création de l'opérateur (Pôle emploi), n'emporte aucune différence de régime mais oblige le lecteur à un détour. Pour l'unité de la section, L. 6323-24 gagnerait à nommer l'opérateur France Travail, comme L. 6323-22. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033010142", "analysis": "L6323-24 : renvoi périphrastique."},
+  {"article_id": "LEGIARTI000048600483", "analysis": "L6323-22 : nom direct."},
+  {"article_id": "LEGIARTI000053606086", "analysis": "L5312-1 : opérateur France Travail."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033010142", "LEGIARTI000048600483", "LEGIARTI000053606086"], "facts": "Chômeur cherchant en Belgique, non inscrit en France.", "source_outcome": "CPF mobilisable si convention France Travail.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033010142", "LEGIARTI000048600483", "LEGIARTI000053606086"], "facts": "Absence de convention avec le pays.", "source_outcome": "Mobilisation impossible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048600483"], "facts": "Formation achetée par la région.", "source_outcome": "Frais pédagogiques pris en charge.", "draft_outcome": "Même solution."}
+ ]
+}
