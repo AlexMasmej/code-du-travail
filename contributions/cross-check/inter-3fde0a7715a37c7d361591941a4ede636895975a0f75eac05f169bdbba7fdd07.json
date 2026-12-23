@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3fde0a7715a37c7d361591941a4ede636895975a0f75eac05f169bdbba7fdd07",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 1251-49 impose à l'entrepreneur de travail temporaire une garantie financière couvrant, en cas de défaillance, salaires, indemnités et cotisations. L. 1251-50 précise, au premier alinéa, que cette garantie « ne peut résulter que d'un engagement de caution » d'une société de caution mutuelle, d'un organisme de garantie collective, d'une compagnie d'assurance, d'une banque ou d'un établissement financier habilité ; aux deuxième et troisième alinéas, qu'elle est calculée en pourcentage du chiffre d'affaires et ne peut être inférieure à un minimum annuel. L. 1251-53 renvoie au décret. R. 1262-17 rend l'obligation applicable aux entreprises de travail temporaire établies à l'étranger qui détachent un salarié en France en visant « les articles L. 1251-49 et L. 1251-50, alinéas 2 et 3 à L. 1251-53 » : l'exclusion du premier alinéa est délibérée. Elle permet à l'entreprise étrangère de justifier d'une garantie équivalente constituée dans son État d'établissement, sans être tenue de recourir à un garant de la liste française, ce qu'impose la libre prestation de services. La garantie doit seulement couvrir les salaires, accessoires et indemnités des détachés pendant leur travail en France. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901305", "analysis": "L1251-49 impose la garantie financière."},
+  {"article_id": "LEGIARTI000006901306", "analysis": "L1251-50, al. 1, limite les garants admis."},
+  {"article_id": "LEGIARTI000006901309", "analysis": "L1251-53 renvoie au décret."},
+  {"article_id": "LEGIARTI000020397968", "analysis": "R1262-17 exclut l'alinéa 1 de L. 1251-50 pour le détachement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901305", "LEGIARTI000006901306", "LEGIARTI000006901309", "LEGIARTI000020397968"], "facts": "Entreprise d'intérim française.", "source_outcome": "Caution d'un garant de la liste française.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901305", "LEGIARTI000006901306", "LEGIARTI000006901309", "LEGIARTI000020397968"], "facts": "Entreprise d'intérim belge détachant en France, garantie belge.", "source_outcome": "Garantie admise, alinéa 1 non applicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000020397968"], "facts": "Défaillance pour les cotisations sociales du pays d'origine.", "source_outcome": "Hors couverture de R. 1262-17.", "draft_outcome": "Même solution."}
+ ]
+}
