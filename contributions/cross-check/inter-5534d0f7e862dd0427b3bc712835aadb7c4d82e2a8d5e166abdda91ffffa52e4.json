@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5534d0f7e862dd0427b3bc712835aadb7c4d82e2a8d5e166abdda91ffffa52e4",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5121-4 institue l'aide de l'État aux actions de formation de longue durée prévues par des accords d'entreprise conclus dans le cadre d'une convention de branche ou d'un accord professionnel sur l'emploi. L. 5121-5 étend « l'aide de l'État » aux entreprises sans représentants syndicaux qui appliquent directement un tel accord de branche, après avis du CSE s'il existe : il s'agit de la même aide, seul le support conventionnel diffère. R. 5121-24 et R. 5121-25, placés dans la même section consacrée à « l'aide de l'État », fixent ses conditions (formations d'au moins cinq cents heures, salariés justifiant de deux ans d'ancienneté) et renvoient à un arrêté pour son calcul, sans distinguer selon la voie d'accès. Ils s'appliquent donc à l'aide versée aux entreprises de L. 5121-5. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903463", "analysis": "L5121-4 : aide, accord d'entreprise."},
+  {"article_id": "LEGIARTI000018527182", "analysis": "R5121-25 : arrêté de calcul."},
+  {"article_id": "LEGIARTI000018527184", "analysis": "R5121-24 : 500 h, deux ans."},
+  {"article_id": "LEGIARTI000035653126", "analysis": "L5121-5 : entreprises sans DS."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903463", "LEGIARTI000018527182", "LEGIARTI000018527184", "LEGIARTI000035653126"], "facts": "PME sans délégué appliquant un accord de branche, formation de 600 h.", "source_outcome": "Aide calculée selon l'arrêté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903463", "LEGIARTI000018527182", "LEGIARTI000018527184", "LEGIARTI000035653126"], "facts": "Même PME, formation de 300 h.", "source_outcome": "Pas d'aide.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903463"], "facts": "Reclassement externe accepté en CDI.", "source_outcome": "Formation éligible.", "draft_outcome": "Même solution."}
+ ]
+}
