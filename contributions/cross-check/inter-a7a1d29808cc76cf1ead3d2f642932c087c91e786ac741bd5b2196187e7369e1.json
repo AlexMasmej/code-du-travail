@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a7a1d29808cc76cf1ead3d2f642932c087c91e786ac741bd5b2196187e7369e1",
+ "conclusion": "arbitrage-requis",
+ "text": "R. 5424-70, 3°, subordonne l'allocation des travailleurs indépendants à des revenus antérieurs d'activité d'au moins 10 000 euros sur la période de référence du II de R. 5424-71. Ce II retient, à défaut de toute déclaration fiscale portant sur une année complète, la dernière déclaration « sur la base des revenus recalculés pour correspondre à une année complète d'activité ». 1) Méthode : le texte ne la précise pas. Le prorata des mois d'activité (revenus déclarés × 12 / nombre de mois d'activité de l'année) est la lecture naturelle, mais d'autres modes (jours, trimestres, prise en compte de la saisonnalité) restent possibles et le choix change l'éligibilité d'un indépendant installé en cours d'année ; un arrêté ou une instruction devrait le fixer. 2) Le numéro « 0-0 ter » ne désigne aucun article du code général des impôts : associé à l'article 102 ter (régime micro-BNC), il s'agit vraisemblablement de l'article 50-0 (régime micro-BIC), dont les chiffres d'affaires diminués de l'abattement forfaitaire sont pris en compte ; la coquille devrait être corrigée. Arbitrage requis sur la méthode de recalcul.",
+ "sources": [
+  {"article_id": "LEGIARTI000045455999", "analysis": "R5424-71 définit les revenus pris en compte et la période de référence, avec recalcul sur une année complète à défaut d'année pleine."},
+  {"article_id": "LEGIARTI000045456002", "analysis": "R5424-70 exige notamment 10 000 euros de revenus antérieurs sur la période du II de R. 5424-71."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045455999", "LEGIARTI000045456002"], "facts": "Un indépendant a deux années complètes déclarées, avec 9 000 puis 12 000 euros.", "source_outcome": "Année la plus élevée retenue : condition remplie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045455999", "LEGIARTI000045456002"], "facts": "Un indépendant installé le 1er juillet déclare 6 000 euros pour six mois, aucune année complète.", "source_outcome": "Recalcul : 12 000 euros au prorata, mais méthode non fixée.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045455999", "LEGIARTI000045456002"], "facts": "Un micro-entrepreneur commerçant déclare 40 000 euros de chiffre d'affaires.", "source_outcome": "Chiffre d'affaires diminué de l'abattement micro-BIC (article 50-0 présumé).", "draft_outcome": "Même solution, renvoi corrigé."}
+ ]
+}
