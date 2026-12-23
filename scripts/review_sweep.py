@@ -582,6 +582,18 @@ def recent_open_contribution_numbers(ledger, now):
     return numbers
 
 
+def missed_first_gate(row, lease, base, now):
+    """Routing only. A reserved V2 refresh may have left its older admission untouched."""
+    pair, requested = lease.get("pair"), lease.get("requested_at")
+    seen = row.get("first_review_gate_base")
+    return (bool(seen) and not row.get("last_verdict") and not lease.get("first_probed")
+            and isinstance(pair, list) and len(pair) == 3 and pair[0] == row.get("head")
+            and pair[2] == [None, None, None] and isinstance(pair[1], str) and re.fullmatch(SHA, pair[1])
+            and base and pair[1] not in (base, seen) and seen != base
+            and type(requested) in (int, float) and 0 <= requested <= now - 120
+            and now < lease.get("expires", 0))
+
+
 def simplify_admission_candidate(api, state, now, skip=()):
     """One bounded round-robin hint for initial, corrective and V2 simplifications.
 
@@ -640,7 +652,13 @@ def simplify_admission_candidate(api, state, now, skip=()):
         reserved = bool(seen.get("head") and not seen.get("last_verdict")
                         and same_repair_in_flight(state, row["pr"], seen["head"],
                                                   [None, None, None], now))
-        return reserved, lane["checked"].get(key, 0), -row["pr"]
+        # Spend one existing V2 slot on checking a missed publication. No new
+        # scan, and no repeated priority if that live PR read is unavailable.
+        lease = state.get("dispatches", {}).get(f"review.yml:{key}", {})
+        probe = (reserved and row.get("stage") == "v2" and not lease.get("first_selected")
+                 and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 4
+                 and missed_first_gate(seen, lease, state.get("worklist_main_sha"), now))
+        return reserved and not probe, not probe, lane["checked"].get(key, 0), -row["pr"]
 
     # Legacy cached rows had no stage and represented V1 only. Retain them
     # until the ordinary five-minute snapshot refresh.
@@ -658,6 +676,9 @@ def simplify_admission_candidate(api, state, now, skip=()):
     if priority and v2 and rank(priority)[0] != rank(v2)[0]:
         chosen = v2 if rank(priority)[0] else priority
     if chosen:
+        _, ordinary, *_ = rank(chosen)
+        if not ordinary:
+            state["dispatches"][f"review.yml:{chosen['pr']}"]["first_selected"] = True
         lane["checked"][str(chosen["pr"])] = now
         lane["next_slot"] = (slot + 1) % (SIMPLIFY_V2_SLOT + 1)
     return chosen
@@ -688,7 +709,7 @@ def remember_recheck(state, number, head, now):
 
 
 def terminal_gate_dispatch(runs, repository, branch, number, head, base, prior, now, *, obsolete_sync=False):
-    """Identify a failed exact dispatch or a completed, superseded sync gate."""
+    """Identify a failed exact dispatch or a completed, superseded pinned gate."""
     requested = prior.get("requested_at", prior["expires"] - DISPATCH_TTL)
     if type(requested) not in (int, float) or not 0 <= requested <= now.timestamp():
         return None
@@ -701,7 +722,7 @@ def terminal_gate_dispatch(runs, repository, branch, number, head, base, prior, 
         if obsolete_sync and isinstance(run, dict) and run.get("path") == ".github/workflows/review.yml":
             title = run.get("display_title")
             if isinstance(title, str) and (
-                    (title == f"revue #{number}" and run.get("status") != "completed")
+                    (title.split(" ", 2)[:2] == ["revue", f"#{number}"] and run.get("status") != "completed")
                     or (title.startswith(f"revue #{number} {head} ") and
                         (title != f"revue #{number} {head} {base}" or run.get("event") != "workflow_dispatch"))):
                 return None
@@ -883,6 +904,8 @@ def dispatch_once(api, state, repository, workflow, branch, number, head, base, 
         # A replacement dispatch has a new run ID. No later attempt of the
         # consumed failed run can release this replacement lease.
         dispatches[key]["failed_run"] = previous["failed_run"]
+        if previous.get("first_probed"):
+            dispatches[key]["first_probed"] = True
     return True
 
 
@@ -1443,12 +1466,35 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     and (gate.get("description") or "").startswith("Dossier conforme.")):
                 state.setdefault("quiet", {})[str(number)] = {
                     "revision": observation(pr, base), "until": now.timestamp() + 300}
-            retarget_sync = False
+            retarget_sync = retarget_first = False
             if scheduled and filing and repair and not critical_only:
                 tick = now.timestamp()
                 key = str(number)
                 favorable = prior and prior[3] == "accepter"
                 active = same_repair_in_flight(state, number, head, cause, tick)
+                # #11173: a green refresh can exit without updating the old
+                # first-review status when main moves. Confirm the exact terminal
+                # attempt before retargeting once. No verdict or status is copied.
+                if (active and not prior and not sync_probed and not first_repair_sent
+                        and (priority_simplify or number in recheck_numbers)
+                        and missed_first_gate(state["substantive_reviews"][key], lease, base, tick)
+                        and background_repair_ready(api, state, tick)
+                        and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 4):
+                    lease["first_probed"] = True
+                    sync_probed = True
+                    try:
+                        predates = timestamp(gate["updatedAt"]).timestamp() < requested
+                    except (KeyError, TypeError, ValueError, AttributeError):
+                        predates = False
+                    if predates and runs is None:
+                        runs = recent_runs(api, now)
+                    if (predates and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 3
+                            and not direct_gate_pending(runs, repository, branch, pr, base, None, now)
+                            and terminal_gate_dispatch(runs, repository, branch, number, head,
+                                                       lease["pair"][1], lease, now, obsolete_sync=True)):
+                        active = False
+                        retarget_first = first_repair = True
+                        note += " · première revue sans nouveau statut sur l’ancienne base"
                 # #11317: main advanced during an accepted fork sync. The pinned
                 # gate exited cleanly without a status. One retarget is possible
                 # only FROM the base named by the verdict, never on every push.
@@ -1509,8 +1555,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     items = [item for item in all_comments(api, number) if item.get("user")]
                     want_review = review_state(items, reviewer, head, base)[2]
                 current = live_pr(api, number, branch)
-                if retarget_sync and (background_rest(api) or 0) <= BACKGROUND_REST_FLOOR + 1:
-                    summary.append(f"- #{number} · reprise après synchronisation différée pour quota")
+                if (retarget_sync or retarget_first) and (background_rest(api) or 0) <= BACKGROUND_REST_FLOOR + 1:
+                    summary.append(f"- #{number} · reprise du contrôle différée pour quota")
                     continue
                 if scheduled and current["state"] == "closed":
                     state.get("substantive_reviews", {}).pop(str(number), None)
@@ -1560,6 +1606,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                         note += " · contrôle technique relancé"
                     elif dispatch_once(api, state, repository, "review.yml", branch, number, head, base,
                                        cause, datetime.now(timezone.utc).timestamp()):
+                        if retarget_first:
+                            state["dispatches"][f"review.yml:{number}"]["first_probed"] = True
                         first_repair_sent = first_repair_sent or first_repair
                         if filing:
                             state.get("pending_rechecks", {}).pop(str(number), None)
