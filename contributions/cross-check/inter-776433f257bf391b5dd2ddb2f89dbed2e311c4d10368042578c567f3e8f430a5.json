@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-776433f257bf391b5dd2ddb2f89dbed2e311c4d10368042578c567f3e8f430a5",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui, le renvoi doit se lire comme visant L. 1233-86 ; une correction s'impose. D. 1233-44, applicable à la revitalisation par les entreprises soumises au congé de reclassement, fait établir par le préfet, en l'absence de convention signée dans les délais de L. 1233-85 et L. 1237-19-10, un titre de perception pour la contribution « prévue au deuxième alinéa des articles L. 1233-87 et L. 1237-19-11 ». L. 1237-19-11, deuxième alinéa, prévoit bien la contribution au Trésor public égale au double du minimum en l'absence de convention. Mais L. 1233-87 concerne les entreprises non soumises au congé de reclassement, et son deuxième alinéa ne prévoit aucune contribution ; c'est L. 1233-86, deuxième alinéa, rédigé à l'identique de L. 1237-19-11, qui prévoit la contribution au Trésor pour le licenciement. Le décalage résulte d'une renumérotation : le renvoi vise en substance L. 1233-86, mais sa lettre doit être rectifiée par arbitrage.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901104", "analysis": "L1233-86 : contribution au Trésor."},
+  {"article_id": "LEGIARTI000025579017", "analysis": "L1233-87 : sans contribution."},
+  {"article_id": "LEGIARTI000035623992", "analysis": "L1237-19-11 : contribution RCC."},
+  {"article_id": "LEGIARTI000036248518", "analysis": "D1233-44 : renvoi erroné."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901104", "LEGIARTI000025579017", "LEGIARTI000035623992", "LEGIARTI000036248518"], "facts": "Entreprise de 1 200 salariés licenciant sans convention de revitalisation.", "source_outcome": "Titre pour la contribution de L. 1233-86.", "draft_outcome": "Arbitrage sur la référence."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901104", "LEGIARTI000025579017", "LEGIARTI000035623992", "LEGIARTI000036248518"], "facts": "Rupture conventionnelle collective sans convention.", "source_outcome": "Titre pour la contribution de L. 1237-19-11.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000025579017"], "facts": "Entreprise de 80 salariés en liquidation.", "source_outcome": "Pas de participation.", "draft_outcome": "Même solution."}
+ ]
+}
