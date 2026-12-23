@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-31db550bbf8990f5c209f1fc379ae964ffa55ad82a3d75ef5ebd6629a98d40f2",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5212-10 plafonne la contribution annuelle au titre de l'obligation d'emploi des travailleurs handicapés à 600 fois le SMIC horaire par bénéficiaire manquant, porté à 1 500 fois pour les entreprises n'ayant, pendant plus de trois ans, ni employé de bénéficiaire, ni passé de contrats de l'article L. 5212-10-1 au-delà d'un seuil, ni appliqué d'accord. D. 5212-20 fixe la contribution comme le produit du nombre de bénéficiaires manquants par un montant de 400, 500 ou 600 fois le « salaire horaire minimum de croissance brut » selon l'effectif (2°), ce salaire étant celui applicable au 31 décembre de l'année au titre de laquelle la contribution est due. D. 5212-21 fixe « le montant mentionné au 2° de l'article D. 5212-20 » à 1 500 fois le SMIC horaire pour les entreprises défaillantes : il substitue un coefficient à ceux du 2°, sans changer l'assiette. Le SMIC est donc le même, brut, au 31 décembre. Le SMIC horaire est d'ailleurs fixé en brut ; l'absence de l'adjectif, dans la loi comme dans D. 5212-21, n'emporte pas de différence. Les trois articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037388673", "analysis": "L5212-10 plafonne la contribution OETH à 600, voire 1 500 fois le SMIC horaire."},
+  {"article_id": "LEGIARTI000038562462", "analysis": "D5212-21 porte le montant du 2° de D. 5212-20 à 1 500 fois le SMIC horaire pour les entreprises défaillantes depuis plus de trois ans."},
+  {"article_id": "LEGIARTI000047480923", "analysis": "D5212-20 fixe la contribution selon 400 à 600 fois le SMIC horaire brut applicable au 31 décembre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000047480923"], "facts": "Une entreprise de 300 salariés a deux bénéficiaires manquants au titre de 2026.", "source_outcome": "2 x 500 x SMIC horaire brut au 31 décembre 2026.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037388673", "LEGIARTI000038562462", "LEGIARTI000047480923"], "facts": "La même entreprise n'emploie aucun bénéficiaire et n'a ni contrat ni accord depuis quatre ans.", "source_outcome": "2 x 1 500 x SMIC horaire brut au 31 décembre 2026.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038562462", "LEGIARTI000047480923"], "facts": "Le SMIC est revalorisé en cours d'année, en mai puis en janvier suivant.", "source_outcome": "SMIC applicable au 31 décembre de l'année de la contribution.", "draft_outcome": "Même solution."}
+ ]
+}
