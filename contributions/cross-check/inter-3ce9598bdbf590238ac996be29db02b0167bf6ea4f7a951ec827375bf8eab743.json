@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3ce9598bdbf590238ac996be29db02b0167bf6ea4f7a951ec827375bf8eab743",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 3142-22 réserve le droit au congé mutualiste de formation aux stages des organismes figurant sur une liste établie par arrêté du ministre chargé de la mutualité, après avis du Conseil supérieur de la mutualité. R. 3142-26 fait délivrer au salarié, par « l'organisme chargé des stages ou sessions dispensés dans le cadre du congé mutualiste de formation », une attestation de fréquentation effective, remise à l'employeur à la reprise du travail. Un stage n'est dispensé « dans le cadre » du congé mutualiste que s'il ouvre droit à ce congé, c'est-à-dire s'il est organisé par un organisme de la liste. L'attestation émane donc nécessairement d'un tel organisme ; celle d'un organisme non inscrit ne justifie pas l'absence au titre du congé mutualiste, qui n'était pas ouvert. Les deux articles décrivent les deux temps d'un même dispositif : l'accès par la liste, la justification par l'attestation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033510346", "analysis": "R3142-22 : liste des organismes."},
+  {"article_id": "LEGIARTI000033544140", "analysis": "R3142-26 : attestation de l'organisme du stage."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033510346", "LEGIARTI000033544140"], "facts": "Administrateur de mutuelle en stage d'un organisme listé.", "source_outcome": "Attestation remise à l'employeur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033510346", "LEGIARTI000033544140"], "facts": "Attestation d'un organisme non inscrit.", "source_outcome": "Congé mutualiste non justifié.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033544140"], "facts": "Attestation remise un mois après la reprise.", "source_outcome": "Remise tardive.", "draft_outcome": "Même solution."}
+ ]
+}
