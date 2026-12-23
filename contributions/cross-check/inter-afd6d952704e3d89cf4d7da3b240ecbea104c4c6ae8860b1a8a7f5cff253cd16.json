@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-afd6d952704e3d89cf4d7da3b240ecbea104c4c6ae8860b1a8a7f5cff253cd16",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 5122-13 fixe le taux horaire de l'allocation d'activité partielle à 36 % de la rémunération horaire brute, plafonnée à 4,5 SMIC, avec un minimum de 8,57 euros, minimum écarté pour les salariés payés sous le SMIC, les apprentis et contrats de professionnalisation, certains journalistes pigistes et les salariés du titre Ier du livre III de la septième partie, c'est-à-dire les VRP auxquels L. 7311-1 rend le code applicable sous réserve de dispositions particulières. D. 5522-87 se présente comme une règle « pour l'application à Mayotte des dispositions de l'article D. 5122-13 » : il substitue au plancher de 8,57 euros un plancher de 7,50 euros, et ajoute un plafonnement à la rémunération horaire brute pour certains salariés payés en pourcentage du SMIC local. L'adaptation porte sur le montant ; le reste de D. 5122-13, dont les exclusions du minimum, continue de s'appliquer. Les exclusions valent donc pour le minimum mahorais. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904714", "analysis": "L7311-1 rend le code applicable aux VRP sous réserve du titre particulier."},
+  {"article_id": "LEGIARTI000053419237", "analysis": "D5122-13 fixe le taux et le minimum de l'allocation d'activité partielle et ses exclusions."},
+  {"article_id": "LEGIARTI000053437844", "analysis": "D5522-87 adapte à Mayotte le minimum de D. 5122-13 à 7,50 euros."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904714", "LEGIARTI000053419237", "LEGIARTI000053437844"], "facts": "Un salarié mahorais au SMIC local placé en activité partielle.", "source_outcome": "Allocation au moins égale à 7,50 euros de l'heure.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904714", "LEGIARTI000053419237", "LEGIARTI000053437844"], "facts": "Un VRP exerçant à Mayotte est placé en activité partielle.", "source_outcome": "Minimum de 7,50 euros inapplicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053437844"], "facts": "Salarié payé en pourcentage du SMIC local, sans convention applicable.", "source_outcome": "Allocation plafonnée à sa rémunération horaire brute.", "draft_outcome": "Même solution."}
+ ]
+}
