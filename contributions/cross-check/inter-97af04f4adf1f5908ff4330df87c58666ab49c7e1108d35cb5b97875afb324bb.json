@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-97af04f4adf1f5908ff4330df87c58666ab49c7e1108d35cb5b97875afb324bb",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne règle pas le sort des données. R. 5312-42, 2°, x), permet d'enregistrer dans le système d'information de France Travail, « pour les demandeurs d'emploi pour lesquels l'opérateur France Travail est l'organisme référent », des données sensibles sur les freins à l'emploi (santé, handicap d'un enfant, logement, endettement, illettrisme, confiance, etc.). L. 5411-5-2, II, prévoit qu'à la suite du diagnostic ou en cours d'accompagnement, l'organisme référent saisit l'autorité compétente (France Travail, président du conseil départemental, mission locale, Cap emploi) en vue d'une nouvelle décision d'orientation vers un organisme mieux à même d'accompagner la personne. Dès la réorientation, France Travail n'est plus organisme référent : la condition du x) cesse d'être remplie et aucune donnée nouvelle ne peut être collectée à ce titre. Pour les données déjà enregistrées, la condition de collecte et le principe de limitation des finalités plaident pour l'arrêt de leur traitement aux fins d'accompagnement par France Travail, sauf transmission au nouveau référent ou conservation pour d'autres finalités ; mais le texte ne prévoit ni effacement, ni durée de conservation spécifique, ni transfert. Arbitrage requis : préciser le sort des données du x) après réorientation.",
+ "sources": [
+  {"article_id": "LEGIARTI000048583233", "analysis": "L5411-5-2 organise la réorientation vers un autre référent."},
+  {"article_id": "LEGIARTI000050943179", "analysis": "R5312-42, x), limite les données aux personnes dont FT est référent."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048583233", "LEGIARTI000050943179"], "facts": "Demandeur accompagné par France Travail, freins enregistrés.", "source_outcome": "Traitement autorisé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048583233", "LEGIARTI000050943179"], "facts": "Réorientation vers le département au titre du RSA.", "source_outcome": "Sort des données existantes non réglé.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048583233"], "facts": "Jeune réorienté vers la mission locale.", "source_outcome": "Saisine de la mission locale.", "draft_outcome": "Même solution."}
+ ]
+}
