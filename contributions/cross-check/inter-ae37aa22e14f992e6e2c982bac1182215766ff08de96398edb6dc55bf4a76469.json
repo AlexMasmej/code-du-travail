@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ae37aa22e14f992e6e2c982bac1182215766ff08de96398edb6dc55bf4a76469",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6123-5, 1°, charge France compétences de verser aux opérateurs de compétences des fonds pour un financement complémentaire des contrats d'apprentissage et de professionnalisation au titre de la péréquation inter-branches, selon des modalités fixées par décret. R. 6123-31 précise que la dotation complémentaire est versée « lorsque » : 1° les fonds de la section alternance sont insuffisants pour couvrir les dépenses de L. 6332-14 ; 2° l'opérateur a affecté au moins 95 % de ses fonds à la formation en alternance. Les deux conditions sont énumérées sans « ou » et se rattachent au même « lorsque » : elles sont cumulatives. Leur logique le confirme : la péréquation compense un besoin réel (1°) et le réserve aux opérateurs qui ont d'abord mobilisé leurs propres ressources au profit de l'alternance (2°), à défaut de quoi elle financerait une insuffisance due à une autre affectation des fonds. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000053515419", "analysis": "R6123-31 : deux conditions cumulatives."},
+  {"article_id": "LEGIARTI000053549490", "analysis": "L6123-5 : péréquation inter-branches."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000053515419", "LEGIARTI000053549490"], "facts": "Fonds insuffisants, 97 % affectés à l'alternance.", "source_outcome": "Dotation versée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000053515419", "LEGIARTI000053549490"], "facts": "Fonds insuffisants, 90 % affectés.", "source_outcome": "Pas de dotation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053515419"], "facts": "Fonds suffisants, 99 % affectés.", "source_outcome": "Pas de dotation.", "draft_outcome": "Même solution."}
+ ]
+}
