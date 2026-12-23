@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-fffa18c01146ba76cbdde9b9c84f4460ea7d652cea83da991be5686c2b576394",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le dit pas clairement ; la lecture la plus cohérente exclut seulement la part aidée. L. 5212-11 permet de déduire de la contribution annuelle des dépenses « supportées directement par l'entreprise » en faveur des travailleurs handicapés, et interdit le cumul de la déduction avec une aide de l'Agefiph (association de L. 5214-1, hors lot) « pour le même objet ». D. 5212-23 2° vise les dépenses de maintien dans l'emploi et de reconversion, « à l'exclusion des dépenses déjà prises en charge ou faisant l'objet d'aides financières délivrées par d'autres organismes ». Deux lectures s'opposent. À la lettre, une dépense « faisant l'objet » d'une aide est exclue en entier, même si l'aide n'en couvre qu'une fraction. Mais le critère légal est la dépense « supportée directement » par l'entreprise : la part restée à sa charge l'est bel et bien, et l'exclure entièrement pénaliserait l'employeur qui sollicite une aide partielle. Le décret étend en outre l'interdiction de cumul aux aides d'organismes autres que l'Agefiph, sans base législative explicite. Arbitrage requis : préciser que seule la fraction prise en charge par une aide est exclue, et confirmer la portée de l'exclusion aux autres organismes.",
+ "sources": [
+  {"article_id": "LEGIARTI000037388667", "analysis": "L5212-11 permet la déduction des dépenses supportées directement par l'entreprise en faveur des travailleurs handicapés et interdit son cumul avec une aide de l'Agefiph pour le même objet."},
+  {"article_id": "LEGIARTI000042502705", "analysis": "D5212-23 énumère les dépenses déductibles et exclut au 2° les dépenses déjà prises en charge ou faisant l'objet d'aides d'autres organismes, dans la limite de 10 % de la contribution."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037388667", "LEGIARTI000042502705"], "facts": "L'employeur finance seul l'aménagement d'un poste pour 3 000 euros.", "source_outcome": "Dépense déductible dans la limite de 10 % de la contribution.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037388667", "LEGIARTI000042502705"], "facts": "Un aménagement de 3 000 euros est aidé à hauteur de 1 000 euros par un organisme public autre que l'Agefiph.", "source_outcome": "À la lettre, exclusion totale ; selon L. 5212-11, 2 000 euros restent supportés directement.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037388667"], "facts": "L'Agefiph a financé intégralement l'aménagement.", "source_outcome": "Cumul interdit : pas de déduction.", "draft_outcome": "Même solution."}
+ ]
+}
