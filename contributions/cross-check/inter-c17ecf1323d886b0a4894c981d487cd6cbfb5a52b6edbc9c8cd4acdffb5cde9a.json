@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c17ecf1323d886b0a4894c981d487cd6cbfb5a52b6edbc9c8cd4acdffb5cde9a",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne tranche pas. R. 4412-149 abaisse la valeur limite atmosphérique du plomb à compter du 9 avril 2026 ; R. 4412-152 abaisse la valeur limite biologique à 150 µg/L (300 µg/L jusqu'au 31 décembre 2028) et prévoit, aux appels (4) et (5), un régime dérogatoire de surveillance biologique régulière, avec poursuite possible des tâches exposantes en cas de tendance à la baisse, pour les travailleurs dont la plombémie dépasse la valeur limite « en raison d'une exposition survenue avant le 9 avril 2026 ». Le plomb s'accumulant dans l'organisme, une plombémie mesurée après cette date résulte presque toujours d'expositions mêlées. Deux lectures : une lecture large, fidèle à la finalité transitoire, admet au bénéfice des appels le travailleur dont la plombémie s'explique de manière prépondérante par la charge corporelle antérieure, à condition que l'exposition postérieure respecte la nouvelle valeur atmosphérique ; une lecture stricte, propre à une dérogation à une règle de santé, l'exclut dès qu'une exposition postérieure contribue au dépassement. Aucun critère d'imputation n'est fixé. Un arbitrage est requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000053786000", "analysis": "R4412-149 : VLEP plomb au 9 avril 2026."},
+  {"article_id": "LEGIARTI000053786005", "analysis": "R4412-152 : VLB, appels (4) et (5)."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000053786000", "LEGIARTI000053786005"], "facts": "Ouvrier exposé depuis 2015, plombémie de 200 µg/L en 2029 avec exposition actuelle conforme.", "source_outcome": "Bénéfice de l'appel (4) incertain.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000053786000", "LEGIARTI000053786005"], "facts": "Salarié embauché en 2027, plombémie de 200 µg/L.", "source_outcome": "Hors appels, dépassement.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053786005"], "facts": "Plombémie de 450 µg/L avant 2029.", "source_outcome": "Au-delà de l'appel (5).", "draft_outcome": "Même solution."}
+ ]
+}
