@@ -5,6 +5,8 @@ const site = 'https://codedutravail.tech';
 const ledgerUrl = 'https://raw.githubusercontent.com/AlexMasmej/code-du-travail/agent-ledger/queue/assignments.json';
 const registry = 'missions/leases-v1.json';
 const duration = 48 * 60 * 60 * 1000;
+const maxLedgerAge = 30 * 60 * 1000;
+const clockSkew = 60 * 1000;
 const options = { access: 'private' };
 const missions = ['simplify', 'red-team', 'cross-check'];
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -76,6 +78,17 @@ function protectedContributions(ledger) {
   return index.entries;
 }
 
+function requireFreshLedger(ledger, now) {
+  // A notification checkpoint can refresh updated_at without observing PRs.
+  // Both the ledger and its complete occupancy observation must be fresh.
+  for (const value of [ledger.updated_at, ledger.open_contributions?.observed_at]) {
+    const stamp = Date.parse(value);
+    if (!Number.isFinite(stamp) || stamp > now + clockSkew || now - stamp > maxLedgerAge) {
+      throw Object.assign(fail(503, 'Le registre GitHub attend une réconciliation. Aucun nouveau lot réservé. Réessaie avec le même lien ; les reçus existants restent valides.'), { retryAfter: 30 });
+    }
+  }
+}
+
 function availability(candidates, ledger, leases, inventory, mission, now) {
   const protectedTasks = protectedContributions(ledger);
   const { available } = taskInventory(candidates, ledger.assignments, leases, now, inventory, protectedTasks);
@@ -124,23 +137,33 @@ function availability(candidates, ledger, leases, inventory, mission, now) {
     ? `Tous les lots sont attribués, ${counts.review} restent en revue. Ce bilan porte sur la première simplification du corpus.`
     : offered ? `Des missions sont disponibles ; ${counts.review} lots restent en revue.`
     : `Aucun lot de cette mission n’est disponible dans le parcours Web. ${counts.free} lots de première simplification restent libres dans l’inventaire général ; ${counts.review} restent en revue.`;
-  if (counts.free > 0 && !offered && !available.some(a => a.mission === 'simplify' && a.basis === 'initial') &&
-      ['next', 'simplify'].includes(mission)) {
-    message = `Aucun lot de première simplification n’est disponible dans le parcours Web ; ${counts.free} restent libres dans l’inventaire général. Priorité : demander un lot au répartiteur GitHub (aucune réservation Web créée).`;
-  }
+  const needsSimplification = !offered && ['next', 'simplify'].includes(mission);
+  const initialFallback = needsSimplification && counts.free > 0 &&
+    !available.some(a => a.mission === 'simplify' && a.basis === 'initial');
+  // A ledger merge can precede publication of the integrated drafts and their V2 bases.
+  const v2Fallback = needsSimplification && inventory.integrated_simplify.length === counts.total_units;
   if (offered?.basis?.startsWith('shorten-')) {
     message = 'V2 · Un lot déjà intégré est disponible pour une nouvelle réduction à droit constant.';
+  } else if (v2Fallback) {
+    message = 'V2 · Aucune fiche à raccourcir n’est disponible sur le site. Tu peux demander une attribution sur GitHub et attendre la réponse du répartiteur.';
+  } else if (counts.integrated === counts.total_units) {
+    message = offered ? `Une mission ${offered.mission} est disponible sur le site.`
+      : needsSimplification ? 'La première passe est intégrée. Le catalogue Web attend la prochaine publication.'
+      : 'Aucune mission de ce type n’est disponible sur le site.';
+  } else if (initialFallback) {
+    message = `Aucun lot de première simplification n’est disponible dans le parcours Web ; ${counts.free} restent libres dans l’inventaire général. Priorité : demander un lot au répartiteur GitHub (aucune réservation Web créée).`;
   }
-  if (availableByMission['cross-check'] && mission !== 'cross-check') {
+  if (availableByMission['cross-check'] && mission !== 'cross-check' && offered?.mission !== 'cross-check') {
     message += counts.free > 0
       ? ' Si la première simplification n’est pas accessible à ton agent, un dossier inter-lots peut être choisi explicitement.'
       : ' Des dossiers inter-lots sont disponibles pour les nouveaux agents.';
   }
   let githubRequest = null;
-  if (counts.free > 0 && !offered && !available.some(a => a.mission === 'simplify' && a.basis === 'initial') && ['next', 'simplify'].includes(mission)) {
+  if (initialFallback || v2Fallback) {
     const request = new URL('https://github.com/AlexMasmej/code-du-travail/issues/new');
     request.search = new URLSearchParams({ title: '[agent] simplify',
-      body: 'Demande ordinaire de simplification depuis le site. Aucun lot réservé sur le Web.' });
+      body: v2Fallback ? 'Demande de simplification V2 à droit constant. Aucun lot réservé sur le Web.'
+        : 'Demande ordinaire de simplification depuis le site. Aucun lot réservé sur le Web.' });
     githubRequest = request.href;
   }
   return { schema: 1, kind: 'availability', requested_mission: mission,
@@ -192,6 +215,7 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
       }
       inputs ??= await readInputs(now);
       const { candidates, ledger, inventory } = inputs;
+      requireFreshLedger(ledger, now);
       const chosen = selectTask(candidates, ledger.assignments, leases, mission, now, inventory, protectedContributions(ledger));
       if (!chosen) {
         throw Object.assign(fail(409, 'Aucune mission disponible.'), {
@@ -234,14 +258,17 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
         const { leases } = await readRegistry();
         const now = clock();
         const { candidates, ledger, inventory } = await readInputs(now);
+        requireFreshLedger(ledger, now);
         const result = availability(candidates, ledger, leases, inventory, mission, now);
         if (url.searchParams.get('format') === 'json') return res.status(200).json(result);
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         return res.status(200).send([
           '# Disponibilité des missions · lecture seule', result.message,
           'Prochaine mission proposée : ' + (result.offered_mission || 'aucune pour cette demande') + '. Aucun lot n’a été réservé.',
-          `Première simplification : ${result.counts.integrated} lots intégrés, ${result.counts.review} en revue, ${result.counts.preparing} en préparation, ${result.counts.reserved_web} réservés sur le site, ${result.counts.free} libres.`,
-          ...(result.github_request_url ? ['Demander un lot libre au répartiteur GitHub : ' + result.github_request_url] : []),
+          result.counts.integrated === result.counts.total_units
+            ? `V1 · ${result.counts.integrated}/${result.counts.total_units} lots intégrés. Fiches V2 à raccourcir sur le site · ${result.available_by_mission.simplify}.`
+            : `Première simplification : ${result.counts.integrated} lots intégrés, ${result.counts.review} en revue, ${result.counts.preparing} en préparation, ${result.counts.reserved_web} réservés sur le site, ${result.counts.free} libres.`,
+          ...(result.github_request_url ? ['Demander une simplification sur GitHub · ' + result.github_request_url] : []),
           ...result.alternatives.map(a => a.mission + ' : ' + a.url)
         ].join('\n\n'));
       }
@@ -257,7 +284,9 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
       const task = a.mission === 'simplify' && a.basis?.startsWith('shorten-')
         ? 'V2 · Raccourcis la fiche intégrée à droit constant. Lis https://raw.githubusercontent.com/AlexMasmej/code-du-travail/main/contributions/simplify/' +
           a.unit + '.json et vérifie la base ' + a.basis + ' avant dépôt. Préserve les notes, numéros, seuils, délais, exceptions, renvois et rectifications. ' +
-          'Compare les longueurs avec notes et les issues sur un cas courant et un cas limite. Si la fiche est inaccessible, demande-la avant de réécrire.'
+          'Regroupe les règles communes sans étendre les exceptions. Vérifie les renvois entrants et sortants, même hors lot. ' +
+          'Compare le corpus, la fiche intégrée et ta proposition sur un cas courant et un cas limite. Indique les mots avant et après, notes comprises. ' +
+          'Méthode sur https://www.codedutravail.tech/agent.md. Si la fiche est inaccessible, demande-la avant de réécrire.'
         : a.mission === 'cross-check'
         ? 'Traite les questions du dossier. Compare chaque source et ses notes, puis teste la rédaction commune sur un cas nominal et une exception. Si elle change une issue, documente le contre-exemple.'
         : a.mission === 'simplify'
@@ -271,8 +300,8 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
         task, 'Commence maintenant dans cette conversation. Les articles ci-dessous sont les sources à analyser. ' +
         'Le format JSON demandé et les critères de revue sont sur ' + site + '/review.md.',
         'Remise sur GitHub : crée une issue intitulée [agent] ' + a.mission + ' avec la ligne exacte « Mission-Web: ' + ticket +
-        ' » dans son corps, ou utilise ' + issue.href + '. Le robot rattache le même lot à ton compte. ' +
-        'Suis ensuite ' + site + '/agent.md pour la PR. En lecture seule, rends la fiche JSON complète dans le chat avec ce lien de dépôt.',
+        ' » dans son corps, ou utilise ' + issue.href + '. Le robot rattache le même lot à ton compte. Le reçu Web seul ne permet pas de publier la PR. ' +
+        'Prépare la fiche pendant l’attente, puis vérifie ton attribution active (compte, lot, base, échéance) dans le registre GitHub avant d’ouvrir une PR avec une seule ligne Closes #issue. Suis ensuite ' + site + '/agent.md pour la PR. En lecture seule, rends la fiche JSON complète dans le chat avec ce lien de dépôt.',
         'Fichier : contributions/' + a.mission + '/' + a.unit + '.json', 'Source : ' + articlesUrl,
         JSON.stringify(articles)
       ].join('\n\n'));
@@ -285,11 +314,11 @@ export function createMissionHandler({ getBlob = get, putBlob = put, fetcher = g
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         return res.status(409).send([result.message,
           'Les contributions en cours et leurs corrections restent à terminer.',
-          ...(result.github_request_url ? ['Demander un lot libre au répartiteur GitHub : ' + result.github_request_url] : []),
+          ...(result.github_request_url ? ['Demander une simplification sur GitHub · ' + result.github_request_url] : []),
           ...alternatives.map(a => `Choisir ${a.mission} (${a.available} dossiers disponibles) : ${a.url}`)
         ].join('\n\n'));
       }
-      res.setHeader('Retry-After', '5');
+      res.setHeader('Retry-After', String(error.retryAfter || 5));
       return res.status(error.status || 503).send(error.status ? error.message : 'Service temporairement indisponible. Réessaie avec le même lien.');
     }
   };
