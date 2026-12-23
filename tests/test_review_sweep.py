@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+from http.client import RemoteDisconnected
 from pathlib import Path
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
@@ -342,6 +343,127 @@ class ReviewerLeaseTests(unittest.TestCase):
                                expected_generation=confirmation["generation"])
             self.assertEqual(result["reason"], reason)
             self.assertFalse(result["can_publish"])
+
+
+class ReviewerFirstReplayTests(unittest.TestCase):
+    repo = "AlexMasmej/code-du-travail"
+    old, blob = "a" * 40, "b" * 40
+    unit = "lot-000053193584"
+    path = f"contributions/simplify/{unit}.json"
+
+    def setUp(self):
+        target = {"full_name": self.repo, "id": 10, "owner": {"id": 26338480, "login": "AlexMasmej"}}
+        self.pr = {"number": 9, "state": "open", "draft": False, "changed_files": 1,
+                   "body": "Closes #8", "title": "[simplify] V2", "created_at": NOW.isoformat(),
+                   "user": {"id": 11, "type": "User", "login": "author"},
+                   "head": {"sha": HEAD, "repo": {"id": 12, "full_name": "author/code-du-travail"}},
+                   # The PR API may still report the base at opening.
+                   "base": {"sha": self.old, "ref": "main", "repo": target}}
+        bot = {"type": "Bot", "login": BOT}
+        self.status = {"context": "orchestrateur/revue", "state": "pending", "description": FIRST_REVIEW,
+                       "creator": bot, "target_url": f"https://github.com/{self.repo}/actions/runs/42#base-{self.old}"}
+        self.run = {"id": 42, "status": "completed", "conclusion": "success", "repository": target,
+                    "path": ".github/workflows/review.yml", "head_sha": self.old, "head_branch": "main",
+                    "display_title": f"revue #9 {HEAD} {self.old}"}
+        self.request = {"user": bot, "body": NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base="c" * 40)}
+        self.compare = {"merge_base_commit": {"sha": self.old}, "status": "ahead"}
+        self.responses = {"pulls/9": self.pr, "git/ref/heads/main": {"object": {"sha": BASE}},
+                          f"commits/{HEAD}/statuses?per_page=100": [self.status], "actions/runs/42": self.run,
+                          "issues/9/comments?per_page=100&page=1": [self.request],
+                          f"compare/{self.old}...{BASE}?per_page=1": self.compare}
+        self.api = Mock(spec_set=["request"])
+        self.api.request.side_effect = lambda endpoint: deepcopy(self.responses[endpoint])
+        self.event = {"contribution_path": self.path, "contribution_blob": self.blob, "selected": None}
+        self.assignment = {"unit": self.unit, "mission": "simplify", "basis": "shorten-" + "d" * 64,
+                           "status": "review", "pr": 9, "owner": "author"}
+        self.result = ("pending", FIRST_REVIEW)
+        self.diff = (self.path, ("blob", "100644", "e" * 40), ("blob", "100644", self.blob))
+        self.changes = frozenset({"contributions/simplify/other.json"})
+
+    def evaluate(self, api, root, pr, reviewer, *, for_merge, assignment_snapshot, event_snapshot):
+        self.assertFalse(for_merge)
+        self.assertEqual((pr["head"]["sha"], pr["base"]["sha"], reviewer), (HEAD, BASE, "AlexMasmej"))
+        assignment_snapshot.update(self.assignment)
+        event_snapshot.update(self.event)
+        return self.result
+
+    def replay(self):
+        from review_sweep import replay_first_review
+        with patch("review_sweep.require_clean_checkout") as clean, \
+                patch("orchestrator_gate.changed_tree_paths", return_value=self.changes) as changed, \
+                patch("orchestrator_gate.evaluate", side_effect=self.evaluate) as evaluate, \
+                patch("verdict_proof.full_diff", return_value=self.diff) as diff:
+            result = replay_first_review(self.api, Path("."), 9, HEAD, BASE, self.old)
+            evaluate.assert_called_once()
+            self.assertEqual(clean.call_count, 2)
+            changed.assert_called_once_with(self.api, self.old, BASE)
+            diff.assert_called_once_with(self.api, BASE, HEAD, self.path)
+            return result
+
+    def refuse(self):
+        from validate_contribution import Invalid
+        self.assertRaises(Invalid, self.replay)
+
+    def test_replays_on_live_main_without_publishing_or_authorizing(self):
+        result = self.replay()
+        self.assertEqual((result["pr"], result["head"], result["base"], result["gate_base"],
+                          result["contribution_blob"]), (9, HEAD, BASE, self.old, self.blob))
+        self.assertEqual(result["changed_contributions"], sorted(self.changes))
+        self.assertIs(result["can_publish"], False)
+
+    def test_refuses_incomplete_tree_changed_inputs_or_same_lot(self):
+        for path in (None, "corpus/units.json", "scripts/validate_contribution.py", "scripts/measure.py",
+                     self.path, f"contributions/red-team/{self.unit}.json"):
+            with self.subTest(path=path):
+                self.changes = frozenset({path}) if path else None
+                self.refuse()
+
+    def test_requires_latest_pending_status_and_successful_run_bound_to_this_pr_and_base(self):
+        for obj, change in ((self.status, {"creator": {"login": BOT, "type": "User"}}),
+                            (self.status, {"state": "failure"}), (self.status, {"description": CORRECTED_REVIEW}),
+                            (self.run, {"display_title": "revue #10"}), (self.run, {"head_sha": BASE}),
+                            (self.run, {"conclusion": "failure"}), (self.run, {"path": "other.yml"}),
+                            (self.compare, {"status": "diverged"}), (self.request, {"body": NATIVE_REQUEST})):
+            with self.subTest(change=change), patch.dict(obj, change):
+                self.refuse()
+
+    def test_declines_changed_head_or_base_and_ineligible_pr(self):
+        for obj, change in ((self.pr["head"], {"sha": "f" * 40}), (self.pr, {"draft": True}),
+                            (self.pr, {"state": "closed"}), (self.pr["base"], {"ref": "other"}),
+                            (self.responses["git/ref/heads/main"]["object"], {"sha": "f" * 40}),
+                            (self.pr["user"], {"id": 26338480, "login": "AlexMasmej"})):
+            with self.subTest(change=change), patch.dict(obj, change):
+                self.refuse()
+
+    def test_pending_after_stale_acceptance_is_not_a_first_review(self):
+        self.event["selected"] = ({"id": 7}, HEAD, self.old, "accepter")
+        self.refuse()
+
+    def test_no_replay_after_changed_assignment_blob_or_technical_result(self):
+        for obj, change in ((self.assignment, {"basis": "initial"}), (self.assignment, {"mission": "red-team"}),
+                            (self.event, {"contribution_blob": "f" * 40})):
+            with self.subTest(change=change), patch.dict(obj, change):
+                self.refuse()
+        for result in (("pending", CORRECTED_REVIEW), ("failure", "refused"), ("success", FIRST_REVIEW)):
+            with self.subTest(result=result):
+                self.result = result
+                self.refuse()
+
+    def test_refuses_verdict_in_fresh_history(self):
+        self.responses["issues/9/comments?per_page=100&page=1"].append({
+            "user": {"login": "AlexMasmej"}, "body": f"/orchestrateur corriger {HEAD} {BASE}\nMotif."})
+        self.refuse()
+
+    def test_refuses_changed_assignment_ticket_after_evaluation(self):
+        evaluate = self.evaluate
+
+        def mutate(*args, **kwargs):
+            result = evaluate(*args, **kwargs)
+            self.pr["body"] = "Closes #12"
+            return result
+
+        self.evaluate = mutate
+        self.refuse()
 
 
 class ReviewerVerdictPreflightTests(unittest.TestCase):
@@ -1349,6 +1471,19 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertNotIn(1, [row["pr"] for row in rows])
 
     @patch("review_sweep.datetime", wraps=datetime)
+    def test_v2_routing_survives_projection_only_while_recent_and_in_lane(self, clock):
+        clock.now.return_value = NOW
+        state = {"simplify_lane": {"rows": {"1": {"stage": "v2"}, "2": {"stage": "v2"}}}}
+        for number in range(1, 4):
+            observe_review(state, "o/r", item(number), BASE, [], None, None, NOW, False)
+        state["substantive_reviews"]["2"]["observed_at"] = (NOW - timedelta(hours=25)).isoformat()
+        with tempfile.TemporaryDirectory() as folder, patch("review_sweep.WORKLIST_LIMIT", 0):
+            path = Path(folder) / "state.json"
+            save_review_worklist(state, path, [])
+            self.assertEqual(json.loads(path.with_name("review-worklist.json").read_text())["items"], [])
+        self.assertEqual(set(state["substantive_reviews"]), {"1"})
+
+    @patch("review_sweep.datetime", wraps=datetime)
     def test_acceptance_recovery_survives_worklist_age_and_size_projection(self, clock):
         clock.now.return_value = NOW
         state = {}
@@ -1439,6 +1574,7 @@ class ReviewSweepTests(unittest.TestCase):
         body = api.posted[0][1]["body"]
         self.assertEqual(body.splitlines()[0], "@codex review")
         self.assertIn("chaque règle", body)
+        self.assertIn("renvois entrants et sortants", body)
         self.assertIn("cas limite indépendant", body)
         self.assertEqual(body.splitlines()[-1], MARKER.format(head=HEAD, base=BASE))
         self.assertIn("5 PR ouvertes", summary[0])
@@ -2400,6 +2536,78 @@ class MergeAdmissionTests(unittest.TestCase):
                     self.assertEqual(self.reconcile_persisted(path, second), [])
                 self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["2", "1"])
 
+    def test_unavailable_pending_recheck_yields_then_recovers_without_extra_reads(self):
+        for error in (HTTPError("https://api.github.com/graphql", 404, "absent", {}, None),
+                      RuntimeError("Échec GraphQL : NOT_FOUND")):
+            with self.subTest(error=type(error).__name__), tempfile.TemporaryDirectory() as folder:
+                self.rows, self.state = [], {}
+                first = self.accepted(1)
+                self.accepted(2)
+                self.prepare_persisted_queue()
+                self.priority_prs[1] = error
+                start = NOW.timestamp() - 600
+                self.state["pending_rechecks"] = {
+                    "1": {"head": HEAD, "since": start}, "2": {"head": HEAD, "since": start + 1}}
+                path = Path(folder) / "state.json"
+                path.write_text(json.dumps(self.state))
+
+                def checked():
+                    return [row["number"] for row in self.priority_queries if "number" in row]
+
+                self.assertEqual(self.reconcile_persisted(path), [1])
+                self.assertEqual(checked(), [1])
+                self.assertEqual(self.state["cursor"], "2")
+                self.assertEqual(self.state["pending_rechecks"]["1"]["since"], start)
+                self.assertEqual(self.priority_dispatches, [])
+                self.assertEqual(self.reconcile_persisted(path, 1), [])
+                self.assertEqual(checked(), [1, 2])
+                self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["2"])
+                self.assertEqual(self.state["cursor"], "4")
+                self.assertEqual(list(self.state["pending_rechecks"]), ["1"])
+
+                self.priority_prs[1] = first
+                # The acceptance slot independently observes the completed merge.
+                self.priority_prs[2]["state"] = "MERGED"
+                self.assertEqual(self.reconcile_persisted(path, 299), [])
+                self.assertEqual(checked(), [1, 2, 2])
+                self.assertEqual(self.reconcile_persisted(path, 300), [])
+                self.assertEqual(checked(), [1, 2, 2, 1])
+                self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["2", "1"])
+                self.assertEqual(self.state["pending_rechecks"], {})
+
+    def test_sparse_inspections_do_not_retry_an_unavailable_pr_ahead_of_waiting_work(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.accepted(1)
+            self.accepted(2)
+            self.prepare_persisted_queue()
+            self.priority_prs[1] = RuntimeError("Échec GraphQL : NOT_FOUND")
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps({"pending_rechecks": {
+                str(n): {"head": HEAD, "since": n} for n in (1, 2)}}))
+            self.assertEqual(self.reconcile_persisted(path), [1])
+            self.assertEqual(self.reconcile_persisted(path, 600), [])
+            self.assertEqual([row[1]["pr"] for row in self.priority_dispatches], ["2"])
+            self.assertEqual(self.state["pending_rechecks"]["1"]["since"], 1)
+
+    def test_pending_recheck_quota_failure_still_pauses_the_whole_worker(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.accepted(1)
+            self.accepted(2)
+            self.prepare_persisted_queue()
+            stop = GitHubRateLimit("quota")
+            stop.retry_at = NOW.timestamp() + 600
+            self.priority_prs[1] = stop
+            pending = {str(n): {"head": HEAD, "since": n} for n in (1, 2)}
+            path = Path(folder) / "state.json"
+            path.write_text(json.dumps({"pending_rechecks": pending}))
+            with self.assertRaises(GitHubRateLimit):
+                self.reconcile_persisted(path)
+            self.assertEqual(self.reconcile_persisted(path, 301), ["quota"])
+            self.assertEqual(self.state["pending_rechecks"], pending)
+            self.assertEqual(self.state["retry_at"], stop.retry_at)
+            self.assertEqual(len(self.priority_queries), 1)
+            self.assertEqual(self.priority_dispatches, [])
+
     def test_incomplete_priority_scope_is_retained_and_terminal_or_changed_scope_is_purged(self):
         for change in ("partial", "closed", "draft", "other-file", "corriger"):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as folder:
@@ -2593,6 +2801,39 @@ class SweepAdmissionTests(unittest.TestCase):
         return sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
                      state=self.state, base=BASE, **kwargs)
 
+    def test_live_pr_disconnect_reports_only_that_pr_and_continues_without_retry(self):
+        for number in (9, 10):
+            self.add(number)["updatedAt"] = stamp(-1200)
+        def request(endpoint, payload=None):
+            if endpoint == "pulls/9":
+                self.reads.append(endpoint)
+                raise RemoteDisconnected("Remote end closed connection without response")
+            return self.request(endpoint, payload)
+        self.api.request.side_effect = request
+        summary = []
+        self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, summary,
+                               state=self.state, base=BASE), [9])
+        self.assertIn("- #9 · incident GitHub (RemoteDisconnected)", summary)
+        self.assertEqual(self.reads.count("pulls/9"), 1)
+        self.assertNotIn("review.yml:9", self.state["dispatches"])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "10", "head": HEAD, "base": BASE}})])
+
+    def test_live_pr_disconnect_handling_excludes_quota_and_ambiguous_dispatch(self):
+        self.add(9)["updatedAt"] = stamp(-1200)
+        self.api.request.side_effect = GitHubRateLimit("quota")
+        with self.assertRaises(GitHubRateLimit):
+            self.inspect()
+        def request(endpoint, payload=None):
+            result = self.request(endpoint, payload)
+            if payload is not None:
+                raise RemoteDisconnected()
+            return result
+        self.api.request.side_effect = request
+        with self.assertRaises(RemoteDisconnected):
+            self.inspect()
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+
     def test_overdue_native_request_is_recoverable_work_without_more_api_reads_or_comments(self):
         pr = self.add(9)
         pr["commits"]["nodes"][0]["commit"]["status"] = item()["commits"]["nodes"][0]["commit"]["status"]
@@ -2617,6 +2858,169 @@ class SweepAdmissionTests(unittest.TestCase):
         pr["comments"]["nodes"][0].update(createdAt=stamp(-5400), updatedAt=stamp(-5400),
             body=NATIVE_REQUEST + "\n" + MARKER.format(head=HEAD, base="a"*40))
         return pr, gate
+
+    def v2_replay_filing(self):
+        pr, gate = self.pending_first_review()
+        pr["files"]["nodes"][0]["changeType"] = "MODIFIED"
+        self.state["simplify_lane"] = {"rows": {"9": {
+            "pr": 9, "unit": "lot", "owner": "contributor", "stage": "v2"}}}
+        return pr, gate
+
+    def test_replay_tracks_actual_gate_through_moving_bases_without_minting_admission(self):
+        from review_sweep import review_admission
+        pr, gate = self.v2_replay_filing()
+        # The bot's first request predates the last successful technical check.
+        gate["targetUrl"] = f"https://github.com/{REPO['full_name']}/actions/runs/12#base-{BASE}"
+        self.assertEqual(self.inspect(), [])
+        self.state["worklist_main_sha"] = "b" * 40
+        rows, _ = review_worklist(self.state, NOW)
+        self.assertEqual(rows[0]["first_review_gate_base"], BASE)
+        self.assertEqual(rows[0]["first_review_gate_at"], gate["updatedAt"])
+        self.assertFalse(rows[0]["first_review_ready"])
+        self.assertEqual(review_admission(rows, "b" * 40, NOW)["candidates"], [])
+        self.state["pending_rechecks"] = {"9": {"head": HEAD, "since": 1}}
+        for n in range(2):
+            base = str(n+3) * 40
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", [pr], [],
+                                   base=base, state=self.state, simplify_recheck_numbers=(9,) if n else ()), [])
+            row = self.state["substantive_reviews"]["9"]
+            self.assertEqual(row["gate_repair_deferred"], "first_review_replay")
+            self.assertTrue(row["gate_repair_required"])
+            self.assertFalse(row["first_review_ready"])
+            self.assertEqual(row["waiting_since"], stamp(-5400))
+            self.assertEqual(row["first_review_gate_base"], BASE)
+        self.assertEqual((self.reads, self.writes, self.state["pending_rechecks"]), ([], [], {}))
+
+    def test_replay_does_not_reset_fallback_delay_or_block_explicit_recheck(self):
+        pr, gate = self.v2_replay_filing()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [])
+        self.clock.now.return_value = NOW + timedelta(minutes=16)
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
+        self.state.pop("dispatches", None)
+        self.state.pop("last_background_repair_at", None)
+        self.clock.now.return_value = NOW
+        self.assertEqual(self.inspect(recheck_numbers=(9,)), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH, DISPATCH])
+
+    def missed_first_dispatch(self):
+        # #11173 still showed its much older status after the green refresh.
+        pr, gate = self.v2_replay_filing()
+        gate["updatedAt"] = stamp(-3600)
+        old = "4" * 40
+        self.api.usage.remaining = {"core": "1000"}
+        self.clock.now.return_value = NOW - timedelta(seconds=179.75)
+        with patch("orchestrator_gate.base_tip", return_value=old):
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                   state=self.state, base=old, recheck_numbers=(9,)), [])
+        self.assertEqual([body["inputs"]["base"] for _, body in self.writes], [old])
+        self.writes.clear()
+        self.reads.clear()
+        self.clock.now.return_value = NOW
+        run = admission_fixture()[2]
+        run.update(event="workflow_dispatch", display_title=f"revue #9 {HEAD} {old}",
+                   workflow_id=42, head_sha=old, status="completed", conclusion="success",
+                   created_at=stamp(-180), updated_at=stamp(-140))
+        self.runs[:] = [run]
+        self.state["worklist_main_sha"] = BASE
+        lane = self.state["simplify_lane"]
+        lane.update(refreshed_at=NOW.timestamp(), checked={"9": NOW.timestamp() - 179.75})
+        lane["rows"]["10"] = dict(lane["rows"]["9"], pr=10)
+        return pr, gate, run
+
+    def test_missed_first_gate_uses_one_existing_slot_and_one_retarget(self):
+        pr, gate, run = self.missed_first_dispatch()
+        tick = NOW.timestamp()
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick)["pr"], 9)
+        self.assertEqual(simplify_admission_candidate(self.api, self.state, tick + 1)["pr"], 10)
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "9", "head": HEAD, "base": BASE}})])
+        self.assertEqual(len(self.reads), 3)
+        row = self.state["substantive_reviews"]["9"]
+        self.assertFalse(row["first_review_ready"])
+        self.assertEqual(row["first_review_gate_base"], "a" * 40)
+        self.assertEqual(row["waiting_since"], stamp(-5400))
+        self.reads.clear()
+        self.state = json.loads(json.dumps(self.state))
+        self.runs[:] = [dict(run, head_sha=BASE, display_title=f"revue #9 {HEAD} {BASE}",
+                            created_at=stamp(1), updated_at=stamp(40))]
+        for lag in (150, 300, 610, 1200):
+            self.clock.now.return_value = NOW + timedelta(seconds=lag)
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                   state=self.state, base="7" * 40, recheck_numbers=(9,)), [])
+        self.assertEqual((len(self.writes), self.reads), (1, []))
+
+    def test_missed_first_gate_requires_unique_terminal_dispatch_and_no_competitor(self):
+        pr, gate, run = self.missed_first_dispatch()
+        original = deepcopy(self.state)
+        for runs in ([], [dict(run, status="in_progress")], [dict(run, conclusion="failure")],
+                     [dict(run, head_repository=FORK)], [dict(run, updated_at=stamp(-5))],
+                     [run, dict(run, id=999)], [run, dict(run, status="queued", display_title="revue #9")],
+                     [run, dict(run, status="queued", display_title=f"revue #9 {'f'*40} {BASE}")],
+                     [run, admission_fixture()[1]],
+                     [run, dict(run, display_title=f"revue #9 {HEAD} {BASE}", head_sha=BASE)]):
+            with self.subTest(runs=runs):
+                self.state = deepcopy(original)
+                self.runs[:] = runs
+                self.reads.clear()
+                for lag in (0, 60, 300, 900):
+                    self.clock.now.return_value = NOW + timedelta(seconds=lag)
+                    self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+                self.assertEqual(len(self.reads), 1)
+                self.assertTrue(self.reads[0].startswith("actions/runs?"))
+                self.assertEqual(self.writes, [])
+
+    def test_missed_first_gate_keeps_general_suppression_and_freshness_guards(self):
+        pr, gate, run = self.missed_first_dispatch()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.inspect(critical_only=True), [])
+        for remaining in ({}, {"core": "400"}, {"core": "404"}):
+            self.api.usage.remaining = remaining
+            self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.api.usage.remaining = {"core": "1000"}
+        original = deepcopy(self.state)
+        for updated in (stamp(-110), stamp(-1800 + 1), None):
+            self.state = deepcopy(original)
+            gate["updatedAt"] = updated
+            self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        gate.update(updatedAt=stamp(-3600), targetUrl=f"https://github.com/{REPO['full_name']}/actions/runs/4#base-{'4'*40}")
+        self.state = deepcopy(original)
+        self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
+        self.assertEqual((self.reads, self.writes), ([], []))
+
+    def test_missed_first_gate_keeps_quota_and_live_pair_checks(self):
+        self.missed_first_dispatch()
+        original = deepcopy(self.state)
+        with patch("orchestrator_gate.base_tip", return_value="9" * 40):
+            self.assertEqual(self.inspect(recheck_numbers=(9,)), [])
+        for endpoint in ("actions/runs?", "git/ref/heads/"):
+            self.state = deepcopy(original)
+            self.api.usage.remaining = {"core": "1000"}
+            def drop(path, payload=None):
+                result = self.request(path, payload)
+                if path.startswith(endpoint):
+                    self.api.usage.remaining["core"] = "400"
+                return result
+            self.api.request.side_effect = drop
+            self.assertEqual(self.inspect(recheck_numbers=(9,)), [])
+        self.state = deepcopy(original)
+        self.api.usage.remaining = {"core": "1000"}
+        self.api.request.side_effect = GitHubRateLimit("quota")
+        with self.assertRaises(GitHubRateLimit):
+            self.inspect(recheck_numbers=(9,))
+        self.assertEqual(self.writes, [])
+
+    def test_replay_cannot_delay_a_new_verdict(self):
+        pr, gate = self.v2_replay_filing()
+        self.assertEqual(self.inspect(), [])
+        pr["comments"]["nodes"].append({"author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur corriger {HEAD} {BASE}\nExemple de divergence confirmé après revue de la nouvelle base.",
+            "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat()})
+        self.assertEqual(self.inspect(), [])
+        self.assertNotIn("first_review_gate_base", self.state["substantive_reviews"]["9"])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH])
 
     def test_first_review_repair_is_immediate_then_coalesced_across_main_advances(self):
         pr, gate = self.pending_first_review()
@@ -2795,6 +3199,23 @@ class SweepAdmissionTests(unittest.TestCase):
         pr["comments"]["nodes"][0]["body"] = pr["comments"]["nodes"][0]["body"].replace("c"*40, HEAD)
         self.assertEqual(self.inspect(simplify_recheck_numbers=(9,)), [])
         self.assertEqual(self.writes, [])
+
+    def test_simplify_lane_matches_bot_owner_from_both_author_queries(self):
+        import re
+        from review_sweep import ONE, PAGE
+
+        row = dict(pr=11101, unit="lot-000018765556", owner="nanocorp-app[bot]")
+        pr, _, _ = admission_fixture(row["pr"], source=REPO)
+        pr["files"]["nodes"][0]["path"] = f"contributions/simplify/{row['unit']}.json"
+        actor = {"login": "nanocorp-app", "__typename": "Bot"}
+        for name, query in (("page", PAGE), ("one", ONE)):
+            with self.subTest(query=name):
+                # Project the PR author, not the nested comment author, onto the requested fields.
+                fields = re.search(r"\bauthor\s*\{([^}]*)\}", query.split("comments", 1)[0])[1].split()
+                pr["author"] = {key: value for key, value in actor.items() if key in fields}
+                self.assertTrue(simplify_lane_matches(pr, row, "main"))
+                pr["author"]["__typename"] = "User"
+                self.assertFalse(simplify_lane_matches(pr, row, "main"))
 
     @patch("review_sweep.get_ledger")
     def test_simplify_lane_rotates_only_initial_review_grants_and_caches_snapshot(self, ledger):
@@ -3057,6 +3478,145 @@ class SweepAdmissionTests(unittest.TestCase):
         event = {"inputs": {"mode": "merge", "pr": "9", "head": HEAD, "base": "a"*40}}
         return pr, gate, event
 
+    def superseded_acceptance(self):
+        # #11828: verdict on A, revalidated on B, merge wake on C naming B.
+        pr, gate, event = self.stale_merge_wake()
+        old = "4" * 40
+        self.api.usage.remaining = {"core": "1000"}
+        self.clock.now.return_value = NOW - timedelta(seconds=171.75)
+        with patch("orchestrator_gate.base_tip", return_value=old):
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                   state=self.state, base=old, merge_only_numbers=(9,), retarget_merge=True), [])
+            gate.update(updatedAt=stamp(-123), targetUrl=f"https://github.com/{REPO['full_name']}/actions/runs/209#base-{old}")
+            self.clock.now.return_value = NOW - timedelta(seconds=62)
+            with patch("merge_approved.trusted_run", return_value=True):
+                self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                       state=self.state, base=old, merge_only_numbers=(9,)), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH, "actions/workflows/merge-approved.yml/dispatches"])
+        self.clock.now.return_value = NOW
+        self.writes.clear()
+        self.reads.clear()
+        run = admission_fixture()[2]
+        run.update(event="workflow_dispatch", display_title=f"revue #9 {HEAD} {old}",
+                   workflow_id=42, head_sha=old, status="completed", conclusion="success",
+                   created_at=stamp(-172), updated_at=stamp(-107))
+        worker = dict(run, id=210, path=".github/workflows/merge-approved.yml", workflow_id=43,
+                      display_title=f"fusion 9 {HEAD} {old}", created_at=stamp(-62), updated_at=stamp(-16))
+        self.runs[:] = [run, worker]
+        current = {"state": "success", "creator": {"login": BOT, "type": "Bot"}, "context": "orchestrateur/revue",
+                   "description": gate["description"], "target_url": gate["targetUrl"], "updated_at": stamp(-123)}
+        def request(endpoint, payload=None):
+            if endpoint == f"commits/{HEAD}/statuses?per_page=100":
+                self.reads.append(endpoint)
+                return [current]
+            return self.request(endpoint, payload)
+        self.api.request.side_effect = request
+        event["inputs"]["base"] = old
+        self.wake_options = dict(merge_only_numbers=(9,), retarget_merge=True, merge_signal_base=old)
+        return pr, gate, event, current
+
+    @patch("review_sweep.time.time", return_value=NOW.timestamp())
+    def test_superseded_acceptance_dispatches_one_full_gate_on_stale_merge_wake(self, tick):
+        pr, gate, event, current = self.superseded_acceptance()
+        with tempfile.TemporaryDirectory() as folder:
+            checkpoint = Path(folder) / "state.json"
+            checkpoint.write_text(json.dumps(self.state))
+            for _ in range(2):
+                self.assertEqual(run_event(self.api, REPO["full_name"], "main", "owner", checkpoint,
+                                           [], "workflow_dispatch", event), [])
+            self.state = json.loads(checkpoint.read_text())
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "9", "head": HEAD, "base": BASE}})])
+        self.assertEqual(sum(r.startswith("actions/runs?") for r in self.reads), 1)
+        self.assertTrue(self.state["dispatches"]["review.yml:9"]["accepted_probed"])
+        self.assertEqual(self.state["dispatches"]["merge-approved.yml:9"]["pair"][1], "4"*40)
+        # Another success on C cannot retarget again on D even if its own merge was requested.
+        gate["targetUrl"] = f"https://github.com/{REPO['full_name']}/actions/runs/300#base-{BASE}"
+        self.clock.now.return_value = NOW + timedelta(seconds=170)
+        self.state["dispatches"]["merge-approved.yml:9"]["pair"][1] = BASE
+        self.reads.clear()
+        self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [], state=self.state,
+                               base="7"*40, merge_only_numbers=(9,), retarget_merge=True, merge_signal_base=BASE), [])
+        self.assertEqual((self.reads, len(self.writes)), ([], 1))
+
+    def test_superseded_acceptance_needs_exact_event_and_both_live_reservations(self):
+        pr, gate, event, current = self.superseded_acceptance()
+        original = deepcopy(self.state)
+        for opts in ({}, {"critical_only": True}, {"recheck_numbers": (9,)},
+                     dict(self.wake_options, merge_signal_base="3"*40), dict(self.wake_options, retarget_merge=False)):
+            self.assertEqual(self.inspect(**opts), [])
+        self.state = deepcopy(original)
+        self.state["dispatches"]["merge-approved.yml:9"]["expires"] = NOW.timestamp()
+        self.assertEqual(self.inspect(**self.wake_options), [])
+        self.state = deepcopy(original)
+        self.state["dispatches"]["merge-approved.yml:9"]["pair"][2][1] = "different proof"
+        self.assertEqual(self.inspect(**self.wake_options), [])
+        self.state = deepcopy(original)
+        gate["creator"]["__typename"] = "User"
+        gate["creator"]["login"] = BOT
+        self.assertEqual(self.inspect(**self.wake_options), [])
+        self.assertEqual((self.reads, self.writes), ([], []))
+
+    def test_superseded_acceptance_rejects_competing_work_and_untrusted_dispatch(self):
+        self.superseded_acceptance()
+        original = deepcopy(self.state)
+        run, worker = self.runs
+        for runs in ([], [dict(run, status="queued")], [dict(run, conclusion="failure")],
+                     [dict(run, head_repository=FORK)], [dict(run, head_sha=BASE)], [dict(run, id=200)],
+                     [dict(run, updated_at=stamp(-130))], [dict(run, created_at=stamp(-120))],
+                     [run, dict(run, id=888)], [run, dict(worker, status="in_progress")],
+                     [run, dict(worker, display_title=f"fusion 9 {HEAD} {BASE}")],
+                     [run, dict(run, display_title="revue #9", id=305, updated_at=stamp(-5))],
+                     [run, dict(run, id=999, display_title=f"revue #9 {HEAD} {BASE}")],
+                     [run, admission_fixture()[1]]):
+            with self.subTest(runs=runs):
+                self.state = deepcopy(original)
+                self.runs[:] = runs
+                self.reads.clear()
+                for _ in range(2):
+                    self.assertEqual(self.inspect(**self.wake_options), [])
+                self.assertEqual(len(self.reads), 1)
+                self.assertEqual(self.writes, [])
+
+    def test_superseded_acceptance_requires_latest_matching_bot_proof(self):
+        pr, gate, event, current = self.superseded_acceptance()
+        original, saved = deepcopy(self.state), deepcopy(current)
+        for change in (dict(state="failure"), dict(context="other"), dict(creator={"type":"User","login":BOT}),
+                       dict(description="different proof"), dict(target_url="wrong run"), dict(updated_at=stamp(-10))):
+            self.state = deepcopy(original)
+            current.update(saved)
+            current.update(change)
+            self.assertEqual(self.inspect(**self.wake_options), [])
+            self.assertEqual(self.writes, [])
+
+    def test_superseded_acceptance_keeps_live_pair_quota_and_backoff(self):
+        self.superseded_acceptance()
+        original = deepcopy(self.state)
+        for balance in ({}, {"core": "400"}, {"core": "405"}):
+            self.api.usage.remaining = balance
+            self.assertEqual(self.inspect(**self.wake_options), [])
+        self.assertEqual(self.reads, [])
+        self.api.usage.remaining = {"core": "1000"}
+        with patch("orchestrator_gate.base_tip", return_value="9"*40):
+            self.assertEqual(self.inspect(**self.wake_options), [])
+        read = self.api.request.side_effect
+        for endpoint in ("actions/runs?", "commits/", "git/ref/heads/"):
+            self.state = deepcopy(original)
+            self.api.usage.remaining = {"core": "1000"}
+            def drop(path, payload=None):
+                result = read(path, payload)
+                if path.startswith(endpoint):
+                    self.api.usage.remaining["core"] = "400"
+                return result
+            self.api.request.side_effect = drop
+            self.assertEqual(self.inspect(**self.wake_options), [])
+        self.state = deepcopy(original)
+        self.api.usage.remaining = {"core": "1000"}
+        self.api.request.side_effect = GitHubRateLimit("quota")
+        with self.assertRaises(GitHubRateLimit):
+            self.inspect(**self.wake_options)
+        self.assertEqual(self.writes, [])
+
     @patch("review_sweep.time.time", return_value=NOW.timestamp())
     def test_stale_merge_wake_repairs_current_pair_then_consumes_fresh_gate_once(self, tick):
         pr, gate, event = self.stale_merge_wake()
@@ -3160,6 +3720,140 @@ class SweepAdmissionTests(unittest.TestCase):
         self.assertEqual(self.inspect(), [])
         self.assertNotIn("9", self.state["substantive_reviews"])
         self.assertEqual(self.reads.count("pulls/9"), 1)
+        self.assertEqual(self.writes, [])
+
+    def synced_gate(self):
+        # #11317: an accepted H on M becomes S = merge(H, M). Main advances
+        # while the gate for S/M starts, so that successful run sets no status.
+        old_head, old_base = "3" * 40, "4" * 40
+        pr, _, run = admission_fixture()
+        pr["updatedAt"] = stamp(-260)
+        pr["comments"]["nodes"] = [{"author": {"login": "owner", "__typename": "User"},
+            "body": f"/orchestrateur accepter {old_head} {old_base}\nLe seuil et toutes ses exceptions sont conservés dans le cas indépendant.",
+            "createdAt": stamp(-500), "updatedAt": stamp(-500)}]
+        self.rows.append(pr)
+        self.api.usage.remaining = {"core": "1000"}
+        self.clock.now.return_value = NOW - timedelta(seconds=179.75)
+        with patch("orchestrator_gate.base_tip", return_value=old_base):
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                   state=self.state, base=old_base), [])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "9", "head": HEAD, "base": old_base}})])
+        self.writes.clear()
+        self.reads.clear()
+        self.clock.now.return_value = NOW
+        run.update(event="workflow_dispatch", display_title=f"revue #9 {HEAD} {old_base}",
+                   workflow_id=42, head_sha=old_base, status="completed", conclusion="success",
+                   created_at=stamp(-180), updated_at=stamp(-140))
+        self.runs.append(run)
+        commit = {"sha": HEAD, "parents": [{"sha": old_head}, {"sha": old_base}]}
+
+        def request(endpoint, payload=None):
+            if endpoint == f"git/commits/{HEAD}" and payload is None:
+                self.reads.append(endpoint)
+                return commit
+            return self.request(endpoint, payload)
+
+        self.api.request.side_effect = request
+        return pr, run, commit
+
+    def test_synced_acceptance_retargets_once_without_new_verdict_or_merge_dispatch(self):
+        pr, run, commit = self.synced_gate()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [(DISPATCH, {"ref": "main", "inputs": {
+            "pr": "9", "head": HEAD, "base": BASE}})])
+        self.assertEqual(self.state["substantive_reviews"]["9"]["state"], "accepted_needs_refresh")
+        self.assertEqual(len(self.reads), 4)
+        self.reads.clear()
+        self.state = json.loads(json.dumps(self.state))
+        self.runs[:] = [dict(run, head_sha=BASE, display_title=f"revue #9 {HEAD} {BASE}",
+                            created_at=stamp(1), updated_at=stamp(40))]
+        for n in range(1, 8):
+            self.clock.now.return_value = NOW + timedelta(seconds=n * 165)
+            self.assertEqual(sweep(self.api, REPO["full_name"], "main", "owner", self.rows, [],
+                                   state=self.state, base=f"{n+5:040x}"), [])
+        self.assertEqual(len(self.writes), 1)
+        self.assertEqual(self.reads, [])
+        # An edited verdict is new work, not covered by the previous reservation.
+        pr["comments"]["nodes"][0]["body"] += " Vérification supplémentaire."
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual([path for path, _ in self.writes], [DISPATCH, DISPATCH])
+
+    def test_synced_acceptance_requires_a_terminal_old_pair_and_no_competing_gate(self):
+        pr, run, commit = self.synced_gate()
+        original = deepcopy(self.state)
+        for runs in ([], [dict(run, status="queued")], [dict(run, head_repository=FORK)],
+                     [dict(run, conclusion="failure")], [dict(run, created_at=stamp(-181))],
+                     [dict(run, updated_at=stamp(-1))], [dict(run, updated_at=None)],
+                     [run, dict(run, id=999)], [run, dict(run, run_attempt=2, status="in_progress")],
+                     [run, dict(run, display_title=f"revue #9 {HEAD} {BASE}", head_sha=BASE)],
+                     [run, dict(run, display_title="revue #9", status="in_progress")]):
+            with self.subTest(count=len(runs)):
+                self.state = deepcopy(original)
+                self.runs[:] = runs
+                self.assertEqual(self.inspect(), [])
+                self.assertEqual(self.writes, [])
+        self.assertTrue(all(x.startswith("actions/runs?") for x in self.reads))
+        self.runs[:] = [run]
+        self.state = deepcopy(original)
+        commit["parents"].reverse()
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.writes, [])
+
+    def test_synced_gate_probes_are_bounded_and_respect_backoff(self):
+        pr, run, commit = self.synced_gate()
+        for remaining in ({}, {"core": "150"}, {"core": "400"}, {"core": "405"}):
+            self.api.usage.remaining = remaining
+            self.assertEqual(self.inspect(), [])
+        self.api.usage.remaining = {"core": "1000"}
+        self.assertEqual(self.inspect(critical_only=True), [])
+        self.assertEqual(self.reads, [])
+        run["status"] = "in_progress"
+        for lag in (0, 60, 299, 300, 610, 1200):
+            self.clock.now.return_value = NOW + timedelta(seconds=lag)
+            self.state = json.loads(json.dumps(self.state))
+            self.assertEqual(self.inspect(), [])
+        self.assertEqual(len(self.reads), 2)
+        self.assertEqual(self.writes, [])
+
+    def test_quota_or_revision_change_during_sync_probe_cannot_dispatch(self):
+        self.synced_gate()
+        original = deepcopy(self.state)
+        with patch("orchestrator_gate.base_tip", return_value="9" * 40):
+            self.assertEqual(self.inspect(), [])
+        self.state = original
+        self.api.request.side_effect = GitHubRateLimit("quota")
+        with self.assertRaises(GitHubRateLimit):
+            self.inspect()
+        self.assertEqual(self.writes, [])
+
+    def test_synced_retarget_stops_if_another_process_consumes_the_budget(self):
+        self.synced_gate()
+        original = deepcopy(self.state)
+        read = self.api.request.side_effect
+        for endpoint in ("actions/runs?", "git/commits/", "git/ref/heads/"):
+            self.state = deepcopy(original)
+            self.api.usage.remaining = {"core": "1000"}
+
+            def drop(path, payload=None):
+                result = read(path, payload)
+                if path.startswith(endpoint):
+                    self.api.usage.remaining["core"] = "400"
+                return result
+
+            self.api.request.side_effect = drop
+            self.assertEqual(self.inspect(), [])
+            self.assertEqual(self.writes, [])
+
+    def test_synced_retarget_requires_no_status_on_the_observed_head(self):
+        pr, _, _ = self.synced_gate()
+        commit = pr["commits"]["nodes"][0]["commit"]
+        commit["oid"] = "f" * 40
+        self.assertEqual(self.inspect(), [])
+        commit.update(oid=HEAD, status=deepcopy(item()["commits"]["nodes"][0]["commit"]["status"]))
+        commit["status"]["context"].update(state="FAILURE", targetUrl=f"https://example.org/#base-{'4'*40}")
+        self.assertEqual(self.inspect(), [])
+        self.assertEqual(self.reads, [])
         self.assertEqual(self.writes, [])
 
     def add_failed_dispatch(self, number=9, *, age=60, conclusion="failure"):
@@ -3699,3 +4393,158 @@ class LegacyLatencyReceiptTests(unittest.TestCase):
         run["head_branch"]="main"
         lines[1],lines[2]=lines[2],lines[1]
         self.assertFalse(check(82))
+
+
+import review_sweep as v2_worker
+
+
+def v2_grant(number, basis="initial", **overrides):
+    return dict({"mission": "simplify", "basis": basis, "status": "review",
+                 "unit": "lot-" + str(number), "owner": "contributor", "pr": number}, **overrides)
+
+
+class SimplifyV2AdmissionTests(unittest.TestCase):
+    def setUp(self):
+        self.api = Mock()
+        self.state = {}
+        self.now = 1800000000
+        self.ledger = {"version": 1, "assignments": {
+            str(n): v2_grant(n, basis) for n, basis in
+            [(1, "initial"), (2, "initial"), (3, "findings-a"), (4, "shorten-b"), (5, "shorten-c")]}}
+        self.ready = patch.object(v2_worker, "background_repair_ready", return_value=True).start()
+        self.read = patch.object(v2_worker, "get_ledger", return_value=self.ledger).start()
+        self.addCleanup(patch.stopall)
+
+    def choose(self, skip=()):
+        result = v2_worker.simplify_admission_candidate(self.api, self.state, self.now, skip=skip)
+        self.now += 30
+        return result
+
+    def stale_v2(self):
+        for key in ("1", "2", "3"):
+            self.ledger["assignments"][key]["status"] = "done"
+        self.state["worklist_main_sha"] = "b"*40
+        then = datetime.fromtimestamp(self.now - 2000, timezone.utc).isoformat()
+        rows = self.state["substantive_reviews"] = {
+            key: dict(head="c"*40, first_review_gate_base="a"*40, requested_at=then,
+                      first_review_gate_at=then, observed_at=then, last_verdict=None)
+            for key in ("4", "5")}
+        return rows
+
+    def test_sparse_v2_rotation_fifo_once_even_when_read_fails(self):
+        rows = self.stale_v2()
+        self.assertEqual(self.choose()["pr"], 4)
+        self.assertTrue(rows["4"]["first_refresh_selected"])
+        self.state = json.loads(json.dumps(self.state))
+        self.now += 3600
+        self.assertEqual(self.choose()["pr"], 5)
+        self.assertEqual(self.read.call_count, 2)
+        self.assertNotIn("dispatches", self.state)
+
+    def test_oldest_first_conformity_precedes_pr_number(self):
+        rows = self.stale_v2()
+        rows["5"]["requested_at"] = datetime.fromtimestamp(self.now-3000, timezone.utc).isoformat()
+        self.assertEqual(self.choose()["pr"], 5)
+        self.assertTrue(rows["5"]["first_refresh_selected"])
+
+    def test_no_priority_for_fresh_exact_reserved_or_unknown_gate(self):
+        for reason in ("fresh", "exact", "reserved", "unknown"):
+            with self.subTest(reason=reason):
+                self.state = {}
+                rows = self.stale_v2()
+                if reason == "fresh":
+                    rows["4"]["first_review_gate_at"] = datetime.fromtimestamp(self.now-1799, timezone.utc).isoformat()
+                elif reason == "exact":
+                    rows["4"]["first_review_gate_base"] = self.state["worklist_main_sha"]
+                elif reason == "reserved":
+                    self.state["dispatches"] = {"review.yml:4": {
+                        "pair": ["c"*40, "a"*40, [None]*3], "expires": self.now+600}}
+                else:
+                    rows["4"].pop("first_review_gate_at")
+                self.assertEqual(self.choose()["pr"], 5)
+                self.assertNotIn("first_refresh_selected", rows["4"])
+
+    def test_changed_author_head_gets_one_read_before_stale_first_reviews(self):
+        rows = self.stale_v2()
+        rows["5"].update(state="awaiting_correction", last_verdict={"decision": "corriger", "head": "c"*40})
+        self.ledger["assignments"]["5"].update(checked_head="d"*40, file_matches=True)
+        self.assertEqual(self.choose()["pr"], 5)
+        self.assertEqual(self.choose()["pr"], 4)
+        self.assertEqual(rows["5"]["last_verdict"]["head"], "c"*40)
+
+    def test_unchanged_correction_does_not_consume_the_only_slot(self):
+        rows = self.stale_v2()
+        rows["5"].update(state="awaiting_correction", last_verdict={"decision": "corriger", "head": "c"*40})
+        rows["4"].clear()
+        self.assertEqual(self.choose()["pr"], 4)
+        self.now += 6 * 3600
+        self.assertEqual(self.choose()["pr"], 5)
+
+    def test_hidden_pins_rejoin_after_the_next_visible_snapshot(self):
+        grants = deepcopy(self.ledger["assignments"])
+        observed = datetime.fromtimestamp(self.now, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        index = dict(schema=1, complete=True, observed_at=observed, entries=[{"pr": 4}])
+        self.ledger.update(updated_at=observed, open_contributions=index)
+        self.assertEqual(self.choose()["pr"], 4)
+        self.assertIsNone(self.choose(skip={4}))
+        self.read.assert_called_once_with(self.api)
+        index["entries"].append({"pr": 5})
+        self.now += v2_worker.SIMPLIFY_SNAPSHOT_INTERVAL
+        self.assertEqual(self.choose()["pr"], 5)
+        self.assertEqual(self.ledger["assignments"], grants)
+
+    def test_only_a_recent_complete_snapshot_can_defer_rotation(self):
+        def utc(offset):
+            return datetime.fromtimestamp(self.now + offset, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        index = dict(schema=1, complete=True, observed_at=utc(0), entries=[])
+        self.ledger.update(updated_at=utc(0), open_contributions=index)
+        visible = v2_worker.recent_open_contribution_numbers
+        self.assertEqual(visible(self.ledger, self.now), set())
+        for changes in (dict(complete=False), dict(observed_at=utc(-1801)), dict(observed_at=utc(61)),
+                        dict(observed_at="invalid"), dict(entries=[{}]), dict(schema=2)):
+            with self.subTest(changes=changes):
+                self.assertIsNone(visible(dict(self.ledger, open_contributions={**index, **changes}), self.now))
+        self.ledger["updated_at"] = utc(-1801)
+        self.assertEqual(self.choose()["pr"], 2)
+
+    def test_three_initial_slots_then_one_v2_and_round_robin(self):
+        rows = [self.choose() for _ in range(8)]
+        self.assertEqual([r["stage"] for r in rows], ["initial"] * 3 + ["v2"] + ["initial"] * 3 + ["v2"])
+        self.assertEqual([r["pr"] for r in rows if r["stage"] == "v2"], [5, 4])
+        self.read.assert_called_once_with(self.api)
+
+    def test_v2_uses_all_slots_if_no_initial_or_correction(self):
+        for key in ["1", "2", "3"]:
+            self.ledger["assignments"][key]["status"] = "done"
+        self.assertEqual([self.choose()["pr"] for _ in range(4)], [5, 4, 5, 4])
+
+    def test_corrections_have_priority_over_v2_without_first_pass(self):
+        self.ledger["assignments"]["1"]["status"] = "done"
+        self.ledger["assignments"]["2"]["status"] = "released"
+        self.assertEqual([self.choose()["stage"] for _ in range(4)], ["findings"] * 3 + ["v2"])
+
+    def test_inflight_priority_cannot_starve_unreserved_v2_and_no_extra_read(self):
+        head = "a" * 40
+        self.state["substantive_reviews"] = {str(n): {"head": head} for n in (1, 2)}
+        self.state["dispatches"] = {f"review.yml:{n}": {
+            "pair": [head, "b" * 40, [None, None, None]], "expires": self.now + 180} for n in (1, 2)}
+        self.assertEqual(self.choose()["stage"], "v2")
+        self.read.assert_called_once_with(self.api)
+
+    def test_exclude_conflicting_duplicate_or_untrusted_rows(self):
+        self.ledger["assignments"].update({"6": v2_grant(6, "shorten-d", status="active"),
+            "7": v2_grant(7, "shorten-e", mission="red-team"), "8": v2_grant(8, "unknown"),
+            "duplicate": v2_grant(4, "shorten-other")})
+        self.assertEqual(self.choose(skip={1, 2, 3, 5}), None)
+        self.assertNotIn("4", self.state["simplify_lane"]["rows"])
+        self.assertEqual(set(self.state["simplify_lane"]["rows"]), {"1", "2", "3", "5"})
+        self.ready.return_value = False
+        self.assertIsNone(self.choose())
+        self.read.assert_called_once_with(self.api)
+
+    def test_slot_survives_snapshot_refresh(self):
+        for _ in range(3):
+            self.choose()
+        self.now += v2_worker.SIMPLIFY_SNAPSHOT_INTERVAL
+        self.assertEqual(self.choose()["stage"], "v2")
+        self.assertEqual(self.read.call_count, 2)
