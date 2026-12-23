@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e5cbfca92a58770d177d2205a5207cc44a0ae80478e70922f398dd3459232c7c",
+ "conclusion": "garder-distinct",
+ "text": "Non, aucune présomption n'est posée. R. 4412-151 renvoie à un arrêté conjoint les modalités de prélèvement et méthodes de mesure des agents chimiques dangereux. R. 4412-31 impose que chaque mesurage et contrôle technique de l'exposition respecte ces modalités. R. 4724-13 fait du respect de R. 4412-151 une condition de l'accréditation des organismes de contrôle, appréciée lors de l'accréditation et de son suivi. L'accréditation atteste une compétence et des procédures conformes ; elle ne vaut pas preuve que chaque contrôle particulier a été mené conformément aux méthodes. R. 4412-31 s'applique à chaque opération, et un contrôle irrégulier d'un organisme accrédité reste contestable par l'employeur ou l'inspection. L'accréditation crée au mieux un indice de fiabilité. Les règles restent distinctes : condition d'agrément de l'organisme d'un côté, exigence de conformité de chaque mesure de l'autre.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530554", "analysis": "R4412-151 renvoie à un arrêté les méthodes de mesure des agents chimiques."},
+  {"article_id": "LEGIARTI000021490872", "analysis": "R4412-31 impose à chaque contrôle de respecter ces méthodes."},
+  {"article_id": "LEGIARTI000021490926", "analysis": "R4724-13 fait du respect de R. 4412-151 une condition d'accréditation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530554", "LEGIARTI000021490872", "LEGIARTI000021490926"], "facts": "Organisme accrédité mesure le benzène selon la méthode de l'arrêté.", "source_outcome": "Contrôle conforme.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530554", "LEGIARTI000021490872", "LEGIARTI000021490926"], "facts": "Organisme accrédité réalise un prélèvement d'une durée inférieure à celle prescrite.", "source_outcome": "Contrôle non conforme malgré l'accréditation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000021490926"], "facts": "Organisme ne respectant pas les normes européennes.", "source_outcome": "Accréditation refusée.", "draft_outcome": "Même solution."}
+ ]
+}
