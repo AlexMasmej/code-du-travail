@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0efb9477af728255ba854f4342b64734af5e4416bdf10c51a0a0c6304b000a8d",
+ "conclusion": "regrouper",
+ "text": "Non, sauf au-delà des plafonds. L. 6323-2 fait du compte personnel de formation un compte en euros, mobilisé à l'initiative de son titulaire (salarié, demandeur d'emploi, indépendant, profession libérale, conjoint collaborateur). L. 6323-3 dispose que les droits acquis en heures dans la fonction publique (loi de 1983, article 22 quater) « sont conservés et convertis en euros » au bénéfice de toute personne autorisée à utiliser ses droits au moment de sa demande, un décret fixant les modalités. R. 6323-43 précise qu'ils « peuvent être convertis » à l'initiative des personnes de L. 6323-2 et L. 6323-33 (hors lot), dans la limite des plafonds des articles R. 6323-1, R. 6323-3-1, R. 6323-29 et R. 6323-22 (hors lot). Le « peuvent » du décret exprime la faculté laissée au titulaire de demander la conversion, non un pouvoir d'appréciation de la Caisse des dépôts : la loi en fait un droit dès la demande. La Caisse ne peut refuser que si le demandeur n'est pas une personne visée ou dans la mesure où la conversion dépasserait le plafond applicable, l'excédent n'étant pas converti. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037385087", "analysis": "L6323-2 fait mobiliser le compte à l'initiative du titulaire."},
+  {"article_id": "LEGIARTI000038923483", "analysis": "L6323-3 dispose que les droits en heures sont convertis en euros."},
+  {"article_id": "LEGIARTI000039639833", "analysis": "R6323-43 ouvre la conversion à l'initiative du titulaire, dans les plafonds."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037385087", "LEGIARTI000038923483", "LEGIARTI000039639833"], "facts": "Ancien fonctionnaire devenu salarié demandant la conversion de 100 heures.", "source_outcome": "Conversion due.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037385087", "LEGIARTI000038923483", "LEGIARTI000039639833"], "facts": "Conversion portant le compte au-delà du plafond.", "source_outcome": "Conversion limitée au plafond.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038923483"], "facts": "Titulaire ayant liquidé sa retraite.", "source_outcome": "Droits non mobilisables.", "draft_outcome": "Même solution."}
+ ]
+}
