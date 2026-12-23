@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0c71d2bd4b8802e15cc2041c45abbd7aa706cc3a0125ab9f0ff6abb22accd189",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne fixe pas le moment. R. 7124-23 prévoit que, lorsque l'autorisation individuelle ou l'agrément d'emploi d'un enfant dans le spectacle ou la mode est accordé, le cas échéant sous conditions, une copie de la notification est adressée à la Caisse des dépôts et consignations. R. 7124-36 fait ouvrir par la Caisse, au nom de chaque mineur, un compte de dépôt auquel sont portés les versements des employeurs (part de rémunération consignée), avec intérêts au moins égaux au taux légal. La transmission de la notification a pour fonction d'informer la Caisse de l'existence d'un mineur dont la rémunération devra être consignée, ce qui plaide pour une ouverture dès sa réception, permettant d'accueillir le premier versement ; mais R. 7124-36 lie le compte aux versements, et une ouverture au premier versement évite des comptes inutiles lorsque l'engagement n'a finalement pas lieu. Le texte ne tranche pas. Un arbitrage est requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000018521446", "analysis": "R7124-36 : compte de dépôt."},
+  {"article_id": "LEGIARTI000045711733", "analysis": "R7124-23 : copie à la CDC."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018521446", "LEGIARTI000045711733"], "facts": "Autorisation notifiée, tournage différé de trois mois.", "source_outcome": "Date d'ouverture incertaine.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018521446", "LEGIARTI000045711733"], "facts": "Autorisation refusée.", "source_outcome": "Ni copie ni compte.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018521446"], "facts": "Taux du livret inférieur à l'intérêt légal.", "source_outcome": "Taux légal minimum.", "draft_outcome": "Même solution."}
+ ]
+}
