@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2211133b60da6a79e2ebc179b525faf423c43f3a50c359be83c8f237f4ad055e",
+ "conclusion": "garder-distinct",
+ "text": "Pour les bâtiments qu'il régit, oui ; le tableau n'autorise rien par lui-même. R. 4213-3 relève des obligations du maître d'ouvrage lors de la conception des lieux de travail : les locaux destinés au travail comportent à hauteur des yeux des baies transparentes donnant sur l'extérieur, sauf incompatibilité avec la nature des activités. R. 4223-4 relève des obligations de l'employeur lors de l'utilisation des lieux : il fixe les niveaux minimaux d'éclairement, dont 200 lux pour les « locaux aveugles affectés à un travail permanent ». Ce tableau prend acte de l'existence de tels locaux pour leur imposer un éclairage renforcé ; il ne vaut pas dérogation à l'exigence de baies. Dans un bâtiment soumis aux règles de conception (constructions et aménagements postérieurs à leur entrée en vigueur, hors lot), le local aveugle n'est régulier que si l'incompatibilité est établie ; dans un bâtiment antérieur, il peut exister sans cette justification, et seul l'éclairement de 200 lux s'impose. Les deux obligations ont des débiteurs et des champs distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532265", "analysis": "R4223-4 : 200 lux pour locaux aveugles."},
+  {"article_id": "LEGIARTI000018532541", "analysis": "R4213-3 : baies sauf incompatibilité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532265", "LEGIARTI000018532541"], "facts": "Bureau aveugle dans un immeuble neuf, sans contrainte d'activité.", "source_outcome": "Conception irrégulière, 200 lux ne suffit pas.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532265", "LEGIARTI000018532541"], "facts": "Laboratoire photographique en chambre noire.", "source_outcome": "Incompatibilité, local aveugle admis à 200 lux.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532265"], "facts": "Entrepôt.", "source_outcome": "60 lux.", "draft_outcome": "Même solution."}
+ ]
+}
