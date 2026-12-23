@@ -779,6 +779,47 @@ def terminal_gate_dispatch(runs, repository, branch, number, head, base, prior, 
     return [run["id"], run["run_attempt"]]
 
 
+def superseded_gate_ready(api, runs, repository, branch, pr, base, old, gate, lease, now):
+    """Match the superseded dispatch to the latest sealed status, never to a verdict alone."""
+    from orchestrator_gate import CHECK
+    number, head = pr["number"], pr["headRefOid"]
+    match = terminal_gate_dispatch(runs, repository, branch, number, head, old, lease, now,
+                                   obsolete_sync=True)
+    if (not match or (background_rest(api) or 0) <= BACKGROUND_REST_FLOOR + 4
+            or gate.get("targetUrl") != f"https://github.com/{repository}/actions/runs/{match[0]}#base-{old}"
+            or direct_gate_pending(runs, repository, branch, pr, base, None, now)):
+        return False
+    try:
+        # A newer direct gate can have an unpinned title. A competing merge
+        # can also be waiting on the same PR. Neither permits another refresh.
+        issued = timestamp(gate["updatedAt"])
+        for run in runs:
+            title = run.get("display_title") or ""
+            if ([run.get("id"), run.get("run_attempt")] == match
+                    and not timestamp(run["created_at"]) <= issued <= timestamp(run["updated_at"])):
+                return False
+            if (run.get("path") == ".github/workflows/review.yml" and run["id"] != match[0]
+                    and title.split(" ", 2)[:2] == ["revue", f"#{number}"]
+                    and timestamp(run["updated_at"]).timestamp() >= int(lease["requested_at"])):
+                return False
+            if (run.get("path") == ".github/workflows/merge-approved.yml"
+                    and title.startswith(f"fusion {number} ") and
+                    (run["status"] != "completed" or (run["id"] > match[0] and
+                     (title != f"fusion {number} {head} {old}" or run["conclusion"] != "success")))):
+                return False
+        # Statuses are commit-wide. Require this PR's exact linked run and
+        # the same proof, independently of the checkpoint and GraphQL view.
+        statuses = api.request(f"commits/{head}/statuses?per_page=100")
+        current = next((s for s in statuses if s["context"] == CHECK), None)
+        return (current and current["state"] == "success" and current["creator"]["type"] == "Bot"
+                and current["creator"]["login"] == BOT and current["target_url"] == gate["targetUrl"]
+                and current["description"] == gate["description"]
+                and timestamp(current["updated_at"]) == issued
+                and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 3)
+    except (KeyError, TypeError, ValueError, AttributeError, OSError):
+        return False
+
+
 def obsolete_sync_ready(api, runs, repository, branch, number, head, prior, lease, now):
     """A synchronization is only a hint to run the full gate on today's base."""
     old_head, old_base = prior[1:3]
@@ -904,8 +945,9 @@ def dispatch_once(api, state, repository, workflow, branch, number, head, base, 
         # A replacement dispatch has a new run ID. No later attempt of the
         # consumed failed run can release this replacement lease.
         dispatches[key]["failed_run"] = previous["failed_run"]
-        if previous.get("first_probed"):
-            dispatches[key]["first_probed"] = True
+        for marker in ("first_probed", "accepted_probed"):
+            if previous.get(marker):
+                dispatches[key][marker] = True
     return True
 
 
@@ -1239,7 +1281,7 @@ def start_missing_admin_tests(api, repository, branch, number, head, base, *, ex
 
 def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=None, merge_only=False,
           merge_only_numbers=(), critical_only=False, recheck_numbers=(), retarget_merge=False,
-          refresh_base_drift=True, simplify_recheck_numbers=()):
+          refresh_base_drift=True, simplify_recheck_numbers=(), merge_signal_base=None):
     scheduled = state is not None
     reminders = 0
     scanned = 0
@@ -1466,7 +1508,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     and (gate.get("description") or "").startswith("Dossier conforme.")):
                 state.setdefault("quiet", {})[str(number)] = {
                     "revision": observation(pr, base), "until": now.timestamp() + 300}
-            retarget_sync = retarget_first = False
+            retarget_sync = retarget_first = retarget_accepted = False
             if scheduled and filing and repair and not critical_only:
                 tick = now.timestamp()
                 key = str(number)
@@ -1495,6 +1537,25 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                         active = False
                         retarget_first = first_repair = True
                         note += " · première revue sans nouveau statut sur l’ancienne base"
+                # #11828: the original gate repair succeeded, but main advanced
+                # again before the worker could use it. Only its exact stale
+                # merge signal may ask for one new gate under this reservation.
+                if (active and repair_acceptance and not sync_probed and sealed and prior[1] == head
+                        and _status_on_head(pr) and gate["creator"].get("__typename") == "Bot"
+                        and merge_signal_base == lease["pair"][1] != base and not lease.get("accepted_probed")
+                        and type(lease.get("requested_at")) in (int, float)
+                        and 0 <= requested <= tick - SIGNAL_DELIVERY.total_seconds()
+                        and admitted(state, "merge-approved.yml", number, [head, merge_signal_base,
+                                     ["SUCCESS", gate["description"], decision_version]], tick)
+                        and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 5):
+                    sync_probed = lease["accepted_probed"] = True
+                    if runs is None:
+                        runs = recent_runs(api, now)
+                    if superseded_gate_ready(api, runs, repository, branch, pr, base, merge_signal_base,
+                                             gate, lease, now):
+                        active = False
+                        retarget_accepted = True
+                        note += " · contrôle favorable dépassé avant la fusion"
                 # #11317: main advanced during an accepted fork sync. The pinned
                 # gate exited cleanly without a status. One retarget is possible
                 # only FROM the base named by the verdict, never on every push.
@@ -1555,7 +1616,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     items = [item for item in all_comments(api, number) if item.get("user")]
                     want_review = review_state(items, reviewer, head, base)[2]
                 current = live_pr(api, number, branch)
-                if (retarget_sync or retarget_first) and (background_rest(api) or 0) <= BACKGROUND_REST_FLOOR + 1:
+                if ((retarget_sync or retarget_first or retarget_accepted)
+                        and (background_rest(api) or 0) <= BACKGROUND_REST_FLOOR + 1):
                     summary.append(f"- #{number} · reprise du contrôle différée pour quota")
                     continue
                 if scheduled and current["state"] == "closed":
@@ -1606,6 +1668,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                         note += " · contrôle technique relancé"
                     elif dispatch_once(api, state, repository, "review.yml", branch, number, head, base,
                                        cause, datetime.now(timezone.utc).timestamp()):
+                        if retarget_accepted:
+                            state["dispatches"][f"review.yml:{number}"]["accepted_probed"] = True
                         if retarget_first:
                             state["dispatches"][f"review.yml:{number}"]["first_probed"] = True
                         first_repair_sent = first_repair_sent or first_repair
@@ -1950,6 +2014,7 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                            merge_only_numbers=() if recheck else target_numbers,
                            recheck_numbers=target_numbers if recheck else (),
                            retarget_merge=(moved or bool(priority_numbers & target_numbers)) and not recheck,
+                           merge_signal_base=expected_base if moved and not recheck else None,
                            refresh_base_drift=False,
                            simplify_recheck_numbers=tuple(row["number"] for row in simplify_rows))
         else:
