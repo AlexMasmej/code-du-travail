@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6b102c42aa5d220edffe40a7369eb8a392aad7878e91fadd8b50cb20e30d24cc",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui, selon toute vraisemblance (les deux questions sont identiques), mais le renvoi est erroné et doit être corrigé. D. 2315-34 et D. 2315-36 calculent les ressources annuelles du CSE pour apprécier les seuils d'obligations comptables : subvention de fonctionnement, plus « ressources mentionnées à l'article R. 2312-50 », à l'exception des produits de cession d'immeubles pour les revenus du « 8° dudit article » ; D. 2315-36 déduit en outre les ressources des « 4° et 7° » de R. 2312-50. Or R. 2312-50 ne contient qu'une phrase sur l'exclusion des dépenses temporaires du calcul de la contribution patronale, sans ressources ni numérotation. R. 2312-49 énumère en neuf points les ressources du comité en matière d'activités sociales et culturelles, dont le 4° (cotisations facultatives des salariés), le 7° (recettes des manifestations) et le 8° (revenus des biens meubles et immeubles) : les mentions correspondent exactement. Le renvoi est un décalage de numérotation (probablement issu d'une renumérotation lors de la codification de 2017). Lu littéralement, il priverait le calcul de tout contenu. Arbitrage requis : remplacer « R. 2312-50 » par « R. 2312-49 » dans D. 2315-34 et D. 2315-36.",
+ "sources": [
+  {"article_id": "LEGIARTI000036413334", "analysis": "R2312-49 énumère les ressources numérotées 1° à 9°."},
+  {"article_id": "LEGIARTI000036413336", "analysis": "R2312-50 traite des dépenses temporaires, sans ressources."},
+  {"article_id": "LEGIARTI000036433849", "analysis": "D2315-34 renvoie à R. 2312-50 et à son 8°."},
+  {"article_id": "LEGIARTI000036433853", "analysis": "D2315-36 renvoie aux 4°, 7° et 8° de R. 2312-50."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036413334", "LEGIARTI000036413336", "LEGIARTI000036433849", "LEGIARTI000036433853"], "facts": "CSE percevant subvention, cotisations et recettes de manifestations.", "source_outcome": "Ressources de R. 2312-49 prises en compte selon la lecture corrigée.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036413334", "LEGIARTI000036413336", "LEGIARTI000036433849", "LEGIARTI000036433853"], "facts": "Vente d'un immeuble du comité.", "source_outcome": "Produit de cession exclu du 8° de R. 2312-49.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036413336"], "facts": "Dépense temporaire disparue.", "source_outcome": "Exclue de la contribution.", "draft_outcome": "Même solution."}
+ ]
+}
