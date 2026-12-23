@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-901defe7e48852053a2461cd06d8bb990abe898bc0042b8b49417ac47c4873e8",
+ "conclusion": "garder-distinct",
+ "text": "Non, en pratique. R. 4623-14, II, 1°, réserve au médecin du travail les avis et indications de nature médicale quand un infirmier réalise la visite : la réserve tient à la qualité de l'infirmier, non médecin. Le médecin praticien correspondant est un médecin ; R. 4623-44 ne transpose pas cette réserve et lui interdit seulement de proposer les aménagements de poste de L. 4624-3 et de déclarer l'inaptitude ; à l'issue de la visite, il délivre l'attestation de suivi de L. 4624-1 au travailleur et à l'employeur. Mais l'attestation de suivi ne comporte, par nature, aucune indication médicale, et toute préconisation à l'employeur touchant l'adaptation du poste relève de L. 4624-3. Le secret médical interdit en outre de communiquer à l'employeur des éléments de santé. L'absence de réserve expresse ne crée donc pas une compétence d'indication médicale à l'employeur : le médecin correspondant doit orienter vers le médecin du travail. Les deux régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000045676616", "analysis": "R4623-14 : réserve pour l'infirmier."},
+  {"article_id": "LEGIARTI000048724849", "analysis": "R4623-44 : interdictions du médecin correspondant."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045676616", "LEGIARTI000048724849"], "facts": "Médecin correspondant veut recommander à l'employeur d'éviter le port de charges.", "source_outcome": "Orientation vers le médecin du travail.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045676616", "LEGIARTI000048724849"], "facts": "Visite sans difficulté.", "source_outcome": "Attestation de suivi délivrée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045676616"], "facts": "Infirmier constate une contre-indication.", "source_outcome": "Orientation sans délai.", "draft_outcome": "Même solution."}
+ ]
+}
