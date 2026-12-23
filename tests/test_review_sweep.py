@@ -1471,6 +1471,19 @@ class ReviewSweepTests(unittest.TestCase):
         self.assertNotIn(1, [row["pr"] for row in rows])
 
     @patch("review_sweep.datetime", wraps=datetime)
+    def test_v2_routing_survives_projection_only_while_recent_and_in_lane(self, clock):
+        clock.now.return_value = NOW
+        state = {"simplify_lane": {"rows": {"1": {"stage": "v2"}, "2": {"stage": "v2"}}}}
+        for number in range(1, 4):
+            observe_review(state, "o/r", item(number), BASE, [], None, None, NOW, False)
+        state["substantive_reviews"]["2"]["observed_at"] = (NOW - timedelta(hours=25)).isoformat()
+        with tempfile.TemporaryDirectory() as folder, patch("review_sweep.WORKLIST_LIMIT", 0):
+            path = Path(folder) / "state.json"
+            save_review_worklist(state, path, [])
+            self.assertEqual(json.loads(path.with_name("review-worklist.json").read_text())["items"], [])
+        self.assertEqual(set(state["substantive_reviews"]), {"1"})
+
+    @patch("review_sweep.datetime", wraps=datetime)
     def test_acceptance_recovery_survives_worklist_age_and_size_projection(self, clock):
         clock.now.return_value = NOW
         state = {}
@@ -2862,6 +2875,7 @@ class SweepAdmissionTests(unittest.TestCase):
         self.state["worklist_main_sha"] = "b" * 40
         rows, _ = review_worklist(self.state, NOW)
         self.assertEqual(rows[0]["first_review_gate_base"], BASE)
+        self.assertEqual(rows[0]["first_review_gate_at"], gate["updatedAt"])
         self.assertFalse(rows[0]["first_review_ready"])
         self.assertEqual(review_admission(rows, "b" * 40, NOW)["candidates"], [])
         self.state["pending_rechecks"] = {"9": {"head": HEAD, "since": 1}}
@@ -4405,6 +4419,66 @@ class SimplifyV2AdmissionTests(unittest.TestCase):
         result = v2_worker.simplify_admission_candidate(self.api, self.state, self.now, skip=skip)
         self.now += 30
         return result
+
+    def stale_v2(self):
+        for key in ("1", "2", "3"):
+            self.ledger["assignments"][key]["status"] = "done"
+        self.state["worklist_main_sha"] = "b"*40
+        then = datetime.fromtimestamp(self.now - 2000, timezone.utc).isoformat()
+        rows = self.state["substantive_reviews"] = {
+            key: dict(head="c"*40, first_review_gate_base="a"*40, requested_at=then,
+                      first_review_gate_at=then, observed_at=then, last_verdict=None)
+            for key in ("4", "5")}
+        return rows
+
+    def test_sparse_v2_rotation_fifo_once_even_when_read_fails(self):
+        rows = self.stale_v2()
+        self.assertEqual(self.choose()["pr"], 4)
+        self.assertTrue(rows["4"]["first_refresh_selected"])
+        self.state = json.loads(json.dumps(self.state))
+        self.now += 3600
+        self.assertEqual(self.choose()["pr"], 5)
+        self.assertEqual(self.read.call_count, 2)
+        self.assertNotIn("dispatches", self.state)
+
+    def test_oldest_first_conformity_precedes_pr_number(self):
+        rows = self.stale_v2()
+        rows["5"]["requested_at"] = datetime.fromtimestamp(self.now-3000, timezone.utc).isoformat()
+        self.assertEqual(self.choose()["pr"], 5)
+        self.assertTrue(rows["5"]["first_refresh_selected"])
+
+    def test_no_priority_for_fresh_exact_reserved_or_unknown_gate(self):
+        for reason in ("fresh", "exact", "reserved", "unknown"):
+            with self.subTest(reason=reason):
+                self.state = {}
+                rows = self.stale_v2()
+                if reason == "fresh":
+                    rows["4"]["first_review_gate_at"] = datetime.fromtimestamp(self.now-1799, timezone.utc).isoformat()
+                elif reason == "exact":
+                    rows["4"]["first_review_gate_base"] = self.state["worklist_main_sha"]
+                elif reason == "reserved":
+                    self.state["dispatches"] = {"review.yml:4": {
+                        "pair": ["c"*40, "a"*40, [None]*3], "expires": self.now+600}}
+                else:
+                    rows["4"].pop("first_review_gate_at")
+                self.assertEqual(self.choose()["pr"], 5)
+                self.assertNotIn("first_refresh_selected", rows["4"])
+
+    def test_changed_author_head_gets_one_read_before_stale_first_reviews(self):
+        rows = self.stale_v2()
+        rows["5"].update(state="awaiting_correction", last_verdict={"decision": "corriger", "head": "c"*40})
+        self.ledger["assignments"]["5"].update(checked_head="d"*40, file_matches=True)
+        self.assertEqual(self.choose()["pr"], 5)
+        self.assertEqual(self.choose()["pr"], 4)
+        self.assertEqual(rows["5"]["last_verdict"]["head"], "c"*40)
+
+    def test_unchanged_correction_does_not_consume_the_only_slot(self):
+        rows = self.stale_v2()
+        rows["5"].update(state="awaiting_correction", last_verdict={"decision": "corriger", "head": "c"*40})
+        rows["4"].clear()
+        self.assertEqual(self.choose()["pr"], 4)
+        self.now += 6 * 3600
+        self.assertEqual(self.choose()["pr"], 5)
 
     def test_hidden_pins_rejoin_after_the_next_visible_snapshot(self):
         grants = deepcopy(self.ledger["assignments"])
