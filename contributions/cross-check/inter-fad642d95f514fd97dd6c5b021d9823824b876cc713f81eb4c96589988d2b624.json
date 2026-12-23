@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-fad642d95f514fd97dd6c5b021d9823824b876cc713f81eb4c96589988d2b624",
+ "conclusion": "garder-distinct",
+ "text": "Non, sauf interposition de personne. En métropole, R. 8253-1 fait due l'amende administrative de L. 8253-1 pour chaque étranger employé en méconnaissance de L. 8251-1 (interdiction d'employer un étranger sans titre) et de L. 8251-2 (interdiction de recourir sciemment aux services d'un employeur d'un tel étranger) ; R. 8253-2 en précise le montant et la réitération. Pour Saint-Pierre-et-Miquelon, R. 8323-2 remplace ces deux références par la seule référence à L. 8323-2, qui interdit d'« engager, conserver à son service ou employer », directement ou par personne interposée, un étranger non autorisé à travailler. Ce texte ne comporte pas d'équivalent de L. 8251-2 : le simple recours aux services d'un employeur d'étrangers sans titre n'y est pas visé et ne peut fonder l'amende, sanction administrative d'interprétation stricte. Seul le donneur d'ordre qui emploie en réalité l'étranger par l'intermédiaire d'un prête-nom tombe sous L. 8323-2 (« par personne interposée »). Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904908", "analysis": "L8323-2 : emploi direct ou interposé."},
+  {"article_id": "LEGIARTI000049996553", "analysis": "R8323-2 : substitution de références."},
+  {"article_id": "LEGIARTI000050030999", "analysis": "R8253-1 : amende par travailleur."},
+  {"article_id": "LEGIARTI000050031269", "analysis": "R8253-2 : montant, réitération."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904908", "LEGIARTI000049996553", "LEGIARTI000050030999", "LEGIARTI000050031269"], "facts": "Entreprise de Saint-Pierre sous-traitant à un employeur d'étrangers sans titre.", "source_outcome": "Pas d'amende pour le donneur d'ordre.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904908", "LEGIARTI000049996553", "LEGIARTI000050030999", "LEGIARTI000050031269"], "facts": "Sous-traitant fictif servant de prête-nom.", "source_outcome": "Emploi par personne interposée, amende.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050031269"], "facts": "Salaires payés spontanément.", "source_outcome": "Plafond réduit à 2 000 fois le MG.", "draft_outcome": "Même solution."}
+ ]
+}
