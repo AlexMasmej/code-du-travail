@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-abaac6a33fce8cdd73ce3b1a7ae0931b2d56a194f971fbeb321d34bc47acff35",
+ "conclusion": "regrouper",
+ "text": "Oui, dans les limites de la demande. L. 3163-2 interdit le travail de nuit des jeunes travailleurs, sauf dérogations accordées à titre exceptionnel par l'inspecteur du travail dans les établissements commerciaux et du spectacle et dans les secteurs fixés par décret, jamais entre minuit et 4 heures hors extrême urgence, et pour les moins de seize ans seulement dans le spectacle. R. 3163-5 fait accorder la dérogation pour une durée maximale d'un an renouvelable, et la répute accordée à défaut de réponse dans les trente jours du dépôt. L'autorisation tacite est une décision implicite d'acceptation : elle a la même portée qu'une décision expresse portant sur la demande telle que présentée. Elle vaut donc pour la durée sollicitée, sans pouvoir excéder un an, et pour les horaires demandés, dans les seules limites que le droit permet : plage horaire propre au secteur fixée par R. 3163-2 à R. 3163-4 (hors lot) et interdiction absolue entre minuit et 4 heures. Une demande excédant ces bornes ne peut être tacitement accordée au-delà. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902790", "analysis": "L3163-2 encadre les dérogations et exclut minuit-4 heures."},
+  {"article_id": "LEGIARTI000054686702", "analysis": "R3163-5 fixe un an maximum et l'acceptation tacite à trente jours."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902790", "LEGIARTI000054686702"], "facts": "Demande d'un an pour un jeune en restauration, sans réponse en trente jours.", "source_outcome": "Autorisation tacite d'un an.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902790", "LEGIARTI000054686702"], "facts": "Demande tacitement acceptée incluant 0 h 30.", "source_outcome": "Sans effet entre minuit et 4 heures.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902790"], "facts": "Mineur de quinze ans dans un commerce.", "source_outcome": "Aucune dérogation possible.", "draft_outcome": "Même solution."}
+ ]
+}
