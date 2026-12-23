@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ef1548fb233480229e700d6cb1312ba5b0621eabb47a0761486cff3baa082bfc",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 6123-3, II, 6°, cite parmi les sources d'études du CREFOP « le Centre d'animation, de ressources et d'information sur la formation-observatoire régional de l'emploi et de la formation professionnelle » (CARIF-OREF). D. 6123-2, dans sa version de 2026, vise « le centre d'animation, de ressources et d'information sur la formation-observatoire régional de l'emploi et de la formation mentionné au 6° de l'article R. 6123-3 » et renvoie sa constitution à la convention de L. 6111-3 (hors lot). Le renvoi exprès au 6° identifie l'organisme sans ambiguïté ; la seule différence est l'omission du mot « professionnelle » dans D. 6123-2, conforme à l'intitulé de sa section, qui ne crée pas une seconde entité. Une harmonisation de la dénomination serait souhaitable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049754296", "analysis": "R6123-3, 6°, cite le CARIF-OREF « de l'emploi et de la formation professionnelle »."},
+  {"article_id": "LEGIARTI000053790106", "analysis": "D6123-2 vise le même centre par renvoi exprès au 6° de R. 6123-3."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049754296", "LEGIARTI000053790106"], "facts": "CREFOP utilisant une étude du CARIF-OREF régional.", "source_outcome": "Même organisme.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049754296", "LEGIARTI000053790106"], "facts": "Convention État-région constituant le CARIF-OREF.", "source_outcome": "Constitution selon D. 6123-2 du centre visé au 6°.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049754296"], "facts": "CREFOP s'appuyant sur une étude de France Travail.", "source_outcome": "Source prévue au 3°.", "draft_outcome": "Même solution."}
+ ]
+}
