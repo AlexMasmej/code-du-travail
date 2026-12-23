@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-13d0f053076ea7fad461ef63321cb4126d5911cbec1fe2143ff9ca1fea6a0d4d",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6241-2, I, permet à l'entreprise disposant d'un CFA de déduire de la part principale de la taxe d'apprentissage (0,59 %) certaines dépenses de formation et versements pour des offres nouvelles, « sous réserve d'un plafonnement précisé par décret ». D. 6241-29 définit les dépenses déductibles de cette part principale : investissements en équipements et matériels pour la formation des apprentis de l'entreprise dans son CFA, et versements concourant aux investissements pour une offre nouvelle formant ses apprentis. D. 6241-32, dans la même section consacrée aux déductions, plafonne à 10 % de la part principale « le montant total des dépenses pouvant être déduites au titre de l'article D. 6142-29 », article qui n'existe pas dans la numérotation du code. Le plafond est celui qu'annonce L. 6241-2, il porte sur la part principale, et la seule disposition définissant des dépenses déductibles de cette part est D. 6241-29 : l'interversion de chiffres (6142 pour 6241) est une erreur matérielle. Le renvoi se lit comme visant D. 6241-29 ; une rectification est souhaitable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043701705", "analysis": "L6241-2 : déduction plafonnée par décret."},
+  {"article_id": "LEGIARTI000044972545", "analysis": "D6241-32 : plafond, renvoi erroné."},
+  {"article_id": "LEGIARTI000044972548", "analysis": "D6241-29 : dépenses déductibles."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043701705", "LEGIARTI000044972545", "LEGIARTI000044972548"], "facts": "Achat d'équipements pour le CFA d'entreprise.", "source_outcome": "Déduction plafonnée à 10 %.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043701705", "LEGIARTI000044972545", "LEGIARTI000044972548"], "facts": "Dépenses excédant le plafond.", "source_outcome": "Excédent ni reporté ni restitué.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044972548"], "facts": "Équipement pour des apprentis d'autres entreprises.", "source_outcome": "Non déductible.", "draft_outcome": "Même solution."}
+ ]
+}
