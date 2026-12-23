@@ -1,0 +1,38 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-e711f769121e45b5d378bdc8fac294d21c084dd81aba4659c550f3d3f3fb231f",
+  "conclusion": "arbitrage-requis",
+  "text": "Sur le fond, les articles L. 8113-7 (section 4, régime général des procès-verbaux de l'inspection du travail et du rapport d'amende administrative) et L. 8113-12 (section 6, régime spécial d'intervention sous numéro d'immatriculation administrative limité au travail illégal de L. 8211-1 et aux infractions des articles 225-4-1 et 225-13 à 225-15-1 du code pénal) ont des objets et des champs d'application distincts et ne doivent pas être fusionnés ; pendant la période de validité courante (du 27 juin 2026 au 31 décembre 2028), ils s'articulent sans contradiction. En revanche, la question de la version de L. 8113-12 à retenir dans le corpus appelle un arbitrage de gouvernance et de périmètre temporel. Le corpus ne contient que la version actuelle de L. 8113-12 (statut ABROGE_DIFF, valable du 27 juin 2026 au 1er janvier 2029 exclus), qui renvoie aux articles 77-2 et 15-4 du code de procédure pénale, sans inclure la version à entrée en vigueur différée au 1er janvier 2029 (VIGUEUR_DIFF). Or, il est impossible de vérifier à droit constant depuis le seul corpus si la version applicable à compter du 1er janvier 2029 se borne à renuméroter les renvois au code de procédure pénale ou modifie également l'articulation avec les actes de procédure et procès-verbaux de L. 8113-7. Par ailleurs, remplacer prématurément la version actuelle par celle de 2029 fausserait le droit applicable jusqu'au 31 décembre 2028, tandis que ne conserver que la version actuelle rend les renvois aux articles 77-2 et 15-4 du code de procédure pénale obsolètes au 1er janvier 2029 (problème commun aux autres articles du corpus expirant le 1er janvier 2029, notamment L. 8114-4, L. 8114-6, L. 8271-3 et L. 8271-6-1). Un arbitrage est donc requis sur la politique du corpus : soit maintenir une photographie strictement datée au droit en vigueur aujourd'hui (avec mention de l'échéance du 1er janvier 2029), soit intégrer conjointement la version différée du 1er janvier 2029 en double état temporel pour permettre sa vérification complète avec L. 8113-7.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000032376386",
+      "analysis": "Article L. 8113-7 (partie législative, section 4, statut VIGUEUR sans date de fin : valid_from 2016-07-01, valid_to_exclusive 2999-01-01) : fixe le régime général des procès-verbaux dressés par les agents de contrôle de l'inspection du travail (L. 8112-1) et fonctionnaires assimilés (force probante jusqu'à preuve du contraire, transmission au procureur de la République et au préfet, information préalable de la personne visée, faculté de rapport d'amende administrative). Ne dépend pas des numéros d'articles du code de procédure pénale et reste inchangé au 1er janvier 2029."
+    },
+    {
+      "article_id": "LEGIARTI000054316647",
+      "analysis": "Article L. 8113-12 (partie législative, section 6, statut ABROGE_DIFF : valid_from 2026-06-27, valid_to_exclusive 2029-01-01) : autorise l'identification par numéro d'immatriculation administrative dans les opérations de contrôle et actes de procédure subséquents (dont les procès-verbaux de L. 8113-7) pour les infractions de L. 8211-1 et des art. 225-4-1 et 225-13 à 225-15-1 du code pénal, et renvoie aux articles 77-2 (II) et 15-4, IV (III) du code de procédure pénale. La version appelée à la remplacer au 1er janvier 2029 est absente du corpus, empêchant toute validation à droit constant au-delà du 31 décembre 2028."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "facts": "Entre le 27 juin 2026 et le 31 décembre 2028, un agent de contrôle de l'inspection du travail autorisé au titre du I de L. 8113-12 dresse un procès-verbal en application de L. 8113-7 pour des faits de travail illégal (L. 8211-1) en s'identifiant par son numéro d'immatriculation administrative ; le procureur de la République est saisi d'une demande de communication d'identité dans le cadre de l'article 77-2 du code de procédure pénale.",
+      "article_ids": [
+        "LEGIARTI000032376386",
+        "LEGIARTI000054316647"
+      ],
+      "source_outcome": "Pendant toute la période de validité de la version du corpus (jusqu'au 31 décembre 2028), L. 8113-7 et L. 8113-12 s'articulent sans difficulté : le procès-verbal dressé et transmis selon L. 8113-7 bénéficie valablement de l'identification anonymisée de L. 8113-12, avec application directe des renvois aux articles 77-2 et 15-4 (IV) du code de procédure pénale.",
+      "draft_outcome": "Aucun changement jusqu'au 31 décembre 2028 : les deux articles demeurent distincts et pleinement applicables dans la rédaction présente au corpus."
+    },
+    {
+      "kind": "limite",
+      "facts": "À compter du 1er janvier 2029, un procès-verbal est dressé en application de L. 8113-7 sous numéro d'immatriculation administrative (L. 8113-12) et donne lieu soit à une requête de communication d'identité devant le procureur de la République, soit à des poursuites pénales pour révélation de l'identité de l'agent.",
+      "article_ids": [
+        "LEGIARTI000032376386",
+        "LEGIARTI000054316647"
+      ],
+      "source_outcome": "La version de L. 8113-12 reprise par le corpus (statut ABROGE_DIFF, valid_to_exclusive 2029-01-01) n'est plus applicable à compter du 1er janvier 2029 ; la nouvelle version qui la remplace à cette date étant absente du corpus, celui-ci ne permet ni de lire la numérotation applicable des renvois au code de procédure pénale (anciens art. 77-2 et 15-4), ni de vérifier si l'articulation avec les procès-verbaux de L. 8113-7 demeure strictement inchangée.",
+      "draft_outcome": "Arbitrage requis sur le périmètre temporel du corpus : soit conserver uniquement la version en vigueur à la date du corpus avec signalement explicite de son expiration au 1er janvier 2029, soit ajouter la version différée applicable au 1er janvier 2029 en gestion bi-temporelle (sans écraser la version en vigueur avant 2029) pour permettre sa confrontation complète avec L. 8113-7."
+    }
+  ]
+}
