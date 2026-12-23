@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a2d815ab2db545ef1d11baa08a84dd42e51f2cdeafbeadd06b9a455c797fc6bf",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4624-15 (visite d'information et de prévention) et R. 4624-27 (examen d'aptitude du suivi individuel renforcé) dispensent d'une nouvelle visite à l'embauche lorsque le travailleur a été vu récemment, occupe un emploi identique aux risques équivalents, n'a fait l'objet d'aucune mesure ni inaptitude, et que le professionnel de santé ou « le médecin du travail intéressé » est en possession du dernier document de suivi. La dispense s'apprécie à l'embauche, au regard du suivi qui commence : le médecin « intéressé » est celui qui aurait dû réaliser l'examen, c'est-à-dire le médecin du service de prévention et de santé au travail auquel adhère le nouvel employeur. C'est lui qui doit détenir le dernier avis d'aptitude pour pouvoir s'en dispenser. Les deux formules expriment la même exigence, adaptée au professionnel compétent pour chaque type de visite. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033769066", "analysis": "R4624-15 : dispense de VIP."},
+  {"article_id": "LEGIARTI000033769096", "analysis": "R4624-27 : dispense d'examen d'aptitude."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033769066", "LEGIARTI000033769096"], "facts": "Cariste réembauché, avis d'aptitude transmis au médecin du nouveau service.", "source_outcome": "Examen non requis.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033769066", "LEGIARTI000033769096"], "facts": "Avis détenu seulement par l'ancien service.", "source_outcome": "Examen requis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769066"], "facts": "Travailleur de nuit vu il y a quatre ans.", "source_outcome": "Nouvelle VIP requise.", "draft_outcome": "Même solution."}
+ ]
+}
