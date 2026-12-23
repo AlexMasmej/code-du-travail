@@ -1,0 +1,78 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-841080c82d6af82f74ffcae56304c227cd844f70f50cc2a40f384ee7cfd26e09",
+ "conclusion": "garder-distinct",
+ "text": "Seulement l'entretien et la consigne. R. 4722-1 permet à l'agent de contrôle de demander à l'employeur de faire procéder par un organisme accrédité aux contrôles et mesures vérifiant la conformité de l'aération et de l'assainissement aux articles R. 4222-6 à R. 4222-17, R. 4222-20 et R. 4222-21. Cette liste, qui ouvre une prérogative coûteuse pour l'employeur, est limitative ; elle exclut R. 4222-4 (choix entre ventilation mécanique et ventilation naturelle permanente par ouvrants accessibles) et R. 4222-5 (volume minimal de 15 m³ par occupant pour les bureaux aérés par ouvrants). Pour un bureau aéré exclusivement par ses fenêtres, R. 4222-6 (débits d'air neuf en ventilation mécanique) et R. 4222-17 (recyclage) sont sans objet. Sur ce fondement, l'agent ne peut donc exiger que la vérification de l'entretien des ouvrants et installations (R. 4222-20) et de la consigne d'utilisation (R. 4222-21). Le volume par occupant, simple donnée géométrique, peut être constaté par l'agent lui-même et faire l'objet de ses suites ordinaires (observations, mise en demeure), mais non d'une vérification imposée par R. 4722-1. Les régimes restent distincts.",
+ "sources": [
+  {
+   "article_id": "LEGIARTI000018532294",
+   "analysis": "Entretien et contrôle des installations."
+  },
+  {
+   "article_id": "LEGIARTI000018532328",
+   "analysis": "Débits en ventilation mécanique."
+  },
+  {
+   "article_id": "LEGIARTI000018532330",
+   "analysis": "Volume minimal en ventilation naturelle."
+  },
+  {
+   "article_id": "LEGIARTI000018532332",
+   "analysis": "Choix du mode d'aération."
+  },
+  {
+   "article_id": "LEGIARTI000036483604",
+   "analysis": "Consigne d'utilisation."
+  },
+  {
+   "article_id": "LEGIARTI000036483608",
+   "analysis": "Recyclage de l'air."
+  },
+  {
+   "article_id": "LEGIARTI000041541463",
+   "analysis": "Liste limitative des vérifications."
+  }
+ ],
+ "cases": [
+  {
+   "kind": "nominal",
+   "article_ids": [
+    "LEGIARTI000018532294",
+    "LEGIARTI000018532328",
+    "LEGIARTI000018532330",
+    "LEGIARTI000018532332",
+    "LEGIARTI000036483604",
+    "LEGIARTI000036483608",
+    "LEGIARTI000041541463"
+   ],
+   "facts": "Bureau aéré par fenêtres ; demande de vérification du volume par occupant.",
+   "source_outcome": "Hors liste de R. 4722-1.",
+   "draft_outcome": "Même solution."
+  },
+  {
+   "kind": "exception",
+   "article_ids": [
+    "LEGIARTI000018532294",
+    "LEGIARTI000018532328",
+    "LEGIARTI000018532330",
+    "LEGIARTI000018532332",
+    "LEGIARTI000036483604",
+    "LEGIARTI000036483608",
+    "LEGIARTI000041541463"
+   ],
+   "facts": "Même bureau ; demande de vérification de la consigne et de l'entretien.",
+   "source_outcome": "Demande fondée.",
+   "draft_outcome": "Même solution."
+  },
+  {
+   "kind": "limite",
+   "article_ids": [
+    "LEGIARTI000041541463",
+    "LEGIARTI000018532328"
+   ],
+   "facts": "Bureau ventilé mécaniquement.",
+   "source_outcome": "Mesure des débits exigible.",
+   "draft_outcome": "Même solution."
+  }
+ ]
+}
