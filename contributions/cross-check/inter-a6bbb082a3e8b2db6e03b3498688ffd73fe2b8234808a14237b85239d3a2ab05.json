@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a6bbb082a3e8b2db6e03b3498688ffd73fe2b8234808a14237b85239d3a2ab05",
+ "conclusion": "arbitrage-requis",
+ "text": "À la lettre, auprès des organismes de la rédaction initiale de R. 6323-41, mais ce résultat est incertain pour Mayotte. R. 6323-41 fait recueillir par la Caisse des dépôts et consignations, pour chaque prestataire de formation référencé sur le service dématérialisé du compte personnel de formation, ses numéros d'identification et la confirmation de sa régularité fiscale et sociale, auprès des Urssaf et caisses générales (L. 213-1, L. 225-1, L. 752-4 du code de la sécurité sociale), des caisses de mutualité sociale agricole (L. 723-2 et L. 723-11 du code rural) et de l'administration fiscale. R. 6523-29 remplace, pour Mayotte, cette liste par la caisse de sécurité sociale de Mayotte de l'ordonnance du 20 décembre 1996, « sauf en ce qui concerne les non-salariés agricoles mentionnés au premier alinéa de l'article L. 781-44 du code rural » (hors lot). Pour ces derniers, faute de substitution, la liste initiale demeure : la Caisse des dépôts s'adresse aux organismes de mutualité sociale agricole visés par L. 723-2 et L. 723-11, ce qui suppose que l'un d'eux soit compétent pour les non-salariés agricoles mahorais ; les Urssaf et caisses générales métropolitaines ne le sont pas. Le texte ne désigne pas l'organisme effectivement compétent à Mayotte. Arbitrage requis : nommer, pour les prestataires non-salariés agricoles de Mayotte, l'organisme auprès duquel les éléments sont recueillis.",
+ "sources": [
+  {"article_id": "LEGIARTI000050919896", "analysis": "R6323-41 fait recueillir par la Caisse des dépôts auprès des organismes sociaux et du fisc l'identification et la régularité des prestataires de formation référencés."},
+  {"article_id": "LEGIARTI000051470304", "analysis": "R6523-29 substitue pour Mayotte la caisse de sécurité sociale de Mayotte, sauf pour les non-salariés agricoles de L. 781-44 du code rural."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000050919896", "LEGIARTI000051470304"], "facts": "Un organisme de formation mahorais salarié est référencé sur Mon Compte Formation.", "source_outcome": "Éléments recueillis auprès de la caisse de sécurité sociale de Mayotte.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000050919896", "LEGIARTI000051470304"], "facts": "Un exploitant agricole de Mayotte dispense des formations et se référence comme prestataire.", "source_outcome": "Organismes de la liste initiale à la lettre ; organisme compétent non désigné.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050919896"], "facts": "En métropole, un prestataire n'est pas à jour de ses cotisations.", "source_outcome": "Absence de confirmation de régularité transmise à la Caisse des dépôts.", "draft_outcome": "Même solution."}
+ ]
+}
