@@ -1,0 +1,43 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-d889df79aaa0bd8de75d0404455c2481b4f3e40634f19abe5cc94148a8df55e0",
+  "conclusion": "regrouper",
+  "text": "Oui : « section III » et « section 3 » désignent la même subdivision, celle des dérogations pour les jeunes de quinze à dix-huit ans. Le chapitre n’a qu’une troisième section, et R. 4153-40, qui s’y trouve, vise en retour les travaux susceptibles de dérogation de la section 2, où figure D. 4153-30. Rédaction proposée au III de D. 4153-30 : « dans les conditions et selon les modalités prévues à la section 3 du présent chapitre et à l’article R. 4323-61 ». Le reste est inchangé. Le renvoi à R. 4323-61 reste cumulatif : il s’ajoute aux conditions de la section 3 et ne les remplace pas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018531391",
+      "analysis": "R. 4323-61 (version du 1er mai 2008) règle le recours au système d’arrêt de chute lorsque la protection collective est impossible : chute libre limitée, travailleur jamais seul, notice de l’employeur. Il vaut pour tous les travailleurs et n’est pas touché par la numérotation du chapitre sur les jeunes."
+    },
+    {
+      "article_id": "LEGIARTI000030493270",
+      "analysis": "D. 4153-30 (version du 2 mai 2015) interdit aux jeunes les travaux en hauteur sans protection collective et permet d’y déroger avec une protection individuelle. Le chiffre romain est une différence d’écriture : le III de l’article, lui, est un paragraphe, ce qui rend « section III » source de confusion."
+    },
+    {
+      "article_id": "LEGIARTI000033769318",
+      "analysis": "R. 4153-40 (version du 1er janvier 2017) appartient à la section 3 et fixe les conditions de l’affectation des jeunes en formation : évaluation, prévention, formation, encadrement, avis médical et déclaration. Il emploie « section 2 du présent chapitre », en chiffres arabes."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000018531391", "LEGIARTI000030493270", "LEGIARTI000033769318"],
+      "facts": "Un apprenti de dix-sept ans doit travailler en hauteur à un endroit où la protection collective est impossible. La déclaration est faite, toutes les conditions de R. 4153-40 sont remplies, la formation au port de l’équipement est donnée et les règles de R. 4323-61 sont respectées.",
+      "source_outcome": "Le III de D. 4153-30 renvoie à la section contenant R. 4153-40, et à R. 4323-61. Les deux séries de conditions sont remplies : la dérogation est possible.",
+      "draft_outcome": "Les conditions de la section 3 et de R. 4323-61 sont remplies. La dérogation est possible. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000018531391", "LEGIARTI000030493270", "LEGIARTI000033769318"],
+      "facts": "Même apprenti et même travail, mais aucune déclaration n’a été envoyée et aucun avis médical n’a été rendu. L’employeur soutient qu’il n’existe pas de « section III » et que R. 4323-61 suffit.",
+      "source_outcome": "La section III est la section 3. R. 4153-40 s’applique en plus de R. 4323-61 et n’est pas respecté : l’affectation est interdite.",
+      "draft_outcome": "Les conditions de la section 3 manquent. L’affectation est interdite. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000018531391", "LEGIARTI000030493270", "LEGIARTI000033769318"],
+      "facts": "Toutes les conditions de R. 4153-40 sont remplies pour un autre apprenti, qui porte un système d’arrêt de chute. Il est cependant laissé seul en hauteur.",
+      "source_outcome": "R. 4323-61 interdit de laisser seul un travailleur utilisant cet équipement. Le III de D. 4153-30 exigeant aussi son respect, l’affectation n’est pas régulière.",
+      "draft_outcome": "Les conditions de R. 4323-61 ne sont pas remplies. L’affectation n’est pas régulière. Le résultat est le même."
+    }
+  ]
+}
