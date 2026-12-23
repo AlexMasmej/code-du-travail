@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ed476424c018deae95290f325f7b0c64e5b36e963cacd59cc7a90ff5167a11ea",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 4543-1 délimite le champ des sections 2 à 6 du chapitre : interventions de vérification, de maintenance, de contrôle technique, travaux de réparation et de transformation sur les ascenseurs, monte-charges, escaliers mécaniques et équipements analogues installés à demeure, sans préjudice du titre Ier du livre. R. 4543-25 réserve la section 7 au montage et au démontage des ascenseurs, sans préjudice du titre III du livre (hors lot : prévention des risques des opérations de bâtiment et de génie civil). L'énumération de R. 4543-1 est limitative et n'inclut ni le montage ni le démontage ; le pouvoir réglementaire a consacré à ces opérations une section propre et un renvoi distinct au titre III, propre aux chantiers. Les sections 2 à 6 ne s'appliquent donc pas au montage ou au démontage, sauf si une opération de maintenance ou de transformation au sens de R. 4543-1 est menée au cours du même chantier. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000019940043", "analysis": "R4543-25 soumet le montage et le démontage des ascenseurs à la section 7 et au titre III."},
+  {"article_id": "LEGIARTI000019940113", "analysis": "R4543-1 limite les sections 2 à 6 à la maintenance, au contrôle, à la réparation et à la transformation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019940043", "LEGIARTI000019940113"], "facts": "Maintenance annuelle d'un ascenseur d'immeuble.", "source_outcome": "Sections 2 à 6.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019940043", "LEGIARTI000019940113"], "facts": "Montage d'un ascenseur neuf sur un chantier de construction.", "source_outcome": "Section 7 et titre III ; pas les sections 2 à 6.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019940113"], "facts": "Transformation d'un trottoir roulant existant.", "source_outcome": "Sections 2 à 6.", "draft_outcome": "Même solution."}
+ ]
+}
