@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-84e0fcf4b431e9cd58155d4c89d9a5d2028ca757014671842dad67d0d3d2a8a1",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1251-33-1, issu de la loi du 21 décembre 2022 (marché du travail), fait informer France Travail par l'entreprise utilisatrice du refus, par un intérimaire, d'une proposition de CDI pour occuper le même emploi ou un emploi similaire au même lieu à l'issue de sa mission. R. 1251-3-1 en fixe les modalités : notification à date certaine avant le terme de la mission, délai raisonnable de réflexion valant refus en cas de silence, information dématérialisée de France Travail dans le mois avec descriptif de l'emploi, délai et date du refus. L. 5422-1, I, dernier alinéa, en tire la conséquence : deux refus de CDI dans ces conditions sur douze mois privent du bénéfice de l'allocation au titre du 1°, sauf emploi en CDI sur la période. L. 1251-33-1 est la base légale commune aux deux articles du corpus et définit les conditions (emploi identique ou similaire, même lieu, rémunération au moins équivalente) dont dépendent l'obligation d'information et la sanction. Son absence prive le lecteur de ces critères ; le corpus doit le reprendre. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048590547", "analysis": "L5422-1, I : sanction des refus."},
+  {"article_id": "LEGIARTI000048711690", "analysis": "R1251-3-1 : procédure d'information."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048590547", "LEGIARTI000048711690"], "facts": "Intérimaire refusant deux CDI similaires en un an.", "source_outcome": "Allocation refusée au titre du 1°.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048590547", "LEGIARTI000048711690"], "facts": "CDI proposé sur un autre site.", "source_outcome": "Refus non pris en compte.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048711690"], "facts": "Information de France Travail après six semaines.", "source_outcome": "Délai d'un mois dépassé.", "draft_outcome": "Même solution."}
+ ]
+}
