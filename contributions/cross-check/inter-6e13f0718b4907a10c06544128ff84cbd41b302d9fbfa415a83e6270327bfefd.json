@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6e13f0718b4907a10c06544128ff84cbd41b302d9fbfa415a83e6270327bfefd",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1111-2 fixe les règles de calcul des effectifs « pour la mise en oeuvre des dispositions du présent code » : CDI à temps plein et travailleurs à domicile en entier ; CDD, intermittents, salariés mis à disposition présents depuis un an et intérimaires au prorata de leur présence sur douze mois, sauf remplacement d'un salarié absent ; temps partiels au prorata de leur horaire. D. 1142-2 et D. 1142-2-1 fixent les indicateurs de l'index de l'égalité professionnelle selon que l'entreprise compte plus de deux cent cinquante salariés (cinq indicateurs) ou de cinquante à deux cent cinquante (quatre indicateurs). D. 1142-8, second alinéa, accorde trois ans à l'entreprise qui atteint cinquante salariés et précise que le calcul suit L. 1111-2, L. 1111-3 et L. 1251-54 (hors lot). Ce rappel ne crée pas une règle propre au seuil de cinquante : il réitère le droit commun, qui s'applique de lui-même à tout seuil d'effectif du code, dont celui de deux cent cinquante. Seules les modalités de décompte des salariés pris en compte pour le calcul des indicateurs eux-mêmes relèvent des annexes. Les quatre articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019353569", "analysis": "L1111-2 fixe le mode de calcul des effectifs pour toutes les dispositions du code."},
+  {"article_id": "LEGIARTI000038026011", "analysis": "D1142-2 fixe cinq indicateurs pour les entreprises de plus de 250 salariés."},
+  {"article_id": "LEGIARTI000038026015", "analysis": "D1142-2-1 fixe quatre indicateurs pour les entreprises de 50 à 250 salariés."},
+  {"article_id": "LEGIARTI000045250066", "analysis": "D1142-8 accorde trois ans à l'entreprise franchissant 50 salariés et renvoie au calcul de L. 1111-2."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019353569", "LEGIARTI000038026011"], "facts": "Une entreprise compte 240 CDI à temps plein et 20 intérimaires présents toute l'année.", "source_outcome": "260 salariés : cinq indicateurs de D. 1142-2.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019353569", "LEGIARTI000038026015"], "facts": "Les 20 intérimaires remplacent des salariés en congé maternité.", "source_outcome": "Exclus : 240 salariés, quatre indicateurs de D. 1142-2-1.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038026015", "LEGIARTI000045250066"], "facts": "Une entreprise de 45 salariés passe à 52 salariés en équivalent temps plein.", "source_outcome": "Trois ans pour appliquer les obligations liées au seuil de 50.", "draft_outcome": "Même solution."}
+ ]
+}
