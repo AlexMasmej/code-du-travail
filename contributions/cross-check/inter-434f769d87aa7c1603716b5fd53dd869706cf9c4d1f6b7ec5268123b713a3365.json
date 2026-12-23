@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-434f769d87aa7c1603716b5fd53dd869706cf9c4d1f6b7ec5268123b713a3365",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas au titre de R. 4216-17. Cet article, qui relève des obligations du maître d'ouvrage lors de la conception des bâtiments, renvoie aux articles R. 4227-16 et R. 4227-18 à R. 4227-20 (règles de conception et d'installation du chauffage) et aux réglementations particulières, en omettant délibérément R. 4227-17. Celui-ci interdit de remplir les réservoirs des appareils de chauffage en fonctionnement ou dans une pièce comportant des flammes, éléments incandescents ou surfaces de plus de 100 °C : c'est une règle d'utilisation qui s'impose à l'employeur, non une règle de construction. L'employeur organise le remplissage à l'arrêt ou hors de ces pièces ; le maître d'ouvrage n'est pas tenu de concevoir un local de remplissage distinct, même si une telle conception facilite le respect de la règle. Les deux articles restent distincts. R. 4216-17 cesse d'être en vigueur au 1er janvier 2027.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532109", "analysis": "R4227-17 : interdiction de remplissage, utilisation."},
+  {"article_id": "LEGIARTI000018532402", "analysis": "R4216-17 : conception, renvoi sélectif."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532109", "LEGIARTI000018532402"], "facts": "Atelier neuf chauffé par poêles à fioul, sans local de remplissage.", "source_outcome": "Conception conforme, remplissage à l'arrêt.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532109", "LEGIARTI000018532402"], "facts": "Remplissage d'un poêle allumé.", "source_outcome": "Interdit à l'employeur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532109"], "facts": "Pièce avec four à 250 °C.", "source_outcome": "Remplissage interdit dans la pièce.", "draft_outcome": "Même solution."}
+ ]
+}
