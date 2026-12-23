@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8159051f989db9bd22c7840b0dd6fdde8849242b32ff25be6e70d97609c944c6",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5132-15-1 fixe à vingt heures la durée hebdomadaire minimale du salarié en CDD d'insertion d'un atelier et chantier d'insertion, mais permet d'y déroger en cas de cumul avec un autre contrat à temps partiel, afin d'atteindre une durée globale correspondant à un temps plein ou au moins égale à la durée minimale de L. 3123-27 (vingt-quatre heures, à défaut d'accord de branche). D. 5132-43-14 organise cette dérogation : autorisation du préfet après examen de la situation par la structure, au plus tôt quatre mois après l'entrée en parcours, pour six mois renouvelables une fois. La condition de durée globale étant posée par la loi comme objet même de la dérogation, le préfet doit la vérifier au vu des deux contrats avant d'autoriser, même si le décret ne la rappelle pas. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033019953", "analysis": "L3123-27 : 24 heures."},
+  {"article_id": "LEGIARTI000042674137", "analysis": "L5132-15-1 : dérogation pour cumul."},
+  {"article_id": "LEGIARTI000043992080", "analysis": "D5132-43-14 : autorisation préfectorale."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033019953", "LEGIARTI000042674137", "LEGIARTI000043992080"], "facts": "CDDI de 12 h et emploi de 14 h ailleurs.", "source_outcome": "26 h, dérogation possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033019953", "LEGIARTI000042674137", "LEGIARTI000043992080"], "facts": "CDDI de 12 h et emploi de 8 h.", "source_outcome": "20 h, refus.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043992080"], "facts": "Demande après deux mois de parcours.", "source_outcome": "Prématurée.", "draft_outcome": "Même solution."}
+ ]
+}
