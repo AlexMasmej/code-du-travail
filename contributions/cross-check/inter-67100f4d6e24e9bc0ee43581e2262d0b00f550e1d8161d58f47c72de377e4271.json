@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-67100f4d6e24e9bc0ee43581e2262d0b00f550e1d8161d58f47c72de377e4271",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne règle pas la portée temporelle. L. 5424-13 organise le versement de l'indemnité journalière d'intempéries du BTP, l'exclut pour le salarié inapte, en cas de cumul avec d'autres indemnités, et la fait cesser lorsque le salarié exerce une autre activité salariée pendant l'arrêt. D. 5424-19 ajoute une cause de perte : le refus d'exécuter les travaux réalisables pendant l'intempérie (atelier, bureau). Les deux causes sont indépendantes et se cumulent : chacune suffit à priver le salarié de l'indemnité. En revanche, D. 5424-19 ne dit pas si la perte vaut pour toute la période d'arrêt ou seulement à compter du refus. La logique de L. 5424-13 (« cesse d'être due ») et le caractère de sanction d'un comportement plaident pour une perte à compter du refus, les heures antérieures restant indemnisables ; mais la formule « perd son droit à indemnisation », sans borne, autorise une lecture couvrant tout l'arrêt. Un arbitrage est requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903892", "analysis": "L5424-13 : cessation de l'indemnité."},
+  {"article_id": "LEGIARTI000018524904", "analysis": "D5424-19 : perte en cas de refus."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903892", "LEGIARTI000018524904"], "facts": "Arrêt de cinq jours, refus d'atelier le troisième jour.", "source_outcome": "Deux premiers jours indemnisés ou non selon lecture.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903892", "LEGIARTI000018524904"], "facts": "Aucun travail réalisable proposé.", "source_outcome": "Indemnité due.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903892"], "facts": "Salarié travaillant ailleurs pendant l'arrêt.", "source_outcome": "Indemnité cesse.", "draft_outcome": "Même solution."}
+ ]
+}
