@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a3b3a8f710685ed5c239fab699a7fa51b3e4030065a6ded0ea9fa6f468a6a9b1",
+ "conclusion": "regrouper",
+ "text": "Oui, mais seulement pour la période passée en centre de formation d'apprentis et après conclusion du contrat. R. 6222-1-1 permet aux jeunes atteignant quinze ans avant la fin de l'année civile, ayant achevé le premier cycle du secondaire, de débuter leur formation sous statut scolaire « soit dans un lycée professionnel, soit dans un centre de formation d'apprentis ». R. 6332-25, VI, prévoit que, « dans le cas prévu aux articles L. 6222-12-1 et R. 6222-1-1, et après conclusion d'un contrat d'apprentissage », le montant versé par l'opérateur de compétences au CFA « prend en compte la période passée en centre de formation d'apprentis préalable à la signature du contrat ». Le texte ne vise que le temps passé en CFA : la période accomplie sous statut scolaire en lycée professionnel n'est pas financée par l'opérateur, le CFA n'ayant alors rien dispensé. La prise en compte suppose en outre qu'un contrat soit effectivement conclu ; à défaut, aucun versement n'est dû au titre de cette période. Le montant s'ajoute à la prise en charge calculée au prorata des jours du contrat (III). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000029444348", "analysis": "R6222-1-1 ouvre le statut scolaire en lycée professionnel ou en CFA."},
+  {"article_id": "LEGIARTI000051821081", "analysis": "R6332-25, VI, prend en compte la seule période en CFA."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000029444348", "LEGIARTI000051821081"], "facts": "Élève de 14 ans en CFA sous statut scolaire de septembre à janvier, contrat signé en janvier.", "source_outcome": "Période en CFA prise en compte.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000029444348", "LEGIARTI000051821081"], "facts": "Élève passé par un lycée professionnel avant son contrat.", "source_outcome": "Période en lycée non financée par l'OPCO.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051821081"], "facts": "Aucun contrat conclu après la période en CFA.", "source_outcome": "Pas de versement.", "draft_outcome": "Même solution."}
+ ]
+}
