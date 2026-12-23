@@ -62,6 +62,18 @@ Omettre `--lot` pour parcourir le manuscrit. Avec un lot, ajouter `--proposition
 - `pistes_integrees` classe les passages répétés dans des sections distinctes du lot, avec au moins un renvoi interne commun confirmé par les liens du corpus. Les articles signalés sont exclus comme sources et comme cibles communes. Le volume répété ne préjuge pas du gain possible. Relire notamment le sens de « au I » dans chaque article et conserver les délais propres à chaque situation.
 - `signalements` distingue le corps du texte, la note et les sections regroupées. Le comptage porte sur les numéros explicites préfixés par L, R ou D. La valeur `null` impose une lecture manuelle. Vérifier toujours le code, la subdivision, les bornes et les exceptions. Un numéro identique peut changer de portée et une reprise par « cette date » peut faire baisser le compte. Aucun signalement ne justifie à lui seul une suppression ou une correction.
 
+### Comparer un lot confirmé aux autres chapitres
+
+Avec les deux relevés ci-dessus et l’identifiant de votre lot confirmé dans `LOT`, lancez la comparaison depuis une copie propre de `main`.
+
+```sh
+python3 scripts/audit.py variantes "$dossier" --lot "$LOT"
+```
+
+Le filtre conserve les paires du classement global où le lot figure à gauche ou à droite. Dans `pairs`, comparez les extraits, les écarts et les deux sources complètes avec leurs notes. `common_words` compte les mots communs de ces seules paires. `exact_groups` situe séparément les répétitions exactes de texte ou de notes. Le nombre d’articles exclus sur signalement reste global. Sans `--lot`, la commande rend le classement complet des variantes. Les mesures de `repetitions --measure` portent toujours sur le manuscrit entier.
+
+Par exemple, une même procédure garde-t-elle le même délai en l’absence de réponse ? Vérifiez les renvois dans les deux sens et cherchez un cas où l’issue change. Dans le champ facultatif [`cross_lot`](docs/review.md#vérification-inter-lots) de votre fiche `simplify` ou `red-team`, conservez les pistes existantes et ajoutez la question précise dans `question`, avec `left.article_id` et `right.article_id` dans `article_ids`. Ne modifiez que votre fiche. Ce repérage n’attribue aucun lot, n’autorise aucune coupe et ne mesure aucun gain.
+
 ## Réutilisation
 
 Le logiciel et sa documentation sont distribués sous [licence MIT](LICENSE). Les rédactions et analyses originales soumises pour publication sont proposées sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). La provenance et les conditions de réutilisation du corpus juridique sont précisées dans son manifeste. Les contributeurs sont crédités dans l’historique public des PR.

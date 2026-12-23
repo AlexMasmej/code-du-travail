@@ -657,17 +657,30 @@ def variants(source, records, flagged, exact):
     return selected
 
 
-def variantes(directory):
+def variantes(directory, unit=None):
     base = revision()
+    manifest, source = load_corpus(ROOT)
+    if unit is not None and unit not in source:
+        raise ValueError(f"Lot inconnu : {unit}")
     report = renvois(ROOT, read_alerts(directory))
     flagged = {item["article_id"] for item in report["signalements"]}
-    manifest, source = load_corpus(ROOT)
     records = get_contributions(ROOT, "simplify", source)
-    pairs = variants(source, records, flagged, inventory(source, records, flagged))
+    exact = inventory(source, records, flagged)
+    pairs = variants(source, records, flagged, exact)
     if revision() != base:
         raise ValueError("La base a avancé. Relancer sur la nouvelle révision.")
-    return dict(base=base, source_date=manifest["as_of"], flagged_excluded=len(flagged),
-                advisory_only=True, common_words=sum(p["common_words"] for p in pairs), pairs=pairs)
+    result = dict(base=base, source_date=manifest["as_of"], flagged_excluded=len(flagged), advisory_only=True)
+    if unit is not None:
+        # Filter only after both global selections. A paragraph cannot acquire a new partner here.
+        pairs = [p for p in pairs if unit in (p["left"]["lot"], p["right"]["lot"])]
+        fields = ("lot", "number", "article_id", "first_line", "last_line")
+        result["lot"] = unit
+        result["exact_groups"] = [
+            dict(kind=f["kind"], members=[{k: m[k] for k in fields} for m in f["members"]])
+            for f in exact if any(m["lot"] == unit for m in f["members"])
+        ]
+    result.update(common_words=sum(p["common_words"] for p in pairs), pairs=pairs)
+    return result
 
 
 def repetitions(directory, measure_pages=False, preview=None):
@@ -730,11 +743,16 @@ if __name__ == "__main__":
     repeat.add_argument("--preview", type=Path, help="Épreuve des notes uniquement, nouveau PDF hors du dépôt")
     near = sub.add_parser("variantes", help="Comparer les passages proches entre chapitres, sans réécriture")
     near.add_argument("directory", type=Path, help="Dossier contenant les deux relevés de renvois")
+    near.add_argument("--lot", help="Limiter la sélection globale aux paires et groupes exacts touchant ce lot")
     args = parser.parse_args()
     if args.mode == "repetitions":
         print(json.dumps(repetitions(args.directory, args.measure, args.preview), ensure_ascii=False, indent=2))
     elif args.mode == "variantes":
-        print(json.dumps(variantes(args.directory), ensure_ascii=False, indent=2))
+        try:
+            result = variantes(args.directory, args.lot)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
     elif args.mode == "draw":
         draw(args.root, args.output, args.seed, args.size)
     elif args.mode == "renvois":
