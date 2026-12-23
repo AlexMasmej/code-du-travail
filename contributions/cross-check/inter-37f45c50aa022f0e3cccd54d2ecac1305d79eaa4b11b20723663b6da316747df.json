@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-37f45c50aa022f0e3cccd54d2ecac1305d79eaa4b11b20723663b6da316747df",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4121-1 impose à l'employeur de transcrire et mettre à jour dans un document unique les résultats de l'évaluation des risques menée en application de L. 4121-3 (hors lot), avec un inventaire des risques par unité de travail. Il n'existe pas d'autre document d'évaluation des risques de portée générale. R. 4453-21 (dépassement des valeurs limites relatives aux effets sensoriels des champs électromagnétiques) fait consigner la justification de l'absence d'alternative dans le « document unique d'évaluation des risques » ; R. 4453-28 (même dépassement pour les effets sur la santé, en imagerie par résonance magnétique médicale) emploie « document d'évaluation des risques ». Les deux articles, issus du même décret et de structure identique, désignent le même document : l'omission de « unique » est rédactionnelle. Aucun document spécifique aux champs électromagnétiques n'est prévu par ailleurs. Les trois articles se lisent ensemble ; l'harmonisation sur « document unique d'évaluation des risques » est souhaitable.",
+ "sources": [
+  {"article_id": "LEGIARTI000023795562", "analysis": "R4121-1 institue le document unique où l'employeur transcrit l'évaluation des risques."},
+  {"article_id": "LEGIARTI000036483767", "analysis": "R4453-28 fait consigner dans le « document d'évaluation des risques » la justification du dépassement des VLE santé en IRM."},
+  {"article_id": "LEGIARTI000036483769", "analysis": "R4453-21 fait consigner dans le document unique la justification du dépassement des VLE effets sensoriels."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000023795562", "LEGIARTI000036483769"], "facts": "Un employeur justifie un dépassement des VLE effets sensoriels lors de soudures par induction.", "source_outcome": "Justification portée au document unique.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000023795562", "LEGIARTI000036483767"], "facts": "Un hôpital justifie le dépassement des VLE santé pour un manipulateur en IRM.", "source_outcome": "Justification portée au même document unique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036483767", "LEGIARTI000036483769"], "facts": "L'hôpital tient un registre séparé pour l'IRM, non intégré au document unique.", "source_outcome": "Insuffisant : la justification doit figurer au document unique.", "draft_outcome": "Même solution."}
+ ]
+}
