@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-388ae114f747244a35671516d27c4e7f97ff273fa2c05052252b7284cce03997",
+ "conclusion": "regrouper",
+ "text": "En règle générale, oui. R. 4213-3 (obligation du maître d'ouvrage) exige que les locaux de travail comportent, à hauteur des yeux, des baies transparentes « donnant sur l'extérieur », sauf incompatibilité avec les activités. R. 4223-10 (obligation de l'employeur) impose des commandes d'éclairage facilement accessibles, munies de voyants lumineux « dans les locaux aveugles ». La finalité des voyants est de permettre de trouver la commande lorsque le local est dans l'obscurité, faute de lumière naturelle. Un local dont les baies donnent seulement sur un autre local ne reçoit pas de lumière du jour par lui-même : il est aveugle au sens de R. 4223-10, sauf si le local voisin, lui-même éclairé naturellement, lui transmet une lumière suffisante pour repérer les commandes en l'absence d'éclairage artificiel, ce qui relève d'une appréciation de fait. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532253", "analysis": "R4223-10 : voyants dans les locaux aveugles."},
+  {"article_id": "LEGIARTI000018532541", "analysis": "R4213-3 : baies sur l'extérieur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532253", "LEGIARTI000018532541"], "facts": "Salle blanche vitrée sur un couloir intérieur sans fenêtre.", "source_outcome": "Local aveugle, voyants requis.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532253", "LEGIARTI000018532541"], "facts": "Bureau vitré sur un atrium baigné de jour.", "source_outcome": "Pas aveugle si lumière suffisante.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532541"], "facts": "Laboratoire photographique.", "source_outcome": "Absence de baies justifiée.", "draft_outcome": "Même solution."}
+ ]
+}
