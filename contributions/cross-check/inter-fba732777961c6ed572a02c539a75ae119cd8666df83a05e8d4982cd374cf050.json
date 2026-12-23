@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-fba732777961c6ed572a02c539a75ae119cd8666df83a05e8d4982cd374cf050",
+ "conclusion": "arbitrage-requis",
+ "text": "R. 2152-3 apprécie le nombre d'entreprises adhérentes à une organisation professionnelle d'employeurs « au 31 décembre » de l'année précédant la déclaration de candidature. R. 2152-8, II, 1°, compte aussi comme adhérentes les entreprises membres d'une organisation qui adhère elle-même à l'organisation candidate, à condition notamment que cette organisation ait rendu publique son adhésion « avant le 31 décembre » de la même année. Lu littéralement, « avant » exclut une publicité faite le 31 décembre même, alors que l'adhésion directe est appréciée à cette date incluse. Deux lectures sont possibles : une exigence de publicité antérieure à la date d'appréciation, destinée à éviter des affiliations de dernière minute et à permettre la vérification ; ou une simple formule de calendrier, la date pertinente restant celle du 31 décembre fixée par R. 2152-3, qui inclurait le jour même. L'enjeu peut être décisif pour le franchissement des seuils de représentativité. Arbitrage requis : préciser si la publicité faite le 31 décembre est prise en compte.",
+ "sources": [
+  {"article_id": "LEGIARTI000030730078", "analysis": "R2152-3 : appréciation au 31 décembre."},
+  {"article_id": "LEGIARTI000033288672", "analysis": "R2152-8 : publicité avant le 31 décembre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000030730078", "LEGIARTI000033288672"], "facts": "Adhésion rendue publique le 15 novembre.", "source_outcome": "Entreprises comptées.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000030730078", "LEGIARTI000033288672"], "facts": "Adhésion rendue publique le 31 décembre.", "source_outcome": "Prise en compte incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033288672"], "facts": "Organisation adhérente elle-même candidate dans la branche.", "source_outcome": "Entreprises non comptées.", "draft_outcome": "Même solution."}
+ ]
+}
