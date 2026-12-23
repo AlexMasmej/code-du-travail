@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-39506d1b18ed777f13bead0b97c546701713046c6cd87354100489baf867980f",
+ "conclusion": "arbitrage-requis",
+ "text": "Pas d'après les articles du lot ; la lacune appelle une clarification. L. 6241-5 habilite à percevoir le solde de la taxe d'apprentissage quatorze catégories d'établissements, dont, au 14°, les établissements d'enseignement technique et préparatoire militaire. R. 6241-25, 1°, fait proposer aux employeurs, sur le service dématérialisé, la liste des établissements habilités « en application des articles L. 6241-4 et L. 6241-5 », mais l'établit « à partir des listes » du 13° de L. 6241-5 et de R. 6241-21 et R. 6241-22. Or R. 6241-21 (liste préfectorale régionale) vise les 1° à 10° et 12° ; le 14° n'y figure pas, ni au 13°. Seul R. 6241-22 (hors lot) pourrait le couvrir, s'il prévoit une liste nationale pour ces établissements. À défaut, des établissements habilités par la loi ne seraient pas proposés aux employeurs, alors que le 1° annonce une liste fondée sur L. 6241-5 dans son ensemble. La cohérence dépend d'un texte hors lot et d'un choix de rédaction. Un arbitrage est requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000047847002", "analysis": "R6241-25, 1° : sources de la liste."},
+  {"article_id": "LEGIARTI000047847037", "analysis": "R6241-21 : 1° à 10° et 12°."},
+  {"article_id": "LEGIARTI000047926233", "analysis": "L6241-5, 14° : établissements militaires."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000047847002", "LEGIARTI000047847037", "LEGIARTI000047926233"], "facts": "Employeur voulant désigner un lycée militaire sur la plateforme.", "source_outcome": "Présence dans la liste incertaine.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000047847002", "LEGIARTI000047847037", "LEGIARTI000047926233"], "facts": "Lycée public régional.", "source_outcome": "Listé via R6241-21.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047847037"], "facts": "Liste publiée le 15 janvier.", "source_outcome": "Délai du 31 décembre dépassé.", "draft_outcome": "Même solution."}
+ ]
+}
