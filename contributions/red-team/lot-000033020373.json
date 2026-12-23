@@ -1,0 +1,39 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000033020373",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000033020315",
+        "LEGIARTI000033020286",
+        "LEGIARTI000033509784"
+      ],
+      "facts": "Sans accord ni régime d’équivalence, une entreprise de 80 salariés qui ne fonctionne pas en continu met régulièrement en place un aménagement unilatéral sur quatre semaines. Un salarié à temps complet travaille 40, 40, 30 puis 34 heures sans absence. Dans une variante indépendante, un collègue arrive au début de la troisième semaine et travaille 37 puis 33 heures jusqu’à la clôture de la période.",
+      "expected": "Pour le premier salarié, 2 heures sont décomptées au franchissement des seuils hebdomadaires et 2 heures supplémentaires à la fin de la période, soit 4 heures en tout. Pour le collègue arrivé en cours de période, les 2 heures de la semaine à 37 heures sont supplémentaires et le salaire de la semaine à 33 heures est maintenu sur la base de 35 heures. Les réécritures examinées donnent les mêmes résultats.",
+      "reasoning": "L. 3121-45 permet ici quatre semaines. D. 3121-25 applique un seuil de 39 heures par semaine et retranche les heures déjà comptées du solde au-delà de 35 heures en moyenne. Le premier salarié totalise 144 heures pour un seuil de 140, d’où 144 − 140 − 2 = 2 heures au solde. Le texte réglementaire prescrit un décompte à 35 heures par semaine en cas d’arrivée en cours de période et le maintien du salaire pour la semaine courte. Un calcul limité à la moyenne de 35 heures sur les deux dernières semaines effacerait à tort les 2 heures du collègue."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033020279",
+        "LEGIARTI000033020286",
+        "LEGIARTI000036483227"
+      ],
+      "facts": "Dans un établissement ouvert du lundi au vendredi, sans jour férié pendant l’intervalle pertinent, la direction prévient ses salariés douze jours calendaires avant une modification d’horaires dans une première situation et huit jours calendaires avant dans une seconde. Dans la seconde, cinq jours ouvrés complets seulement séparent la notification du changement. Dans une variante de la seconde situation, la répartition relève d’un accord conclu selon L. 3121-44 qui ne fixe aucun délai de prévenance. Dans les deux situations principales, il s’agit d’une répartition unilatérale régulièrement mise en place sans accord et régie par D. 3121-27. La première notification laisse au moins sept jours ouvrés complets.",
+      "expected": "La première notification respecte le délai réglementaire. La seconde est trop tardive dans le régime unilatéral mais satisfait le délai de sept jours prévu dans la variante avec accord silencieux. Les dispositions sources et réécrites conservent la distinction.",
+      "reasoning": "L. 3121-47 supplée l’absence de stipulation dans un accord L. 3121-44. D. 3121-27, applicable à la répartition unilatérale du cas, exige au moins sept jours ouvrés. Compter uniformément sept jours calendaires ferait perdre cette protection dans le deuxième cas. Le texte réglementaire réécrit conserve expressément les jours ouvrés et la réécriture législative conserve le renvoi à l’accord."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033020367",
+        "LEGIARTI000038610163",
+        "LEGIARTI000033509251",
+        "LEGIARTI000033516401",
+        "LEGIARTI000033509163"
+      ],
+      "facts": "Un salarié quitte une entreprise ayant franchi le seuil de vingt salariés au sens du deuxième alinéa de L. 3121-38 et de L. 130-1 du code de la sécurité sociale sans accord applicable au contingent ni au repos. Il totalise 224 heures supplémentaires imputables sur le contingent au cours d’une même année de décompte, 2026, payées avec leurs majorations, et n’a pris aucune contrepartie en repos. Variante : le salarié est toujours sous contrat et demande à prendre immédiatement les quatre heures de repos, sans autre heure de repos acquise.",
+      "expected": "À la rupture, une indemnité en espèces ayant le caractère de salaire correspond aux quatre heures de repos acquises. Le maintien du contrat dans la variante laisse quatre heures au compteur, sous le seuil réglementaire d’ouverture du droit à la prise du repos. Le résultat est identique avec les réécritures examinées.",
+      "reasoning": "Le contingent supplétif de D. 3121-24 est de 220 heures dans ce cas. Les quatre heures excédentaires produisent quatre heures de contrepartie au taux de 100 % de L. 3121-38, le franchissement du seuil de vingt salariés étant acquis selon les modalités auxquelles renvoie le deuxième alinéa de cet article. D. 3121-18 fixe à sept heures le seuil d’ouverture du droit à la prise du repos. D. 3121-23 couvre expressément la fin du contrat avant d’avoir accumulé assez de repos pour le prendre. Le paiement majoré des heures supplémentaires et l’indemnité de repos obéissent à des règles distinctes."
+    }
+  ]
+}
