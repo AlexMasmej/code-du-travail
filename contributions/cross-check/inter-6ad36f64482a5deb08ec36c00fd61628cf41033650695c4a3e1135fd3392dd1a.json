@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6ad36f64482a5deb08ec36c00fd61628cf41033650695c4a3e1135fd3392dd1a",
+ "conclusion": "regrouper",
+ "text": "Oui, lorsque le plan existe, sans en déclencher l'établissement. R. 4512-6 impose aux chefs des entreprises utilisatrice et extérieures une analyse commune des risques d'interférence entre activités, installations et matériels et, si ces risques existent, l'arrêt d'un plan de prévention avant les travaux. R. 4463-8, issu du décret de 2025 sur les épisodes de chaleur intense, prévoit que ce plan, ainsi que le plan général de coordination et le PPSPS du BTP, « tiennent compte, le cas échéant, des risques liés à l'exposition aux épisodes de chaleur intense ». Le fait générateur du plan reste l'interférence : R. 4463-8 n'oblige pas à arrêter un plan de prévention en l'absence de risque d'interférence. Mais lorsqu'un plan est arrêté, R. 4463-8 en élargit le contenu : il doit intégrer les risques de chaleur auxquels sont exposés les travailleurs de l'opération, même s'ils ne naissent pas de l'interférence (travail en extérieur, locaux non climatisés de l'entreprise utilisatrice), « le cas échéant » renvoyant à l'existence d'une exposition. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529785", "analysis": "R4512-6 : plan si interférence."},
+  {"article_id": "LEGIARTI000051676941", "analysis": "R4463-8 : contenu chaleur intense."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529785", "LEGIARTI000051676941"], "facts": "Maintenance sur toiture avec coactivité en été.", "source_outcome": "Plan intégrant la chaleur.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529785", "LEGIARTI000051676941"], "facts": "Intervention isolée sans interférence en canicule.", "source_outcome": "Pas de plan obligatoire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051676941"], "facts": "Chantier soumis à PGC en zone chaude.", "source_outcome": "PGC intégrant la chaleur.", "draft_outcome": "Même solution."}
+ ]
+}
