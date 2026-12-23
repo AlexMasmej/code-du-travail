@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-47e6b6a4b449b91a3a51a2880e439e76a8699f00c996d08fc51a4585ce91a414",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 7343-40, II, permet au bureau de vote de l'élection des représentants des travailleurs des plateformes de saisir « les autorités et, le cas échéant, les prestataires chargés de l'organisation de ces opérations » de toute question relative à leur déroulement. R. 7343-33 charge la commission des opérations de vote de s'assurer de l'envoi du matériel électronique, du bon déroulement du vote électronique et d'assister au dépouillement : elle est l'une des autorités chargées de l'organisation et du contrôle des opérations, aux côtés de l'ARPE et du ministre. Une question sur le déroulement du vote électronique entre directement dans sa mission du 3°, ce qui en fait un destinataire naturel de la saisine. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000044630241", "analysis": "R7343-33 : mission de la commission."},
+  {"article_id": "LEGIARTI000044630267", "analysis": "R7343-40, II : saisine des autorités."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000044630241", "LEGIARTI000044630267"], "facts": "Panne du site de vote signalée par le bureau.", "source_outcome": "Saisine de la commission.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000044630241", "LEGIARTI000044630267"], "facts": "Faille de chiffrement détectée.", "source_outcome": "Arrêt des opérations par le bureau.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044630241"], "facts": "Profession de foi non conforme.", "source_outcome": "Avis de la commission, 1°.", "draft_outcome": "Même solution."}
+ ]
+}
