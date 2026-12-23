@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-91f5ca5e0357226a8fbd0e1a68f939ea9db0216bf3f990738e25a2fad49b2efd",
+ "conclusion": "garder-distinct",
+ "text": "Non, le texte ne l'exige pas. D. 5132-26-4 oblige l'association intermédiaire à transmettre à l'Agence de services et de paiement une copie de la convention de période de mise en situation en milieu professionnel (PMSMP), sans fixer de délai. D. 5135-2 détermine le contenu de cette convention, dont au 5° les dates de début et de fin de la période, et renvoie à un arrêté le modèle et les modalités de dépôt (hors lot). La convention doit être conclue avant le début de la période ; la transmission de sa copie à l'ASP est une formalité d'information distincte, qui n'est pas une condition de validité de la période. Aucun article du lot n'impose qu'elle précède la date de début ; elle doit intervenir dans un délai raisonnable, sauf délai fixé par l'arrêté. Les deux obligations restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000029775730", "analysis": "D5132-26-4 : transmission sans délai fixé."},
+  {"article_id": "LEGIARTI000048723823", "analysis": "D5135-2 : contenu de la convention."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000029775730", "LEGIARTI000048723823"], "facts": "Copie transmise une semaine après le début de la PMSMP.", "source_outcome": "Période valable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000029775730", "LEGIARTI000048723823"], "facts": "Convention signée après le début de la période.", "source_outcome": "Irrégularité de la convention.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048723823"], "facts": "Convention sans objectifs précis.", "source_outcome": "Contenu incomplet.", "draft_outcome": "Même solution."}
+ ]
+}
