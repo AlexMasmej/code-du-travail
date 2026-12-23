@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-402a3a82f314011feb3e0f634e6a976c8ab951725b00a4f802ad5bf09a726c41",
+ "conclusion": "garder-distinct",
+ "text": "Non : c'est un contenu obligatoire, non une adaptation facultative. R. 6352-1 impose un règlement intérieur dans tout organisme de formation et permet, lorsque l'organisme a plusieurs établissements ou dispense la formation par apprentissage, que ce règlement « fasse l'objet des adaptations nécessaires, notamment en matière de santé et de sécurité » ; lorsque la formation se déroule dans une entreprise dotée de son propre règlement, les mesures de santé et de sécurité sont celles de ce dernier. R. 6231-5 confie la présidence du conseil de perfectionnement au directeur de l'organisme dispensant l'apprentissage (sauf établissements agricoles relevant du code rural) et dispose que « le règlement intérieur mentionné à l'article R. 6352-1 définit les modalités de fonctionnement du conseil de perfectionnement et de la désignation de ses membres ». Le deuxième alinéa de R. 6352-1 ouvre une faculté (« peut ») d'ajuster le règlement aux circonstances ; R. 6231-5 impose une obligation (« définit ») à tout organisme dispensant l'apprentissage, qu'il ait ou non procédé à des adaptations. Le renvoi de R. 6231-5 à R. 6352-1 désigne seulement le support (le même règlement intérieur) ; il n'en fait pas une adaptation laissée à l'appréciation de l'organisme. Les deux règles doivent rester distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000039355645", "analysis": "R6352-1 impose un règlement intérieur dans les organismes de formation et permet des adaptations, notamment pour l'apprentissage."},
+  {"article_id": "LEGIARTI000053057339", "analysis": "R6231-5 fixe la présidence du conseil de perfectionnement et impose que le règlement intérieur en définisse fonctionnement et désignation des membres."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000039355645", "LEGIARTI000053057339"], "facts": "Un CFA d'entreprise adopte un règlement intérieur précisant la composition et les réunions du conseil de perfectionnement.", "source_outcome": "Obligation de R. 6231-5 remplie dans le règlement de R. 6352-1.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000039355645", "LEGIARTI000053057339"], "facts": "Un organisme dispensant l'apprentissage ne procède à aucune adaptation et omet le conseil de perfectionnement dans son règlement.", "source_outcome": "Méconnaissance de R. 6231-5, indépendamment de toute adaptation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000039355645"], "facts": "Des apprentis suivent une séquence dans une entreprise dotée d'un règlement intérieur.", "source_outcome": "Mesures de santé et de sécurité du règlement de l'entreprise.", "draft_outcome": "Même solution."}
+ ]
+}
