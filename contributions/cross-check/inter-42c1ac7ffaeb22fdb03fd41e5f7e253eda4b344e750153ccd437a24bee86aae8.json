@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-42c1ac7ffaeb22fdb03fd41e5f7e253eda4b344e750153ccd437a24bee86aae8",
+ "conclusion": "regrouper",
+ "text": "Oui, en pratique. R. 4324-50 impose aux équipements desservant des niveaux à l'aide d'un habitacle des protecteurs de palier verrouillés pendant le déplacement, munis d'un dispositif de déverrouillage de secours accessible depuis l'extérieur de la gaine, et rend l'accès à la gaine impossible en service normal depuis les autres paliers. R. 4323-108 réserve l'accès aux emplacements où l'on ne pénètre que pour la vérification et la maintenance aux personnes chargées de ces opérations et à celles formées aux risques. Le déverrouillage de secours ouvre l'accès à la gaine, emplacement de cette nature ; son usage expose au risque de chute que l'article veut prévenir. Il doit donc n'être manœuvrable que par les personnes de R. 4323-108 (dispositif à clé ou outil spécial) ; « accessible depuis l'extérieur » vise la localisation du dispositif, non son ouverture au public. Les secours extérieurs (pompiers) relèvent de la catégorie des personnes formées. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019940008", "analysis": "R4323-108 : accès réservé."},
+  {"article_id": "LEGIARTI000019940022", "analysis": "R4324-50 : déverrouillage de secours."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019940008", "LEGIARTI000019940022"], "facts": "Salarié non formé voulant ouvrir la porte palière pour récupérer un objet.", "source_outcome": "Interdit.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019940008", "LEGIARTI000019940022"], "facts": "Technicien de maintenance dégageant une personne bloquée.", "source_outcome": "Autorisé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019940022"], "facts": "Porte palière ouverte sans habitacle au niveau.", "source_outcome": "Impossible en service normal.", "draft_outcome": "Même solution."}
+ ]
+}
