@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-41e912b66f7b5fabee2dfb75cb84d2377a5ca218db05ba9ec4df7e4d722fa333",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3423-7 fixe la rémunération mensuelle minimale (outre-mer) au produit du SMIC par la durée contractuelle du mois, et la plafonne : « après déduction des cotisations obligatoires retenues par l'employeur », elle ne peut excéder le net qu'aurait procuré un travail à la durée légale payé au SMIC. Les seules déductions qui interviennent dans la détermination de son montant sont donc ces cotisations obligatoires. R. 3423-4 fait remettre au salarié, lors du paiement de l'allocation complémentaire, un document mentionnant notamment (3°) « les déductions obligatoires ayant permis de déterminer le montant de la rémunération mensuelle minimale » : la formule renvoie au calcul de L. 3423-7 et désigne ces mêmes cotisations salariales obligatoires. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903135", "analysis": "L3423-7 plafonne la rémunération minimale après déduction des cotisations obligatoires."},
+  {"article_id": "LEGIARTI000018532948", "analysis": "R3423-4, 3°, fait mentionner les déductions obligatoires ayant servi au calcul."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903135", "LEGIARTI000018532948"], "facts": "Salarié percevant une allocation complémentaire ; document listant les cotisations salariales.", "source_outcome": "Mention du 3° conforme.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903135", "LEGIARTI000018532948"], "facts": "Document mentionnant une retenue pour avance sur salaire.", "source_outcome": "Retenue étrangère aux déductions obligatoires.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903135"], "facts": "Durée contractuelle supérieure à la durée légale.", "source_outcome": "Plafond au net de la durée légale.", "draft_outcome": "Même solution."}
+ ]
+}
