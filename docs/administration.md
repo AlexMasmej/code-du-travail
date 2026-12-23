@@ -494,3 +494,19 @@ La détection exige plusieurs chapitres et lots et un même préfixe L, R ou D. 
 - **D. 2352-9 et D. 2362-9.** Deux organisations ont chacune cinq élus pour trois sièges. Le dernier siège va à celle qui a le plus de suffrages cumulés au premier tour. Inverser les suffrages inverse ce dernier siège. Vérifier séparément la composition de chaque collège et le sens du renvoi au deuxième alinéa.
 
 La restitution textuelle seule ne garantit ni l’équivalence juridique ni la facilité de consultation. Avant tout usage éditorial, comparer la source, la fiche et chaque variante, vérifier les deux sens de lecture et les exceptions, tester la recherche en PDF et sur papier et obtenir une revue indépendante. Le rapport ne délivre aucune attribution ni aucun verdict. Les règles de [participation](../AGENT.md) et de [revue](review.md) restent applicables.
+
+## Variantes interchapitres
+
+```sh
+python3 scripts/audit.py variantes /chemin/vers/releves > /tmp/variantes.json
+```
+
+La commande relit les mêmes deux relevés vérifiés que `repetitions`. Elle classe les ressemblances entre des articles de même rang appartenant à des lots et chapitres distincts. Elle ne modifie aucun texte et ne simule aucun regroupement. **Le nombre de mots communs sert uniquement au classement.** Le nombre de mots ou de pages économisables reste inconnu.
+
+La comparaison porte sur la fiche intégrée, soit un paragraphe entier, soit la totalité de sa section, de 30 à 600 mots. Les exclusions de `repetitions` s’appliquent, ainsi que l’exclusion des sections avec note incorporée et des paragraphes déjà retenus pour un bloc exact. La note d’origine reste disponible pour la relecture.
+
+Le repérage cherche deux suites distinctes de cinq mots communs, échantillonnées tous les cinq mots d’un côté et recherchées à chaque position de l’autre. Il écarte les suites indexées dans plus de 40 passages. L’alignement compare les mots et la ponctuation. Les variations limitées à l’espacement ou à la ponctuation sont hors recherche. Une paire doit partager au moins 24 mots dans des suites identiques d’au moins quatre mots, couvrant au moins la moitié du passage le plus long. Le classement retient d’abord les paires ayant le plus de mots communs et ne réutilise aucun paragraphe. Un mot commun compte une fois pour les deux membres. Ce tri est déterministe et non exhaustif.
+
+Dans chaque paire, `left` et `right` donnent la version, le lot, la subdivision et le texte examiné. Les lignes `first_line` et `last_line` sont inclusives, numérotées à partir de 1 dans la section intégrée, en séparant sur le caractère de fin de ligne. Pour éviter d’attribuer une reformulation à un alinéa incertain, `source` reproduit le texte entier de l’article figé avec sa propre numérotation et sa note séparée. Les bornes `start` incluse et `stop` exclue de chaque différence sont en caractères Unicode depuis zéro dans le passage intégré de chaque côté.
+
+Les indicateurs de champ, de seuil, de date ou délai, de polarité, de coordination et de renvoi s’appuient sur les termes modifiés et leur voisinage. Ils peuvent signaler un mot inchangé ou manquer une exception. Relire le contexte des deux articles, leurs notes et les renvois dans les deux sens. Les numéros relevés ne résolvent ni les intervalles ni les codes externes. Le rapport ne constitue ni une attribution ni une validation juridique.

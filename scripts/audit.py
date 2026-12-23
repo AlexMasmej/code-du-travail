@@ -9,6 +9,7 @@ import re
 import secrets
 import subprocess
 import tempfile
+from difflib import SequenceMatcher
 from io import BytesIO
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -550,6 +551,125 @@ def reading_copy(dest, source, records, families, base, date, incomplete):
     return doc.page, doc.canv._manuscript_lines, len(pages), len(links)
 
 
+# Lexical signals for reviewers. A shared context is not a legal equivalence.
+TOKEN = re.compile(r"[^\W_]+(?:[’'-][^\W_]+)*|\S")
+CUES = {
+    "champ": (r"\b(?:sauf|hors|lorsque|si|sous réserve|applicables?|exception|dérogation|entreprises?|"
+              r"employeurs?|salariés?|personnes?|sociétés?|chapitre|section|alinéa|présent\w*|territori\w*|"
+              r"département\w*|région\w*|collectivité\w*|professionnalisation|apprentissage|usage)\b"),
+    "seuil": (r"(?<![\w‐‑-])(?!(?:19|20)\d\d\b)\d+(?![\w‐‑°-])|%|€|"
+              r"\b(?:moins|plus|supérieur\w*|inférieur\w*|égal\w*|minimum|maximum|euros?|plafond\w*)\b"),
+    "date_delai": (r"(?<![\w‐‑-])(?:19|20)\d\d(?![\w‐‑-])|"
+                   r"\b(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|"
+                   r"décembre|heures?|jours?|semaines?|mois|années?|ans?|délai\w*|avant|après|durée)\b"),
+    "polarite": r"\b(?:n['’]|ne\b|pas\b|non\b|ni\b|aucun\w*|sans\b|seul\w*|interdit\w*|doit\b|doivent\b|peut\b|peuvent\b)",
+    "renvoi": r"\b(?:articles?|chapitre|section|alinéa|code|décret|loi|ordonnance)\b|\b[LRD]\s*\.?\s*\d|\d+[-‐‑]\d+",
+}
+
+
+def compare_passages(left, right):
+    """Align literal tokens. Character offsets are local, zero-based and half-open."""
+    texts = (left, right)
+    tokens = [list(TOKEN.finditer(text)) for text in texts]
+    matcher = SequenceMatcher(None, *[[m[0] for m in row] for row in tokens], autojunk=False)
+    common, changes = 0, []
+    for op, i, j, k, l in matcher.get_opcodes():
+        if op == "equal":
+            count = sum(m[0][0].isalnum() for m in tokens[0][i:j])
+            if count >= 4:
+                common += count
+            continue
+        change = {}
+        context = []
+        for label, text, row, a, b in zip(("left", "right"), texts, tokens, (i, k), (j, l)):
+            start = row[a].start() if a < len(row) else len(text)
+            stop = row[b-1].end() if a < b else start
+            snippet = text[row[max(0, a-4)].start():row[min(len(row), b+4)-1].end()]
+            change[label] = dict(start=start, stop=stop, exact=text[start:stop], context=snippet)
+            context.append(snippet)
+        change["signals"] = [key for key, pattern in CUES.items()
+                             if any(re.search(pattern, s, re.I) for s in context)]
+        if any(re.search(r"\b(?:et|ou)\b", change[side]["exact"], re.I) for side in ("left", "right")):
+            change["signals"].append("coordination")
+        changes.append(change)
+    return common, changes
+
+
+def variants(source, records, flagged, exact):
+    """Compare integrated text in distinct chapters. Never infer clause alignment to the source."""
+    articles, rows, sites = locate(source, records, flagged)
+    occupied = {(m["article_id"], p) for f in exact if f["kind"] == "block" for m in f["members"]
+                for p in range(m["first_line"], m["last_line"] + 1)}
+    windows, index = [], defaultdict(list)
+    for ref, (_, draft, incorporated) in sorted(rows.items()):
+        if incorporated:
+            continue
+        lines = draft.split("\n")
+        spans = [(1, len(lines), draft)]
+        if len(lines) > 1:
+            spans.extend((i, i, line) for i, line in enumerate(lines, 1))
+        for first, last, passage in spans:
+            if any((ref, n) in occupied for n in range(first, last + 1)):
+                continue
+            terms = tuple(m[0] for m in TOKEN.finditer(passage) if m[0][0].isalnum())
+            if not 30 <= len(terms) <= 600:
+                continue
+            rank = articles[ref]["number"][0]
+            # Sample only one side of the join. Common boilerplate is not a useful seed.
+            for key in sorted({terms[i:i+5] for i in range(0, len(terms)-4, 5)}):
+                index[rank, key].append(len(windows))
+            windows.append((ref, first, last, passage, terms))
+
+    def member(window):
+        ref, first, last, passage, _ = window
+        article = articles[ref]
+        # Include the entire frozen witness, never guess which paragraphs were rewritten.
+        original = article["text"]
+        return dict(sites[ref], first_line=first, last_line=last, exact=passage,
+                    source=dict(first_line=1, last_line=original.count("\n")+1, exact=original,
+                                note=article.get("note") or ""))
+
+    pairs = []
+    for i, (ref, _, _, passage, terms) in enumerate(windows):
+        rank = articles[ref]["number"][0]
+        hits = Counter()
+        for key in {terms[p:p+5] for p in range(len(terms)-4)}:
+            ids = index.get((rank, key), ())
+            if len(ids) <= 40:
+                hits.update(ids)
+        for j in sorted(hits):
+            other, _, _, text, seq = windows[j]
+            if (j >= i or hits[j] < 2 or rows[ref][0] == rows[other][0]
+                    or chapter(articles[ref]) == chapter(articles[other]) or terms == seq
+                    or min(len(terms), len(seq)) * 2 < max(len(terms), len(seq))):
+                continue
+            common, changes = compare_passages(text, passage)
+            if common >= 24 and common * 2 >= max(len(terms), len(seq)):
+                pairs.append((-common, j, i, changes))
+    selected = []
+    for negative, j, i, changes in sorted(pairs):
+        slots = {(ref, n) for ref, a, b, _, _ in (windows[j], windows[i]) for n in range(a, b + 1)}
+        if slots & occupied:
+            continue
+        occupied.update(slots)
+        selected.append(dict(common_words=-negative, left=member(windows[j]), right=member(windows[i]),
+                             differences=changes))
+    return selected
+
+
+def variantes(directory):
+    base = revision()
+    report = renvois(ROOT, read_alerts(directory))
+    flagged = {item["article_id"] for item in report["signalements"]}
+    manifest, source = load_corpus(ROOT)
+    records = get_contributions(ROOT, "simplify", source)
+    pairs = variants(source, records, flagged, inventory(source, records, flagged))
+    if revision() != base:
+        raise ValueError("La base a avancé. Relancer sur la nouvelle révision.")
+    return dict(base=base, source_date=manifest["as_of"], flagged_excluded=len(flagged),
+                advisory_only=True, common_words=sum(p["common_words"] for p in pairs), pairs=pairs)
+
+
 def repetitions(directory, measure_pages=False, preview=None):
     """Reuse the pinned reference audit and add a strictly advisory cross-chapter report."""
     base = revision()
@@ -608,9 +728,13 @@ if __name__ == "__main__":
     repeat.add_argument("directory", type=Path, help="Dossier contenant les deux relevés de renvois")
     repeat.add_argument("--measure", action="store_true", help="Comparer trois compositions A4 complètes")
     repeat.add_argument("--preview", type=Path, help="Épreuve des notes uniquement, nouveau PDF hors du dépôt")
+    near = sub.add_parser("variantes", help="Comparer les passages proches entre chapitres, sans réécriture")
+    near.add_argument("directory", type=Path, help="Dossier contenant les deux relevés de renvois")
     args = parser.parse_args()
     if args.mode == "repetitions":
         print(json.dumps(repetitions(args.directory, args.measure, args.preview), ensure_ascii=False, indent=2))
+    elif args.mode == "variantes":
+        print(json.dumps(variantes(args.directory), ensure_ascii=False, indent=2))
     elif args.mode == "draw":
         draw(args.root, args.output, args.seed, args.size)
     elif args.mode == "renvois":

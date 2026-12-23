@@ -248,6 +248,65 @@ class CrossChapterTest(unittest.TestCase):
     def leads(self):
         return audit.inventory(self.src, self.records, set())
 
+    def test_variant_signals_and_offsets(self):
+        left = "Sauf urgence, le salarié peut agir dans les dix jours avant le 1er mai 2026 à partir de 50 euros selon L. 2111-3."
+        right = "Hors dérogation, le salarié ne peut agir dans les huit jours avant le 2 mai 2025 à partir de 60 euros selon L. 2111-4."
+        _, changes = audit.compare_passages(left, right)
+        signals = {signal for change in changes for signal in change["signals"]}
+        self.assertTrue({"champ", "seuil", "date_delai", "polarite", "renvoi"} <= signals)
+        for change in changes:
+            for label, text in (("left", left), ("right", right)):
+                part = change[label]
+                self.assertEqual(part["exact"], text[part["start"]:part["stop"]])
+        _, refs = audit.compare_passages("Selon L. 2020-1.", "Selon L. 2020-2.")
+        self.assertEqual(["renvoi"], refs[0]["signals"])
+
+    def test_variants_keep_whole_source_and_reserve_exact_coverage(self):
+        for ref, delay in (("a", "dix"), ("b", "onze")):
+            self.src[ref][0]["text"] = "Source.\n" + RULE
+            self.records[ref]["sections"][0]["text"] = RULE + "\n" + RULE.replace("dix", delay)
+        # Exact block on line 1 is already used by the separate, reversible pilot.
+        exact = self.leads()
+        initial = copy.deepcopy((self.src, self.records))
+        pairs = audit.variants(self.src, self.records, set(), exact)
+        self.assertEqual(len(pairs), 1)
+        self.assertEqual(pairs, audit.variants(self.src, self.records, set(), exact))
+        self.assertEqual(initial, (self.src, self.records))
+        pair = pairs[0]
+        self.assertEqual((2, 2), (pair["left"]["first_line"], pair["right"]["last_line"]))
+        self.assertEqual(pair["left"]["source"]["exact"], "Source.\n" + RULE)
+        self.assertEqual(pair["right"]["source"]["note"], NOTE)
+        self.assertNotIn("net_words", pair)
+        self.assertNotIn("pointer", pair)
+        self.assertIn("date_delai", pair["differences"][0]["signals"])
+
+    def test_variants_exclude_exact_ranks_chapters_flags_and_incorporation(self):
+        def scan(flagged=()):
+            return audit.variants(self.src, self.records, flagged, [])
+
+        self.assertEqual([], scan())
+        section = self.records["b"]["sections"][0]
+        section["text"] = RULE.replace("dix", "onze")
+        self.assertTrue(scan())
+        self.assertEqual([], scan({"b"}))
+        for field, value in (("path", ["Livre I", "Chapitre a"]), ("number", "R1112-1"),
+                             ("requires_facsimile", True), ("text_html", "<table></table>")):
+            with patch.dict(self.src["b"][0], {field: value}):
+                self.assertEqual([], scan())
+        section["incorporated_note_ids"] = ["b"]
+        self.assertEqual([], scan())
+
+    def test_variants_never_reuse_paragraphs_across_pairs(self):
+        for ref, delay in (("a", "dix"), ("b", "onze"), ("c", "douze")):
+            self.src[ref] = [dict(self.src["a"][0], id=ref, number="L1111-" + str(ord(ref)),
+                                  path=["Livre I", "Chapitre " + ref])]
+            changed = RULE.replace("dix", delay)
+            self.records[ref] = dict(unit=ref, sections=[dict(article_ids=[ref], text=changed + "\n" + changed)])
+        pairs = audit.variants(self.src, self.records, (), [])
+        self.assertEqual(1, len(pairs))
+        self.assertEqual(2, pairs[0]["left"]["last_line"])
+        self.assertEqual(pairs, audit.variants(dict(reversed(self.src.items())), self.records, (), []))
+
     def test_roundtrip_and_isolation(self):
         initial = copy.deepcopy((self.src, self.records))
         families = self.leads()
