@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a403bd5c4acad3b189f153869e2b37216bc43d23cd82bd2735dee60e4327d927",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas en vertu de ces textes. R. 6341-40 prévoit que les rémunérations des stagiaires « à plein temps » sont payées mensuellement à terme échu et que ces stagiaires perçoivent, dès la fin du premier mois, au moins un acompte dont le montant est fixé par décret. D. 6341-24-2 fixe le montant de « l'acompte mensuel prévu à l'article R. 6341-40 » : montant minimal de D. 6341-24-3 (hors lot) pour le demandeur d'emploi rémunéré selon son salaire antérieur, montant de la rémunération mensuelle pour le travailleur non salarié. Il ne crée pas de droit propre : il chiffre un acompte qui n'existe que pour les stagiaires à plein temps. D. 6341-24-1 fixe la rémunération des stagiaires à temps partiel au prorata des heures (rémunération à temps complet divisée par 151,67), avec un plancher égal à l'allocation de solidarité spécifique ; il ne prévoit pas d'acompte. Appliquer au temps partiel le montant de D. 6341-24-2 pourrait d'ailleurs conduire à un acompte supérieur à la rémunération due. Les régimes doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018522440", "analysis": "R6341-40 prévoit un acompte dès la fin du premier mois pour les stagiaires à plein temps."},
+  {"article_id": "LEGIARTI000043461370", "analysis": "D6341-24-1 proratise la rémunération des stagiaires à temps partiel, avec plancher ASS."},
+  {"article_id": "LEGIARTI000043461378", "analysis": "D6341-24-2 fixe le montant de l'acompte prévu à R. 6341-40."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018522440", "LEGIARTI000043461378"], "facts": "Une demandeuse d'emploi suit un stage agréé à plein temps rémunéré selon son salaire antérieur.", "source_outcome": "Acompte au montant minimal de D. 6341-24-3 dès la fin du premier mois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018522440", "LEGIARTI000043461370"], "facts": "Un demandeur d'emploi suit le même stage à mi-temps.", "source_outcome": "Pas d'acompte obligatoire ; rémunération proratisée payée à terme échu.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043461370", "LEGIARTI000043461378"], "facts": "Un travailleur non salarié suit un stage à temps partiel.", "source_outcome": "Pas d'acompte ; rémunération horaire proratisée.", "draft_outcome": "Même solution."}
+ ]
+}
