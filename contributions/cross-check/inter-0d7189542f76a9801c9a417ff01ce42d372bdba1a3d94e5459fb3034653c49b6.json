@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0d7189542f76a9801c9a417ff01ce42d372bdba1a3d94e5459fb3034653c49b6",
+ "conclusion": "regrouper",
+ "text": "Première question : non. L. 7345-4 affecte à l'Autorité des relations sociales des plateformes d'emploi (ARPE) le produit de la taxe de l'article L. 453-35 du code des impositions sur les biens et services, « dans la limite d'un plafond annuel ». R. 7345-17, 1°, range parmi les recettes de l'établissement « le produit de la taxe mentionnée à l'article L. 7345-4 » : ce renvoi porte sur le produit tel qu'il est affecté par la loi, donc plafonné. La fraction qui excède le plafond n'est pas affectée à l'ARPE et revient au budget général de l'État selon le mécanisme général du plafonnement des taxes affectées (loi de finances, hors lot) ; elle ne peut entrer dans ses recettes au titre du 1°, ni au titre du 8° qui vise les recettes autorisées par les textes. Seconde question : oui. L. 7345-4 ne mentionne qu'une ressource, et R. 7345-17 en énumère sept autres (subventions et mécénat, ventes de contrats, revenus des biens, dons et legs, produits financiers, aliénations, recettes autorisées) ; un renvoi de lecture de L. 7345-4 vers R. 7345-17 éviterait de croire la taxe seule source de financement. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000044312224", "analysis": "R7345-17 énumère les recettes de l'ARPE, dont le produit de la taxe."},
+  {"article_id": "LEGIARTI000048849204", "analysis": "L7345-4 affecte la taxe dans la limite d'un plafond annuel."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000044312224", "LEGIARTI000048849204"], "facts": "Produit de taxe inférieur au plafond.", "source_outcome": "Intégralement recette de l'ARPE.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000044312224", "LEGIARTI000048849204"], "facts": "Produit dépassant le plafond.", "source_outcome": "Excédent hors recettes de l'ARPE.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044312224"], "facts": "Legs consenti à l'ARPE.", "source_outcome": "Recette au titre du 5°.", "draft_outcome": "Même solution."}
+ ]
+}
