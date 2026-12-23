@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-88a4c1306e95ddb9e553fff9fad1e04e98218230ce69c425b5a2f5f23f114acf",
+  "conclusion": "regrouper",
+  "text": "Réponse à la question : sur le nombre maximal d’occupants que chaque local est destiné à recevoir simultanément, tel que le prévoit le programme de l’ouvrage, public compris. Ni R. 4222-6 ni R. 4212-2 ne définissent ce nombre. La réponse se déduit du mot « occupant », de l’objet des textes et de leur articulation. R. 4212-2 impose au maître d’ouvrage de concevoir les installations de ventilation de manière à assurer le renouvellement de l’air en tous points des locaux, sans gêne ni bruit excessif. R. 4212-1 (hors dossier) lui impose plus largement de concevoir les locaux fermés où les travailleurs sont appelés à séjourner conformément aux règles de R. 4222-1 à R. 4222-17, au nombre desquelles R. 4222-6. R. 4222-6 fixe, en ventilation mécanique, un débit minimal d’air neuf « par occupant ». Il est de 25 m³/h pour les bureaux, 30 pour la restauration, la vente et les réunions, 45 pour les ateliers à travail physique léger et 60 pour les autres. Le texte parle d’occupants, non de travailleurs, et vise expressément des locaux qui reçoivent du public (vente, restauration). L’air que respirent les travailleurs dépend de toutes les personnes présentes. Le débit doit donc être calculé sur l’ensemble des personnes présentes, public compris. Le débit étant un minimum à garantir à tout moment, il se calcule local par local, sur l’occupation maximale simultanée prévue, et non sur un effectif moyen ou sur l’effectif global de l’établissement. Les chapitres du code relatifs à l’incendie retiennent de même un effectif théorique de travailleurs majoré du public (R. 4216-4, R. 4227-3, hors dossier). Ils ne valent cependant que pour leur propre chapitre, et ne sont cités ici que par analogie. Le maître d’ouvrage consigne l’hypothèse retenue dans la notice d’instructions remise à l’employeur (R. 4212-7, hors dossier). L’employeur, tenu à son tour par R. 4222-6, adapte le débit si l’occupation réelle dépasse cette hypothèse. Rédaction commune proposée, ajout à R. 4222-6 : « Le nombre d’occupants s’entend du nombre maximal de personnes, public compris, appelées à être présentes simultanément dans le local. » Issue : identique dans les trois cas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018532328",
+      "analysis": "R. 4222-6 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018532328), version en vigueur depuis le 1er mai 2008, sans note. Rang réglementaire. En ventilation mécanique, le débit minimal d’air neuf par occupant est de 25 m³/h (bureaux), 30 (restauration, vente, réunion), 45 (ateliers à travail physique léger) et 60 (autres ateliers et locaux). Le nombre d’occupants n’est pas défini."
+    },
+    {
+      "article_id": "LEGIARTI000018532561",
+      "analysis": "R. 4212-2 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018532561), version en vigueur depuis le 1er mai 2008, sans note. Rang réglementaire. Obligation du maître d’ouvrage : les installations de ventilation sont conçues pour assurer le renouvellement de l’air en tous points des locaux, sans gêne due à la vitesse, à la température ou à l’humidité de l’air, et sans hausse significative du bruit. Combiné avec R. 4212-1, il impose de concevoir selon R. 4222-6."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000018532561",
+        "LEGIARTI000018532328"
+      ],
+      "facts": "Le programme d’un immeuble prévoit un plateau de bureaux de 20 postes de travail, sans accueil du public. Il est ventilé mécaniquement.",
+      "source_outcome": "Le maître d’ouvrage conçoit la ventilation pour renouveler l’air en tous points (R. 4212-2), avec au moins 25 m³/h par occupant (R. 4222-6) : 20 × 25 = 500 m³/h d’air neuf au minimum.",
+      "draft_outcome": "Nombre maximal de personnes présentes, 20 : 500 m³/h. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000018532328",
+        "LEGIARTI000018532561"
+      ],
+      "facts": "Une boutique ventilée mécaniquement est conçue pour 5 vendeurs et une capacité d’accueil de 60 clients simultanés.",
+      "source_outcome": "R. 4222-6 vise les occupants d’un local de vente, catégorie qui reçoit par nature du public. Le débit se calcule sur 65 personnes : 65 × 30 = 1 950 m³/h, et non 5 × 30 = 150 m³/h. C’est la base de conception au titre de R. 4212-2.",
+      "draft_outcome": "Public compris : 1 950 m³/h. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000018532561",
+        "LEGIARTI000018532328"
+      ],
+      "facts": "Le plateau de bureaux est conçu et livré pour 20 personnes, base indiquée dans la notice d’instructions. L’employeur y installe ensuite 30 postes.",
+      "source_outcome": "La conception était conforme (R. 4212-2) sur la base de 20 occupants. R. 4222-6 s’impose aussi à l’employeur, qui doit porter le débit à 30 × 25 = 750 m³/h au minimum.",
+      "draft_outcome": "Nombre maximal réel de personnes présentes, 30 : 750 m³/h à la charge de l’employeur. Même issue."
+    }
+  ]
+}
