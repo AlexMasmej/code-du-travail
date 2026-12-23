@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-617fb9129a5273c5f14b65f820e0e74d0bb5c04faf5c1963e33aa948ba86b0e2",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 2262-6, dans sa rédaction issue de l'ordonnance du 22 septembre 2017, oblige l'employeur à fournir chaque année au comité social et économique et aux délégués syndicaux la liste des modifications apportées aux conventions et accords applicables, et prévoit qu'« à défaut de délégués du personnel » l'information est communiquée aux salariés. Les délégués du personnel ont été supprimés par la même réforme et remplacés par la délégation du personnel au CSE, que L. 2314-1 compose d'un nombre égal de titulaires et de suppléants. Le premier alinéa ayant été mis à jour (CSE) mais non le second, la mention des délégués du personnel est un oubli de coordination : elle se lit comme visant la délégation du personnel au CSE. L'information est donc due directement aux salariés lorsque l'entreprise n'a pas de CSE (effectif inférieur au seuil ou procès-verbal de carence). Une lecture littérale rendrait le second alinéa toujours applicable, faute de délégués du personnel, ce qui ferait doublon avec le premier sans justification. Les articles se lisent ensemble ; la mise à jour du terme lèverait le doute.",
+ "sources": [
+  {"article_id": "LEGIARTI000035653106", "analysis": "L2262-6 vise encore les délégués du personnel."},
+  {"article_id": "LEGIARTI000037389707", "analysis": "L2314-1 compose la délégation du personnel au CSE."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035653106", "LEGIARTI000037389707"], "facts": "Entreprise de 60 salariés dotée d'un CSE.", "source_outcome": "Liste remise au CSE et aux DS.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035653106", "LEGIARTI000037389707"], "facts": "Carence constatée aux élections du CSE.", "source_outcome": "Information communiquée aux salariés.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037389707"], "facts": "Suppléant assistant à la réunion en l'absence du titulaire.", "source_outcome": "Membre de la délégation.", "draft_outcome": "Même solution."}
+ ]
+}
