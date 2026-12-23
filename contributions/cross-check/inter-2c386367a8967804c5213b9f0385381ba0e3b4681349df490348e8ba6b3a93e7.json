@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2c386367a8967804c5213b9f0385381ba0e3b4681349df490348e8ba6b3a93e7",
+ "conclusion": "regrouper",
+ "text": "Oui aux deux questions. L. 7121-2 définit les artistes du spectacle par une liste introduite par « notamment », donc non limitative, comprenant au 13° les personnes dont l'activité est reconnue comme un métier d'artiste-interprète par les conventions collectives étendues du spectacle vivant. R. 6323-9-1, I, 3°, fixe pour « l'artiste du spectacle mentionné à l'article L. 7121-2 » la condition d'ancienneté du projet de transition professionnelle (soixante jours ou cachets sur vingt-quatre mois, ou trente sur douze mois, outre deux cent vingt jours ou cachets sur deux à cinq ans). Le renvoi vise la notion d'artiste du spectacle telle que définie par L. 7121-2, et non la seule énumération : un artiste non nommé, mais exerçant une activité d'interprétation de même nature, en relève ; et la personne du 13°, expressément mentionnée, est a fortiori visée. Les techniciens relèvent en revanche des 1° et 2°. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000032859810", "analysis": "L7121-2 définit de façon non limitative les artistes du spectacle, dont le 13° conventionnel."},
+  {"article_id": "LEGIARTI000040340619", "analysis": "R6323-9-1, I, 3°, fixe l'ancienneté de l'artiste du spectacle de L. 7121-2 pour le projet de transition."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000032859810", "LEGIARTI000040340619"], "facts": "Une danseuse intermittente totalise 60 cachets sur 24 mois.", "source_outcome": "Condition du 3° remplie.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000032859810", "LEGIARTI000040340619"], "facts": "Un artiste reconnu interprète par une convention étendue du spectacle vivant, non énuméré aux 1° à 12°.", "source_outcome": "Relève du 3° via le 13°.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000040340619"], "facts": "Un régisseur du spectacle vivant demande un projet de transition.", "source_outcome": "Condition du 2° (technicien).", "draft_outcome": "Même solution."}
+ ]
+}
