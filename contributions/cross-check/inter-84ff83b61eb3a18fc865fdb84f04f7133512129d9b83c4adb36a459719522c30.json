@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-84ff83b61eb3a18fc865fdb84f04f7133512129d9b83c4adb36a459719522c30",
+ "conclusion": "regrouper",
+ "text": "Six jours, sur la semaine civile. L. 3132-1 interdit de faire travailler un même salarié plus de six jours par semaine. R. 221-25 (ancien code, maintenu) distingue le personnel roulant des entreprises de restauration ferroviaire ou d'avitaillement, limité à cinq jours, et celui des entreprises exploitant les places couchées « et les services de restauration associés », limité à six jours. L'entreprise qui exploite des places couchées et sert des repas à leurs voyageurs relève exactement du second alinéa, qui vise cette combinaison : la restauration associée aux places couchées ne fait pas basculer son personnel dans le régime plus strict du premier alinéa, réservé aux entreprises dont la restauration est l'activité propre. Sa limite de six jours coïncide avec L. 3132-1. Le régime de cinq jours ne s'appliquerait qu'à une entreprise qui assurerait, en outre et distinctement, une restauration non associée aux places couchées, pour le personnel affecté à cette activité. Sur la semaine : aucun des deux articles ne la définit ; R. 221-25 reprend le vocabulaire de L. 3132-1 et doit s'entendre de la même manière. Selon une jurisprudence ancienne (citée de mémoire, à vérifier), la semaine du repos hebdomadaire s'entend de la semaine civile, du lundi zéro heure au dimanche vingt-quatre heures, et non de toute période glissante de sept jours. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902580", "analysis": "L3132-1 interdit de faire travailler un même salarié plus de six jours par semaine, sans définir la semaine."},
+  {"article_id": "LEGIARTI000018518956", "analysis": "R221-25 limite à cinq jours par semaine le personnel roulant de la restauration ferroviaire et de l'avitaillement, et à six jours celui des entreprises exploitant les places couchées et les services de restauration associés."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902580", "LEGIARTI000018518956"], "facts": "Un agent d'une entreprise de trains de nuit assure l'accueil des voyageurs en couchettes et leur sert le petit-déjeuner.", "source_outcome": "Second alinéa : au plus six jours par semaine civile, comme L. 3132-1.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018518956"], "facts": "Un serveur d'une entreprise de voiture-bar dans les TGV de jour.", "source_outcome": "Premier alinéa : au plus cinq jours par semaine.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902580", "LEGIARTI000018518956"], "facts": "L'agent de trains de nuit travaille du jeudi au dimanche puis du lundi au mercredi suivant, soit sept jours consécutifs à cheval sur deux semaines civiles.", "source_outcome": "Dans la lecture semaine civile, ni L. 3132-1 ni R. 221-25 ne sont méconnus (quatre puis trois jours).", "draft_outcome": "Même solution, sous réserve de vérification de la jurisprudence."}
+ ]
+}
