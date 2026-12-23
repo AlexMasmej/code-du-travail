@@ -39889,14 +39889,16 @@
       "unit": "lot-000026566083",
       "mission": "red-team",
       "basis": "draft-dd4170f26de8444c00bd540198d2df7d80ed0caf1418c17d569e9341bfc7301c",
-      "status": "review",
+      "status": "released",
       "pr": 5552,
       "assigned_at": "2026-12-14T08:48:07Z",
       "expires_at": "2026-12-16T08:48:07Z",
       "notified": "active",
       "checked_head": "51b8dad1f8ccfbe6b524cfaeca33174f48d9bfbb",
       "file_matches": true,
-      "next_status_check": "2026-12-23T03:23:10Z"
+      "next_status_check": "2026-12-23T03:23:10Z",
+      "reason": "texte ou constats modifiés depuis l'attribution",
+      "finished_at": "2026-12-23T02:38:26Z"
     },
     "5553": {
       "owner": "ticapix",
@@ -81198,7 +81200,7 @@
       "file_matches": true
     }
   },
-  "updated_at": "2026-12-23T02:37:43Z",
+  "updated_at": "2026-12-23T02:39:25Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -103174,7 +103176,7 @@
       "mode": "durable",
       "until": "2026-12-18T00:00:00Z",
       "status": "expired",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "5553": {
       "evidence": "self-declared",
@@ -128675,7 +128677,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-23T02:36:47Z",
+    "observed_at": "2026-12-23T02:38:26Z",
     "complete": true,
     "entries": [
       {
@@ -161407,7 +161409,7 @@
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "6141ca834ef83e826183600157f584ebba6989d1",
+        "base": "3b4d616ef41cceff50a8ff8d6fd86df08c793327",
         "changed_files": 6,
         "files": [
           {
@@ -161438,7 +161440,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "6141ca834ef83e826183600157f584ebba6989d1",
+        "base": "3b4d616ef41cceff50a8ff8d6fd86df08c793327",
         "changed_files": 4,
         "files": [
           {
@@ -161461,7 +161463,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "6141ca834ef83e826183600157f584ebba6989d1",
+        "base": "3b4d616ef41cceff50a8ff8d6fd86df08c793327",
         "changed_files": 3,
         "files": [
           {
@@ -161480,7 +161482,7 @@
       },
       "11096": {
         "head": "f0d188efc31dd2269037228f6840c00e5954b513",
-        "base": "6141ca834ef83e826183600157f584ebba6989d1",
+        "base": "3b4d616ef41cceff50a8ff8d6fd86df08c793327",
         "changed_files": 7,
         "files": [
           {
@@ -161515,7 +161517,7 @@
       },
       "11604": {
         "head": "feb0a2c8617d70e467b5589ac8ea1421f97ffc10",
-        "base": "6141ca834ef83e826183600157f584ebba6989d1",
+        "base": "3b4d616ef41cceff50a8ff8d6fd86df08c793327",
         "changed_files": 3,
         "files": [
           {
@@ -161533,8 +161535,8 @@
         ]
       },
       "11988": {
-        "head": "17ebbdbe5ac2fb3936da046a3772c0a79009b3eb",
-        "base": "6141ca834ef83e826183600157f584ebba6989d1",
+        "head": "07c91f2b3faa4d5a5a4d5a2fab1df2aca6ec6eb6",
+        "base": "3b4d616ef41cceff50a8ff8d6fd86df08c793327",
         "changed_files": 3,
         "files": [
           {
@@ -161547,21 +161549,6 @@
           },
           {
             "filename": "tests/test_measure.py",
-            "status": "modified"
-          }
-        ]
-      },
-      "11989": {
-        "head": "05cfbf3f658c3bf764babba329354b2367c6f901",
-        "base": "6141ca834ef83e826183600157f584ebba6989d1",
-        "changed_files": 2,
-        "files": [
-          {
-            "filename": "scripts/review_sweep.py",
-            "status": "modified"
-          },
-          {
-            "filename": "tests/test_review_sweep.py",
             "status": "modified"
           }
         ]
