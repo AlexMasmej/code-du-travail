@@ -62,6 +62,7 @@ FAIR_SLICE_INTERVAL = 60
 SIMPLIFY_SNAPSHOT_INTERVAL = 300
 SIMPLIFY_V2_SLOT = 3  # Three priority inspections, then one V2 when both are available.
 PENDING_RECHECK_LIMIT = 256
+UNAVAILABLE_RECHECK_DELAY = 5 * 60
 # Background reconciliation leaves this smaller band for admitting one already
 # accepted exact pair. The existing worker still verifies proof and protection.
 CRITICAL_RESERVE = 100
@@ -271,6 +272,75 @@ def reviewer_lease_confirm(request):
     except (ValueError, TypeError, KeyError, RecursionError):
         return decline("invalid-lease-state")
     return {"confirmed": True, "generation": expected["generation"], "can_publish": False}
+
+
+def require_clean_checkout(root):
+    """The validator reads files from disk. HEAD alone cannot attest their contents."""
+    from validate_contribution import require
+    dirty = subprocess.check_output(
+        ["git", "status", "--porcelain", "--untracked-files=all", "--ignored"],
+        cwd=root, timeout=15)
+    require(not dirty, "Rejouer depuis une copie propre et isolée de main (python3 -B).")
+
+
+def replay_first_review(api, root, number, head, base, gate_base):
+    """Re-run technical admission for one unchanged V2 submission. No writes or legal verdict."""
+    from orchestrator_gate import already_published, changed_tree_paths, evaluate, revision
+    from validate_contribution import require
+    from verdict_proof import REVIEW_INPUTS, full_diff, require_ancestor, selected_verdict
+
+    number = pr_number(number)
+    repo = REVIEWER_LEASE_REPOSITORY
+    reviewer = repo.split("/")[0]
+    require(all(isinstance(sha, str) and re.fullmatch(SHA, sha) for sha in (head, base, gate_base))
+            and gate_base != base, "Révisions du rejeu invalides.")
+    require_clean_checkout(root)
+    pr = live_pr(api, number, "main")
+    require(pr["number"] == number and pr["state"] == "open" and pr.get("draft") is False
+            and pr["base"]["ref"] == "main" and pr["base"]["repo"]["full_name"] == repo
+            and pr["base"]["sha"] == base and pr["head"]["sha"] == head
+            and (pr["head"].get("repo") or {}).get("full_name") and pr["changed_files"] == 1
+            and pr["user"]["login"] and pr["user"]["login"].casefold() != reviewer.casefold(),
+            "La PR de tiers ou ses révisions ne correspondent plus.")
+    initial = revision(pr)
+    require_ancestor(api, gate_base, base)
+    changed = changed_tree_paths(api, gate_base, base)
+    require(changed is not None and not changed.intersection(REVIEW_INPUTS)
+            and "scripts/measure.py" not in changed
+            and not any(p.startswith("corpus/") for p in changed),
+            "Corpus, règles ou diff incertains. Attendre le contrôle ordinaire.")
+
+    # Recompute the same technical checks as review.yml, including the live
+    # grant, open issue, integrated text, notes and strict gain. A stale
+    # acceptance can also yield FIRST_REVIEW, so check the history explicitly.
+    event, grant = {}, {}
+    result = evaluate(api, root, pr, reviewer, for_merge=False,
+                      event_snapshot=event, assignment_snapshot=grant)
+    require(result == ("pending", FIRST_REVIEW) and event["selected"] is None,
+            "Une première revue sans verdict est requise.")
+    path = event["contribution_path"]
+    require(grant["mission"] == "simplify" and grant["basis"].startswith("shorten-")
+            and grant["status"] == "review" and grant["pr"] == number
+            and path == f"contributions/simplify/{grant['unit']}.json"
+            and path not in changed and f"contributions/red-team/{grant['unit']}.json" not in changed,
+            "Attribution V2 ou fiche de référence modifiée.")
+    _, original, candidate = full_diff(api, base, head, path)
+    require(original and candidate == ("blob", "100644", event["contribution_blob"]),
+            "La modification de la fiche ne correspond pas à la tête examinée.")
+
+    # Commit statuses are shared across PRs. Bind the latest admission to
+    # the originating completed run, never just to the bot or the URL suffix.
+    require(already_published(api, repo, number, head, gate_base, "main", "pending", FIRST_REVIEW),
+            "Admission technique antérieure non confirmée pour cette PR.")
+    history = list(all_comments(api, number))
+    require(native_requests(history, head) and selected_verdict(history, reviewer) is None,
+            "Demande absente pour cette tête ou verdict déjà rendu.")
+    require(revision(live_pr(api, number, "main")) == initial, "La PR ou main a avancé pendant le rejeu.")
+    require_clean_checkout(root)
+    return {"pr": number, "head": head, "base": base, "gate_base": gate_base,
+            "contribution_blob": event["contribution_blob"], "path": path,
+            "changed_contributions": sorted(p for p in changed if p.startswith("contributions/")),
+            "technical_review": "replayed", "can_publish": False}
 
 
 def reviewer_verdict_preflight(body, contribution, *, head, base):
@@ -492,6 +562,26 @@ def background_repair_ready(api, state, now):
     return last is None or now - last >= interval
 
 
+def recent_open_contribution_numbers(ledger, now):
+    """Use dispatch visibility only as a scheduling hint. None keeps the live fallback."""
+    index = ledger.get("open_contributions")
+    if (not isinstance(index, dict) or index.get("schema") != 1 or index.get("complete") is not True
+            or not isinstance(index.get("entries"), list)):
+        return None
+    try:
+        for stamp in (ledger.get("updated_at"), index.get("observed_at")):
+            if not -60 <= now - reviewer_lease_time(stamp).timestamp() <= 1800:
+                return None
+    except ValueError:
+        return None
+    numbers = set()
+    for row in index["entries"]:
+        if not isinstance(row, dict) or type(row.get("pr")) is not int or row["pr"] <= 0:
+            return None
+        numbers.add(row["pr"])
+    return numbers
+
+
 def simplify_admission_candidate(api, state, now, skip=()):
     """One bounded round-robin hint for initial, corrective and V2 simplifications.
 
@@ -529,6 +619,11 @@ def simplify_admission_candidate(api, state, now, skip=()):
             rows[key] = {"pr": number, "unit": unit, "owner": owner, "stage": stage}
         for key in ambiguous:
             rows.pop(key, None)
+        # A hidden PR retains its grant. Reconsider it on the next snapshot
+        # instead of spending the rotating slot on an unavailable submission.
+        visible = recent_open_contribution_numbers(ledger, now)
+        if visible is not None:
+            rows = {key: row for key, row in rows.items() if row["pr"] in visible}
         checked = lane.get("checked", {})
         lane = {"rows": rows, "refreshed_at": now, "next_slot": lane.get("next_slot", 0),
                 "checked": {key: value for key, value in checked.items() if key in rows}}
@@ -864,6 +959,14 @@ def observe_review(state, repository, pr, base, history, prior, decision, now, r
     exact = bool(not repair and gate and gate["targetUrl"].endswith("#base-" + base))
     if not prior:
         rows[number]["first_review_ready"] = exact and gate["description"] == FIRST_REVIEW
+        # Preserve the actual gate base, not the opening base or the base
+        # of a much older native request. This is only a local replay hint.
+        grant = state.get("simplify_lane", {}).get("rows", {}).get(number)
+        if (requests and gate and gate["description"] == FIRST_REVIEW
+                and grant and grant.get("stage") == "v2" and simplify_lane_matches(pr, grant, "main")
+                and pr["files"]["nodes"][0]["changeType"] == "MODIFIED"
+                and grant["owner"].casefold() != repository.split("/")[0].casefold()):
+            rows[number]["first_review_gate_base"] = gate["targetUrl"].split("#base-")[1]
     elif (exact and not decision and corrected_head(prior, head)
           and gate["description"] == CORRECTED_REVIEW):
         try:
@@ -889,6 +992,7 @@ def review_worklist(state, now):
     """Give external acceptances, first reviews and returned corrections a fair turn."""
     buckets = [[], [], [], [], [], []]
     waiting_for_gate = []
+    replayable = []
     for row in state.get("substantive_reviews", {}).values():
         if now - timestamp(row["observed_at"]) > WORKLIST_RETENTION:
             continue
@@ -905,7 +1009,10 @@ def review_worklist(state, now):
         if not row["last_verdict"] and row["base"] != state.get("worklist_main_sha", row["base"]):
             row["first_review_ready"] = False
         if not row["last_verdict"] and not row.get("first_review_ready"):
-            waiting_for_gate.append(row)
+            if row.get("first_review_gate_base"):
+                replayable.append(row)
+            else:
+                waiting_for_gate.append(row)
         else:
             buckets[index].append(row)
     for bucket in buckets:
@@ -913,7 +1020,8 @@ def review_worklist(state, now):
     # Reserve room for the oldest technical waits even when the artifact is full.
     # Publish those rows after the actionable lanes without changing their age.
     waiting_for_gate.sort(key=lambda row: (row["waiting_since"], row["pr"]))
-    lanes = buckets[:5] + [waiting_for_gate]
+    replayable.sort(key=lambda row: (row["waiting_since"], row["pr"]))
+    lanes = buckets[:5] + [replayable, waiting_for_gate]
     ordered = []
     for index in range(max(map(len, lanes), default=0)):
         for bucket in lanes:
@@ -1174,6 +1282,20 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             if priority_simplify and repair:
                 # The exact trusted gate, not a premature request, admits this head.
                 due = False
+            if (scheduled and filing and repair and not targeted and not critical_only
+                    and number not in recheck_numbers
+                    and state["substantive_reviews"][str(number)].get("first_review_gate_base")):
+                # Leave a bounded window for a read-only replay. Do not keep
+                # resetting the window on each base change or observation.
+                try:
+                    age = (now - timestamp(gate["updatedAt"])).total_seconds()
+                except (AttributeError, KeyError, TypeError, ValueError):
+                    age = None
+                if age is not None and 0 <= age < DISPATCH_TTL:
+                    state.get("pending_rechecks", {}).pop(str(number), None)
+                    state["substantive_reviews"][str(number)]["gate_repair_deferred"] = "first_review_replay"
+                    summary.append(f"- #{number} · première revue V2 à recontrôler localement")
+                    continue
             first_repair = False
             if (scheduled and filing and repair and not targeted and not critical_only
                     and not priority_simplify and number not in recheck_numbers
@@ -1729,14 +1851,25 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
             if pending and background_repair_ready(api, state, now):
                 # Reconstruct from live metadata; the stored head is a routing
                 # hint and the old base is deliberately not persisted.
-                for key in sorted(pending, key=lambda k: (pending[k]["since"], int(k))):
+                # Keep the original waiting time. An unreadable PR gives up
+                # its turn to existing work even if inspections are far apart.
+                def pending_order(key):
+                    entry = pending[key]
+                    return (entry.get("unavailable_at", entry["since"]), entry["since"], int(key))
+
+                for key in sorted(pending, key=pending_order):
                     if int(key) in fetched:
+                        continue
+                    retry = pending[key].get("unavailable_at")
+                    if retry is not None and 0 <= now - retry < UNAVAILABLE_RECHECK_DELAY:
                         continue
                     if state["dispatches"].get(f"review.yml:{key}", {}).get("pair", [])[:1] == [pending[key]["head"]]:
                         continue
                     row = read_pr(int(key))
                     if row is unavailable:
+                        pending[key]["unavailable_at"] = now
                         break
+                    pending[key].pop("unavailable_at", None)
                     if not row or row.get("state") != "OPEN" or row.get("isDraft") or not single_filing(row):
                         pending.pop(key, None)
                     else:
@@ -2728,6 +2861,15 @@ def latency_main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--replay-first-review"]:
+        if len(sys.argv) != 6:
+            raise SystemExit("--replay-first-review PR HEAD MAIN GATE_BASE")
+        api = GitHub(REVIEWER_LEASE_REPOSITORY, os.environ["GH_TOKEN"])
+        api.reserve = QUOTA_RESERVE
+        api.quota_preflight()
+        result = replay_first_review(api, Path(__file__).resolve().parents[1], *sys.argv[2:])
+        print(json.dumps(result, ensure_ascii=False))
+        raise SystemExit(0)
     repo = os.environ["GITHUB_REPOSITORY"]
     default = os.environ["DEFAULT_BRANCH"]
     api = GitHub(repo, os.environ["GH_TOKEN"])
