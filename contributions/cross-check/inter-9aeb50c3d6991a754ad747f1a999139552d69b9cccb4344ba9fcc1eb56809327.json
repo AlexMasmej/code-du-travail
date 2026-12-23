@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9aeb50c3d6991a754ad747f1a999139552d69b9cccb4344ba9fcc1eb56809327",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le dit pas. L. 7233-4 exclut de l'assiette de la CSG et des cotisations l'aide financière du CSE ou de l'entreprise destinée aux services à la personne, à la garde d'enfants ou au CESU. D. 7233-8 fixe « le montant maximum de l'aide financière » à 1 830 € par an et par bénéficiaire, révisé annuellement et limité au coût des services supportés. Aucun des deux textes ne règle le sort d'une aide supérieure : soit elle perd sa nature d'aide au sens de L. 7233-4 en totalité, n'étant plus conforme au cadre réglementaire ; soit seule la fraction excédentaire est réintégrée dans l'assiette, l'exonération restant acquise dans la limite du plafond. La logique d'un plafond d'exonération et la proportionnalité plaident pour la seconde lecture, mais le texte ne lie pas expressément l'exclusion au plafond. Arbitrage requis : préciser le traitement de l'excédent.",
+ "sources": [
+  {"article_id": "LEGIARTI000048589975", "analysis": "L7233-4 exclut l'aide de l'assiette des cotisations sans mentionner de plafond."},
+  {"article_id": "LEGIARTI000053302496", "analysis": "D7233-8 fixe le montant maximum de l'aide à 1 830 € par an et par bénéficiaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048589975", "LEGIARTI000053302496"], "facts": "Aide de 1 500 € pour la garde d'enfants.", "source_outcome": "Exclue de l'assiette.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048589975", "LEGIARTI000053302496"], "facts": "Aide de 2 500 € pour des services à domicile.", "source_outcome": "Assujettissement total ou de 670 € selon la lecture.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053302496"], "facts": "Aide de 1 000 € pour des services coûtant 800 €.", "source_outcome": "Aide limitée au coût supporté.", "draft_outcome": "Même solution."}
+ ]
+}
