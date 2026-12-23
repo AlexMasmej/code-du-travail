@@ -24384,14 +24384,16 @@
       "unit": "lot-000006903675",
       "mission": "red-team",
       "basis": "draft-5f97f336924bda97429431083187496cd7972a0ef4c665ed8adb48aff5c241aa",
-      "status": "review",
+      "status": "released",
       "pr": 3315,
       "assigned_at": "2026-12-11T14:36:27Z",
       "expires_at": "2026-12-13T14:36:27Z",
       "notified": "active",
       "checked_head": "774ae165f8adce170ba8ed87a28817caa6f6986f",
       "file_matches": true,
-      "next_status_check": "2026-12-23T09:24:14Z"
+      "next_status_check": "2026-12-23T09:24:14Z",
+      "reason": "texte ou constats modifiés depuis l'attribution",
+      "finished_at": "2026-12-23T03:56:14Z"
     },
     "3312": {
       "owner": "AlexMasmej",
@@ -76016,14 +76018,15 @@
       "unit": "lot-000006903675",
       "mission": "simplify",
       "basis": "shorten-5f97f336924bda97429431083187496cd7972a0ef4c665ed8adb48aff5c241aa",
-      "status": "review",
+      "status": "done",
       "pr": 11203,
       "assigned_at": "2026-12-19T07:27:32Z",
       "expires_at": "2026-12-21T07:27:32Z",
       "notified": "active",
       "checked_head": "c696b9baa86ab0d2aa7cb7e9867b11b3d81f1059",
       "file_matches": true,
-      "next_status_check": "2026-12-22T01:56:50Z"
+      "next_status_check": "2026-12-22T01:56:50Z",
+      "finished_at": "2026-12-23T03:56:14Z"
     },
     "11204": {
       "owner": "paulanatolievienne",
@@ -81211,7 +81214,7 @@
       "file_matches": true
     }
   },
-  "updated_at": "2026-12-23T03:53:44Z",
+  "updated_at": "2026-12-23T03:57:11Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -94267,7 +94270,7 @@
       "mode": "durable",
       "until": "2026-12-15T14:55:00Z",
       "status": "expired",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "3312": {
       "evidence": "self-declared",
@@ -125651,7 +125654,7 @@
       "mode": "manual",
       "until": "2026-12-21T07:00:00Z",
       "status": "expired",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "11204": {
       "evidence": "self-declared",
@@ -128688,7 +128691,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-23T03:52:48Z",
+    "observed_at": "2026-12-23T03:56:14Z",
     "complete": true,
     "entries": [
       {
@@ -161004,13 +161007,6 @@
         "unit": "inter-74989490ff98ba1affa5deeaeec8458fb8864004bae8143da42d9c1265ccb19e"
       },
       {
-        "pr": 11203,
-        "head": "c696b9baa86ab0d2aa7cb7e9867b11b3d81f1059",
-        "owner": "paulanatolievienne",
-        "mission": "simplify",
-        "unit": "lot-000006903675"
-      },
-      {
         "pr": 11205,
         "head": "4aa35697fda3c36ddd01cc2d4019ab12c7803b4c",
         "owner": "paulanatolievienne",
@@ -161385,7 +161381,7 @@
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "ebb9c4553d1578b24194855d9a4e660975f8d74d",
+        "base": "327fb007e77b2bb8c3380a5eb89bb0ed4e62414d",
         "changed_files": 6,
         "files": [
           {
@@ -161416,7 +161412,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "ebb9c4553d1578b24194855d9a4e660975f8d74d",
+        "base": "327fb007e77b2bb8c3380a5eb89bb0ed4e62414d",
         "changed_files": 4,
         "files": [
           {
@@ -161439,7 +161435,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "ebb9c4553d1578b24194855d9a4e660975f8d74d",
+        "base": "327fb007e77b2bb8c3380a5eb89bb0ed4e62414d",
         "changed_files": 3,
         "files": [
           {
@@ -161458,7 +161454,7 @@
       },
       "11096": {
         "head": "f0d188efc31dd2269037228f6840c00e5954b513",
-        "base": "ebb9c4553d1578b24194855d9a4e660975f8d74d",
+        "base": "327fb007e77b2bb8c3380a5eb89bb0ed4e62414d",
         "changed_files": 7,
         "files": [
           {
@@ -161493,7 +161489,7 @@
       },
       "11604": {
         "head": "feb0a2c8617d70e467b5589ac8ea1421f97ffc10",
-        "base": "ebb9c4553d1578b24194855d9a4e660975f8d74d",
+        "base": "327fb007e77b2bb8c3380a5eb89bb0ed4e62414d",
         "changed_files": 3,
         "files": [
           {
