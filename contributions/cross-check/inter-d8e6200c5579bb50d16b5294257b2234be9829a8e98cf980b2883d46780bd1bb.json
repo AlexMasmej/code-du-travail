@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d8e6200c5579bb50d16b5294257b2234be9829a8e98cf980b2883d46780bd1bb",
+ "conclusion": "regrouper",
+ "text": "Non, la mention est caduque. D. 5213-83 fait consulter, pour les mises à disposition de travailleurs d'entreprises adaptées, « le comité social et économique, ou à défaut des délégués du personnel, de l'entreprise utilisatrice ». L. 8241-2, applicable au prêt de main-d'œuvre à but non lucratif, prévoit la consultation du seul CSE. Les délégués du personnel ont été supprimés par les ordonnances de 2017, le CSE devant être mis en place au plus tard le 31 décembre 2019 dans toutes les entreprises atteignant le seuil de onze salariés ; aucun mandat de délégué du personnel ne subsiste aujourd'hui. La formule « ou à défaut des délégués du personnel », reprise en 2021 d'une rédaction antérieure, n'a plus d'objet. Dans une entreprise utilisatrice dépourvue de CSE (moins de onze salariés ou carence constatée), aucune consultation n'est possible et l'information de l'inspection du travail demeure seule. Une suppression de la mention est souhaitable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036262964", "analysis": "L8241-2 : consultation du CSE."},
+  {"article_id": "LEGIARTI000043128498", "analysis": "D5213-83 : mention caduque des DP."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036262964", "LEGIARTI000043128498"], "facts": "Utilisatrice dotée d'un CSE.", "source_outcome": "CSE consulté.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036262964", "LEGIARTI000043128498"], "facts": "Utilisatrice de huit salariés sans CSE.", "source_outcome": "Pas de consultation, information de l'inspection.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043128498"], "facts": "Mise à disposition de trois ans.", "source_outcome": "Durée excessive sauf prolongation exceptionnelle.", "draft_outcome": "Même solution."}
+ ]
+}
