@@ -75714,7 +75714,7 @@
       "assigned_at": "2026-12-19T03:19:44Z",
       "expires_at": "2026-12-21T03:19:44Z",
       "notified": "active",
-      "checked_head": "110e4e24d9f1d2cb966b0f3b5e09d7bfcac7f973",
+      "checked_head": "8c574d81371bf7cd9627caffeabc11196ba666c6",
       "file_matches": true,
       "next_status_check": "2026-12-23T07:43:17Z"
     },
@@ -75872,7 +75872,7 @@
       "assigned_at": "2026-12-19T04:18:18Z",
       "expires_at": "2026-12-21T04:18:18Z",
       "notified": "active",
-      "checked_head": "c0d645eeb54fa320aebd5c0f3b9e399d29cbfe28",
+      "checked_head": "8d81c72634440e68e7990cd34946088247bf956e",
       "file_matches": true,
       "next_status_check": "2026-12-23T06:30:34Z"
     },
@@ -75986,7 +75986,7 @@
       "assigned_at": "2026-12-19T05:01:36Z",
       "expires_at": "2026-12-21T05:01:36Z",
       "notified": "active",
-      "checked_head": "048964ee800e9afcc90574bd0ef41b853abe624a",
+      "checked_head": "3fa51e142d547e7ecdcc1ac2b072e4efecbb9c2e",
       "file_matches": true,
       "next_status_check": "2026-12-23T18:45:24Z"
     },
@@ -81347,13 +81347,14 @@
       "unit": "lot-000045091207",
       "mission": "simplify",
       "basis": "shorten-3ba534b561429a066bed84b715c237d5fb89da2cf7f9c1ad434598a6f71c2b3a",
-      "status": "review",
+      "status": "done",
       "pr": 12005,
       "assigned_at": "2026-12-23T12:45:24Z",
       "expires_at": "2026-12-25T12:45:24Z",
       "notified": "active",
       "checked_head": "006c2d596549ef598e256190dc23cd1284aa15d1",
-      "file_matches": true
+      "file_matches": true,
+      "finished_at": "2026-12-23T14:19:46Z"
     },
     "12002": {
       "owner": "xterLeVrai",
@@ -81369,7 +81370,7 @@
       "file_matches": true
     }
   },
-  "updated_at": "2026-12-23T14:18:54Z",
+  "updated_at": "2026-12-23T14:20:59Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -128881,7 +128882,7 @@
       "mode": "durable",
       "until": "2026-12-25T12:44:24Z",
       "status": "declared",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "12002": {
       "evidence": "self-declared",
@@ -128894,7 +128895,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-23T14:17:38Z",
+    "observed_at": "2026-12-23T14:19:46Z",
     "complete": true,
     "entries": [
       {
@@ -161050,7 +161051,7 @@
       },
       {
         "pr": 11153,
-        "head": "110e4e24d9f1d2cb966b0f3b5e09d7bfcac7f973",
+        "head": "8c574d81371bf7cd9627caffeabc11196ba666c6",
         "owner": "paulanatolievienne",
         "mission": "simplify",
         "unit": "lot-000046322163"
@@ -161078,7 +161079,7 @@
       },
       {
         "pr": 11175,
-        "head": "c0d645eeb54fa320aebd5c0f3b9e399d29cbfe28",
+        "head": "8d81c72634440e68e7990cd34946088247bf956e",
         "owner": "paulanatolievienne",
         "mission": "simplify",
         "unit": "lot-000022357066"
@@ -161120,7 +161121,7 @@
       },
       {
         "pr": 11191,
-        "head": "048964ee800e9afcc90574bd0ef41b853abe624a",
+        "head": "3fa51e142d547e7ecdcc1ac2b072e4efecbb9c2e",
         "owner": "paulanatolievienne",
         "mission": "simplify",
         "unit": "lot-000035624877"
@@ -161404,19 +161405,12 @@
         "owner": "xterLeVrai",
         "mission": "simplify",
         "unit": "lot-000035611003"
-      },
-      {
-        "pr": 12005,
-        "head": "006c2d596549ef598e256190dc23cd1284aa15d1",
-        "owner": "xterLeVrai",
-        "mission": "simplify",
-        "unit": "lot-000045091207"
       }
     ],
     "file_cache": {
       "75": {
         "head": "19b5b91f828ad8974c73fece5ec44a208525d6c7",
-        "base": "dc07f89f6f58f62cdbf1361a126c5b1fed5d522d",
+        "base": "dfe9a16924b3859cd9d6c411e03349d1f3534969",
         "changed_files": 6,
         "files": [
           {
@@ -161447,7 +161441,7 @@
       },
       "115": {
         "head": "87c78833587af95000e4091978b97cff7c5b974d",
-        "base": "dc07f89f6f58f62cdbf1361a126c5b1fed5d522d",
+        "base": "dfe9a16924b3859cd9d6c411e03349d1f3534969",
         "changed_files": 4,
         "files": [
           {
@@ -161470,7 +161464,7 @@
       },
       "1695": {
         "head": "ef53eb9b6b61ddb849d67fa74b0c15c766d0a943",
-        "base": "dc07f89f6f58f62cdbf1361a126c5b1fed5d522d",
+        "base": "dfe9a16924b3859cd9d6c411e03349d1f3534969",
         "changed_files": 3,
         "files": [
           {
@@ -161489,7 +161483,7 @@
       },
       "11096": {
         "head": "f0d188efc31dd2269037228f6840c00e5954b513",
-        "base": "dc07f89f6f58f62cdbf1361a126c5b1fed5d522d",
+        "base": "dfe9a16924b3859cd9d6c411e03349d1f3534969",
         "changed_files": 7,
         "files": [
           {
@@ -161524,7 +161518,7 @@
       },
       "11604": {
         "head": "feb0a2c8617d70e467b5589ac8ea1421f97ffc10",
-        "base": "dc07f89f6f58f62cdbf1361a126c5b1fed5d522d",
+        "base": "dfe9a16924b3859cd9d6c411e03349d1f3534969",
         "changed_files": 3,
         "files": [
           {
