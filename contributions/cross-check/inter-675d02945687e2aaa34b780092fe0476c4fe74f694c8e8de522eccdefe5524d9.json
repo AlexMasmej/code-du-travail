@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-675d02945687e2aaa34b780092fe0476c4fe74f694c8e8de522eccdefe5524d9",
+ "conclusion": "garder-distinct",
+ "text": "Les deux textes fixent des compositions distinctes selon le territoire. L. 23-112-1 fixe la composition de droit commun des commissions paritaires régionales interprofessionnelles (CPRI) des TPE : vingt membres, dix sièges pour les organisations syndicales de salariés à vocation interprofessionnelle répartis selon leur audience régionale, dix pour les organisations d'employeurs selon leur audience auprès des TPE, avec parité femmes-hommes. D. 2622-3, pris pour l'application de cet article à trois collectivités d'outre-mer, substitue d'autres nombres de sièges : Saint-Barthélemy 5 + 5, Saint-Martin 7 + 7, Saint-Pierre-et-Miquelon 4 + 4 (commission dite territoriale). Les règles de répartition proportionnelle à l'audience et de parité de L. 23-112-1 continuent de s'appliquer à ces sièges réduits, seul le nombre change ; ailleurs, y compris dans les DROM, la composition de vingt membres s'applique. Les deux régimes coexistent selon le territoire.",
+ "sources": [
+  {"article_id": "LEGIARTI000031129357", "analysis": "L23-112-1 : vingt membres."},
+  {"article_id": "LEGIARTI000034659377", "analysis": "D2622-3 : sièges réduits outre-mer."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000031129357", "LEGIARTI000034659377"], "facts": "CPRI de Saint-Martin.", "source_outcome": "Sept + sept sièges, audience et parité.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000031129357", "LEGIARTI000034659377"], "facts": "CPRI de La Réunion.", "source_outcome": "Vingt membres.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000034659377"], "facts": "Saint-Barthélemy, cinq sièges salariés.", "source_outcome": "Écart femmes-hommes d'au plus un.", "draft_outcome": "Même solution."}
+ ]
+}
