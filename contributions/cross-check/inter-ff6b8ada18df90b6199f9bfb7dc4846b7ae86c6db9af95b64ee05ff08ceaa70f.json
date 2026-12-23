@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ff6b8ada18df90b6199f9bfb7dc4846b7ae86c6db9af95b64ee05ff08ceaa70f",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6323-6 II 2° rend éligibles au compte personnel de formation les bilans de compétences du 2° de L. 6313-1 (hors lot), et renvoie à un décret la détermination des « conditions d'éligibilité » des actions du II (a) et, pour les bilans, d'un plafond éventuel (b). D. 6323-6 est ce décret : il prévoit l'information du titulaire sur le conseil en évolution professionnelle avant la décision de mobiliser ses droits, réserve le financement aux heures d'accompagnement réalisées par un prestataire de L. 6351-1, et subordonne la mobilisation des droits pour un bilan à l'absence de bilan financé par un organisme financeur ou un fonds d'assurance formation au cours des cinq années précédant la demande. Cette dernière condition n'est donc pas une restriction ajoutée sans base : elle est une condition d'éligibilité prise sur le fondement du a) du dernier alinéa du II. Le lecteur de la loi est déjà orienté vers le décret par ce renvoi général ; un renvoi précis au délai de cinq ans n'est pas nécessaire, mais une mention de D. 6323-6 dans la loi, ou un rappel de la condition dans les informations du service dématérialisé, éclairerait le titulaire. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000053572443", "analysis": "D6323-6 organise l'information préalable sur le conseil en évolution professionnelle, limite le financement aux prestataires de L. 6351-1 et exclut un nouveau bilan financé par le CPF dans les cinq ans d'un bilan financé."},
+  {"article_id": "LEGIARTI000054337187", "analysis": "L6323-6 II 2° rend le bilan de compétences éligible au CPF et renvoie au décret ses conditions d'éligibilité et ses plafonds."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000053572443", "LEGIARTI000054337187"], "facts": "Un salarié n'ayant jamais fait de bilan demande à mobiliser son CPF pour un bilan auprès d'un prestataire déclaré.", "source_outcome": "Mobilisation possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000053572443", "LEGIARTI000054337187"], "facts": "Le salarié a bénéficié il y a trois ans d'un bilan financé par un opérateur de compétences.", "source_outcome": "Mobilisation du CPF exclue pour un nouveau bilan.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053572443"], "facts": "Le précédent bilan, financé par l'employeur sur ses fonds propres, date de deux ans.", "source_outcome": "Pas de financement par un organisme financeur ou un fonds visé : mobilisation possible.", "draft_outcome": "Même solution."}
+ ]
+}
