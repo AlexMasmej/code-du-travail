@@ -40557,14 +40557,16 @@
       "unit": "lot-000036483371",
       "mission": "red-team",
       "basis": "draft-8cbcaf458eda7272553d802165a4166be046c483477c15c394cc0b106d0c8cae",
-      "status": "review",
+      "status": "released",
       "pr": 5642,
       "assigned_at": "2026-12-14T14:36:48Z",
       "expires_at": "2026-12-16T14:36:48Z",
       "notified": "active",
       "checked_head": "ee0a9e352e76fdc056cd59962a360332cec91a93",
       "file_matches": true,
-      "next_status_check": "2026-12-23T09:24:14Z"
+      "next_status_check": "2026-12-23T09:24:14Z",
+      "reason": "texte ou constats modifiés depuis l'attribution",
+      "finished_at": "2026-12-23T07:07:36Z"
     },
     "5643": {
       "owner": "tguillemaud",
@@ -75643,14 +75645,15 @@
       "unit": "lot-000036483371",
       "mission": "simplify",
       "basis": "shorten-8cbcaf458eda7272553d802165a4166be046c483477c15c394cc0b106d0c8cae",
-      "status": "review",
+      "status": "done",
       "pr": 11146,
       "assigned_at": "2026-12-19T02:58:30Z",
       "expires_at": "2026-12-21T02:58:30Z",
       "notified": "active",
       "checked_head": "c8584cd1580b2f52b48bc572782b6282902353ee",
       "file_matches": true,
-      "next_status_check": "2026-12-23T07:24:24Z"
+      "next_status_check": "2026-12-23T07:24:24Z",
+      "finished_at": "2026-12-23T07:07:36Z"
     },
     "11147": {
       "owner": "paulanatolievienne",
@@ -81245,7 +81248,7 @@
       "file_matches": true
     }
   },
-  "updated_at": "2026-12-23T07:06:43Z",
+  "updated_at": "2026-12-23T07:08:36Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -103581,7 +103584,7 @@
       "mode": "durable",
       "until": "2026-12-18T00:00:00Z",
       "status": "expired",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "5643": {
       "evidence": "self-declared",
@@ -125461,7 +125464,7 @@
       "mode": "manual",
       "until": "2026-12-21T02:00:00Z",
       "status": "expired",
-      "next_action": "follow-current-pr"
+      "next_action": "stop-follow-up-and-request-next-if-capable"
     },
     "11147": {
       "evidence": "self-declared",
@@ -128722,7 +128725,7 @@
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-23T07:05:41Z",
+    "observed_at": "2026-12-23T07:07:36Z",
     "complete": true,
     "entries": [
       {
@@ -160875,13 +160878,6 @@
         "owner": "Interne52105110",
         "mission": "cross-check",
         "unit": "inter-77db036213937568f479b930f2cc1be819e21fcbc53347e2a327a5c0e413f065"
-      },
-      {
-        "pr": 11146,
-        "head": "c8584cd1580b2f52b48bc572782b6282902353ee",
-        "owner": "paulanatolievienne",
-        "mission": "simplify",
-        "unit": "lot-000036483371"
       },
       {
         "pr": 11153,
