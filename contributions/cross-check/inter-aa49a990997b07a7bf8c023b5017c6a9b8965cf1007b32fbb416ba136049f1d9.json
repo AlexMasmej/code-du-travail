@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-aa49a990997b07a7bf8c023b5017c6a9b8965cf1007b32fbb416ba136049f1d9",
+ "conclusion": "regrouper",
+ "text": "Oui, par un renvoi. L. 5424-21 ouvre aux artistes et techniciens du spectacle ayant épuisé leurs droits au titre des annexes VIII et X des « allocations spécifiques d'indemnisation du chômage » au titre de la solidarité nationale, sous conditions (non-éligibilité à l'ATI et à l'ASS, activité antérieure), à la charge de l'État et gérées par France Travail ; un décret en fixe les modalités. D. 5424-50 nomme ces allocations : allocation de professionnalisation et de solidarité (APS) et allocation de fin de droits (AFD). Ces dénominations sont celles employées en pratique par les intéressés, France Travail et les conventions ; le lecteur de la loi, qui ne voit que l'expression générique, ne peut identifier les prestations. La loi peut conserver son renvoi au décret, mais une mention des deux allocations, ou un renvoi exprès à D. 5424-50, améliorerait l'accessibilité. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018524830", "analysis": "D5424-50 : APS et AFD."},
+  {"article_id": "LEGIARTI000048600585", "analysis": "L5424-21 : allocations spécifiques."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018524830", "LEGIARTI000048600585"], "facts": "Technicien du spectacle en fin de droits.", "source_outcome": "APS ou AFD selon le cas.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018524830", "LEGIARTI000048600585"], "facts": "Intermittent éligible à l'ASS.", "source_outcome": "Pas d'allocation spécifique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048600585"], "facts": "Saisie sur l'allocation.", "source_outcome": "Limites des salaires.", "draft_outcome": "Même solution."}
+ ]
+}
