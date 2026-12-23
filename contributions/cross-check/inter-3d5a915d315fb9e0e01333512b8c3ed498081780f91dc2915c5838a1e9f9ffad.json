@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3d5a915d315fb9e0e01333512b8c3ed498081780f91dc2915c5838a1e9f9ffad",
+ "conclusion": "regrouper",
+ "text": "Oui. La note sous R. 6123-3-16 et R. 6123-3-17 vise « l'article 20 de la loi du 18 décembre 2023 n° 2018-1198 du 20 décembre 2018 » : elle accole deux références incompatibles, la date d'une loi de 2023 et le numéro d'une loi de 2018 (loi de finances rectificative ou autre, sans rapport avec le réseau pour l'emploi). Ces articles, en vigueur au 1er juillet 2024, organisent le comité régional pour l'emploi que L. 5311-10, I, 1°, second alinéa, permet de substituer au CREFOP ; or L. 5311-10 est issu de la loi n° 2023-1196 du 18 décembre 2023 pour le plein emploi, que cite sa propre note, et dont l'article 20 (hors lot) fixe notamment les dates d'entrée en vigueur des dispositions sur le réseau pour l'emploi. Le numéro « 2018-1198 du 20 décembre 2018 » est une erreur matérielle de la note, à remplacer par « n° 2023-1196 ». Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048585432", "analysis": "L5311-10 : loi 2023-1196."},
+  {"article_id": "LEGIARTI000049752432", "analysis": "R6123-3-16 : note erronée."},
+  {"article_id": "LEGIARTI000049752436", "analysis": "R6123-3-17 : même note."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048585432", "LEGIARTI000049752432", "LEGIARTI000049752436"], "facts": "Recherche de l'entrée en vigueur du comité régional pour l'emploi.", "source_outcome": "Article 20 de la loi 2023-1196.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048585432", "LEGIARTI000049752432", "LEGIARTI000049752436"], "facts": "Lecture littérale de la note.", "source_outcome": "Loi 2018-1198 sans rapport.", "draft_outcome": "Erreur matérielle."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049752436"], "facts": "Désignation d'un représentant départemental.", "source_outcome": "Trois ans.", "draft_outcome": "Même solution."}
+ ]
+}
