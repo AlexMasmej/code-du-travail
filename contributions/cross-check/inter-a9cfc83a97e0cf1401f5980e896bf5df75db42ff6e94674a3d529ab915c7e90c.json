@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a9cfc83a97e0cf1401f5980e896bf5df75db42ff6e94674a3d529ab915c7e90c",
+ "conclusion": "garder-distinct",
+ "text": "R. 5141-12 règle la demande d'exonération de cotisations sociales du créateur ou repreneur d'entreprise (ACRE) : les URSSAF et caisses générales de sécurité sociale des outre-mer (organismes de L. 213-1 et L. 752-4 du code de la sécurité sociale) délivrent l'attestation ou notifient le rejet, et le silence des « organismes mentionnés à l'article R. 5141-11 » pendant plus d'un mois vaut acceptation. R. 5141-11, hors corpus, désigne les organismes recevant la demande ; dans l'économie de l'article, ce renvoi ne peut viser que les organismes de recouvrement compétents pour statuer, c'est-à-dire ceux mentionnés au premier alinéa. R. 5141-16 relève d'un dispositif distinct, l'avance remboursable, où le silence de deux mois du préfet saisi faute d'organisme mandaté vaut rejet. Les deux règles de silence, opposées, s'appliquent chacune à son dispositif. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018526255", "analysis": "R5141-16 : silence du préfet, rejet."},
+  {"article_id": "LEGIARTI000034728034", "analysis": "R5141-12 : silence des URSSAF, acceptation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018526255", "LEGIARTI000034728034"], "facts": "Créateur sans réponse de l'URSSAF après six semaines.", "source_outcome": "Exonération acceptée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018526255", "LEGIARTI000034728034"], "facts": "Demande d'avance au préfet sans réponse en deux mois.", "source_outcome": "Rejet implicite.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000034728034"], "facts": "Conditions non remplies.", "source_outcome": "Rejet notifié.", "draft_outcome": "Même solution."}
+ ]
+}
