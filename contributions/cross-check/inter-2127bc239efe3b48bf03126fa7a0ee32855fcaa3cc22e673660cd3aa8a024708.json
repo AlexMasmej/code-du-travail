@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2127bc239efe3b48bf03126fa7a0ee32855fcaa3cc22e673660cd3aa8a024708",
+ "conclusion": "arbitrage-requis",
+ "text": "Pas nécessairement. L. 6323-17-5 fixe le seuil de cinquante salariés pour le versement de la rémunération du projet de transition professionnelle par l'employeur et précise que, « pour l'application du présent article », l'effectif se calcule selon le I de L. 130-1 du code de la sécurité sociale. R. 6323-10-4, II, reprend le seuil de cinquante salariés (entreprise) pour l'envoi des justificatifs d'assiduité à la commission paritaire : pris pour l'application de L. 6323-17-5 et articulé avec lui (dans les petites entreprises, la commission paie et contrôle), il appelle la même méthode. R. 6323-10-1 retient en revanche un seuil de 100 salariés apprécié au niveau de l'établissement, pour le report du congé et le plafond d'absences simultanées : il ne relève pas de L. 6323-17-5, et le renvoi à L. 130-1, limité à « cet article », ne le couvre pas ; la méthode de décompte n'est pas fixée. Arbitrage requis : préciser le mode de calcul de l'effectif de l'établissement pour R. 6323-10-1.",
+ "sources": [
+  {"article_id": "LEGIARTI000038007541", "analysis": "R6323-10-4 retient le seuil de cinquante salariés pour les justificatifs d'assiduité."},
+  {"article_id": "LEGIARTI000038610058", "analysis": "L6323-17-5 fixe le seuil de cinquante salariés calculé selon L. 130-1 CSS pour cet article."},
+  {"article_id": "LEGIARTI000041393499", "analysis": "R6323-10-1 retient un seuil de 100 salariés par établissement pour le report du congé."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038007541", "LEGIARTI000038610058", "LEGIARTI000041393499"], "facts": "Entreprise de 40 salariés selon L. 130-1 ; salarié en transition professionnelle.", "source_outcome": "Rémunération et justificatifs gérés par la commission.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038007541", "LEGIARTI000038610058", "LEGIARTI000041393499"], "facts": "Établissement de 100 salariés en fin d'année mais 90 en moyenne.", "source_outcome": "Seuil de R. 6323-10-1 incertain.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000041393499"], "facts": "Intérimaire demandant le congé en cours de mission pour changer de secteur.", "source_outcome": "Report impossible.", "draft_outcome": "Même solution."}
+ ]
+}
