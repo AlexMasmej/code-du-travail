@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-29888abaa9f98253b40d76574223d4d30437b0be6597ffb865d74d5784cb81ec",
+ "conclusion": "regrouper",
+ "text": "Non, pas nécessairement avant. L. 3142-7 laisse au salarié l'initiative du congé de solidarité familiale et, « en cas d'urgence absolue constatée par écrit par le médecin », le fait débuter ou renouveler « sans délai ». D. 3142-5, supplétif, impose d'informer l'employeur au moins quinze jours avant le départ et d'adresser « également » un certificat du médecin traitant de la personne assistée attestant la gravité de son état. En cas d'urgence, la loi écarte le délai de prévenance ; la règle réglementaire ne peut rétablir une condition préalable qui priverait cette dérogation d'effet. Le certificat reste dû, car il justifie le droit au congé, et l'écrit médical constatant l'urgence peut d'ailleurs en tenir lieu s'il atteste la pathologie ; il est transmis au plus tôt, au besoin au moment du départ ou immédiatement après, sans que le congé puisse être retardé dans l'attente. Les articles se lisent ensemble ; une précision sur le moment de la transmission en cas d'urgence serait utile.",
+ "sources": [
+  {"article_id": "LEGIARTI000033510510", "analysis": "D3142-5 impose prévenance de quinze jours et certificat médical."},
+  {"article_id": "LEGIARTI000036262902", "analysis": "L3142-7 fait débuter le congé sans délai en cas d'urgence."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033510510", "LEGIARTI000036262902"], "facts": "Congé demandé trois semaines à l'avance avec certificat.", "source_outcome": "Prévenance et certificat préalables.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033510510", "LEGIARTI000036262902"], "facts": "Urgence absolue constatée par le médecin, départ le jour même.", "source_outcome": "Congé immédiat, certificat transmis sans délai.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036262902"], "facts": "Décès de la personne assistée.", "source_outcome": "Fin du congé dans les trois jours.", "draft_outcome": "Même solution."}
+ ]
+}
