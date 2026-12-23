@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-47ffa841ebd30f0b54350bf570deff53713a173fbe8a3fd24c0acb48b57ea7e0",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 4141-2 impose une formation pratique et appropriée à la sécurité aux travailleurs embauchés, à ceux qui changent de poste ou de technique, aux temporaires et, à la demande du médecin, aux salariés reprenant après un arrêt d'au moins vingt et un jours, avec renouvellement périodique. R. 4323-4 ajoute, « indépendamment » de la formation à l'utilisation des équipements (R. 4323-3, hors lot), une formation spécifique pour « les travailleurs affectés à la maintenance et à la modification des équipements de travail ». Le « et » ne pose pas une condition cumulative : il énumère deux activités à risque, chacune exposant aux mêmes dangers propres (intervention sur machine à l'arrêt ou démontée, consignation, outillage spécial). Exiger le cumul priverait de formation le technicien de maintenance pure, figure courante et particulièrement exposée, ce que la finalité du texte exclut. Le travailleur affecté à la seule maintenance reçoit donc la formation spécifique, en plus de la formation générale de L. 4141-2. Les articles se lisent ensemble ; « ou » serait plus clair.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903166", "analysis": "L4141-2 impose la formation générale à la sécurité."},
+  {"article_id": "LEGIARTI000018531527", "analysis": "R4323-4 ajoute une formation pour maintenance et modification."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903166", "LEGIARTI000018531527"], "facts": "Technicien embauché pour la seule maintenance de presses.", "source_outcome": "Formation générale et formation spécifique.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903166", "LEGIARTI000018531527"], "facts": "Ingénieur affecté à la seule modification d'une ligne.", "source_outcome": "Formation spécifique due.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903166"], "facts": "Salarié reprenant après un mois d'arrêt.", "source_outcome": "Formation à la demande du médecin.", "draft_outcome": "Même solution."}
+ ]
+}
