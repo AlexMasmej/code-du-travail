@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c523f35ff61706751d0cbd92e7f01627c508b69efddf5bb90987020d81a1a34e",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4424-3 impose à l'employeur, lorsque l'exposition à un agent biologique dangereux ne peut être évitée, plusieurs mesures de réduction, dont l'établissement de « plans à mettre en œuvre en cas d'accidents impliquant des agents biologiques pathogènes » (6°) et la détection des ruptures de confinement (7°). R. 4425-4 fait tenir à la disposition des travailleurs intéressés et du CSE, lorsque l'évaluation révèle un risque, diverses informations dont « un plan d'urgence pour la protection des travailleurs contre l'exposition aux agents biologiques des groupes 3 ou 4 en cas de défaillance du confinement physique » (5°). La défaillance du confinement est un accident impliquant des agents pathogènes : le plan d'urgence du 5° est une composante, propre aux agents des groupes 3 et 4, des plans du 6° de R. 4424-3. La première disposition fixe l'obligation d'établir les plans, la seconde l'obligation d'information sur l'un d'eux ; un même document satisfait les deux. Pour les agents du groupe 2, les plans d'accident existent sans obligation de mise à disposition au titre du 5°. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530482", "analysis": "R4424-3 6° : plans en cas d'accident."},
+  {"article_id": "LEGIARTI000036483564", "analysis": "R4425-4 5° : plan d'urgence groupes 3-4."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530482", "LEGIARTI000036483564"], "facts": "Laboratoire P3 manipulant la tuberculose.", "source_outcome": "Plan d'urgence établi et mis à disposition.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530482", "LEGIARTI000036483564"], "facts": "Laboratoire manipulant un agent du groupe 2.", "source_outcome": "Plan d'accident sans mise à disposition au titre du 5°.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036483564"], "facts": "Évaluation sans risque révélé.", "source_outcome": "Pas d'obligation d'information.", "draft_outcome": "Même solution."}
+ ]
+}
