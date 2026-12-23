@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f448ef9b7fbbf93d15e2574c7b38111c336a57387feb826feec3a882bba0e841",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 2242-1 prévoit que le procès-verbal de désaccord établi à l'issue d'une négociation obligatoire en entreprise sans accord « est déposé dans les conditions prévues à l'article D. 2231-2 ». Ce renvoi vise l'article entier, sans limitation à l'un de ses paragraphes. D. 2231-2 fixe les conditions de dépôt : auprès des services du ministre chargé du travail (I), par le représentant légal pour les textes d'entreprise (II), et remise d'un exemplaire au greffe du conseil de prud'hommes du lieu de conclusion (III). Le III parle de « chaque convention ou accord », parce qu'il est rédigé pour les accords ; mais le renvoi de R. 2242-1 a précisément pour objet d'étendre au procès-verbal de désaccord les modalités de dépôt des accords, dont la remise au greffe fait partie. Le représentant légal de l'entreprise dépose donc le procès-verbal auprès des services du ministre et en remet un exemplaire au greffe. Exclure le III supposerait que le renvoi ne vise qu'une partie de l'article, ce que rien n'indique. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036222825", "analysis": "R2242-1 fait déposer le procès-verbal de désaccord de la négociation obligatoire dans les conditions de D. 2231-2."},
+  {"article_id": "LEGIARTI000036920600", "analysis": "D2231-2 fixe le dépôt des accords auprès des services du ministre, par le représentant légal pour l'entreprise, et la remise d'un exemplaire au greffe du conseil de prud'hommes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036222825", "LEGIARTI000036920600"], "facts": "La négociation annuelle sur les salaires échoue ; un procès-verbal de désaccord est établi.", "source_outcome": "Dépôt par le représentant légal auprès des services du ministre et remise d'un exemplaire au greffe du conseil de prud'hommes.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036920600"], "facts": "La négociation aboutit à un accord d'entreprise.", "source_outcome": "Dépôt de l'accord selon D. 2231-2 II et III ; R. 2242-1 sans objet.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036222825", "LEGIARTI000036920600"], "facts": "L'employeur dépose le procès-verbal auprès des services du ministre mais omet la remise au greffe.", "source_outcome": "Dépôt incomplet au regard des conditions de D. 2231-2.", "draft_outcome": "Même solution."}
+ ]
+}
