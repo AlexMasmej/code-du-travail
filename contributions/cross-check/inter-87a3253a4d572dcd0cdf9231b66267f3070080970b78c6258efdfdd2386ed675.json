@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-87a3253a4d572dcd0cdf9231b66267f3070080970b78c6258efdfdd2386ed675",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6113-3 exclut des commissions professionnelles consultatives les diplômes de l'enseignement supérieur « régis par les articles L. 613-1, L. 641-4 et L. 641-5 du code de l'éducation » et les soumet à une concertation spécifique avec les partenaires sociaux. D. 6113-27 organise cette concertation : au 1° et au 2°, il cite expressément « les articles L. 641-4 ou L. 641-5 du code de l'éducation » et « les articles L. 641-4 et L. 641-5 du code de l'éducation » ; au 1°, il exclut du champ les diplômes « mentionnés aux 2° et 4° », ce qui suppose que ceux du 4° relèvent des mêmes articles. Le 4° vise les diplômes de gestion relevant des articles L. 641-4 et L. 641-5 revêtus d'un visa de l'État, examinés par l'autorité de L. 114-3-1 du code de la recherche (hors lot). Le seul code nommé dans la phrase est celui de la recherche, mais il ne contient pas d'articles L. 641-4 et L. 641-5 relatifs aux diplômes : l'omission de « du code de l'éducation » est rédactionnelle. Les deux articles se lisent ensemble ; l'ajout de la précision est souhaitable.",
+ "sources": [
+  {"article_id": "LEGIARTI000038951906", "analysis": "L6113-3 soumet les diplômes du supérieur des articles L. 613-1, L. 641-4 et L. 641-5 du code de l'éducation à une concertation spécifique."},
+  {"article_id": "LEGIARTI000054494531", "analysis": "D6113-27 organise cette concertation par catégorie de diplômes ; le 4° vise les diplômes de gestion des articles L. 641-4 et L. 641-5 sans nommer le code."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038951906", "LEGIARTI000054494531"], "facts": "Une école de commerce demande la révision de son diplôme visé par l'État.", "source_outcome": "Concertation devant l'autorité de L. 114-3-1 du code de la recherche (4°).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000054494531"], "facts": "Un titre d'ingénieur diplômé est créé.", "source_outcome": "Examen par la commission de L. 642-3 du code de l'éducation (2°).", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038951906", "LEGIARTI000054494531"], "facts": "Un diplôme de gestion non revêtu du visa de l'État relève de L. 641-4.", "source_outcome": "Relève du 1°, non du 4°.", "draft_outcome": "Même solution."}
+ ]
+}
