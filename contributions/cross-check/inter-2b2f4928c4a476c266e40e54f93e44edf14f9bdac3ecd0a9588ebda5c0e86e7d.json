@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2b2f4928c4a476c266e40e54f93e44edf14f9bdac3ecd0a9588ebda5c0e86e7d",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5312-42-1, II, ouvre un compte sur les outils numériques de France Travail aux personnes habilitées des membres du réseau pour l'emploi, « afin de mettre en œuvre les obligations [...] mentionnées au I de l'article L. 5311-7 et à l'article L. 5311-8 ». Ce renvoi est dynamique : faute de mention d'une rédaction datée, il vise L. 5311-7 dans sa version en vigueur à la date où le décret s'applique. La version reprise par le corpus cesse d'être en vigueur le 1er janvier 2027 ; à compter de cette date, le renvoi s'entend de la version suivante. Le corpus doit donc reprendre cette version pour permettre la lecture du II (et du 5°, qui renvoie aussi aux missions du I) et vérifier que les missions visées et la composition du réseau n'ont pas changé ; à défaut, un renvoi pointerait vers un texte abrogé. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048585377", "analysis": "L5311-7 : version jusqu'au 1er janvier 2027."},
+  {"article_id": "LEGIARTI000050940445", "analysis": "R5312-42-1, II : renvoi au I."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048585377", "LEGIARTI000050940445"], "facts": "Habilitation d'un agent de mission locale en 2027.", "source_outcome": "Lecture selon la version suivante.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048585377", "LEGIARTI000050940445"], "facts": "Habilitation en 2025.", "source_outcome": "Version actuelle.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050940445"], "facts": "Commune sans compétence d'insertion.", "source_outcome": "Pas de compte au titre du 5°.", "draft_outcome": "Même solution."}
+ ]
+}
