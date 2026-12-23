@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2e28d9281a99a7f21b3b648fde0c4889dc2434a59558fa7f95027fa02e56d0df",
+ "conclusion": "regrouper",
+ "text": "Le taux de 6 %. L. 5212-2 fixe la proportion minimale de bénéficiaires de l'obligation d'emploi à 6 % de l'effectif et prévoit sa révision tous les cinq ans au regard de la part de ces bénéficiaires dans la population active, après avis du Conseil national consultatif des personnes handicapées. D. 5212-2 calcule le nombre de bénéficiaires à employer en multipliant l'effectif d'assujettissement par « le taux d'obligation d'emploi défini à l'article L. 5212-2 », arrondi à l'entier inférieur. La révision quinquennale suppose un texte la constatant ; tant qu'aucun texte n'a modifié le taux, le taux légal de 6 % reste celui défini par L. 5212-2 et appliqué par D. 5212-2. L'absence de révision à l'échéance ne rend pas le taux caduc. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037388717", "analysis": "L5212-2 : 6 %, révision quinquennale."},
+  {"article_id": "LEGIARTI000038626744", "analysis": "D5212-2 : calcul avec le taux légal."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037388717", "LEGIARTI000038626744"], "facts": "Entreprise de 130 salariés, aucun texte de révision.", "source_outcome": "7 bénéficiaires (7,8 arrondi).", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037388717", "LEGIARTI000038626744"], "facts": "Taux révisé à 7 % par un texte.", "source_outcome": "Nouveau taux appliqué.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038626744"], "facts": "Effectif d'assujettissement de 16 salariés.", "source_outcome": "0 bénéficiaire (0,96 arrondi).", "draft_outcome": "Même solution."}
+ ]
+}
