@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-27c755ee67966be34b21c94d0fe624a9e9552afafa08d7fd79bcdf13c309ff16",
+  "conclusion": "regrouper",
+  "text": "Réponse à la question : non. Dans R. 4324-37, le blocage qui « ne peut pas être empêché » est celui dont la survenance ne peut être évitée. Ce n’est pas celui auquel il ne peut pas être « remédié ». Les deux phrases traitent de deux moments différents : remédier au blocage une fois survenu, et en limiter les conséquences lorsqu’on ne peut pas éviter qu’il survienne. La seconde s’applique donc même lorsque le blocage peut être débloqué. R. 4324-37 vise les équipements de travail mobiles en service, non soumis à des règles de conception lors de leur première mise sur le marché. Lorsque le blocage intempestif des éléments de transmission d’énergie entre l’équipement et ses accessoires ou remorques peut engendrer des risques spécifiques, l’équipement est aménagé ou équipé de façon qu’il puisse être remédié à ce blocage. Lorsque « celui-ci », le blocage, ne peut pas être empêché, toutes mesures sont prises pour éviter les conséquences dommageables pour les travailleurs. Le paragraphe 1.3.7 de l’annexe I à R. 4312-1, règle de conception des machines neuves, suit la même logique en deux temps. Il faut d’abord empêcher le blocage involontaire des éléments mobiles concourant au travail. Puis, « dans les cas où, malgré les précautions prises, un blocage est susceptible de se produire », il faut prévoir de quoi débloquer en toute sécurité. Empêcher y désigne la prévention de la survenance, et non le déblocage. Lue de la même façon, la seconde phrase de R. 4324-37 couvre tout blocage qui peut survenir malgré l’aménagement de l’équipement. Elle impose des mesures contre ses conséquences dommageables, par exemple un limiteur de couple, l’arrêt de la transmission ou une consigne d’arrêt avant intervention, que le blocage soit ou non réparable. La lire comme « ne peut pas être remédié » la réduirait au cas rare du blocage irréparable. Les risques encourus pendant le blocage et pendant le déblocage échapperaient alors à toute règle. Rédaction commune proposée pour R. 4324-37 : « […] cet équipement de travail est aménagé ou équipé de façon qu’il puisse être remédié à ce blocage en toute sécurité. Lorsque la survenance de ce blocage ne peut pas être empêchée, toutes mesures sont prises pour éviter les conséquences dommageables pour les travailleurs. » Issue : identique dans les trois cas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018531182",
+      "analysis": "R. 4324-37 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018531182), version en vigueur depuis le 1er mai 2008, sans note. Rang réglementaire. Équipements mobiles en service : en cas de risques spécifiques liés au blocage des éléments de transmission d’énergie avec les accessoires ou remorques, aménagement permettant de remédier au blocage. Lorsque le blocage ne peut pas être empêché, toutes mesures sont prises contre ses conséquences dommageables."
+    },
+    {
+      "article_id": "LEGIARTI000024777412",
+      "analysis": "Annexe I à l’article R. 4312-1 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000024777412), version en vigueur depuis le 11 novembre 2011. La note concerne l’entrée en vigueur du 5° et du 2.4 (décret n° 2011-1480). Rang réglementaire. Paragraphe 1.3.7 : empêcher le blocage involontaire des éléments mobiles concourant au travail et, si un blocage peut se produire malgré les précautions, prévoir dispositifs et outils pour un déblocage en toute sécurité. Le paragraphe 3.4.7 traite de la protection des transmissions entre machine automotrice ou tracteur et machine réceptrice."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000018531182",
+        "LEGIARTI000024777412"
+      ],
+      "facts": "Un tracteur entraîne par prise de force une presse à balles attelée. Un bourrage peut bloquer l’arbre de transmission.",
+      "source_outcome": "L’équipement est aménagé pour qu’on puisse remédier au blocage (R. 4324-37, première phrase). Le bourrage ne pouvant pas toujours être évité, des mesures contre ses conséquences sont prises, comme un limiteur de couple et l’arrêt avant intervention (seconde phrase), selon la logique de 1.3.7.",
+      "draft_outcome": "Déblocage sûr, et mesures contre les conséquences d’un blocage inévitable. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000024777412",
+        "LEGIARTI000018531182"
+      ],
+      "facts": "L’employeur soutient qu’aucune mesure de la seconde phrase n’est due, puisque le bourrage se débloque facilement.",
+      "source_outcome": "La seconde phrase vise le blocage dont la survenance ne peut être empêchée, comme 1.3.7 distingue empêcher et débloquer. Qu’il soit réparable ne dispense pas des mesures contre ses conséquences (R. 4324-37).",
+      "draft_outcome": "« Survenance ne pouvant être empêchée » : mesures dues même si le blocage est réparable. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000018531182",
+        "LEGIARTI000024777412"
+      ],
+      "facts": "Une remorque non motorisée, sans transmission d’énergie, est attelée à un chariot.",
+      "source_outcome": "Il n’y a pas d’élément de transmission d’énergie entre l’équipement et sa remorque. R. 4324-37 ne s’applique pas, et 1.3.7, règle de conception, n’ajoute pas d’obligation d’utilisation.",
+      "draft_outcome": "Pas de transmission d’énergie : article inapplicable. Même issue."
+    }
+  ]
+}
