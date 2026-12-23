@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4ad0e0f66611151547ce62524b18214a6c85c1812aa89f98533ca8f47ddf0c1e",
+ "conclusion": "regrouper",
+ "text": "En partie : le service de l'allocation d'assurance en est la composante principale, non la totalité. L. 5311-1 range parmi les composantes du service public de l'emploi « le versement d'un revenu de remplacement ». L. 5427-1 confie la gestion du régime d'assurance chômage à un organisme de droit privé choisi par les partenaires sociaux et fait assurer, pour son compte, le service de l'allocation d'assurance et de l'allocation des travailleurs indépendants par l'institution de L. 5312-1, l'opérateur France Travail. Celui-ci, opérateur public du service public de l'emploi, verse donc ces allocations : c'est la mise en œuvre principale du versement visé par L. 5311-1. Mais le revenu de remplacement comprend aussi les allocations du régime de solidarité, versées par France Travail pour le compte de l'État (hors lot), qui n'entrent pas dans L. 5427-1. La notion de L. 5311-1 est donc plus large que le service de l'allocation d'assurance, qu'elle englobe. Les articles se lisent ensemble, avec cette précision.",
+ "sources": [
+  {"article_id": "LEGIARTI000018767028", "analysis": "L5311-1 inclut le versement d'un revenu de remplacement dans le service public de l'emploi."},
+  {"article_id": "LEGIARTI000048600544", "analysis": "L5427-1 confie à France Travail le service de l'allocation d'assurance pour le compte de l'organisme gestionnaire."},
+  {"article_id": "LEGIARTI000053606086", "analysis": "L5312-1 institue l'opérateur France Travail et ses missions."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018767028", "LEGIARTI000048600544", "LEGIARTI000053606086"], "facts": "Un salarié licencié perçoit l'allocation d'aide au retour à l'emploi versée par France Travail.", "source_outcome": "Versement du revenu de remplacement pour le compte de l'organisme gestionnaire.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018767028", "LEGIARTI000048600544", "LEGIARTI000053606086"], "facts": "Un chômeur en fin de droits perçoit l'allocation de solidarité spécifique.", "source_outcome": "Revenu de remplacement hors du service de l'allocation d'assurance.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048600544"], "facts": "Recouvrement des contributions d'assurance chômage d'un employeur.", "source_outcome": "Assuré par les URSSAF, hors versement.", "draft_outcome": "Même solution."}
+ ]
+}
