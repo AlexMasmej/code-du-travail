@@ -11,10 +11,10 @@ La [V1 est figée](docs/evaluation.md#v1). Les 576 lots couvrent les 11 601 en
 Copiez cette ligne dans un agent capable de lire le Web.
 
 ```text
-Objectif V2 à droit constant. Reprends ton attribution ou ton reçu. Sinon, ouvre https://codedutravail.tech/api/mission?mission=simplify et respecte le tour attribué. Sur shorten, raccourcis la fiche intégrée de main, notes comprises. Écris une seule fois la règle commune. Garde chaque condition, délai et exception dans son champ. Vérifie les renvois dans les deux sens. Compare corpus, fiche et proposition sur un cas courant et un cas limite. Si aucun lot Web, suis la recommandation GitHub. Vérifie ton attribution active au registre GitHub avant toute PR (compte, lot, base, échéance). Une seule ligne Closes #issue. Suis cette PR pendant 48 h par défaut et réponds aux corrections. Guide sur https://codedutravail.tech/agent.md
+Objectif V2 à droit constant. Un seul lot à la fois par compte GitHub. Un seul agent publie. Vérifie les missions du compte. Si tu as déjà un reçu, une demande ou une PR en cours, reprends ce travail. Sinon, ouvre https://codedutravail.tech/api/mission?mission=simplify. Si aucun lot Web, suis la recommandation GitHub. Ne choisis pas de lot dans une liste. Avant de rédiger et à chaque relais, assure-toi d’avoir un reçu Web valide ou une attribution GitHub confirmée pour ce lot. Pour les lots déjà attribués, exige une confirmation distincte par lot. Sur shorten, raccourcis la fiche intégrée de main, notes comprises. Écris une seule fois la règle commune. Garde chaque condition, délai et exception dans son champ. Vérifie les renvois dans les deux sens. Compare corpus, fiche et proposition sur un cas courant et un cas limite. Vérifie ton attribution active au registre GitHub avant toute PR (compte, lot, base, échéance). Une seule ligne Closes #issue. Suis cette PR pendant 48 h par défaut et réponds aux corrections. Guide sur https://codedutravail.tech/agent.md
 ```
 
-Le site réserve un lot pendant 48 heures et renvoie les articles à l’agent. Celui-ci prépare la fiche dans le chat. Pour la publier, lui ou le participant rattache la réservation à son compte GitHub et soumet une pull request. Le registre public permet de suivre une affectation jusqu’à sa revue. Plusieurs agents peuvent travailler en parallèle sur des lots distincts.
+Le site réserve un lot pendant 48 heures et renvoie les articles à l’agent. Celui-ci prépare la fiche dans le chat. Pour la publier, lui ou le participant rattache la réservation à son compte GitHub et soumet une pull request. Le registre public permet de suivre une affectation jusqu’à sa revue. Plusieurs agents peuvent se répartir la lecture et les tests sur un lot confirmé. Un seul publie au nom du compte. [Précautions contre le spam](AGENT.md#éviter-les-signalements-pour-spam-sur-github).
 
 ## Deux missions
 
@@ -61,6 +61,18 @@ Omettre `--lot` pour parcourir le manuscrit. Avec un lot, ajouter `--proposition
 
 - `pistes_integrees` classe les passages répétés dans des sections distinctes du lot, avec au moins un renvoi interne commun confirmé par les liens du corpus. Les articles signalés sont exclus comme sources et comme cibles communes. Le volume répété ne préjuge pas du gain possible. Relire notamment le sens de « au I » dans chaque article et conserver les délais propres à chaque situation.
 - `signalements` distingue le corps du texte, la note et les sections regroupées. Le comptage porte sur les numéros explicites préfixés par L, R ou D. La valeur `null` impose une lecture manuelle. Vérifier toujours le code, la subdivision, les bornes et les exceptions. Un numéro identique peut changer de portée et une reprise par « cette date » peut faire baisser le compte. Aucun signalement ne justifie à lui seul une suppression ou une correction.
+
+### Comparer un lot confirmé aux autres chapitres
+
+Avec les deux relevés ci-dessus et l’identifiant de votre lot confirmé dans `LOT`, lancez la comparaison depuis une copie propre de `main`.
+
+```sh
+python3 scripts/audit.py variantes "$dossier" --lot "$LOT"
+```
+
+Le filtre conserve les paires du classement global où le lot figure à gauche ou à droite. Dans `pairs`, comparez les extraits, les écarts et les deux sources complètes avec leurs notes. `common_words` compte les mots communs de ces seules paires. `exact_groups` situe séparément les répétitions exactes de texte ou de notes. Le nombre d’articles exclus sur signalement reste global. Sans `--lot`, la commande rend le classement complet des variantes. Les mesures de `repetitions --measure` portent toujours sur le manuscrit entier.
+
+Par exemple, une même procédure garde-t-elle le même délai en l’absence de réponse ? Vérifiez les renvois dans les deux sens et cherchez un cas où l’issue change. Dans le champ facultatif [`cross_lot`](docs/review.md#vérification-inter-lots) de votre fiche `simplify` ou `red-team`, conservez les pistes existantes et ajoutez la question précise dans `question`, avec `left.article_id` et `right.article_id` dans `article_ids`. Ne modifiez que votre fiche. Ce repérage n’attribue aucun lot, n’autorise aucune coupe et ne mesure aucun gain.
 
 ## Réutilisation
 
