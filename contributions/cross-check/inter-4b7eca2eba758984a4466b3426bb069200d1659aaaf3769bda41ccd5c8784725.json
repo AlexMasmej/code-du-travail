@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4b7eca2eba758984a4466b3426bb069200d1659aaaf3769bda41ccd5c8784725",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6333-5 charge la Caisse des dépôts et consignations, gestionnaire du compte personnel de formation, d'une convention triennale d'objectifs avec l'État, d'un compte rendu trimestriel à France compétences sur l'utilisation de ses ressources et ses engagements, et d'un « rapport annuel de gestion du compte personnel de formation remis à France compétences », transmis au Parlement et aux ministres chargés de la formation professionnelle et du budget. R. 6333-9 fait élaborer et transmettre par la Caisse à France compétences, avant le 30 juin de l'année suivante, un rapport annuel relatif à la gestion administrative, comptable et financière du CPF, présentant les perspectives pluriannuelles de mobilisation et les hypothèses financières. Même auteur, même destinataire, même périodicité, même objet : le décret précise le contenu et la date du rapport prévu par la loi ; il ne crée pas un second rapport. La transmission au Parlement et aux ministres, prévue par la seule loi, s'applique à ce même rapport. Les deux articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037385254", "analysis": "L6333-5 prévoit un rapport annuel de gestion du CPF remis à France compétences et transmis au Parlement."},
+  {"article_id": "LEGIARTI000038031911", "analysis": "R6333-9 fixe le contenu et l'échéance du 30 juin du rapport annuel de gestion du CPF."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037385254", "LEGIARTI000038031911"], "facts": "La Caisse remet le 15 juin son rapport sur la gestion du CPF de l'année précédente.", "source_outcome": "Rapport unique, transmis ensuite au Parlement.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037385254", "LEGIARTI000038031911"], "facts": "Le rapport est remis en septembre.", "source_outcome": "Échéance du 30 juin méconnue.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037385254"], "facts": "La Caisse rend compte trimestriellement de ses engagements financiers.", "source_outcome": "Compte rendu distinct du rapport annuel.", "draft_outcome": "Même solution."}
+ ]
+}
