@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-7e7ffe491f05f7bafb555e1367ddf4b6a702dff1e8ecb3349bb26816bee78e0f",
+  "conclusion": "regrouper",
+  "text": "Réponse à la question : oui, mais seulement lorsque la nouvelle embauche est dispensée de visite d’information et de prévention selon R. 4624-15 (hors dossier). Dans ce cas, la périodicité de R. 4624-16 court de la dernière visite, quel que soit l’employeur qui l’a fait réaliser. Sinon, une nouvelle visite a lieu, et la périodicité court de celle-ci. R. 4625-1 rend les chapitres I à IV applicables aux titulaires de contrats à durée déterminée. Il leur garantit un suivi individuel « d’une périodicité équivalente » à celui des salariés en contrat à durée indéterminée, « notamment » par les dispositions de R. 4624-15 et R. 4624-27. Le texte rattache ainsi l’équivalence aux règles de dispense de visite à l’embauche, conçues pour les parcours faits de contrats successifs. R. 4624-16 prévoit le renouvellement de la visite d’information et de prévention « initiale » selon une périodicité fixée par le médecin du travail dans le cadre du protocole, qui ne peut excéder cinq ans. Il ne rattache pas cette périodicité à un employeur, mais à la visite. R. 4624-15 dispense d’une nouvelle visite le travailleur qui en a bénéficié dans les cinq ans précédant l’embauche, ou dans les trois ans pour le travailleur de R. 4624-17. Il faut que l’emploi soit identique et présente des risques d’exposition équivalents. Le professionnel de santé doit aussi détenir la dernière attestation de suivi, et aucune mesure ou inaptitude ne doit avoir été prononcée sur la période. Lorsque ces conditions sont réunies, la visite faite chez l’employeur précédent tient lieu de visite initiale chez le nouvel employeur. Le renouvellement de R. 4624-16 se compte donc à partir d’elle, sans que le délai reparte de zéro à chaque contrat. Lorsqu’une condition manque (emploi différent, attestation non transmise, mesure émise), la dispense ne joue pas. Le nouvel employeur organise une visite dans les trois mois de la prise de poste (R. 4624-10, hors dossier), et la périodicité court de cette visite. Les deux articles se lisent ensemble. Rédaction commune proposée, ajout à R. 4625-1 : « Lorsque l’organisation d’une nouvelle visite n’est pas requise en application de l’article R. 4624-15, la périodicité prévue à l’article R. 4624-16 court à compter de la dernière visite, quel que soit l’employeur pour lequel elle a été réalisée. » Issue : identique dans les trois cas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000033745564",
+      "analysis": "R. 4625-1 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033745564), version en vigueur depuis le 1er janvier 2017, sans note. Rang réglementaire. Les chapitres I à IV s’appliquent aux titulaires de CDD, qui bénéficient d’un suivi individuel d’une périodicité équivalente à celui des salariés en CDI, notamment par R. 4624-15 et R. 4624-27 (dispenses de visite à l’embauche). Le texte ne précise pas le point de départ de la périodicité en cas de changement d’employeur."
+    },
+    {
+      "article_id": "LEGIARTI000033769063",
+      "analysis": "R. 4624-16 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033769063), version en vigueur depuis le 1er janvier 2017, sans note. Rang réglementaire. La visite d’information et de prévention initiale est renouvelée selon une périodicité d’au plus cinq ans, fixée par le médecin du travail dans le protocole, compte tenu des conditions de travail, de l’âge, de l’état de santé et des risques. La périodicité est attachée à la visite, non à l’employeur."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000033745564",
+        "LEGIARTI000033769063"
+      ],
+      "facts": "Une salariée en CDD chez l’employeur A a sa visite d’information et de prévention en mars 2024. En janvier 2026, elle est embauchée en CDD par l’employeur B sur un emploi identique, aux risques équivalents. Le service de santé de B détient son attestation de suivi, et aucune mesure n’a été émise.",
+      "source_outcome": "Les conditions de R. 4624-15 sont réunies : pas de nouvelle visite chez B. Le suivi étant d’une périodicité équivalente (R. 4625-1), le renouvellement de R. 4624-16 se compte depuis mars 2024, au plus tard mars 2029.",
+      "draft_outcome": "La phrase ajoutée fait courir la périodicité de la visite de mars 2024 réalisée pour A. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000033769063",
+        "LEGIARTI000033745564"
+      ],
+      "facts": "Même parcours, mais chez B la salariée occupe un poste exposé à des risques différents de ceux de son emploi chez A.",
+      "source_outcome": "L’emploi n’est pas identique : la dispense de R. 4624-15 ne joue pas. B organise une nouvelle visite après la prise de poste, et la périodicité de R. 4624-16 court de cette nouvelle visite.",
+      "draft_outcome": "La phrase ajoutée ne vise que le cas de la dispense : nouvelle visite, périodicité à partir d’elle. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000033745564",
+        "LEGIARTI000033769063"
+      ],
+      "facts": "Emploi identique chez B, mais le professionnel de santé du service de B n’a pas reçu la dernière attestation de suivi délivrée lors de la visite organisée pour A.",
+      "source_outcome": "La condition tenant à la possession de la dernière attestation manque : pas de dispense, donc nouvelle visite chez B. La périodicité de R. 4624-16 court de cette visite.",
+      "draft_outcome": "Pas de dispense, donc la phrase ajoutée ne s’applique pas : nouvelle visite. Même issue."
+    }
+  ]
+}
