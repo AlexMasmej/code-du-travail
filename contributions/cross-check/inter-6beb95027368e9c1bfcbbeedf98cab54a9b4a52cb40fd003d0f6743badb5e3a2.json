@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6beb95027368e9c1bfcbbeedf98cab54a9b4a52cb40fd003d0f6743badb5e3a2",
+ "conclusion": "arbitrage-requis",
+ "text": "Logiquement oui, mais R. 6332-75 ne le dit pas. L. 6331-48 fixe la contribution à la formation des travailleurs indépendants. L. 6332-11 affecte deux fractions de la collecte, fixées par arrêté, au CPF des indépendants et au conseil en évolution professionnelle. R. 6332-64 destine aux FAF de non-salariés la contribution « diminuée des deux fractions ». R. 6332-75 fait répartir par France compétences « la contribution due par les personnes mentionnées au premier alinéa de l'article L. 6331-48 » entre les FAF, selon la population des cotisants, sans mentionner la déduction. La cohérence avec R. 6332-64 impose de ne répartir que le solde, les fractions étant affectées ailleurs ; une lecture littérale de R. 6332-75 conduirait à répartir des sommes déjà affectées au CPF. Arbitrage requis : préciser dans R. 6332-75 « diminuée des fractions mentionnées à l'article L. 6332-11 ».",
+ "sources": [
+  {"article_id": "LEGIARTI000044056633", "analysis": "L6331-48 fixe la contribution formation des travailleurs indépendants."},
+  {"article_id": "LEGIARTI000044969913", "analysis": "R6332-75 répartit la contribution entre les FAF sans mentionner les fractions."},
+  {"article_id": "LEGIARTI000045178340", "analysis": "L6332-11 affecte deux fractions au CPF et au CEP."},
+  {"article_id": "LEGIARTI000045987435", "analysis": "R6332-64 destine aux FAF la contribution diminuée des deux fractions."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000044056633", "LEGIARTI000044969913", "LEGIARTI000045178340", "LEGIARTI000045987435"], "facts": "Collecte de 100 ; fractions CPF et CEP de 20.", "source_outcome": "Répartition de 80 entre les FAF.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000044056633", "LEGIARTI000044969913", "LEGIARTI000045178340", "LEGIARTI000045987435"], "facts": "Un FAF réclame sa part calculée sur 100.", "source_outcome": "Lecture littérale de R. 6332-75 contraire à R. 6332-64.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044056633"], "facts": "Micro-entrepreneur artisan.", "source_outcome": "Contribution de 0,3 % du chiffre d'affaires.", "draft_outcome": "Même solution."}
+ ]
+}
