@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5ecd7213dc0df63933d221098a75e5466021f0da1f2e07c736d45f27c5e80f6f",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 1262-7 rend applicables aux salariés détachés en France plus d'un mois « les dispositions relatives à la mensualisation, prévues aux articles L. 3242-1 et L. 3242-2 ». Le renvoi porte sur ces articles tels qu'ils sont rédigés, y compris le dernier alinéa de L. 3242-1 qui écarte les salariés travaillant à domicile, saisonniers, intermittents et temporaires. R. 1262-7 ajoute seulement une condition propre (durée de détachement supérieure à un mois) ; il ne crée pas un régime de mensualisation plus large que le droit commun. Un salarié intérimaire détaché en France par une entreprise de travail temporaire établie à l'étranger reste donc hors du champ de la mensualisation, comme un intérimaire français ; un salarié permanent détaché plus d'un mois en bénéficie. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902858", "analysis": "L3242-1 pose la mensualisation et en exclut notamment les salariés temporaires."},
+  {"article_id": "LEGIARTI000018537128", "analysis": "R1262-7 rend L. 3242-1 et L. 3242-2 applicables aux salariés détachés plus d'un mois."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902858", "LEGIARTI000018537128"], "facts": "Salarié permanent d'une société étrangère détaché trois mois en France.", "source_outcome": "Rémunération mensualisée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902858", "LEGIARTI000018537128"], "facts": "Intérimaire d'une agence étrangère détaché trois mois en France.", "source_outcome": "Exclu de la mensualisation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018537128"], "facts": "Salarié permanent détaché trois semaines.", "source_outcome": "R. 1262-7 inapplicable : durée d'un mois au plus.", "draft_outcome": "Même solution."}
+ ]
+}
