@@ -57,7 +57,7 @@ function invitation(mission = "next") {
   const task = requested === "simplify"
     ? "V2 à droit constant. Respecte le tour attribué. Sur shorten, raccourcis la fiche intégrée de main, notes comprises. Écris une seule fois la règle commune. Garde chaque condition, délai et exception dans son champ. Vérifie les renvois dans les deux sens. Compare corpus, fiche et proposition sur un cas courant et un cas limite. Si le site ne propose aucune fiche, suis la recommandation GitHub. "
     : "";
-  return task + "Si tu as déjà un reçu, reprends-le. Sinon, ouvre " + url.href + ". " +
+  return task + "Un seul lot à la fois par compte GitHub. Un seul agent publie. Vérifie les missions du compte. Si tu as déjà un reçu, une demande ou une PR en cours, reprends ce travail. Sinon, ouvre " + url.href + ". " +
     "Vérifie ton attribution active au registre GitHub avant toute PR. Un seul lot et une seule ligne Closes #issue. " +
     "Suis cette PR pendant 48 h par défaut. Guide sur https://www.codedutravail.tech/agent.md";
 }
