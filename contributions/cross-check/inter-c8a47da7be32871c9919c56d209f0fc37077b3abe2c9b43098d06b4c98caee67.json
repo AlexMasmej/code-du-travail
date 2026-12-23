@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-c8a47da7be32871c9919c56d209f0fc37077b3abe2c9b43098d06b4c98caee67",
+  "conclusion": "arbitrage-requis",
+  "text": "Réponse à la question : non, selon la lettre. Le c) du 1° de R. 5312-42 ne vise que « les données de la déclaration sociale nominative » nécessaires au relevé de mission. Les données d’un relevé transmis hors DSN n’en relèvent pas. Elles ne peuvent être enregistrées que si elles entrent dans une autre catégorie limitativement énumérée. Faut-il élargir le c) ? Cela relève d’un arbitrage. L. 1251-46 oblige l’entreprise de travail temporaire à fournir le relevé des contrats de mission à France Travail, notamment pour vérifier les droits au revenu de remplacement. Il ne fixe pas de canal. R. 1251-7 et R. 1251-8 (hors dossier) prévoient un relevé mensuel, adressé avant le 20 de chaque mois, établi par établissement utilisateur selon un modèle fixé par arrêté, sans le lier à la DSN. Un relevé hors DSN est donc conforme à ces textes. R. 5312-42 énumère les catégories de données que le traitement de France Travail peut enregistrer, dans la mesure nécessaire à ses finalités. Une catégorie absente de la liste ne peut pas être enregistrée. Pour les salariés : identification et contacts (a), refus de CDI (b), données de la DSN nécessaires notamment au relevé de mission (c), compte personnel de formation (d). Pour les demandeurs d’emploi, la liste est plus large : droits au revenu de remplacement (b), parcours professionnel et droits sociaux (h). Les données d’un relevé hors DSN peuvent donc être enregistrées comme identification (1°, a). Pour un intérimaire inscrit comme demandeur d’emploi, elles peuvent l’être comme données sur ses droits et son parcours (2°, b et h). Les données propres à la mission d’un intérimaire non inscrit (entreprise utilisatrice, dates, qualification) n’entrent dans aucune catégorie. Option A, s’en tenir à la lettre : le c) reste limité à la DSN, et les relevés hors DSN ne sont exploités que dans les catégories existantes. Option B, élargir le c) au relevé de mission quel que soit son mode de transmission, pour couvrir la finalité de contrôle de L. 1251-46. Les options divergent pour les données de mission d’un intérimaire non demandeur d’emploi, transmises hors DSN (cas 2). Elles concordent pour un relevé transmis par DSN (cas 1) et pour un intérimaire inscrit (cas 3). Rédaction proposée. Option A : maintenir le c) en l’état, en précisant que le relevé hors DSN n’est enregistré qu’au titre des autres catégories. Option B, pour R. 5312-42, 1°, c : « Les données de la déclaration sociale nominative nécessaires à l’édition de l’attestation d’employeur […], ainsi que les données du relevé des contrats de mission mentionné à l’article L. 1251-46, quel que soit son mode de transmission ; […] ». Issue : identique dans les cas 1 et 3, différente dans le cas 2.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000018766986",
+      "analysis": "L. 1251-46 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018766986), version en vigueur depuis le 1er mai 2008, sans note. Rang législatif. L’entreprise de travail temporaire fournit le relevé des contrats de mission à l’institution de L. 5312-1 (France Travail), notamment pour vérifier les droits au revenu de remplacement. Celle-ci le communique à l’autorité administrative pour le contrôle. Aucun canal de transmission n’est imposé."
+    },
+    {
+      "article_id": "LEGIARTI000050943179",
+      "analysis": "R. 5312-42 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000050943179), version en vigueur depuis le 1er janvier 2025 (décret n° 2024-1268, art. 19). Rang réglementaire. Il énumère les catégories de données du système d’information de France Travail. Pour les salariés, le 1°, c vise « les données de la déclaration sociale nominative nécessaires […] au relevé de mission de travail temporaire mentionné à l’article L. 1251-46 ». Aucune catégorie ne vise le relevé transmis par un autre canal."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000018766986",
+        "LEGIARTI000050943179"
+      ],
+      "facts": "Une entreprise de travail temporaire transmet par la DSN les données de ses contrats de mission du mois, qui alimentent le relevé de L. 1251-46.",
+      "source_outcome": "Ce sont des données de la DSN nécessaires au relevé (R. 5312-42, 1°, c). France Travail peut les enregistrer dans son traitement et les communiquer à l’autorité de contrôle (L. 1251-46).",
+      "draft_outcome": "Option A comme option B : enregistrement au titre du c). Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000050943179",
+        "LEGIARTI000018766986"
+      ],
+      "facts": "Une autre entreprise adresse son relevé mensuel selon le modèle de R. 1251-8, hors DSN. Il mentionne la mission d’un intérimaire qui n’est pas inscrit comme demandeur d’emploi : entreprise utilisatrice, dates, qualification.",
+      "source_outcome": "Le relevé est fourni conformément à L. 1251-46. Mais ces données ne proviennent pas de la DSN, et le c) ne les vise pas. Elles ne relèvent d’aucune autre catégorie applicable à un salarié non inscrit, hors identification. Les textes ne permettent pas de les enregistrer telles quelles.",
+      "draft_outcome": "Option A : seules les données d’identification sont enregistrables (1°, a). Option B : les données de mission relèvent du c) élargi. L’issue change : c’est le contre-exemple qui rend l’arbitrage nécessaire."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000018766986",
+        "LEGIARTI000050943179"
+      ],
+      "facts": "Le même relevé hors DSN concerne aussi un intérimaire inscrit comme demandeur d’emploi et indemnisé entre deux missions.",
+      "source_outcome": "Pour lui, les données utiles à la vérification de ses droits, finalité de L. 1251-46, relèvent des catégories propres aux demandeurs d’emploi : revenu de remplacement (2°, b) et parcours professionnel (2°, h). Elles sont enregistrables, sans passer par le c).",
+      "draft_outcome": "Option A comme option B : enregistrement au titre des catégories du 2°. Même issue."
+    }
+  ]
+}
