@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0b26bf36195ee5cfc8a0079c28b5530f4c540d9333badf1c3fc1a17df96ac5ae",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4313-6 subordonne la mise sur le marché d'une machine neuve soumise à évaluation de la conformité à la constitution d'un dossier technique « relatif aux moyens mis en œuvre pour en assurer la conformité aux règles techniques applicables », disponible ou pouvant l'être dans de brefs délais. L'annexe I à R. 4312-1 fixe ces règles techniques ; le u du 1.7.4.2 impose que la notice indique les valeurs d'émission sonore aérienne et permet de les établir à partir de mesures effectuées sur une machine techniquement comparable. Lorsque le fabricant use de cette faculté, les valeurs déclarées reposent sur ces mesures : elles sont l'un des moyens par lesquels il assure la conformité à l'exigence d'information sur le bruit. Le dossier technique doit donc comporter ces mesures, l'identification de la machine de référence et la justification de la comparabilité technique ; sans elles, l'autorité de contrôle ne pourrait vérifier les valeurs portées dans la notice. Le contenu détaillé du dossier fixé par arrêté (hors lot) va dans le même sens en visant les rapports d'essais. Les deux textes se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019761296", "analysis": "R4313-6 subordonne la mise sur le marché d'une machine neuve à un dossier technique décrivant les moyens de sa conformité aux règles techniques."},
+  {"article_id": "LEGIARTI000024777412", "analysis": "L'annexe I à R4312-1 fixe les règles techniques des machines neuves, dont au 1.7.4.2 u l'indication des émissions sonores, établissables par mesures sur une machine comparable."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019761296", "LEGIARTI000024777412"], "facts": "Le fabricant mesure le bruit de sa propre machine et l'indique dans la notice.", "source_outcome": "Rapport de mesure au dossier technique.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019761296", "LEGIARTI000024777412"], "facts": "Le fabricant déclare des valeurs issues de mesures sur un modèle comparable d'une gamme antérieure.", "source_outcome": "Mesures et justification de comparabilité au dossier technique.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019761296"], "facts": "L'autorité demande le dossier ; le fabricant le produit sous huit jours.", "source_outcome": "Dossier disponible dans de brefs délais : conforme.", "draft_outcome": "Même solution."}
+ ]
+}
