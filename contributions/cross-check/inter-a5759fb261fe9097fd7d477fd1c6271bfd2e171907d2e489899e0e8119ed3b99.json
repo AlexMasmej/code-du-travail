@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a5759fb261fe9097fd7d477fd1c6271bfd2e171907d2e489899e0e8119ed3b99",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 2152-5 impose aux organisations professionnelles d'employeurs de se déclarer candidates à la représentativité et d'indiquer à cette occasion le nombre de leurs entreprises adhérentes et des salariés qu'elles emploient. R. 2152-6-1 retient les salariés titulaires d'un contrat de travail en décembre de « l'année précédant l'année de prise en compte des entreprises adhérentes », figurant sur les déclarations sociales. L'année de prise en compte des adhérents n'est pas l'année de la candidature : selon R. 2152-1 (hors lot), sont prises en compte les entreprises adhérentes à jour de leur cotisation au titre de l'année civile précédant celle de la déclaration de candidature. Pour une candidature déposée en N, les adhérents sont donc ceux de N-1 et les salariés sont ceux de décembre N-2. Ce décalage assure que les effectifs reposent sur des déclarations sociales consolidées. Les deux dates restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000033023389", "analysis": "L2152-5 fait déclarer adhérents et salariés lors de la candidature."},
+  {"article_id": "LEGIARTI000033287547", "analysis": "R2152-6-1 retient décembre de l'année précédant celle de prise en compte."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033023389", "LEGIARTI000033287547"], "facts": "Candidature en 2025, adhérents à jour pour 2024.", "source_outcome": "Salariés de décembre 2023.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033023389", "LEGIARTI000033287547"], "facts": "Organisation déclarant les salariés de décembre 2024.", "source_outcome": "Période erronée.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033287547"], "facts": "Société civile de moyens à trois associés employant six salariés.", "source_outcome": "Deux salariés par associé.", "draft_outcome": "Même solution."}
+ ]
+}
