@@ -1,0 +1,26 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006902627",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000033020790",
+        "LEGIARTI000033020780",
+        "LEGIARTI000033453122"
+      ],
+      "facts": "En mai 2026, deux salariés travaillent tout le mois chez deux employeurs distincts. Le premier employeur est légalement tenu de s’affilier à une caisse de congés payés en application de L. 3141-32. Le second ne relève d’aucune obligation de cette nature. Aucun accord d’entreprise, d’établissement ou de branche applicable ne fixe le début de la période d’acquisition des congés.",
+      "expected": "Le mois de mai 2026 relève de la période allant du 1er avril 2026 au 31 mars 2027 chez le premier employeur et de celle allant du 1er juin 2025 au 31 mai 2026 chez le second. Les textes sources et les réécritures examinées produisent la même issue.",
+      "reasoning": "L. 3141-10 réserve les modalités particulières de L. 3141-32. Faute de stipulation, L. 3141-11 renvoie au décret pour le début de la période d’acquisition. R. 3141-4 fixe le début ordinaire au 1er juin et celui des professions à affiliation obligatoire au 1er avril. Ces dates servent au calcul du droit au congé. Le cas ne porte pas sur la période pendant laquelle le salarié peut prendre ses congés."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033020833",
+        "LEGIARTI000033020757"
+      ],
+      "facts": "Le 16 novembre 2026, un salarié reprend le travail après un congé d’adoption prévu à L. 1225-37. La période de prise des congés de son entreprise est close depuis le 31 octobre. Il dispose encore de trente jours ouvrables de congé payé annuel et demande de prendre ces trente jours en une seule fois. Il ne justifie d’aucune contrainte géographique particulière et n’a dans son foyer ni personne handicapée ni personne âgée en perte d’autonomie. Aucune autre dérogation n’est applicable.",
+      "expected": "L’employeur ne peut refuser le congé annuel au seul motif que la période de prise est close. Il peut refuser le bloc de trente jours ouvrables, car la prise en une seule fois est limitée à vingt-quatre jours ouvrables dans ce cas. Le solde reste à prendre séparément. Même issue selon les sources et les réécritures.",
+      "reasoning": "L. 3141-2 garantit le congé payé annuel au retour du congé d’adoption indépendamment de la période de prise collective. L. 3141-17 fixe séparément la durée maximale du congé pris en une seule fois et prévoit des dérogations individuelles dont les conditions ne sont pas remplies ici."
+    }
+  ]
+}
