@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f7dc27463e1113e3ef6d8bd88ed26a49eb1546c0ddcef4aee84f3c793f816343",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4534-65 impose, avant d'abattre un mur, de le débarrasser des pièces de bois ou de fer en saillie non scellées, ou scellées mais en saillie de plus de deux mètres. R. 4534-7, mesure générale de sécurité des chantiers, impose que « les matériaux se trouvant sur le chantier » soient empilés et disposés de manière à ne pas mettre des travailleurs en danger. Le terme « matériaux » n'est pas limité aux matériaux de construction neufs : sa finalité (prévenir chutes d'objets, effondrements de piles, trébuchements) vise tout objet matériel entreposé sur le chantier, y compris les éléments déposés ou les produits de démolition. Les pièces ôtées en application de R. 4534-65 restent donc soumises, tant qu'elles demeurent sur le chantier, à l'obligation de stockage sûr de R. 4534-7 ; à défaut, le risque que la dépose visait à supprimer serait seulement déplacé. Les deux articles se combinent : déposer, puis ranger. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018529182", "analysis": "R4534-65 impose d'ôter les pièces en saillie."},
+  {"article_id": "LEGIARTI000018529318", "analysis": "R4534-7 impose d'empiler sûrement les matériaux."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018529182", "LEGIARTI000018529318"], "facts": "Poutres ôtées et empilées sur calage stable.", "source_outcome": "Conforme.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018529182", "LEGIARTI000018529318"], "facts": "Fers ôtés jetés en vrac dans le passage.", "source_outcome": "Méconnaissance de R. 4534-7.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018529182"], "facts": "Pièce scellée en saillie d'un mètre.", "source_outcome": "Dépose non obligatoire.", "draft_outcome": "Même solution."}
+ ]
+}
