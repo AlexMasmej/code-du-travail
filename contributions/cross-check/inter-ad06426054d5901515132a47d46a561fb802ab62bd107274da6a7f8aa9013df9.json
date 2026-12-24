@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ad06426054d5901515132a47d46a561fb802ab62bd107274da6a7f8aa9013df9",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 4622-9-3 soumet chaque service de prévention et de santé au travail interentreprises (SPSTI) à une certification par un organisme indépendant, selon des référentiels réglementaires. D. 4622-47-5 permet au directeur général du travail et au « directeur régional ... compétent », d'office ou à la demande des comités national ou régional de prévention et de santé au travail, de solliciter de l'organisme certificateur un bilan ou des documents et de lui demander un audit supplémentaire. D. 4622-48 confie l'agrément de chaque service au DREETS, qui peut autoriser le rattachement d'établissements d'une autre région. La logique du contrôle plaide pour le DREETS qui a agréé le service certifié : l'audit porte sur ce service, que ce directeur suit, et la saisine possible par le comité régional renvoie à la région du service. Mais le texte rattache la compétence à l'organisme certificateur, qui peut être établi dans une autre région et certifier des services de plusieurs régions ; la région de l'organisme est alors un critère concurrent. Le texte ne tranche pas. Arbitrage requis : préciser que le directeur compétent est celui qui a agréé le service concerné.",
+ "sources": [
+  {"article_id": "LEGIARTI000043890111", "analysis": "L4622-9-3 impose la certification des SPSTI."},
+  {"article_id": "LEGIARTI000046077943", "analysis": "D4622-47-5 vise le directeur régional compétent sans critère."},
+  {"article_id": "LEGIARTI000046565219", "analysis": "D4622-48 confie l'agrément au DREETS."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043890111", "LEGIARTI000046077943", "LEGIARTI000046565219"], "facts": "Service et certificateur établis dans la même région.", "source_outcome": "DREETS de cette région.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043890111", "LEGIARTI000046077943", "LEGIARTI000046565219"], "facts": "Service breton certifié par un organisme parisien.", "source_outcome": "Directeur compétent incertain.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000046565219"], "facts": "Établissement d'une autre région rattaché au service.", "source_outcome": "Accord du DREETS géographiquement compétent.", "draft_outcome": "Même solution."}
+ ]
+}
