@@ -1,0 +1,28 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006902816",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006902818",
+        "LEGIARTI000006902819",
+        "LEGIARTI000006902820",
+        "LEGIARTI000006902821",
+        "LEGIARTI000006902825"
+      ],
+      "facts": "En 2026, deux établissements d’une même entreprise emploient une technicienne et un technicien sous des intitulés différents. Leurs emplois exigent des connaissances, une expérience, des responsabilités et une charge comparables. Les salaires de base sont égaux. Un prestataire crédite 80 euros par mois d’avantage en nature au technicien, sur financement de l’employeur et en raison de l’emploi. Un accord réserve l’avantage aux hommes, et aucune autre justification n’existe. L’avantage ne rembourse aucun frais professionnel.",
+      "expected": "L’avantage entre dans la rémunération même s’il est fourni par un tiers. La clause de l’accord fondée sur le sexe est nulle pour ces emplois de valeur égale. La rémunération plus élevée s’applique, avantage compris. Les sources et la réécriture donnent la même issue.",
+      "reasoning": "L. 3221-3 couvre l’avantage financé indirectement par l’employeur. L. 3221-4 conduit à comparer la valeur du travail au-delà des intitulés. L. 3221-2 et L. 3221-5 s’appliquent aux disparités entre établissements d’une même entreprise fondées sur le sexe. L. 3221-7 écarte la disposition inégalitaire et lui substitue la rémunération plus élevée."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902834",
+        "LEGIARTI000006902835"
+      ],
+      "facts": "Hypothèse de calcul sans rapport avec les indices effectifs de 2026. L’indice de référence du SMIC en vigueur est de 125,00. L’indice publié le 15 mars atteint 127,50 et déclenche le relèvement. Celui publié le 15 mai est de 129,00. Celui publié le 15 juin est de 130,05. Aucun autre relèvement n’intervient dans l’intervalle.",
+      "expected": "Le seuil de 2 % est atteint exactement le 15 mars, avec effet au 1er avril. L’indice de mai ne déclenche pas de hausse supplémentaire. L’indice de juin déclenche un nouveau relèvement de 2 %, avec effet au 1er juillet. Les sources et la réécriture donnent la même issue.",
+      "reasoning": "L. 3231-5 compare l’indice publié à celui du SMIC immédiatement antérieur. Le rapport 127,50 sur 125,00 vaut 1,02. Après ce relèvement, la comparaison porte sur 127,50. Le rapport 129,00 sur 127,50 reste inférieur à 1,02. Le rapport 130,05 sur 127,50 vaut 1,02. Chaque relèvement prend effet le premier jour du mois suivant la publication qui le déclenche."
+    }
+  ]
+}
