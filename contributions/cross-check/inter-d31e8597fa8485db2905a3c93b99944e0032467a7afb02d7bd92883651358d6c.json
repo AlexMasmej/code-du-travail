@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-d31e8597fa8485db2905a3c93b99944e0032467a7afb02d7bd92883651358d6c",
+  "conclusion": "garder-distinct",
+  "text": "Les deux assiettes coïncident lorsque toutes les sommes exigibles sont versées. Elles diffèrent lorsqu’une partie reste impayée : R. 7123-3 ne calcule les 20 % que sur les sommes exigibles « versées au mannequin ». Il reste dans le cadre de L. 7123-9, dont il ne dépasse jamais le plafond, et protège le mannequin dont l’agence ne règle qu’une partie du dû. Rédaction commune testée : « Aucune des retenues successives opérées en remboursement des frais avancés par l’agence de mannequins ne peut excéder 20 % du montant des salaires et rémunérations exigibles. » Elle est rejetée : en supprimant « versés au mannequin », elle élargit l’assiette aux sommes impayées. Conserver cette précision réglementaire.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006904605",
+      "analysis": "L. 7123-9 (version du 1er mai 2008) n’admet le remboursement des frais avancés par l’agence que par des retenues successives ne dépassant pas un pourcentage des salaires et rémunérations « exigibles », pourcentage fixé par décret en Conseil d’État. L’assiette légale est la créance échue du mannequin. Un acompte sur une somme non encore exigible n’y entre pas."
+    },
+    {
+      "article_id": "LEGIARTI000018521641",
+      "analysis": "R. 7123-3 (version du 1er mai 2008) fixe le taux à 20 % et l’applique à chaque retenue, sur les salaires et rémunérations « exigibles versés au mannequin ». Les deux qualificatifs se cumulent : la somme doit être échue et mise en paiement. Le montant versé s’entend avant retenue ; l’entendre après retenue ferait varier l’assiette avec la retenue elle-même."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006904605", "LEGIARTI000018521641"],
+      "facts": "Une agence a avancé 900 euros de frais de promotion à une mannequin. Un salaire de 1 000 euros devient exigible et l’agence le met entièrement en paiement à l’échéance.",
+      "source_outcome": "La somme est exigible et versée. La retenue opérée à cette occasion ne peut dépasser 20 % de 1 000 euros, soit 200 euros. Le solde des frais relève de retenues ultérieures.",
+      "draft_outcome": "20 % de 1 000 euros exigibles font 200 euros. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006904605", "LEGIARTI000018521641"],
+      "facts": "Même avance de 900 euros. Des salaires de 1 000 euros sont exigibles, mais l’agence ne met en paiement que 600 euros, montant entendu avant retenue, et laisse 400 euros impayés.",
+      "source_outcome": "R. 7123-3 limite l’assiette aux sommes exigibles versées, soit 600 euros. La retenue ne peut dépasser 120 euros. Elle reste inférieure au plafond calculé sur l’ensemble de la créance exigible.",
+      "draft_outcome": "La rédaction testée prend pour assiette les 1 000 euros exigibles. La retenue pourrait atteindre 200 euros sur les 600 euros payés. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006904605", "LEGIARTI000018521641"],
+      "facts": "Même avance de 900 euros. L’agence verse à la mannequin un acompte de 500 euros sur un salaire qui ne sera exigible que le mois suivant. Aucune autre somme n’est exigible.",
+      "source_outcome": "La somme est versée mais n’est pas exigible. Elle n’entre ni dans l’assiette de L. 7123-9 ni dans celle de R. 7123-3 : aucune retenue ne peut être opérée à ce titre.",
+      "draft_outcome": "La rédaction testée exige aussi des sommes exigibles. Aucune retenue n’est possible. Le résultat est le même."
+    }
+  ]
+}
