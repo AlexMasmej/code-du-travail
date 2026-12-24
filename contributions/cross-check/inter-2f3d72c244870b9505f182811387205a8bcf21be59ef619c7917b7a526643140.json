@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2f3d72c244870b9505f182811387205a8bcf21be59ef619c7917b7a526643140",
+ "conclusion": "regrouper",
+ "text": "Oui, pour les demandeurs d'emploi identifiés. R. 5312-32 crée les traitements par lesquels la CNAF et la CCMSA transmettent à France Travail les données des bénéficiaires du RSA, de la prime d'activité et de l'AAH (et de leurs conjoints), afin d'identifier ceux qui sont demandeurs d'emploi et d'exercer les missions de L. 5312-1 et d'autres dispositions. R. 5312-34 (en vigueur jusqu'au 1er janvier 2027) fait conserver ces données par l'opérateur « conformément aux dispositions de l'article R. 5312-44 », lequel fixe les durées applicables aux données « enregistrées dans le traitement automatisé mentionné à l'article R. 5312-38 », le Système d'information France Travail, dont les finalités couvrent l'accompagnement et la gestion de la liste. Le renvoi n'a de sens que si les données reçues, une fois rattachées à un demandeur d'emploi, sont intégrées à ce système : les durées de R. 5312-44 (dix ans en base active après la cessation d'inscription, vingt ans au total) s'y appliquent alors. Pour les bénéficiaires non demandeurs d'emploi, la dérogation du second alinéa limite la conservation au temps de l'identification et à un mois au plus : ces données ne sont pas versées durablement au système. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000050943127", "analysis": "R5312-34 renvoie à R. 5312-44, sauf non-demandeurs."},
+  {"article_id": "LEGIARTI000050943143", "analysis": "R5312-32 organise la transmission CNAF et CCMSA."},
+  {"article_id": "LEGIARTI000050943213", "analysis": "R5312-38 crée le Système d'information France Travail."},
+  {"article_id": "LEGIARTI000050947057", "analysis": "R5312-44 fixe les durées de ce système."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000050943127", "LEGIARTI000050943143", "LEGIARTI000050943213", "LEGIARTI000050947057"], "facts": "Bénéficiaire du RSA inscrit comme demandeur d'emploi.", "source_outcome": "Données intégrées au système, durées de R. 5312-44.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000050943127", "LEGIARTI000050943143", "LEGIARTI000050943213", "LEGIARTI000050947057"], "facts": "Bénéficiaire de l'AAH non demandeur d'emploi.", "source_outcome": "Conservation d'un mois au plus.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050947057"], "facts": "Ancien demandeur radié depuis onze ans.", "source_outcome": "Données plus conservées en base active.", "draft_outcome": "Même solution."}
+ ]
+}
