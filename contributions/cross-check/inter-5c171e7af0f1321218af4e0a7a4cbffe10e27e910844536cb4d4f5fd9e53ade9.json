@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5c171e7af0f1321218af4e0a7a4cbffe10e27e910844536cb4d4f5fd9e53ade9",
+ "conclusion": "arbitrage-requis",
+ "text": "D. 5132-10-3 limite la durée cumulée des périodes de mise en situation en milieu professionnel (PMSMP) effectuées pendant un contrat d'insertion en entreprise d'insertion (L. 5132-5, hors lot) à 25 % de « la durée totale du contrat ». D. 5135-2 fait figurer dans chaque convention de PMSMP les dates de début et de fin de la ou des périodes, le nombre d'heures de présence et les horaires. Deux mesures sont possibles. En jours calendaires, on rapporte la durée des périodes (de la date de début à la date de fin) à la durée du contrat exprimée en mois ou en jours, ce qui correspond à la notion de « durée du contrat ». En heures, on rapporte les heures de présence en structure d'accueil aux heures de travail prévues au contrat, ce qui tient compte des périodes discontinues ou à temps partiel, fréquentes en insertion. Les deux méthodes donnent des résultats différents dès que les périodes sont fractionnées (deux jours par semaine pendant un mois par exemple). Le texte ne choisit pas, et la convention fournit les éléments des deux calculs. Arbitrage requis : préciser l'unité de mesure du plafond de 25 %.",
+ "sources": [
+  {"article_id": "LEGIARTI000029775708", "analysis": "D5132-10-3 plafonne à 25 % de la durée du contrat."},
+  {"article_id": "LEGIARTI000048723823", "analysis": "D5135-2 mentionne dates et heures de présence."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000029775708", "LEGIARTI000048723823"], "facts": "Contrat de 12 mois, PMSMP continue de 2 mois à temps plein.", "source_outcome": "Plafond respecté selon les deux méthodes.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000029775708", "LEGIARTI000048723823"], "facts": "PMSMP deux jours par semaine sur six mois d'un contrat de 12 mois.", "source_outcome": "Respect du plafond incertain.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048723823"], "facts": "Convention sans nombre d'heures de présence.", "source_outcome": "Convention incomplète.", "draft_outcome": "Même solution."}
+ ]
+}
