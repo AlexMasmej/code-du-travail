@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e8d735501a7ff8be4e01f5b47faa97479a028aeebc1ce5c3868b7aec564f3400",
+ "conclusion": "garder-distinct",
+ "text": "Non sur les deux points. L. 5151-6 ouvre au titulaire du compte personnel d'activité un service en ligne de consultation et d'utilisation de ses droits (I) et une plateforme offrant l'information et la simulation des droits sociaux (II, 1°), la consultation des bulletins de paie électroniques (2°) et des services de sécurisation des parcours (3°) ; son III renvoie à un décret en Conseil d'État, après avis de la CNIL, les conditions d'utilisation des données du CPF, du compte professionnel de prévention et de la déclaration sociale nominative. R. 5151-4 énumère, « dans la mesure où leur exploitation est nécessaire », les catégories de données pouvant être enregistrées : données du système d'information du CPF (dont le compte d'engagement citoyen), du compte professionnel de prévention, et données renseignées par le titulaire ou issues de l'utilisation des services du I et des 2° et 3° du II. 1° Le service de simulation du 1° du II est omis : en matière de données personnelles, la liste des catégories autorisées est limitative, et les données issues de la simulation ne peuvent être enregistrées dans ce traitement. 2° La DSN n'y figure pas non plus : le décret ne met pas en œuvre cette partie du renvoi, et ses données ne peuvent être enregistrées sur le fondement de R. 5151-4. Le décret reste en retrait de l'habilitation législative.",
+ "sources": [
+  {"article_id": "LEGIARTI000036409990", "analysis": "R5151-4 omet le 1° du II et la DSN."},
+  {"article_id": "LEGIARTI000037064956", "analysis": "L5151-6 prévoit simulation et données DSN."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036409990", "LEGIARTI000037064956"], "facts": "Titulaire renseignant ses diplômes sur la plateforme.", "source_outcome": "Enregistrement autorisé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036409990", "LEGIARTI000037064956"], "facts": "Résultats d'une simulation de droits sociaux.", "source_outcome": "Enregistrement non autorisé.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036409990"], "facts": "Données du compte d'engagement citoyen.", "source_outcome": "Enregistrement autorisé.", "draft_outcome": "Même solution."}
+ ]
+}
