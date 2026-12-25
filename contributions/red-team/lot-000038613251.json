@@ -1,0 +1,25 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000038613251",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000038589716",
+        "LEGIARTI000006902974"
+      ],
+      "facts": "Un accord d’intéressement prend effet le 1er janvier 2026 et calcule l’intéressement de façon aléatoire en fonction du résultat annuel d’une unique filiale française au sens de L. 233-16 du code de commerce. La filiale compte 90 salariés. Les autres conditions d’exonération sont réunies. Dans le premier cas, l’accord est signé le 30 juin et exactement 60 salariés de la filiale sont déjà couverts par un accord d’intéressement. Dans le deuxième cas, à la même date, seuls 59 salariés sont couverts et le soixantième ne le devient que le 1er juillet. Dans le troisième cas, 60 salariés sont déjà couverts mais l’accord est signé le 1er juillet.",
+      "expected": "Les deux conditions sont remplies dans le premier cas. Le deuxième cas échoue au critère de couverture. Le troisième échoue au critère de conclusion dans le délai. Les textes sources et la réécriture aboutissent à la même issue.",
+      "reasoning": "L. 3314-2 apprécie la couverture d’au moins deux tiers des salariés de la filiale à la date de conclusion. Le seuil est de 60 salariés. L. 3314-4 impose une conclusion avant le premier jour de la seconde moitié de la période de calcul. Pour une période du 1er janvier au 31 décembre, la conclusion le 30 juin satisfait cette règle et la conclusion le 1er juillet est tardive."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000046194090",
+        "LEGIARTI000038613237"
+      ],
+      "facts": "Une société a un accord d’intéressement de trois ans qui arrive à échéance le 31 décembre 2026. Il prévoit la tacite reconduction et aucune partie habilitée n’a demandé de renégociation dans les trois mois précédant l’échéance. Le 1er décembre 2026, la société est absorbée et de nouvelles institutions représentatives doivent être mises en place. Dans le premier cas, la fusion permet encore d’appliquer l’accord. Dans la variante, elle rend définitivement impossible sa formule de calcul et aucun accord d’intéressement n’est applicable à la nouvelle entreprise.",
+      "expected": "Dans le premier cas, l’accord se poursuit et peut être tacitement reconduit conformément à sa clause. Dans la variante, l’accord cesse de produire effet à la suite de la fusion et la clause de reconduction ne le fait pas renaître. La nouvelle entreprise doit engager une négociation dans les six mois. Les textes sources et la réécriture s’appliquent de la même façon.",
+      "reasoning": "L. 3313-4 régit les effets de la fusion et distingue la poursuite d’un accord applicable de la cessation d’un accord devenu impossible à appliquer. L. 3312-5 permet la tacite reconduction pour la durée initiale lorsque l’accord applicable la prévoit et que les conditions sont réunies. Si aucun accord n’est applicable à la nouvelle entreprise, L. 3313-4 impose seulement l’engagement de la négociation dans le délai."
+    }
+  ]
+}
