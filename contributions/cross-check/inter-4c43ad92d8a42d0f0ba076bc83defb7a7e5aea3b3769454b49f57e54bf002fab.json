@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4c43ad92d8a42d0f0ba076bc83defb7a7e5aea3b3769454b49f57e54bf002fab",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5131-8 (allocation du parcours d'accompagnement), R. 5131-25 (allocation du contrat d'engagement jeune) et R. 5131-26 (mise en œuvre de ce contrat) confient le versement de l'allocation, pour les jeunes suivis par les missions locales, à France Travail ou à un même organisme, désigné tantôt « Agence de services et de paiement » (R. 5131-8, R. 5131-25, I), tantôt « Agence des services et de paiement » (R. 5131-25, III), tantôt « Agence des services et des paiements » (R. 5131-26). Il n'existe qu'un établissement public portant ce nom, créé par le code rural et de la pêche maritime (L. 313-1, hors lot) sous la dénomination « Agence de services et de paiement » ; les variantes sont des coquilles. La fonction (payeur de l'État pour les jeunes des missions locales), la place des articles dans la même section et leur entrée en vigueur simultanée confirment qu'un seul établissement est visé. Les articles se lisent ensemble ; la dénomination officielle devrait être harmonisée dans R. 5131-25, III, et R. 5131-26.",
+ "sources": [
+  {"article_id": "LEGIARTI000049816226", "analysis": "R5131-26 écrit « des services et des paiements »."},
+  {"article_id": "LEGIARTI000049816230", "analysis": "R5131-25 emploie deux variantes."},
+  {"article_id": "LEGIARTI000049816244", "analysis": "R5131-8 emploie la dénomination officielle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049816226", "LEGIARTI000049816230", "LEGIARTI000049816244"], "facts": "Jeune en contrat d'engagement suivi par une mission locale.", "source_outcome": "Allocation versée par l'ASP.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049816226", "LEGIARTI000049816230", "LEGIARTI000049816244"], "facts": "Contestation fondée sur la dénomination erronée.", "source_outcome": "Même établissement, versement régulier.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049816230"], "facts": "Pièces déposées quatre mois après l'entrée.", "source_outcome": "Perte des montants antérieurs.", "draft_outcome": "Même solution."}
+ ]
+}
