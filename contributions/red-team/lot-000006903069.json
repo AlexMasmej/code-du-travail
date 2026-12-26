@@ -1,0 +1,25 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006903069",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000048488998",
+        "LEGIARTI000006903079"
+      ],
+      "facts": "En 2026, huit employeurs sont parties à un plan d’épargne interentreprises institué entre plusieurs employeurs pris individuellement et ouvert à l’adhésion d’autres entreprises. Une modification du règlement réduit le plafond d’abondement, visé au 5° de L. 3333-3, sans ajouter de possibilité d’affectation. Tous sont informés par un envoi du 2 septembre. Trois entreprises s’opposent le 16 septembre. Variante indépendante, cinq entreprises s’opposent à la même date. Dans les deux cas, aucun autre employeur ne s’oppose avant l’expiration du délai d’un mois.",
+      "expected": "Avec trois oppositions, cinq entreprises sur huit ne s’opposent pas et la modification peut prendre effet à l’expiration du délai d’un mois. Avec cinq oppositions, seules trois entreprises sur huit ne s’opposent pas et le plan est fermé à tout nouveau versement. Le corpus et la réécriture donnent la même issue.",
+      "reasoning": "Le changement relève du deuxième alinéa de L. 3333-7 et du 5° de L. 3333-3. Le délai d’un mois court à compter de l’envoi de l’information. La modification s’applique dans le premier cas, où une majorité ne s’y oppose pas. La condition fait défaut dans la variante, où la majorité s’y oppose. Le changement ne relève pas de la prise d’effet immédiate applicable à l’ajout d’une nouvelle possibilité d’affectation."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000042340834",
+        "LEGIARTI000006903072"
+      ],
+      "facts": "Un salarié acquiert des parts dans son PEE le 15 juin 2026. Des actions gratuites attribuées dans les conditions de L. 3332-14 lui sont aussi attribuées à cette date, mais elles ne sont versées sur le plan que le 15 septembre 2027. Le règlement ne prévoit que les durées minimales, aucun cas de déblocage anticipé ne survient et le salarié demande la délivrance de l’ensemble le 16 juin 2031.",
+      "expected": "Les parts acquises en juin 2026 sont disponibles le 16 juin 2031. Les actions gratuites ne le sont pas encore, le délai minimal prenant fin le 15 septembre 2032. La source et la réécriture donnent la même issue.",
+      "reasoning": "Pour les parts acquises, L. 3332-25 fait courir le délai de cinq ans à compter de l’acquisition. Pour les actions gratuites, L. 3332-26 retient la date de versement sur le plan. La date d’attribution commune ne rend donc pas les deux lots disponibles à la même date."
+    }
+  ]
+}
