@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2d780f80cfca4a6d6f523fa401e73449c32cce9173c3729a57f498730d4c419e",
+ "conclusion": "regrouper",
+ "text": "La date de fin du travail. L. 1233-17 (licenciement de moins de dix salariés) et L. 1233-43 (dix salariés ou plus) ouvrent au salarié licencié pour motif économique le droit de demander par écrit les critères d'ordre des licenciements, sans délai. R. 1233-1 fixe ce délai : dix jours à compter de la date à laquelle le salarié « quitte effectivement son emploi », l'employeur répondant dans les dix jours suivants, délais non francs expirant le dernier jour à minuit. L'adverbe « effectivement » oppose le départ réel de l'entreprise à la fin juridique du contrat : lorsque le salarié est dispensé d'exécuter son préavis, il quitte effectivement son emploi dès qu'il cesse de travailler, même si le contrat se poursuit jusqu'au terme du préavis. Cette lecture est conforme à la finalité du délai, ouvert au moment où le salarié prend la mesure de son départ, et le délai court donc dès le début de la dispense. Le salarié qui exécute son préavis quitte son emploi à son terme. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901029", "analysis": "L1233-17 ouvre la demande, sans délai."},
+  {"article_id": "LEGIARTI000006901055", "analysis": "L1233-43 ouvre la même demande."},
+  {"article_id": "LEGIARTI000018537694", "analysis": "R1233-1 fait courir dix jours du départ effectif."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901029", "LEGIARTI000006901055", "LEGIARTI000018537694"], "facts": "Salarié exécutant son préavis jusqu'au 31 mars.", "source_outcome": "Délai courant du 31 mars.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901029", "LEGIARTI000006901055", "LEGIARTI000018537694"], "facts": "Salarié dispensé de préavis à compter du 1er février.", "source_outcome": "Délai courant du départ effectif.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018537694"], "facts": "Employeur répondant le onzième jour.", "source_outcome": "Délai de réponse dépassé.", "draft_outcome": "Même solution."}
+ ]
+}
