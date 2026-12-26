@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-113a8c500c5aa99a52e42f239aa4b199d5be4de489296e0639f9e3177684e801",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6316-1 soumet à la certification qualité les prestataires de formation financés par un opérateur de compétences, la commission paritaire interprofessionnelle régionale, l'État, les régions, la Caisse des dépôts, France Travail ou l'Agefiph. L. 6316-3 charge « les organismes financeurs mentionnés au même article L. 6316-1 » de procéder à des contrôles de la qualité des formations ; R. 6316-7 précise l'objet de ces contrôles (qualité et conformité aux obligations légales et conventionnelles), leur articulation avec le contrôle de service fait, leur mutualisation et leur délégation à une structure mandatée. Le renvoi désigne l'ensemble des financeurs énumérés à L. 6316-1, sans distinguer selon leur nature : le terme « organismes » est employé de façon générique et englobe l'État et les régions, qui figurent dans la même énumération. Exclure ces deux financeurs publics, qui portent une part importante des achats de formation, priverait de contrôle qualité une grande partie des actions financées, sans appui dans le texte. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037390371", "analysis": "L6316-3 renvoie aux financeurs de L. 6316-1."},
+  {"article_id": "LEGIARTI000048600506", "analysis": "L6316-1 cite l'État et les régions."},
+  {"article_id": "LEGIARTI000048867688", "analysis": "R6316-7 précise les contrôles."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037390371", "LEGIARTI000048600506", "LEGIARTI000048867688"], "facts": "OPCO contrôlant une formation qu'il finance.", "source_outcome": "Contrôle qualité.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037390371", "LEGIARTI000048600506", "LEGIARTI000048867688"], "facts": "Région contrôlant un organisme qu'elle finance.", "source_outcome": "Contrôle qualité au même titre.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048867688"], "facts": "Contrôle confié à une structure mandatée par plusieurs financeurs.", "source_outcome": "Délégation admise.", "draft_outcome": "Même solution."}
+ ]
+}
