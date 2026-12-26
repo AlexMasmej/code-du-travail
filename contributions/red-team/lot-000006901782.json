@@ -1,0 +1,56 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006901782",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006901782",
+        "LEGIARTI000006901783",
+        "LEGIARTI000006901784"
+      ],
+      "facts": "Une organisation d’employeurs représentative dans le champ d’une convention de branche adhère à toutes ses clauses. Dans un autre département, hors du champ territorial, un employeur adresse seul une lettre d’adhésion intégrale, sans négociation ni agrément dans son entreprise. Aucune des parties signataires n’a conclu d’accord pour modifier le champ de la convention.",
+      "expected": "L’organisation adhérente a les mêmes droits et obligations que les signataires. La lettre de l’employeur ne suffit ni à faire adhérer son entreprise ni à étendre le champ de la convention au département.",
+      "reasoning": "L’article L. 2261-4 confère les droits des signataires à l’organisation représentative déjà dans le champ qui adhère à toutes les clauses. Pour l’employeur hors champ, L. 2261-6 exige une négociation suivie de l’agrément des organisations visées à L. 2232-16. Une modification du champ territorial par adhésion requiert quant à elle l’accord collectif prévu à L. 2261-5 avec les parties intéressées et les signataires du texte initial."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901782",
+        "LEGIARTI000033022931"
+      ],
+      "facts": "Pendant le cycle électoral de conclusion d’une convention de branche, un syndicat de salariés représentatif dans son champ veut engager sa révision. Il n’a pas signé la convention et a déclaré n’adhérer qu’à la clause de classification. Il renouvelle sa demande après la fin du cycle, alors qu’il est toujours représentatif.",
+      "expected": "Pendant le premier cycle, L. 2261-7 ouvre la révision au syndicat si son adhésion partielle suffit à lui donner la qualité d’adhérent de la convention au sens de cet article. Si elle ne suffit pas, il ne peut engager la révision pendant le cycle. Le corpus ne tranche pas entre ces lectures. Après la fin du cycle, sa représentativité dans le champ suffit.",
+      "reasoning": "L. 2261-4 assimile aux signataires l’organisation représentative qui adhère à la totalité des clauses. L. 2261-7, I, 1°, a exige la représentativité et la qualité de signataire ou d’adhérent, sans distinguer adhésion totale et partielle. L’absence d’assimilation aux signataires ne permet donc pas, à elle seule, d’exclure la qualité d’adhérent pour la clause. Après le cycle, le I, 2°, a retient la représentativité."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901787",
+        "LEGIARTI000033022896",
+        "LEGIARTI000006901789",
+        "LEGIARTI000036762219"
+      ],
+      "facts": "Un accord de branche à durée indéterminée fixe une survie de dix-huit mois après le préavis, mais ne précise pas la durée du préavis. La totalité des signataires employeurs le dénonce régulièrement et aucun accord de remplacement n’est conclu. Dans une variante, l’un des deux signataires employeurs dénonce seul et chacun représente tout le secteur de la branche. On examine le mois suivant la première année écoulée depuis la fin du préavis.",
+      "expected": "Le préavis supplétif est de trois mois. Dans le premier cas, l’accord produit encore ses effets au treizième mois qui suit la fin du préavis et la garantie de rémunération s’applique après les dix-huit mois en l’absence de remplacement. Dans la variante, l’accord demeure en vigueur entre les autres signataires et produit encore ses effets à l’égard de l’auteur au treizième mois.",
+      "reasoning": "L’article L. 2261-9 fixe le préavis supplétif. Les articles L. 2261-10 et L. 2261-11 ménagent la clause de survie plus longue, avec un maintien entre les autres signataires en cas de dénonciation partielle. Dans le premier cas, le dernier alinéa de L. 2261-13 reporte le déclenchement de la garantie à l’expiration de la survie convenue. Le point de départ de ce délai reste la fin du préavis."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006901787",
+        "LEGIARTI000036762210"
+      ],
+      "facts": "Après une cession, l’application d’un accord à durée déterminée est mise en cause. La période de maintien calculée en application de L. 2261-14 et du préavis expire le 31 mars 2028. Aucun accord de substitution n’est conclu et le terme initial de l’accord était le 30 septembre 2028. Dans une variante, ce terme initial était le 30 septembre 2027, en conservant la même date de fin du maintien calculée au titre du premier alinéa.",
+      "expected": "Dans le premier cas, la garantie de rémunération est due à l’issue de la période de maintien jusqu’au terme initial du 30 septembre 2028. Dans la variante, la garantie de rémunération propre à L. 2261-14 ne s’applique pas.",
+      "reasoning": "Pour un accord à durée déterminée, les 1° et 2° de L. 2261-14 comparent le terme initial avec la date de cessation des effets calculée selon son premier alinéa. Le terme initial postérieur borne la garantie. Un terme antérieur exclut la garantie. Le seul fait qu’aucun accord de substitution n’ait été conclu n’écarte pas cette règle spéciale."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033009603",
+        "LEGIARTI000033009605",
+        "LEGIARTI000033009607"
+      ],
+      "facts": "Avant une cession qui mettra en cause l’accord d’entreprise de la société cédante, deux projets sont envisagés. Le premier est un accord de substitution de trois ans pour les salariés transférés qui laisse en place les dispositions de l’entreprise d’accueil sans objet commun. Le second substitue un accord au texte mis en cause et révise aussi l’accord de l’entreprise d’accueil. Les employeurs signent et, sur 100 suffrages pertinents dans chaque entreprise, les syndicats représentatifs signataires en totalisent 90 dans l’entreprise cédante et 20 dans l’entreprise d’accueil. Aucune autre signature n’est obtenue.",
+      "expected": "Le premier projet satisfait au seuil de signature dans l’entreprise cédante et à la limite de trois ans. Il prend effet à la date de la cession et écarte les stipulations de même objet dans l’entreprise d’accueil pour les salariés transférés. Pour le second, les signatures ne permettent pas de valider l’accord : l’entreprise d’accueil reste sous le seuil ouvrant la consultation, même si les signatures représentent 55 % des suffrages des deux entreprises réunies.",
+      "reasoning": "L’article L. 2261-14-4 applique les seuils de L. 2232-12 à l’entreprise cédante pour l’accord de L. 2261-14-2, puis à chaque entreprise concernée pour celui de L. 2261-14-3. Le seuil de validation par signature est strictement supérieur à 50 % et celui qui ouvre la voie à la consultation est strictement supérieur à 30 %. Additionner les suffrages des deux entreprises ferait disparaître le contrôle du second périmètre."
+    }
+  ]
+}
