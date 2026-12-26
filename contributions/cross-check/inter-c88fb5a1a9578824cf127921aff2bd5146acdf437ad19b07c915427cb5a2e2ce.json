@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c88fb5a1a9578824cf127921aff2bd5146acdf437ad19b07c915427cb5a2e2ce",
+ "conclusion": "garder-distinct",
+ "text": "Non, pas sous forme d'affichage obligatoire. R. 4534-154 impose sur les chantiers dont les travaux dépassent une semaine un avis indiquant l'adresse ou le numéro du service d'urgence en cas d'accident. R. 4224-16, règle générale des lieux de travail, oblige l'employeur, en l'absence d'infirmiers permanents, à prendre après avis du médecin du travail les mesures de premiers secours, en liaison notamment avec les services d'urgence extérieurs, adaptées aux risques et consignées dans un document tenu à la disposition de l'inspection. Les deux obligations ont des objets distincts : la première est une formalité d'information précise (un avis affiché) et sa limite de durée est délibérée ; la seconde est une obligation de moyens organisationnelle, qui ne prescrit aucune forme. Sur un chantier d'une semaine au plus, l'affichage n'est donc pas exigé ; l'employeur doit néanmoins organiser les premiers secours, ce qui implique en pratique que les travailleurs sachent comment joindre les secours, par tout moyen adapté (consigne orale, document), et que ces mesures soient consignées. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018528959", "analysis": "R4534-154 impose un avis au-delà d'une semaine."},
+  {"article_id": "LEGIARTI000043128580", "analysis": "R4224-16 impose des mesures sans forme."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018528959", "LEGIARTI000043128580"], "facts": "Chantier de trois mois.", "source_outcome": "Avis affiché et mesures consignées.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018528959", "LEGIARTI000043128580"], "facts": "Chantier de quatre jours.", "source_outcome": "Pas d'affichage, mesures de secours requises.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043128580"], "facts": "Infirmier présent en permanence.", "source_outcome": "Article non applicable.", "draft_outcome": "Même solution."}
+ ]
+}
