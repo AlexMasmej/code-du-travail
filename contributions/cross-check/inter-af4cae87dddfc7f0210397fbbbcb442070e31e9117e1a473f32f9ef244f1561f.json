@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-af4cae87dddfc7f0210397fbbbcb442070e31e9117e1a473f32f9ef244f1561f",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3123-28, à défaut d'accord, limite les heures complémentaires du salarié à temps partiel au dixième de sa durée contractuelle, au cours d'une semaine, d'un mois ou de « la période prévue par un accord collectif conclu sur le fondement de L. 3121-44 », la durée de référence étant alors elle-même calculée sur cette période. L. 3121-44 permet à un accord d'aménager le temps de travail sur une période supérieure à la semaine, jusqu'à un an (trois ans si la branche l'autorise), avec des modalités propres aux salariés à temps partiel. R. 3124-8, 1°, punit d'une contravention de cinquième classe, par salarié, le fait de faire accomplir des heures complémentaires sans respecter les limites de L. 3123-28. Lorsque la limite est calculée sur la période de l'accord, elle porte sur le total des heures complémentaires de cette période, dont le nombre ne peut être connu qu'à son terme : des dépassements hebdomadaires compensés en cours de période ne constituent pas d'heures complémentaires au sens de la limite. Le dépassement, élément de l'infraction, s'apprécie donc à l'issue de la période de référence. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033019950", "analysis": "L3123-28 calcule la limite sur la période."},
+  {"article_id": "LEGIARTI000033020295", "analysis": "L3121-44 fixe la période de référence."},
+  {"article_id": "LEGIARTI000033471433", "analysis": "R3124-8 punit le dépassement de la limite."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033019950", "LEGIARTI000033020295", "LEGIARTI000033471433"], "facts": "Limite mensuelle sans accord d'aménagement.", "source_outcome": "Dépassement apprécié au mois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033019950", "LEGIARTI000033020295", "LEGIARTI000033471433"], "facts": "Pic de juin compensé en septembre, période annuelle.", "source_outcome": "Apprécié en fin d'année, pas d'infraction.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033471433"], "facts": "Trois salariés en dépassement.", "source_outcome": "Trois amendes.", "draft_outcome": "Même solution."}
+ ]
+}
