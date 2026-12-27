@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-a5331f2706295dac03e3eac194d82c56f1417b976230b88a767cac2ccd5c5ec7",
+  "conclusion": "arbitrage-requis",
+  "text": "Réponse à la question : oui pour l’auteur et pour le vivier, mais la règle unique ne peut être écrite qu’après un choix sur un point que les textes laissent ouvert. Le président du comité prend-il part au vote ? L. 2334-1 dispose que le comité de groupe est présidé par le chef de l’entreprise dominante et qu’« il désigne un secrétaire ». Le pronom renvoie au comité, sujet de la phrase précédente : l’auteur de la désignation est le comité. R. 2333-1 précise que le secrétaire « est désigné à la majorité des voix parmi ses membres ». Sur le vivier, les deux textes convergent. Le comité est composé du chef de l’entreprise dominante, assisté de deux personnes à voix consultative, et de représentants du personnel (L. 2333-1, hors dossier). Le secrétaire arrête l’ordre du jour avec le président (L. 2334-2, hors dossier), ce qui exclut qu’il soit le président ou l’un de ses assistants. Les « membres » parmi lesquels il est choisi sont donc les représentants du personnel. Sur la majorité, R. 2333-1 exige « la majorité des voix » sans dire qui vote. Deux lectures sont possibles. Option A : le président vote. Il est membre du comité, et L. 2333-1 ne réserve la voix consultative qu’à ses deux assistants, ce qui suppose qu’il a voix délibérative. Rien dans R. 2333-1 ne l’écarte de la désignation. Rédaction : « Le comité de groupe désigne un secrétaire parmi les représentants du personnel, à la majorité des voix des membres ayant voix délibérative. » Option B : seuls les représentants du personnel votent. Le secrétaire est l’interlocuteur du président et porte la voix de la représentation du personnel. Le code écarte d’ailleurs le président du vote du comité social et économique lorsqu’il consulte les élus en tant que délégation du personnel (L. 2315-32, hors dossier). Rédaction : « Le comité de groupe désigne un secrétaire parmi les représentants du personnel, à la majorité des voix de ceux-ci. » Les deux options coïncident lorsque la majorité des représentants suffit à départager, ou lorsque le candidat n’est pas éligible. Elles divergent lorsque la voix du président fait la majorité. Issue : identique dans les cas 1 et 3, différente dans le cas 2.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006902145",
+      "analysis": "L. 2334-1 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006902145), version en vigueur depuis le 1er mai 2008. Rang législatif. Le comité de groupe est présidé par le chef de l’entreprise dominante. Il, c’est-à-dire le comité, désigne un secrétaire. Le texte ne fixe ni majorité, ni vivier, ni votants."
+    },
+    {
+      "article_id": "LEGIARTI000018535119",
+      "analysis": "R. 2333-1 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018535119), version en vigueur depuis le 1er mai 2008, sans note. Rang réglementaire. Le secrétaire du comité de groupe est désigné à la majorité des voix parmi ses membres. Le texte ne dit pas si le président prend part au vote."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000006902145",
+        "LEGIARTI000018535119"
+      ],
+      "facts": "Un comité de groupe compte dix représentants du personnel. Sept votent pour X, trois pour Y, et le président vote pour X.",
+      "source_outcome": "Le comité désigne son secrétaire (L. 2334-1) à la majorité des voix, parmi ses membres (R. 2333-1). X a la majorité, que l’on compte ou non la voix du président : il est désigné.",
+      "draft_outcome": "Option A : X, 8 voix sur 11. Option B : X, 7 voix sur 10. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000018535119",
+        "LEGIARTI000006902145"
+      ],
+      "facts": "Les dix représentants du personnel se partagent à égalité, cinq pour X et cinq pour Y. Le président vote pour X.",
+      "source_outcome": "R. 2333-1 exige la majorité des voix sans dire si celle du président compte. L. 2334-1 confie la désignation au comité, que le président préside. La solution dépend de la lecture retenue.",
+      "draft_outcome": "Option A : X obtient 6 voix sur 11 et il est désigné. Option B : 5 contre 5, aucune majorité, il faut un nouveau vote. Issue différente."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000006902145",
+        "LEGIARTI000018535119"
+      ],
+      "facts": "Le président propose comme secrétaire l’une des deux personnes qui l’assistent, et une majorité se dégage pour elle.",
+      "source_outcome": "Le secrétaire arrête l’ordre du jour avec le président (L. 2334-2, hors dossier), et ne peut être l’un des assistants de celui-ci, qui n’ont qu’une voix consultative. Le vivier de R. 2333-1 se limite aux représentants du personnel : la désignation est irrégulière.",
+      "draft_outcome": "Option A : vivier limité aux représentants, irrégulière. Option B : irrégulière. Même issue."
+    }
+  ]
+}
