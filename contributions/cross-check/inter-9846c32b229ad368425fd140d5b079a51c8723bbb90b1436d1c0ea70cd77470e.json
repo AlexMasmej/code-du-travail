@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9846c32b229ad368425fd140d5b079a51c8723bbb90b1436d1c0ea70cd77470e",
+ "conclusion": "regrouper",
+ "text": "Les deux textes se complètent en trois hypothèses. L. 6332-14, I, 1°, fait participer l'employeur à la prise en charge des contrats d'apprentissage visant un diplôme ou titre au moins de niveau 6, et minore d'autant la prise en charge de l'OPCO ; il renvoie au décret le montant. R. 6332-25-1 le fixe : (1) contrat exécuté au-delà de la période initiale : forfait de 750 euros par contrat ; (2) rupture pendant les 45 premiers jours de formation pratique (L. 6222-18, al. 1) : 50 % du niveau de prise en charge, proratisé au nombre de jours effectués, plafonné à 750 euros ; (3) nouveau contrat conclu avec un autre employeur après rupture anticipée (L. 6222-18-2) : forfait réduit de 200 euros, à la charge du nouvel employeur. Les hypothèses sont exclusives pour un même contrat : le premier employeur relève de (2) en cas de rupture précoce, sinon de (1) ; le second employeur relève de (3). Un contrat de niveau 5 ou inférieur n'entraîne aucune participation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000051818943", "analysis": "R6332-25-1 : montants."},
+  {"article_id": "LEGIARTI000052437380", "analysis": "L6332-14, I, 1° : principe."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000051818943", "LEGIARTI000052437380"], "facts": "Apprenti en master, contrat mené à terme.", "source_outcome": "750 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000051818943", "LEGIARTI000052437380"], "facts": "Rupture au 20e jour, prise en charge 9 000 euros/an.", "source_outcome": "50 % proratisé, plafonné à 750 euros.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051818943"], "facts": "Nouveau contrat chez un autre employeur.", "source_outcome": "200 euros.", "draft_outcome": "Même solution."}
+ ]
+}
