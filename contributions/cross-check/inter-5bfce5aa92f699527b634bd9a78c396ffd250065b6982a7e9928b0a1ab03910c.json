@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5bfce5aa92f699527b634bd9a78c396ffd250065b6982a7e9928b0a1ab03910c",
+ "conclusion": "garder-distinct",
+ "text": "Oui, les deux conditions sont cumulatives et portent sur des objets différents. R. 4544-7 subordonne toute opération de travaux sous tension, y compris confiée à une entreprise extérieure, à un ordre écrit du chef de l'établissement où ils sont effectués, justifiant la nécessité de travailler sous tension : c'est une décision par chantier, qui vérifie qu'on ne peut pas consigner l'installation. R. 4544-11 exige que chaque travailleur qui effectue ces travaux soit titulaire d'une habilitation spécifique délivrée par son employeur après formation par un organisme agréé et sous réserve d'aptitude médicale : c'est une qualification personnelle et durable. L'ordre écrit émane du chef d'établissement d'accueil, l'habilitation de l'employeur du travailleur, qui peut être une entreprise extérieure. L'habilitation ne dispense pas de justifier la nécessité de chaque intervention, et l'ordre ne peut autoriser un travailleur non habilité. Les deux articles doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000022849111", "analysis": "R4544-7 : ordre écrit par opération."},
+  {"article_id": "LEGIARTI000051500365", "analysis": "R4544-11 : habilitation du travailleur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022849111", "LEGIARTI000051500365"], "facts": "Électricien habilité TST, ordre écrit du chef d'établissement.", "source_outcome": "Travaux autorisés.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022849111", "LEGIARTI000051500365"], "facts": "Électricien habilité sans ordre écrit.", "source_outcome": "Travaux interdits.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051500365"], "facts": "Habilitation sans attestation médicale.", "source_outcome": "Habilitation non valide.", "draft_outcome": "Même solution."}
+ ]
+}
