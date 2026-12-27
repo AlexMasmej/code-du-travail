@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-806d9ed6fb6af986b073e1dfb44edc1b449353976e4d9c8bbc903eeee3bb9464",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 7123-29 punit de six mois d'emprisonnement et de 75 000 euros d'amende l'exploitant d'une agence de mannequins qui ne justifie pas d'une garantie financière « en méconnaissance des dispositions de l'article L. 7123-19 », c'est-à-dire de l'obligation légale d'être garanti. Le fait incriminé est l'absence de garantie, que l'exploitant ne peut justifier. R. 7123-23 impose une obligation documentaire distincte : détenir l'attestation du garant (nom, montant, dates) et la tenir à la disposition des agents de contrôle. Si la garantie existe mais que l'attestation fait défaut au moment du contrôle, l'exploitant peut justifier de la garantie par d'autres moyens (contrat avec le garant, attestation produite ultérieurement) : l'élément matériel du délit n'est pas constitué, l'interprétation stricte de la loi pénale s'opposant à punir un manquement réglementaire de forme de la peine prévue pour l'absence de garantie. Le seul défaut d'attestation relève, le cas échéant, d'une contravention réglementaire propre (hors lot). Les deux articles doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904629", "analysis": "L7123-29 : défaut de garantie."},
+  {"article_id": "LEGIARTI000018521582", "analysis": "R7123-23 : attestation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904629", "LEGIARTI000018521582"], "facts": "Agence sans aucune garantie.", "source_outcome": "Délit.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904629", "LEGIARTI000018521582"], "facts": "Garantie existante, attestation égarée, contrat produit.", "source_outcome": "Pas de délit.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018521582"], "facts": "Attestation expirée.", "source_outcome": "Garantie à vérifier.", "draft_outcome": "Même solution."}
+ ]
+}
