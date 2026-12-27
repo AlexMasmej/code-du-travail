@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2246652b321118cfaf692eeec2c10e115c9f601022417ef3d0d4b280645341a8",
+ "conclusion": "garder-distinct",
+ "text": "L. 6341-9 ouvre un remboursement « total ou partiel », par l'État ou la région, des frais de transport supportés par les stagiaires qu'ils rémunèrent pour les déplacements « de toute nature » nécessités par les stages. R. 6341-50 accorde, à condition que la distance depuis le domicile excède 25 kilomètres, le remboursement de la totalité des frais exposés au début et à la fin du stage pour rejoindre le centre et en revenir. Le décret ne couvre qu'une partie du champ légal : il organise le remboursement total des trajets initial et final, sous condition de distance ; il ne régit pas les déplacements quotidiens entre domicile et centre, ni les autres déplacements nécessités par le stage (entreprise d'accueil, examens). Ceux-ci restent dans le champ de L. 6341-9, susceptibles d'un remboursement partiel selon d'autres dispositions de la section (hors lot) ou les règles de la région financeuse. Orienter le lecteur de la loi vers la seule condition de 25 kilomètres serait donc trompeur ; un renvoi devrait viser l'ensemble de la section réglementaire. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904375", "analysis": "L6341-9 : tout déplacement, total ou partiel."},
+  {"article_id": "LEGIARTI000018522418", "analysis": "R6341-50 : début et fin, plus de 25 km."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904375", "LEGIARTI000018522418"], "facts": "Stagiaire habitant à 80 km, trajet d'entrée en stage.", "source_outcome": "Remboursement total.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904375", "LEGIARTI000018522418"], "facts": "Trajets quotidiens de 30 km.", "source_outcome": "Hors R. 6341-50, relèvent de la loi.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018522418"], "facts": "Stagiaire habitant à 15 km.", "source_outcome": "Pas de remboursement au titre de R. 6341-50.", "draft_outcome": "Même solution."}
+ ]
+}
