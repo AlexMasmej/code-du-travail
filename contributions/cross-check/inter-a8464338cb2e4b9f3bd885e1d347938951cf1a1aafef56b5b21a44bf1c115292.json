@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a8464338cb2e4b9f3bd885e1d347938951cf1a1aafef56b5b21a44bf1c115292",
+ "conclusion": "garder-distinct",
+ "text": "Les deux, chacun dans son champ, le texte spécial primant. R. 4216-16 renvoie à un arrêté conjoint des ministres du travail, de l'agriculture et de la construction les modalités d'application de la section 3 (désenfumage), qui régit tous les bâtiments soumis au chapitre. R. 4216-29 renvoie à un arrêté des mêmes ministres les modalités de la section 6, propre aux bâtiments dont le plancher bas du dernier niveau est à plus de huit mètres, « notamment » les règles de désenfumage (3°). Pour ces bâtiments, les règles générales de la section 3 continuent de s'appliquer, la section 6 posant des exigences complémentaires liées à la hauteur ; l'arrêté pris sur R. 4216-29 précise donc les règles de désenfumage spécifiques, notamment celles des escaliers, qui deviennent critiques au-delà de huit mètres, et prévaut sur l'arrêté général en cas de divergence. En pratique, un même arrêté conjoint (arrêté du 5 août 1992, hors lot) peut porter les deux habilitations. Les deux articles cessent d'être en vigueur au 1er janvier 2027. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532374", "analysis": "R4216-29 : arrêté pour plus de huit mètres."},
+  {"article_id": "LEGIARTI000018532406", "analysis": "R4216-16 : arrêté général de désenfumage."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532374", "LEGIARTI000018532406"], "facts": "Bâtiment de bureaux de quatre mètres.", "source_outcome": "Arrêté de R. 4216-16 seul.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532374", "LEGIARTI000018532406"], "facts": "Escalier d'un bâtiment de douze mètres.", "source_outcome": "Règles spéciales de R. 4216-29 en complément.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532374"], "facts": "Isolement latéral avec un bâtiment voisin.", "source_outcome": "Arrêté de la section 6.", "draft_outcome": "Même solution."}
+ ]
+}
