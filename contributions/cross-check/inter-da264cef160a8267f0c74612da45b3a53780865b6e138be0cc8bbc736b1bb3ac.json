@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-da264cef160a8267f0c74612da45b3a53780865b6e138be0cc8bbc736b1bb3ac",
+ "conclusion": "arbitrage-requis",
+ "text": "Oui. L. 6242-1 institue la contribution supplémentaire à l'apprentissage (CSA) due par les entreprises d'au moins 250 salariés dont la part d'alternants est inférieure à 5 %, assise sur les rémunérations de l'assiette de la taxe d'apprentissage « en application de l'article L. 6241-1-1 » (III), avec des taux de 0,05 % à 0,6 % (IV). Son VI réduit ces taux à 52 % de leur montant « pour les établissements mentionnés au deuxième alinéa du II de l'article 6241-1-1 ». L. 6241-1-1, II, fixe le taux de la taxe d'apprentissage à 0,68 %, et à 0,44 % pour les établissements du Bas-Rhin, du Haut-Rhin et de la Moselle ; le rapport 0,44/0,68 (environ 65 %) n'est pas celui de 52 %, qui reprend un coefficient propre à la CSA, mais le renvoi vise bien les mêmes établissements. Aucun « article 6241-1-1 » n'existe hors du code du travail, et le III du même article cite correctement L. 6241-1-1 : l'absence de la lettre L est une erreur matérielle. Par ailleurs, le II de L. 6241-1-1 forme un seul alinéa dans sa présentation actuelle, la règle d'Alsace-Moselle en étant la deuxième phrase. Arbitrage requis : rectifier le renvoi en « deuxième phrase du II de l'article L. 6241-1-1 ».",
+ "sources": [
+  {"article_id": "LEGIARTI000048839886", "analysis": "L6242-1 : VI sans la lettre L."},
+  {"article_id": "LEGIARTI000051227941", "analysis": "L6241-1-1 : taux d'Alsace-Moselle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048839886", "LEGIARTI000051227941"], "facts": "Établissement strasbourgeois d'une entreprise de 500 salariés à 2 % d'alternants.", "source_outcome": "CSA à 52 % du taux de 0,1 %.", "draft_outcome": "Même solution, renvoi rectifié."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048839886", "LEGIARTI000051227941"], "facts": "Siège à Paris, établissement à Metz.", "source_outcome": "Taux réduit pour l'établissement mosellan.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048839886"], "facts": "Quotient d'alternants de 5 %.", "source_outcome": "CSA non due.", "draft_outcome": "Même solution."}
+ ]
+}
