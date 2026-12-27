@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f692cee0f181b138be09b737dbf11613937fab78c76d9ff6e28f37dd1158c4e0",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 3253-4 fait payer les indemnités de congés payés, nonobstant toute créance privilégiée, dans la limite d'un plafond « identique à celui établi pour une période de trente jours de rémunération par l'article L. 3253-1 ». L. 3253-1, dans sa rédaction en vigueur depuis 2022, se borne à rattacher les créances salariales aux privilèges du code civil et, en procédure collective, aux garanties des articles L. 3253-2 à L. 3253-21 : il ne fixe aucun plafond. Le plafond visé est en réalité celui de L. 3253-2 (hors lot), qui garantit les rémunérations des soixante derniers jours de travail jusqu'à concurrence d'un plafond mensuel fixé par voie réglementaire (D. 3253-1 et suivants, hors lot), au moins égal à deux fois le plafond de la sécurité sociale : le plafond « pour trente jours » de L. 3253-4 correspond à ce plafond mensuel. Le renvoi à L. 3253-1 est une erreur matérielle, probablement issue de la recodification de 2008 et non corrigée lors de la réécriture de L. 3253-1. La lecture utile est claire, mais le texte reste inexact. Arbitrage requis : rectifier le renvoi de L. 3253-4 vers L. 3253-2.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902898", "analysis": "L3253-4 renvoie à un plafond de L3253-1."},
+  {"article_id": "LEGIARTI000044073390", "analysis": "L3253-1 ne fixe aucun plafond."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902898", "LEGIARTI000044073390"], "facts": "Indemnité de congés payés en liquidation.", "source_outcome": "Payée dans la limite du plafond mensuel.", "draft_outcome": "Même solution, renvoi rectifié."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902898", "LEGIARTI000044073390"], "facts": "Liquidateur invoquant l'absence de plafond dans L. 3253-1.", "source_outcome": "Plafond de L. 3253-2 appliqué par interprétation.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044073390"], "facts": "Créance salariale hors procédure collective.", "source_outcome": "Privilèges du code civil.", "draft_outcome": "Même solution."}
+ ]
+}
