@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4d34d5d8aeb3003493cd5c0c161ff3b34528b2754ea4d230eb08499829322df9",
+ "conclusion": "regrouper",
+ "text": "Non. R. 1263-5 impose à l'employeur étranger de déclarer le détachement sur SIPSI avant son début. L. 1263-4-1 ouvre une procédure de suspension de la prestation : l'agent de contrôle qui n'a pas reçu la déclaration « à l'issue du délai de quarante-huit heures à compter du début du détachement » peut saisir l'autorité d'un rapport motivé, l'autorité pouvant suspendre la prestation pour un mois au plus. R. 1263-11-2, pris pour l'application de ce texte, prévoit la transmission au DREETS d'un rapport « en cas de défaut de réception de la déclaration de détachement mentionné à l'article L. 1263-4-1 ». Ce renvoi importe la condition de la loi : le défaut de réception pertinent est celui constaté à l'expiration des quarante-huit heures. Le manquement à l'obligation de déclaration préalable existe dès le début du détachement et peut fonder l'amende administrative (L. 1264-1, hors lot), mais le rapport en vue de la suspension ne peut être transmis avant ce délai de grâce, qui laisse à l'employeur la possibilité de régulariser. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033013536", "analysis": "L1263-4-1 fixe le délai de 48 heures."},
+  {"article_id": "LEGIARTI000042168303", "analysis": "R1263-11-2 renvoie à ce défaut de réception."},
+  {"article_id": "LEGIARTI000042168330", "analysis": "R1263-5 impose la déclaration préalable."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033013536", "LEGIARTI000042168303", "LEGIARTI000042168330"], "facts": "Aucune déclaration trois jours après le début.", "source_outcome": "Rapport et suspension possibles.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033013536", "LEGIARTI000042168303", "LEGIARTI000042168330"], "facts": "Contrôle le jour même du début, sans déclaration.", "source_outcome": "Rapport de suspension prématuré.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033013536"], "facts": "Déclaration reçue pendant la suspension.", "source_outcome": "Fin immédiate de la suspension.", "draft_outcome": "Même solution."}
+ ]
+}
