@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d94c59e0d1dfc2ca828607de550a9ba281bb34c4988512221eeda7dca6406e07",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4544-10, dans sa rédaction en vigueur depuis le 1er octobre 2025, subordonne la validité de l'habilitation électrique autorisant les opérations au voisinage de pièces nues sous tension à la détention par le travailleur d'une attestation d'absence de contre-indication médicale, sans en fixer la durée. R. 4544-11-1, créé par le même décret, régit « l'attestation mentionnée aux articles R. 4544-10 et R. 4544-11 » : délivrée par le médecin du travail après examen, d'une validité de cinq ans, présentée à l'employeur qui en garde copie, versée au dossier médical en santé au travail, conforme à un modèle fixé par arrêté. Le renvoi exprès à R. 4544-10 rend la durée de cinq ans applicable à l'attestation de son dernier alinéa, seule attestation mentionnée par cet article. R. 4544-10 pose la condition, R. 4544-11-1 son régime. À l'expiration des cinq ans, l'habilitation cesse d'être valable pour les opérations au voisinage tant qu'une nouvelle attestation n'est pas délivrée. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000051496288", "analysis": "R4544-11-1 : attestation de cinq ans."},
+  {"article_id": "LEGIARTI000051500368", "analysis": "R4544-10 : condition de l'habilitation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000051496288", "LEGIARTI000051500368"], "facts": "Électricien titulaire d'une attestation de 2025.", "source_outcome": "Habilitation au voisinage valable jusqu'en 2030.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000051496288", "LEGIARTI000051500368"], "facts": "Attestation expirée sans renouvellement.", "source_outcome": "Habilitation au voisinage suspendue.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051500368"], "facts": "Habilitation limitée aux opérations hors tension.", "source_outcome": "Attestation non requise.", "draft_outcome": "Même solution."}
+ ]
+}
