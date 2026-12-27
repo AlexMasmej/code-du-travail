@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6dcc5b03539ae638a849bed899279f63c5b1e869c892673c86208b55bd3b827a",
+ "conclusion": "regrouper",
+ "text": "Oui, au moins pour les pièces de R. 6223-1. R. 6251-2 organise le contrôle pédagogique des formations par apprentissage menant à un diplôme : diligenté par le ministre certificateur, il porte sur la mise en œuvre de la formation au regard du référentiel, est réalisé sur pièces et « sur les lieux de formation des apprentis », et permet aux contrôleurs de se faire communiquer « par les organismes contrôlés » tous documents utiles, sous secret professionnel sur les procédés de fabrication. R. 6223-1 oblige l'employeur à fournir, à la demande de la mission de contrôle pédagogique de R. 6251-1 (hors lot), les pièces attestant le respect des déclarations du contrat, la convention de formation et, le cas échéant, la convention d'aménagement de durée. L'apprentissage étant une formation en alternance, l'entreprise est un lieu de formation de l'apprenti ; la mention du secret sur les procédés de fabrication ne se conçoit d'ailleurs que pour des contrôles en entreprise. L'employeur est donc un organisme contrôlé au sens de R. 6251-2, et R. 6223-1 en précise les pièces exigibles. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037872706", "analysis": "R6251-2 : organismes contrôlés, lieux de formation."},
+  {"article_id": "LEGIARTI000041771443", "analysis": "R6223-1 : pièces fournies par l'employeur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037872706", "LEGIARTI000041771443"], "facts": "Mission demandant à l'employeur la convention de formation.", "source_outcome": "Communication due.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037872706", "LEGIARTI000041771443"], "facts": "Contrôle sur site révélant un procédé confidentiel.", "source_outcome": "Secret professionnel des contrôleurs.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037872706"], "facts": "Contrôle sollicité par l'apprenti.", "source_outcome": "Demande au préfet de région.", "draft_outcome": "Même solution."}
+ ]
+}
