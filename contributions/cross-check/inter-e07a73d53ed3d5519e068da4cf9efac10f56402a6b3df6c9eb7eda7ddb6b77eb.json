@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e07a73d53ed3d5519e068da4cf9efac10f56402a6b3df6c9eb7eda7ddb6b77eb",
+ "conclusion": "arbitrage-requis",
+ "text": "D. 5122-15, II, 2°, fixe pour les travailleurs à domicile (L. 7412-1) le montant horaire servant au calcul de l'indemnité et de l'allocation d'activité partielle : « le taux mentionné aux articles L. 7422-6 à L. 7422-8 ou, s'il est plus favorable, le taux appliqué par l'employeur ». L. 7422-6 fait constater par l'autorité administrative le salaire régional des ouvriers d'atelier de la même profession, à défaut de convention étendue ou lorsque les salaires d'atelier sont sensiblement supérieurs aux taux conventionnels, et fixer le taux horaire là où seul le travail à domicile est pratiqué ; L. 7422-7 permet à l'autorité de fixer des taux horaires pour certaines professions. Lorsqu'aucun taux n'a été constaté ni fixé, deux lectures sont possibles. Selon la première, le terme de comparaison manquant laisse subsister la seule branche alternative du texte : le taux appliqué par l'employeur, ou le taux horaire de la convention étendue, que L. 7422-6 présuppose comme référence de principe. Selon la seconde, le texte suppose un taux public plancher : à défaut, l'indemnité risque de reposer sur le seul taux fixé unilatéralement par l'employeur, sans garantie minimale autre que le SMIC. Arbitrage requis : préciser le taux de référence à défaut de constat administratif.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904773", "analysis": "L7422-6 : constat ou fixation du taux régional."},
+  {"article_id": "LEGIARTI000006904774", "analysis": "L7422-7 : fixation facultative par profession."},
+  {"article_id": "LEGIARTI000044946857", "analysis": "D5122-15 : taux légal ou taux employeur plus favorable."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904773", "LEGIARTI000006904774", "LEGIARTI000044946857"], "facts": "Taux régional constaté inférieur au taux employeur.", "source_outcome": "Taux employeur retenu.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904773", "LEGIARTI000006904774", "LEGIARTI000044946857"], "facts": "Aucun taux constaté ni fixé pour la profession.", "source_outcome": "Taux de référence incertain.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006904773"], "facts": "Hausse générale des salaires de la branche.", "source_outcome": "Révision du taux possible.", "draft_outcome": "Même solution."}
+ ]
+}
