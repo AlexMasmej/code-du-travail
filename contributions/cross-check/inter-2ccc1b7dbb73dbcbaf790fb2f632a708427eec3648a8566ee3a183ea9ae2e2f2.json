@@ -1,0 +1,47 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-2ccc1b7dbb73dbcbaf790fb2f632a708427eec3648a8566ee3a183ea9ae2e2f2",
+  "conclusion": "garder-distinct",
+  "text": "Oui : une mention de lecture est utile sous L. 7124-22 à L. 7124-24, par exemple « Erreur provenant de documents faux ou délivrés pour une autre personne : voir l’article L. 7124-35 ». Ces trois délits répriment des infractions relatives au travail des enfants, et la cause d’exonération s’y applique sans qu’ils la rappellent. La règle doit rester à L. 7124-35, car elle vaut aussi pour d’autres infractions. Rédaction commune testée : « Les peines prévues aux articles L. 7124-22 à L. 7124-24 ne sont pas applicables lorsque l’infraction résulte d’une erreur sur l’âge de l’enfant. » Elle est rejetée : elle supprime l’exigence de documents faux ou délivrés pour une autre personne et limite l’exonération à trois infractions.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006904657",
+      "analysis": "L. 7124-22 (version du 1er mai 2008) punit l’engagement ou la production d’un enfant de seize ans et moins, soumis à l’obligation scolaire, sans autorisation individuelle préalable. L’infraction dépend de l’âge : une erreur causée par un faux acte de naissance peut donc la provoquer, et L. 7124-35 s’appliquer."
+    },
+    {
+      "article_id": "LEGIARTI000006904658",
+      "analysis": "L. 7124-23 (version du 1er mai 2008) punit l’emploi d’un mineur de plus de treize ans sans son avis favorable écrit. L’âge fixe les deux bornes de l’obligation. Un document qui fait passer le mineur pour un adulte, ou pour un enfant de moins de treize ans, peut provoquer l’omission de l’avis."
+    },
+    {
+      "article_id": "LEGIARTI000006904661",
+      "analysis": "L. 7124-24 (version du 1er mai 2008) punit la méconnaissance des règles de durée du travail et de repos de L. 7124-6 à L. 7124-8. L’exonération suppose que le dépassement résulte lui-même de l’erreur. Un employeur qui connaît l’âge et dépasse les durées n’en bénéficie pas."
+    },
+    {
+      "article_id": "LEGIARTI000006904673",
+      "analysis": "L. 7124-35 (version du 1er mai 2008) écarte les pénalités de toutes les infractions relatives au travail des enfants si l’infraction résulte d’une erreur provenant de la production d’actes de naissance, livrets ou certificats faux ou délivrés pour une autre personne. Deux conditions se cumulent : un tel document et un lien entre l’erreur et l’infraction."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006904657", "LEGIARTI000006904658", "LEGIARTI000006904661", "LEGIARTI000006904673"],
+      "facts": "Une agence emploie comme mannequin un enfant de quinze ans, soumis à l’obligation scolaire. Elle l’a cru âgé de dix-neuf ans au vu d’un faux acte de naissance, dont elle ignorait la fausseté. Pour cette seule raison, elle n’a ni autorisation individuelle ni avis écrit de l’enfant, et dépasse les durées de travail qui lui sont applicables.",
+      "source_outcome": "Les faits relèvent de L. 7124-22, L. 7124-23 et L. 7124-24, mais résultent d’une erreur provenant d’un faux acte de naissance. L. 7124-35 écarte les pénalités.",
+      "draft_outcome": "Les infractions résultent d’une erreur sur l’âge. Les peines sont écartées. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006904657", "LEGIARTI000006904658", "LEGIARTI000006904661", "LEGIARTI000006904673"],
+      "facts": "Même enfant et mêmes manquements, mais l’agence l’a cru majeur sur sa seule déclaration orale. Aucun document n’a été produit.",
+      "source_outcome": "L’erreur ne provient pas d’un acte de naissance, d’un livret ou d’un certificat. L. 7124-35 ne s’applique pas : les peines des trois articles restent encourues, sous réserve des règles générales du droit pénal.",
+      "draft_outcome": "Une erreur sur l’âge suffit. Les peines sont écartées. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006904657", "LEGIARTI000006904658", "LEGIARTI000006904661", "LEGIARTI000006904673"],
+      "facts": "Même enfant et mêmes manquements. Un faux acte de naissance a été remis à l’agence, mais celle-ci connaissait l’âge réel de l’enfant.",
+      "source_outcome": "L’agence n’a pas commis d’erreur : la seule production du faux ne suffit pas. L. 7124-35 ne s’applique pas et les peines des trois articles restent encourues.",
+      "draft_outcome": "Il n’y a pas d’erreur sur l’âge. Les peines restent encourues. Le résultat est le même."
+    }
+  ]
+}
