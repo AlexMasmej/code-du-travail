@@ -1,0 +1,33 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000047293375",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "renvoi",
+      "article_ids": [
+        "LEGIARTI000006901403",
+        "LEGIARTI000006901398",
+        "LEGIARTI000038681538",
+        "LEGIARTI000038251742"
+      ],
+      "facts": "Au 3 décembre 2026, un salarié rémunéré par un CESU préfinancé sur papier veut l’encaisser auprès d’un établissement de crédit. Il invoque le 1° de L. 1271-15. La banque n’est pas l’émetteur habilité au remboursement du titre.",
+      "reading_a": "D. 1271-4 nomme les « établissements de crédit, institutions ou services mentionnés à l’article L. 1271-9 ». R. 1271-8 reprend ce renvoi. Si l’on retient la catégorie ainsi nommée pour interpréter le 1° de L. 1271-15, le salarié peut présenter le titre à cette banque en sa qualité d’établissement de crédit.",
+      "reading_b": "D. 1271-4 concerne l’émission d’un autre moyen de paiement, et R. 1271-8 l’habilitation à émettre. Aucun ne précise quels établissements de crédit assurent l’encaissement. Faute de cible en vigueur à L. 1271-9, le salarié ne peut établir que cette banque relève du 1° de L. 1271-15.",
+      "consequence": "Selon la première lecture, la qualité d’établissement de crédit suffit pour identifier la banque comme interlocuteur. Selon la seconde, cette qualité ne suffit pas. Le 2° de L. 1271-15 permet séparément le remboursement auprès d’un organisme habilité selon L. 1271-10. Le renvoi sans cible du 1° n’établit ni la perte de valeur du titre ni l’obligation pour toute banque de l’accepter.",
+      "disposition": "constat"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000031728133",
+        "LEGIARTI000048590028",
+        "LEGIARTI000038251726"
+      ],
+      "facts": "Un organisme assure exclusivement l’accueil d’enfants scolarisés en école élémentaire après la classe. Son contrat d’affiliation prévoit une commission de 1 % au remboursement des CESU préfinancés remis pour cet accueil.",
+      "expected": "L’émetteur ne peut percevoir cette commission auprès de l’organisme pour ces prestations.",
+      "reasoning": "L’accueil relève du 6° du B de L. 1271-1. L. 1271-15-1 exclut expressément toute rémunération de l’émetteur pour les prestations des 4°, 5° et 6°. La mention du taux au contrat, exigée en régime ordinaire par D. 1271-29, ne lève pas cette exemption."
+    }
+  ]
+}
