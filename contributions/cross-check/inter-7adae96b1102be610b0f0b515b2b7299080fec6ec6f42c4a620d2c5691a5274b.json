@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7adae96b1102be610b0f0b515b2b7299080fec6ec6f42c4a620d2c5691a5274b",
+ "conclusion": "regrouper",
+ "text": "Oui, pour les artistes du spectacle. D. 3141-9 pose la règle générale : l'employeur adhérant à une caisse de congés payés en application de L. 3141-32 (hors lot) délivre au salarié, à la rupture du contrat, un certificat justificatif de ses droits à congé compte tenu de la durée de ses services. D. 7121-32, propre aux artistes du spectacle, oblige l'employeur à délivrer, au salarié qu'il cesse d'employer ou qui peut prendre son congé, un certificat en double exemplaire mentionnant la durée des engagements ou le nombre de cachets des douze derniers mois, la rémunération versée, et les coordonnées de la caisse, avec une enveloppe timbrée pour sa transmission. Les deux certificats ont le même objet : justifier auprès de la caisse les droits acquis chez l'employeur. Le certificat de D. 7121-32, plus détaillé et adapté au paiement au cachet, satisfait au contenu de D. 3141-9 et couvre la rupture ; la règle spéciale tient lieu de la règle générale, sans exiger un second certificat. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018521847", "analysis": "D7121-32 : certificat des artistes."},
+  {"article_id": "LEGIARTI000033515929", "analysis": "D3141-9 : certificat général à la rupture."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018521847", "LEGIARTI000033515929"], "facts": "Fin d'engagement d'un comédien au cachet.", "source_outcome": "Un certificat D. 7121-32 suffit.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018521847", "LEGIARTI000033515929"], "facts": "Salarié du BTP licencié, employeur affilié à une caisse.", "source_outcome": "Certificat D. 3141-9.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018521847"], "facts": "Artiste toujours employé mais pouvant partir en congé.", "source_outcome": "Certificat dû sans rupture.", "draft_outcome": "Même solution."}
+ ]
+}
