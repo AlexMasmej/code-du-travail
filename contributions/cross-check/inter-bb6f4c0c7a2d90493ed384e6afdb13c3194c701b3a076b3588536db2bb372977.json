@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bb6f4c0c7a2d90493ed384e6afdb13c3194c701b3a076b3588536db2bb372977",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 6241-2, II, fixe le solde de la taxe d'apprentissage (0,09 %), déclaré et recouvré annuellement, versé par la Caisse des dépôts aux établissements désignés en un versement unique avec les cotisations de la période d'avril « de l'année suivant celle au titre de laquelle elle est due ». Son sixième alinéa accorde aux entreprises qui dépassent « au titre d'une année » le seuil d'alternants de la contribution supplémentaire à l'apprentissage une créance calculée sur l'effectif moyen au 31 décembre de cette année, imputable sur le solde, sans report ni restitution ; il ne dit pas sur le solde de quelle année. R. 6241-20 déduit du versement unique « le montant de la créance … constatée au titre de l'année précédente ». Pour le solde dû au titre de N et versé en avril N+1, « l'année précédente » peut se lire par rapport à l'année du versement (N+1), et désigner N, l'année même du solde et du dépassement, ce qui assure la concordance des exercices ; ou par rapport à l'année au titre de laquelle le solde est dû (N), et désigner N-1, ce qui reflète le délai de constatation du dépassement par la CSA. La loi est muette et le décret ambigu ; la précision réglementaire mérite en outre d'être signalée au lecteur de la loi. Arbitrage requis : préciser l'année de rattachement et l'indiquer dans L. 6241-2.",
+ "sources": [
+  {"article_id": "LEGIARTI000043701705", "analysis": "L6241-2 : créance au titre d'une année, imputation non datée."},
+  {"article_id": "LEGIARTI000047847046", "analysis": "R6241-20 : créance de l'année précédente."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043701705", "LEGIARTI000047847046"], "facts": "Entreprise au-dessus du seuil en 2025, solde 2025 versé en avril 2026.", "source_outcome": "Imputation de la créance 2025 selon la première lecture.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043701705", "LEGIARTI000047847046"], "facts": "Entreprise au-dessus du seuil seulement en 2024.", "source_outcome": "Imputation sur le solde 2025 selon la seconde lecture.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043701705"], "facts": "Créance supérieure au solde.", "source_outcome": "Ni report ni restitution.", "draft_outcome": "Même solution."}
+ ]
+}
