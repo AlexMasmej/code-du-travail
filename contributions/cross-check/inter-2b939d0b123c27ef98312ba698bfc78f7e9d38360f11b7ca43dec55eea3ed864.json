@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2b939d0b123c27ef98312ba698bfc78f7e9d38360f11b7ca43dec55eea3ed864",
+ "conclusion": "arbitrage-requis",
+ "text": "R. 2152-3 et R. 2152-5, placés dans la section 1 commune à la mesure d'audience patronale « au niveau de la branche professionnelle et au niveau national et interprofessionnel », apprécient le nombre d'entreprises adhérentes au 31 décembre de l'année précédant la candidature et n'y comptent que celles ayant payé au 31 mars de l'année de candidature l'intégralité des cotisations de l'année précédente. R. 2152-10, dans la section 4 propre au niveau national et multiprofessionnel, prend en compte pour les critères de L. 2152-2 (hors lot) les organisations adhérentes qui versent une cotisation à l'organisation candidate, éventuellement réduite de moitié au plus, sans fixer de date d'appréciation ni de paiement. L'intitulé de la section 1 n'inclut pas le niveau multiprofessionnel, et les deux articles visent des entreprises, non des organisations adhérentes. Une application par analogie assurerait une mesure homogène et un calendrier commun aux trois niveaux ; mais aucun texte ne l'impose, et le versement « d'une cotisation » à l'organisation candidate pourrait s'apprécier à la date de la candidature. Arbitrage requis : fixer les dates applicables au niveau multiprofessionnel.",
+ "sources": [
+  {"article_id": "LEGIARTI000030730078", "analysis": "R2152-3 : 31 décembre, entreprises."},
+  {"article_id": "LEGIARTI000030730082", "analysis": "R2152-5 : cotisations payées au 31 mars."},
+  {"article_id": "LEGIARTI000030730098", "analysis": "R2152-10 : organisations, sans date."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000030730078", "LEGIARTI000030730082", "LEGIARTI000030730098"], "facts": "Organisation de branche candidate, entreprises à jour au 31 mars.", "source_outcome": "Entreprises comptées.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000030730078", "LEGIARTI000030730082", "LEGIARTI000030730098"], "facts": "Organisation multiprofessionnelle dont un adhérent paie en mai.", "source_outcome": "Prise en compte incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000030730098"], "facts": "Cotisation réduite de 60 %.", "source_outcome": "Adhérent non pris en compte.", "draft_outcome": "Même solution."}
+ ]
+}
