@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-8f5c03194bc270eab01d4cbfc904107fa5954ab960ea8f72bf986f48c09d51e4",
+  "conclusion": "garder-distinct",
+  "text": "Oui, un avertissement serait utile : les deux aides de l’État à l’égalité professionnelle supposent des consultations différentes. Une mention suffit sous chaque article, par exemple « Le contrat pour la mixité des emplois est soumis à une autre consultation : article D. 1143-7 ». Rédaction commune testée : « La convention d’étude et le contrat pour la mixité des emplois et l’égalité professionnelle entre les femmes et les hommes sont conclus après avis du comité social et économique, s’il existe. » Elle est rejetée : elle remplace, pour le contrat, l’avis des organisations syndicales par celui du comité. Les deux articles doivent rester distincts.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000024936867",
+      "analysis": "D. 1143-7 (version du 9 décembre 2011) fait précéder le contrat pour la mixité des emplois, conclu entre l’État et l’employeur, de l’avis des organisations syndicales de salariés représentatives au plan national implantées dans l’entreprise, « si elles existent ». Sans organisation répondant à ces conditions, aucun avis n’est requis par cet article, même s’il existe un comité social et économique."
+    },
+    {
+      "article_id": "LEGIARTI000036482966",
+      "analysis": "D. 1143-2 (version du 1er janvier 2018) fait précéder la convention d’étude de l’avis du comité social et économique, « s’il existe ». Il ne mentionne pas les organisations syndicales. L’absence de comité dispense de l’avis, même si un syndicat est implanté dans l’entreprise."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000024936867", "LEGIARTI000036482966"],
+      "facts": "Une entreprise dotée d’un comité social et économique, sans organisation syndicale implantée, souhaite conclure avec l’État une convention d’étude. Elle n’envisage pas de contrat pour la mixité des emplois.",
+      "source_outcome": "La convention d’étude est conclue après avis du comité (D. 1143-2). D. 1143-7, qui ne régit que le contrat, ne s’applique pas.",
+      "draft_outcome": "La convention d’étude est conclue après avis du comité. Le résultat est le même."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000024936867", "LEGIARTI000036482966"],
+      "facts": "Une entreprise a un comité social et économique et une section d’un syndicat représentatif au plan national. Elle souhaite conclure un contrat pour la mixité des emplois, les autres conditions étant remplies. Elle recueille l’avis du comité mais pas celui du syndicat.",
+      "source_outcome": "Le contrat doit être précédé de l’avis du syndicat représentatif implanté dans l’entreprise (D. 1143-7). L’avis du comité, prévu pour la convention d’étude, ne le remplace pas. La consultation est irrégulière.",
+      "draft_outcome": "L’avis du comité suffit. La consultation est régulière. Le résultat diffère des sources."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000024936867", "LEGIARTI000036482966"],
+      "facts": "Une entreprise a un comité social et économique mais aucune organisation syndicale représentative au plan national n’y est implantée. Elle conclut un contrat pour la mixité des emplois sans consulter personne, les autres conditions étant remplies.",
+      "source_outcome": "D. 1143-7 ne requiert l’avis des organisations syndicales que si elles existent, et D. 1143-2 ne vise pas ce contrat. Aucun de ces deux articles n’imposait de consultation.",
+      "draft_outcome": "Le comité existe et son avis était requis. La consultation fait défaut. Le résultat diffère des sources."
+    }
+  ]
+}
