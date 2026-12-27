@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4d4320c6fa08e724f8adb698bf6afb6cfe36be15733cf02cf972b9b1070c0844",
+ "conclusion": "arbitrage-requis",
+ "text": "Non, en l'état des textes. R. 4412-19 (section 1, agents chimiques dangereux) impose à l'employeur l'entretien des EPI et vêtements de travail et, en cas d'entretien extérieur, l'information de l'entreprise de transport et d'entretien sur l'éventualité, la nature « ainsi que [les] dangers » de la contamination, et le transport des vêtements contaminés dans des récipients sûrs et identifiables. R. 4412-59 exclut les activités exposant à des agents cancérogènes, mutagènes ou toxiques pour la reproduction des dispositions de la section 1, sauf une liste qui ne comprend pas R. 4412-19. R. 4412-73 (section 2, CMR) prévoit seulement l'information de l'entreprise extérieure sur l'éventualité et la nature de la contamination. Le régime des CMR, en principe plus protecteur, est donc ici moins exigeant : ni information sur les dangers, ni récipients sûrs pour le transport. Cette lacune paraît involontaire et contraire à la finalité de la section 2 ; l'obligation générale de prévention et les règles de coordination de R. 4511-5 (hors lot) n'y pallient qu'imparfaitement. Arbitrage requis : ajouter R. 4412-19 aux exceptions de R. 4412-59 ou compléter R. 4412-73.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530773", "analysis": "R4412-73 : information sans dangers ni récipients."},
+  {"article_id": "LEGIARTI000018530913", "analysis": "R4412-19 : dangers et récipients sûrs."},
+  {"article_id": "LEGIARTI000033769354", "analysis": "R4412-59 : exclusion de la section 1."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530773", "LEGIARTI000018530913", "LEGIARTI000033769354"], "facts": "Vêtements souillés par un solvant non CMR envoyés en blanchisserie.", "source_outcome": "Dangers signalés, récipients sûrs.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530773", "LEGIARTI000018530913", "LEGIARTI000033769354"], "facts": "Vêtements contaminés par de l'amiante ou du benzène.", "source_outcome": "Ni dangers ni récipients exigés.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033769354"], "facts": "Accident lors d'une activité CMR.", "source_outcome": "Mesures de la section 1 applicables.", "draft_outcome": "Même solution."}
+ ]
+}
