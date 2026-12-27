@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bb732444e329f2e9414faf478cad8a4bfb71de39837c8f1261a98df07845733f",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4222-21 met à la charge de l'employeur, sans condition, l'établissement d'une consigne d'utilisation des installations de ventilation et des mesures en cas de panne, soumise à l'avis du médecin du travail et du CSE ; il doit tenir compte de la notice du maître d'ouvrage « s'il y a lieu ». R. 4212-7 oblige le maître d'ouvrage à transmettre cette notice (dispositions de ventilation, entretien, contrôle d'efficacité, éléments pour la consigne). Les deux obligations pèsent sur des personnes différentes : la carence du maître d'ouvrage ne dispense pas l'employeur de la sienne. « S'il y a lieu » couvre les cas où il n'y a pas de notice (locaux anciens, maître d'ouvrage défaillant ou inconnu) : l'employeur établit alors seul la consigne à partir des caractéristiques des installations, au besoin après diagnostic, et peut réclamer la notice au maître d'ouvrage qui en est débiteur. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532551", "analysis": "R4212-7 : notice du maître d'ouvrage."},
+  {"article_id": "LEGIARTI000036483604", "analysis": "R4222-21 : consigne de l'employeur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532551", "LEGIARTI000036483604"], "facts": "Locaux neufs, notice remise.", "source_outcome": "Consigne établie d'après la notice.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532551", "LEGIARTI000036483604"], "facts": "Aucune notice transmise.", "source_outcome": "Employeur établit seul la consigne.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036483604"], "facts": "Consigne non soumise au CSE.", "source_outcome": "Irrégulière.", "draft_outcome": "Même solution."}
+ ]
+}
