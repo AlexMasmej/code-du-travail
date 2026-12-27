@@ -1,0 +1,48 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-69d3db6eb011af1d0bc8b16b8e184af991ad9b936c625253fed2cf3dfd465a62",
+  "conclusion": "garder-distinct",
+  "text": "Réponse à la question : oui. La retenue de L. 6323-45 et la suspension de R. 6333-7 ont un objet différent et peuvent être prononcées pour le même manquement. Elles restent soumises chacune à leurs propres conditions, et la suspension doit rester proportionnée. L. 6323-45 permet à la Caisse des dépôts et consignations de recouvrer « l’indu » par retenue sur les droits inscrits ou à inscrire sur le compte personnel de formation (CPF), lorsque des droits ont été mobilisés indûment ou en violation de la réglementation ou des conditions générales d’utilisation. C’est une mesure de restitution : elle rétablit le compte dans l’état où il aurait dû être, sans rien y ajouter. R. 6333-7 permet à la Caisse, lorsqu’elle constate un manquement du titulaire aux engagements qu’il a souscrits, de suspendre temporairement la prise en charge des formations qu’il suit ou qu’il demande. C’est une mesure tournée vers l’avenir, que le texte veut « proportionnée aux manquements constatés » et qui suppose une procédure contradictoire. Les deux mesures ne font pas double emploi : l’une reprend ce qui a été indûment obtenu, l’autre suspend l’accès au service. La comparaison avec R. 6333-6 (hors dossier), qui prévoit pour les organismes de formation à la fois le remboursement des sommes indûment versées et la suspension du référencement, confirme que ces deux catégories de mesures sont pensées comme cumulables. Le cumul n’est cependant pas automatique. La retenue suppose un indu ; elle ne s’applique pas à un manquement qui n’a procuré aucun droit indu. La suspension suppose un manquement du titulaire ; elle ne s’applique pas à un indu né d’une erreur de la Caisse. Pour fixer la suspension, la Caisse tient compte de toutes les circonstances, y compris la retenue déjà opérée, car la mesure doit rester proportionnée au manquement. Rédaction commune proposée, ajout à R. 6333-7 : « Ces mesures peuvent se cumuler avec le recouvrement de l’indu prévu à l’article L. 6323-45. » Issue : identique dans les trois cas.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000046761706",
+      "analysis": "L. 6323-45 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046761706), version en vigueur depuis le 21 décembre 2022, sans note. Rang législatif. Lorsque la Caisse des dépôts constate une mobilisation de droits indus, ou en violation de la réglementation ou des conditions générales d’utilisation, elle peut recouvrer l’indu par retenue sur les droits inscrits ou à inscrire. C’est une mesure de restitution, et le texte n’exclut pas d’autres mesures."
+    },
+    {
+      "article_id": "LEGIARTI000049782249",
+      "analysis": "R. 6333-7 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000049782249), version en vigueur depuis le 27 juin 2024, sans note. Rang réglementaire. En cas de manquement du titulaire à ses engagements, la Caisse peut suspendre temporairement la prise en charge de ses formations. Ces mesures doivent être proportionnées, et sont prises après une procédure contradictoire selon les conditions générales d’utilisation. Le texte ne règle pas l’articulation avec la retenue de L. 6323-45."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000046761706",
+        "LEGIARTI000049782249"
+      ],
+      "facts": "Un titulaire a mobilisé 1 500 € de droits pour une formation qu’il savait fictive, en accord avec l’organisme. Après une procédure contradictoire, la Caisse retient 1 500 € sur ses droits et suspend pendant six mois la prise en charge de ses formations.",
+      "source_outcome": "La mobilisation viole les conditions générales d’utilisation : la retenue de l’indu est possible (L. 6323-45). Le même comportement est un manquement aux engagements du titulaire : la suspension proportionnée est possible (R. 6333-7). Les deux mesures se cumulent.",
+      "draft_outcome": "La phrase ajoutée autorise expressément le cumul : retenue et suspension. Même issue."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000049782249",
+        "LEGIARTI000046761706"
+      ],
+      "facts": "À la suite d’une erreur de la Caisse, le compte d’une salariée a été crédité de 800 € de trop, qu’elle a utilisés de bonne foi pour une formation réelle.",
+      "source_outcome": "Il y a mobilisation de droits indus, et la retenue de L. 6323-45 est possible. Mais aucun manquement de la titulaire à ses engagements n’est constaté : R. 6333-7 ne permet pas de la suspendre. Seule la retenue est possible.",
+      "draft_outcome": "Le cumul n’est permis que si les conditions de chaque mesure sont réunies : retenue seule. Même issue."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000046761706",
+        "LEGIARTI000049782249"
+      ],
+      "facts": "Un titulaire a, par négligence, déclaré une mauvaise date d’entrée en formation, ce qui a entraîné une prise en charge indue de 100 €. La Caisse retient les 100 € et envisage de suspendre ses prises en charge pendant deux ans.",
+      "source_outcome": "La retenue des 100 € est possible (L. 6323-45). Une suspension peut s’y ajouter, mais elle doit être proportionnée au manquement (R. 6333-7). Deux ans pour une négligence déjà entièrement régularisée ne l’est pas : la suspension doit être réduite ou écartée.",
+      "draft_outcome": "Le cumul reste possible, sous la condition de proportionnalité de R. 6333-7 : la suspension de deux ans n’est pas justifiée. Même issue."
+    }
+  ]
+}
