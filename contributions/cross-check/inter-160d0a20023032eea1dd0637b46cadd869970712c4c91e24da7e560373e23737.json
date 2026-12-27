@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-160d0a20023032eea1dd0637b46cadd869970712c4c91e24da7e560373e23737",
+ "conclusion": "arbitrage-requis",
+ "text": "D. 3324-37 fait tenir par l'entreprise, à la disposition du bénéficiaire introuvable, les sommes de participation pendant un an « à compter de la date d'expiration du délai prévu soit à l'article L. 3323-5, soit à l'article L. 3324-10 selon le cas », puis remettre à la Caisse des dépôts. L. 3324-10 rend les droits de participation disponibles cinq ans après le premier jour du sixième mois suivant l'exercice au titre duquel ils sont nés ; L. 3323-5 prévoit huit ans pour le régime d'autorité. L. 3332-25 fixe pour les sommes investies dans un plan d'épargne d'entreprise un délai de cinq ans à compter de l'acquisition des titres. Pour la participation placée dans un PEE, les deux délais de cinq ans ont des points de départ distincts, qui coïncident en principe lorsque l'investissement intervient au moment de l'affectation, mais divergent en cas de versement tardif ou d'arbitrage. D. 3324-37 ne vise que L. 3324-10, ce qui plaide pour ce délai ; mais les avoirs d'un PEE sont tenus par un teneur de comptes, non par l'entreprise, et leur disponibilité dépend de L. 3332-25, de sorte que le mécanisme de D. 3324-37 paraît conçu pour les sommes restées dans l'entreprise (compte courant). Arbitrage requis : préciser le délai et le dépositaire applicables aux sommes placées en PEE.",
+ "sources": [
+  {"article_id": "LEGIARTI000031012101", "analysis": "L3324-10 : cinq ans après l'exercice."},
+  {"article_id": "LEGIARTI000031588627", "analysis": "D3324-37 : renvoie à L3323-5 ou L3324-10."},
+  {"article_id": "LEGIARTI000042340834", "analysis": "L3332-25 : cinq ans après acquisition des titres."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000031012101", "LEGIARTI000031588627", "LEGIARTI000042340834"], "facts": "Participation en compte courant, salarié introuvable.", "source_outcome": "Un an après le délai de L. 3324-10.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000031012101", "LEGIARTI000031588627", "LEGIARTI000042340834"], "facts": "Participation investie en FCPE, salarié introuvable.", "source_outcome": "Délai et dépositaire incertains.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000031588627"], "facts": "Délai d'un an expiré.", "source_outcome": "Remise à la Caisse des dépôts.", "draft_outcome": "Même solution."}
+ ]
+}
