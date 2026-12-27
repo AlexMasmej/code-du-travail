@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-574434a5bb2e6419f38a73656971591e7dd6fa51da1166e836f5c7003516a667",
+ "conclusion": "regrouper",
+ "text": "Oui, pour les remboursements à la charge de l'État. L. 6341-9 prévoit le remboursement total ou partiel, par l'État ou la région, des frais de transport des stagiaires rémunérés par eux. R. 6341-53 opère ce remboursement « dans les conditions prévues aux articles R. 6341-35 à R. 6341-43 », c'est-à-dire selon les règles de paiement de la rémunération des stagiaires. R. 6341-43, compris dans cette plage, permet par dérogation à R. 6341-39 à R. 6341-42 (hors lot) que le paiement des rémunérations à la charge de l'État soit réalisé par les établissements ou centres de formation soumis au contrôle administratif et financier de l'État, selon des conventions avec les ministres. Le renvoi en bloc emporte cette dérogation : le centre conventionné qui paie la rémunération peut aussi rembourser les frais de transport, ce qui évite un double circuit de paiement. La dérogation reste limitée, comme pour la rémunération, aux sommes à la charge de l'État et aux centres soumis à son contrôle, selon les modalités des conventions ; les remboursements à la charge des régions suivent leurs propres règles. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904375", "analysis": "L6341-9 : remboursement des transports."},
+  {"article_id": "LEGIARTI000018522412", "analysis": "R6341-53 : renvoi en bloc au paiement."},
+  {"article_id": "LEGIARTI000018522434", "analysis": "R6341-43 : paiement par le centre."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904375", "LEGIARTI000018522412", "LEGIARTI000018522434"], "facts": "Stagiaire rémunéré par l'État dans un centre conventionné.", "source_outcome": "Transport remboursé par le centre.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904375", "LEGIARTI000018522412", "LEGIARTI000018522434"], "facts": "Centre non soumis au contrôle de l'État.", "source_outcome": "Paiement selon le droit commun.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006904375"], "facts": "Stagiaire non rémunéré.", "source_outcome": "Pas de remboursement au titre de L. 6341-9.", "draft_outcome": "Même solution."}
+ ]
+}
