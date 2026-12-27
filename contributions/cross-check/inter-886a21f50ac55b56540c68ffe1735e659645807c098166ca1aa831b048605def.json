@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-886a21f50ac55b56540c68ffe1735e659645807c098166ca1aa831b048605def",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 6224-2 fait vérifier par l'opérateur de compétences, avant la prise en charge d'un contrat d'apprentissage, le respect notamment, au 6°, de « l'article R. 6113-16 relatif aux habilitations pour préparer à la certification ». R. 6113-16 pose le principe : les certificateurs assurent eux-mêmes la préparation et l'évaluation, ou habilitent des organismes tiers « dans les conditions prévues par la présente sous-section ». R. 6113-16-1, dans la même sous-section et d'une rédaction simultanée, fixe ces conditions : forme de l'habilitation (décision ministérielle ou convention avec le certificateur), conditions de délivrance (capacité à respecter les référentiels, moyens adaptés) et acceptation implicite après quatre mois. R. 6113-16 renvoie lui-même à ces conditions : vérifier qu'un organisme est habilité au sens de R. 6113-16 suppose de vérifier qu'il dispose d'une habilitation régulièrement délivrée selon R. 6113-16-1, y compris par décision implicite. Le contrôle de l'opérateur porte toutefois sur l'existence de l'habilitation, non sur l'appréciation des conditions de fond, qui relève du certificateur. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049854574", "analysis": "D6224-2 renvoie à R. 6113-16."},
+  {"article_id": "LEGIARTI000051703955", "analysis": "R6113-16-1 fixe formes et conditions."},
+  {"article_id": "LEGIARTI000051705145", "analysis": "R6113-16 renvoie à la sous-section."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049854574", "LEGIARTI000051703955", "LEGIARTI000051705145"], "facts": "CFA habilité par convention avec le certificateur.", "source_outcome": "Prise en charge.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049854574", "LEGIARTI000051703955", "LEGIARTI000051705145"], "facts": "CFA habilité par silence de quatre mois du ministère.", "source_outcome": "Habilitation valable, prise en charge.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049854574"], "facts": "Apprenti payé sous le minimum.", "source_outcome": "Refus motivé de prise en charge.", "draft_outcome": "Même solution."}
+ ]
+}
