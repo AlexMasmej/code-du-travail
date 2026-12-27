@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e865ff1c456f606748b4dc3c962c56c65fe21e73b76fdc63066991e5a4def85c",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 4324-43, parmi les prescriptions techniques applicables aux équipements de travail non soumis à des règles de conception, impose aux équipements mobiles automoteurs commandés à distance un arrêt automatique hors du champ de contrôle et, s'ils peuvent heurter des travailleurs, aux équipements télécommandés ou sans conducteur des dispositifs de protection ou protecteurs, « sauf si d'autres dispositifs appropriés sont en place pour contrôler le risque de heurt ». Le terme « dispositifs » vise des moyens techniques équipant la machine ou son environnement (détection de présence, barrières immatérielles, balisage physique asservi). R. 4323-52, dans le chapitre des mesures d'organisation et conditions d'utilisation, impose de façon générale, pour tout équipement mobile, des mesures d'organisation tenant les piétons hors de la zone d'évolution, et des mesures de protection lorsque leur présence est requise. Les deux obligations sont cumulatives et de nature différente : l'organisation du travail ne dispense pas de l'équipement technique, et l'équipement technique ne dispense pas des mesures d'organisation. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000018531170", "analysis": "R4324-43 vise des dispositifs techniques."},
+  {"article_id": "LEGIARTI000018531415", "analysis": "R4323-52 impose des mesures d'organisation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018531170", "LEGIARTI000018531415"], "facts": "Chariot sans conducteur muni d'un scanner de présence.", "source_outcome": "Exigence technique satisfaite.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018531170", "LEGIARTI000018531415"], "facts": "Chariot sans protection, seulement interdiction d'accès affichée.", "source_outcome": "R. 4324-43 non respecté.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018531415"], "facts": "Piéton requis pour guider une pelle.", "source_outcome": "Mesures contre les blessures.", "draft_outcome": "Même solution."}
+ ]
+}
