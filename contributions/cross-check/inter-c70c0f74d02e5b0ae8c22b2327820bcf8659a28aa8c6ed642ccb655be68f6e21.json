@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c70c0f74d02e5b0ae8c22b2327820bcf8659a28aa8c6ed642ccb655be68f6e21",
+ "conclusion": "arbitrage-requis",
+ "text": "Non selon une lecture stricte, mais le texte pénal est mal ajusté. L. 3123-21 permet à un accord de branche étendu de fixer le taux de majoration de chacune des heures complémentaires, jusqu'à la limite du tiers (L. 3123-20, hors lot), sans descendre sous 10 %. L. 3123-29, supplétif, fixe à défaut 10 % jusqu'au dixième et 25 % au-delà. R. 3124-10 punit d'une contravention de quatrième classe, par salarié, le fait de ne pas accorder 25 % pour chaque heure au-delà du dixième « en méconnaissance des dispositions des articles L. 3123-21 et L. 3123-29 ». Le paiement au taux conventionnel valablement fixé entre 10 % et 25 % respecte L. 3123-21 : il n'y a pas de méconnaissance de ces articles, élément constitutif de l'infraction, et la loi pénale est d'interprétation stricte. Mais le chiffre de 25 % dans R. 3124-10, rédigé pour le régime supplétif, ne sanctionne pas le non-paiement du taux conventionnel lui-même lorsqu'il est inférieur à 25 %, ni le paiement en dessous de 10 % jusqu'au dixième. Arbitrage requis : viser « la majoration prévue par l'accord ou, à défaut, par L. 3123-29 ».",
+ "sources": [
+  {"article_id": "LEGIARTI000033019947", "analysis": "L3123-29 : 10 % puis 25 %."},
+  {"article_id": "LEGIARTI000033019988", "analysis": "L3123-21 : taux de branche d'au moins 10 %."},
+  {"article_id": "LEGIARTI000033471424", "analysis": "R3124-10 : 25 % au-delà du dixième."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033019947", "LEGIARTI000033019988", "LEGIARTI000033471424"], "facts": "Sans accord, heures au-delà du dixième payées à 10 %.", "source_outcome": "Contravention par salarié.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033019947", "LEGIARTI000033019988", "LEGIARTI000033471424"], "facts": "Accord étendu à 15 %, heures payées à 15 %.", "source_outcome": "Pas d'infraction.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033019988"], "facts": "Accord à 15 %, heures payées à 12 %.", "source_outcome": "Non couvert par R. 3124-10.", "draft_outcome": "Solution fixée par l'arbitrage."}
+ ]
+}
