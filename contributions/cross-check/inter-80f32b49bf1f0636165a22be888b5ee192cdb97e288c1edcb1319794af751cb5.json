@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-80f32b49bf1f0636165a22be888b5ee192cdb97e288c1edcb1319794af751cb5",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 5424-24 range parmi les travailleurs indépendants éligibles à l'allocation des travailleurs indépendants, notamment, les artistes-auteurs relevant de l'article L. 382-1 du code de la sécurité sociale. R. 5424-72-1 confie l'attestation du caractère non viable de l'activité (L. 5424-25, 3°, hors lot) à un tiers de confiance choisi par le travailleur : un expert-comptable, ou une personne habilitée « d'un établissement du réseau consulaire du secteur d'activité dont relève le travailleur indépendant ». Les réseaux consulaires (chambres de commerce et d'industrie, chambres de métiers et de l'artisanat, chambres d'agriculture) couvrent les commerçants, artisans et exploitants agricoles ; les artistes-auteurs, comme la plupart des professions libérales, ne relèvent d'aucun d'eux, faute de chambre consulaire propre. Pour eux, l'alternative offerte par le décret se réduit à l'expert-comptable, ce qui renchérit l'accès à l'allocation pour des publics souvent dépourvus de comptable ; à moins d'admettre le recours à une chambre territorialement compétente sans lien avec l'activité, ou à un organisme professionnel non consulaire. Arbitrage requis : désigner un tiers de confiance adapté aux artistes-auteurs.",
+ "sources": [
+  {"article_id": "LEGIARTI000037388324", "analysis": "L5424-24 inclut les artistes-auteurs."},
+  {"article_id": "LEGIARTI000045445771", "analysis": "R5424-72-1 vise le réseau consulaire du secteur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037388324", "LEGIARTI000045445771"], "facts": "Artisan attestant par sa chambre de métiers.", "source_outcome": "Tiers de confiance valable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037388324", "LEGIARTI000045445771"], "facts": "Illustratrice artiste-auteure sans expert-comptable.", "source_outcome": "Aucun réseau consulaire compétent.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045445771"], "facts": "Commerçant choisissant son expert-comptable.", "source_outcome": "Choix libre.", "draft_outcome": "Même solution."}
+ ]
+}
