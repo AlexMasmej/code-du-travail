@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f902e343e5fcea4f9b6ed8bbc0bb82c82e75ff1394b11f3a0756fa325bf48e45",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 3133-5 interdit que le chômage du 1er mai réduise le salaire et accorde aux salariés payés à l'heure, à la journée ou au rendement une indemnité « égale au salaire perdu », à la charge de l'employeur. D. 3133-1 calcule cette indemnité sur la base de l'horaire et de la répartition de la durée hebdomadaire « habituellement pratiquée dans l'établissement ». Pour le salarié dont l'horaire contractuel diffère de l'horaire collectif (temps partiel, horaire individualisé), les deux textes divergent : la loi vise le salaire réellement perdu, donc les heures que ce salarié aurait effectuées le 1er mai selon son propre horaire ; le décret retient l'horaire collectif, qui peut conduire à indemniser plus ou moins que la perte réelle. Le décret, pris pour l'application de la loi, ne peut réduire le droit à l'indemnité du salaire perdu ; la lecture conforme à la loi conduit à retenir l'horaire du salarié, l'horaire collectif ne valant que comme référence lorsque l'horaire individuel n'est pas déterminé. Mais la lettre du décret ne prévoit pas cette distinction. Arbitrage requis : viser l'horaire habituellement pratiqué « par le salarié ».",
+ "sources": [
+  {"article_id": "LEGIARTI000018534349", "analysis": "D3133-1 : horaire de l'établissement."},
+  {"article_id": "LEGIARTI000033020881", "analysis": "L3133-5 : salaire perdu."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018534349", "LEGIARTI000033020881"], "facts": "Salarié à temps plein à l'horaire collectif.", "source_outcome": "Indemnité sur l'horaire collectif.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018534349", "LEGIARTI000033020881"], "facts": "Temps partiel travaillant 4 h le jour du 1er mai.", "source_outcome": "Base d'horaire incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033020881"], "facts": "Salarié mensualisé.", "source_outcome": "Maintien du salaire, pas d'indemnité distincte.", "draft_outcome": "Même solution."}
+ ]
+}
