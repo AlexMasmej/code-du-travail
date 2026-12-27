@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e6915ff1a51db29c2a195a8560abaafb1ff6d7bafdfdc6c25e4a05db6f2996ba",
+ "conclusion": "garder-distinct",
+ "text": "Non. Les règles mahoraises de l'allocation des travailleurs indépendants (ATI) sont réparties entre deux textes de rang différent. D. 5424-74, décret simple, fixe le montant forfaitaire (26,30 euros/jour) et minimum (19,73 euros) et, en son II, leurs valeurs à Mayotte (19,73 et 13,15 euros). R. 5524-11, décret en Conseil d'État, rend la section 4 applicable à Mayotte en adaptant deux conditions de R. 5424-70 : seuil de revenus antérieurs abaissé à 7 500 euros, plafond des autres ressources à 75 % du forfait RSA. La hiérarchie des normes interdit de fusionner ces dispositions dans un même article : une disposition en Conseil d'État ne peut être modifiée par décret simple, et l'inverse rendrait plus lourde la révalorisation des montants. Chaque règle suit en outre une logique de rédaction propre (montants placés avec la règle générale, adaptations dans le livre V consacré à l'outre-mer). Un renvoi croisé (au II de D. 5424-74 vers R. 5524-11, ou l'inverse) améliorerait la lisibilité. Les articles doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000045455997", "analysis": "D5424-74 : montants, II Mayotte."},
+  {"article_id": "LEGIARTI000045456002", "analysis": "R5424-70 : conditions."},
+  {"article_id": "LEGIARTI000045456007", "analysis": "R5524-11 : adaptations Mayotte."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045455997", "LEGIARTI000045456002", "LEGIARTI000045456007"], "facts": "Indépendant mahorais, 8 000 euros de revenus.", "source_outcome": "Éligible, 19,73 euros/jour.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045455997", "LEGIARTI000045456002", "LEGIARTI000045456007"], "facts": "Même indépendant en métropole.", "source_outcome": "Inéligible (seuil 10 000).", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045456002"], "facts": "Activité de vingt mois.", "source_outcome": "Durée insuffisante.", "draft_outcome": "Même solution."}
+ ]
+}
