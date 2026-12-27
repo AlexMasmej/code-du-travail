@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-384863b3f17bd52fb1cd0b6c7d502cb79b06abe2a0242906716f4e7eb57754a8",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 4161-1 range les « températures extrêmes » parmi les facteurs d'environnement physique agressif, comme un facteur unique. D. 4163-2 lui associe un seul seuil : une intensité minimale définie de façon alternative, « température inférieure ou égale à 5 degrés Celsius ou au moins égale à 30 degrés Celsius », et une durée minimale de 900 heures par an. D. 4163-5, deuxième alinéa, apprécie le dépassement d'un seuil exprimé en heures par an en cumulant les durées pendant lesquelles se déroulent chacune des actions ou sont constatées chacune des situations. L'intensité étant formulée par une alternative au sein d'une même ligne du tableau, chaque heure passée à 5 °C ou moins ou à 30 °C ou plus constitue une situation remplissant le critère du facteur ; ces heures s'additionnent pour atteindre les 900 heures, après application des mesures de protection collective et individuelle (premier alinéa). Le facteur n'ouvre qu'un point de compte une fois le seuil atteint, quelle que soit la répartition entre froid et chaud. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036407575", "analysis": "D4163-5 : cumul des situations."},
+  {"article_id": "LEGIARTI000036410055", "analysis": "D4161-1 : facteur unique."},
+  {"article_id": "LEGIARTI000047962458", "analysis": "D4163-2 : seuil alternatif, 900 heures."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036407575", "LEGIARTI000036410055", "LEGIARTI000047962458"], "facts": "500 h en chambre froide et 450 h près d'un four.", "source_outcome": "950 h, seuil atteint.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036407575", "LEGIARTI000036410055", "LEGIARTI000047962458"], "facts": "Vêtements chauffants ramenant l'exposition au-dessus de 5 °C.", "source_outcome": "Heures non comptées.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047962458"], "facts": "Travail à 10 °C toute l'année.", "source_outcome": "Hors seuil d'intensité.", "draft_outcome": "Même solution."}
+ ]
+}
