@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ca45d99fc89a284c9ece72dcd05f1eb56b3eebd7473e744f05f9964a10e012b6",
+ "conclusion": "regrouper",
+ "text": "Oui, dans son champ. R. 3142-23 permet à l'employeur de refuser le congé mutualiste de formation pour des nécessités particulières de l'entreprise, mais seulement après consultation du comité social et économique ; une demande renouvelée après quatre mois ne peut plus être reportée, sauf dépassement du contingent de R. 3142-29 (hors lot). R. 3142-23-1 prévoit que, pour les entreprises publiques non mentionnées à L. 2233-1 (hors lot), c'est-à-dire celles dont le personnel relève d'un statut et qui n'ont pas nécessairement de CSE de droit commun, des arrêtés ministériels précisent « les organismes appelés à donner leur avis dans les conditions prévues par l'article R. 3142-23 ». Le renvoi aux conditions de R. 3142-23 et la désignation d'organismes consultatifs propres montrent que l'avis de ces organismes tient lieu, dans ces entreprises, de la consultation du comité, avec la même portée : condition préalable du refus. Dans une entreprise publique dotée d'un CSE, la consultation de celui-ci demeure sauf si l'arrêté désigne un autre organisme. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033443844", "analysis": "R3142-23-1 : organismes désignés par arrêté."},
+  {"article_id": "LEGIARTI000036483332", "analysis": "R3142-23 : refus après consultation du CSE."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033443844", "LEGIARTI000036483332"], "facts": "Entreprise privée refusant le congé.", "source_outcome": "Consultation préalable du CSE.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033443844", "LEGIARTI000036483332"], "facts": "Entreprise publique à statut, organisme désigné par arrêté.", "source_outcome": "Avis de l'organisme désigné.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000036483332"], "facts": "Demande renouvelée après quatre mois.", "source_outcome": "Nouveau report impossible.", "draft_outcome": "Même solution."}
+ ]
+}
