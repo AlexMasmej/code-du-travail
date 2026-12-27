@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e285478d4dbfddc3450f2cb8ee7cbb4282ac25fc681efd20fc042f7851cfd151",
+ "conclusion": "garder-distinct",
+ "text": "Non. R. 7343-2-1 impose à l'Autorité des relations sociales des plateformes d'emploi d'informer les travailleurs de la date du scrutin au moins deux mois à l'avance, par une publication sur le site dédié et, sur sa demande, par les applications des plateformes, l'information précisant la date et le lien vers le site. R. 7343-37-1 prévoit une autre communication, sur le même site : les modalités d'accès au système de vote électronique et le fonctionnement général du scrutin, « la semaine précédant le premier jour du scrutin ». Les deux communications diffèrent par leur objet (annonce de la date, mode d'emploi du vote) et par leur moment. Le délai de R. 7343-37-1 n'est pas un délai minimal (« au moins ») mais une période déterminée, choisie pour que l'information soit fraîche à l'ouverture du vote ; une mention incluse deux mois avant ne la satisfait donc pas, même si elle peut la précéder utilement. La publication anticipée n'est pas interdite, mais la communication de la semaine précédente doit avoir lieu. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000044630259", "analysis": "R7343-37-1 fixe la semaine précédente."},
+  {"article_id": "LEGIARTI000048723532", "analysis": "R7343-2-1 annonce la date deux mois avant."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000044630259", "LEGIARTI000048723532"], "facts": "Annonce de la date en mars, mode d'emploi en mai.", "source_outcome": "Deux obligations remplies.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000044630259", "LEGIARTI000048723532"], "facts": "Mode d'emploi publié seulement avec l'annonce de mars.", "source_outcome": "Communication de la semaine précédente manquante.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048723532"], "facts": "Plateforme relayant l'annonce dans son application.", "source_outcome": "Relais sur demande de l'Autorité.", "draft_outcome": "Même solution."}
+ ]
+}
