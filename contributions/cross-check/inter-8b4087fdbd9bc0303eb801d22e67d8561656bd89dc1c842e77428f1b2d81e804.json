@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8b4087fdbd9bc0303eb801d22e67d8561656bd89dc1c842e77428f1b2d81e804",
+ "conclusion": "garder-distinct",
+ "text": "Les deux régimes sont distincts. D. 6222-28 fixe, pour toute prolongation de l'apprentissage en application de L. 6222-11 (hors lot, notamment en cas d'échec à l'examen), un salaire minimum égal pendant la prolongation à celui de la dernière année qui la précède. R. 6222-48 vise le seul « cas prévu à l'article R. 6222-47 » (hors lot), propre aux apprentis reconnus travailleurs handicapés dont l'apprentissage est prolongé d'un an au plus en raison de leur handicap ; il applique alors au salaire minimum une majoration uniforme de quinze points des pourcentages de la dernière année du contrat. 1) Période : la majoration porte sur la dernière année de la durée prolongée, c'est-à-dire la période de prolongation ; les années antérieures restent payées selon leurs propres pourcentages. 2) Cumul : lorsque la prolongation résulte d'un échec à l'examen au titre de L. 6222-11, même pour un apprenti handicapé, c'est D. 6222-28 seul qui s'applique : salaire de la dernière année, sans majoration. La majoration de quinze points ne vaut que pour la prolongation du régime handicap, à laquelle elle se substitue au maintien simple. Les deux articles doivent rester distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000037832471", "analysis": "R6222-48 majore de quinze points le salaire de la dernière année lors de la prolongation propre aux apprentis handicapés."},
+  {"article_id": "LEGIARTI000038033232", "analysis": "D6222-28 maintient le salaire de la dernière année pendant la prolongation de L. 6222-11."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037832471"], "facts": "L'apprentissage d'un apprenti handicapé est prolongé d'un an en raison de son handicap ; il percevait 53 % du SMIC en dernière année.", "source_outcome": "68 % du SMIC pendant la prolongation.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038033232"], "facts": "Un apprenti valide échoue à l'examen et son contrat est prolongé d'un an.", "source_outcome": "Salaire de la dernière année maintenu, sans majoration.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037832471", "LEGIARTI000038033232"], "facts": "Un apprenti handicapé échoue à l'examen et son contrat est prolongé à ce titre.", "source_outcome": "D. 6222-28 seul : pas de majoration de quinze points.", "draft_outcome": "Même solution."}
+ ]
+}
