@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0a2160443bc3e65f47a6c6321ea05b2184cbe6621ee9532b3e1c07aadad34d95",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7343-41, II, 2°, définit le poids des organisations professionnelles de plateformes (30 % audience en nombre de travailleurs, 70 % en revenus) pour la dénonciation d'un accord de secteur. L. 7343-49 subordonne l'homologation à l'absence d'opposition d'organisations pesant plus de 50 %, poids « calculé selon les modalités définies au 2° du II de l'article L. 7343-41 ». R. 7343-95 précise que « le poids des organisations professionnelles de plateformes mentionné au 2° du II de l'article L. 7343-41 » est calculé à partir des données de la mesure d'audience prévue à L. 7343-22, 6°. Le renvoi de L. 7343-49 aux modalités du 2° emporte celles qui les complètent réglementairement : il serait incohérent de mesurer le même poids avec des données différentes selon qu'il s'agit de dénoncer ou de s'opposer. R. 7343-95 s'applique donc au calcul de L. 7343-49, malgré sa place dans la sous-section consacrée à la dénonciation. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000045524539", "analysis": "L7343-41, II, 2° : modalités du poids."},
+  {"article_id": "LEGIARTI000045524559", "analysis": "L7343-49 : opposition, renvoi au 2°."},
+  {"article_id": "LEGIARTI000046322167", "analysis": "R7343-95 : données de la mesure d'audience."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045524539", "LEGIARTI000045524559", "LEGIARTI000046322167"], "facts": "Opposition à l'homologation d'un accord VTC.", "source_outcome": "Poids calculé sur la mesure d'audience.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045524539", "LEGIARTI000045524559", "LEGIARTI000046322167"], "facts": "Organisations opposantes pesant 40 %.", "source_outcome": "Homologation possible.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045524539"], "facts": "Dénonciation par les organisations de travailleurs.", "source_outcome": "Majorité des suffrages, 1°.", "draft_outcome": "Même solution."}
+ ]
+}
