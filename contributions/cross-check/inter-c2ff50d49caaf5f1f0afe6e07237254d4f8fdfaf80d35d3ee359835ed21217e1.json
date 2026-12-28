@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c2ff50d49caaf5f1f0afe6e07237254d4f8fdfaf80d35d3ee359835ed21217e1",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte est ambigu. L. 6211-3, II, répartit les ressources allouées à chaque région pour ses subventions d'investissement aux CFA sur la base des dépenses d'investissement constatées en 2017 et 2018. L. 6522-3 réécrit ce II pour les territoires d'outre-mer en ajoutant un plancher : à défaut de dépenses d'investissement « réalisées sur cette période dans les territoires d'outre-mer », un montant minimum défini par décret. La réécriture s'applique région par région, et la base de répartition est propre à chaque région ; la logique du filet de sécurité commande d'apprécier l'absence de dépenses dans la région (ou collectivité) concernée, faute de quoi une collectivité sans aucune dépense historique ne recevrait rien dès lors qu'une autre en aurait. Mais le pluriel « les territoires d'outre-mer » autorise une lecture globale. Arbitrage requis : préciser « dans le territoire concerné ».",
+ "sources": [
+  {"article_id": "LEGIARTI000041469630", "analysis": "L6522-3 prévoit un montant minimum à défaut de dépenses dans les territoires d'outre-mer."},
+  {"article_id": "LEGIARTI000041469632", "analysis": "L6211-3 répartit les ressources d'investissement sur les dépenses 2017-2018 de chaque région."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000041469630", "LEGIARTI000041469632"], "facts": "La Réunion a investi dans ses CFA en 2017 et 2018.", "source_outcome": "Ressources calculées sur ces dépenses.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000041469630", "LEGIARTI000041469632"], "facts": "Saint-Martin n'a fait aucune dépense en 2017-2018, contrairement à La Réunion.", "source_outcome": "Montant minimum incertain selon la lecture globale ou territoriale.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000041469632"], "facts": "Région métropolitaine sans dépense d'investissement en 2017-2018.", "source_outcome": "Aucun plancher prévu.", "draft_outcome": "Même solution."}
+ ]
+}
