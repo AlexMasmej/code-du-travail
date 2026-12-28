@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-3d00aad16789c905365b36e0b5f476e57f1bd937eca00716ccd864d4b90a2e55",
+ "conclusion": "regrouper",
+ "text": "Les 6 % se calculent sur la même assiette ; le mot « également » ne renvoie à rien dans L. 1243-8. L. 1243-8 fixe l'indemnité de fin de CDD à 10 % de la rémunération totale brute versée au salarié. L. 1243-9 permet à un accord de branche étendu ou d'entreprise de « limiter le montant de l'indemnité de fin de contrat à hauteur de 6 % », moyennant des contreparties en formation. Limiter « le montant de l'indemnité » ne modifie que le taux de l'indemnité définie à L. 1243-8 : l'assiette reste la rémunération totale brute versée. Le mot « également » ne peut se rattacher à L. 1243-8, qui n'ouvre aucune faculté conventionnelle ; il s'explique par les autres facultés que le chapitre ouvre aux accords (hors lot) et ajoute celle-ci à leur liste, sans incidence sur le calcul. Une suppression ou une précision de ce mot clarifierait le texte. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006901219", "analysis": "L1243-8 fixe l'indemnité à 10 % de la rémunération totale brute versée."},
+  {"article_id": "LEGIARTI000037387744", "analysis": "L1243-9 permet à un accord de limiter l'indemnité à 6 % avec contreparties."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006901219", "LEGIARTI000037387744"], "facts": "CDD payé 20 000 € bruts, sans accord.", "source_outcome": "Indemnité de 2 000 €.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006901219", "LEGIARTI000037387744"], "facts": "Même CDD sous accord de branche étendu à 6 % avec accès privilégié à la formation.", "source_outcome": "Indemnité de 1 200 €.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006901219"], "facts": "CDD suivi d'un CDI.", "source_outcome": "Pas d'indemnité.", "draft_outcome": "Même solution."}
+ ]
+}
