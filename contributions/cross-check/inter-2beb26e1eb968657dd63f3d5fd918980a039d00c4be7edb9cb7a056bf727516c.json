@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-2beb26e1eb968657dd63f3d5fd918980a039d00c4be7edb9cb7a056bf727516c",
+ "conclusion": "regrouper",
+ "text": "Oui ; « redevables » doit se lire « assujetties ». L. 6242-1, I, rend la contribution supplémentaire à l'apprentissage (CSA) due par les entreprises d'au moins 250 salariés redevables de la taxe d'apprentissage dont la part d'alternants et assimilés est inférieure à 5 %. L. 6241-2, II, sixième alinéa, accorde aux « entreprises redevables de la contribution supplémentaire à l'apprentissage mentionnées au I de l'article L. 6242-1 » qui dépassent un taux d'alternants une créance égale au pourcentage d'effectif dépassant ce taux (dans la limite de deux points), multiplié par l'effectif et un montant fixé par arrêté, imputable sur le solde de la taxe. R. 6241-20, 2°, la déduit du versement annuel du solde. Une créance calculée sur le dépassement du seuil ne peut bénéficier qu'aux entreprises au-dessus de celui-ci, qui par définition ne doivent pas la CSA : lire « redevables » au sens strict viderait le dispositif de tout objet. La mention désigne les entreprises entrant dans le champ de L. 6242-1 (au moins 250 salariés, assujetties à la taxe). L'entreprise au-dessus du seuil déduit donc la créance sans devoir la contribution. Une rédaction « entreprises d'au moins deux cent cinquante salariés mentionnées au I » lèverait l'ambiguïté. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043701705", "analysis": "L6241-2, II, accorde une créance aux entreprises dépassant le taux d'alternants."},
+  {"article_id": "LEGIARTI000047847046", "analysis": "R6241-20, 2°, déduit cette créance du versement du solde."},
+  {"article_id": "LEGIARTI000048839886", "analysis": "L6242-1 rend la CSA due sous le seuil de 5 %."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043701705", "LEGIARTI000047847046", "LEGIARTI000048839886"], "facts": "Entreprise de 1 000 salariés à 6 % d'alternants.", "source_outcome": "Pas de CSA ; créance déduite du solde.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043701705", "LEGIARTI000047847046", "LEGIARTI000048839886"], "facts": "Entreprise de 1 000 salariés à 3 % d'alternants.", "source_outcome": "CSA à 0,05 % ; pas de créance.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048839886"], "facts": "Entreprise de 200 salariés.", "source_outcome": "Hors champ de la CSA.", "draft_outcome": "Même solution."}
+ ]
+}
