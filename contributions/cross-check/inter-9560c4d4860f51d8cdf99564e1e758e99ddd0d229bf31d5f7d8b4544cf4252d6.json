@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9560c4d4860f51d8cdf99564e1e758e99ddd0d229bf31d5f7d8b4544cf4252d6",
+ "conclusion": "regrouper",
+ "text": "Oui, les deux articles doivent être présentés ensemble. L. 8224-1 punit la méconnaissance des interdictions de travail dissimulé de L. 8221-1 de trois ans d'emprisonnement et 45 000 euros d'amende. L. 8224-2 ne renvoie pas à cette peine mais fixe, pour les mêmes faits commis dans certaines circonstances, des peines autonomes et plus lourdes : cinq ans et 75 000 euros pour l'emploi dissimulé d'un mineur soumis à l'obligation scolaire, de plusieurs personnes ou d'une personne vulnérable ou dépendante ; dix ans et 100 000 euros en bande organisée pour la dissimulation d'activité ou l'emploi dissimulé. La gradation n'est intelligible qu'au regard de la peine de base : un lecteur consultant les circonstances aggravantes doit trouver rappelée la peine simple de L. 8224-1. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904833", "analysis": "L8224-1 : peine de base."},
+  {"article_id": "LEGIARTI000029963089", "analysis": "L8224-2 : peines aggravées."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904833", "LEGIARTI000029963089"], "facts": "Emploi dissimulé de trois ouvriers.", "source_outcome": "Cinq ans et 75 000 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904833", "LEGIARTI000029963089"], "facts": "Emploi dissimulé d'un seul salarié majeur.", "source_outcome": "Trois ans et 45 000 euros.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000029963089"], "facts": "Réseau organisé de dissimulation d'activité.", "source_outcome": "Dix ans et 100 000 euros.", "draft_outcome": "Même solution."}
+ ]
+}
