@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-904dc6ab24f491a17c92452b90fb4ff321a165805742657d782695c1e5282ec0",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4313-77 laisse au fabricant d'une machine de l'annexe IV (R. 4313-78) non fabriquée selon les normes harmonisées le choix entre l'examen CE de type assorti du contrôle interne de la fabrication et l'assurance qualité complète. R. 4313-56 prévoit que, si l'organisme estime que les conditions d'approbation du système de qualité ne sont plus remplies, il retire l'approbation et que « ce retrait interdit la mise sur le marché de la machine ». L'interdiction est la conséquence de la perte du fondement de conformité choisi : la machine ne peut plus être mise sur le marché sous couvert de l'assurance qualité. Elle ne prive pas le fabricant de l'autre voie ouverte par R. 4313-77 : s'il obtient d'un organisme notifié une attestation d'examen CE de type au sens de R. 4313-23 et met en place le contrôle interne de la fabrication, la machine peut de nouveau être mise sur le marché sur ce fondement. Les exemplaires produits sous le système retiré restent toutefois couverts par l'interdiction. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019761013", "analysis": "R4313-77 : choix entre deux procédures."},
+  {"article_id": "LEGIARTI000019761101", "analysis": "R4313-56 : retrait et interdiction."},
+  {"article_id": "LEGIARTI000019761225", "analysis": "R4313-23 : examen CE de type."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019761013", "LEGIARTI000019761101", "LEGIARTI000019761225"], "facts": "Approbation retirée, fabricant obtient ensuite un examen CE de type.", "source_outcome": "Mise sur le marché à nouveau possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019761013", "LEGIARTI000019761101", "LEGIARTI000019761225"], "facts": "Machines produites avant l'examen CE de type.", "source_outcome": "Interdites.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019761013"], "facts": "Machine fabriquée selon les normes harmonisées.", "source_outcome": "Autres procédures.", "draft_outcome": "Même solution."}
+ ]
+}
