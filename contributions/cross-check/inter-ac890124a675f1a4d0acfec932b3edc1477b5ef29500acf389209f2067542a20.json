@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ac890124a675f1a4d0acfec932b3edc1477b5ef29500acf389209f2067542a20",
+ "conclusion": "regrouper",
+ "text": "Oui, les deux règles se cumulent. R. 4412-70 impose, « dans tous les cas d'utilisation » d'un agent cancérogène, mutagène ou toxique pour la reproduction, une série de mesures dont, au 13°, la collecte, le stockage et l'évacuation sûrs des déchets. R. 4412-85, propre aux accidents et incidents, exige que l'élimination des agents répandus dans la zone affectée, destinée à restaurer la salubrité, ne crée pas de nouveaux risques pour les travailleurs ou l'environnement. Les agents et matériaux contaminés recueillis lors de cette élimination deviennent des déchets : leur collecte, leur stockage et leur évacuation restent soumis au 13° de R. 4412-70, qui s'applique en toutes circonstances. R. 4412-85 ajoute une exigence de résultat propre à la situation d'incident. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530741", "analysis": "R4412-85 : élimination sans nouveaux risques."},
+  {"article_id": "LEGIARTI000018530779", "analysis": "R4412-70, 13° : déchets."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530741", "LEGIARTI000018530779"], "facts": "Fuite de formaldéhyde absorbée par des matériaux.", "source_outcome": "Élimination sûre et déchets évacués selon le 13°.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530741", "LEGIARTI000018530779"], "facts": "Déchets de production courante sans incident.", "source_outcome": "13° seul.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018530779"], "facts": "Zone de stockage non signalée.", "source_outcome": "Méconnaissance du 10°.", "draft_outcome": "Même solution."}
+ ]
+}
