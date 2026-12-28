@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0c8029e7a288f29c8cc614f36066ffa7734861741baf1db826ba1821712b4fad",
+ "conclusion": "arbitrage-requis",
+ "text": "L. 5311-10 institue les comités locaux pour l'emploi dans des limites arrêtées par le préfet de département et, au 3° du III (hors extrait), fait désigner les coprésidents par le représentant de l'État dans le département. R. 5311-31 fait présider le comité local conjointement par le préfet de département et par un ou plusieurs représentants de collectivités « qu'il désigne », après consultation de certains membres. R. 5311-35, pour les comités interdépartementaux, prévoit des arrêtés conjoints des préfets concernés pour les limites, la composition et la nomination des membres, et précise que l'arrêté désigne « celui des préfets de département qui assure la présidence conjointe ». Le texte ne dit pas qui désigne les coprésidents élus : la lecture de R. 5311-31 (« qu'il désigne ») rattache la désignation au préfet coprésident, seul désigné par l'arrêté ; mais la logique de R. 5311-35, qui exige l'accord de tous les préfets pour chaque nomination de membre, plaide pour une désignation conjointe, d'autant que les collectivités de plusieurs départements sont en jeu. Arbitrage requis : préciser l'autorité qui désigne les coprésidents dans un comité interdépartemental.",
+ "sources": [
+  {"article_id": "LEGIARTI000048585432", "analysis": "L5311-10 : comités locaux, préfet."},
+  {"article_id": "LEGIARTI000049752232", "analysis": "R5311-31 : coprésidents désignés par le préfet."},
+  {"article_id": "LEGIARTI000049752271", "analysis": "R5311-35 : arrêtés conjoints, préfet président."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048585432", "LEGIARTI000049752232", "LEGIARTI000049752271"], "facts": "Comité local d'un seul département.", "source_outcome": "Préfet désigne le coprésident.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048585432", "LEGIARTI000049752232", "LEGIARTI000049752271"], "facts": "Comité couvrant deux départements.", "source_outcome": "Désignation seule ou conjointe incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049752271"], "facts": "Composition à dix-huit membres.", "source_outcome": "Dépasse la limite de seize.", "draft_outcome": "Même solution."}
+ ]
+}
