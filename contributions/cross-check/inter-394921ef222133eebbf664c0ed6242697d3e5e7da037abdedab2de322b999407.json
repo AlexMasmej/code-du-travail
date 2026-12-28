@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-394921ef222133eebbf664c0ed6242697d3e5e7da037abdedab2de322b999407",
+ "conclusion": "regrouper",
+ "text": "Oui, pour les travaux visés par l'arrêté. R. 4544-15 pose le principe de travaux hors tension lorsqu'ils risquent d'entraîner un franchissement des distances de sécurité ou une pénétration dans la zone d'approche prudente, sauf si l'exploitant justifie, de façon motivée et à date certaine, d'une impossibilité technique ou d'une nécessité de continuité. R. 4544-32 renvoie à un arrêté la liste des travaux exigeant une habilitation ou une formation, « notamment en raison du risque » de franchissement ou de pénétration, l'habilitation suivant R. 4544-10. La dérogation de R. 4544-15 lève seulement l'obligation de mise hors tension ; elle accroît le risque, sans dispenser des autres obligations. Lorsque le travail figure dans l'arrêté, les travailleurs exposés doivent détenir l'habilitation ou la formation requise ; c'est précisément le cas où ces qualifications sont le plus nécessaires. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000049743363", "analysis": "R4544-15 : hors tension sauf dérogation."},
+  {"article_id": "LEGIARTI000049743401", "analysis": "R4544-32 : habilitation par arrêté."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000049743363", "LEGIARTI000049743401"], "facts": "Élagage sous ligne maintenue sous tension, travail listé.", "source_outcome": "Habilitation requise.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000049743363", "LEGIARTI000049743401"], "facts": "Ligne mise hors tension.", "source_outcome": "Exigence selon l'arrêté seul.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049743363"], "facts": "Indication de l'exploitant non motivée.", "source_outcome": "Mise hors tension obligatoire.", "draft_outcome": "Même solution."}
+ ]
+}
