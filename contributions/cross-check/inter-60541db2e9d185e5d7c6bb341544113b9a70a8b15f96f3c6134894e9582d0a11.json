@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-60541db2e9d185e5d7c6bb341544113b9a70a8b15f96f3c6134894e9582d0a11",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4451-109, I, fait bénéficier le travailleur intervenu en situation d'urgence radiologique du suivi individuel renforcé de catégorie A (R. 4451-82 : visite médicale annuelle, sans visite intermédiaire) « pendant au moins cinq ans » ou pendant la période où la dose reçue demeure supérieure à l'une des valeurs limites de R. 4451-6 (20 mSv corps entier, 500 mSv extrémités et peau, 20 mSv cristallin, sur douze mois consécutifs). « Au moins cinq ans » fixe un plancher ; la seconde branche prolonge le suivi tant que le dépassement persiste. Les deux durées se cumulent au profit du travailleur : le suivi dure la plus longue des deux, donc jusqu'au terme de la période de dépassement si elle excède cinq ans. Lire le « ou » comme une alternative permettant de s'arrêter à cinq ans priverait de suivi un travailleur encore surexposé, contre la finalité protectrice du texte. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037024267", "analysis": "R4451-109 : cinq ans au moins ou durée du dépassement."},
+  {"article_id": "LEGIARTI000037024438", "analysis": "R4451-82 : suivi catégorie A annuel."},
+  {"article_id": "LEGIARTI000037024991", "analysis": "R4451-6 : valeurs limites."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037024267", "LEGIARTI000037024438", "LEGIARTI000037024991"], "facts": "Dose au-dessus de la limite pendant sept ans.", "source_outcome": "Suivi renforcé pendant sept ans.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037024267", "LEGIARTI000037024438", "LEGIARTI000037024991"], "facts": "Dose redescendue sous la limite après deux ans.", "source_outcome": "Suivi pendant cinq ans.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037024438"], "facts": "Travailleur de catégorie A ordinaire.", "source_outcome": "Visite annuelle, pas de visite intermédiaire.", "draft_outcome": "Même solution."}
+ ]
+}
