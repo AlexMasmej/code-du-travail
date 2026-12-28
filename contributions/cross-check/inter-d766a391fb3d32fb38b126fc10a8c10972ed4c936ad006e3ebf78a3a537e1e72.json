@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d766a391fb3d32fb38b126fc10a8c10972ed4c936ad006e3ebf78a3a537e1e72",
+ "conclusion": "garder-distinct",
+ "text": "L. 5132-15 définit les ateliers et chantiers d'insertion (ACI) conventionnés par l'État et leurs missions d'accueil, d'embauche, d'accompagnement et de formation de personnes en difficulté. D. 5132-31 impose à l'association « conventionnée au titre de l'article L. 5132-15 » d'établir ses comptes annuels selon le règlement de l'Autorité des normes comptables applicable aux associations. L. 5132-15-2, relatif aux groupes économiques solidaires, permet à une personne morale de droit privé de porter ou coordonner une ou plusieurs actions d'insertion. 1) L'obligation est liée à la qualité de structure conventionnée pendant l'exercice : les comptes de l'exercice au cours duquel la convention était en vigueur, y compris le dernier, restent soumis à D. 5132-31, l'aide de l'État ayant été perçue pendant cet exercice ; les exercices postérieurs n'y sont plus soumis. 2) Une association qui coordonne des actions d'insertion au titre de L. 5132-15-2 sans être elle-même conventionnée ACI n'entre pas dans le champ de D. 5132-31 ; si elle porte elle-même un ACI conventionné, elle y est soumise à ce titre. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903510", "analysis": "L5132-15 : ACI conventionnés."},
+  {"article_id": "LEGIARTI000019869567", "analysis": "L5132-15-2 : groupe économique solidaire."},
+  {"article_id": "LEGIARTI000020142956", "analysis": "D5132-31 : comptes des associations conventionnées."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903510", "LEGIARTI000019869567", "LEGIARTI000020142956"], "facts": "Association ACI conventionnée toute l'année.", "source_outcome": "Comptes selon le règlement ANC.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903510", "LEGIARTI000019869567", "LEGIARTI000020142956"], "facts": "Association coordinatrice non conventionnée.", "source_outcome": "Hors D. 5132-31.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000020142956"], "facts": "Convention échue en juin.", "source_outcome": "Comptes de l'exercice soumis.", "draft_outcome": "Même solution."}
+ ]
+}
