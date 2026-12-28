@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-fc8510826321ab778cebd39745ffe7132c4f07eabe64774e296e7ceec8e35a5f",
+ "conclusion": "regrouper",
+ "text": "Le versement au régime de retraite compétent des sommes représentatives des points. L. 4163-7, I, 3°, permet d'affecter les points du compte professionnel de prévention au financement d'une majoration de durée d'assurance vieillesse et d'un départ anticipé, la liquidation étant possible dès cinquante-cinq ans. L. 4163-15 charge les organismes gestionnaires de verser les sommes représentatives des points affectés aux 1° à 4°, « respectivement » aux financeurs des formations, aux employeurs ou au régime de retraite compétent : pour le 3°, le destinataire est le régime de retraite. R. 4163-17 réserve les points dès la demande, puis prévoit que l'acceptation permet leur utilisation et que « le règlement des sommes afférentes à chaque utilisation permet de solder le compte de ces points ». Pour le 3°, ce règlement est donc le versement par l'organisme gestionnaire au régime de retraite compétent des sommes correspondant aux trimestres attribués. L'énumération « respectivement » de L. 4163-15, à quatre utilisations pour trois destinataires, gagnerait à être précisée. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000036331828", "analysis": "R4163-17 : solde par règlement."},
+  {"article_id": "LEGIARTI000047452221", "analysis": "L4163-15 : versement au régime de retraite."},
+  {"article_id": "LEGIARTI000047452226", "analysis": "L4163-7, I, 3° : retraite anticipée."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000036331828", "LEGIARTI000047452221", "LEGIARTI000047452226"], "facts": "Salarié de 58 ans affectant 40 points à des trimestres.", "source_outcome": "Versement au régime, compte soldé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000036331828", "LEGIARTI000047452221", "LEGIARTI000047452226"], "facts": "Points affectés à une formation.", "source_outcome": "Versement au financeur.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047452226"], "facts": "Demande à 53 ans.", "source_outcome": "Liquidation impossible.", "draft_outcome": "Même solution."}
+ ]
+}
