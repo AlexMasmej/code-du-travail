@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f02f9b3d7789f839320c8535c7282dafe0c47ddfc7a04086291f6a47f0ed5e64",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7123-19 oblige toute agence de mannequins à justifier d'une garantie financière couvrant, en cas de défaillance, les salaires, accessoires, cotisations sociales et sommes dues au mannequin. R. 7123-23, dans la sous-section d'application consacrée à cette garantie, impose à l'agence d'être en possession d'une attestation de garantie délivrée par le garant (nom et adresse du garant, montant, dates de prise d'effet et d'expiration), tenue à la disposition des agents de contrôle. R. 7123-10-1, 4°, exige dans la demande de licence « une copie de l'attestation de la garantie financière mentionnée à l'article L. 7123-19 ». Le renvoi à la loi désigne la garantie, non l'attestation ; l'attestation dont il est question est nécessairement celle que le code organise pour justifier de cette garantie, c'est-à-dire l'attestation de R. 7123-23, seul document de ce type prévu. La copie jointe à la demande doit donc comporter les mentions de R. 7123-23, et une garantie expirée ou non encore effective ne justifie pas de l'obligation légale. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904618", "analysis": "L7123-19 : garantie financière."},
+  {"article_id": "LEGIARTI000018521582", "analysis": "R7123-23 : attestation du garant."},
+  {"article_id": "LEGIARTI000043532234", "analysis": "R7123-10-1 4° : copie dans la demande."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904618", "LEGIARTI000018521582", "LEGIARTI000043532234"], "facts": "Demande avec copie de l'attestation du garant.", "source_outcome": "Pièce conforme.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904618", "LEGIARTI000018521582", "LEGIARTI000043532234"], "facts": "Simple lettre d'intention bancaire.", "source_outcome": "Pièce insuffisante.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018521582"], "facts": "Attestation expirée.", "source_outcome": "Garantie non justifiée.", "draft_outcome": "Même solution."}
+ ]
+}
