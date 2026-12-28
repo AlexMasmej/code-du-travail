@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8d7225692f4755cddac83c9c88c550e72d3e6696cc0df86a24c4af0dfb26f9b6",
+ "conclusion": "garder-distinct",
+ "text": "Les deux textes ne se heurtent pas. R. 4213-9 relève des obligations du maître d'ouvrage pour la conception des lieux de travail : il précise que « la présente section », consacrée à l'ambiance thermique des bâtiments à construire, ne fait pas obstacle aux exigences thermiques des articles L. 171-1 et L. 173-1 du code de la construction et de l'habitation (hors corpus) pour les bâtiments autres que d'habitation. Sa réserve ne vise que cette section du livre II, titre Ier. R. 4223-13, issu des obligations de l'employeur pour l'utilisation des lieux de travail, impose de maintenir les locaux fermés à une température adaptée à l'activité et à l'environnement, en toute saison. Les exigences du code de la construction portent sur les caractéristiques du bâti (isolation, performance énergétique) ; elles ne fixent pas la température d'usage et n'interdisent pas à l'employeur de chauffer, ventiler ou rafraîchir. Si une contrainte de construction limite les performances du bâtiment, l'employeur reste tenu d'atteindre une température adaptée par d'autres moyens (équipements, organisation du travail). La réserve de R. 4213-9 ne s'étend pas à R. 4223-13. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000043841212", "analysis": "R4213-9 : réserve limitée à la conception."},
+  {"article_id": "LEGIARTI000051679299", "analysis": "R4223-13 : température adaptée, employeur."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043841212", "LEGIARTI000051679299"], "facts": "Bureau neuf conforme aux exigences thermiques.", "source_outcome": "Employeur maintient température adaptée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043841212", "LEGIARTI000051679299"], "facts": "Isolation renforcée provoquant surchauffe estivale.", "source_outcome": "Employeur doit rafraîchir ou aménager.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043841212"], "facts": "Conception d'un entrepôt.", "source_outcome": "Code de la construction applicable aussi.", "draft_outcome": "Même solution."}
+ ]
+}
