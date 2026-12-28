@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6c7c5834d06c3d5c0fdb8d0af797ffd770144245c071a374452883d779e3c440",
+ "conclusion": "garder-distinct",
+ "text": "Oui. D. 6323-9, I, 2°, ouvre le projet de transition professionnelle au salarié justifiant de vingt-quatre mois d'ancienneté salariée, consécutifs ou non, « quelle qu'ait été la nature des contrats successifs », au cours des cinq dernières années, dont quatre mois en CDD au cours des douze derniers mois. Le II exclut du seul « calcul des quatre mois en contrat de travail à durée déterminée » l'ancienneté acquise notamment au titre d'un contrat d'accompagnement dans l'emploi (CAE) mentionné à L. 5134-20, contrat aidé d'insertion pour les personnes rencontrant des difficultés particulières d'accès à l'emploi. L'exclusion est expressément limitée aux quatre mois ; pour les vingt-quatre mois, la formule « quelle qu'ait été la nature des contrats » englobe tous les contrats de travail, CAE compris, puisque le titulaire d'un CAE est salarié. L'ancienneté acquise sous CAE compte donc dans les vingt-quatre mois, mais non dans les quatre mois de CDD. Les deux conditions obéissent à des règles distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000028698696", "analysis": "L5134-20 : CAE, contrat de travail aidé."},
+  {"article_id": "LEGIARTI000045369571", "analysis": "D6323-9 : exclusion limitée aux quatre mois."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000028698696", "LEGIARTI000045369571"], "facts": "Douze mois de CAE puis douze mois de CDI ailleurs.", "source_outcome": "Vingt-quatre mois atteints.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000028698696", "LEGIARTI000045369571"], "facts": "Seuls CDD récents : quatre mois de CAE.", "source_outcome": "Quatre mois non remplis.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045369571"], "facts": "Accident du travail de huit mois.", "source_outcome": "Conditions d'ancienneté écartées.", "draft_outcome": "Même solution."}
+ ]
+}
