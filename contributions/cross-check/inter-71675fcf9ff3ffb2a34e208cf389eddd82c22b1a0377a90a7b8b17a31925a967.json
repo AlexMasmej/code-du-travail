@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-71675fcf9ff3ffb2a34e208cf389eddd82c22b1a0377a90a7b8b17a31925a967",
+ "conclusion": "regrouper",
+ "text": "L. 5123-8 rend applicable « la pénalité administrative prévue à l'article L. 5426-5 » aux déclarations délibérément inexactes ou incomplètes, et aux changements de situation non déclarés, ayant abouti à des versements indus des allocations du chapitre consacré aux aides au reclassement et à la reconversion (allocations du FNE notamment). L. 5426-5, dans sa rédaction en vigueur depuis le 1er janvier 2024, prévoit pour les allocations d'aide aux travailleurs privés d'emploi une pénalité prononcée par l'opérateur France Travail, sans préjudice de la récupération de l'indu et des poursuites pénales, dont le montant ne peut excéder 3 000 euros. Le renvoi de L. 5123-8 porte sur la pénalité telle que l'organise L. 5426-5 : autorité qui la prononce et plafond compris. C'est donc France Travail qui peut prononcer la pénalité, dans la limite de 3 000 euros, pour les indus des allocations du chapitre III, sans préjudice de la répétition de l'indu. Si ces allocations sont versées pour le compte de l'État par un autre organisme, le renvoi n'en désigne pas moins France Travail comme autorité de sanction. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903482", "analysis": "L5123-8 : renvoi à la pénalité."},
+  {"article_id": "LEGIARTI000048600574", "analysis": "L5426-5 : France Travail, 3 000 euros."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903482", "LEGIARTI000048600574"], "facts": "Reprise d'activité non déclarée, allocation FNE indue.", "source_outcome": "Pénalité de France Travail, 3 000 euros au plus.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903482", "LEGIARTI000048600574"], "facts": "Erreur de bonne foi.", "source_outcome": "Pas de pénalité, récupération de l'indu.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048600574"], "facts": "Fraude massive.", "source_outcome": "Pénalité plafonnée, poursuites pénales possibles.", "draft_outcome": "Même solution."}
+ ]
+}
