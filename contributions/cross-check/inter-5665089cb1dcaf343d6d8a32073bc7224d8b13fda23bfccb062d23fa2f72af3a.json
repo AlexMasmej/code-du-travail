@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5665089cb1dcaf343d6d8a32073bc7224d8b13fda23bfccb062d23fa2f72af3a",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 4532-1 impose au maître d'ouvrage d'une opération de bâtiment ou de génie civil dépassant certains seuils une déclaration préalable adressée notamment, au 2°, à « l'organisme professionnel de santé, de sécurité et des conditions de travail prévu par l'article L. 4111-6 dans la branche d'activité du bâtiment et des travaux publics ». Or L. 4111-6 ne fait que renvoyer à des décrets en Conseil d'État les modalités d'évaluation des risques, les mesures générales et particulières, l'information et la formation à la sécurité : il ne crée aucun organisme. C'est L. 4643-1 qui constitue, dans les branches présentant des risques particuliers, des organismes professionnels de santé, de sécurité et des conditions de travail, chargés notamment de promouvoir la formation à la sécurité et la prévention ; L. 4142-1 y renvoie expressément. L'organisme de la branche du BTP (l'OPPBTP) est l'un d'eux. Le renvoi du 2° de L. 4532-1 à L. 4111-6 est une erreur de recodification ; il vise L. 4643-1. Les quatre articles se lisent ensemble ; le renvoi doit être corrigé.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903146", "analysis": "L4111-6 renvoie à des décrets les modalités d'application en santé et sécurité ; il ne prévoit aucun organisme."},
+  {"article_id": "LEGIARTI000006903170", "analysis": "L4142-1 associe aux formations à la sécurité les organismes professionnels prévus à L. 4643-1."},
+  {"article_id": "LEGIARTI000006903262", "analysis": "L4532-1 fait adresser la déclaration préalable de chantier à l'organisme professionnel du BTP « prévu par L. 4111-6 »."},
+  {"article_id": "LEGIARTI000006903379", "analysis": "L4643-1 constitue les organismes professionnels de santé, de sécurité et des conditions de travail dans les branches à risques."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903262", "LEGIARTI000006903379"], "facts": "Un maître d'ouvrage lance un chantier dépassant les seuils de durée et d'effectif.", "source_outcome": "Déclaration préalable adressée notamment à l'OPPBTP, organisme de L. 4643-1.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903146", "LEGIARTI000006903262"], "facts": "Un maître d'ouvrage soutient qu'aucun organisme n'étant prévu par L. 4111-6, il n'a pas à adresser la déclaration au 2°.", "source_outcome": "Argument écarté : renvoi erroné à L. 4643-1.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903170", "LEGIARTI000006903379"], "facts": "L'OPPBTP concourt à une action de formation à la sécurité sur un chantier.", "source_outcome": "Concours prévu par L. 4142-1 et L. 4643-1.", "draft_outcome": "Même solution."}
+ ]
+}
