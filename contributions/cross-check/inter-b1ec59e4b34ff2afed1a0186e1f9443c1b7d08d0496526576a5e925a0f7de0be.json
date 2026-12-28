@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b1ec59e4b34ff2afed1a0186e1f9443c1b7d08d0496526576a5e925a0f7de0be",
+ "conclusion": "regrouper",
+ "text": "L. 3111-2 exclut les cadres dirigeants des règles de durée du travail et de repos, d'où l'impossibilité de mesurer leurs heures chômées. D. 5122-15, II, 5°, organise leur activité partielle : rémunération de référence égale à la moyenne des rémunérations brutes des douze derniers mois civils ; taux horaire égal au trentième de cette rémunération rapporté à sept heures ; heures indemnisables obtenues « selon les modalités de conversion en heures mentionnées au 1° du I ». Première question : oui, le renvoi inclut la déduction. Le 1° du I forme un tout : conversion des jours et demi-journées non travaillés (7 heures, 3 h 30, 35 heures), puis conversion et déduction des congés payés, jours de repos et jours fériés chômés pris sur la période. Ces jours ne sont pas chômés du fait de l'activité partielle ; les indemniser reviendrait à un double paiement. Seconde question : non. Les sommes représentatives de frais professionnels remboursent une dépense et ne sont pas une rémunération ; la « rémunération brute » s'entend des éléments de salaire. L'exclusion expresse des 1° à 3° est une précision, non une condition dont l'absence ferait entrer les frais au 5°. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902439", "analysis": "L3111-2 : cadres dirigeants hors durée du travail."},
+  {"article_id": "LEGIARTI000044946857", "analysis": "D5122-15, II, 5° : calcul de l'activité partielle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902439", "LEGIARTI000044946857"], "facts": "Cadre dirigeant, mois de 20 jours chômés dont 5 jours de congés payés.", "source_outcome": "15 jours convertis, soit 105 heures.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902439", "LEGIARTI000044946857"], "facts": "Remboursements de frais de déplacement sur l'année.", "source_outcome": "Exclus de la rémunération de référence.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902439", "LEGIARTI000044946857"], "facts": "Cadre dirigeant embauché depuis six mois.", "source_outcome": "Moyenne sur six mois.", "draft_outcome": "Même solution."}
+ ]
+}
