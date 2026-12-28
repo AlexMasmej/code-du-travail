@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7c25825ad653e40aff041cdc06b1d6dc0aa6538d8e11d5adb2b2a25f3748a142",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4153-50 permet aux jeunes travailleurs « habilités conformément aux dispositions de l'article R. 4544-9 » d'effectuer des opérations sur les installations électriques ou dans leur voisinage, dans les limites de l'habilitation. R. 4544-9 se borne à poser l'exigence d'habilitation ; c'est R. 4544-10, dans la même section, qui en définit le contenu et les conditions : délivrance par l'employeur dans les limites des attributions, formation théorique et pratique préalable, modalités des normes de R. 4544-3, carnet de prescriptions, et, pour le voisinage de pièces nues sous tension, attestation d'absence de contre-indication médicale. Une habilitation « conforme » à R. 4544-9 ne peut s'entendre que d'une habilitation délivrée selon ces règles ; s'agissant de mineurs, une lecture excluant les garanties de formation et d'aptitude serait contraire à la finalité protectrice. Le renvoi couvre donc R. 4544-10 ; une référence à « la section 4 » serait plus exacte. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022849102", "analysis": "R4544-9 : exigence d'habilitation."},
+  {"article_id": "LEGIARTI000028057955", "analysis": "R4153-50 : dérogation pour les jeunes."},
+  {"article_id": "LEGIARTI000051500368", "analysis": "R4544-10 : conditions de délivrance."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022849102", "LEGIARTI000028057955", "LEGIARTI000051500368"], "facts": "Apprenti électricien formé et habilité BR.", "source_outcome": "Opérations autorisées dans la limite.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022849102", "LEGIARTI000028057955", "LEGIARTI000051500368"], "facts": "Habilitation délivrée sans formation.", "source_outcome": "Dérogation inapplicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000051500368"], "facts": "Voisinage de pièces nues sans attestation médicale.", "source_outcome": "Habilitation non valide.", "draft_outcome": "Même solution."}
+ ]
+}
