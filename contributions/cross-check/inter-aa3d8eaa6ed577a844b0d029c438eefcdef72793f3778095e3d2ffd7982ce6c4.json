@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-aa3d8eaa6ed577a844b0d029c438eefcdef72793f3778095e3d2ffd7982ce6c4",
+ "conclusion": "regrouper",
+ "text": "Oui sur les deux points. R. 4624-45-5 permet aux « personnels mentionnés aux articles R. 4623-38 et R. 4623-40 », sur délégation et sous la responsabilité du médecin du travail, d'alimenter et de consulter les seules informations du DMST visées au 1° ou au 2° de R. 4624-45-4 (hors lot), dans le respect des règles d'identification électronique et d'interopérabilité, chaque action étant tracée. R. 4623-38 vise l'intervenant en prévention des risques professionnels (IPRP), chargé dans un objectif exclusif de prévention de diagnostic, conseil, accompagnement et appui ; R. 4623-40 vise l'assistant de service de prévention et de santé au travail, chargé d'assistance administrative, de repérage des dangers et de promotion de la santé. L'IPRP est donc expressément au nombre des délégataires possibles. La délégation n'est toutefois pas une habilitation générale : elle s'exerce « sur délégation du médecin », sous sa responsabilité, et doit se rattacher aux missions que les deux articles assignent à ces personnels, la confidentialité de L. 1110-4 du code de la santé publique limitant l'accès à ce qui est nécessaire à leur intervention. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000025279766", "analysis": "R4623-38 : IPRP."},
+  {"article_id": "LEGIARTI000045676916", "analysis": "R4623-40 : assistant SPST."},
+  {"article_id": "LEGIARTI000046563089", "analysis": "R4624-45-5 : délégation DMST."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000025279766", "LEGIARTI000045676916", "LEGIARTI000046563089"], "facts": "IPRP saisissant une étude de poste sur délégation.", "source_outcome": "Accès autorisé et tracé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000025279766", "LEGIARTI000045676916", "LEGIARTI000046563089"], "facts": "Assistant consultant des données sans lien avec sa mission.", "source_outcome": "Accès hors délégation.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000046563089"], "facts": "Données hors des 1° et 2° de R. 4624-45-4.", "source_outcome": "Délégation impossible.", "draft_outcome": "Même solution."}
+ ]
+}
