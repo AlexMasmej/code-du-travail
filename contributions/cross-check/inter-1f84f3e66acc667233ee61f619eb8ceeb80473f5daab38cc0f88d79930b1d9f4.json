@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1f84f3e66acc667233ee61f619eb8ceeb80473f5daab38cc0f88d79930b1d9f4",
+ "conclusion": "regrouper",
+ "text": "Le renvoi vise l'ensemble du champ de R. 4623-1, dont le 1° fournit l'essentiel. R. 4624-4-1 fait informer le médecin du travail ou l'équipe pluridisciplinaire, « afin d'éviter toute altération de la santé des travailleurs du fait de leur travail », de la nature des produits utilisés (1°) et « des résultats de toutes les mesures et analyses réalisées dans les domaines mentionnés à l'article R. 4623-1 » (2°). R. 4623-1 décrit le médecin comme conseiller et énumère ses missions : prévention et protection de la santé, « notamment » par l'amélioration des conditions de travail, l'adaptation des postes, la protection contre les nuisances, l'hygiène, les aménagements nouveaux, le travail de nuit, les réorganisations (1°, a à i) ; conseil à l'employeur et évaluation des risques (2°) ; suivi individuel (3°) ; veille épidémiologique et traçabilité (4°). Les mesures et analyses (bruit, atmosphère, rayonnements, vibrations) relèvent surtout du 1°, mais celles utiles à l'évaluation des risques ou à la traçabilité (2° et 4°) servent la même finalité préventive que l'article d'information. Le mot « domaines », large, et le « notamment » du 1° excluent de limiter le renvoi aux seuls a à i. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000045676623", "analysis": "R4623-1 : missions du médecin."},
+  {"article_id": "LEGIARTI000045677115", "analysis": "R4624-4-1 : information sur les mesures."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045676623", "LEGIARTI000045677115"], "facts": "Mesurage du bruit en atelier.", "source_outcome": "Résultats transmis au médecin.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045676623", "LEGIARTI000045677115"], "facts": "Mesures de traçabilité d'une exposition passée.", "source_outcome": "Transmises aussi.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045677115"], "facts": "Nouveau solvant introduit.", "source_outcome": "Fiche de données de sécurité transmise.", "draft_outcome": "Même solution."}
+ ]
+}
