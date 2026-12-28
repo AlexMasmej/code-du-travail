@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ca797e3d03b2cf9e2fdffdfeedeeacd6306f3d459d376de407299f3e64db2064",
+ "conclusion": "regrouper",
+ "text": "Les trois textes s'emboîtent. L. 7211-3, 7°, rend applicables aux concierges et employés d'immeubles à usage d'habitation (L. 7211-2, hors lot) les dispositions relatives à la surveillance médicale du titre II du livre VI de la quatrième partie (services de prévention et de santé au travail). L. 4621-1, en tête de ce titre, l'applique aux employeurs de droit privé et aux travailleurs : il fixe le champ général, non les modalités d'adhésion. R. 7214-5 en précise l'application aux gardiens d'immeubles et aux employés de maison : à défaut de service autonome, leur employeur adhère à un service de santé au travail interentreprises habilité à assurer la surveillance médicale. L'adhésion est donc régie par R. 7214-5, mesure d'application spéciale, dans le cadre posé par L. 7211-3 et le titre II ; pour le reste (suivi individuel, missions du service), les règles générales du titre II s'appliquent. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018521368", "analysis": "R7214-5 fait adhérer l'employeur d'un gardien d'immeubles sans service autonome à un service interentreprises."},
+  {"article_id": "LEGIARTI000020627441", "analysis": "L4621-1 applique le livre VI aux employeurs de droit privé et aux travailleurs."},
+  {"article_id": "LEGIARTI000033022327", "analysis": "L7211-3, 7°, rend la surveillance médicale du titre II du livre VI applicable aux gardiens d'immeubles."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018521368", "LEGIARTI000033022327"], "facts": "Un syndicat de copropriétaires emploie un gardien d'immeubles.", "source_outcome": "Adhésion à un service interentreprises.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018521368", "LEGIARTI000020627441"], "facts": "Un grand bailleur social disposant d'un service autonome emploie des gardiens.", "source_outcome": "Pas d'adhésion requise ; service autonome.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000020627441", "LEGIARTI000033022327"], "facts": "Le service interentreprises organise la visite d'information et de prévention du gardien.", "source_outcome": "Règles générales du titre II.", "draft_outcome": "Même solution."}
+ ]
+}
