@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-f9cb79957a360ae7f2f7c5627dae383b21ff75b3794bdd694f39b11abd272253",
+  "conclusion": "garder-distinct",
+  "text": "Oui : une mention de lecture est utile sous L. 7123-19, par exemple « Défaillance de l’agence : définition à l’article R. 7123-30 ». Le mot a un sens précis que le mannequin doit connaître avant de s’adresser au garant : un impayé ne suffit pas sans mise en demeure, et une procédure collective suffit sans elle. Rédaction commune testée à L. 7123-19 : remplacer « en cas de défaillance de sa part » par « en cas de défaut de paiement à l’échéance ». Elle est rejetée : elle supprime la mise en demeure et le délai de quinze jours, et oublie la procédure collective. Les conditions de mise en jeu doivent rester au niveau réglementaire.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006904618",
+      "analysis": "L. 7123-19 (version du 1er mai 2008) impose à toute agence de mannequins une garantie financière couvrant, en cas de défaillance, les salaires, leurs accessoires, les cotisations obligatoires et certaines rémunérations. Il ne dit pas quand l’agence est défaillante."
+    },
+    {
+      "article_id": "LEGIARTI000018521564",
+      "analysis": "R. 7123-30 (version du 1er mai 2008) définit la défaillance « au sens de l’article L. 7123-19 » par deux événements distincts : quinze jours sans paiement après réception d’une mise en demeure, ou l’ouverture d’une sauvegarde, d’un redressement ou d’une liquidation judiciaire. R. 7123-31 précise qui peut mettre en demeure."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000006904618", "LEGIARTI000018521564"],
+      "facts": "Une agence n’a pas payé le salaire exigible d’un mannequin. Elle reçoit une mise en demeure régulière le 1er mars. Le salaire est toujours impayé le 20 mars.",
+      "source_outcome": "Le délai de quinze jours est expiré : l’agence est défaillante (R. 7123-30) et la garantie de L. 7123-19 peut être demandée.",
+      "draft_outcome": "Le salaire est impayé à l’échéance. La garantie peut être demandée. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000006904618", "LEGIARTI000018521564"],
+      "facts": "Même salaire impayé, mais le mannequin s’adresse au garant cinq jours après l’échéance, sans mise en demeure. L’agence ne fait l’objet d’aucune procédure collective.",
+      "source_outcome": "Aucun des deux événements de R. 7123-30 n’est survenu. L’agence n’est pas défaillante et la garantie ne peut pas encore être mise en jeu.",
+      "draft_outcome": "Le défaut de paiement à l’échéance suffit. La garantie peut être demandée. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000006904618", "LEGIARTI000018521564"],
+      "facts": "Une agence est placée en redressement judiciaire. Le salaire d’un mannequin, couvert par la garantie, est dû mais son échéance de paiement n’est pas encore passée.",
+      "source_outcome": "L’ouverture de la procédure suffit à caractériser la défaillance, sans mise en demeure (R. 7123-30).",
+      "draft_outcome": "Aucune échéance n’est impayée. Il n’y a pas encore de défaillance. Le résultat diffère des sources."
+    }
+  ]
+}
