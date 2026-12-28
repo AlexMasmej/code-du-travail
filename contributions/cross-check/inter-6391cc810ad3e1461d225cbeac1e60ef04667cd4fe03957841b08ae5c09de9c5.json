@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6391cc810ad3e1461d225cbeac1e60ef04667cd4fe03957841b08ae5c09de9c5",
+ "conclusion": "arbitrage-requis",
+ "text": "Probablement, mais le texte laisse un doute que l'interprétation stricte de la loi pénale interdit de lever seul. R. 3233-1, 2°, punit de l'amende de cinquième classe, par salarié concerné, le fait de payer des rémunérations « inférieures à la rémunération mensuelle minimale prévue par l'article L. 3232-1 ». L. 3232-1 garantit cette rémunération aux salariés dont l'horaire est au moins égal à la durée légale hebdomadaire, hors apprentis et temporaires. L. 3232-5 vise le salarié dont l'horaire a été réduit au-dessous de la durée légale pour une cause autre que celles de L. 3232-4 (hors lot) et lui alloue une allocation complémentaire égale à la différence entre la rémunération minimale et la somme perçue en salaire et indemnité d'activité partielle. L'allocation est l'instrument qui assure la garantie de L. 3232-1 au salarié en activité partielle : ne pas la verser revient à payer moins que la rémunération mensuelle minimale. Mais ce salarié n'a plus, pendant le mois considéré, un horaire au moins égal à la durée légale, condition littérale de L. 3232-1 ; et l'incrimination renvoie à L. 3232-1, non à L. 3232-5. Arbitrage requis : viser expressément au 2° de R. 3233-1 le défaut de versement de l'allocation complémentaire de L. 3232-5.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902844", "analysis": "L3232-1 garantit la RMM aux salariés à horaire au moins légal."},
+  {"article_id": "LEGIARTI000018533820", "analysis": "R3233-1, 2°, punit le paiement inférieur à la RMM de L. 3232-1."},
+  {"article_id": "LEGIARTI000027565915", "analysis": "L3232-5 alloue une allocation complémentaire en cas d'horaire réduit."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902844", "LEGIARTI000018533820", "LEGIARTI000027565915"], "facts": "Salarié à temps plein payé sous la RMM.", "source_outcome": "Contravention de cinquième classe.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902844", "LEGIARTI000018533820", "LEGIARTI000027565915"], "facts": "Salarié en activité partielle privé de l'allocation complémentaire.", "source_outcome": "Incrimination incertaine.", "draft_outcome": "Solution fixée par l'arbitrage."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902844"], "facts": "Apprenti à temps plein.", "source_outcome": "RMM non applicable.", "draft_outcome": "Même solution."}
+ ]
+}
