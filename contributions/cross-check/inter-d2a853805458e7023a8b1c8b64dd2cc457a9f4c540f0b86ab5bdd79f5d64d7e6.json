@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d2a853805458e7023a8b1c8b64dd2cc457a9f4c540f0b86ab5bdd79f5d64d7e6",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1254-2, II, garantit au salarié porté une rémunération minimale fixée par accord de branche étendu ou, à défaut, à 75 % du plafond mensuel de la sécurité sociale pour un temps plein. L. 1254-9 fixe à défaut d'accord l'indemnité d'apport d'affaire, due au salarié porté en CDD ou CDI (L. 1254-15, L. 1254-21, L. 1254-25, hors lot), à 5 % de « la rémunération due au salarié porté ». Cette rémunération désigne la rémunération du salarié dans son ensemble, et la rémunération minimale de L. 1254-2 n'en est que le plancher : elle y est donc comprise, et l'indemnité se calcule sur la rémunération effectivement due, qu'elle soit égale au minimum ou supérieure. L'indemnité s'ajoute à cette rémunération et ne peut servir à atteindre le minimum. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033024484", "analysis": "L1254-9 : 5 % de la rémunération due."},
+  {"article_id": "LEGIARTI000033024491", "analysis": "L1254-2, II : rémunération minimale."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033024484", "LEGIARTI000033024491"], "facts": "Salarié porté rémunéré au minimum légal.", "source_outcome": "Indemnité de 5 % du minimum.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033024484", "LEGIARTI000033024491"], "facts": "Accord de branche fixant un autre taux.", "source_outcome": "Taux conventionnel.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033024491"], "facts": "Période sans mission.", "source_outcome": "Pas d'obligation de fournir du travail.", "draft_outcome": "Même solution."}
+ ]
+}
