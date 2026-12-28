@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-524838890cd3b84bc5865cade7bdd2a2b448723eb34b14e9d064ab54ba92c507",
+ "conclusion": "regrouper",
+ "text": "Oui, sous réserve de la règle pluriannuelle. Les annexes I (entreprises de plus de 250 salariés, indicateurs de D. 1142-2) et II (50 à 250 salariés, indicateurs de D. 1142-2-1) de l'index de l'égalité professionnelle ont des paragraphes 1 à 3 identiques : choix d'une période de référence de douze mois, calcul au plus tard le 1er mars, exclusion des apprentis, contrats de professionnalisation, salariés mis à disposition, expatriés et absents plus de la moitié de la période, appréciation des caractéristiques individuelles au dernier jour, rémunération au sens de L. 3221-3 reconstituée en équivalent temps plein et éléments exclus. Seules diffèrent la faculté, propre à l'annexe II, de calculer l'indicateur d'augmentations individuelles sur deux ou trois ans, révisable tous les trois ans, et la formule « période de référence considérée » (au lieu de « annuelle considérée ») qui en découle pour les absences. Ces règles communes peuvent être rédigées une fois, la particularité pluriannuelle demeurant propre aux entreprises de 50 à 250 salariés ; la variante sur les absences doit être tranchée lors de la fusion (période annuelle ou pluriannuelle). Les paragraphes 4 (barèmes) restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000038137262", "analysis": "Annexe I : plus de 250 salariés."},
+  {"article_id": "LEGIARTI000038137266", "analysis": "Annexe II : 50 à 250, option pluriannuelle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038137262", "LEGIARTI000038137266"], "facts": "Apprenti dans une entreprise de 120 ou de 400 salariés.", "source_outcome": "Exclu dans les deux cas.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038137262", "LEGIARTI000038137266"], "facts": "Entreprise de 400 salariés voulant une période triennale.", "source_outcome": "Impossible, option propre à l'annexe II.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038137266"], "facts": "Salarié absent sept mois sur une période triennale.", "source_outcome": "Pris en compte selon la période retenue.", "draft_outcome": "À préciser."}
+ ]
+}
