@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e352e1e79d4e6eecad559a6831b3c4769c053f888a34e6567464b5a8c4a9f9d7",
+ "conclusion": "garder-distinct",
+ "text": "La réponse diffère selon le renvoi. R. 6323-3-1, I, fixe pour le salarié peu qualifié de L. 6323-11-1 une alimentation majorée de 800 euros par an dans la limite de 8 000 euros, sur déclaration. D. 6323-3-4 fait référence au « plafond de droits mentionné au I de l'article R. 6323-3-1 » pour borner l'abondement que le conseil de prud'hommes impose à l'employeur au profit d'un salarié lanceur d'alerte : le renvoi porte sur le montant, non sur les conditions, et s'applique quel que soit le niveau de qualification ; le plafond de 8 000 euros est alors la limite de l'abondement, déduction faite des droits inscrits. R. 6323-43, au contraire, permet la conversion en euros des heures acquises dans la fonction publique « dans la limite des plafonds » de plusieurs articles (R. 6323-1, R. 6323-3-1, R. 6323-29, R. 6323-22) : ce renvoi pluriel désigne pour chaque titulaire le plafond correspondant à sa situation ; le plafond de 8 000 euros ne vaut que pour celui qui remplit les conditions de L. 6323-11-1, les autres relevant du plafond de droit commun. Les renvois ne se lisent pas de la même manière.",
+ "sources": [
+  {"article_id": "LEGIARTI000038005568", "analysis": "R6323-3-1 : 8 000 euros, salariés peu qualifiés."},
+  {"article_id": "LEGIARTI000039639833", "analysis": "R6323-43 : plafonds selon situation."},
+  {"article_id": "LEGIARTI000046830805", "analysis": "D6323-3-4 : plafond de l'abondement du lanceur d'alerte."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000038005568", "LEGIARTI000039639833", "LEGIARTI000046830805"], "facts": "Cadre lanceur d'alerte, 3 000 euros inscrits.", "source_outcome": "Abondement jusqu'à 5 000 euros.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000038005568", "LEGIARTI000039639833", "LEGIARTI000046830805"], "facts": "Ancien fonctionnaire diplômé convertissant ses heures.", "source_outcome": "Plafond de droit commun.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038005568"], "facts": "Salarié peu qualifié déclarant sa situation.", "source_outcome": "800 euros par an, plafond 8 000.", "draft_outcome": "Même solution."}
+ ]
+}
