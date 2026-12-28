@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0f75723dcbd6a4bdb1a875875929dacb13a14b9510ae2e032a038deb7ad88db3",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6331-52 autorise l'organisme de L. 225-1-1 du code de la sécurité sociale (Urssaf Caisse nationale, hors corpus) à percevoir des frais de gestion pour le recouvrement des contributions à la formation professionnelle des travailleurs indépendants (L. 6331-48) et des artisans (L. 6331-53). R. 6332-72 en tire la conséquence opérationnelle pour la contribution de L. 6331-48 : reversement à France compétences sous forme d'acompte au plus tard le 31 décembre de l'année au titre de laquelle elle est due, après déduction de ces frais, régularisation au plus tard le 1er mars suivant, avec les informations permettant la répartition. Les frais de gestion n'ont de sens que par rapport à ce reversement, dont ils constituent la seule déduction autorisée. Le lecteur de L. 6331-52 gagne à être orienté vers R. 6332-72, qui fixe le circuit et le calendrier ; la contribution de L. 6331-53 recouvrée par la MSA obéit à la convention spécifique prévue au second alinéa. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000045178366", "analysis": "L6331-52 : frais de gestion."},
+  {"article_id": "LEGIARTI000045987396", "analysis": "R6332-72 : reversement après déduction."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000045178366", "LEGIARTI000045987396"], "facts": "Contribution 2026 d'un libéral recouvrée.", "source_outcome": "Acompte net de frais avant le 31 décembre.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000045178366", "LEGIARTI000045987396"], "facts": "Écart entre acompte et montant recouvré.", "source_outcome": "Régularisation avant le 1er mars.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045178366"], "facts": "Contribution d'un exploitant recouvrée par la MSA.", "source_outcome": "Frais fixés par convention.", "draft_outcome": "Même solution."}
+ ]
+}
