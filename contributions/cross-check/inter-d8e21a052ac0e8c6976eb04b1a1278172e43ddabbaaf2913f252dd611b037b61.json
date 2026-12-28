@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d8e21a052ac0e8c6976eb04b1a1278172e43ddabbaaf2913f252dd611b037b61",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 1251-1 fait donner lieu à chaque mission d'intérim classique à deux actes : un contrat de mise à disposition avec l'entreprise utilisatrice et un « contrat de travail, dit contrat de mission », entre le salarié temporaire et l'entreprise de travail temporaire ; le lien de travail naît et prend fin avec chaque mission. L. 1251-58-1 permet à l'entreprise de travail temporaire de conclure avec le salarié un contrat à durée indéterminée pour des missions successives ; chaque mission donne lieu à un contrat de mise à disposition et à « l'établissement, par l'entreprise de travail temporaire, d'une lettre de mission ». Le changement de vocabulaire est délibéré : le contrat de travail est le CDI intérimaire, qui subsiste entre les missions ; la lettre de mission est un acte unilatéral de l'employeur qui affecte le salarié à une mission et en précise les modalités dans le cadre de ce contrat. Elle n'est pas un contrat de travail distinct et n'a pas à être signée comme un contrat de mission ; son absence ne requalifie pas le contrat. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000020959326", "analysis": "L1251-1 : contrat de mission par mission."},
+  {"article_id": "LEGIARTI000037379970", "analysis": "L1251-58-1 : CDI et lettre de mission."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000020959326", "LEGIARTI000037379970"], "facts": "Intérimaire en CDD pour une mission.", "source_outcome": "Contrat de mission signé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000020959326", "LEGIARTI000037379970"], "facts": "CDI intérimaire affecté à une nouvelle mission.", "source_outcome": "Lettre de mission, pas de nouveau contrat.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037379970"], "facts": "Période d'intermission.", "source_outcome": "CDI maintenu.", "draft_outcome": "Même solution."}
+ ]
+}
