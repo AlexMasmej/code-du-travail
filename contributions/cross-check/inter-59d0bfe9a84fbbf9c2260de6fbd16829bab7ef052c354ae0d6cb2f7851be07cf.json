@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-59d0bfe9a84fbbf9c2260de6fbd16829bab7ef052c354ae0d6cb2f7851be07cf",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 4445-2 énumère, sans ordre exprès, les mesures fondant la réduction des risques d'exposition aux vibrations mécaniques : procédés de travail, choix des équipements, équipements auxiliaires, maintenance, conception des postes (1° à 5°), information, limitation de l'exposition, horaires (6° à 8°), et fourniture de vêtements protégeant du froid et de l'humidité (9°). Ce texte s'applique dans le cadre des principes généraux de prévention de L. 4121-2, qui imposent notamment de combattre les risques à la source, d'adapter le travail et de donner la priorité aux mesures de protection collective sur la protection individuelle (8°). Les vêtements du 9° sont une mesure individuelle, qui atténue un facteur aggravant sans réduire la vibration : ils ne peuvent se substituer aux mesures collectives et techniques des 1° à 5°, mais les complètent. L'énumération réglementaire se lit à la lumière de la hiérarchie légale. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018530253", "analysis": "R4445-2 : mesures vibrations."},
+  {"article_id": "LEGIARTI000033019913", "analysis": "L4121-2, 8° : priorité collective."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018530253", "LEGIARTI000033019913"], "facts": "Employeur fournissant des gants chauds sans changer d'outil vibrant.", "source_outcome": "Insuffisant ; mesures à la source d'abord.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018530253", "LEGIARTI000033019913"], "facts": "Mesures techniques épuisées, exposition résiduelle par temps froid.", "source_outcome": "Vêtements en complément.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033019913"], "facts": "Risque évitable par un autre procédé.", "source_outcome": "Éviter le risque.", "draft_outcome": "Même solution."}
+ ]
+}
