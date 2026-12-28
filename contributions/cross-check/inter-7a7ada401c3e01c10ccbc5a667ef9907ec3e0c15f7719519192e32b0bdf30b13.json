@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-7a7ada401c3e01c10ccbc5a667ef9907ec3e0c15f7719519192e32b0bdf30b13",
+ "conclusion": "regrouper",
+ "text": "Non quant au niveau, oui quant à la période. L. 3232-3 fixe la rémunération mensuelle minimale au produit du SMIC horaire par le nombre d'heures correspondant à la durée légale hebdomadaire pour le mois considéré, plafonnée à la rémunération nette qu'aurait procurée un travail effectif de même durée au SMIC. L. 3232-9, 2°, permet aux décrets d'application de prévoir des modalités particulières pour certaines catégories (agriculture, BTP, marins, dockers, travailleurs à domicile, intermittents, travailleurs handicapés, saisonniers) et de calculer la rémunération minimale sur une période autre que mensuelle. Cette faculté ne modifie pas la règle de calcul de L. 3232-3 ni son niveau, qui reste le SMIC appliqué à la durée légale : elle adapte seulement la période de référence (par exemple la semaine, la quinzaine ou la période d'activité) pour les catégories visées, la garantie étant calculée au prorata de cette période. Elle ne s'applique qu'aux catégories énumérées. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006902847", "analysis": "L3232-3 : calcul de la RMM."},
+  {"article_id": "LEGIARTI000006902856", "analysis": "L3232-9 : période autre que mensuelle par décret."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006902847", "LEGIARTI000006902856"], "facts": "Docker dont la garantie est calculée à la semaine par décret.", "source_outcome": "SMIC x durée légale de la semaine.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006902847", "LEGIARTI000006902856"], "facts": "Salarié de bureau hors catégories.", "source_outcome": "Calcul mensuel.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006902847"], "facts": "Rémunération nette déjà au niveau du SMIC net.", "source_outcome": "Plafond atteint.", "draft_outcome": "Même solution."}
+ ]
+}
