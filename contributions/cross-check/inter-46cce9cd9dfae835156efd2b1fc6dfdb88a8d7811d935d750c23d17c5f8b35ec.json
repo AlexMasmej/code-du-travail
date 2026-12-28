@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-46cce9cd9dfae835156efd2b1fc6dfdb88a8d7811d935d750c23d17c5f8b35ec",
+ "conclusion": "regrouper",
+ "text": "Oui, en substance. L. 4624-2-1 prévoit la visite de fin d'exposition ou de fin de carrière pour les travailleurs en suivi individuel renforcé (ou l'ayant été) dans les meilleurs délais après la cessation de leur exposition ou avant leur départ à la retraite. R. 4624-28-2, pris pour son application, fait informer le service par l'employeur de la cessation de l'exposition, « de son départ ou de sa mise à la retraite » : la construction « départ ou mise à la retraite » oppose le départ volontaire à la retraite et la mise à la retraite par l'employeur, et vise donc les deux modes de fin de carrière. Les autres départs de l'entreprise (démission, licenciement, fin de CDD) ne sont pas ignorés pour autant : ils emportent cessation de l'exposition aux risques chez cet employeur et relèvent de la première branche. Le décret ne crée pas de cas nouveau au-delà de la loi. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043893967", "analysis": "L4624-2-1 : visite fin d'exposition ou retraite."},
+  {"article_id": "LEGIARTI000045676650", "analysis": "R4624-28-2 : départ ou mise à la retraite."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043893967", "LEGIARTI000045676650"], "facts": "Soudeur partant volontairement à la retraite.", "source_outcome": "Visite avant le départ.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043893967", "LEGIARTI000045676650"], "facts": "Salarié exposé à l'amiante démissionnant.", "source_outcome": "Visite au titre de la cessation d'exposition.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000045676650"], "facts": "Employeur n'informant pas le service.", "source_outcome": "Demande directe du travailleur.", "draft_outcome": "Même solution."}
+ ]
+}
