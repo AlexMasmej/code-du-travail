@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-b687b892d7df048ef5be39b0f78a205a1acb05f8c525f2fd6f0a7c35cd85b811",
+ "conclusion": "garder-distinct",
+ "text": "Oui en principe, mais la question est sans portée pratique. R. 4623-2 pose une condition générale d'exercice : « seul » un médecin qualifié en médecine du travail, autorisé à titre exceptionnel ou titulaire de la capacité peut pratiquer la médecine du travail. R. 4626-9 fixe une règle de recrutement dans les établissements de santé, par renvoi à cette condition. R. 4626-13-1 écarte R. 4626-9 (et R. 4623-4, hors lot) lorsqu'un PU-PH en médecine du travail exerce ces fonctions en CHU : il écarte la procédure de recrutement, non la condition d'exercice de R. 4623-2, qui n'est pas citée. Un PU-PH de la discipline est, en tout état de cause, qualifié en médecine du travail, ce qui satisfait le 1°. Les règles restent distinctes : dérogation au mode de recrutement, maintien de la condition d'exercice.",
+ "sources": [
+  {"article_id": "LEGIARTI000025279912", "analysis": "R4623-2 réserve l'exercice de la médecine du travail aux médecins remplissant certaines conditions."},
+  {"article_id": "LEGIARTI000031570500", "analysis": "R4626-13-1 écarte R. 4626-9 pour le PU-PH en médecine du travail en CHU."},
+  {"article_id": "LEGIARTI000031571225", "analysis": "R4626-9 fait recruter les médecins du travail parmi ceux remplissant R. 4623-2."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000025279912", "LEGIARTI000031570500", "LEGIARTI000031571225"], "facts": "Un CHU confie le service de santé au travail à un PU-PH en médecine du travail.", "source_outcome": "Pas de procédure de recrutement ; qualification satisfaite.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000025279912", "LEGIARTI000031570500", "LEGIARTI000031571225"], "facts": "Un PU-PH d'une autre discipline est désigné.", "source_outcome": "Hors R. 4626-13-1 ; condition de R. 4623-2 non remplie.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000031571225"], "facts": "Hôpital non universitaire recrutant un médecin du travail.", "source_outcome": "Recrutement selon R. 4626-9.", "draft_outcome": "Même solution."}
+ ]
+}
