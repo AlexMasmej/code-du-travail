@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-68baaaa87d7cc1ed227a6f0e2e726627103e837aba11f2d81ed050de774bdfb1",
+ "conclusion": "garder-distinct",
+ "text": "Non, à la lettre. L. 5132-10 interdit qu'une personne mise à disposition par une association intermédiaire soit « en aucun cas » embauchée pour des travaux particulièrement dangereux figurant sur une liste administrative. R. 5132-21 définit cette liste par renvoi aux travaux « mentionnés à l'article D. 4154-1 » (hors lot : liste des travaux interdits aux salariés en CDD et intérimaires). D. 4154-2, placé dans la section « Dérogations » du chapitre propre aux CDD et intérimaires, écarte « les interdictions prévues à l'article D. 4154-1 » pour les travaux accomplis à l'intérieur d'appareils hermétiquement clos en marche normale. Le renvoi de R. 5132-21 porte sur la liste des travaux, non sur le régime des interdictions de D. 4154-1 et de leurs dérogations ; et la formule « en aucun cas » de la loi exclut toute dérogation non prévue par elle. La personne mise à disposition par une association intermédiaire ne peut donc invoquer l'exception de D. 4154-2, même si le risque y est moindre ; si ce régime plus strict n'est pas voulu, il appartiendrait au pouvoir réglementaire de viser expressément D. 4154-2. Les règles restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903505", "analysis": "L5132-10 interdit en aucun cas l'embauche pour travaux dangereux."},
+  {"article_id": "LEGIARTI000018526800", "analysis": "R5132-21 renvoie à la seule liste de D. 4154-1."},
+  {"article_id": "LEGIARTI000018532596", "analysis": "D4154-2 déroge pour les CDD et intérimaires, appareils clos."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903505", "LEGIARTI000018526800", "LEGIARTI000018532596"], "facts": "Personne d'AI affectée à un travail exposant à un agent chimique listé.", "source_outcome": "Interdit.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903505", "LEGIARTI000018526800", "LEGIARTI000018532596"], "facts": "Personne d'AI affectée au même travail en appareil hermétiquement clos.", "source_outcome": "Toujours interdit.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532596"], "facts": "Intérimaire au travail en appareil clos.", "source_outcome": "Interdiction écartée.", "draft_outcome": "Même solution."}
+ ]
+}
