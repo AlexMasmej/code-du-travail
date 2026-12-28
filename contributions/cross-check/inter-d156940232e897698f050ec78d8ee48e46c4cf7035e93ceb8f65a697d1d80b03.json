@@ -1,0 +1,39 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-d156940232e897698f050ec78d8ee48e46c4cf7035e93ceb8f65a697d1d80b03",
+  "conclusion": "garder-distinct",
+  "text": "Non. L’article L. 3262-3 exige l’exercice réel de la profession ; l’article R. 3262-26 confie sa vérification à la Commission nationale des titres-restaurant, d’abord d’après la notoriété, et seulement « au besoin » par référence au numéro d’activité. Ce numéro est un indice, ni suffisant ni nécessaire. Rédaction commune testée : « Est détaillant en fruits et légumes la personne dont le numéro d’activité correspond à cette profession ». Elle est rejetée : elle remplacerait une condition d’exercice par une inscription administrative et priverait la commission de son appréciation. Les deux articles restent distincts : la condition dans la loi, le mode de preuve dans le règlement.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000020886898",
+      "analysis": "L. 3262-3 (version du 23 juillet 2009) n’autorise le débit des comptes de titres-restaurant qu’au profit de personnes « exerçant » la profession de restaurateur, d’hôtelier restaurateur, une activité assimilée ou celle de détaillant en fruits et légumes. C’est une condition de fait. La note renvoie à un décret pour l’extension aux détaillants ; l’article R. 3262-26 met en œuvre cette extension."
+    },
+    {
+      "article_id": "LEGIARTI000021926372",
+      "analysis": "R. 3262-26 (version du 5 mars 2010) fait vérifier cet exercice par la commission, d’après les renseignements de notoriété et « au besoin » par référence au numéro d’activité. Elle peut aussi demander des pièces fixées par arrêté. Le numéro complète donc un faisceau d’éléments."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": ["LEGIARTI000020886898", "LEGIARTI000021926372"],
+      "facts": "Un primeur connu comme tel porte le numéro d’activité correspondant.",
+      "source_outcome": "La commission constate l’exercice de la profession ; les comptes peuvent être débités à son profit.",
+      "draft_outcome": "Le numéro correspond ; les comptes peuvent être débités. Le résultat est le même."
+    },
+    {
+      "kind": "limite",
+      "article_ids": ["LEGIARTI000020886898", "LEGIARTI000021926372"],
+      "facts": "Un commerçant a gardé le numéro de détaillant en fruits et légumes mais ne vend plus que de la téléphonie.",
+      "source_outcome": "Il n’exerce plus la profession ; la commission peut l’écarter malgré le numéro.",
+      "draft_outcome": "Le numéro suffirait à l’admettre. Le résultat diffère des sources."
+    },
+    {
+      "kind": "exception",
+      "article_ids": ["LEGIARTI000020886898", "LEGIARTI000021926372"],
+      "facts": "Un détaillant en fruits et légumes notoire est classé par erreur sous un autre numéro d’activité.",
+      "source_outcome": "La notoriété et les pièces demandées permettent de reconnaître la profession.",
+      "draft_outcome": "Le numéro erroné l’exclurait. Le résultat diffère des sources."
+    }
+  ]
+}
