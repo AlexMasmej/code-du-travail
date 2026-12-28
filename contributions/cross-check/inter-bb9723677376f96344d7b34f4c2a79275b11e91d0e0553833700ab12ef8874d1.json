@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bb9723677376f96344d7b34f4c2a79275b11e91d0e0553833700ab12ef8874d1",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3324-1 calcule la réserve spéciale de participation sur le bénéfice réalisé en métropole et en Guadeloupe, Guyane, Martinique, Mayotte, La Réunion, Saint-Barthélemy et Saint-Martin, puis applique au bénéfice net le rapport des salaires à la valeur ajoutée (4°). D. 3324-2, rédigé en 2008, détermine cette valeur ajoutée en totalisant les postes du compte de résultat concourant à un bénéfice réalisé « en France métropolitaine et dans les départements d'outre-mer », à une époque où Saint-Barthélemy et Saint-Martin, détachés de la Guadeloupe en 2007, étaient encore assimilés. Le rapport salaires/valeur ajoutée doit porter sur le même périmètre que le bénéfice auquel il s'applique ; exclure ces collectivités du dénominateur seulement fausserait la formule au détriment de la cohérence voulue par la loi. Les postes rattachés à Saint-Barthélemy et Saint-Martin entrent donc dans la valeur ajoutée. Le décret doit être mis à jour pour reprendre l'énumération légale. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018533288", "analysis": "D3324-2 : périmètre ancien."},
+  {"article_id": "LEGIARTI000053544617", "analysis": "L3324-1 : périmètre élargi."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018533288", "LEGIARTI000053544617"], "facts": "Hôtel avec établissement à Saint-Barthélemy.", "source_outcome": "Postes inclus dans la valeur ajoutée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018533288", "LEGIARTI000053544617"], "facts": "Filiale en Polynésie française.", "source_outcome": "Exclue.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053544617"], "facts": "Capitaux propres négatifs.", "source_outcome": "Déduction de 5 % nulle.", "draft_outcome": "Même solution."}
+ ]
+}
