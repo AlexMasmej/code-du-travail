@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-06d6fad6050bbdebdb35ef3d731197aee0365d3846c7651629ee9835b819c108",
+ "conclusion": "regrouper",
+ "text": "Oui, dans la limite des quantités nécessaires aux fabrications en cours. R. 4462-2, 4°, définit le poste de travail comme la zone affectée à l'exécution d'une tâche, pouvant englober la zone de conservation temporaire des produits dans le flux associé. R. 4462-12, I, impose des installations pyrotechniques distinctes pour la conservation des substances ou objets explosifs, « à l'exception du stockage des quantités nécessaires aux fabrications en cours ». La conservation temporaire dans le flux, intégrée au poste de travail, correspond précisément à ce stockage d'en-cours : elle n'exige pas d'installation de conservation distincte. L'exception cesse dès que les quantités excèdent les besoins de la fabrication en cours ou que la conservation se détache du flux (stock tampon durable, réserve pour plusieurs postes) : une installation de conservation distincte redevient obligatoire. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000028140049", "analysis": "R4462-2, 4° : poste incluant la conservation temporaire."},
+  {"article_id": "LEGIARTI000028140484", "analysis": "R4462-12, I, 5° : exception des en-cours."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000028140049", "LEGIARTI000028140484"], "facts": "Détonateurs en attente au poste d'assemblage pour le lot du jour.", "source_outcome": "Pas d'installation distincte.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000028140049", "LEGIARTI000028140484"], "facts": "Réserve d'une semaine stockée près du poste.", "source_outcome": "Installation de conservation distincte.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000028140484"], "facts": "Contrôle d'objets dans le bâtiment de fabrication de substances.", "source_outcome": "Possible sous les deux conditions du II.", "draft_outcome": "Même solution."}
+ ]
+}
