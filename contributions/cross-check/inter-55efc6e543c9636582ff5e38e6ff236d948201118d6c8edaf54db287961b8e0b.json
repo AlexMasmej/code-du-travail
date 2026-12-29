@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-55efc6e543c9636582ff5e38e6ff236d948201118d6c8edaf54db287961b8e0b",
+ "conclusion": "regrouper",
+ "text": "Partiellement. R. 4451-3, 2°, limite les extrémités aux mains, avant-bras, pieds et chevilles : le genou n'en fait pas partie. R. 4451-6 fixe trois limites cumulatives : 20 mSv pour l'organisme entier (dose efficace), 500 mSv pour les extrémités et la peau, la limite cutanée s'appliquant à la dose moyenne sur toute surface de 1 cm², et 20 mSv pour le cristallin. Une exposition localisée au genou n'est donc pas contrôlée au titre des extrémités ; elle l'est au titre de la peau, pour la dose équivalente reçue par la peau du genou (moyennée sur 1 cm²), et contribue à la dose efficace pour l'organisme entier, dont la limite de 20 mSv reste applicable. Les tissus profonds du genou ne relèvent que de cette dernière. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037024991", "analysis": "R4451-6 : limites peau, extrémités, organisme."},
+  {"article_id": "LEGIARTI000047715479", "analysis": "R4451-3, 2° : définition des extrémités."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037024991", "LEGIARTI000047715479"], "facts": "Radiologue interventionnel exposé au genou.", "source_outcome": "Limite peau et dose efficace.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037024991", "LEGIARTI000047715479"], "facts": "Exposition aux mains.", "source_outcome": "Limite extrémités.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037024991"], "facts": "Exposition du cristallin.", "source_outcome": "20 mSv.", "draft_outcome": "Même solution."}
+ ]
+}
