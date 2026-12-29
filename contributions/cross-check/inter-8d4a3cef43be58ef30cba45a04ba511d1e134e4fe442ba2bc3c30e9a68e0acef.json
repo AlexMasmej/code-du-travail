@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8d4a3cef43be58ef30cba45a04ba511d1e134e4fe442ba2bc3c30e9a68e0acef",
+ "conclusion": "regrouper",
+ "text": "Oui, sur les deux points. L. 5212-13 énumère les bénéficiaires de l'obligation d'emploi : 1° travailleurs reconnus handicapés par la CDAPH, 2° victimes d'accident du travail ou de maladie professionnelle titulaires d'une rente (incapacité d'au moins 10 %), 3° titulaires d'une pension d'invalidité, 4° et 5° bénéficiaires du code des pensions militaires, 9° sapeurs-pompiers volontaires, 10° titulaires de la carte mobilité inclusion invalidité, 11° titulaires de l'AAH. R. 5212-1-5, II, vise « toute décision prise en application des 1° et 11° » : la référence aux catégories de personnes désigne les décisions qui confèrent la qualité correspondante, soit la reconnaissance de la qualité de travailleur handicapé et l'attribution de l'AAH, qui doivent mentionner les droits à l'insertion professionnelle. Le III énumère « selon le cas » les autorités qui délivrent l'attestation du I : la répartition se fait par la compétence de chacune pour la décision source. Pour un salarié du régime général titulaire d'une rente d'accident du travail (2°), la caisse primaire d'assurance maladie, qui notifie la rente, délivre l'attestation ; la MSA pour le régime agricole, les ministres pour les pensions militaires. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033220318", "analysis": "L5212-13 : catégories de bénéficiaires."},
+  {"article_id": "LEGIARTI000038789449", "analysis": "R5212-1-5 : décisions, attestations, autorités."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033220318", "LEGIARTI000038789449"], "facts": "Salarié du régime général avec rente AT de 15 %.", "source_outcome": "Attestation par la CPAM.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033220318", "LEGIARTI000038789449"], "facts": "Décision CDAPH de RQTH.", "source_outcome": "Mention des droits dans la décision.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000038789449"], "facts": "Gendarme pensionné militaire.", "source_outcome": "Ministre de l'intérieur.", "draft_outcome": "Même solution."}
+ ]
+}
