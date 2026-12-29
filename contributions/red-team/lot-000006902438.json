@@ -1,0 +1,139 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000006902438",
+  "findings": [
+    {
+      "target": "source",
+      "kind": "ambiguite",
+      "article_ids": [
+        "LEGIARTI000033020479",
+        "LEGIARTI000033020484",
+        "LEGIARTI000033020471",
+        "LEGIARTI000033020918",
+        "LEGIARTI000006902581",
+        "LEGIARTI000006902793",
+        "LEGIARTI000036262892",
+        "LEGIARTI000006902785",
+        "LEGIARTI000018533996"
+      ],
+      "facts": "Une société privée de maintenance d’ascenseurs emploie depuis le 1er septembre 2026, en contrat à durée indéterminée à temps complet, un aide-technicien né le 10 mars 2009, âgé de 17 ans. Un accord d’entreprise conclu en 2025 en application de L. 3121-11 met en place des astreintes dans son service, fixe leur organisation, les délais de prévenance et une compensation financière, sans règle propre aux salariés mineurs. Le mardi 17 novembre 2026, ce salarié travaille de 9 h à 12 h et de 13 h à 16 h. Selon une programmation remise le 26 octobre 2026, il est ensuite d’astreinte à son domicile de 16 h à 21 h, joignable par téléphone pour rejoindre un technicien en cas de panne. Aucun appel n’a lieu et il n’intervient pas. Il reprend le travail le mercredi 18 novembre à 7 h. Sa semaine ne dépasse ni huit heures par jour ni trente-cinq heures, et aucune dérogation au repos quotidien n’est invoquée.",
+      "reading_a": "L’astreinte ne compte pas dans le repos quotidien du jeune travailleur. L. 3121-10 ne prend en compte la période d’astreinte, hors intervention, que pour trois repos nommés : le repos quotidien « prévu à l’article L. 3131-1 » et les repos hebdomadaires de L. 3132-2 et L. 3164-2. Il cite donc le repos hebdomadaire des jeunes travailleurs sans citer leur repos quotidien, que L. 3164-1 fixe par une règle propre du titre VI (douze heures consécutives, quatorze avant seize ans), sanctionnée à part par R. 3165-7. Or l’astreinte reste une sujétion : le salarié doit être en mesure d’intervenir et reçoit pour cela une contrepartie (L. 3121-9). Faute de texte qui la compte dans le repos de L. 3164-1, ce repos court de 21 h à 7 h : dix heures.",
+      "reading_b": "L’astreinte compte dans ce repos. L. 3164-1 ne crée pas un repos distinct : il porte à douze heures la durée minimale du repos quotidien des salariés de moins de dix-huit ans (L. 3161-1), c’est-à-dire du repos que L. 3131-1 fixe à onze heures pour tout salarié. La règle de décompte de L. 3121-10, qui n’écarte que la durée d’intervention, suit ce repos quelle que soit sa durée, et la mention de L. 3164-2 montre que l’article vise aussi les jeunes travailleurs. Hors intervention, le salarié d’astreinte n’est ni sur son lieu de travail ni à la disposition permanente et immédiate de l’employeur (L. 3121-9). Le repos court de 16 h à 7 h : quinze heures.",
+      "consequence": "Lecture A : dix heures de repos au lieu des douze exigées. L’employeur méconnaît L. 3164-1, ce que R. 3165-7 punit de l’amende des contraventions de la cinquième classe, et le salarié ne pouvait pas reprendre avant 9 h. Lecture B : quinze heures, la reprise à 7 h est régulière. Pour un salarié de 18 ans placé dans la même situation, L. 3121-10 et L. 3131-1 donnent sans hésitation quinze heures pour onze exigées. Recherche d’une règle qui départage : les articles L. 3164-1 à L. 3164-9, R. 3164-1 à R. 3164-3 et R. 3165-1 à R. 3165-7 ne disent rien de l’astreinte, R. 3121-2 et R. 3121-3 ne traitent que du document récapitulatif et de la programmation, et aucun article du corpus qui emploie le mot « astreinte » au sens de L. 3121-9 ne vise les jeunes travailleurs. Compléter le renvoi de L. 3121-10 ou l’écarter revient à choisir entre la protection du mineur et la charge de l’employeur.",
+      "disposition": "arbitrage-requis"
+    }
+  ],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006902439",
+        "LEGIARTI000033020414",
+        "LEGIARTI000035653102",
+        "LEGIARTI000033020376",
+        "LEGIARTI000033020373",
+        "LEGIARTI000033020345",
+        "LEGIARTI000033020826"
+      ],
+      "facts": "Une société par actions simplifiée emploie 120 salariés dans un établissement unique. Sa directrice financière, salariée depuis le 1er mars 2023, siège au comité de direction, organise seule son emploi du temps, engage la société dans son domaine sans validation préalable et perçoit la troisième rémunération de l’entreprise. Elle n’a conclu aucune convention de forfait ; aucun accord ne fixe une autre semaine que la semaine civile ni n’aménage le temps de travail sur une période supérieure à la semaine. Du lundi 5 au dimanche 11 octobre 2026, elle travaille 52 heures, sans autorisation administrative de dépassement. Elle réclame des heures supplémentaires au-delà de 35 heures, invoque le plafond de 48 heures et demande ses congés payés. Variante : mêmes fonctions et même autonomie, mais sa rémunération est la quarantième de l’entreprise, au niveau médian des cadres.",
+      "expected": "Première hypothèse : les trois critères cumulatifs du cadre dirigeant sont réunis. Les titres II et III ne lui sont pas applicables : elle ne peut invoquer ni la durée légale de 35 heures et les heures supplémentaires, ni le plafond de 48 heures. Elle garde son droit à congé payé de deux jours et demi ouvrables par mois de travail effectif, qui relève du titre IV. Variante : le critère de rémunération manque, elle n’est pas cadre dirigeant. Les 17 heures accomplies au-delà de 35 heures sont des heures supplémentaires et les 52 heures dépassent de 4 heures le plafond de 48 heures, sans autorisation.",
+      "reasoning": "L. 3111-2 n’écarte que les titres II et III et exige à la fois l’indépendance dans l’emploi du temps, l’autonomie de décision et une rémunération dans les niveaux les plus élevés de l’entreprise ou de l’établissement. L. 3121-27, L. 3121-28 et L. 3121-20 figurent au titre II ; L. 3141-3 figure au titre IV, que l’exclusion ne vise pas. Dans la variante, la semaine court du lundi 0 heure au dimanche 24 heures (L. 3121-35) ; au-delà de 48 heures, seule l’autorisation administrative de L. 3121-21, donnée pour des circonstances exceptionnelles, permet le dépassement."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033020444",
+        "LEGIARTI000033020440",
+        "LEGIARTI000033020517",
+        "LEGIARTI000033020513",
+        "LEGIARTI000033020496",
+        "LEGIARTI000035653027"
+      ],
+      "facts": "Dans l’entrepôt d’une société privée de logistique, un préparateur de commandes de 30 ans travaille de jour, selon un horaire décompté en heures. Aucun accord d’entreprise, d’établissement ou de branche ni son contrat de travail ne prévoit de pause plus longue que la pause légale ou de rémunération des pauses. Lundi 16 novembre 2026, il travaille de 7 h à 13 h, s’arrête de 13 h à 13 h 20, puis travaille de 13 h 20 à 15 h ; pendant l’arrêt, il quitte son poste et se rend librement en salle de repos, sans consigne. Mardi 17 novembre, il travaille de 7 h à 12 h 45 sans interruption, puis quitte l’entreprise. Mercredi 18 novembre, il travaille de 7 h à 15 h avec seulement deux arrêts de dix minutes, à 10 h et à 13 h. Variante du lundi : pendant l’arrêt de 13 h à 13 h 20, il doit rester à son poste, radio allumée, pour décharger sans délai tout camion qui se présente.",
+      "expected": "Lundi : le travail quotidien atteint six heures à 13 h, la pause de vingt minutes consécutives est due et elle est donnée. Ce temps n’est pas du travail effectif et, faute d’accord ou de clause du contrat, les textes examinés n’imposent pas de le rémunérer. Mardi : avec 5 h 45 de travail, le seuil de six heures n’est pas atteint et L. 3121-16 n’impose aucune pause. Mercredi : deux arrêts de dix minutes ne font pas vingt minutes consécutives, la pause légale n’est pas donnée. Variante : l’arrêt est du temps de travail effectif, rémunéré et compté comme tel ; le contrôle ne dit pas s’il vaut encore pause au sens de L. 3121-16.",
+      "reasoning": "L. 3121-16 fixe un seuil atteint à six heures exactement et une durée minimale de vingt minutes d’un seul tenant ; L. 3121-17 ne permet à l’accord que d’allonger la pause. L. 3121-2 renvoie aux critères de L. 3121-1 : le salarié qui quitte son poste sans consigne peut vaquer librement à des occupations personnelles ; celui qui doit rester à son poste prêt à décharger reste à la disposition de l’employeur et se conforme à ses directives. La rémunération d’une pause qui n’est pas du travail effectif relève de l’accord (L. 3121-6) ou, à défaut, du contrat (L. 3121-8, 1°), absents ici."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033020507",
+        "LEGIARTI000033020493",
+        "LEGIARTI000035653027",
+        "LEGIARTI000033020517"
+      ],
+      "facts": "Un technicien de 40 ans, salarié d’une société privée de maintenance informatique dotée d’un comité social et économique, est rattaché à l’agence de Lyon, son lieu habituel de travail, à trente minutes de son domicile. Son horaire est de 9 h à 12 h et de 13 h à 17 h. Aucun accord d’entreprise, d’établissement ou de branche ne traite des déplacements. Après consultation du comité, l’employeur a fixé une contrepartie de 25 € par journée comportant un déplacement plus long que le trajet habituel. Mardi 17 novembre 2026, le technicien part de son domicile à 7 h, arrive chez un client à Paris à 10 h, y travaille de 10 h à 12 h et de 13 h à 17 h, repart à 17 h et rentre chez lui à 20 h. Il voyage seul en train, sans tâche à accomplir ni obligation de rester joignable. Variante : le client est à Villeurbanne, à trente minutes de son domicile, et le technicien y travaille selon son horaire habituel.",
+      "expected": "Ni l’aller ni le retour, de trois heures chacun, ne sont du temps de travail effectif : la journée en compte six heures. L’aller de trois heures dépasse le temps normal de trente minutes ; la contrepartie de 25 € est due. L’heure de trajet aller comprise dans l’horaire, de 9 h à 10 h, n’entraîne aucune perte de salaire : le salaire des sept heures de l’horaire est maintenu. Variante : le trajet égale le temps normal sans le dépasser, sur la borne ; il n’est pas du travail effectif et L. 3121-4 n’ouvre aucune contrepartie.",
+      "reasoning": "L. 3121-4 écarte du travail effectif le déplacement pour se rendre sur le lieu d’exécution du contrat ; le retour, accompli dans les mêmes conditions et hors de l’horaire, ne réunit pas davantage les critères de L. 3121-1, faute de directive et de sujétion. L. 3121-4 n’ouvre de contrepartie que si le temps « dépasse » le trajet normal et protège le salaire pour la part qui coïncide avec l’horaire. L. 3121-7 confie la contrepartie à l’accord ; à défaut, L. 3121-8, 3°, la fait déterminer par l’employeur après consultation du comité social et économique. Le contrôle ne porte pas sur le niveau de cette contrepartie."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033020484",
+        "LEGIARTI000033020479",
+        "LEGIARTI000035653046",
+        "LEGIARTI000033020918",
+        "LEGIARTI000033442091",
+        "LEGIARTI000033509910",
+        "LEGIARTI000033510029"
+      ],
+      "facts": "Une société privée d’exploitation de réseaux d’eau de 80 salariés, dotée d’un comité social et économique, n’est couverte par aucun accord d’entreprise, d’établissement ou de branche sur les astreintes ni sur le repos quotidien. Après avis du comité et information de l’agent de contrôle de l’inspection du travail, l’employeur a fixé l’organisation des astreintes et une compensation de 40 € par nuit. Un technicien de 35 ans, qui n’est pas travailleur de nuit, reçoit le lundi 26 octobre 2026, par lettre remise contre décharge datée, sa programmation : astreinte à son domicile du mardi 17 novembre 2026 à 18 h au mercredi 18 novembre à 7 h. Le 17 novembre, il travaille de 9 h à 12 h et de 13 h à 18 h ; il doit reprendre le 18 à 7 h. Hypothèse 1 : aucun appel. Hypothèse 2 : de 23 h à 1 h 30, il redémarre à distance, depuis son domicile, un automate de télégestion en défaut, sans accident ni danger ; l’employeur n’invoque aucun surcroît d’activité et ne saisit pas l’inspecteur du travail. Hypothèse 3 : de 23 h à 1 h 30, il isole à distance une canalisation rompue pour prévenir l’inondation imminente d’un local électrique ; l’employeur en informe l’inspecteur du travail.",
+      "expected": "Hypothèse 1 : les treize heures d’astreinte comptent comme repos, le minimum de onze heures consécutives est respecté et la reprise à 7 h est régulière ; les 40 € sont dus bien qu’il ne soit pas intervenu. La programmation, remise vingt-deux jours à l’avance par un moyen conférant date certaine, respecte le délai de quinze jours. Hypothèse 2 : les 2 h 30 d’intervention sont du travail effectif, payé en plus des 40 €. Il reste cinq heures de repos avant l’intervention et 5 h 30 après, soit 10 h 30 en tout : ni onze heures consécutives ni même onze heures au total. La reprise à 7 h méconnaît le repos quotidien ; onze heures consécutives après 1 h 30 mènent à 12 h 30. Hypothèse 3 : l’intervention reste du travail effectif, mais l’employeur peut, sous sa seule responsabilité, déroger au repos de onze heures et faire reprendre à 7 h, à condition d’attribuer un repos au moins équivalent.",
+      "reasoning": "L. 3121-12, 1° et 2°, et R. 3121-3 règlent la mise en place sans accord et le délai de prévenance. L. 3121-9 fait de l’astreinte une période distincte du travail effectif, compensée en elle-même, et de la seule intervention un temps de travail effectif. L. 3121-10 compte l’astreinte dans le repos quotidien « exception faite de la durée d’intervention », et L. 3131-1 exige des heures consécutives : une intervention au milieu de la nuit coupe le repos en deux plages. D. 3131-1, 2°, ouvre la dérogation pour prévenir un accident imminent, en informant l’inspecteur du travail, et D. 3131-2 la subordonne à un repos au moins équivalent ; le redémarrage d’un automate sans accident ni danger n’entre dans aucun de ses trois cas."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033020428",
+        "LEGIARTI000033020422",
+        "LEGIARTI000033509331",
+        "LEGIARTI000036483289",
+        "LEGIARTI000033509368",
+        "LEGIARTI000033471459"
+      ],
+      "facts": "Une société privée de montage de stands de 60 salariés applique un accord d’entreprise de 2024 qui permet, en cas d’activité accrue, de dépasser la durée quotidienne maximale de travail effectif sans la porter à plus de douze heures. Un monteur de 28 ans, dont le temps de travail est décompté en heures et qui n’est ni travailleur de nuit ni en forfait en jours, participe le vendredi 20 novembre 2026 au montage d’un salon, période d’activité accrue au sens de l’accord. Il travaille de 7 h à 13 h et de 14 h à 20 h. Variante 1 : il termine à 20 h 30. Variante 2 : même journée de 7 h à 13 h et de 14 h à 20 h, mais dans une entreprise que ne couvre aucun accord d’entreprise, d’établissement ou de branche sur ce dépassement. Dans les trois cas, l’employeur n’a adressé aucune demande à l’inspecteur du travail et n’invoque aucune urgence.",
+      "expected": "Journée de base : douze heures de travail effectif, sur le plafond de l’accord ; le dépassement de dix heures est régulier. Variante 1 : 12 h 30 excèdent ce que l’accord peut permettre ; sans dérogation de l’inspecteur du travail ni urgence, la durée quotidienne maximale est méconnue. Variante 2 : sans accord, les douze heures dépassent le maximum de dix heures et sont irrégulières, faute de dérogation ou d’urgence. Dans les deux variantes, l’employeur encourt l’amende des contraventions de la quatrième classe pour ce salarié.",
+      "reasoning": "L. 3121-18 fixe dix heures et n’admet que trois exceptions. Celle du 3° renvoie à L. 3121-19 : l’accord d’entreprise peut prévoir le dépassement en cas d’activité accrue tant que la durée n’est pas portée « à plus de douze heures », ce qui admet douze heures exactement et exclut 12 h 30. Les deux autres supposent une démarche absente des faits : demande à l’inspecteur du travail pour un surcroît temporaire d’activité (D. 3121-4 et D. 3121-5) ou urgence suivie d’une régularisation immédiate (D. 3121-6). R. 3124-3 sanctionne la méconnaissance de L. 3121-18 par salarié indûment employé."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000033020414",
+        "LEGIARTI000035653102",
+        "LEGIARTI000033020402",
+        "LEGIARTI000033020397",
+        "LEGIARTI000033020389",
+        "LEGIARTI000035653098",
+        "LEGIARTI000033020345",
+        "LEGIARTI000033471420"
+      ],
+      "facts": "Une société privée de conditionnement, dotée d’un comité social et économique, n’a ni accord fixant une autre semaine que la semaine civile, ni accord sur les durées maximales hebdomadaires, ni autorisation administrative de dépassement. Un opérateur de 45 ans, à temps complet, dont le temps de travail est décompté en heures et qui n’est ni travailleur de nuit ni en forfait en jours, travaille 48 heures par semaine pendant les six semaines du lundi 1er juin au dimanche 12 juillet 2026, puis 40 heures par semaine pendant les six semaines du lundi 13 juillet au dimanche 23 août 2026. Il travaille 35 heures par semaine pendant les douze semaines qui précèdent et les douze qui suivent. Variante 1 : il travaille 41 heures la semaine du 13 juillet. Variante 2 : il travaille 49 heures la semaine du 15 juin et 39 heures la semaine du 13 juillet.",
+      "expected": "Cas de base : aucune semaine ne dépasse 48 heures et, sur les douze semaines du 1er juin au 23 août, la moyenne est de 528 / 12 = 44 heures, sur la borne sans la dépasser ; toute autre période de douze semaines consécutives donne une moyenne plus faible. Les deux plafonds sont respectés. Variante 1 : la moyenne passe à 529 / 12, soit plus de 44 heures ; le plafond moyen est méconnu, faute d’accord ou d’autorisation administrative le portant à 46 heures. Variante 2 : la moyenne reste de 44 heures, mais la semaine de 49 heures dépasse le plafond de 48 heures, sans l’autorisation administrative qui seule pouvait le permettre. Dans les deux variantes, l’employeur encourt l’amende des contraventions de la quatrième classe pour ce salarié.",
+      "reasoning": "L. 3121-35 fixe la semaine du lundi 0 heure au dimanche 24 heures à défaut d’accord. L. 3121-20 est un plafond par semaine ; parmi les articles L. 3121-20 à L. 3121-26, seul L. 3121-21 permet de le dépasser, sur autorisation administrative, pour des circonstances exceptionnelles et sans excéder soixante heures. L. 3121-22 est un plafond moyen sur toute période de douze semaines consécutives : « ne peut dépasser quarante-quatre heures » admet 44 heures exactement. Il ne peut être porté à 46 heures que par l’accord de L. 3121-23 ou, à défaut, par l’autorisation de L. 3121-24, demandée après avis du comité social et économique (L. 3121-26). Les deux plafonds se contrôlent séparément. R. 3124-11 sanctionne la méconnaissance de L. 3121-20 à L. 3121-26 par salarié indûment employé."
+    }
+  ],
+  "cross_lot": [
+    {
+      "question": "L. 3121-20 fixe à quarante-huit heures la durée maximale hebdomadaire de travail « au cours d’une même semaine » et L. 3121-22 plafonne à quarante-quatre heures la durée hebdomadaire calculée sur une période quelconque de douze semaines consécutives, sauf dans les cas prévus aux articles L. 3121-23 à L. 3121-25, sans dire quand la semaine commence. L. 3121-35 la fait débuter le lundi à 0 heure et se terminer le dimanche à 24 heures, sauf stipulations contraires d’une convention ou d’un accord mentionné à L. 3121-32, qui permet à une convention ou un accord collectif d’entreprise ou d’établissement ou, à défaut, à une convention ou un accord de branche de fixer une période de sept jours consécutifs constituant la semaine pour l’application du chapitre. Un renvoi de ces deux plafonds vers L. 3121-32 et L. 3121-35 rendrait-il visible la semaine à retenir pour les durées maximales, sans modifier les plafonds ?",
+      "article_ids": [
+        "LEGIARTI000033020414",
+        "LEGIARTI000033020402",
+        "LEGIARTI000033020397",
+        "LEGIARTI000033020389",
+        "LEGIARTI000033020386",
+        "LEGIARTI000033020359",
+        "LEGIARTI000033020345"
+      ]
+    },
+    {
+      "question": "L. 3121-14 permet à une convention ou un accord de branche étendu d’instituer une durée du travail équivalente à la durée légale pour les professions et emplois déterminés comportant des périodes d’inaction que vise L. 3121-13, et lui fait déterminer la rémunération de ces périodes ; à défaut d’un tel accord, L. 3121-15 permet d’instituer le régime par décret en Conseil d’État. Le 6° de L. 2253-1 range, parmi d’autres mesures relatives à la durée du travail, « les mesures énoncées à l’article L. 3121-14 » dans les matières où les stipulations de la convention de branche ou de l’accord couvrant un champ territorial ou professionnel plus large prévalent sur la convention d’entreprise conclue antérieurement ou postérieurement à la date de leur entrée en vigueur, sauf lorsque la convention d’entreprise assure des garanties au moins équivalentes, appréciées par ensemble de garanties se rapportant à la même matière. Cette réserve permet-elle à une convention d’entreprise de fixer elle-même une durée équivalente ou la rémunération des périodes d’inaction, ou seulement d’améliorer les garanties d’un régime institué par la branche étendue ou par décret ?",
+      "article_ids": [
+        "LEGIARTI000033020461",
+        "LEGIARTI000033020457",
+        "LEGIARTI000033020453",
+        "LEGIARTI000036761771"
+      ]
+    },
+    {
+      "question": "L. 3121-16 accorde au salarié un temps de pause d’au moins vingt minutes consécutives dès que le temps de travail quotidien atteint six heures, et L. 3121-17 permet à une convention ou un accord d’entreprise ou d’établissement ou, à défaut, à une convention ou un accord de branche de fixer un temps de pause supérieur. Pour les jeunes travailleurs, L. 3162-3 interdit toute période de travail effectif ininterrompue de plus de quatre heures et demie et accorde au moins trente minutes consécutives de pause lorsque le temps de travail quotidien est supérieur à quatre heures et demie. Un renvoi de L. 3121-16 vers L. 3162-3 rendrait-il visibles le seuil et la durée de pause applicables aux jeunes travailleurs, sans fusionner les deux règles ?",
+      "article_ids": [
+        "LEGIARTI000033020444",
+        "LEGIARTI000033020440",
+        "LEGIARTI000006902788"
+      ]
+    }
+  ]
+}
