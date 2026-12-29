@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5fcee770d117d71ba6966351636879e2fe02814dd2a3109daed5802fde787f60",
+ "conclusion": "regrouper",
+ "text": "Non. R. 4452-5 interdit que l'exposition dépasse les valeurs limites de l'annexe I pour les rayonnements incohérents « autres que ceux émis par les sources naturelles de rayonnement optique ». R. 4452-1, 5°, définit ces valeurs comme garantissant la protection des travailleurs « exposés à des sources artificielles ». R. 4452-31 fait verser au dossier médical, pour le travailleur susceptible d'être exposé à des rayonnements optiques artificiels dépassant ces valeurs, la fiche d'exposition et le suivi. Le chapitre, qui transpose la directive 2006/25/CE sur les rayonnements optiques artificiels, mesure l'exposition source artificielle par source artificielle : la part solaire n'entre pas dans le calcul, et le dépassement résultant seulement de l'addition du soleil ne caractérise pas un dépassement au sens de R. 4452-5 ni ne déclenche R. 4452-31. Le rayonnement solaire relève de l'évaluation générale des risques (L. 4121-1 et suivants, hors lot), qui doit tenir compte du cumul pour définir les mesures de prévention. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000022442856", "analysis": "R4452-5 : sources naturelles exclues."},
+  {"article_id": "LEGIARTI000022442868", "analysis": "R4452-1 : VLE pour sources artificielles."},
+  {"article_id": "LEGIARTI000033769493", "analysis": "R4452-31 : suivi si dépassement artificiel."},
+  {"article_id": "LEGIARTI000040477365", "analysis": "Annexe I : valeurs limites incohérentes."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000022442856", "LEGIARTI000022442868", "LEGIARTI000033769493", "LEGIARTI000040477365"], "facts": "Soudeur dont la source artificielle seule dépasse l'annexe I.", "source_outcome": "Dépassement et suivi.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000022442856", "LEGIARTI000022442868", "LEGIARTI000033769493", "LEGIARTI000040477365"], "facts": "Dépassement dû seulement au cumul avec le soleil.", "source_outcome": "Pas de dépassement au sens du chapitre.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000022442856"], "facts": "Travail en extérieur sans source artificielle.", "source_outcome": "Hors chapitre.", "draft_outcome": "Même solution."}
+ ]
+}
