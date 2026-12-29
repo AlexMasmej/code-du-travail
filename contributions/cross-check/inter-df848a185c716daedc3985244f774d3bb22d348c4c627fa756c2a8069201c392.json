@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-df848a185c716daedc3985244f774d3bb22d348c4c627fa756c2a8069201c392",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 1111-3 exclut du calcul des effectifs les apprentis, les titulaires de CIE et de CAE pendant l'aide, et ceux de contrats de professionnalisation, mais les réintègre « pour l'application des dispositions légales relatives à la tarification des risques d'accidents du travail et de maladies professionnelles ». R. 1111-1, pris en application de L. 1111-2 (hors lot), écarte du calcul de l'effectif de l'entreprise utilisatrice, pour les mêmes dispositions de tarification qui se réfèrent à une condition d'effectif, les salariés mis à disposition par une entreprise de travail temporaire, un groupement d'employeurs ou une association intermédiaire. Les deux règles portent sur le même objet (l'effectif servant à déterminer le mode de tarification AT-MP) et se complètent sans se contredire : les salariés dont l'entreprise est l'employeur juridique et qui supportent son risque comptent, même s'ils sont exclus des autres seuils ; les salariés mis à disposition, dont le risque est tarifé chez leur employeur, ne comptent pas chez l'utilisateur. Une présentation commune de l'effectif de tarification serait cohérente. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000031565369", "analysis": "L1111-3 : apprentis comptés pour la tarification."},
+  {"article_id": "LEGIARTI000041455681", "analysis": "R1111-1 : mis à disposition exclus."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000031565369", "LEGIARTI000041455681"], "facts": "Entreprise avec dix apprentis.", "source_outcome": "Comptés pour la tarification.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000031565369", "LEGIARTI000041455681"], "facts": "Utilisateur de vingt intérimaires.", "source_outcome": "Non comptés pour la tarification.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000031565369"], "facts": "Seuil de cinquante salariés pour le CSE.", "source_outcome": "Apprentis exclus.", "draft_outcome": "Même solution."}
+ ]
+}
