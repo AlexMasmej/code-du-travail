@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5e1fc83311e640c9462e7c6485e2274439f01d37ba2699fee45fbf628d6faa84",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 6233-1 permet au centre de formation d'apprentis de faire dispenser ses enseignements dans une unité de formation par apprentissage créée par convention avec un établissement d'enseignement, qui en a la responsabilité pédagogique. R. 6233-1 impose que la convention soit conclue pour une durée « au moins égale à celle du cycle de la formation » pour laquelle elle a été ouverte, afin que chaque apprenti engagé puisse achever son cycle et obtenir la certification. Lorsque l'unité est ouverte pour plusieurs formations, la règle doit être satisfaite pour chacune : seule une durée au moins égale au cycle le plus long le permet. Une convention plus courte priverait les apprentis de la formation la plus longue de la garantie du texte. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037386059", "analysis": "L6233-1 : UFA par convention."},
+  {"article_id": "LEGIARTI000039355540", "analysis": "R6233-1 : durée du cycle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037386059", "LEGIARTI000039355540"], "facts": "UFA ouverte pour un BTS (2 ans) et une licence pro (1 an).", "source_outcome": "Convention d'au moins deux ans.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037386059", "LEGIARTI000039355540"], "facts": "UFA pour une seule formation d'un an.", "source_outcome": "Au moins un an.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000037386059"], "facts": "Contenu pédagogique de l'UFA.", "source_outcome": "Responsabilité de l'établissement.", "draft_outcome": "Même solution."}
+ ]
+}
