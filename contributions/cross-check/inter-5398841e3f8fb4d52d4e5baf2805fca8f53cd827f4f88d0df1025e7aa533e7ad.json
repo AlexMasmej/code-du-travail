@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5398841e3f8fb4d52d4e5baf2805fca8f53cd827f4f88d0df1025e7aa533e7ad",
+ "conclusion": "garder-distinct",
+ "text": "Non, elles se complètent sans se recouvrir. L. 8113-7, quatrième alinéa, permet à l'agent de contrôle, lorsqu'il constate une infraction passible d'une amende administrative (notamment L. 8115-1) et qu'il « n'a pas dressé un procès-verbal à l'attention du procureur », d'adresser un rapport à l'autorité administrative : c'est une condition d'aiguillage, propre à l'agent, au stade de la constatation. L. 8115-1 subordonne l'avertissement ou l'amende prononcés par l'autorité administrative à « l'absence de poursuites pénales » : condition appréciée au stade de la décision, qui dépend du ministère public. Les deux ne coïncident pas : des poursuites peuvent être engagées sans procès-verbal de l'inspecteur (sur plainte, enquête de police, procès-verbal d'un autre agent), ce qui fait obstacle à l'amende malgré un rapport régulier ; inversement, un procès-verbal transmis peut être classé sans suite, sans que l'agent puisse alors, selon la lettre de L. 8113-7, adresser un rapport pour les mêmes faits. Les deux conditions jouent cumulativement, chacune à son stade. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000032376386", "analysis": "L8113-7 : rapport faute de procès-verbal."},
+  {"article_id": "LEGIARTI000054335756", "analysis": "L8115-1 : absence de poursuites."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000032376386", "LEGIARTI000054335756"], "facts": "Dépassement de durée, rapport, pas de poursuites.", "source_outcome": "Amende possible.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000032376386", "LEGIARTI000054335756"], "facts": "Rapport mais poursuites sur plainte du salarié.", "source_outcome": "Amende exclue.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000054335756"], "facts": "Absence de DUERP.", "source_outcome": "Amende ou avertissement.", "draft_outcome": "Même solution."}
+ ]
+}
