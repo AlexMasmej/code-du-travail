@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d31deab7c0f5fb18a03333a745c6df111fff9f95f506830467f9f9f7b7f0768a",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3141-33 permet aux caisses de congés payés de nommer des contrôleurs dotés des pouvoirs des agents de contrôle de l'inspection du travail ; ils sont agréés, et « cet agrément est révocable à tout moment », sans que la loi désigne l'autorité compétente. D. 3141-11 confie la délivrance de l'agrément, pour cinq ans au plus et renouvelable, au préfet du département où se trouve le siège de la caisse. En l'absence de texte contraire, l'autorité qui délivre un acte est compétente pour le retirer ou l'abroger (parallélisme des compétences) : la révocation relève donc du même préfet, par arrêté. Elle doit être motivée, s'agissant d'une décision défavorable retirant une autorisation, et précédée d'une procédure contradictoire permettant au contrôleur de présenter ses observations, sauf urgence. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018534285", "analysis": "D3141-11 : préfet du siège délivre."},
+  {"article_id": "LEGIARTI000033008685", "analysis": "L3141-33 : agrément révocable."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018534285", "LEGIARTI000033008685"], "facts": "Contrôleur agréé pour cinq ans.", "source_outcome": "Agrément par le préfet du siège.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018534285", "LEGIARTI000033008685"], "facts": "Divulgation d'un secret de fabrication.", "source_outcome": "Révocation par le même préfet.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018534285"], "facts": "Agrément arrivé à échéance.", "source_outcome": "Renouvellement nécessaire.", "draft_outcome": "Même solution."}
+ ]
+}
