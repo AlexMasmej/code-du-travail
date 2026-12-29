@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ca1a60e3cd654044ad36a33ae227d625915846ac0808404beab0f78ebf203f7a",
+ "conclusion": "regrouper",
+ "text": "Le nombre suit la liste. L. 2122-9 fait dépendre la représentativité nationale et interprofessionnelle d'une mesure d'audience quadriennale (8 % des suffrages), de sorte que le nombre d'organisations représentatives peut varier d'un cycle à l'autre. R. 2272-15, 5°, compose la sous-commission de l'emploi, de l'orientation et de la formation professionnelles de « cinq membres titulaires représentant les salariés [...] à raison d'un par organisation syndicale représentative ». Le chiffre de cinq traduit la liste en vigueur lors de la rédaction ; la règle opératoire est « un par organisation ». Si la liste change, chaque organisation représentative conserve un siège et le nombre suit : quatre sièges pour quatre organisations, six pour six, une organisation non représentative ne pouvant siéger et une organisation représentative ne pouvant être exclue. Le même raisonnement vaut pour les trois sièges employeurs du 6°. Une rédaction sans chiffre éviterait la discordance. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000035653166", "analysis": "L2122-9 : représentativité mesurée tous les quatre ans."},
+  {"article_id": "LEGIARTI000043672696", "analysis": "R2272-15, 5° : cinq, un par organisation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035653166", "LEGIARTI000043672696"], "facts": "Quatre organisations représentatives après un cycle.", "source_outcome": "Quatre sièges salariés.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035653166", "LEGIARTI000043672696"], "facts": "Cinq organisations représentatives.", "source_outcome": "Cinq sièges.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000035653166"], "facts": "Organisation à 7 % des suffrages.", "source_outcome": "Non représentative.", "draft_outcome": "Même solution."}
+ ]
+}
