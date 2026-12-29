@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-d339f658cffa46d1b1e92b92e23147cc9ed8816a1baba549882c52aa75437d8d",
+ "conclusion": "garder-distinct",
+ "text": "Oui. L'annexe III, issue de la renumérotation de 2010 du titre V, établit une table de correspondance entre anciennes et nouvelles numérotations : elle a attribué alors les numéros R. 4451-99 et R. 4451-144 à d'anciens articles (déclaration d'événement significatif, exposition à la radioactivité naturelle). Ces numéros ont depuis été réattribués lors de la refonte du chapitre en 2018 puis 2025. R. 4451-146, en vigueur depuis le 1er janvier 2025, confie au CEA la production de dosimètres pour les intervenants « du second groupe défini à l'article R. 4451-99 » et les travailleurs exposés « dans les conditions de l'article R. 4451-144 ». Les textes actuels correspondent exactement à ces objets : R. 4451-99 répartit les intervenants en situation d'urgence radiologique en premier et second groupes ; R. 4451-144 vise les travailleurs exposés durablement après une situation d'urgence. Le renvoi se lit d'après les articles en vigueur ; la table de 2010, historique, ne commande pas la lecture des renvois postérieurs. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000027298793", "analysis": "Annexe III : table de 2010."},
+  {"article_id": "LEGIARTI000037024334", "analysis": "R4451-99 : second groupe."},
+  {"article_id": "LEGIARTI000050921811", "analysis": "R4451-146 : dosimètres CEA."},
+  {"article_id": "LEGIARTI000050926721", "analysis": "R4451-144 : exposition durable."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000027298793", "LEGIARTI000037024334", "LEGIARTI000050921811", "LEGIARTI000050926721"], "facts": "Intervenant du second groupe.", "source_outcome": "Dosimètre CEA.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000027298793", "LEGIARTI000037024334", "LEGIARTI000050921811", "LEGIARTI000050926721"], "facts": "Lecture via la table de 2010.", "source_outcome": "Écartée, numéros réattribués.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050926721"], "facts": "Salarié en zone délimitée par le préfet.", "source_outcome": "Évaluation et prévention.", "draft_outcome": "Même solution."}
+ ]
+}
