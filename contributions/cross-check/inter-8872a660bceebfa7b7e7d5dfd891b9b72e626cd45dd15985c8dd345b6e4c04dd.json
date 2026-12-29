@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8872a660bceebfa7b7e7d5dfd891b9b72e626cd45dd15985c8dd345b6e4c04dd",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7123-21 substitue l'utilisateur à l'agence de mannequins, en cas d'insuffisance de la « garantie financière », pour le paiement des sommes restant dues aux salariés et aux organismes de sécurité sociale au titre de la prestation accomplie pour son compte. R. 7123-38 met en œuvre cette substitution en cas d'insuffisance de la « caution » : il précise les sommes visées (renvoi à R. 7123-20, hors lot), écarte les conventions contraires, organise la demande de paiement par lettre recommandée ou remise contre récépissé émanant du salarié, de l'organisme ou du mandataire judiciaire, et impose à l'utilisateur de payer dans les dix jours de la réception. La garantie financière des agences de mannequins prend la forme d'un engagement de caution (R. 7123-14 et suivants, hors lot) : les deux termes désignent la même sûreté, la loi visant l'obligation et le règlement l'instrument qui la réalise. Le lecteur de L. 7123-21 doit donc être orienté vers R. 7123-38, qui donne à la substitution son mode d'emploi et son délai. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006904620", "analysis": "L7123-21 : substitution de l'utilisateur."},
+  {"article_id": "LEGIARTI000018521546", "analysis": "R7123-38 : demande et délai de dix jours."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006904620", "LEGIARTI000018521546"], "facts": "Agence défaillante, caution épuisée.", "source_outcome": "Utilisateur paie sous dix jours.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006904620", "LEGIARTI000018521546"], "facts": "Liquidation, demande du liquidateur.", "source_outcome": "Même délai.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018521546"], "facts": "Clause excluant la substitution.", "source_outcome": "Clause inopposable.", "draft_outcome": "Même solution."}
+ ]
+}
