@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-099dcf5708b8657a4d8bda4b440a89adaf5cb49a21ffa845fd7690f9af637c50",
+ "conclusion": "regrouper",
+ "text": "En partie. R. 1235-1, I, fait adresser par le greffier du conseil de prud'hommes à France Travail, « à l'expiration du délai d'appel », une copie certifiée du jugement ordonnant d'office le remboursement des allocations de chômage, en précisant s'il a été frappé d'appel. R. 1461-1 donne la durée de ce délai : un mois. Il ne donne pas son point de départ, qui relève du code de procédure civile (hors corpus) : le délai court en principe à compter de la notification du jugement à chaque partie, faite par le greffe en matière prud'homale. Le lecteur de R. 1235-1 doit donc être orienté vers R. 1461-1 pour la durée, et vers la règle générale de procédure pour le point de départ ; en pratique, l'envoi ne peut intervenir qu'après l'expiration du délai pour la dernière partie à qui le jugement a été notifié. Une mention expresse (« un mois à compter de la notification ») dans R. 1235-1 ou R. 1461-1 lèverait l'incertitude. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000032580273", "analysis": "R1461-1 : un mois, sans point de départ."},
+  {"article_id": "LEGIARTI000049816303", "analysis": "R1235-1 : envoi après le délai d'appel."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000032580273", "LEGIARTI000049816303"], "facts": "Jugement notifié aux deux parties le même jour.", "source_outcome": "Envoi un mois après.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000032580273", "LEGIARTI000049816303"], "facts": "Notifications à des dates différentes.", "source_outcome": "Envoi après le dernier délai.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000049816303"], "facts": "Remboursement ordonné par la cour d'appel.", "source_outcome": "Envoi par le greffe de la cour.", "draft_outcome": "Même solution."}
+ ]
+}
