@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-af57459210a76dbbb93c49b73ab025d839f6088859e37ccdd73ca6d36f14dec5",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7232-1-2 dispense de la condition d'activité exclusive (posée notamment par L. 7233-2) diverses catégories (associations intermédiaires, régies de quartier, CCAS, organismes conventionnés, établissements médico-sociaux, petites entreprises) « pour leurs activités d'aide à domicile », ou pour certaines autres activités désignées. L. 7233-2 accorde le taux réduit de TVA et le crédit d'impôt pour l'emploi d'un salarié à domicile (code général des impôts, hors corpus) à l'organisme qui exerce à titre exclusif une activité de services à la personne ou « est dispensé du respect de cette condition en application de l'article L. 7232-1-2 ». La dispense est délimitée par activité : elle ne fait pas des autres activités de l'organisme des services à la personne. L'avantage fiscal suit donc la même limite : il ne porte que sur les activités d'aide à domicile (ou les activités visées par la dispense applicable), et non sur les activités non couvertes, qui suivent leur régime propre, ce qui suppose une comptabilisation distincte. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048843938", "analysis": "L7233-2 : avantages fiscaux, dispensés inclus."},
+  {"article_id": "LEGIARTI000048843974", "analysis": "L7232-1-2 : dispense par activité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048843938", "LEGIARTI000048843974"], "facts": "Entreprise exclusive de ménage à domicile.", "source_outcome": "Avantages sur toute l'activité.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048843938", "LEGIARTI000048843974"], "facts": "CCAS avec aide à domicile et autres missions.", "source_outcome": "Avantages limités à l'aide à domicile.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048843974"], "facts": "Micro-entrepreneur à 35 % d'activité accessoire.", "source_outcome": "Pas de dispense.", "draft_outcome": "Même solution."}
+ ]
+}
