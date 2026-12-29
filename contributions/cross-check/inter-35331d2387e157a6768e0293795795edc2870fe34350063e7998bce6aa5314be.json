@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-35331d2387e157a6768e0293795795edc2870fe34350063e7998bce6aa5314be",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 5213-13-3 permet aux entreprises adaptées de travail temporaire de conclure avec des travailleurs handicapés des contrats de mission dérogatoires (jusqu'à vingt-quatre mois, durée hebdomadaire réduite) et leur impose un accompagnement renforcé ; il écarte le délai de carence entre deux contrats de mission conclus avec le même salarié « durant son parcours d'accompagnement ». R. 5213-86-3, pris pour l'application de ce régime, définit cet accompagnement comme un parcours individualisé (diagnostic, formation, missions adaptées, expériences auprès d'autres employeurs), qui couvre aussi les périodes entre les missions. Le « parcours d'accompagnement » de la loi est ce parcours : il commence avec le diagnostic initial et prend fin à la sortie du dispositif (accès à un emploi durable, abandon ou terme fixé). Entre ces bornes, les missions successives peuvent s'enchaîner sans délai de carence ; une mission conclue après la fin du parcours relève du droit commun de L. 1251-36. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000048589910", "analysis": "L5213-13-3 : carence écartée durant le parcours."},
+  {"article_id": "LEGIARTI000049127259", "analysis": "R5213-86-3 : parcours individualisé."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048589910", "LEGIARTI000049127259"], "facts": "Deux missions successives pendant le parcours.", "source_outcome": "Pas de carence.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048589910", "LEGIARTI000049127259"], "facts": "Mission après sortie du parcours.", "source_outcome": "Carence de droit commun.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000048589910"], "facts": "Embauche en CDD de trois mois par l'utilisateur.", "source_outcome": "Pas de carence.", "draft_outcome": "Même solution."}
+ ]
+}
