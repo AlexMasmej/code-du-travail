@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-218a2c967e7c1838d275310d30430cdddc93d454433a7fc464d94c9f95a0f84f",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5323-12, inchangé depuis 2008, rend l'organisme privé de placement qui a conclu un contrat de prestations avec un organisme du service public de l'emploi destinataire du « projet personnalisé d'accès à l'emploi prévu par les articles R. 5411-14 à R. 5411-16 ». Depuis la loi pour le plein emploi (2025), ces articles règlent le contrat d'engagement qui a remplacé le PPAE : actualisation (R. 5411-14), plan d'action pouvant être mis en œuvre par d'autres organismes que le référent, sous sa coordination (R. 5411-15), conventions avec les organismes du réseau fixant les règles de suivi et d'échange d'informations (R. 5411-16). Le renvoi aux mêmes articles et la continuité de fonction (document fixant le parcours du demandeur) conduisent à lire « projet personnalisé » comme désignant le contrat d'engagement. L'organisme privé chargé de l'accompagnement doit en disposer pour exécuter sa prestation ; la transmission reste limitée aux données nécessaires. Une mise à jour terminologique de R. 5323-12 est souhaitable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018525268", "analysis": "R5323-12 : destinataire du PPAE."},
+  {"article_id": "LEGIARTI000050929359", "analysis": "R5411-16 : conventions et échanges."},
+  {"article_id": "LEGIARTI000050929365", "analysis": "R5411-15 : plan d'action, autres organismes."},
+  {"article_id": "LEGIARTI000050929371", "analysis": "R5411-14 : actualisation du contrat."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018525268", "LEGIARTI000050929359", "LEGIARTI000050929365", "LEGIARTI000050929371"], "facts": "Prestataire privé chargé d'un demandeur.", "source_outcome": "Reçoit le contrat d'engagement.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018525268", "LEGIARTI000050929359", "LEGIARTI000050929365", "LEGIARTI000050929371"], "facts": "Organisme privé sans contrat de prestations.", "source_outcome": "Pas destinataire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000050929371"], "facts": "Contrat actualisé en cours de prestation.", "source_outcome": "Version actualisée transmise.", "draft_outcome": "Même solution."}
+ ]
+}
