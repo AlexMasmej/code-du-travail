@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-9812a0e5058186881a0c4a2bf904ce26230bb75e868ebd821860774eb8698e90",
+ "conclusion": "regrouper",
+ "text": "Oui, tant que le paiement intervient avant le titre exécutoire et dans le délai légal. R. 8253-2, deuxième alinéa, réduit le plafond de l'amende administrative de L. 8253-1 à 2 000 fois le taux horaire du minimum garanti lorsque l'employeur s'est acquitté « spontanément » des salaires et indemnités de L. 8252-2 « dans les conditions prévues par les articles R. 8252-6 et R. 8252-7 » (hors lot), c'est-à-dire par versement dans le délai de L. 8252-4 (hors lot), le cas échéant sur le compte ouvert par l'Office français de l'immigration et de l'intégration. R. 8252-8 prévoit, pour le salarié retenu, assigné ou parti, un simple rappel de l'office invitant l'employeur à verser sans délai sur ce compte, puis, à défaut de règlement au terme du délai de L. 8252-4, l'émission d'un titre exécutoire. Le rappel est une information, non une mesure de contrainte : le paiement effectué à sa suite, dans le délai légal et selon les modalités de R. 8252-6 et R. 8252-7, reste spontané. Il cesse de l'être lorsque les sommes sont recouvrées en vertu du titre exécutoire. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000024885984", "analysis": "R8252-8 : rappel puis titre exécutoire."},
+  {"article_id": "LEGIARTI000050031269", "analysis": "R8253-2 : réduction si paiement spontané."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000024885984", "LEGIARTI000050031269"], "facts": "Paiement avant tout rappel.", "source_outcome": "Plafond réduit.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024885984", "LEGIARTI000050031269"], "facts": "Paiement dans le délai après rappel.", "source_outcome": "Plafond réduit.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024885984"], "facts": "Paiement après titre exécutoire.", "source_outcome": "Pas de réduction.", "draft_outcome": "Même solution."}
+ ]
+}
