@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ad3880c9b761894ab27668b1b73f62edcd65583d83321b33e15a3bee37612752",
+ "conclusion": "garder-distinct",
+ "text": "Non : la participation n'existe pas dans ce cas, et la substitution ne peut lui donner un objet. La participation de l'employeur est prévue au 1° du I de L. 6332-14 pour les diplômes de niveau 6 et plus, et minore la prise en charge au niveau fixé par les branches. Lorsque l'employeur est établi dans le pays frontalier, la partie pratique y est réalisée : L. 6235-5, II, 1°, écarte alors le 1° du I de L. 6332-14, et le III, 1°, substitue une prise en charge des frais du CFA au montant fixé par arrêté. D. 6235-17, 1°, remplace pour R. 6332-25 la référence « au niveau de prise en charge du 1° du I » ou « à l'article L. 6332-14 » par celle du 1° du III de L. 6235-5 : il vise le montant versé au CFA. Appliqué à « la participation mentionnée à l'article L. 6332-14 » du III de R. 6332-25, il produirait une référence dépourvue de sens, le forfait n'étant pas une participation. Faute de base légale, aucune participation n'est déduite de l'avance ni exigée au solde. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000046781516", "analysis": "L6235-5 : 1° du I écarté, forfait du III."},
+  {"article_id": "LEGIARTI000051395735", "analysis": "D6235-17, 1° : substitution de référence."},
+  {"article_id": "LEGIARTI000051821081", "analysis": "R6332-25, III : avance moins participation."},
+  {"article_id": "LEGIARTI000052437380", "analysis": "L6332-14, I, 1° : participation niveau 6."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000046781516", "LEGIARTI000051395735", "LEGIARTI000051821081", "LEGIARTI000052437380"], "facts": "Apprenti en master chez un employeur luxembourgeois, CFA français.", "source_outcome": "Forfait arrêté, sans participation.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000046781516", "LEGIARTI000051395735", "LEGIARTI000051821081", "LEGIARTI000052437380"], "facts": "Apprenti en master chez un employeur français.", "source_outcome": "Participation déduite de l'avance.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000052437380"], "facts": "Apprenti en BTS.", "source_outcome": "Pas de participation, niveau 5.", "draft_outcome": "Même solution."}
+ ]
+}
