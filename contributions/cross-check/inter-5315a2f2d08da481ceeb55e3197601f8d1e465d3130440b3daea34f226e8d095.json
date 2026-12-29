@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5315a2f2d08da481ceeb55e3197601f8d1e465d3130440b3daea34f226e8d095",
+ "conclusion": "arbitrage-requis",
+ "text": "Le texte ne le prévoit pas. L. 4163-7, I, 4°, permet au titulaire du compte professionnel de prévention d'affecter ses points au financement d'un projet de reconversion professionnelle vers un emploi non exposé. D. 6123-26-1 organise trois dotations versées par France compétences aux commissions paritaires interprofessionnelles régionales : I, fonds d'investissement dans la prévention de l'usure professionnelle, avec reversement à France compétences des crédits non engagés dans l'exercice et restitution au fonds ; II, projets de reconversion du compte professionnel de prévention, versés selon les besoins transmis, sans clause de reversement ; III, projets de transition professionnelle. Le reversement du I est rattaché au fonds d'usure et à l'article R. 251-6-4 du code de la sécurité sociale : il ne peut être étendu d'office au II. Le versement selon les besoins limite les excédents, mais le sort des crédits non engagés au titre du II (reversement, report, imputation sur l'exercice suivant) n'est pas réglé. Un arbitrage est requis.",
+ "sources": [
+  {"article_id": "LEGIARTI000047452226", "analysis": "L4163-7, I, 4° : reconversion."},
+  {"article_id": "LEGIARTI000051777197", "analysis": "D6123-26-1 : dotations, reversement au I seul."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000047452226", "LEGIARTI000051777197"], "facts": "Commission régionale avec crédits C2P non engagés en fin d'exercice.", "source_outcome": "Sort des crédits non réglé.", "draft_outcome": "Arbitrage."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000047452226", "LEGIARTI000051777197"], "facts": "Crédits du fonds d'usure non engagés.", "source_outcome": "Reversés à France compétences.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047452226"], "facts": "Salarié ne relevant plus des catégories exposées.", "source_outcome": "Utilisation au 4° impossible.", "draft_outcome": "Même solution."}
+ ]
+}
