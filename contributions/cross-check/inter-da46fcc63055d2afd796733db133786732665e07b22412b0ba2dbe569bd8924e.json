@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-da46fcc63055d2afd796733db133786732665e07b22412b0ba2dbe569bd8924e",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 6323-14-1-1 encadre le projet de transition professionnelle de L. 6323-17-1, troisième alinéa (hors lot), ouvert aux salariés exposés à certains risques professionnels pour leur permettre de se reconvertir vers un métier moins exposé : « en cas de doute sur un ou plusieurs risques professionnels mentionnés à l'article L. 4161-1 » concernant le métier visé, la commission paritaire interprofessionnelle régionale peut renvoyer le demandeur vers un conseiller en évolution professionnelle qui vérifie que le métier n'est « pas soumis à un risque professionnel ». L. 4161-1, I, énumère les facteurs de risques professionnels du titre relatif au compte professionnel de prévention (contraintes physiques, environnement agressif, rythmes de travail). La vérification du conseiller est déclenchée par un doute portant sur ces facteurs et sert la même fin : l'expression « risque professionnel » se lit donc comme renvoyant aux facteurs de L. 4161-1 et non à tout risque au sens général de la santé au travail, qu'aucun métier n'exclut entièrement. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000035640694", "analysis": "L4161-1 : facteurs de risques."},
+  {"article_id": "LEGIARTI000047960467", "analysis": "D6323-14-1-1 : vérification du métier visé."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000035640694", "LEGIARTI000047960467"], "facts": "Ouvrier de nuit visant un poste de comptable.", "source_outcome": "Métier non exposé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000035640694", "LEGIARTI000047960467"], "facts": "Projet de devenir boulanger de nuit.", "source_outcome": "Métier exposé, vérification négative.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000047960467"], "facts": "Métier exposé au seul risque routier.", "source_outcome": "Hors facteurs de L. 4161-1.", "draft_outcome": "Même solution."}
+ ]
+}
