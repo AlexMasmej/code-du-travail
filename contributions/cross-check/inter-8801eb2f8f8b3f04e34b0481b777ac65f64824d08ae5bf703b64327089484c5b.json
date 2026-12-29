@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-8801eb2f8f8b3f04e34b0481b777ac65f64824d08ae5bf703b64327089484c5b",
+ "conclusion": "garder-distinct",
+ "text": "Non. L. 6333-7-1 permet notamment à la Caisse des dépôts, à la DGCCRF et aux services de l'État « chargés des contrôles de la formation professionnelle » d'échanger tous documents et informations utiles à leurs missions, notamment pour lutter contre la fraude au compte personnel de formation. R. 6333-6-6 désigne, au titre de ces services, les agents habilités à procéder aux échanges : « les agents mentionnés au premier alinéa de l'article L. 6361-5 », soit les agents de contrôle de l'inspection du travail, les inspecteurs de la formation professionnelle et les agents de catégorie A formés, assermentés et commissionnés. Le second alinéa de L. 6361-5 permet à ces agents de « se faire assister par des agents de l'État », tenus au secret professionnel. L'habilitation de R. 6333-6-6 est limitée au premier alinéa : les agents assistants peuvent prêter leur concours matériel au contrôle et accéder aux informations dans ce cadre, mais ne sont pas habilités à procéder eux-mêmes aux échanges avec les autres organismes. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000048810191", "analysis": "R6333-6-6 : premier alinéa seulement."},
+  {"article_id": "LEGIARTI000054336454", "analysis": "L6361-5 : agents de contrôle, assistants."},
+  {"article_id": "LEGIARTI000054336607", "analysis": "L6333-7-1 : échanges entre services."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000048810191", "LEGIARTI000054336454", "LEGIARTI000054336607"], "facts": "Inspecteur de la formation interrogeant la CDC.", "source_outcome": "Échange autorisé.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000048810191", "LEGIARTI000054336454", "LEGIARTI000054336607"], "facts": "Agent assistant demandant seul des données à France compétences.", "source_outcome": "Non habilité.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000054336607"], "facts": "Greffier signalant une fraude CPF.", "source_outcome": "Communication à la CDC.", "draft_outcome": "Même solution."}
+ ]
+}
