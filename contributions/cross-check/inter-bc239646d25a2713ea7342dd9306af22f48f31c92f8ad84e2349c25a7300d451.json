@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-bc239646d25a2713ea7342dd9306af22f48f31c92f8ad84e2349c25a7300d451",
+ "conclusion": "garder-distinct",
+ "text": "Seulement à titre subsidiaire. R. 4641-4 fait du secrétaire général du Conseil d'orientation des conditions de travail un membre de droit de chacune des formations, dont il peut assurer la présidence « en cas d'absence des présidents titulaire et suppléant » ; il distingue déjà la commission agricole pour le secrétariat, confié au ministère de l'agriculture. R. 4641-14 règle spécialement la présidence de la commission agricole : une personnalité qualifiée nommée par les ministres de l'agriculture et du travail, remplacée en son absence par un représentant du ministre chargé de l'agriculture. Cette règle spéciale prévaut : en l'absence de la présidente, c'est le représentant du ministre de l'agriculture qui préside, et non le secrétaire général. Celui-ci ne peut présider la commission agricole que si la présidente et ce représentant, qui tient lieu de suppléant, sont tous deux absents. La règle générale s'applique ainsi en dernier rang, sans écarter la suppléance spéciale. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000033696113", "analysis": "R4641-14 : suppléance par représentant de l'agriculture."},
+  {"article_id": "LEGIARTI000044804932", "analysis": "R4641-4 : secrétaire général subsidiaire."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033696113", "LEGIARTI000044804932"], "facts": "Présidente présente.", "source_outcome": "Elle préside.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033696113", "LEGIARTI000044804932"], "facts": "Présidente absente.", "source_outcome": "Représentant de l'agriculture préside.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000044804932"], "facts": "Présidente et représentant absents.", "source_outcome": "Secrétaire général peut présider.", "draft_outcome": "Même solution."}
+ ]
+}
