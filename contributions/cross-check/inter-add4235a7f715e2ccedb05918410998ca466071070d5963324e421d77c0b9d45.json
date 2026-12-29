@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-add4235a7f715e2ccedb05918410998ca466071070d5963324e421d77c0b9d45",
+ "conclusion": "regrouper",
+ "text": "Non, pas nécessairement. L. 3121-50, 1°, permet de récupérer les heures perdues par suite d'une interruption collective du travail due notamment à des intempéries. R. 3121-33 impose d'informer préalablement l'inspecteur du travail « des interruptions collectives de travail et des modalités de la récupération » ; si le travail est interrompu par un événement imprévu, « l'information est donnée immédiatement ». La seconde phrase adapte le moment de l'information à l'impossibilité de prévenir à l'avance : l'immédiateté porte sur l'interruption elle-même, dont l'employeur a connaissance sur-le-champ, alors que les modalités de récupération (dates, répartition dans les limites légales) ne peuvent souvent être arrêtées qu'ensuite. L'employeur informe donc immédiatement de l'interruption et communique les modalités de récupération dès qu'elles sont fixées, en tout état de cause avant que la récupération commence. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033020250", "analysis": "L3121-50 : intempéries récupérables."},
+  {"article_id": "LEGIARTI000033452989", "analysis": "R3121-33 : information immédiate si imprévu."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033020250", "LEGIARTI000033452989"], "facts": "Chantier arrêté par une tempête, inspecteur prévenu le jour même.", "source_outcome": "Modalités transmises ensuite.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033020250", "LEGIARTI000033452989"], "facts": "Récupération commencée sans information des modalités.", "source_outcome": "Information irrégulière.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033020250"], "facts": "Interruption individuelle pour maladie.", "source_outcome": "Pas de récupération.", "draft_outcome": "Même solution."}
+ ]
+}
