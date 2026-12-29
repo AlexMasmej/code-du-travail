@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c61a1790290b0c02a70e22077c462ef929ceaf775a1359b5940206a4302afb75",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 3323-8 impose à la nouvelle entreprise issue d'une fusion, cession ou scission, dont l'accord de participation antérieur est devenu inapplicable, d'engager dans les six mois suivant la clôture de l'exercice une négociation « selon l'un des modes prévus à l'article L. 3322-6 ». Ce renvoi vise l'ensemble des modalités de conclusion énumérées, sans en exclure aucune : convention collective, accord avec les délégués syndicaux, accord au sein du CSE ou ratification par les deux tiers du personnel d'un projet proposé par l'employeur (4°). Le terme « négociation » désigne le processus de conclusion d'un nouvel accord ; la ratification, qui suppose un projet soumis au vote, en est une forme admise. Lorsque des syndicats représentatifs ou un CSE existent, la ratification doit alors être demandée conjointement avec eux. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000006903012", "analysis": "L3323-8 : renvoi aux modes."},
+  {"article_id": "LEGIARTI000035652821", "analysis": "L3322-6, 4° : ratification."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000006903012", "LEGIARTI000035652821"], "facts": "Entreprise absorbante sans représentants, projet ratifié aux deux tiers.", "source_outcome": "Accord valablement conclu.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000006903012", "LEGIARTI000035652821"], "facts": "Entreprise avec CSE, ratification demandée par l'employeur seul.", "source_outcome": "Irrégulière.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000006903012"], "facts": "Accord antérieur encore applicable après cession.", "source_outcome": "Pas d'obligation de négocier.", "draft_outcome": "Même solution."}
+ ]
+}
