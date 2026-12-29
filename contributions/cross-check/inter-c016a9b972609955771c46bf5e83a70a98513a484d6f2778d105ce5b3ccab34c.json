@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-c016a9b972609955771c46bf5e83a70a98513a484d6f2778d105ce5b3ccab34c",
+ "conclusion": "regrouper",
+ "text": "Oui. L. 7341-1 fixe le champ du titre IV : les travailleurs indépendants recourant, pour l'exercice de leur activité professionnelle, à une ou plusieurs plateformes de mise en relation par voie électronique au sens de l'article 242 bis du CGI. D. 7345-26, pris dans ce même titre, impose à la plateforme de L. 7343-1 (hors lot ; secteurs du transport de personnes et de la livraison), responsable du traitement des données transmises à l'ARPE, d'informer « les travailleurs indépendants recourant à ses services » du traitement statistique de leurs données. Cette formule reprend celle de L. 7341-1 et désigne les mêmes travailleurs, dans le sous-ensemble défini par les secteurs de L. 7343-1 : des indépendants qui utilisent la plateforme pour leur activité professionnelle, non les clients ou utilisateurs finaux du service. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000033013018", "analysis": "L7341-1 : champ des travailleurs indépendants."},
+  {"article_id": "LEGIARTI000049482367", "analysis": "D7345-26 : information des travailleurs."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033013018", "LEGIARTI000049482367"], "facts": "Livreur indépendant d'une plateforme.", "source_outcome": "Informé du traitement.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033013018", "LEGIARTI000049482367"], "facts": "Client commandant un repas.", "source_outcome": "Hors champ.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033013018"], "facts": "Indépendant sur plateforme de services à domicile.", "source_outcome": "Titre IV, hors L. 7343-1.", "draft_outcome": "Même solution."}
+ ]
+}
