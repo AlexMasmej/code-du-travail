@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a2ed9946e558936aa56a399ae7469b0904d14cb68095b3b5bd173a6dc7121555",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 2372-11 organise l'élection directe des membres français du groupe spécial de négociation de la société européenne lorsque aucune entité n'a de représentant ou d'élu ; D. 2372-10, 2°, y renvoie lorsque seules certaines en ont. Il attribue les sièges à chaque liste « conformément aux dispositions des articles R. 2324-18 et suivants », qui réglaient l'attribution des sièges au comité d'entreprise (quotient électoral puis plus forte moyenne). Ces articles ont été abrogés avec la création du comité social et économique ; leurs règles sont reprises, en substance identique, à R. 2314-19 (quotient électoral égal aux suffrages valablement exprimés divisés par les sièges) et aux articles suivants (plus forte moyenne, égalité, voix des listes, hors lot). Le renvoi à des dispositions abrogées et recodifiées se lit comme un renvoi aux dispositions qui les ont remplacées : les sièges du groupe spécial de négociation sont attribués selon R. 2314-19 et suivants. Une mise à jour de la référence est souhaitable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019719857", "analysis": "D2372-11 : renvoi à R. 2324-18."},
+  {"article_id": "LEGIARTI000019719863", "analysis": "D2372-10 : renvoi à D. 2372-11."},
+  {"article_id": "LEGIARTI000036481928", "analysis": "R2314-19 : quotient électoral CSE."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019719857", "LEGIARTI000019719863", "LEGIARTI000036481928"], "facts": "Élection directe de quatre membres.", "source_outcome": "Quotient puis plus forte moyenne.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019719857", "LEGIARTI000019719863", "LEGIARTI000036481928"], "facts": "Entités mixtes, sièges élus.", "source_outcome": "Même méthode pour les sièges élus.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019719863"], "facts": "Répartition désignés/élus.", "source_outcome": "Plus fort reste.", "draft_outcome": "Même solution."}
+ ]
+}
