@@ -67492,12 +67492,15 @@
       "unit": "inter-169d5c22f3559839375524ec94d7ac9a26f21b3f7a7b36f645baf4b0e3ad6db8",
       "mission": "cross-check",
       "basis": "cross-inter-169d5c22f3559839375524ec94d7ac9a26f21b3f7a7b36f645baf4b0e3ad6db8",
-      "status": "active",
+      "status": "released",
       "pr": null,
       "assigned_at": "2026-12-17T15:58:27Z",
       "expires_at": "2026-12-19T15:58:27Z",
       "web_ticket": "e3de3c03daf3409ca07c89146d2e8901",
-      "notified": "active"
+      "notified": "active",
+      "reason": "reprise demandée par le titulaire",
+      "finished_at": "2026-12-30T14:14:42Z",
+      "replaced_by": "12015"
     },
     "9894": {
       "owner": "MatthieuGariel",
@@ -81494,9 +81497,21 @@
       "pr": null,
       "assigned_at": "2026-12-30T10:38:33Z",
       "expires_at": "2027-01-01T10:38:33Z"
+    },
+    "12015": {
+      "owner": "paulanatolievienne",
+      "mission": "cross-check",
+      "unit": "inter-169d5c22f3559839375524ec94d7ac9a26f21b3f7a7b36f645baf4b0e3ad6db8",
+      "basis": "cross-inter-169d5c22f3559839375524ec94d7ac9a26f21b3f7a7b36f645baf4b0e3ad6db8",
+      "status": "active",
+      "pr": null,
+      "assigned_at": "2026-12-30T14:14:42Z",
+      "expires_at": "2027-01-01T14:14:42Z",
+      "recovery_of": "9892",
+      "recovery_pr": 9893
     }
   },
-  "updated_at": "2026-12-30T10:45:46Z",
+  "updated_at": "2026-12-30T14:19:07Z",
   "follow_up": {
     "1": {
       "evidence": "self-declared",
@@ -120848,7 +120863,7 @@
       "mode": "manual",
       "until": "2026-12-19T14:00:00Z",
       "status": "expired",
-      "next_action": "submit-and-follow"
+      "next_action": "stop-follow-up-and-resolve-or-request-next"
     },
     "9894": {
       "evidence": "self-declared",
@@ -129041,11 +129056,19 @@
       "until": null,
       "status": "needs-setup",
       "next_action": "submit-and-follow"
+    },
+    "12015": {
+      "evidence": "self-declared",
+      "fork_write": "undeclared",
+      "mode": "undeclared",
+      "until": null,
+      "status": "needs-setup",
+      "next_action": "submit-and-follow"
     }
   },
   "open_contributions": {
     "schema": 1,
-    "observed_at": "2026-12-30T10:43:13Z",
+    "observed_at": "2026-12-30T14:14:42Z",
     "complete": true,
     "entries": [
       {
@@ -161215,7 +161238,7 @@
       },
       {
         "pr": 11207,
-        "head": "5e0a8be07a46bf9400bf63ee2138170ca192a215",
+        "head": "51e52f62b4d3f900d9cf33fbf0df1e7d954c82a7",
         "owner": "paulanatolievienne",
         "mission": "simplify",
         "unit": "lot-000045178361"
