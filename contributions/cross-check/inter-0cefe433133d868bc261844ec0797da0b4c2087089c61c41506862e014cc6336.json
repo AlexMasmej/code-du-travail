@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-0cefe433133d868bc261844ec0797da0b4c2087089c61c41506862e014cc6336",
+ "conclusion": "regrouper",
+ "text": "Oui. D. 2372-10 règle, pour le groupe spécial de négociation, la situation mixte où seules certaines sociétés, filiales et établissements ont un représentant ou un élu : les sièges français sont partagés entre membres désignés (D. 2372-6 à D. 2372-9) et membres élus (D. 2372-11), à la proportionnelle des effectifs. D. 2373-2 compose le comité de la société issue de l'opération transfrontalière de membres désignés selon D. 2372-6 à D. 2372-9 « soit » élus selon D. 2372-11 lorsque les conditions de L. 2352-6 (hors lot), auquel renvoie L. 2372-3, sont réunies. En renvoyant aux deux modes et aux conditions de l'élection, appréciées par entité, D. 2373-2 suppose qu'ils puissent coexister ; sans la clé de répartition de D. 2372-10, la situation mixte, fréquente, ne serait pas réglée. Le partage de D. 2372-10 s'applique donc au comité par nécessité, et l'ajout d'un renvoi exprès est souhaitable. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000019719863", "analysis": "D2372-10 : partage désignés/élus."},
+  {"article_id": "LEGIARTI000047631089", "analysis": "D2373-2 : composition du comité."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019719863", "LEGIARTI000047631089"], "facts": "Filiale A avec CSE, filiale B sans élu.", "source_outcome": "Sièges partagés selon les effectifs.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019719863", "LEGIARTI000047631089"], "facts": "Toutes les entités dotées de CSE.", "source_outcome": "Membres tous désignés.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019719863"], "facts": "Égalité des restes.", "source_outcome": "Plus fort reste.", "draft_outcome": "Même solution."}
+ ]
+}
