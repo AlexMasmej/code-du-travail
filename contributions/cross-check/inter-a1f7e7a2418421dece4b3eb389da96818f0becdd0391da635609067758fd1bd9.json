@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-a1f7e7a2418421dece4b3eb389da96818f0becdd0391da635609067758fd1bd9",
+ "conclusion": "garder-distinct",
+ "text": "En principe la fin de la période de report, sauf si les congés peuvent encore être pris dans la période de prise en cours. L. 3141-19-3, issu de la loi du 22 avril 2024, impose à l'employeur, dans le mois suivant la reprise après un arrêt maladie ou accident, d'informer le salarié à date certaine du nombre de jours de congé dont il dispose et de « la date jusqu'à laquelle ces jours de congé peuvent être pris ». Cette information conditionne le point de départ de la période de report de quinze mois prévue par L. 3141-19-1 et L. 3141-19-2 (hors lot) pour les congés qui n'ont pu être pris du fait de l'arrêt. D. 3141-5 vise une autre information, collective : la période de prise des congés, communiquée deux mois avant son ouverture. La date due au salarié est individuelle : c'est l'échéance de son report lorsque la période de prise est close ou insuffisante, la fin de la période de prise si les jours peuvent encore y être pris. Les deux informations restent distinctes.",
+ "sources": [
+  {"article_id": "LEGIARTI000033515945", "analysis": "D3141-5 : période de prise, collective."},
+  {"article_id": "LEGIARTI000049459075", "analysis": "L3141-19-3 : date individuelle."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000033515945", "LEGIARTI000049459075"], "facts": "Reprise en septembre après période de prise close au 31 mai.", "source_outcome": "Date de fin du report de quinze mois.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000033515945", "LEGIARTI000049459075"], "facts": "Reprise en mars, période de prise jusqu'au 31 octobre.", "source_outcome": "Fin de la période de prise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000033515945"], "facts": "Période de prise annoncée trois semaines avant.", "source_outcome": "Délai de deux mois méconnu.", "draft_outcome": "Même solution."}
+ ]
+}
