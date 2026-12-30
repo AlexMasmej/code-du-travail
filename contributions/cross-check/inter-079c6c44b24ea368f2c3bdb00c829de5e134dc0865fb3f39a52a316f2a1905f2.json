@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-079c6c44b24ea368f2c3bdb00c829de5e134dc0865fb3f39a52a316f2a1905f2",
+ "conclusion": "garder-distinct",
+ "text": "Non, une rédaction commune effacerait une différence voulue. R. 4313-72, propre au système d'assurance qualité CE de la production avec surveillance des EPI, laisse à l'organisme notifié qui constate une application défectueuse du système le choix, selon la gravité des défauts, entre la demande de modifications et le retrait de l'approbation. R. 4313-56, propre à l'assurance qualité complète des machines dont l'approbation résulte de R. 4313-48, impose le retrait dès que les conditions de l'approbation ne sont plus remplies, ce retrait interdisant la mise sur le marché. Les deux textes transposent des directives différentes (EPI et machines) et visent des situations distinctes : l'un une mise en œuvre défectueuse d'un système qui reste approuvable, gradué selon la gravité ; l'autre la disparition des conditions mêmes de l'approbation, qui exclut toute gradation. Une rédaction commune devrait conserver ces deux branches et ne ferait pas gagner en clarté. Les régimes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000019761040", "analysis": "R4313-72 : modifications ou retrait."},
+  {"article_id": "LEGIARTI000019761101", "analysis": "R4313-56 : retrait obligatoire."},
+  {"article_id": "LEGIARTI000019761128", "analysis": "R4313-48 : décision d'approbation."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000019761040", "LEGIARTI000019761101", "LEGIARTI000019761128"], "facts": "Défaut mineur du système d'un fabricant d'EPI.", "source_outcome": "Demande de modifications.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000019761040", "LEGIARTI000019761101", "LEGIARTI000019761128"], "facts": "Machine dont le système ne remplit plus les conditions.", "source_outcome": "Retrait et interdiction de mise sur le marché.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000019761128"], "facts": "Refus d'approbation contesté.", "source_outcome": "Réclamation possible.", "draft_outcome": "Même solution."}
+ ]
+}
