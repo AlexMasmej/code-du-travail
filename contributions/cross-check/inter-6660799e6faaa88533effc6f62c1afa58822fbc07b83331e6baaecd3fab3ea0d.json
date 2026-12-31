@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-6660799e6faaa88533effc6f62c1afa58822fbc07b83331e6baaecd3fab3ea0d",
+ "conclusion": "regrouper",
+ "text": "L. 6123-1, II, compose le conseil national de représentants de l'État, des régions, des organisations syndicales de salariés et des organisations professionnelles d'employeurs représentatives au niveau national et interprofessionnel, et pose que « chaque collège dispose d'un nombre égal de voix ». R. 6123-1 traduit cette égalité à vingt voix par collège : le collège de l'État compte quatre représentants (ministres chargés de la formation professionnelle, de l'emploi, de l'éducation nationale, de l'enseignement supérieur) disposant chacun de cinq voix ; celui des régions, quatre représentants proposés par Régions de France, de cinq voix chacun ; les collèges des salariés et des employeurs disposent chacun de vingt voix, réparties entre les organisations (un membre par organisation) par arrêté du ministre en proportion de leur audience au niveau national et interprofessionnel. La répartition est donc fixe et égale par tête pour l'État et les régions, proportionnelle à l'audience pour les partenaires sociaux, dans le même total de vingt voix. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000052437394", "analysis": "L6123-1 : égalité des voix entre collèges."},
+  {"article_id": "LEGIARTI000053789547", "analysis": "R6123-1 : 4 x 5 voix ; 20 voix selon audience."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000052437394", "LEGIARTI000053789547"], "facts": "Vote avec tous les collèges présents.", "source_outcome": "Vingt voix par collège.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000053789547"], "facts": "Organisation syndicale à forte audience.", "source_outcome": "Plus de voix selon l'arrêté.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000053789547"], "facts": "Expert associé à titre consultatif.", "source_outcome": "Aucune voix.", "draft_outcome": "Même solution."}
+ ]
+}
