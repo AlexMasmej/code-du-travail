@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-f639af9e70cd2ae1b7277f591dc20db14450fa31624787fc650997464a3eb140",
+ "conclusion": "regrouper",
+ "text": "Oui, pour l'essentiel. R. 2152-6 fait attester par le commissaire aux comptes, pour chaque organisation professionnelle d'employeurs candidate, le nombre d'entreprises adhérentes par département, le nombre de leurs salariés, le nombre d'entreprises employant au moins un salarié et celui des entreprises de moins de onze salariés, avec une fiche de synthèse. R. 2152-18, placé dans le même chapitre, fait présenter par le ministre au Haut Conseil du dialogue social « les résultats enregistrés » avant de le consulter sur la liste des organisations représentatives. Faute d'autre définition, ces résultats sont ceux de la mesure de l'audience organisée par le chapitre, c'est-à-dire les données attestées et déclarées selon R. 2152-6, agrégées par branche et au niveau national et interprofessionnel ou multiprofessionnel, éventuellement exprimées en parts d'audience au regard des seuils de L. 2152-1 et L. 2152-4 (hors lot). Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000030730118", "analysis": "R2152-18 : présentation des résultats au HCDS."},
+  {"article_id": "LEGIARTI000041671585", "analysis": "R2152-6 : nombres attestés."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000030730118", "LEGIARTI000041671585"], "facts": "Cycle quadriennal de mesure d'audience.", "source_outcome": "Nombres attestés présentés au HCDS.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000030730118", "LEGIARTI000041671585"], "facts": "Organisation sans attestation du commissaire aux comptes.", "source_outcome": "Pas de résultat enregistré.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000041671585"], "facts": "Entreprise adhérente sans salarié.", "source_outcome": "Comptée au 1°, pas au 3°.", "draft_outcome": "Même solution."}
+ ]
+}
