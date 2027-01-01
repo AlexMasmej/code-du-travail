@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from http.client import RemoteDisconnected
 from itertools import chain
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -18,7 +19,7 @@ from validate_contribution import PATH as CONTRIBUTION_PATH
 from orchestrator_gate import (
     ADMIN_CLASSIFICATION, ADMIN_WAITING_APPROVAL, ADMIN_WAITING_REBASE, ADMIN_WAITING_TESTS, GitHub, GitHubRateLimit, SHA, WEBSITE_STATUS,
     ADMIN_WORKFLOW, CORRECTED_REVIEW, FIRST_REVIEW, OWNER_APPROVED, admin_runs, admin_status, admin_title, all_comments, base_tip, bound_gate_run, corrected_head, live_pr,
-    owner_website_change, pr_number, project_admin_route, verified_owner_pr,
+    owner_website_change, pr_number, project_admin_route, verified_owner_pr, get_ledger,
 )
 
 
@@ -26,7 +27,7 @@ from orchestrator_gate import (
 # scheduling hints: the gate and the merge worker independently verify the live GitHub state.
 FIELDS = """number title state baseRefName createdAt updatedAt isDraft headRefOid baseRefOid mergeStateStatus changedFiles
     files(first:1) { nodes { path changeType } pageInfo { hasNextPage } }
-    author { login } headRepository { nameWithOwner }
+    author { login __typename } headRepository { nameWithOwner }
     commits(last:1) { nodes { commit { oid status { context(name:"orchestrateur/revue") {
       state updatedAt description targetUrl creator { login __typename }
     } } } } }
@@ -53,6 +54,16 @@ SIGNAL_LIFETIME = timedelta(seconds=120)
 SIGNAL_DELIVERY = timedelta(seconds=15)
 HEARTBEAT_MAX_AGE = 5 * 60
 QUOTA_RESERVE = 150
+# Leave 250 REST requests above the hard process floor for attribution and
+# already accepted work. Admission (including the downstream gate) is paced
+# across serialized inspection runs, not just within one invocation.
+BACKGROUND_REST_FLOOR = QUOTA_RESERVE + 250
+BACKGROUND_REPAIR_INTERVAL = 30
+FAIR_SLICE_INTERVAL = 60
+SIMPLIFY_SNAPSHOT_INTERVAL = 300
+SIMPLIFY_V2_SLOT = 3  # Three priority inspections, then one V2 when both are available.
+PENDING_RECHECK_LIMIT = 256
+UNAVAILABLE_RECHECK_DELAY = 5 * 60
 # Background reconciliation leaves this smaller band for admitting one already
 # accepted exact pair. The existing worker still verifies proof and protection.
 CRITICAL_RESERVE = 100
@@ -75,7 +86,11 @@ REVIEWER_LEASE_MAX_TTL = 20 * 60
 REVIEWER_LEASE_MIN_TTL = 3 * 60
 REVIEWER_LEASE_CLOCK_SKEW = 30
 REVIEWER_LEASE_PUBLISH_MARGIN = 2 * 60
-REVIEWER_LEASE_CHECK_AGE = 30
+# Confirmed-renew freshness at check time. A slow Contents confirmation,
+# preflight and post still fit; recheck_by also caps the publish margin.
+REVIEWER_LEASE_CHECK_AGE = 90
+# Renew-and-check cycles the protocol allows per verdict after renew-required.
+REVIEWER_LEASE_RETRY_LIMIT = 2
 REVIEWER_LEASE_MAX_GENERATION = 2**53 - 1
 
 
@@ -120,6 +135,9 @@ def reviewer_lease_transition(request):
 
     The adapter must use a fresh Contents read and confirm every write. A successful
     plan is not an acquired lease. GitHub comments have no server-side fencing.
+    A check that fails only the renew age or the publish margin returns action
+    retry (renew by CAS, then check again). Generation, holder, expiry and clock
+    failures still return action stop.
     """
     if not isinstance(request, dict):
         raise ValueError("Requête de coordination invalide.")
@@ -178,9 +196,14 @@ def reviewer_lease_transition(request):
         if type(expected) is not int or expected != generation:
             return decline("generation-changed")
         margin = REVIEWER_LEASE_PUBLISH_MARGIN + REVIEWER_LEASE_CLOCK_SKEW
+        # Age and publish margin are recoverable. recheck_by on success is the
+        # earlier of the freshness window and expires-margin, so posting before
+        # it still leaves the lease valid with that margin.
         if ((now - updated).total_seconds() >= REVIEWER_LEASE_CHECK_AGE
                 or (expires - now).total_seconds() <= margin):
-            return decline("renew-required")
+            return {**binding, "action": "retry", "reason": "renew-required",
+                    "generation": generation, "can_publish": False,
+                    "retry_limit": REVIEWER_LEASE_RETRY_LIMIT}
         return {**binding, "action": "checked", "can_publish": True, "generation": generation,
                 "checked_at": stamp(now), "recheck_by": stamp(min(
                     updated + timedelta(seconds=REVIEWER_LEASE_CHECK_AGE),
@@ -197,8 +220,8 @@ def reviewer_lease_transition(request):
             "content": document(next_state), "can_publish": False}
 
 
-def reviewer_lease_json(raw):
-    """Strict stdin/stdout adapter for a trusted connector; still performs no I/O."""
+def _reviewer_lease_loads(raw):
+    """Decode the request or observed document without ambiguous JSON values."""
     if not isinstance(raw, str) or len(raw) > 16384:
         raise ValueError("Requête de coordination trop volumineuse.")
     def pairs(items):
@@ -210,8 +233,159 @@ def reviewer_lease_json(raw):
         return result
     def constant(value):
         raise ValueError("Constante JSON non autorisée.")
-    request = json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
-    return json.dumps(reviewer_lease_transition(request), ensure_ascii=False, sort_keys=True)
+    return json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
+
+
+def reviewer_lease_json(raw):
+    """Strict stdin/stdout adapter for a trusted connector; still performs no I/O."""
+    return json.dumps(reviewer_lease_transition(_reviewer_lease_loads(raw)),
+                      ensure_ascii=False, sort_keys=True)
+
+
+def reviewer_lease_confirm(request):
+    """Check one pinned Contents read against the planned state and write receipt.
+
+    The trusted adapter supplies reads of the fixed lease repository/branch/path:
+    first at the acknowledged commit, then at the freshly read current ref. Ref
+    labels here cannot authenticate those reads or prove freshness. The adapter
+    still owns CAS, its own identity, permanent stops and the final lease check.
+    A confirmation, including of an expired or released state, never publishes.
+    """
+    def decline(reason):
+        return {"confirmed": False, "reason": reason, "can_publish": False}
+    fields = {"state", "content", "expected_sha", "sha", "expected_ref", "ref", "now"}
+    if not isinstance(request, dict) or set(request) != fields:
+        return decline("invalid-confirmation")
+    if any(not isinstance(request[key], str) or not re.fullmatch(SHA, request[key])
+           for key in ("expected_sha", "sha", "expected_ref", "ref")):
+        return decline("invalid-read-binding")
+    if request["sha"] != request["expected_sha"] or request["ref"] != request["expected_ref"]:
+        return decline("read-binding-mismatch")
+    try:
+        now = reviewer_lease_time(request["now"])
+        expected, observed = request["state"], _reviewer_lease_loads(request["content"])
+        reviewer_lease_validate(expected, now)
+        reviewer_lease_validate(observed, now)
+        # Validation closes both schemas and rejects bool/float for integers.
+        # Object equality therefore ignores key order without coercing types.
+        if expected != observed:
+            return decline("state-mismatch")
+    except (ValueError, TypeError, KeyError, RecursionError):
+        return decline("invalid-lease-state")
+    return {"confirmed": True, "generation": expected["generation"], "can_publish": False}
+
+
+def require_clean_checkout(root):
+    """The validator reads files from disk. HEAD alone cannot attest their contents."""
+    from validate_contribution import require
+    dirty = subprocess.check_output(
+        ["git", "status", "--porcelain", "--untracked-files=all", "--ignored"],
+        cwd=root, timeout=15)
+    require(not dirty, "Rejouer depuis une copie propre et isolée de main (python3 -B).")
+
+
+def replay_first_review(api, root, number, head, base, gate_base):
+    """Re-run technical admission for one unchanged V2 submission. No writes or legal verdict."""
+    from orchestrator_gate import already_published, changed_tree_paths, evaluate, revision
+    from validate_contribution import require
+    from verdict_proof import REVIEW_INPUTS, full_diff, require_ancestor, selected_verdict
+
+    number = pr_number(number)
+    repo = REVIEWER_LEASE_REPOSITORY
+    reviewer = repo.split("/")[0]
+    require(all(isinstance(sha, str) and re.fullmatch(SHA, sha) for sha in (head, base, gate_base))
+            and gate_base != base, "Révisions du rejeu invalides.")
+    require_clean_checkout(root)
+    pr = live_pr(api, number, "main")
+    require(pr["number"] == number and pr["state"] == "open" and pr.get("draft") is False
+            and pr["base"]["ref"] == "main" and pr["base"]["repo"]["full_name"] == repo
+            and pr["base"]["sha"] == base and pr["head"]["sha"] == head
+            and (pr["head"].get("repo") or {}).get("full_name") and pr["changed_files"] == 1
+            and pr["user"]["login"] and pr["user"]["login"].casefold() != reviewer.casefold(),
+            "La PR de tiers ou ses révisions ne correspondent plus.")
+    initial = revision(pr)
+    require_ancestor(api, gate_base, base)
+    changed = changed_tree_paths(api, gate_base, base)
+    require(changed is not None and not changed.intersection(REVIEW_INPUTS)
+            and "scripts/measure.py" not in changed
+            and not any(p.startswith("corpus/") for p in changed),
+            "Corpus, règles ou diff incertains. Attendre le contrôle ordinaire.")
+
+    # Recompute the same technical checks as review.yml, including the live
+    # grant, open issue, integrated text, notes and strict gain. A stale
+    # acceptance can also yield FIRST_REVIEW, so check the history explicitly.
+    event, grant = {}, {}
+    result = evaluate(api, root, pr, reviewer, for_merge=False,
+                      event_snapshot=event, assignment_snapshot=grant)
+    require(result == ("pending", FIRST_REVIEW) and event["selected"] is None,
+            "Une première revue sans verdict est requise.")
+    path = event["contribution_path"]
+    require(grant["mission"] == "simplify" and grant["basis"].startswith("shorten-")
+            and grant["status"] == "review" and grant["pr"] == number
+            and path == f"contributions/simplify/{grant['unit']}.json"
+            and path not in changed and f"contributions/red-team/{grant['unit']}.json" not in changed,
+            "Attribution V2 ou fiche de référence modifiée.")
+    _, original, candidate = full_diff(api, base, head, path)
+    require(original and candidate == ("blob", "100644", event["contribution_blob"]),
+            "La modification de la fiche ne correspond pas à la tête examinée.")
+
+    # Commit statuses are shared across PRs. Bind the latest admission to
+    # the originating completed run, never just to the bot or the URL suffix.
+    require(already_published(api, repo, number, head, gate_base, "main", "pending", FIRST_REVIEW),
+            "Admission technique antérieure non confirmée pour cette PR.")
+    history = list(all_comments(api, number))
+    require(native_requests(history, head) and selected_verdict(history, reviewer) is None,
+            "Demande absente pour cette tête ou verdict déjà rendu.")
+    require(revision(live_pr(api, number, "main")) == initial, "La PR ou main a avancé pendant le rejeu.")
+    require_clean_checkout(root)
+    return {"pr": number, "head": head, "base": base, "gate_base": gate_base,
+            "contribution_blob": event["contribution_blob"], "path": path,
+            "changed_contributions": sorted(p for p in changed if p.startswith("contributions/")),
+            "technical_review": "replayed", "can_publish": False}
+
+
+def reviewer_verdict_preflight(body, contribution, *, head, base):
+    """Check a single draft's format using the deployed gate, without authority.
+
+    contribution must already be verified at these revisions. This helper does
+    not validate its legal substance, authenticate a reviewer or inspect live
+    revisions, assignments, history or the lease. It never writes a comment.
+    """
+    from orchestrator_gate import DECISION, review_reason_lines, verdict
+
+    def decline(reason):
+        return {"valid": False, "decision": None, "reason": reason, "can_publish": False}
+    if (not isinstance(body, str) or not isinstance(head, str) or not re.fullmatch(SHA, head)
+            or not isinstance(base, str) or not re.fullmatch(SHA, base)):
+        return decline("invalid-draft")
+    lines = body.strip().splitlines()
+    command = DECISION.fullmatch(lines[0]) if lines else None
+    if not command:
+        return decline("invalid-command")
+    if command.groups()[1:] != (head, base):
+        return decline("revision-mismatch")
+    if (not isinstance(contribution, dict)
+            or contribution.get("mission") not in ("simplify", "red-team", "cross-check")):
+        return decline("invalid-contribution")
+    refs = []
+    if contribution["mission"] == "cross-check":
+        sources = contribution.get("sources")
+        if (not isinstance(sources, list) or not sources
+                or any(not isinstance(row, dict) or not isinstance(row.get("article_id"), str)
+                       or not re.fullmatch(r"LEGIARTI[0-9]+", row["article_id"]) for row in sources)):
+            return decline("invalid-cross-check-sources")
+        refs = [row["article_id"] for row in sources]
+        if len(set(refs)) != len(refs):
+            return decline("invalid-cross-check-sources")
+    # The gate deliberately maps malformed motives to corriger. That fallback
+    # must not make a malformed draft corriger pass this pre-publication check.
+    if len(" ".join(review_reason_lines(lines[1:])).strip()) < 40:
+        return decline("insufficient-reasons")
+    draft = {"user": {"login": "unpublished-draft"}, "body": body}
+    decision = verdict([draft], "unpublished-draft", head, base, refs)
+    if decision != command[1]:
+        return decline("invalid-verdict-format")
+    return {"valid": True, "decision": decision, "reason": None, "can_publish": False}
 
 
 def timestamp(value):
@@ -262,6 +436,16 @@ def single_filing(pr):
             and len(nodes) == 1 and isinstance(nodes[0], dict)
             and nodes[0].get("changeType") in ("ADDED", "MODIFIED")
             and bool(CONTRIBUTION_PATH.fullmatch(nodes[0].get("path") or "")))
+
+
+def known_filing_scope(pr):
+    """An incomplete file connection cannot erase a persisted acceptance hint."""
+    count = pr.get("changedFiles")
+    conn = pr.get("files") or {}
+    nodes = conn.get("nodes") or []
+    return (type(count) is int and (count != 1 or
+            (conn.get("pageInfo", {}).get("hasNextPage") is False and len(nodes) == 1
+             and isinstance(nodes[0], dict) and bool(nodes[0].get("path")) and bool(nodes[0].get("changeType")))))
 
 
 FILING = """query($owner:String!, $name:String!, $branch:String!, $number:Int!) {
@@ -362,8 +546,217 @@ def admitted(state, workflow, number, pair, now):
     return bool(prior and prior["pair"] == pair and prior["expires"] > now)
 
 
-def failed_gate_dispatch(runs, repository, branch, number, head, base, prior, now):
-    """Release only a terminal failed dispatch of this exact leased pair."""
+def background_rest(api):
+    remaining = getattr(getattr(api, "usage", None), "remaining", None)
+    raw = remaining.get("core") if isinstance(remaining, dict) else None
+    return int(raw) if isinstance(raw, str) and raw.isdecimal() else None
+
+
+def background_repair_ready(api, state, now):
+    remaining = background_rest(api)
+    if remaining is not None and remaining <= BACKGROUND_REST_FLOOR:
+        return False
+    # Slow down before the floor, rather than spend the rest of the budget at
+    # the same rate. Unknown balance still gets the conservative cadence.
+    interval = BACKGROUND_REPAIR_INTERVAL if remaining is not None and remaining > 1000 else 60
+    last = state.get("last_background_repair_at")
+    return last is None or now - last >= interval
+
+
+def recent_open_contribution_numbers(ledger, now):
+    """Use dispatch visibility only as a scheduling hint. None keeps the live fallback."""
+    index = ledger.get("open_contributions")
+    if (not isinstance(index, dict) or index.get("schema") != 1 or index.get("complete") is not True
+            or not isinstance(index.get("entries"), list)):
+        return None
+    try:
+        for stamp in (ledger.get("updated_at"), index.get("observed_at")):
+            if not -60 <= now - reviewer_lease_time(stamp).timestamp() <= 1800:
+                return None
+    except ValueError:
+        return None
+    numbers = set()
+    for row in index["entries"]:
+        if not isinstance(row, dict) or type(row.get("pr")) is not int or row["pr"] <= 0:
+            return None
+        numbers.add(row["pr"])
+    return numbers
+
+
+def missed_first_gate(row, lease, base, now):
+    """Routing only. A reserved V2 refresh may have left its older admission untouched."""
+    pair, requested = lease.get("pair"), lease.get("requested_at")
+    seen = row.get("first_review_gate_base")
+    return (bool(seen) and not row.get("last_verdict") and not lease.get("first_probed")
+            and isinstance(pair, list) and len(pair) == 3 and pair[0] == row.get("head")
+            and pair[2] == [None, None, None] and isinstance(pair[1], str) and re.fullmatch(SHA, pair[1])
+            and base and pair[1] not in (base, seen) and seen != base
+            and type(requested) in (int, float) and 0 <= requested <= now - 120
+            and now < lease.get("expires", 0))
+
+
+def v2_routing(row, seen, base, now):
+    """Rank one read only. Never infer admission or a legal verdict from a hint."""
+    ordinary = (2, 0)
+    if row.get("stage") != "v2" or not seen or not base:
+        return ordinary
+    number = row["pr"]
+    head = row.get("checked_head") or seen.get("head")
+    verdict = seen.get("last_verdict") or {}
+    if verdict.get("decision") == "corriger":
+        if head and head not in (verdict.get("head"), seen.get("head"), seen.get("return_selected")):
+            return (0, number)
+        if head == verdict.get("head") and seen.get("state") == "awaiting_correction":
+            # Never suppress a live read indefinitely, even with a stale ledger.
+            try:
+                if 0 <= now - timestamp(seen["observed_at"]).timestamp() < 6 * 3600:
+                    return (3, 0)
+            except (KeyError, AttributeError, TypeError, ValueError, OverflowError):
+                pass
+        return ordinary
+    gate = seen.get("first_review_gate_base")
+    if (verdict or not gate or gate == base or head != seen.get("head")
+            or seen.get("first_refresh_selected")):
+        return ordinary
+    try:
+        posted = timestamp(seen["first_review_gate_at"]).timestamp()
+        first = timestamp(seen["requested_at"]).timestamp()
+    except (KeyError, AttributeError, TypeError, ValueError, OverflowError):
+        return ordinary
+    if first <= now and posted <= now - DISPATCH_TTL:
+        return (1, first)
+    return ordinary
+
+
+def simplify_admission_candidate(api, state, now, skip=()):
+    """One bounded round-robin hint for initial, corrective and V2 simplifications.
+
+    The ledger is read-only here. Its cached assignment list grants no authority:
+    the selected PR is read live and the gate checks the complete current grant.
+    """
+    if not background_repair_ready(api, state, now):
+        return None
+    lane = state.get("simplify_lane", {})
+    if not lane or not 0 <= now - lane.get("refreshed_at", 0) < SIMPLIFY_SNAPSHOT_INTERVAL:
+        ledger = get_ledger(api)
+        if ledger.get("version") != 1 or not isinstance(ledger.get("assignments"), dict):
+            raise ValueError("Registre d’attributions incomplet.")
+        rows, ambiguous = {}, set()
+        for record in ledger["assignments"].values():
+            if (not isinstance(record, dict) or record.get("mission") != "simplify"
+                    or record.get("status") != "review"):
+                continue
+            basis = record.get("basis")
+            if basis == "initial":
+                stage = "initial"
+            elif isinstance(basis, str) and basis.startswith("findings-"):
+                stage = "findings"
+            elif isinstance(basis, str) and basis.startswith("shorten-"):
+                stage = "v2"
+            else:
+                continue
+            number, unit, owner = record.get("pr"), record.get("unit"), record.get("owner")
+            if (type(number) is not int or number <= 0 or not isinstance(unit, str)
+                    or not re.fullmatch(r"[A-Za-z0-9_-]+", unit) or not isinstance(owner, str) or not owner):
+                continue
+            key = str(number)
+            if key in rows:
+                ambiguous.add(key)
+            rows[key] = {"pr": number, "unit": unit, "owner": owner, "stage": stage}
+            checked_head = record.get("checked_head")
+            if (stage == "v2" and record.get("file_matches") is True
+                    and isinstance(checked_head, str) and re.fullmatch(SHA, checked_head)):
+                rows[key]["checked_head"] = checked_head
+        for key in ambiguous:
+            rows.pop(key, None)
+        # A hidden PR retains its grant. Reconsider it on the next snapshot
+        # instead of spending the rotating slot on an unavailable submission.
+        visible = recent_open_contribution_numbers(ledger, now)
+        if visible is not None:
+            rows = {key: row for key, row in rows.items() if row["pr"] in visible}
+        checked = lane.get("checked", {})
+        lane = {"rows": rows, "refreshed_at": now, "next_slot": lane.get("next_slot", 0),
+                "checked": {key: value for key, value in checked.items() if key in rows}}
+        state["simplify_lane"] = lane
+    excluded = set(skip)
+    rows = [row for row in lane["rows"].values() if row["pr"] not in excluded]
+
+    def rank(row):
+        key = str(row["pr"])
+        seen = state.get("substantive_reviews", {}).get(key, {})
+        # A first review already dispatched for this head cannot be dispatched
+        # again just because main moved. Prefer another lot while it is reserved.
+        # Keep every row eligible for live reads, including when all are reserved.
+        reserved = bool(seen.get("head") and not seen.get("last_verdict")
+                        and same_repair_in_flight(state, row["pr"], seen["head"],
+                                                  [None, None, None], now))
+        # Spend one existing V2 slot on checking a missed publication. No new
+        # scan, and no repeated priority if that live PR read is unavailable.
+        lease = state.get("dispatches", {}).get(f"review.yml:{key}", {})
+        probe = (reserved and row.get("stage") == "v2" and not lease.get("first_selected")
+                 and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 4
+                 and missed_first_gate(seen, lease, state.get("worklist_main_sha"), now))
+        routing = v2_routing(row, seen, state.get("worklist_main_sha"), now)
+        tie = row["pr"] if routing[0] == 1 else lane["checked"].get(key, 0)
+        return reserved and not probe, not probe, routing, tie, -row["pr"]
+
+    # Legacy cached rows had no stage and represented V1 only. Retain them
+    # until the ordinary five-minute snapshot refresh.
+    initial = [row for row in rows if row.get("stage", "initial") == "initial"]
+    findings = [row for row in rows if row.get("stage") == "findings"]
+    later = [row for row in rows if row.get("stage") == "v2"]
+    priority = min(initial or findings, key=rank, default=None)
+    v2 = min(later, key=rank, default=None)
+    slot = lane.get("next_slot", 0)
+    if type(slot) is not int or not 0 <= slot <= SIMPLIFY_V2_SLOT:
+        slot = 0
+    chosen = (v2 if slot == SIMPLIFY_V2_SLOT else priority) or priority or v2
+    # Never waste a slot on a known in-flight head when the other lane can
+    # supply an unreserved one. Exact admission and all quota limits remain.
+    if priority and v2 and rank(priority)[0] != rank(v2)[0]:
+        chosen = v2 if rank(priority)[0] else priority
+    if chosen:
+        reserved, ordinary, routing, *_ = rank(chosen)
+        if not ordinary:
+            state["dispatches"][f"review.yml:{chosen['pr']}"]["first_selected"] = True
+        elif not reserved and routing[0] in (0, 1):
+            # Rotate even when this live read fails. No extra API call.
+            seen = state["substantive_reviews"][str(chosen["pr"])]
+            if routing[0] == 1:
+                seen["first_refresh_selected"] = True
+            else:
+                seen["return_selected"] = chosen["checked_head"]
+        lane["checked"][str(chosen["pr"])] = now
+        lane["next_slot"] = (slot + 1) % (SIMPLIFY_V2_SLOT + 1)
+    return chosen
+
+
+def simplify_lane_matches(pr, row, branch):
+    return (pr and pr.get("number") == row["pr"] and pr.get("state") == "OPEN"
+            and pr.get("isDraft") is False and pr.get("baseRefName") == branch
+            and single_filing(pr) and login(pr.get("author")).casefold() == row["owner"].casefold()
+            and pr["files"]["nodes"][0]["path"] == f"contributions/simplify/{row['unit']}.json")
+
+
+def same_repair_in_flight(state, number, head, cause, now):
+    lease = state.get("dispatches", {}).get(f"review.yml:{number}", {})
+    pair = lease.get("pair", [])
+    return len(pair) == 3 and pair[0] == head and pair[2] == cause and lease.get("expires", 0) > now
+
+
+def remember_recheck(state, number, head, now):
+    pending = state.setdefault("pending_rechecks", {})
+    key = str(number)
+    old = pending.get(key)
+    if old and old["head"] == head:
+        return
+    # Keep the oldest work; the bounded ordinary cursor recovers overflow.
+    if old or len(pending) < PENDING_RECHECK_LIMIT:
+        pending[key] = {"head": head, "since": old["since"] if old else now}
+
+
+def terminal_gate_dispatch(runs, repository, branch, number, head, base, prior, now, *, obsolete_sync=False):
+    """Identify a failed exact dispatch or a completed, superseded pinned gate."""
     requested = prior.get("requested_at", prior["expires"] - DISPATCH_TTL)
     if type(requested) not in (int, float) or not 0 <= requested <= now.timestamp():
         return None
@@ -373,6 +766,13 @@ def failed_gate_dispatch(runs, repository, branch, number, head, base, prior, no
         return None
     matches = {}
     for run in runs:
+        if obsolete_sync and isinstance(run, dict) and run.get("path") == ".github/workflows/review.yml":
+            title = run.get("display_title")
+            if isinstance(title, str) and (
+                    (title.split(" ", 2)[:2] == ["revue", f"#{number}"] and run.get("status") != "completed")
+                    or (title.startswith(f"revue #{number} {head} ") and
+                        (title != f"revue #{number} {head} {base}" or run.get("event") != "workflow_dispatch"))):
+                return None
         if (not isinstance(run, dict) or run.get("path") != ".github/workflows/review.yml"
                 or run.get("event") != "workflow_dispatch"
                 or run.get("display_title") != f"revue #{number} {head} {base}"):
@@ -406,11 +806,80 @@ def failed_gate_dispatch(runs, repository, branch, number, head, base, prior, no
     if any(row[1].get("status") != "completed" for row in matches.values()):
         return None
     created, run = max(matches.values(), key=lambda row: (row[0], row[1]["id"]))
+    if obsolete_sync:
+        # GitHub truncates creation times to seconds. Only the single completed
+        # run on the *old* base may match that second. Never release its pair.
+        try:
+            finished = timestamp(run["updated_at"])
+            if not (created <= finished <= now - SIGNAL_DELIVERY and finished.timestamp() > requested):
+                return None
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return None
+        if (len(matches) != 1 or created.timestamp() < int(requested) or run["id"] <= consumed[0]
+                or run.get("conclusion") != "success"):
+            return None
+        return [run["id"], run["run_attempt"]]
     if (created.timestamp() < requested or run["id"] <= consumed[0]
             or run.get("conclusion") not in (
             "failure", "cancelled", "timed_out", "startup_failure")):
         return None
     return [run["id"], run["run_attempt"]]
+
+
+def superseded_gate_ready(api, runs, repository, branch, pr, base, old, gate, lease, now):
+    """Match the superseded dispatch to the latest sealed status, never to a verdict alone."""
+    from orchestrator_gate import CHECK
+    number, head = pr["number"], pr["headRefOid"]
+    match = terminal_gate_dispatch(runs, repository, branch, number, head, old, lease, now,
+                                   obsolete_sync=True)
+    if (not match or (background_rest(api) or 0) <= BACKGROUND_REST_FLOOR + 4
+            or gate.get("targetUrl") != f"https://github.com/{repository}/actions/runs/{match[0]}#base-{old}"
+            or direct_gate_pending(runs, repository, branch, pr, base, None, now)):
+        return False
+    try:
+        # A newer direct gate can have an unpinned title. A competing merge
+        # can also be waiting on the same PR. Neither permits another refresh.
+        issued = timestamp(gate["updatedAt"])
+        for run in runs:
+            title = run.get("display_title") or ""
+            if ([run.get("id"), run.get("run_attempt")] == match
+                    and not timestamp(run["created_at"]) <= issued <= timestamp(run["updated_at"])):
+                return False
+            if (run.get("path") == ".github/workflows/review.yml" and run["id"] != match[0]
+                    and title.split(" ", 2)[:2] == ["revue", f"#{number}"]
+                    and timestamp(run["updated_at"]).timestamp() >= int(lease["requested_at"])):
+                return False
+            if (run.get("path") == ".github/workflows/merge-approved.yml"
+                    and title.startswith(f"fusion {number} ") and
+                    (run["status"] != "completed" or (run["id"] > match[0] and
+                     (title != f"fusion {number} {head} {old}" or run["conclusion"] != "success")))):
+                return False
+        # Statuses are commit-wide. Require this PR's exact linked run and
+        # the same proof, independently of the checkpoint and GraphQL view.
+        statuses = api.request(f"commits/{head}/statuses?per_page=100")
+        current = next((s for s in statuses if s["context"] == CHECK), None)
+        return (current and current["state"] == "success" and current["creator"]["type"] == "Bot"
+                and current["creator"]["login"] == BOT and current["target_url"] == gate["targetUrl"]
+                and current["description"] == gate["description"]
+                and timestamp(current["updated_at"]) == issued
+                and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 3)
+    except (KeyError, TypeError, ValueError, AttributeError, OSError):
+        return False
+
+
+def obsolete_sync_ready(api, runs, repository, branch, number, head, prior, lease, now):
+    """A synchronization is only a hint to run the full gate on today's base."""
+    old_head, old_base = prior[1:3]
+    if ((background_rest(api) or 0) <= BACKGROUND_REST_FLOOR + 4 or
+            not terminal_gate_dispatch(runs, repository, branch, number, head, old_base, lease, now,
+                                       obsolete_sync=True)):
+        return False
+    try:
+        commit = api.request(f"git/commits/{head}")
+        return (commit["sha"] == head and [p["sha"] for p in commit["parents"]] == [old_head, old_base]
+                and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 3)
+    except (KeyError, TypeError, ValueError, OSError):
+        return False
 
 
 def recent(stamp, now, window=SIGNAL_LIFETIME):
@@ -523,6 +992,9 @@ def dispatch_once(api, state, repository, workflow, branch, number, head, base, 
         # A replacement dispatch has a new run ID. No later attempt of the
         # consumed failed run can release this replacement lease.
         dispatches[key]["failed_run"] = previous["failed_run"]
+        for marker in ("first_probed", "accepted_probed"):
+            if previous.get(marker):
+                dispatches[key][marker] = True
     return True
 
 
@@ -625,17 +1097,54 @@ def observe_review(state, repository, pr, base, history, prior, decision, now, r
                     "last_verdict_at": verdict_at, "last_verdict": None if not prior else {
                         "decision": prior[3], "head": prior[1], "base": prior[2],
                         "body_sha256": hashlib.sha256(prior[0]["body"].encode()).hexdigest()},
-                    "gate_repair_required": bool(repair)}
+                    "gate_repair_required": bool(repair), "merge_state": pr.get("mergeStateStatus")}
+    if (previous.get("head") == head and previous.get("last_verdict_at") == verdict_at
+            and previous.get("last_verdict") == rows[number]["last_verdict"]
+            and "priority_checked_at" in previous):
+        rows[number]["priority_checked_at"] = previous["priority_checked_at"]
+    gate = filing_pending_gate(pr, repository)
+    exact = bool(not repair and gate and gate["targetUrl"].endswith("#base-" + base))
     if not prior:
-        gate = filing_pending_gate(pr, repository)
-        rows[number]["first_review_ready"] = bool(not repair and gate and gate["description"] == FIRST_REVIEW
-                                                  and gate["targetUrl"].endswith("#base-" + base))
+        rows[number]["first_review_ready"] = exact and gate["description"] == FIRST_REVIEW
+        # Preserve the actual gate base, not the opening base or the base
+        # of a much older native request. This is only a local replay hint.
+        grant = state.get("simplify_lane", {}).get("rows", {}).get(number)
+        if (requests and gate and gate["description"] == FIRST_REVIEW
+                and grant and grant.get("stage") == "v2" and simplify_lane_matches(pr, grant, "main")
+                and pr["files"]["nodes"][0]["changeType"] == "MODIFIED"
+                and grant["owner"].casefold() != repository.split("/")[0].casefold()):
+            gate_base = gate["targetUrl"].split("#base-")[1]
+            rows[number]["first_review_gate_base"] = gate_base
+            rows[number]["first_review_gate_at"] = gate.get("updatedAt")
+            if (previous.get("head") == head and previous.get("first_review_gate_base") == gate_base
+                    and previous.get("first_refresh_selected")):
+                rows[number]["first_refresh_selected"] = True
+    elif (exact and not decision and corrected_head(prior, head)
+          and gate["description"] == CORRECTED_REVIEW):
+        try:
+            rows[number]["returned_review_ready"] = timestamp(prior[0]["updated_at"]) < timestamp(gate["updatedAt"])
+        except (AttributeError, KeyError, TypeError, ValueError):
+            pass
+
+
+def accepted_priority(state):
+    """Rotate persisted acceptance hints; only a fresh PR read can act on one.
+
+    A new verdict goes before historical hints awaiting their first check. This
+    prevents old merged observations from delaying a newly observed acceptance.
+    Once checked, even a blocked acceptance yields its place to the others.
+    """
+    rows = (row for row in state.get("substantive_reviews", {}).values()
+            if row.get("state", "").startswith("accepted_"))
+    return min(rows, key=lambda row: (row.get("priority_checked_at", 0),
+               -timestamp(row.get("last_verdict_at") or row["observed_at"]).timestamp(), row["pr"]), default=None)
 
 
 def review_worklist(state, now):
     """Give external acceptances, first reviews and returned corrections a fair turn."""
     buckets = [[], [], [], [], [], []]
     waiting_for_gate = []
+    replayable = []
     for row in state.get("substantive_reviews", {}).values():
         if now - timestamp(row["observed_at"]) > WORKLIST_RETENTION:
             continue
@@ -652,7 +1161,10 @@ def review_worklist(state, now):
         if not row["last_verdict"] and row["base"] != state.get("worklist_main_sha", row["base"]):
             row["first_review_ready"] = False
         if not row["last_verdict"] and not row.get("first_review_ready"):
-            waiting_for_gate.append(row)
+            if row.get("first_review_gate_base"):
+                replayable.append(row)
+            else:
+                waiting_for_gate.append(row)
         else:
             buckets[index].append(row)
     for bucket in buckets:
@@ -660,7 +1172,8 @@ def review_worklist(state, now):
     # Reserve room for the oldest technical waits even when the artifact is full.
     # Publish those rows after the actionable lanes without changing their age.
     waiting_for_gate.sort(key=lambda row: (row["waiting_since"], row["pr"]))
-    lanes = buckets[:5] + [waiting_for_gate]
+    replayable.sort(key=lambda row: (row["waiting_since"], row["pr"]))
+    lanes = buckets[:5] + [replayable, waiting_for_gate]
     ordered = []
     for index in range(max(map(len, lanes), default=0)):
         for bucket in lanes:
@@ -673,16 +1186,56 @@ def review_worklist(state, now):
     return selected, max(0, len(ordered) - WORKLIST_LIMIT)
 
 
+def review_admission(items, base, now):
+    """Shadow admission: exact fresh candidates, never a verdict or a wake."""
+    limit = 3
+    selected = []
+    seen = set()
+    if not isinstance(base, str) or not re.fullmatch(SHA, base):
+        return {"mode": "shadow", "complete": False, "candidates": selected}
+    for row in items:
+        if (row["base"] != base or row["gate_repair_required"]
+                or not timedelta(0) <= now - timestamp(row["observed_at"]) <= timedelta(minutes=15)
+                or row["state"] not in ("review_needed", "review_requested", "review_overdue")):
+            continue
+        if row.get("first_review_ready") and row["last_verdict"] is None:
+            reason = "first_review"
+        elif row.get("returned_review_ready") and row["last_verdict"]:
+            reason = "returned_correction"
+        else:
+            continue
+        key = (row["pr"], row["head"], base)
+        if key in seen:
+            continue
+        seen.add(key)
+        selected.append(dict(pr=key[0], head=key[1], base=key[2], reason=reason))
+        if len(selected) == limit:
+            break
+    return {"mode": "shadow", "complete": False, "candidates": selected}
+
+
 def save_review_worklist(state, checkpoint, entries):
     now = datetime.now(timezone.utc)
     items, omitted = review_worklist(state, now)
-    state["substantive_reviews"] = {str(row["pr"]): row for row in items}
+    # The bounded artifact is a projection, not the lifetime of an acceptance.
+    # Keep its routing hint until a fresh read consumes or supersedes it, even
+    # when it falls outside the artifact's age or row limits.
+    # A rotating artifact must not drop an older V2 routing hint before
+    # its turn. Limit these extra observations to the current lane and TTL.
+    lane = state.get("simplify_lane", {}).get("rows", {})
+    retained = {number: row for number, row in state.get("substantive_reviews", {}).items()
+                if row.get("state", "").startswith("accepted_")
+                or (lane.get(number, {}).get("stage") == "v2"
+                    and now - timestamp(row["observed_at"]) <= WORKLIST_RETENTION)}
+    retained.update({str(row["pr"]): row for row in items})
+    state["substantive_reviews"] = retained
     document = {"schema": 1, "generated_at": now.isoformat(), "main_sha": state.get("worklist_main_sha"),
                 "routing_only": True, "read_before_act": True, "complete": False,
                 "last_inspection_at": state.get("last_inspection_at"), "retry_at": state.get("retry_at"),
                 "overdue_after_seconds": int(REVIEW_OVERDUE.total_seconds()),
                 "observation_retention_seconds": int(WORKLIST_RETENTION.total_seconds()),
-                "limit": WORKLIST_LIMIT, "omitted": omitted, "items": items}
+                "limit": WORKLIST_LIMIT, "omitted": omitted, "items": items,
+                "review_admission": review_admission(items, state.get("worklist_main_sha"), now)}
     path = checkpoint.with_name("review-worklist.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
@@ -693,6 +1246,31 @@ def save_review_worklist(state, checkpoint, entries):
     if os.environ.get("GITHUB_OUTPUT"):
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf8") as output:
             output.write("worklist=written\n")
+
+
+def _status_on_head(pr):
+    nodes = pr.get("commits", {}).get("nodes") or []
+    if not nodes or nodes[0].get("commit", {}).get("oid") != pr.get("headRefOid"):
+        return None
+    status = (nodes[0]["commit"].get("status") or {}).get("context") or {}
+    if login(status.get("creator")) != BOT:
+        return None
+    return status
+
+
+def same_repository_base_drift(pr, base, repository, *, states):
+    """True when this head's trusted status only names an older base of this repo."""
+    status = _status_on_head(pr)
+    if not status or status.get("state") not in states:
+        return False
+    if status.get("description") in (OWNER_APPROVED, WEBSITE_STATUS):
+        return False
+    if status.get("state") == "PENDING" and not str(status.get("description") or "").startswith("Dossier conforme."):
+        return False
+    url = status.get("targetUrl") or ""
+    if not url.startswith(f"https://github.com/{repository}/actions/runs/"):
+        return False
+    return "#base-" in url and not url.endswith(f"#base-{base}")
 
 
 def stale_gate(pr, base, decision, decided_at, now, *, website=False, admin_result=None):
@@ -759,12 +1337,15 @@ def start_missing_admin_tests(api, repository, branch, number, head, base, *, ex
 
 
 def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=None, merge_only=False,
-          merge_only_numbers=(), critical_only=False, recheck_numbers=(), retarget_merge=False):
+          merge_only_numbers=(), critical_only=False, recheck_numbers=(), retarget_merge=False,
+          refresh_base_drift=True, simplify_recheck_numbers=(), merge_signal_base=None):
     scheduled = state is not None
     reminders = 0
     scanned = 0
     merge_sent = False
     first_repair_sent = False
+    base_drift_refresh = False
+    sync_probed = False
     runs = None
     overlaps = set()
     failed = []
@@ -848,9 +1429,35 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     observe_review(state, repository, pr, base, history, prior, decision, now, repair)
                 else:
                     state.get("substantive_reviews", {}).pop(str(number), None)
+            priority_simplify = (scheduled and filing and not targeted and not critical_only
+                                 and number in simplify_recheck_numbers
+                                 and pr["files"]["nodes"][0]["path"].startswith("contributions/simplify/"))
+            if priority_simplify and prior and prior[3] != "accepter" and not corrected_head(prior, head):
+                # The reserved slot never replays a rejected/ambiguous unchanged
+                # head. A new material head will be observed on a later pass.
+                summary.append(f"- #{number} · simplification : correction de cette tête attendue")
+                continue
+            if priority_simplify and repair:
+                # The exact trusted gate, not a premature request, admits this head.
+                due = False
+            if (scheduled and filing and repair and not targeted and not critical_only
+                    and number not in recheck_numbers
+                    and state["substantive_reviews"][str(number)].get("first_review_gate_base")):
+                # Leave a bounded window for a read-only replay. Do not keep
+                # resetting the window on each base change or observation.
+                try:
+                    age = (now - timestamp(gate["updatedAt"])).total_seconds()
+                except (AttributeError, KeyError, TypeError, ValueError):
+                    age = None
+                if age is not None and 0 <= age < DISPATCH_TTL:
+                    state.get("pending_rechecks", {}).pop(str(number), None)
+                    state["substantive_reviews"][str(number)]["gate_repair_deferred"] = "first_review_replay"
+                    summary.append(f"- #{number} · première revue V2 à recontrôler localement")
+                    continue
             first_repair = False
             if (scheduled and filing and repair and not targeted and not critical_only
-                    and number not in recheck_numbers and awaiting_substantive_review(pr, repository, history, prior)):
+                    and not priority_simplify and number not in recheck_numbers
+                    and awaiting_substantive_review(pr, repository, history, prior)):
                 if prior:
                     reason = "corrected_verdict_pending"
                 else:
@@ -893,7 +1500,7 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     and admitted(state, "review.yml", number, [head, base, cause], now.timestamp())):
                 if runs is None:
                     runs = recent_runs(api, now)
-                failed_run = failed_gate_dispatch(runs, repository, branch, number, head, base, lease, now)
+                failed_run = terminal_gate_dispatch(runs, repository, branch, number, head, base, lease, now)
                 if failed_run:
                     # Consume the exact failed attempt before admitting its replacement.
                     # A legal FAILURE is a decision, not a transport retry condition.
@@ -912,10 +1519,37 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
             if critical_only and repair:
                 summary.append(f"- #{number} · réserve de fusion : contrôle actuel non admissible")
                 continue  # Never spend the admission band on gate repairs or review requests.
-            merge = (scheduled and not merge_sent and not repair and (route == "owner" or decision == "accepter") and gate
-                     and (gate["state"] == "SUCCESS" or
-                          (gate["state"] == "FAILURE" and
-                           gate["description"] == "Actualiser la branche de la PR depuis main.")))
+            merge_candidate = (scheduled and not repair and (route == "owner" or decision == "accepter") and gate
+                               and (gate["state"] == "SUCCESS" or
+                                    (gate["state"] == "FAILURE" and
+                                     gate["description"] == "Actualiser la branche de la PR depuis main.")))
+            if (merge_candidate and gate["state"] == "SUCCESS"
+                    and pr.get("mergeStateStatus") in ("BLOCKED", "DIRTY", "UNKNOWN")):
+                # This paid-for GitHub observation cannot authorize a merge, but
+                # it can spare the only admission from a known unavailable PR.
+                # A FAILURE asking for branch sync still goes to the worker;
+                # BEHIND and UNSTABLE also need its existing protected checks.
+                reason = "github_" + pr["mergeStateStatus"].lower()
+                if filing:
+                    state["substantive_reviews"][str(number)]["merge_deferred_reason"] = reason
+                summary.append(f"- #{number} · fusion différée ({reason}), acceptation conservée")
+                continue
+            merge = merge_candidate and not merge_sent
+            # Each semantic-wait gate wakes a recheck. Replaying the next open
+            # PR there, only because its status still names the previous main,
+            # walks all 1 000 filings and exhausts the hourly REST budget.
+            # A broad pass still refreshes one acceptance. The explicit target
+            # keeps its own repair. A wrong commit, foreign run or failed
+            # status is not this drift and still repairs.
+            drift_states = ("SUCCESS",) if refresh_base_drift else ("SUCCESS", "PENDING")
+            if (repair and not website and not targeted and not priority_simplify
+                    and number not in recheck_numbers
+                    and same_repository_base_drift(pr, base, repository, states=drift_states)):
+                if (refresh_base_drift and decision == "accepter" and not base_drift_refresh
+                        and same_repository_base_drift(pr, base, repository, states=("SUCCESS",))):
+                    base_drift_refresh = True
+                else:
+                    repair = False
             # A merge signal for an older base retains its intent only for a
             # legal filing with a latest favorable decision. Offer the current
             # pair to review.yml. This never sends a substantive request: due
@@ -931,6 +1565,84 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                     and (gate.get("description") or "").startswith("Dossier conforme.")):
                 state.setdefault("quiet", {})[str(number)] = {
                     "revision": observation(pr, base), "until": now.timestamp() + 300}
+            retarget_sync = retarget_first = retarget_accepted = False
+            if scheduled and filing and repair and not critical_only:
+                tick = now.timestamp()
+                key = str(number)
+                favorable = prior and prior[3] == "accepter"
+                active = same_repair_in_flight(state, number, head, cause, tick)
+                # #11173: a green refresh can exit without updating the old
+                # first-review status when main moves. Confirm the exact terminal
+                # attempt before retargeting once. No verdict or status is copied.
+                if (active and not prior and not sync_probed and not first_repair_sent
+                        and (priority_simplify or number in recheck_numbers)
+                        and missed_first_gate(state["substantive_reviews"][key], lease, base, tick)
+                        and background_repair_ready(api, state, tick)
+                        and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 4):
+                    lease["first_probed"] = True
+                    sync_probed = True
+                    try:
+                        predates = timestamp(gate["updatedAt"]).timestamp() < requested
+                    except (KeyError, TypeError, ValueError, AttributeError):
+                        predates = False
+                    if predates and runs is None:
+                        runs = recent_runs(api, now)
+                    if (predates and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 3
+                            and not direct_gate_pending(runs, repository, branch, pr, base, None, now)
+                            and terminal_gate_dispatch(runs, repository, branch, number, head,
+                                                       lease["pair"][1], lease, now, obsolete_sync=True)):
+                        active = False
+                        retarget_first = first_repair = True
+                        note += " · première revue sans nouveau statut sur l’ancienne base"
+                # #11828: the original gate repair succeeded, but main advanced
+                # again before the worker could use it. Only its exact stale
+                # merge signal may ask for one new gate under this reservation.
+                if (active and repair_acceptance and not sync_probed and sealed and prior[1] == head
+                        and _status_on_head(pr) and gate["creator"].get("__typename") == "Bot"
+                        and merge_signal_base == lease["pair"][1] != base and not lease.get("accepted_probed")
+                        and type(lease.get("requested_at")) in (int, float)
+                        and 0 <= requested <= tick - SIGNAL_DELIVERY.total_seconds()
+                        and admitted(state, "merge-approved.yml", number, [head, merge_signal_base,
+                                     ["SUCCESS", gate["description"], decision_version]], tick)
+                        and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 5):
+                    sync_probed = lease["accepted_probed"] = True
+                    if runs is None:
+                        runs = recent_runs(api, now)
+                    if superseded_gate_ready(api, runs, repository, branch, pr, base, merge_signal_base,
+                                             gate, lease, now):
+                        active = False
+                        retarget_accepted = True
+                        note += " · contrôle favorable dépassé avant la fusion"
+                # #11317: main advanced during an accepted fork sync. The pinned
+                # gate exited cleanly without a status. One retarget is possible
+                # only FROM the base named by the verdict, never on every push.
+                # The five possible requests are a shared run list, the commit,
+                # the live PR and branch, and the gate dispatch.
+                if (active and favorable and gate is None and not sync_probed
+                        and pr["commits"]["nodes"] and pr["commits"]["nodes"][0]["commit"]["oid"] == head
+                        and prior[1] != head and prior[2] != base and lease["pair"][1] == prior[2]
+                        and type(requested) in (int, float) and 0 <= requested <= tick - 120
+                        and tick >= lease.get("next_sync_probe", 0)
+                        and (background_rest(api) or 0) > BACKGROUND_REST_FLOOR + 5):
+                    # Share the bounded list. Probe at most twice per reservation
+                    # and only one synchronized candidate per inspection.
+                    sync_probed = True
+                    lease["next_sync_probe"] = lease["expires"] if "next_sync_probe" in lease else tick + 300
+                    if runs is None:
+                        runs = recent_runs(api, now)
+                    if obsolete_sync_ready(api, runs, repository, branch, number, head, prior, lease, now):
+                        active = False
+                        retarget_sync = True
+                        note += " · contrôle synchronisé sans statut sur l’ancienne base"
+                # Exact-pair failure recovery above still uses the exact lease.
+                # An older base must not trigger a second running gate for the
+                # same head and same verdict. A changed verdict is fresh work.
+                if active or (not favorable and not background_repair_ready(api, state, tick)):
+                    remember_recheck(state, number, head, tick)
+                    summary.append(f"- #{number} · contrôle différé (en cours ou budget de fond)")
+                    continue
+            if scheduled and filing and not repair:
+                state.get("pending_rechecks", {}).pop(str(number), None)
             if repair or merge or (due and reminders < MAX_REMINDERS):
                 want_review = due and reminders < MAX_REMINDERS
                 merge_key = ([gate["state"], gate["description"], decision_version] if merge else None)
@@ -960,7 +1672,18 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                 if want_review:
                     items = [item for item in all_comments(api, number) if item.get("user")]
                     want_review = review_state(items, reviewer, head, base)[2]
-                current = live_pr(api, number, branch)
+                try:
+                    current = live_pr(api, number, branch)
+                except RemoteDisconnected:
+                    # Only these final GETs are known to be read-only. A lost
+                    # response to a dispatch or comment could hide a write.
+                    summary.append(f"- #{number} · incident GitHub (RemoteDisconnected)")
+                    failed.append(number)
+                    continue
+                if ((retarget_sync or retarget_first or retarget_accepted)
+                        and (background_rest(api) or 0) <= BACKGROUND_REST_FLOOR + 1):
+                    summary.append(f"- #{number} · reprise du contrôle différée pour quota")
+                    continue
                 if scheduled and current["state"] == "closed":
                     state.get("substantive_reviews", {}).pop(str(number), None)
                 if (current["state"] != "open" or current["draft"] or current["base"]["ref"] != branch
@@ -983,6 +1706,8 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                             f"Tête `{head}` · base `{base}`.\n\n"
                             "Applique les règles de revue du dépôt à cette contribution. "
                             "Pour une simplification, compare chaque règle à sa source. "
+                            "Sur shorten, confronte aussi la fiche intégrée à la base et les notes. "
+                            "Vérifie les renvois entrants et sortants et teste la portée des exceptions après regroupement. "
                             "Pour un audit, vérifie les lectures adverses et leurs renvois. "
                             "Pour cross-check, relis les sources de chacun des lots. Cite tous leurs identifiants "
                             "et publie ton propre cas avec les trois lignes prévues dans docs/review.md. "
@@ -1007,7 +1732,15 @@ def sweep(api, repository, branch, reviewer, prs, summary, *, state=None, base=N
                         note += " · contrôle technique relancé"
                     elif dispatch_once(api, state, repository, "review.yml", branch, number, head, base,
                                        cause, datetime.now(timezone.utc).timestamp()):
+                        if retarget_accepted:
+                            state["dispatches"][f"review.yml:{number}"]["accepted_probed"] = True
+                        if retarget_first:
+                            state["dispatches"][f"review.yml:{number}"]["first_probed"] = True
                         first_repair_sent = first_repair_sent or first_repair
+                        if filing:
+                            state.get("pending_rechecks", {}).pop(str(number), None)
+                            if not (prior and prior[3] == "accepter"):
+                                state["last_background_repair_at"] = datetime.now(timezone.utc).timestamp()
                         note += " · contrôle technique relancé"
                 elif merge and dispatch_once(api, state, repository, "merge-approved.yml", branch, number, head, base,
                                              gate["targetUrl"], now.timestamp(), conclusion=gate["state"].lower(),
@@ -1089,6 +1822,12 @@ def run_event(api, repo, branch, account, checkpoint, entries, event_name, event
             if (type(source.get("id")) is not int or source["id"] != repository["id"]
                     or source.get("full_name", "").casefold() != repo.casefold()):
                 raise ValueError("Dépôt du contrôle non vérifiable.")
+        run_id = run.get("id")
+        if type(run_id) is int and run_id > 0 and run.get("conclusion") == "success":
+            # The direct gate owns exact notifications. A missed notification is
+            # recovered by the scheduled sweep, not a new scan for every success.
+            entries.append("Contrôle direct réussi · pas de réveil général en double.")
+            return []
         # A relay is background work too. It has no trusted checkpoint, so
         # consult the free quota endpoint before spending a dispatch request.
         api.reserve = QUOTA_RESERVE
@@ -1182,10 +1921,11 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
     previous = checkpoint.read_text(encoding="utf8") if checkpoint.exists() else "{}"
     state = json.loads(previous)
     now = time.time()
-    if broad_wake and 0 <= now - state.get("last_broad_at", 0) < 60:
+    priority = accepted_priority(state)
+    if priority is None and broad_wake and 0 <= now - state.get("last_broad_at", 0) < 60:
         entries.append("Réveil général regroupé avec une inspection réussie depuis moins d’une minute.")
         return []
-    if heartbeat and 0 <= now - state.get("last_inspection_at", 0) < HEARTBEAT_MAX_AGE:
+    if priority is None and heartbeat and 0 <= now - state.get("last_inspection_at", 0) < HEARTBEAT_MAX_AGE:
         entries.append("Une inspection a déjà parcouru la file dans les cinq dernières minutes.")
         return []
     deferred = state.get("retry_at", 0) > now
@@ -1204,25 +1944,96 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
         state["quiet"] = {k: v for k, v in state["quiet"].items() if v["until"] > now}
     state["dispatches"] = {k: v for k, v in state.get("dispatches", {}).items() if v["expires"] > now}
     api.reserve = CRITICAL_RESERVE if deferred else QUOTA_RESERVE
+    priority_checked = None
     try:
         api.quota_preflight()
         base = base_tip(api, branch)
         state["worklist_main_sha"] = base
+        fetched = {}
+        unavailable = object()
+        read_failed = []
+        def read_pr(number):
+            if number not in fetched:
+                owner, name = repo.split("/")
+                try:
+                    data = api.graphql(ONE, {"owner": owner, "name": name, "number": number})
+                    fetched[number] = data["data"]["repository"]["pullRequest"]
+                except GitHubRateLimit:
+                    raise
+                except (HTTPError, URLError, RuntimeError) as error:
+                    if deferred or (isinstance(error, RuntimeError) and not str(error).startswith("Échec GraphQL :")):
+                        raise
+                    # A locked/transferred or temporarily unreadable priority
+                    # must not become a new head-of-line blocker. Keep its hint,
+                    # rotate it, and spend no second read on the same candidate.
+                    fetched[number] = unavailable
+                    read_failed.append(number)
+                    entries.append(f"- #{number} · lecture GitHub indisponible, priorité conservée")
+            return fetched[number]
+
+        def initial_rows():
+            simplify_rows = []
+            if repo == REVIEWER_LEASE_REPOSITORY:
+                try:
+                    candidate = simplify_admission_candidate(api, state, now, skip=fetched)
+                    if candidate:
+                        row = read_pr(candidate["pr"])
+                        if row is not unavailable and simplify_lane_matches(row, candidate, branch):
+                            simplify_rows.append(row)
+                except (HTTPError, URLError, ValueError):
+                    # An unavailable assignment snapshot must not stall the
+                    # existing acceptance lane or the ordinary fair cursor.
+                    entries.append("Priorité simplification : inventaire indisponible, file ordinaire conservée.")
+            return simplify_rows
+
+        priority_rows = []
+        unknown_scope = set()
+        if priority is not None and not deferred:
+            number = priority["pr"]
+            pr = read_pr(number)
+            priority_checked = number
+            if pr is unavailable:
+                pass
+            elif (not pr or pr["number"] != number or pr["state"] != "OPEN" or pr.get("isDraft") is not False
+                    or pr["baseRefName"] != branch or (known_filing_scope(pr) and not single_filing(pr))):
+                state.get("substantive_reviews", {}).pop(str(number), None)
+                entries.append(f"- #{number} · priorité acceptée terminée ou périmètre modifié")
+            elif not single_filing(pr):
+                unknown_scope.add(number)
+                entries.append(f"- #{number} · périmètre incomplet, priorité conservée")
+            else:
+                # The current head may be a worker sync whose exact wake never
+                # started. The persisted head is only a hint, never a constraint
+                # or a proof: sweep and the protected worker validate it again.
+                priority_rows.append(pr)
         if target is not None:
             number, head, expected_base = target
             exact = []
+            rest = background_rest(api)
+            known = state.get("substantive_reviews", {}).get(str(number), {})
+            if (recheck and not deferred and not priority_rows and rest is not None
+                    and rest <= BACKGROUND_REST_FLOOR
+                    and not known.get("state", "").startswith("accepted_")
+                    and type(number) is int and number > 0 and re.fullmatch(SHA, head or "")):
+                remember_recheck(state, number, head, now)
+                entries.append(f"- #{number} · recontrôle différé ; réserve REST protégée")
+                return []
             moved = expected_base != base
             if moved:
                 entries.append("La base a avancé depuis le contrôle.")
             if not moved or not deferred:
-                owner, name = repo.split("/")
-                data = api.graphql(ONE, {"owner": owner, "name": name, "number": number})
-                pr = data["data"]["repository"]["pullRequest"]
+                pr = read_pr(number)
                 # baseRefOid can retain the opening base. The live branch tip above
                 # and the worker's independent live reads bind this routing hint.
-                if (not pr or pr["number"] != number or pr["state"] != "OPEN" or pr["headRefOid"] != head
+                if pr is unavailable or number in unknown_scope:
+                    pass
+                elif (not pr or pr["number"] != number or pr["state"] != "OPEN" or pr["headRefOid"] != head
                         or pr["baseRefName"] != branch):
-                    state.get("substantive_reviews", {}).pop(str(number), None)
+                    # A superseded notification must not erase a still-open
+                    # acceptance, especially after a protected branch sync.
+                    if (not pr or pr["number"] != number or pr["state"] != "OPEN"
+                            or pr["baseRefName"] != branch):
+                        state.get("substantive_reviews", {}).pop(str(number), None)
                     entries.append("La PR a changé depuis le contrôle.")
                 elif moved and (pr.get("isDraft") is not False or not single_filing(pr)):
                     entries.append("Priorité du retour non conservée : contribution non confirmée.")
@@ -1233,7 +2044,9 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                     exact.append(pr)
             if filing_only and (not exact or exact[0].get("isDraft") is not False or not single_filing(exact[0])):
                 entries.append("Signal de fiche périmé ou périmètre non confirmé.")
-                return []
+                if not priority_rows:
+                    return []
+                exact = []
             if deferred:
                 if (not exact or pr.get("isDraft") or
                         not critical_target_gate(api, repo, branch, pr, head, base)):
@@ -1242,18 +2055,71 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
                 entries.append("Réserve de fusion : une cible exacte seulement, réconciliation générale différée.")
                 return sweep(api, repo, branch, account, exact, entries, state=state, base=base,
                              merge_only=True, critical_only=True)
-            # Target bursts can coalesce a pending broad pass. Every such wake
-            # therefore advances the SAME fair cursor, including stale targets.
-            # One target + two creation-order rows stays below the four-row bound;
-            # one sweep also shares the quota reserve and single merge dispatch.
+            # A burst shares the persistent fair cursor, but may advance it
+            # only once per cadence. Scheduled/recovery wakes still make progress.
             target_numbers = {number} if exact else set()
-            fair = candidates(api, repo, branch, state, base, recent_limit=0, skip=target_numbers)
-            errors = sweep(api, repo, branch, account, chain(exact, fair), entries, state=state, base=base,
+            priority_numbers = {row["number"] for row in priority_rows}
+            selected = chain(priority_rows, (row for row in exact if row["number"] not in priority_numbers))
+            rest = background_rest(api)
+            last_fair = state.get("last_target_fair_at")
+            allow_fair = ((rest is None or rest > BACKGROUND_REST_FLOOR)
+                          and (last_fair is None or now - last_fair >= FAIR_SLICE_INTERVAL))
+            # Keep the exact target and pending acceptances first. Reuse the
+            # same rotating slot and throttle as a broad inspection, once per
+            # fair slice, never during the critical-only recovery above.
+            simplify_rows = initial_rows() if allow_fair else []
+            if allow_fair:
+                fair = candidates(api, repo, branch, state, base, recent_limit=0,
+                                  skip=target_numbers | set(fetched))
+                state["last_target_fair_at"] = now
+            else:
+                fair = ()
+            errors = sweep(api, repo, branch, account, chain(selected, simplify_rows, fair), entries, state=state, base=base,
                            merge_only_numbers=() if recheck else target_numbers,
-                           recheck_numbers=target_numbers if recheck else (), retarget_merge=moved and not recheck)
+                           recheck_numbers=target_numbers if recheck else (),
+                           retarget_merge=(moved or bool(priority_numbers & target_numbers)) and not recheck,
+                           merge_signal_base=expected_base if moved and not recheck else None,
+                           refresh_base_drift=False,
+                           simplify_recheck_numbers=tuple(row["number"] for row in simplify_rows))
         else:
-            rows = candidates(api, repo, branch, state, base)
-            errors = sweep(api, repo, branch, account, rows, entries, state=state, base=base)
+            simplify_rows = initial_rows()
+            pending_rows = []
+            pending = state.get("pending_rechecks", {})
+            rest = background_rest(api)
+            if pending and background_repair_ready(api, state, now):
+                # Reconstruct from live metadata; the stored head is a routing
+                # hint and the old base is deliberately not persisted.
+                # Keep the original waiting time. An unreadable PR gives up
+                # its turn to existing work even if inspections are far apart.
+                def pending_order(key):
+                    entry = pending[key]
+                    return (entry.get("unavailable_at", entry["since"]), entry["since"], int(key))
+
+                for key in sorted(pending, key=pending_order):
+                    if int(key) in fetched:
+                        continue
+                    retry = pending[key].get("unavailable_at")
+                    if retry is not None and 0 <= now - retry < UNAVAILABLE_RECHECK_DELAY:
+                        continue
+                    if state["dispatches"].get(f"review.yml:{key}", {}).get("pair", [])[:1] == [pending[key]["head"]]:
+                        continue
+                    row = read_pr(int(key))
+                    if row is unavailable:
+                        pending[key]["unavailable_at"] = now
+                        break
+                    pending[key].pop("unavailable_at", None)
+                    if not row or row.get("state") != "OPEN" or row.get("isDraft") or not single_filing(row):
+                        pending.pop(key, None)
+                    else:
+                        pending_rows.append(row)
+                    break
+            rows = (candidates(api, repo, branch, state, base,
+                               recent_limit=max(0, RECENT_LIMIT - len(fetched)), skip=set(fetched))
+                    if rest is None or rest > BACKGROUND_REST_FLOOR else ())
+            errors = sweep(api, repo, branch, account, chain(priority_rows, simplify_rows, pending_rows, rows),
+                           entries, state=state, base=base,
+                           simplify_recheck_numbers=tuple(row["number"] for row in simplify_rows))
+        errors = read_failed + errors
         if not errors:
             state["last_inspection_at"] = time.time()
             if target is None:
@@ -1270,6 +2136,9 @@ def reconcile(api, repo, branch, account, checkpoint, entries, *, target=None, r
         entries.append(str(error))
         raise
     finally:
+        checked = state.get("substantive_reviews", {}).get(str(priority_checked))
+        if checked and checked.get("state", "").startswith("accepted_"):
+            checked["priority_checked_at"] = now
         save_review_worklist(state, checkpoint, entries)
         updated = json.dumps(state)
         if updated != previous:
@@ -2230,6 +3099,15 @@ def latency_main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--replay-first-review"]:
+        if len(sys.argv) != 6:
+            raise SystemExit("--replay-first-review PR HEAD MAIN GATE_BASE")
+        api = GitHub(REVIEWER_LEASE_REPOSITORY, os.environ["GH_TOKEN"])
+        api.reserve = QUOTA_RESERVE
+        api.quota_preflight()
+        result = replay_first_review(api, Path(__file__).resolve().parents[1], *sys.argv[2:])
+        print(json.dumps(result, ensure_ascii=False))
+        raise SystemExit(0)
     repo = os.environ["GITHUB_REPOSITORY"]
     default = os.environ["DEFAULT_BRANCH"]
     api = GitHub(repo, os.environ["GH_TOKEN"])
