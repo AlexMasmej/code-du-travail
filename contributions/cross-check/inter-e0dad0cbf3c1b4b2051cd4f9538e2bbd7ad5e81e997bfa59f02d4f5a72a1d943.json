@@ -1,0 +1,17 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-e0dad0cbf3c1b4b2051cd4f9538e2bbd7ad5e81e997bfa59f02d4f5a72a1d943",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 6224-3 fait statuer l'opérateur de compétences sur la prise en charge du contrat d'apprentissage dans les vingt jours de la réception de « l'ensemble des documents mentionnés à l'article D. 6224-1 », son silence valant refus. D. 6224-1 fait transmettre le contrat, accompagné de la convention de formation de L. 6353-1 et, « le cas échéant », de la convention tripartite de L. 6222-7-1, troisième alinéa, exigée seulement lorsque la durée du contrat est réduite ou allongée par rapport au cycle de formation. Lorsque la durée du contrat correspond à celle du cycle, aucune convention tripartite n'existe : l'ensemble des documents se limite au contrat et à la convention de formation, et le délai court de leur réception. Lorsque la formation est assurée par un CFA d'entreprise, la convention de formation est remplacée par l'annexe pédagogique et financière prévue au deuxième alinéa de D. 6224-1. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000037386198", "analysis": "L6353-1 : convention de formation."},
+  {"article_id": "LEGIARTI000038951821", "analysis": "L6222-7-1 : convention tripartite si durée dérogatoire."},
+  {"article_id": "LEGIARTI000039789635", "analysis": "D6224-1 : documents transmis."},
+  {"article_id": "LEGIARTI000039789639", "analysis": "R6224-3 : délai de vingt jours."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000037386198", "LEGIARTI000038951821", "LEGIARTI000039789635", "LEGIARTI000039789639"], "facts": "Contrat de deux ans pour un BTS de deux ans.", "source_outcome": "Délai court du contrat et de la convention de formation.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000037386198", "LEGIARTI000038951821", "LEGIARTI000039789635", "LEGIARTI000039789639"], "facts": "Contrat réduit à un an après une mobilité.", "source_outcome": "Convention tripartite aussi requise.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000039789635", "LEGIARTI000039789639"], "facts": "Formation dans un CFA d'entreprise.", "source_outcome": "Annexe pédagogique et financière.", "draft_outcome": "Même solution."}
+ ]
+}
