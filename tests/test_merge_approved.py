@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import sys
+import time
 import unittest
 from contextlib import redirect_stdout
 from copy import deepcopy
@@ -17,7 +18,7 @@ from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import merge_approved
-from merge_approved import ProtectedMergeAPI, merge_candidate, merge_ready, run_target
+from merge_approved import ProtectedMergeAPI, merge_candidate, merge_ready, run_queue, run_target
 from validate_contribution import Invalid
 
 HEAD, BASE, MERGED = "1" * 40, "2" * 40, "3" * 40
@@ -383,12 +384,12 @@ class GateCompletionRoutingTests(unittest.TestCase):
             with self.subTest(state=state, conclusion=conclusion):
                 api = self.active_api()
                 def finish(seconds):
-                    self.assertEqual(seconds, 8)
+                    self.assertEqual(seconds, 25)
                     api.run.update(status=state, conclusion=conclusion)
                 with patch("merge_approved.time.sleep", side_effect=finish) as sleep, \
                      patch("merge_approved.merge_candidate", wraps=merge_candidate) as candidate:
                     self.assertIsNone(self.worker(api))
-                sleep.assert_called_once_with(8)
+                sleep.assert_called_once_with(25)
                 self.assertEqual(candidate.call_count, 2)
                 self.assertTrue(all(call.args[0] is api for call in candidate.call_args_list))
                 self.assertEqual(api.writes, [])
@@ -1411,6 +1412,41 @@ class SyncedContributionTests(unittest.TestCase):
                     self.refresh_with_recheck(None, initial_comments=[self.decision(self.old), notice], retry_state={})
         self.assertEqual(self.update_attempts, [])
 
+    def test_workflow_scope_denial_is_logged_and_deferred_for_fork_and_same_repo(self):
+        now = 1800000000
+        message = ("refusing to allow an OAuth App to create or update workflow "
+                   ".github/workflows/merge-approved.yml without `workflow` scope")
+        for same_repo in (False, True):
+            with self.subTest(same_repo=same_repo):
+                self.setUp()
+                self.api = ProtectedMergeAPI(REPO, "base-test-token", "main", fork_sync_token="fork-test-token")
+                if same_repo:
+                    self.pr["head"]["repo"]["full_name"] = REPO
+                state = {}
+                output = StringIO()
+                error = HTTPError("update-branch", 403, "Forbidden", {},
+                                  BytesIO(json.dumps({"message": message}).encode()))
+                with patch("merge_approved.time.time", return_value=now), redirect_stdout(output):
+                    self.assertFalse(self.refresh_with_recheck(None, update_error=error, retry_state=state))
+                self.assertEqual(state["sync"]["113"]["reason"], "permission")
+                self.assertEqual(state["sync"]["113"]["retry_at"], now + merge_approved.SYNC_DELAY)
+                self.assertEqual(len(self.update_attempts), 1)
+                text = output.getvalue()
+                self.assertIn("périmètre workflow manquant", text)
+                self.assertIn("GH_TOKEN" if same_repo else "FORK_SYNC_TOKEN", text)
+                self.assertNotIn("fork-test-token", text)
+                self.assertNotIn("base-test-token", text)
+                self.assertIn("périmètre", self.comments[-1]["body"])
+
+    def test_same_repo_permission_denial_is_not_converted_into_a_cooldown(self):
+        self.pr["head"]["repo"]["full_name"] = REPO
+        error = HTTPError("update-branch", 403, "Forbidden", {},
+                          BytesIO(b'{"message":"Resource not accessible by integration"}'))
+        with self.assertRaises(HTTPError) as caught:
+            self.refresh_with_recheck(None, update_error=error, retry_state={})
+        self.assertIs(caught.exception, error)
+        self.assertEqual(self.notice_writes, [])
+
     def test_permission_failures_back_off_durably_and_edit_only_one_notice(self):
         now = 1800000000
         state = {}
@@ -1689,6 +1725,43 @@ class SyncedContributionTests(unittest.TestCase):
                     sleep.assert_called_once_with(1)
                 self.assertEqual(reads, 2)
 
+    def test_double_503_on_verdict_still_requires_fresh_approval_and_revisions(self):
+        for change in (None, "verdict", "head", "base"):
+            with self.subTest(change=change):
+                self.setUp()
+                self.api.usage.remaining["core"] = "3607"
+                original = self.transport
+                reads = 0
+
+                def transport(client, path, payload=None, *, method=None):
+                    nonlocal reads
+                    if path == "issues/113/comments?per_page=100&page=1":
+                        reads += 1
+                        if reads <= 2:
+                            raise HTTPError(path, 503, "Unavailable", {}, None)
+                    return original(client, path, payload, method=method)
+
+                def during_wait(seconds):
+                    if seconds == 4:
+                        if change == "verdict":
+                            self.comments.append(self.decision(HEAD, "corriger"))
+                        elif change == "head":
+                            self.pr["head"]["sha"] = "9" * 40
+                        elif change == "base":
+                            self.routes["git/ref/heads/main"]["object"]["sha"] = "9" * 40
+
+                with patch.object(self, "transport", side_effect=transport), \
+                     patch("merge_approved.time.sleep", side_effect=during_wait) as sleep:
+                    if change is None:
+                        self.assertEqual(self.merge(), MERGED)
+                        self.assertEqual(self.writes, [("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"})])
+                    else:
+                        with self.assertRaises(Invalid):
+                            self.merge()
+                        self.assertEqual(self.writes, [])
+                self.assertEqual([c.args[0] for c in sleep.call_args_list], [1, 4])
+                self.assertGreaterEqual(reads, 3)
+
     def test_corrected_dossier_waits_for_new_verdict_and_never_merges(self):
         from orchestrator_gate import CORRECTED_REVIEW
         self.comments[:] = [self.decision(self.old, "corriger")]
@@ -1826,6 +1899,42 @@ class ProtectionTests(unittest.TestCase):
 
 
 class TransientReadTests(unittest.TestCase):
+    def test_second_comments_retry_is_bounded_and_charged_to_the_same_worker(self):
+        api = ProtectedMergeAPI(REPO, "unused", "main")
+        endpoint = "issues/113/comments?per_page=100&page=2"
+        failures = [HTTPError(endpoint, 503, "Unavailable", {"X-RateLimit-Remaining": str(n)}, None)
+                    for n in range(3000, 2996, -1)]
+        with patch("orchestrator_gate.urlopen", side_effect=failures) as request, \
+             patch("merge_approved.time.sleep") as sleep:
+            with self.assertRaises(HTTPError) as caught:
+                api.request(endpoint, method="GET")
+            self.assertIs(caught.exception, failures[2])
+            with self.assertRaises(HTTPError) as caught:
+                api.request(endpoint)
+            self.assertIs(caught.exception, failures[3])
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], [1, 4])
+        self.assertEqual([c.args[0].full_url for c in request.call_args_list], [api.url + endpoint] * 4)
+        self.assertEqual(api.usage.calls["core"], 4)
+
+    def test_second_comments_retry_stops_on_backoff_or_insufficient_budget(self):
+        endpoint = "issues/113/comments?per_page=100&page=1"
+        for code, headers, reserve in ((503, {}, 0), (503, {"x-ratelimit-remaining": "100"}, 0),
+                                       (503, {"X-RateLimit-Remaining": "150"}, 150),
+                                       (503, {"rEtry-aFter": "30", "X-RateLimit-Remaining": "500"}, 0),
+                                       (429, {"X-RateLimit-Remaining": "500"}, 0)):
+            with self.subTest(code=code, headers=headers):
+                api = ProtectedMergeAPI(REPO, "unused", "main")
+                api.reserve = reserve
+                first = HTTPError(endpoint, 503, "Unavailable", {}, None)
+                second = HTTPError(endpoint, code, "Unavailable", headers, None)
+                with patch("merge_approved.GitHub.request", side_effect=[first, second]) as request, \
+                     patch("merge_approved.time.sleep") as sleep:
+                    with self.assertRaises(HTTPError) as caught:
+                        api.request(endpoint)
+                self.assertIs(caught.exception, second)
+                self.assertEqual(request.call_count, 2)
+                sleep.assert_called_once_with(1)
+
     def test_one_retry_is_shared_by_all_reads_in_the_worker(self):
         api = ProtectedMergeAPI(REPO, "unused", "main")
         first = HTTPError("pulls/113", 502, "Bad Gateway", {}, None)
@@ -1921,7 +2030,8 @@ class CarriedProtectedMergeTests(unittest.TestCase):
         self.ready["commits"]["nodes"][0]["commit"].update(oid=self.old)
         rollup = self.ready["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
         rollup["contexts"] = {"nodes": [dict(GATE_CONTEXT)], "pageInfo": {"hasNextPage": False, "endCursor": None}}
-        self.dependency_path = "contributions/simplify/lot-000035652491.json"
+        # A genuine legal dependency of the candidate: the red-team audit of its own lot.
+        self.dependency_path = "contributions/red-team/lot-000036261982.json"
         repository = Path(__file__).resolve().parents[1]
         dependency = self.base_tree / self.dependency_path
         dependency.parent.mkdir(parents=True, exist_ok=True)
@@ -2234,14 +2344,16 @@ class CarriedProtectedMergeTests(unittest.TestCase):
                     self.api._read_retry_used = True
                     usage = self.api.usage
                     def finish(seconds):
-                        self.assertEqual(seconds, 8)
                         self.assertEqual(self.writes, [])
-                        self.runs[100].update(status="completed", conclusion="success")
+                        # Replay #1365. The replacement run is still in progress
+                        # at eight seconds and completes before the next check.
+                        if seconds >= 10:
+                            self.runs[100].update(status="completed", conclusion="success")
                     with patch("merge_approved.time.sleep", side_effect=finish) as sleep, \
                          patch("merge_approved.merge_candidate", wraps=merge_candidate) as candidate:
                         self.assertEqual(run_target(self.api, REPO, "main", "Owner", self.base_tree,
                                                     113, HEAD, BASE), 113)
-                    sleep.assert_called_once_with(8)
+                    sleep.assert_called_once_with(25)
                     self.assertEqual(candidate.call_count, 2)
                     self.assertTrue(all(call.args[0] is self.api and call.kwargs["expected"] == (HEAD, BASE)
                                         for call in candidate.call_args_list))
@@ -2261,7 +2373,7 @@ class CarriedProtectedMergeTests(unittest.TestCase):
                     self.writes.clear()
                     self.finishing_duplicate_gate()
                     def interrupt(seconds):
-                        self.assertEqual(seconds, 8)
+                        self.assertEqual(seconds, 25)
                         self.runs[100].update(status="completed", conclusion="success")
                         if change == "head":
                             self.pr["head"]["sha"] = "9" * 40
@@ -2286,7 +2398,7 @@ class CarriedProtectedMergeTests(unittest.TestCase):
                         else:
                             self.assertIsNone(run_target(self.api, REPO, "main", "Owner", self.base_tree,
                                                          113, HEAD, BASE))
-                    sleep.assert_called_once_with(8)
+                    sleep.assert_called_once_with(25)
                 self.assertEqual(self.writes, [])
 
     def test_gate_completion_retry_never_repeats_an_ambiguous_merge_write(self):
@@ -2303,7 +2415,7 @@ class CarriedProtectedMergeTests(unittest.TestCase):
                     raise error
                 return original_transport(client, endpoint, payload, method=method)
             def finish(seconds):
-                self.assertEqual(seconds, 8)
+                self.assertEqual(seconds, 25)
                 self.runs[100].update(status="completed", conclusion="success")
             with patch("merge_approved.GitHub.request", new=transport), \
                  patch("merge_approved.time.sleep", side_effect=finish) as sleep, \
@@ -2311,7 +2423,7 @@ class CarriedProtectedMergeTests(unittest.TestCase):
                 with self.assertRaises(HTTPError) as caught:
                     run_target(self.api, REPO, "main", "Owner", self.base_tree, 113, HEAD, BASE)
                 self.assertIs(caught.exception, error)
-            sleep.assert_called_once_with(8)
+            sleep.assert_called_once_with(25)
             self.assertEqual(candidate.call_count, 2)
         self.assertEqual(attempted, [("pulls/113/merge", {"sha": HEAD, "merge_method": "merge"})])
         self.assertEqual(self.writes, [])
@@ -2370,3 +2482,557 @@ class CarriedProtectedMergeTests(unittest.TestCase):
                         merge_candidate(self.api, REPO, "main", "Owner", self.base_tree, 113)
                 self.assertIn("branches/main/protection", self.calls)
                 self.assertEqual(self.writes, [])
+
+
+class MergeQueueTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = Path(self.tmp.name)
+        self.cursor = root / "cursor.json"
+        self.sync = root / "sync.json"
+        self.output = root / "out"
+        self.api = Mock()
+        self.api.reserve = 0
+        self.api._reserve_stop = None
+        self.api.quota_preflight = Mock()
+
+    def node(self, number=8, head=HEAD, gate=None):
+        body = {
+            "number": number, "isDraft": False, "headRefOid": head, "changedFiles": 1,
+            "files": {"nodes": [{"path": "contributions/simplify/lot-a.json"}]},
+            "comments": {"pageInfo": {"hasPreviousPage": False}, "nodes": [{
+                "author": {"login": "Alex"},
+                "body": f"/orchestrateur accepter {head} {BASE}\n{REASON}",
+            }]},
+        }
+        if gate is not None:
+            body["commits"] = {"nodes": [{"commit": {"oid": head, "status": {"context": gate}}}]}
+        return body
+
+    def page(self, nodes, *, more=False):
+        edges = [{"cursor": f"c{node['number']}", "node": node} for node in nodes]
+        return {"data": {"repository": {
+            "defaultBranchRef": {"target": {"oid": BASE}},
+            "pullRequests": {
+                "pageInfo": {"hasNextPage": more, "endCursor": edges[-1]["cursor"] if edges else None},
+                "edges": edges}}}}
+
+    def execute(self, event_name="workflow_dispatch"):
+        return run_queue(self.api, REPO, "main", "Alex", Path("."), self.cursor, self.sync,
+                         event_name=event_name, output=self.output)
+
+    def test_schedule_does_not_duplicate_a_live_chain_or_spend_quota(self):
+        self.cursor.write_text(json.dumps({
+            "version": 1, "cursor": None, "resume_at": 0, "dry_runs": 0,
+            "last_mutation_at": int(time.time()), "scan_runs": 0, "pending": None, "skips": {}}))
+        result = self.execute("schedule")
+        self.assertFalse(result["continue"])
+        self.api.quota_preflight.assert_not_called()
+        self.api.graphql.assert_not_called()
+
+    def test_pause_and_one_sync_dispatch_a_single_exact_gate(self):
+        self.cursor.write_text(json.dumps({
+            "version": 1, "cursor": None, "resume_at": int(time.time()) + 600, "dry_runs": 0,
+            "last_mutation_at": 0, "scan_runs": 0, "pending": None, "skips": {}}))
+        self.assertFalse(self.execute()["continue"])
+        self.api.graphql.assert_not_called()
+        self.cursor.write_text(json.dumps({
+            "version": 1, "cursor": None, "resume_at": 0, "dry_runs": 0,
+            "last_mutation_at": 0, "scan_runs": 0, "pending": None, "skips": {}}))
+        self.api.graphql.return_value = self.page([self.node(8), self.node(9, head="5" * 40)])
+        current = {"state": "open", "draft": False, "changed_files": 1, "number": 8,
+                   "base": {"ref": "main", "sha": BASE}, "head": {"sha": HEAD, "ref": "simplify/lot-a"}}
+        synced = dict(current, head={"sha": "4" * 40, "ref": "simplify/lot-a"})
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+        calls = []
+
+        def request(endpoint, payload=None, **kwargs):
+            calls.append(endpoint)
+            if endpoint.startswith("git/commits/"):
+                return {"parents": [{"sha": HEAD}, {"sha": BASE}]}
+            return {}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.live_pr", side_effect=[current, synced]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("success", "Dossier conforme.")) as evaluate, \
+                patch("merge_approved.run_target", return_value=None), \
+                patch("merge_approved.base_tip", return_value=BASE):
+            result = self.execute()
+        self.assertEqual(result["gate"], (8, "4" * 40, BASE))
+        self.assertTrue(result["continue"])
+        self.assertEqual(evaluate.call_count, 1)
+        self.assertFalse(any("review-sweep" in call for call in calls))
+        text = self.output.read_text()
+        self.assertIn("gate_pr=8\n", text)
+        self.assertNotIn("merged_pr=", text)
+
+    def test_an_active_exact_gate_is_not_dispatched_again(self):
+        pending = {"pr": 8, "head": HEAD, "base": BASE, "attempts": 1}
+        self.cursor.write_text(json.dumps({
+            "version": 1, "cursor": None, "resume_at": 0, "dry_runs": 0,
+            "last_mutation_at": 0, "scan_runs": 0, "pending": pending, "skips": {}}))
+        current = {"state": "open", "draft": False, "changed_files": 1, "number": 8,
+                   "base": {"ref": "main", "sha": BASE}, "head": {"sha": HEAD, "ref": "simplify/lot-a"}}
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+
+        def request(endpoint, payload=None, **kwargs):
+            if endpoint.startswith("commits/"):
+                return []
+            if endpoint.startswith("actions/workflows/review.yml/runs"):
+                return {"workflow_runs": [{
+                    "display_title": f"revue #8 {HEAD} {BASE}", "head_sha": BASE, "head_branch": "main",
+                    "path": ".github/workflows/review.yml", "status": "in_progress", "conclusion": None}]}
+            return {}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.live_pr", return_value=current), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("success", "Dossier conforme.")), \
+                patch("merge_approved.run_target", return_value=None):
+            result = self.execute()
+        self.assertIsNone(result.get("gate"))
+        self.assertTrue(result["continue"])
+        self.api.graphql.assert_not_called()
+
+    def pending_pair(self, attempts, dispatched_at=0):
+        pending = {"pr": 8, "head": HEAD, "base": BASE, "attempts": attempts}
+        self.cursor.write_text(json.dumps({
+            "version": 1, "cursor": None, "resume_at": 0, "dry_runs": 0,
+            "last_mutation_at": dispatched_at, "scan_runs": 0, "pending": pending, "skips": {}}))
+        return pending
+
+    def test_terminal_or_missing_gate_yields_the_next_passage_without_retrying_a_write(self):
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+        now = 1_800_000_000
+        for activity, attempts, cooldown in (("failed", 2, 3600), ("success", 1, 300), ("none", 1, 300)):
+            with self.subTest(activity=activity), patch("merge_approved.time.time", return_value=now), \
+                    patch("merge_approved.live_pr", side_effect=[self.open_pr(8), self.open_pr(8), self.open_pr(9)]), \
+                    patch("merge_approved.all_comments", return_value=comments), \
+                    patch("merge_approved.evaluate", return_value=("success", "Dossier conforme.")), \
+                    patch("merge_approved.run_target", side_effect=[None, 9]) as target, \
+                    patch("merge_approved.gate_green", return_value=False), \
+                    patch("merge_approved.gate_activity", return_value=activity):
+                self.pending_pair(attempts, now - 90)
+                self.api.graphql.return_value = self.page([self.node(8), self.node(9)])
+                result = self.execute()
+                self.assertTrue(result["continue"])
+                self.assertIsNone(result.get("gate"))
+                self.assertIsNone(result.get("merged"))
+                self.assertEqual([call.args[5] for call in target.call_args_list], [8])
+                state = json.loads(self.cursor.read_text())
+                self.assertIsNone(state["pending"])
+                self.assertEqual(state["skips"]["8"], {"head": HEAD, "until": now + cooldown})
+                self.assertEqual(merge_approved.page_kind(self.node(8), "Alex", state["skips"], now + cooldown),
+                                 "candidate")
+                self.assertEqual(merge_approved.page_kind(self.node(8, "4" * 40), "Alex", state["skips"], now),
+                                 "candidate")
+                self.assertEqual(self.execute()["merged"], (9, HEAD, BASE))
+                self.assertEqual([call.args[5] for call in target.call_args_list], [8, 9])
+
+    def test_missing_just_dispatched_gate_gets_one_bounded_grace_period(self):
+        now = 1_800_000_000
+        pending = self.pending_pair(1, now)
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+        with patch("merge_approved.time.time", return_value=now + 89) as clock, \
+                patch("merge_approved.live_pr", return_value=self.open_pr(8)), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("success", "Dossier conforme.")), \
+                patch("merge_approved.run_target", return_value=None), \
+                patch("merge_approved.gate_green", return_value=False), \
+                patch("merge_approved.gate_activity", return_value="none"):
+            result = self.execute()
+            self.assertTrue(result["continue"])
+            self.assertIsNone(result.get("gate"))
+            state = json.loads(self.cursor.read_text())
+            self.assertEqual(state["pending"], pending)
+            self.assertEqual(state["last_mutation_at"], now)
+            clock.return_value = now + 90
+            self.assertTrue(self.execute()["continue"])
+            self.assertIsNone(json.loads(self.cursor.read_text())["pending"])
+        self.api.graphql.assert_not_called()
+
+    def test_hidden_pending_pr_yields_without_a_write_or_dropping_other_work(self):
+        self.pending_pair(1)
+        self.api.graphql.return_value = self.page([self.node(9)])
+        hidden = HTTPError(f"https://api.github.com/repos/{REPO}/pulls/8", 404, "Not Found", {}, None)
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+        with patch("merge_approved.live_pr", side_effect=[hidden, self.open_pr(9)]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("success", "Dossier conforme.")), \
+                patch("merge_approved.run_target", return_value=9) as target:
+            self.assertEqual(self.execute()["merged"], (9, HEAD, BASE))
+        self.assertEqual([call.args[5] for call in target.call_args_list], [9])
+        state = json.loads(self.cursor.read_text())
+        self.assertIsNone(state["pending"])
+        self.assertNotIn("8", state["skips"])
+
+    def test_ambiguous_merge_response_does_not_permit_a_second_write(self):
+        self.pending_pair(1)
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+        self.api.graphql.return_value = self.page([self.node(9)])
+        error = HTTPError(f"https://api.github.com/repos/{REPO}/pulls/8/merge", 502, "Bad Gateway", {}, None)
+        with patch("merge_approved.live_pr", return_value=self.open_pr(8)), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("success", "Dossier conforme.")), \
+                patch("merge_approved.run_target", side_effect=error) as target:
+            result = self.execute()
+        target.assert_called_once()
+        self.assertTrue(result["continue"])
+        self.assertIsNone(result.get("merged"))
+        self.assertIsNone(result.get("gate"))
+        self.api.graphql.assert_not_called()
+        self.assertIsNone(json.loads(self.cursor.read_text())["pending"])
+
+    def test_hidden_pr_cannot_mask_shared_quota_backoff(self):
+        pending = self.pending_pair(1)
+        error = HTTPError(f"https://api.github.com/repos/{REPO}/pulls/8", 404, "Not Found", {}, None)
+        self.api._reserve_stop = merge_approved.GitHubRateLimit("Réserve GitHub atteinte.")
+        with patch("merge_approved.live_pr", side_effect=error):
+            self.assertFalse(self.execute()["continue"])
+        state = json.loads(self.cursor.read_text())
+        self.assertEqual(state["pending"], pending)
+        self.assertEqual(state["resume_at"], self.api._reserve_stop.retry_at)
+        self.api.graphql.assert_not_called()
+
+    def test_unrelated_or_throttled_reads_are_not_treated_as_hidden_prs(self):
+        for endpoint, code, headers in (("git/ref/heads/main", 404, {}), ("pulls/9", 404, {}),
+                                        ("pulls/8", 403, {}), ("pulls/8", 503, {}),
+                                        ("pulls/8", 404, {"Retry-After": "30"}),
+                                        ("pulls/8", 404, {"X-RateLimit-Remaining": "0"})):
+            error = HTTPError(f"https://api.github.com/repos/{REPO}/{endpoint}", code, "Unavailable", headers, None)
+            pending = self.pending_pair(1)
+            with self.subTest(endpoint=endpoint, code=code, headers=headers), \
+                    patch("merge_approved.live_pr", side_effect=error), self.assertRaises(HTTPError):
+                self.execute()
+            self.assertEqual(json.loads(self.cursor.read_text())["pending"], pending)
+        self.api.graphql.assert_not_called()
+
+    def test_workflow_keeps_one_serialized_gate_and_does_not_loop(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/merge-approved.yml").read_text()
+        self.assertIn("group: fusion-des-contributions\n", workflow)
+        self.assertIn("cancel-in-progress: false\n", workflow)
+        passage = workflow.split("  passage:\n", 1)[1].split("  reveil:\n", 1)[0]
+        reveil = workflow.split("  reveil:\n", 1)[1].split("  publier-passage:\n", 1)[0]
+        merge = workflow.split("  merge:\n", 1)[1].split("  recheck:\n", 1)[0]
+        self.assertIn("inputs.mode == 'queue'", passage)
+        self.assertIn("github.event_name == 'schedule'", passage)
+        self.assertIn("inputs.mode != 'queue'", merge)
+        self.assertIn("inputs.pr != ''", merge)
+        self.assertEqual(reveil.count("workflows/review.yml/dispatches"), 1)
+        self.assertEqual(reveil.count("workflows/merge-approved.yml/dispatches"), 1)
+        self.assertNotIn("review-sweep", reveil)
+        self.assertNotIn("while ", reveil)
+        self.assertNotIn("for ", reveil)
+        post_sync = workflow.split("  recheck:\n", 1)[1].split("  publish:\n", 1)[0]
+        self.assertNotIn("workflows/review.yml/dispatches", post_sync)
+
+    def open_pr(self, number, head=HEAD):
+        return {"state": "open", "draft": False, "changed_files": 1, "number": number,
+                "base": {"ref": "main", "sha": BASE}, "head": {"sha": head, "ref": "simplify/lot-a"}}
+
+    def test_passage_skips_pending_semantic_reviews_and_reaches_the_favorable_one(self):
+        from orchestrator_gate import FIRST_REVIEW
+        pending = {"state": "PENDING", "description": FIRST_REVIEW,
+                   "creator": {"login": "github-actions", "__typename": "Bot"}}
+        favorable = {"state": "SUCCESS",
+                     "description": "Dossier conforme. Équivalence ou constat vérifié par l’orchestrateur.",
+                     "creator": {"login": "github-actions", "__typename": "Bot"}}
+        nodes = [self.node(number, gate=pending) for number in (1090, 1369, 1457)]
+        nodes.append(self.node(1417, gate=favorable))
+        self.api.graphql.return_value = self.page(nodes)
+        current, synced = self.open_pr(1417), self.open_pr(1417, "4" * 40)
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+
+        def request(endpoint, payload=None, **kwargs):
+            if endpoint.startswith("git/commits/"):
+                return {"parents": [{"sha": HEAD}, {"sha": BASE}]}
+            return {}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.live_pr", side_effect=[current, synced]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("success", "Dossier conforme.")) as evaluate, \
+                patch("merge_approved.run_target", return_value=None), \
+                patch("merge_approved.base_tip", return_value=BASE):
+            result = self.execute()
+        self.assertEqual(result["gate"], (1417, "4" * 40, BASE))
+        self.assertTrue(result["continue"])
+        self.assertEqual(evaluate.call_count, 1)
+        state = json.loads(self.cursor.read_text())
+        self.assertEqual(set(state["skips"]), {"1090", "1369", "1457"})
+        self.assertEqual(state["dry_runs"], 0)
+        self.assertEqual(state["resume_at"], 0)
+
+    def test_nontransferable_evaluations_do_not_pause_before_an_actionable_pr(self):
+        nodes = [self.node(number) for number in (1090, 1369, 1457, 1417)]
+        self.api.graphql.return_value = self.page(nodes)
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+        seen = []
+
+        def evaluate(api, root, pr, reviewer, for_merge=False):
+            seen.append(pr["number"])
+            if pr["number"] == 1417:
+                return ("success", "Dossier conforme.")
+            return ("pending", "pending")
+
+        def request(endpoint, payload=None, **kwargs):
+            if endpoint.startswith("git/commits/"):
+                return {"parents": [{"sha": HEAD}, {"sha": BASE}]}
+            return {}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.live_pr", side_effect=[
+                    self.open_pr(1090), self.open_pr(1369), self.open_pr(1457),
+                    self.open_pr(1417), self.open_pr(1417, "4" * 40)]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", side_effect=evaluate), \
+                patch("merge_approved.run_target", return_value=None) as target, \
+                patch("merge_approved.base_tip", return_value=BASE):
+            result = self.execute()
+        self.assertEqual(seen, [1090, 1369, 1457, 1417])
+        self.assertEqual(target.call_count, 1)
+        self.assertEqual(result["gate"], (1417, "4" * 40, BASE))
+        self.assertTrue(result["continue"])
+        state = json.loads(self.cursor.read_text())
+        self.assertEqual(state["dry_runs"], 0)
+        self.assertEqual(state["resume_at"], 0)
+        self.assertEqual(set(state["skips"]), {"1090", "1369", "1457"})
+
+    def test_favorable_status_still_requires_evaluate_before_any_gate(self):
+        favorable = {"state": "SUCCESS", "description": "Dossier conforme. Équivalence vérifiée.",
+                     "creator": {"login": "github-actions", "__typename": "Bot"}}
+        self.api.graphql.return_value = self.page([self.node(1090, gate=favorable), self.node(1417)])
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+
+        def evaluate(api, root, pr, reviewer, for_merge=False):
+            if pr["number"] == 1090:
+                return ("pending", "pending")
+            return ("success", "Dossier conforme.")
+
+        def request(endpoint, payload=None, **kwargs):
+            if endpoint.startswith("git/commits/"):
+                return {"parents": [{"sha": HEAD}, {"sha": BASE}]}
+            return {}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.live_pr", side_effect=[
+                    self.open_pr(1090), self.open_pr(1417), self.open_pr(1417, "4" * 40)]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", side_effect=evaluate) as evaluated, \
+                patch("merge_approved.run_target", return_value=None) as target, \
+                patch("merge_approved.base_tip", return_value=BASE):
+            result = self.execute()
+        self.assertEqual(evaluated.call_args_list[0].args[2]["number"], 1090)
+        self.assertEqual(target.call_count, 1)
+        self.assertEqual(result["gate"], (1417, "4" * 40, BASE))
+        self.assertNotIn("1090", json.loads(self.cursor.read_text())["pending"] or {})
+
+    def test_a_full_lap_of_nontransferable_prs_pauses_once_without_stopping_at_three(self):
+        numbers = (1090, 1369, 1457, 1500, 1600)
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+        self.api.graphql.return_value = self.page([self.node(number) for number in numbers])
+        with patch("merge_approved.live_pr", side_effect=[self.open_pr(number) for number in numbers]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("pending", "pending")) as evaluate:
+            result = self.execute()
+        state = json.loads(self.cursor.read_text())
+        self.assertEqual(evaluate.call_count, 5)
+        self.assertEqual(set(state["skips"]), {str(number) for number in numbers})
+        self.assertEqual(state["dry_runs"], 0)
+        self.assertFalse(result["continue"])
+        self.assertGreater(state["resume_at"], int(time.time()))
+
+    def test_settle_budget_chains_while_later_pages_remain(self):
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+        self.api.graphql.return_value = self.page([self.node(number) for number in range(20, 30)], more=True)
+        with patch("merge_approved.live_pr", side_effect=[self.open_pr(20 + index) for index in range(8)]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("pending", "pending")) as evaluate:
+            result = self.execute()
+        state = json.loads(self.cursor.read_text())
+        self.assertEqual(evaluate.call_count, merge_approved.QUEUE_SETTLE_LIMIT)
+        self.assertTrue(result["continue"])
+        self.assertEqual(state["resume_at"], 0)
+        self.assertEqual(state["dry_runs"], 0)
+        self.assertLessEqual(self.api.graphql.call_count, merge_approved.QUEUE_PAGE_LIMIT)
+
+    def test_sync_refusal_does_not_camp_ahead_of_the_next_pr(self):
+        self.api.graphql.return_value = self.page([self.node(1090), self.node(1417)])
+        comments = [{"id": 1, "user": {"login": "Alex"}, "created_at": "t", "updated_at": "t",
+                     "body": f"/orchestrateur accepter {HEAD} {BASE}\n{REASON}"}]
+
+        def target(*args, **kwargs):
+            number = args[5]
+            if number != 1090:
+                return None
+            now = int(time.time())
+            kwargs["retry_state"]["sync"][str(number)] = {
+                "head": args[6], "attempts": 1, "attempted_at": now, "retry_at": now + 1800,
+                "reason": "permission", "consent": True, "capability": ""}
+            return None
+
+        def request(endpoint, payload=None, **kwargs):
+            if endpoint.startswith("git/commits/"):
+                return {"parents": [{"sha": HEAD}, {"sha": BASE}]}
+            return {}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.live_pr", side_effect=[
+                    self.open_pr(1090), self.open_pr(1417), self.open_pr(1417, "4" * 40)]), \
+                patch("merge_approved.all_comments", return_value=comments), \
+                patch("merge_approved.evaluate", return_value=("success", "Dossier conforme.")), \
+                patch("merge_approved.run_target", side_effect=target), \
+                patch("merge_approved.base_tip", return_value=BASE):
+            result = self.execute()
+        self.assertEqual(result["gate"], (1417, "4" * 40, BASE))
+        self.assertTrue(result["continue"])
+        self.assertIn("1090", json.loads(self.cursor.read_text())["skips"])
+
+    def _pending_gate(self, created_at, description=None):
+        from orchestrator_gate import CORRECTED_REVIEW
+        return {"state": "PENDING", "description": description or CORRECTED_REVIEW, "createdAt": created_at,
+                "creator": {"login": "github-actions", "__typename": "Bot"}}
+
+    def _stamp(self, node, created_at, updated_at=None, body=None):
+        comment = node["comments"]["nodes"][0]
+        comment["createdAt"] = created_at
+        comment["updatedAt"] = updated_at or created_at
+        if body is not None:
+            comment["body"] = body
+        return node
+
+    def test_stale_pending_does_not_hide_a_newer_acceptance_on_the_same_head(self):
+        # PR #2432: pending « nouvelle tête » from 2026-12-11, accepter on that head the next day.
+        # The acceptance names an older base; the exact gate must use the current tip.
+        older_base = "9" * 40
+        node = self._stamp(
+            self.node(2432, gate=self._pending_gate("2026-12-11T07:06:16Z")),
+            "2026-12-12T18:52:19Z",
+            body=f"/orchestrateur accepter {HEAD} {older_base}\n{REASON}")
+        self.api.graphql.return_value = self.page([node])
+        calls = []
+
+        def request(endpoint, payload=None, **kwargs):
+            calls.append(endpoint)
+            if endpoint.startswith("actions/workflows/review.yml/runs"):
+                return {"workflow_runs": []}
+            raise AssertionError(endpoint)
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.evaluate", side_effect=AssertionError("evaluate")), \
+                patch("merge_approved.all_comments", side_effect=AssertionError("comments")), \
+                patch("merge_approved.live_pr", side_effect=AssertionError("live_pr")), \
+                patch("merge_approved.base_tip", side_effect=AssertionError("base_tip")):
+            result = self.execute()
+        self.assertEqual(result["gate"], (2432, HEAD, BASE))
+        self.assertTrue(result["continue"])
+        self.assertEqual(calls, ["actions/workflows/review.yml/runs?per_page=30"])
+        self.assertEqual(self.api.graphql.call_count, 1)
+        state = json.loads(self.cursor.read_text())
+        self.assertNotIn("2432", state["skips"])
+        self.assertEqual(state["pending"], {"pr": 2432, "head": HEAD, "base": BASE, "attempts": 1, "reverify": True})
+
+    def test_a_pending_status_newer_than_the_acceptance_stays_set_aside(self):
+        node = self._stamp(self.node(2432, gate=self._pending_gate("2026-12-12T19:00:00Z")),
+                           "2026-12-12T18:52:19Z")
+        self.api.graphql.return_value = self.page([node])
+        with patch("merge_approved.evaluate", side_effect=AssertionError("evaluate")), \
+                patch("merge_approved.exact_reverify", side_effect=AssertionError("reverify")):
+            result = self.execute()
+        self.assertIsNone(result.get("gate"))
+        self.assertIn("2432", json.loads(self.cursor.read_text())["skips"])
+        self.api.request.assert_not_called()
+
+    def test_an_acceptance_for_another_head_does_not_wake_a_pending_review(self):
+        node = self._stamp(
+            self.node(2432, gate=self._pending_gate("2026-12-11T07:06:16Z")),
+            "2026-12-12T18:52:19Z",
+            body=f"/orchestrateur accepter {'9' * 40} {BASE}\n{REASON}")
+        self.api.graphql.return_value = self.page([node])
+        with patch("merge_approved.evaluate", side_effect=AssertionError("evaluate")):
+            result = self.execute()
+        self.assertIsNone(result.get("gate"))
+        self.assertIn("2432", json.loads(self.cursor.read_text())["skips"])
+
+    def test_missing_status_date_does_not_dispatch_a_gate(self):
+        gate = self._pending_gate("2026-12-11T07:06:16Z")
+        del gate["createdAt"]
+        node = self._stamp(self.node(2432, gate=gate), "2026-12-12T18:52:19Z")
+        self.api.graphql.return_value = self.page([node])
+        with patch("merge_approved.evaluate", side_effect=AssertionError("evaluate")):
+            result = self.execute()
+        self.assertIsNone(result.get("gate"))
+        self.assertIn("2432", json.loads(self.cursor.read_text())["skips"])
+        self.api.request.assert_not_called()
+
+    def test_an_in_progress_exact_gate_is_not_dispatched_again(self):
+        self.cursor.write_text(json.dumps({
+            "version": 1, "cursor": None, "resume_at": 0, "dry_runs": 0, "last_mutation_at": 0,
+            "scan_runs": 0, "pending": {"pr": 2432, "head": HEAD, "base": BASE, "attempts": 1, "reverify": True},
+            "skips": {}}))
+
+        def request(endpoint, payload=None, **kwargs):
+            self.assertTrue(endpoint.startswith("actions/workflows/review.yml/runs"))
+            return {"workflow_runs": [{
+                "display_title": f"revue #2432 {HEAD} {BASE}", "head_sha": BASE, "head_branch": "main",
+                "path": ".github/workflows/review.yml", "status": "in_progress", "conclusion": None}]}
+
+        self.api.request.side_effect = request
+        with patch("merge_approved.evaluate", side_effect=AssertionError("evaluate")):
+            result = self.execute()
+        self.assertIsNone(result.get("gate"))
+        self.assertTrue(result["continue"])
+        self.api.graphql.assert_not_called()
+        pending = json.loads(self.cursor.read_text())["pending"]
+        self.assertEqual(pending["attempts"], 1)
+        self.assertTrue(pending["reverify"])
+
+    def test_two_failed_exact_gates_set_the_pr_aside_without_a_legal_reread(self):
+        self.cursor.write_text(json.dumps({
+            "version": 1, "cursor": None, "resume_at": 0, "dry_runs": 0, "last_mutation_at": 0,
+            "scan_runs": 0, "pending": {"pr": 2432, "head": HEAD, "base": BASE, "attempts": 2, "reverify": True},
+            "skips": {}}))
+
+        def request(endpoint, payload=None, **kwargs):
+            return {"workflow_runs": [{
+                "display_title": f"revue #2432 {HEAD} {BASE}", "head_sha": BASE, "head_branch": "main",
+                "path": ".github/workflows/review.yml", "status": "completed", "conclusion": "timed_out"}]}
+
+        self.api.request.side_effect = request
+        self.api.graphql.return_value = self.page([])
+        with patch("merge_approved.evaluate", side_effect=AssertionError("evaluate")):
+            result = self.execute()
+        self.assertIsNone(result.get("gate"))
+        state = json.loads(self.cursor.read_text())
+        self.assertIsNone(state["pending"])
+        self.assertEqual(state["skips"]["2432"]["head"], HEAD)
+        self.assertFalse(result["continue"])
+        self.assertEqual(self.api.graphql.call_count, 1)
+
+    def test_issue_clock_wakes_the_merge_queue_without_reading_the_ticket(self):
+        clock = (Path(__file__).resolve().parents[1] / ".github/workflows/dispatch.yml").read_text().split(
+            "  heartbeat:")[1].split("  reconcile:")[0]
+        for guard in ("github.event.action == 'edited'", "github.event.issue.id == 6804947235",
+                      "github.event.repository.id == 1483092486", "github.event.sender.id == 26338480"):
+            self.assertIn(guard, clock)
+        self.assertIn("-f mode=heartbeat", clock)
+        self.assertIn('inputs[mode]=queue', clock)
+        self.assertIn('display_title=="File de fusion"', clock)
+        self.assertNotIn("github.event.issue.body", clock)
+        self.assertNotIn("inputs[pr]", clock)
+        self.assertNotIn("inputs[head]", clock)
+        self.assertNotIn("inputs[base]", clock)
+        self.assertNotIn("checkout@", clock)
