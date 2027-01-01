@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-4b3ed3343ce943e178f7f4104ba927ceb762bd00a8aa5f757e18449599713ead",
+ "conclusion": "regrouper",
+ "text": "Oui, à la condition posée par R. 4462-18. R. 4227-7 refuse aux portes coulissantes, sauf certaines portes motorisées s'effaçant en cas de défaillance, la qualité de portes de secours et de dégagements réglementaires, parce qu'elles peuvent faire obstacle à l'évacuation. R. 4462-18, règle spéciale aux locaux pyrotechniques, impose que les portes des issues et dégagements s'ouvrent vers l'extérieur par simple poussée et, pour les locaux « munis uniquement de portes coulissantes », que celles-ci soient immobilisées en position ouverte tant que des travailleurs sont à l'intérieur. Immobilisée ouverte, la porte coulissante ne fait plus obstacle : la baie libre constitue le dégagement. La règle spéciale admet ainsi ces portes comme dégagements des locaux pyrotechniques, sous réserve de leur immobilisation effective pendant la présence de travailleurs ; à défaut, le local ne dispose d'aucun dégagement réglementaire. Les autres exigences de nombre et de largeur des dégagements (R. 4227-4 et suivants, hors lot) restent applicables. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018532131", "analysis": "R4227-7 : portes coulissantes exclues."},
+  {"article_id": "LEGIARTI000028140651", "analysis": "R4462-18 : immobilisation en position ouverte."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018532131", "LEGIARTI000028140651"], "facts": "Atelier pyrotechnique, porte coulissante bloquée ouverte pendant le travail.", "source_outcome": "Dégagement admis.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018532131", "LEGIARTI000028140651"], "facts": "Porte coulissante fermée avec travailleurs à l'intérieur.", "source_outcome": "Pas de dégagement réglementaire.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018532131"], "facts": "Porte motorisée s'effaçant en cas de panne, local ordinaire.", "source_outcome": "Dégagement admis.", "draft_outcome": "Même solution."}
+ ]
+}
