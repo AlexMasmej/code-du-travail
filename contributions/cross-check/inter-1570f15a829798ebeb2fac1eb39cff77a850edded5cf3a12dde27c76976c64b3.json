@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-1570f15a829798ebeb2fac1eb39cff77a850edded5cf3a12dde27c76976c64b3",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 2122-60 fait constater par le bureau de vote de la mesure d'audience des très petites entreprises la présence du scellement des systèmes de vote, leur bon fonctionnement, la remise à zéro du compteur des suffrages et le fait que les urnes électroniques sont vides, sans préciser le moment. R. 2122-85 impose le même constat, pour le système de dépouillement du vote par correspondance, « avant le début du dépouillement ». Le contenu même du constat (compteur à zéro, urnes vides) n'a de sens qu'avant l'enregistrement du premier suffrage : fait après l'ouverture, il serait impossible ou dépourvu d'effet. Par cohérence avec R. 2122-85, qui place le constat avant la première opération qu'il garantit, le constat de R. 2122-60 doit être effectué avant l'ouverture du vote électronique. Une précision expresse serait utile. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000024280489", "analysis": "R2122-60 : constat sans moment fixé."},
+  {"article_id": "LEGIARTI000024280551", "analysis": "R2122-85 : constat avant dépouillement."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000024280489", "LEGIARTI000024280551"], "facts": "Constat dressé à l'ouverture du scrutin électronique.", "source_outcome": "Conforme.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000024280489", "LEGIARTI000024280551"], "facts": "Constat dressé après les premiers votes.", "source_outcome": "Irrégularité.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000024280551"], "facts": "Dépouillement du vote par correspondance.", "source_outcome": "Constat préalable, aucun résultat partiel.", "draft_outcome": "Même solution."}
+ ]
+}
