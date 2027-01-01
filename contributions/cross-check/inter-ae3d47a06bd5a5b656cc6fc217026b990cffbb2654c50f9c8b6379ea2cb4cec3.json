@@ -1,0 +1,16 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-ae3d47a06bd5a5b656cc6fc217026b990cffbb2654c50f9c8b6379ea2cb4cec3",
+ "conclusion": "regrouper",
+ "text": "Oui, formellement, mais son sens est lié. R. 5141-1 énumère les aides à la création ou reprise d'entreprise : exonération de cotisations (1°), avance remboursable (2°), versement par l'État aux bénéficiaires de l'exonération avec maintien de l'ASS (3°), financement d'actions d'accompagnement (4°). R. 5141-17 prévoit que la décision d'attribution de l'avance « emporte attribution simultanée » des aides des 1° et 3°. R. 5141-22 fait statuer le mandataire habilité par une décision distincte sur chacun des avantages des 2°, 3° et 4° demandés. Les deux règles se concilient : la simultanéité porte sur le moment et le sens de l'attribution, la distinction sur la forme des actes. Le mandataire prend donc une décision propre pour l'aide du 3°, permettant son exécution et sa contestation autonomes, mais cette décision est nécessairement favorable et concomitante dès lors que l'avance est accordée. Si l'avance est refusée, l'aide du 3° fait l'objet d'un examen propre. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000018526241", "analysis": "R5141-22 : décisions distinctes."},
+  {"article_id": "LEGIARTI000018526253", "analysis": "R5141-17 : attribution simultanée."},
+  {"article_id": "LEGIARTI000023312702", "analysis": "R5141-1 : liste des aides."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000018526241", "LEGIARTI000018526253", "LEGIARTI000023312702"], "facts": "Avance accordée par le mandataire, aide du 3° demandée.", "source_outcome": "Deux décisions concomitantes, la seconde favorable.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000018526241", "LEGIARTI000018526253", "LEGIARTI000023312702"], "facts": "Avance refusée.", "source_outcome": "Aide du 3° examinée séparément.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000018526241", "LEGIARTI000023312702"], "facts": "Demande portant aussi sur l'accompagnement du 4°.", "source_outcome": "Décision distincte.", "draft_outcome": "Même solution."}
+ ]
+}
