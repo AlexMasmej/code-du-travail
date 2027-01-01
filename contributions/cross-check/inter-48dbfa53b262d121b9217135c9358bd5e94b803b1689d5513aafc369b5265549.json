@@ -1,0 +1,66 @@
+{
+  "mission": "cross-check",
+  "unit": "inter-48dbfa53b262d121b9217135c9358bd5e94b803b1689d5513aafc369b5265549",
+  "conclusion": "regrouper",
+  "text": "Rang législatif (L. 1332-4, inchangé) : aucun fait fautif ne peut donner lieu à lui seul à l'engagement de poursuites disciplinaires plus de deux mois après le jour où l'employeur en a eu connaissance, sauf si ce fait a donné lieu à l'exercice de poursuites pénales dans ce délai.\nRang réglementaire (R. 1332-3 et R. 1332-4, règle commune) : le délai d'un mois de L. 1332-2 et le délai de deux mois de L. 1332-4 expirent à vingt-quatre heures, respectivement au même quantième du mois suivant le jour fixé pour l'entretien et du deuxième mois suivant le jour où l'employeur a eu connaissance du fait fautif. À défaut de quantième identique dans le mois d'échéance, le délai expire le dernier jour de ce mois à vingt-quatre heures. Si cette échéance tombe un samedi, un dimanche ou un jour férié ou chômé, elle est prorogée jusqu'au premier jour ouvrable suivant.",
+  "sources": [
+    {
+      "article_id": "LEGIARTI000006901450",
+      "analysis": "L. 1332-4 fixe au rang législatif le délai d'engagement des poursuites disciplinaires, non celui de notification de la sanction. Le point de départ est la connaissance du fait par l'employeur, non sa commission ni l'entretien. L'interdiction ne vise que le fait pris à lui seul ; exception si ce même fait a donné lieu à des poursuites pénales dans le délai. Note vide dans le corpus. Le délai de deux mois ne peut être ramené à un mois par un renvoi réglementaire."
+    },
+    {
+      "article_id": "LEGIARTI000018536881",
+      "analysis": "R. 1332-4 étend toutes les règles de computation de R. 1332-3 à la prescription législative de deux mois. Le renvoi adapte nécessairement la durée et le point de départ à L. 1332-4 : même quantième du deuxième mois suivant la connaissance du fait, ou dernier jour de ce deuxième mois, puis prorogation éventuelle. Il n'importe ni la durée d'un mois ni le point de départ de l'entretien. Aucune note distincte dans le corpus."
+    },
+    {
+      "article_id": "LEGIARTI000018536885",
+      "analysis": "R. 1332-3 calcule le délai d'un mois de L. 1332-2 à partir du jour fixé pour l'entretien, à vingt-quatre heures au même quantième du mois suivant ou, à défaut, au dernier jour de ce mois. Il proroge l'échéance tombant un samedi, dimanche, jour férié ou chômé au premier jour ouvrable suivant. R. 1332-4 rend cette méthode applicable à la prescription sans confondre les événements déclencheurs. Aucune note distincte dans le corpus. Le regroupement concerne la computation réglementaire, sans absorber la règle législative ni modifier L. 1332-2."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "nominal",
+      "article_ids": [
+        "LEGIARTI000006901450",
+        "LEGIARTI000018536881",
+        "LEGIARTI000018536885"
+      ],
+      "facts": "Fait isolé connu exactement de l'employeur le lundi 12 janvier 2026 ; aucune poursuite pénale ni autre cause d'interruption. Convocation envoyée le jeudi 12 mars 2026, entretien fixé et tenu le vendredi 20 mars 2026, sanction notifiée le lundi 20 avril 2026 ; ces jours sont ouvrables.",
+      "source_outcome": "L. 1332-4 fixe deux mois depuis le 12 janvier. R. 1332-4 et R. 1332-3 donnent le 12 mars à 24 h, donc convocation à temps ; le 13 mars serait tardif. Le délai de notification de L. 1332-2 calculé par R. 1332-3 expire séparément le 20 avril à 24 h ; la sanction respecte cette limite. Une lecture littérale du renvoi au seul mois suivant ferait expirer la prescription le 12 février, écartant à tort la convocation du 12 mars.",
+      "draft_outcome": "La règle législative maintient les deux mois et la règle réglementaire vise explicitement le deuxième mois suivant la connaissance : convocation à temps le 12 mars, tardive le 13 mars. Le mois suivant le 20 mars donne le 20 avril pour la notification, à temps."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000006901450",
+        "LEGIARTI000018536881",
+        "LEGIARTI000018536885"
+      ],
+      "facts": "Fait isolé connu le 31 décembre 2025, aucune poursuite pénale ni interruption. En France métropolitaine, samedi 28 février et dimanche 1er mars 2026 non ouvrables, lundi 2 mars ouvrable. Convocation envoyée le 2 mars ou, en variante, le 3 mars 2026.",
+      "source_outcome": "Le deuxième mois est février, dépourvu de 31 ; R. 1332-4 applique la règle du dernier jour de R. 1332-3, soit le 28 février à 24 h, puis prorogation au lundi 2 mars à 24 h. L. 1332-4 permet la poursuite engagée le 2 mars mais interdit de se fonder sur ce seul fait le 3 mars.",
+      "draft_outcome": "Le dernier jour du mois d'échéance est le 28 février, prorogé au 2 mars à 24 h. Même résultat pour les deux variantes."
+    },
+    {
+      "kind": "limite",
+      "article_ids": [
+        "LEGIARTI000006901450",
+        "LEGIARTI000018536881",
+        "LEGIARTI000018536885"
+      ],
+      "facts": "Fait isolé connu le 31 janvier 2026. Aucune poursuite pénale ni interruption. Le 31 mars 2026 est un mardi ouvrable ; convocation envoyée ce jour ou le 1er avril.",
+      "source_outcome": "Le quantième se recherche directement en mars, deuxième mois suivant janvier ; l'absence de 31 en février n'a aucun effet. Échéance au 31 mars à 24 h. Convocation du 31 recevable au regard de la prescription, celle du 1er avril tardive.",
+      "draft_outcome": "Le deuxième mois est mars : le 31 existe, donc même échéance et mêmes résultats. Un calcul successif mois par mois avec rabattement en février aurait produit à tort une échéance anticipée."
+    },
+    {
+      "kind": "exception",
+      "article_ids": [
+        "LEGIARTI000006901450",
+        "LEGIARTI000018536881",
+        "LEGIARTI000018536885"
+      ],
+      "facts": "Fait isolé connu le 12 janvier 2026. Pour ce même fait, le ministère public engage des poursuites pénales le 10 mars 2026 ; convocation disciplinaire le 20 mars, action pénale toujours en cours. Variante : poursuites pénales seulement le 13 mars. Aucune autre cause d'interruption ; le 12 mars est ouvrable.",
+      "source_outcome": "Échéance ordinaire le 12 mars à 24 h. Dans le premier cas L. 1332-4 écarte l'interdiction fondée sur le dépassement du délai initial, car les poursuites pénales ont été exercées à temps. Dans la variante, elles sont hors délai et le fait seul ne peut fonder la convocation du 20 mars. Cette comparaison ne préjuge pas des autres conditions de sanction.",
+      "draft_outcome": "Le texte législatif conserve expressément l'exception pénale dans le même délai ; la computation réglementaire donne le 12 mars. Les deux variantes ont la même issue que les sources."
+    }
+  ]
+}
