@@ -1,7 +1,21 @@
 {
   "mission": "red-team",
   "unit": "lot-000019071185",
-  "findings": [],
+  "findings": [
+    {
+      "target": "draft",
+      "kind": "ambiguite",
+      "article_ids": [
+        "LEGIARTI000042683521",
+        "LEGIARTI000035623944"
+      ],
+      "facts": "En novembre 2026, une salariée entre dans le treizième mois de son congé de mobilité et suit une formation de reconversion professionnelle. Le service de paie doit déterminer le traitement social de sa rémunération. Le dossier établit la poursuite du congé et le suivi de la formation, mais ne permet pas d'établir que la durée du régime social spécial a été portée au-delà de douze mois.",
+      "reading_a": "L. 1237-18-3 prévoit douze mois et ouvre la possibilité de porter cette durée à vingt-quatre mois en cas de formation de reconversion professionnelle. La fiche officielle Congé de mobilité de Service Public (F16676) et la circulaire CNAV 2022-14 reprennent cette formulation facultative. Le suivi de la formation rend une prolongation possible, mais la phrase légale ne permet pas à elle seule de présenter vingt-quatre mois comme une durée automatiquement acquise. La rémunération et le plancher restent distincts de son traitement social.",
+      "reading_b": "Dans la réécriture, la parenthèse « portés à vingt-quatre mois en cas de formation de reconversion professionnelle » peut être lue comme une conséquence de plein droit de la seule formation, sans la modalité de possibilité présente dans l'article. Selon cette lecture, le service de paie applique d'emblée le régime social spécial au treizième mois, même si la prolongation n'est pas établie.",
+      "consequence": "Les deux lectures diffèrent sur la possibilité de retenir immédiatement le régime social dérogatoire pour la paie du treizième mois. Conserver la formulation de possibilité évite de présenter l'exonération de cotisations applicable aux périodes couvertes comme acquise sur le seul constat de la formation. Le constat ne suppose aucune formalité supplémentaire et ne tranche pas le régime d'un dossier incomplet.",
+      "disposition": "constat"
+    }
+  ],
   "checks": [
     {
       "article_ids": [
@@ -65,6 +79,15 @@
       "facts": "Deux salariés en congé de mobilité atteignent le treizième mois. Le premier suit une formation de reconversion professionnelle et le régime social a été prolongé jusqu’au vingt-quatrième mois. Le second ne suit pas une telle formation. L’accord collectif fixe la rémunération du congé.",
       "expected": "Le minimum légal de rémunération demeure applicable aux deux congés qui se poursuivent. Le régime social spécial peut encore s’appliquer au premier salarié. Le second ne relève plus de cette durée spéciale à partir du treizième mois.",
       "reasoning": "L. 1237-18-2 confie à l’accord le niveau de la rémunération. L. 1237-18-3 fixe le plancher et distingue le montant de la rémunération de son régime social. La limite de douze mois, avec prolongation possible en cas de formation de reconversion, concerne ce régime social."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000019071182",
+        "LEGIARTI000019071180"
+      ],
+      "facts": "Deux parties signent une rupture conventionnelle individuelle le jeudi 5 novembre 2026. La salariée expédie une lettre recommandée de rétractation le vendredi 20 novembre, quinzième jour calendaire, et l'employeur la reçoit le lundi 23 novembre. Les deux dates sont établies. Dans la variante, la lettre est expédiée le lundi 23 novembre et reçue le lendemain.",
+      "expected": "La rétractation est exercée à temps dans le premier scénario et fait obstacle à l'homologation de la convention. Dans la variante, l'envoi est tardif.",
+      "reasoning": "Le délai court du 6 au 20 novembre inclus. La réécriture conserve, comme la source L. 1237-13, une lettre adressée dans le cadre du droit de rétractation et un moyen permettant d'attester sa réception. La Cour de cassation (soc., 14 février 2018, no 17-10.035) retient la date d'envoi pour apprécier le respect du délai, même si la réception est postérieure. La date de réception sert à établir la transmission et ne transforme pas le délai d'envoi en délai de réception."
     }
   ],
   "cross_lot": [
