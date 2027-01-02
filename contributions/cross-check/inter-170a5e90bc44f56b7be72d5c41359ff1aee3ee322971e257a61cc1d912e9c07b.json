@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-170a5e90bc44f56b7be72d5c41359ff1aee3ee322971e257a61cc1d912e9c07b",
+ "conclusion": "regrouper",
+ "text": "Oui. R. 5221-42 organise la vérification par l'employeur de l'autorisation de travail de l'étranger qu'il embauche : demande adressée au préfet au moins deux jours ouvrables avant l'embauche, réponse dans les deux jours ouvrables ; à défaut de réponse, l'obligation de s'assurer de l'existence de l'autorisation est « réputée accomplie ». L. 8256-2 écarte la peine d'emploi d'un étranger sans titre pour l'employeur qui, sur la base d'un titre frauduleux, a procédé, sans intention de participer à la fraude ni connaissance de celle-ci, aux déclarations sociales et à « la vérification auprès des administrations territorialement compétentes ». La demande au préfet est précisément cette vérification ; la fiction de R. 5221-42 en fait une vérification accomplie, que l'administration ne peut ensuite reprocher à l'employeur. L'exonération suppose toutefois que les autres conditions soient remplies : déclarations effectuées, bonne foi et absence de connaissance de la fraude. Les articles se lisent ensemble.",
+ "sources": [
+  {"article_id": "LEGIARTI000043320792", "analysis": "R5221-42 : vérification réputée accomplie."},
+  {"article_id": "LEGIARTI000049049561", "analysis": "L8256-2 : exonération de l'employeur de bonne foi."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000043320792", "LEGIARTI000049049561"], "facts": "Demande trois jours avant, sans réponse, titre falsifié.", "source_outcome": "Vérification accomplie, pas de peine.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000043320792", "LEGIARTI000049049561"], "facts": "Même cas, employeur informé de la fraude.", "source_outcome": "Peine applicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000043320792", "LEGIARTI000049049561"], "facts": "Demande envoyée la veille de l'embauche.", "source_outcome": "Délai non respecté, fiction inapplicable.", "draft_outcome": "Même solution."}
+ ]
+}
