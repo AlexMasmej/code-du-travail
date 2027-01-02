@@ -1,0 +1,26 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000019870519",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000006903037",
+        "LEGIARTI000048486134"
+      ],
+      "facts": "Une société clôture ses exercices au 31 décembre. L’attestation du commissaire aux comptes établit le bénéfice net et les capitaux propres pour 2024. Un salarié tente d’obtenir une hausse du bénéfice net attesté dans un litige sur sa participation. Par ailleurs, l’administration fiscale rectifie les résultats de 2024. L’entreprise accepte formellement la rectification le 20 décembre 2026. Le recalcul fait apparaître un supplément de réserve de 20 000 euros. La rectification n’entraîne ni majoration ni poursuites.",
+      "expected": "Le bénéfice net attesté ne peut pas être remis en cause dans le litige de participation. La rectification fiscale acceptée entraîne néanmoins le nouveau calcul de la participation au bénéfice de 2024. Le supplément modifie la réserve pendant l’exercice 2026 et porte intérêt à compter du 1er juin 2025. Les textes sources et la réécriture donnent la même issue.",
+      "reasoning": "L. 3326-1 fixe la portée de l’attestation dans les litiges sur la participation. L. 3326-1-1 impose distinctement un recalcul lorsque les résultats font l’objet d’une rectification fiscale, même sans sanction. L’acceptation formelle détermine l’exercice où la réserve est modifiée. Le point de départ des intérêts est le premier jour du sixième mois de l’exercice suivant l’exercice rectifié."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000038613177",
+        "LEGIARTI000006903041",
+        "LEGIARTI000038610142"
+      ],
+      "facts": "Une société privée dispose d’un plan d’épargne d’entreprise. En 2026, elle compte 250 salariés au sens des règles d’effectif applicables et cet effectif est stable depuis dix ans. Un ancien salarié, parti à la retraite en 2025, demande à poursuivre ses versements dans son plan, qu’il alimentait déjà avant son départ. Le directeur général, exclusivement mandataire social et dépourvu d’un contrat de travail, demande lui aussi à participer en cette seule qualité. Variante indépendante : l’effectif est de 249 salariés, stable depuis dix ans.",
+      "expected": "L’ancien salarié peut poursuivre ses versements dans les deux cas. Le directeur général ne bénéficie pas du régime d’accès des mandataires à 250 salariés. Il peut en bénéficier dans la variante à 249 salariés. Les sources et la réécriture donnent la même issue.",
+      "reasoning": "L. 3332-1 décrit le plan ouvert aux salariés. L. 3332-2 prévoit séparément la poursuite des versements des anciens salariés partis à la retraite et l’accès de certains dirigeants dans les entreprises employant au moins un salarié et moins de 250 salariés. Cette limite s’apprécie selon le renvoi de L. 3331-1, et l’effectif stable écarte toute question de franchissement récent."
+    }
+  ]
+}
