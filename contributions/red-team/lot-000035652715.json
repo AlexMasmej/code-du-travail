@@ -1,0 +1,26 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000035652715",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000035652715",
+        "LEGIARTI000035652712",
+        "LEGIARTI000006903049"
+      ],
+      "facts": "En 2026, une entreprise dotée d’un CSE négocie un nouveau plan d’épargne d’entreprise. La négociation échoue et le procès-verbal consigne les dernières propositions et les mesures envisagées par l’employeur. Celui-ci met en place le plan sans accord avec le personnel et dépose le règlement le 17 septembre. Le CSE a été consulté le 2 septembre. Une note individuelle prévue par le règlement, couvrant l’existence et le contenu du plan, a été effectivement remise à tous les salariés. Variante indépendante : le CSE est consulté le 3 septembre et un salarié ne reçoit aucune note.",
+      "expected": "Dans le premier cas, la consultation intervient quinze jours avant le dépôt et la communication de la liste nominative au teneur de comptes est dispensée. Dans la variante, le délai minimal n’est pas respecté et l’entreprise doit communiquer la liste de tous les salariés à l’établissement habilité chargé des comptes, qui les informe nominativement par courrier. Les textes sources et la réécriture donnent la même issue.",
+      "reasoning": "L. 3332-4 exige la négociation en présence d’un CSE et un procès-verbal de désaccord au terme de la négociation infructueuse. L. 3332-5 impose une consultation au moins quinze jours avant le dépôt en l’absence d’accord. La dispense de L. 3332-8 dépend de la remise effective de la note individuelle à l’ensemble des salariés et suit une règle distincte."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000048488949",
+        "LEGIARTI000038613346"
+      ],
+      "facts": "En 2026, deux salariés versent chacun 1 000 euros sur le PEE de leur employeur. A gagne 28 000 euros par an et B 45 000 euros. Une règle générale fixe l’abondement à 100 % du versement jusqu’à 30 000 euros de rémunération annuelle, et à 200 % au-delà. Variante indépendante : la règle prévoit 300 % jusqu’à 30 000 euros, et 100 % au-delà. Le plafond réglementaire est supposé supérieur à 3 000 euros et aucun autre abondement n’a été versé.",
+      "expected": "La première règle méconnaît la condition de modulation malgré des abondements de 1 000 et 2 000 euros, tous deux sous les plafonds. La variante, qui donne 3 000 euros à A et 1 000 euros à B, satisfait les conditions examinées. Les textes sources et la réécriture donnent la même issue.",
+      "reasoning": "L. 3332-11 plafonne l’abondement au triple de la contribution en plus du plafond réglementaire. L. 3332-12 exige une règle générale et exclut un rapport d’abondement croissant avec la rémunération. La première règle fait passer ce rapport de 1 à 2 quand la rémunération augmente. La variante le fait décroître de 3 à 1 et atteint exactement le triple pour A."
+    }
+  ]
+}
