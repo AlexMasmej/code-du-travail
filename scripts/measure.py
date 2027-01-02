@@ -21,6 +21,13 @@ from reportlab.platypus import BaseDocTemplate, Frame, LongTable, PageTemplate, 
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE_GOAL = 1_000
+# Article versions whose external references were checked against the JO (docs/evaluation.md#v1).
+JO_REFERENCES = {
+    "LEGIARTI000040477365": "annexe-i",
+    "LEGIARTI000023018851": "annexe-ii",
+    "LEGIARTI000032980606": "r4453-3",
+    "LEGIARTI000043948605": "r4453-4",
+}
 MARGIN = 22 * mm
 WIDTH, HEIGHT = A4
 BODY_WIDTH = WIDTH - 2 * MARGIN
@@ -179,7 +186,12 @@ def notes_flow(article, incorporated):
         else:
             yield from plain_flow(article["note"])
     if article.get("requires_facsimile"):
-        yield PrintedParagraph("Pièce externe · Vérifier le fac-similé du Journal officiel cité par cet article.", BODY)
+        anchor = JO_REFERENCES.get(article.get("id"))
+        if anchor:
+            url = f"https://www.codedutravail.tech/v1/#{anchor}"
+            yield PrintedParagraph(f'Pièce externe · <a href="{url}"><u>JO, fac-similé et textes applicables · codedutravail.tech/v1/</u></a>', BODY)
+        else:
+            yield PrintedParagraph("Pièce externe · Vérifier le fac-similé du Journal officiel cité par cet article.", BODY)
 
 
 def groups(articles, record):
@@ -268,6 +280,7 @@ def build(root, output, *, source_commit=None, generated_at=None):
             "fixed_findings": sum(len(set(r.get("addresses", []))) for r in rewrites.values()),
             "lines_saved": source_lines - lines, "source_lines": source_lines, "manuscript_lines": lines,
             "baseline_pages": baseline, "manuscript_pages": pages, "page_goal": PAGE_GOAL,
+            "external_references_verified": len(set(manifest.get("external_facsimile_articles", ())) & JO_REFERENCES.keys()),
             "full_scope_verified": full_scope,
             "goal_met": full_scope and covered == manifest["article_count"] and 0 < pages <= PAGE_GOAL,
             "audited_units": len(audits), "confirmed_findings": len(findings), "rejected_findings": None,
