@@ -1,0 +1,25 @@
+{
+  "mission": "red-team",
+  "unit": "lot-000048488981",
+  "findings": [],
+  "checks": [
+    {
+      "article_ids": [
+        "LEGIARTI000038613229",
+        "LEGIARTI000038837105"
+      ],
+      "facts": "Au titre de l’exercice 2026 clos, une société anonyme a distribué 97 000 euros d’intéressement pour une masse de salaires bruts de 500 000 euros. Les salariés sont les seuls bénéficiaires. Un salarié a déjà reçu 35 000 euros. Pour le cas, le plafond annuel moyen de sécurité sociale retenu est de 48 000 euros. Le conseil d’administration décide un supplément global de 3 000 euros. Un accord spécifique régulièrement conclu attribue 1 800 euros au salarié et répartit le solde entre ses collègues. Variante indépendante : l’accord attribue 1 000 euros au même salarié et 2 000 euros aux autres bénéficiaires, dont aucun ne dépasse le plafond individuel.",
+      "expected": "Le plafond global de 100 000 euros est atteint dans les deux cas. La première répartition dépasse le plafond individuel de 36 000 euros pour le salarié qui recevrait 36 800 euros. La variante respecte les deux plafonds. Les textes sources et la réécriture conduisent à la même issue.",
+      "reasoning": "L. 3314-10 autorise le conseil d’administration à décider un supplément pour l’exercice clos et exige que les plafonds de L. 3314-8 soient respectés. Le total annuel des primes, supplément compris, est de 100 000 euros. Les sommes du même exercice pour un bénéficiaire se comparent séparément à trois quarts de 48 000 euros, soit 36 000 euros."
+    },
+    {
+      "article_ids": [
+        "LEGIARTI000006902986",
+        "LEGIARTI000031012097"
+      ],
+      "facts": "Un accord d’intéressement valide couvre les exercices civils 2026 à 2028. Il a pris effet le 1er janvier 2026, a été signé à temps, puis déposé le 30 juillet 2026, hors délai. Toutes les autres conditions des exonérations sont satisfaites. L’exercice 2026 est clos le 31 décembre 2026. Un salarié demande valablement le paiement de la prime 2026. La société verse la prime le 10 juin 2027, au lieu de la verser au plus tard le 31 mai.",
+      "expected": "L’accord produit ses effets entre les parties. La période 2026, ouverte avant le dépôt, reste hors du bénéfice des exonérations liées au dépôt. Le versement de la prime 2026 le 10 juin entraîne un intérêt de retard par application de L. 3314-9. Les textes sources et la réécriture donnent la même issue.",
+      "reasoning": "L. 3315-5 maintient les effets de l’accord mais réserve les exonérations aux périodes de calcul ouvertes après le dépôt. L. 3314-9 règle un autre événement, la date de paiement de la prime. Pour l’exercice annuel clos le 31 décembre, le cinquième mois suivant prend fin le 31 mai. L’entreprise verse l’intérêt de retard en même temps que le principal."
+    }
+  ]
+}
