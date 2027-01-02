@@ -1,0 +1,15 @@
+{
+ "mission": "cross-check",
+ "unit": "inter-5a45f69ac9e7bd17f8c96aa24e6f66c734922978eaed591baed025717a9f7ab4",
+ "conclusion": "garder-distinct",
+ "text": "Oui, s'il relève de la profession visée. L. 3132-29 permet au préfet, à la demande des syndicats et sur la base d'un accord entre organisations de salariés et d'employeurs d'une profession et d'une zone, d'ordonner la fermeture au public des établissements de cette profession pendant toute la durée du repos hebdomadaire, sauf activités entièrement automatisées. R. 3132-5 admet de droit certaines industries et catégories d'établissements à donner le repos par roulement, pour les seuls travaux et activités figurant au tableau. Les deux règles ont des objets distincts : la dérogation de R. 3132-5 porte sur l'organisation du repos des salariés, l'arrêté de L. 3132-29 sur l'ouverture au public de l'établissement. La jurisprudence (hors lot) retient que l'arrêté de fermeture s'impose à tous les établissements de la profession, y compris ceux bénéficiant d'une dérogation au repos dominical : l'établissement peut faire travailler ses salariés par roulement pour les activités du tableau, notamment de fabrication, mais ne peut ouvrir au public le jour de fermeture. Les textes restent distincts.",
+ "sources": [
+  {"article_id": "LEGIARTI000031013521", "analysis": "L3132-29 : fermeture préfectorale au public."},
+  {"article_id": "LEGIARTI000045091207", "analysis": "R3132-5 : roulement de droit pour activités listées."}
+ ],
+ "cases": [
+  {"kind": "nominal", "article_ids": ["LEGIARTI000031013521", "LEGIARTI000045091207"], "facts": "Fromagerie industrielle avec boutique, arrêté de fermeture du dimanche pour les commerces de fromage.", "source_outcome": "Fabrication par roulement, boutique fermée.", "draft_outcome": "Même solution."},
+  {"kind": "exception", "article_ids": ["LEGIARTI000031013521", "LEGIARTI000045091207"], "facts": "Établissement hors de la profession visée par l'arrêté.", "source_outcome": "Arrêté inapplicable.", "draft_outcome": "Même solution."},
+  {"kind": "limite", "article_ids": ["LEGIARTI000031013521"], "facts": "Distributeur automatique.", "source_outcome": "Exclu de la fermeture.", "draft_outcome": "Même solution."}
+ ]
+}
